@@ -36,7 +36,7 @@ const FIFTEEN_MIN = GLOBAL_RATE.windowMinutes * 60 * 1000;
  */
 export const globalRateLimiter = rateLimit({
   windowMs: FIFTEEN_MIN,
-  max: GLOBAL_RATE.max,
+  limit: GLOBAL_RATE.max,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { error: { code: 'TOO_MANY_REQUESTS', message: 'طلبات كثيرة — انتظر قليلاً ثم أعد المحاولة' } },
@@ -49,7 +49,7 @@ export const globalRateLimiter = rateLimit({
  */
 export const authRateLimiter = rateLimit({
   windowMs: FIFTEEN_MIN,
-  max: AUTH_RATE.max,
+  limit: AUTH_RATE.max,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   skipSuccessfulRequests: true,
@@ -74,7 +74,7 @@ export const authRateLimiter = rateLimit({
  */
 export const changePasswordRateLimiter = rateLimit({
   windowMs: FIFTEEN_MIN,
-  max: AUTH_RATE.max,
+  limit: AUTH_RATE.max,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   skipSuccessfulRequests: true,
@@ -99,7 +99,7 @@ export const changePasswordRateLimiter = rateLimit({
  */
 export const forgotPasswordRateLimiter = rateLimit({
   windowMs: FIFTEEN_MIN,
-  max: AUTH_RATE.max,
+  limit: AUTH_RATE.max,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: {
@@ -125,7 +125,7 @@ export const forgotPasswordRateLimiter = rateLimit({
  */
 export const forgotPasswordEmailRateLimiter = rateLimit({
   windowMs: FIFTEEN_MIN,
-  max: 3,
+  limit: 3,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   keyGenerator: (req) => {
@@ -151,7 +151,7 @@ export const forgotPasswordEmailRateLimiter = rateLimit({
  */
 export const resetPasswordRateLimiter = rateLimit({
   windowMs: FIFTEEN_MIN,
-  max: AUTH_RATE.max,
+  limit: AUTH_RATE.max,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   skipSuccessfulRequests: true,
@@ -169,12 +169,12 @@ export const resetPasswordRateLimiter = rateLimit({
  * 60 s, keyed per-user when authenticated, per-IP otherwise (mirroring
  * the AI endpoint pattern).
  *
- * Usage: `router.post('/heavy', createRouteLimiter({ max: 5 }), handler)`
+ * Usage: `router.post('/heavy', createRouteLimiter({ limit: 5 }), handler)`
  */
 export const createRouteLimiter = (overrides: Partial<Options> = {}): RateLimitRequestHandler =>
   rateLimit({
     windowMs: 60_000,
-    max: 20,
+    limit: 20,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     // r170c: 429s from this factory used to fall back to

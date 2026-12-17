@@ -95,7 +95,7 @@ router.delete('/invites/:id', authMiddleware, async (req, res, next) => {
  * budget by an order of magnitude. Keyed per-IP by the factory
  * (no req.user on a public route). Exported for DB-free tests.
  */
-export const inviteValidateLimiter = createRouteLimiter({ max: 100, windowMs: 60_000 });
+export const inviteValidateLimiter = createRouteLimiter({ limit: 100, windowMs: 60_000 });
 
 router.get('/invites/:code/validate', inviteValidateLimiter, async (req, res, next) => {
   try {

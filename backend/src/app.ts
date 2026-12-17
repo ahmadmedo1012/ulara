@@ -301,7 +301,7 @@ export function createApp() {
   // the expensive action — and 30/min still absorbs every honest
   // prober: the deploy-smoke workflow (1 req), platform healthchecks,
   // and the settings/admin pages' 30s-stale probes.
-  const healthRateLimiter = createRouteLimiter({ max: 30, windowMs: 60_000 });
+  const healthRateLimiter = createRouteLimiter({ limit: 30, windowMs: 60_000 });
   app.get('/api/v1/health', healthRateLimiter, async (_req, res) => {
     const start = Date.now();
     // Race the DB ping against a 5s timeout so a sleepy Neon

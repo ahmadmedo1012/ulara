@@ -1119,7 +1119,7 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
  *     skipped honestly — the platform does not fetch third parties).
  * Idempotent per source (delete+recreate). The response reports what
  * was indexed and what was skipped — never a fabricated total. */
-const knowledgeReindexLimiter = createRouteLimiter({ max: 2 });
+const knowledgeReindexLimiter = createRouteLimiter({ limit: 2 });
 
 async function readPlatformText(url: string | null): Promise<string | null> {
   if (typeof url !== 'string' || url === '') return null;

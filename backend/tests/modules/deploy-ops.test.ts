@@ -105,7 +105,13 @@ describe('vercel.json deployment invariants (the platform manifest)', () => {
       }),
     );
     // Never used by the web app (grep of frontend/src): denied for every origin.
-    for (const off of ['camera', 'microphone', 'geolocation', 'payment', 'usb', 'bluetooth', 'serial', 'hid', 'midi', 'display-capture']) {
+    // r441: bluetooth left the list — Chrome's Permissions-Policy parser no
+    // longer recognizes the directive (an unrecognized directive is ignored
+    // by every parser anyway, so the explicit deny was a no-op) and Chrome
+    // logged «Error with Permissions-Policy header: Unrecognized feature:
+    // 'bluetooth'» in the console on every page load (measured on the live
+    // site). The restrictive invariant holds for every recognized feature.
+    for (const off of ['camera', 'microphone', 'geolocation', 'payment', 'usb', 'serial', 'hid', 'midi', 'display-capture']) {
       expect(directives.get(off), off).toBe('()');
     }
     // Used by the app on its own origin: clipboard write (copy code/answer), fullscreen + PiP (players, PDF viewer).

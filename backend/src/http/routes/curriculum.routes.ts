@@ -752,7 +752,7 @@ router.delete(
 
 const sttDebounceMs = 1500; // the status poll's friendliness floor (UI hint only)
 
-const sttGenerateLimiter = createRouteLimiter({ max: 6 });
+const sttGenerateLimiter = createRouteLimiter({ limit: 6 });
 
 router.post(
   '/lectures/:id/transcript/generate',

@@ -227,7 +227,9 @@ describe('POST /files/papers wiring (STUDENT upload)', () => {
   });
 
   it('consumes the shared limiter factory (createRouteLimiter), not a bespoke limiter', () => {
-    expect(filesRouteSource).toContain('createRouteLimiter({ max: 10 })');
+    // r441: express-rate-limit v8 re-keyed the option max -> limit (the
+    // v7 alias is gone) — the factory wiring + the 10-cap invariant hold.
+    expect(filesRouteSource).toContain('createRouteLimiter({ limit: 10 })');
   });
 
   it('runs the Buffer/size/magic guards in order, then puts via the storage abstraction', () => {

@@ -815,7 +815,7 @@ export const createLabSessionSchema = z.object({
  */
 router.post(
   '/me/lab-sessions',
-  createRouteLimiter({ max: 10 }),
+  createRouteLimiter({ limit: 10 }),
   validate(createLabSessionSchema),
   async (req, res, next) => {
     try {

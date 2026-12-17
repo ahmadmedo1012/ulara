@@ -37,7 +37,7 @@ let server: ReturnType<ReturnType<typeof express>['listen']>;
 beforeAll(async () => {
   const app = express();
   app.use(express.json());
-  const limiter = createRouteLimiter({ max: 2 });
+  const limiter = createRouteLimiter({ limit: 2 });
   app.post('/limited', fakeAuth, limiter, (_req, res) => {
     res.status(200).json({ data: { ok: true } });
   });

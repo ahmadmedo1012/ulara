@@ -386,7 +386,7 @@ export const materialFileQuerySchema = z
 
 /** 20 uploads / min / user (factory default) — uploads are the exact
  *  abuse-prone surface createRouteLimiter exists for. */
-const materialUploadLimiter = createRouteLimiter({ max: 20 });
+const materialUploadLimiter = createRouteLimiter({ limit: 20 });
 
 /**
  * POST /offerings/:id/materials/file?name=…&description=…&type=PDF

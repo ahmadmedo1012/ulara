@@ -532,7 +532,7 @@ router.patch('/:id', validate(patchSchema), async (req, res, next) => {
 // context MUST pass an explicit institutionId (fail-closed — no
 // platform-wide import guess).
 
-const bulkImportLimiter = createRouteLimiter({ max: 5 });
+const bulkImportLimiter = createRouteLimiter({ limit: 5 });
 
 const bulkImportBodySchema = z.object({
   csv: z.string().min(1).max(512 * 1024),

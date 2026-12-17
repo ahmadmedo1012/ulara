@@ -438,7 +438,7 @@ export function decideMasteryUpdate(
 // and /research/:id/scan get).
 router.post(
   '/lectures/:lid/checkpoints/:cid/answer',
-  createRouteLimiter({ max: 20 }),
+  createRouteLimiter({ limit: 20 }),
   validate(answerSchema),
   async (req, res, next) => {
     try {
@@ -946,7 +946,7 @@ export function recentDuplicatePaperWhere(
 // per-user limiter its row-creating siblings already carry (scan 10/min,
 // answers 20/min, lab-sessions 20/min) — the global IP limit alone let
 // one account spam paper rows.
-router.post('/me/research', createRouteLimiter({ max: 10 }), validate(createPaperSchema), async (req, res, next) => {
+router.post('/me/research', createRouteLimiter({ limit: 10 }), validate(createPaperSchema), async (req, res, next) => {
   try {
     if (req.user!.role !== Role.STUDENT) throw AppError.forbidden();
     const body = req.body as z.infer<typeof createPaperSchema>;
@@ -1007,7 +1007,7 @@ router.post('/me/research', createRouteLimiter({ max: 10 }), validate(createPape
 
 
 
-router.post('/research/:id/scan', createRouteLimiter({ max: 10 }), async (req, res, next) => {
+router.post('/research/:id/scan', createRouteLimiter({ limit: 10 }), async (req, res, next) => {
   try {
     const id = req.params.id!;
     const paper = await prisma.researchPaper.findUnique({

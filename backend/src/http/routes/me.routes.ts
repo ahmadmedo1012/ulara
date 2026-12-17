@@ -98,7 +98,7 @@ const sendMessageSchema = z
 // authenticated user can hit; createRouteLimiter keys per-user.
 router.post(
   '/messages',
-  createRouteLimiter({ max: 30 }),
+  createRouteLimiter({ limit: 30 }),
   validate(sendMessageSchema),
   async (req, res, next) => {
     try {

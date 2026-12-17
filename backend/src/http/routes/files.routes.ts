@@ -471,7 +471,7 @@ async function servePdfFromStorage(
 // ─── POST /papers — STUDENT-only research-paper PDF upload ────────
 
 /** 10 uploads / min / user — same factory shape as the scan/chat routes. */
-const paperUploadLimiter = createRouteLimiter({ max: 10 });
+const paperUploadLimiter = createRouteLimiter({ limit: 10 });
 
 /**
  * Upload a research-paper PDF as a RAW application/pdf body (no
@@ -748,7 +748,7 @@ function presignUnsupported(): AppError {
 }
 
 /** 30 presigns / min / user — each mints bounded-lifetime store URLs. */
-const uploadPresignLimiter = createRouteLimiter({ max: 30 });
+const uploadPresignLimiter = createRouteLimiter({ limit: 30 });
 
 const presignBodySchema = z.object({
   filename: z.string().min(1).max(255),
