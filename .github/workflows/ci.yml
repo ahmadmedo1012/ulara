@@ -429,6 +429,14 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
       - run: npm ci
+      # r441 N8: the webkit bytes ride a version-keyed cache too (its own
+      # key — the shared cache dir holds both browsers' installs); only
+      # the apt deps are re-fetched each run.
+      - name: Cache Playwright webkit
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-webkit-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Playwright webkit
         working-directory: frontend
         # r427: --with-deps shells out to `apt-get update`, which 403s on
@@ -545,6 +553,14 @@ jobs:
       - name: Build the production surfaces
         if: steps.baseline.outputs.captures != '0'
         run: npm --prefix frontend run build
+      # r441 N8: the surface-drift job joins the e2e jobs' chromium cache
+      # (same pinned action SHA, same version-keyed key).
+      - name: Cache Playwright browsers
+        if: steps.baseline.outputs.captures != '0'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install chromium (audit sweep browser)
         if: steps.baseline.outputs.captures != '0'
         working-directory: frontend

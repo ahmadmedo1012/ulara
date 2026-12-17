@@ -337,6 +337,13 @@ jobs:
           assert isinstance(units, list) and len(units) > 0, d
           print(f"org-units live: {len(units)} units")
           EOF
+      # r441 N8: the browser bytes ride the version-keyed cache (ci.yml's
+      # pattern) — only the apt deps are re-fetched each run.
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Playwright chromium (for the browser proof)
         # r427: --with-deps shells out to `apt-get update`, which 403s on
         # the packages.microsoft.com mirror some days (2026-12-14 incident

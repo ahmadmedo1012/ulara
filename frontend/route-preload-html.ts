@@ -64,6 +64,15 @@ const ROUTES: Array<{
    *  (the kh rise waits document.fonts.ready — every face it paints
    *  must ride the entry wave, never a post-paint discovery hop) */
   preloadFonts?: string[];
+  /** r441 — authed cold-start docs: the shell chunk whose closure must
+   *  ride the SAME preload wave. The route chunk's own closure never
+   *  includes the shell (the router that discovers the route lives
+   *  INSIDE the shell), so an authed cold start walks three serial
+   *  waves on slow-3G (entry → shell → route) — the p4 throttle probe
+   *  measured /student/courses' core-content paint at 12400ms against
+   *  its 12000ms budget exactly this way. Preloading the shell + route
+   *  closures in the entry wave collapses the discovery hops. */
+  shellPrefix?: string;
 }> = [
   { route: '/', file: 'landing.html', chunkPrefix: 'LandingPage', keepJomhuria: true },
   /* /about and /help share the PublicPages chunk (App.tsx lazy-imports
@@ -105,6 +114,16 @@ const ROUTES: Array<{
   { route: '/legal/accessibility', file: 'legal-accessibility.html', chunkPrefix: 'LegalPages', keepJomhuria: false },
   { route: '/legal/security', file: 'legal-security.html', chunkPrefix: 'LegalPages', keepJomhuria: false },
   { route: '/legal/data', file: 'legal-data.html', chunkPrefix: 'LegalPages', keepJomhuria: false },
+  /* r441 — the AUTHED cold-start docs join (the throttle probe's
+   * finding): the student's two most-used cold entries (bookmark /
+   * refresh landings) get their shell + route closures preloaded in
+   * the entry wave. The app shell never paints Jomhuria (only the
+   * landing hero + the public footer do), so the monumental preload
+   * strips like every chrome-less sheet. A guest hitting these URLs
+   * downloads the shell wave once and is routed to /login client-side
+   * — the same trade the r442 public set already made. */
+  { route: '/student/courses', file: 'student-courses.html', chunkPrefix: 'CoursesPage', shellPrefix: 'AppShell', keepJomhuria: false },
+  { route: '/student/dashboard', file: 'student-dashboard.html', chunkPrefix: 'DashboardPage', shellPrefix: 'AppShell', keepJomhuria: false },
 ];
 
 export function routePreloadHtml(): Plugin {
@@ -135,6 +154,13 @@ export function routePreloadHtml(): Plugin {
           // still serves the route (the SPA hop), just without the head start.
           continue;
         }
+        // r441 — the authed shell chunk (optional): same discovery story,
+        // one wave earlier. A drifted shell name degrades to the route-only
+        // doc (the SPA fallback still works; only the head start shrinks).
+        const shell = spec.shellPrefix ? chunkByModulePrefix.get(spec.shellPrefix) : undefined;
+        if (spec.shellPrefix && !shell) {
+          console.warn(`[route-preload-html] shell chunk "${spec.shellPrefix}" not found for ${spec.route} — emitting route-only doc`);
+        }
         let html = indexHtml;
         if (!spec.keepJomhuria) {
           html = html.replace(
@@ -161,8 +187,9 @@ export function routePreloadHtml(): Plugin {
           [...indexHtml.matchAll(/<link[^>]+href="([^"]+)"/g)].map((m) => m[1]!.replace(/^\//, '')),
         );
         const files: string[] = [];
-        const seen = new Set<string>([chunk.fileName]);
-        let frontier = [chunk.fileName];
+        const frontiers = [chunk.fileName, ...(shell ? [shell.fileName] : [])];
+        const seen = new Set<string>(frontiers);
+        let frontier = frontiers;
         while (frontier.length) {
           const next: string[] = [];
           for (const f of frontier) {
