@@ -147,6 +147,17 @@ const THEME_BOOTSTRAP_SHA256 = '6M7X/uw56z1ew1bfu4yntetw76vcQJlEbTaxnAb1P/Q='; /
 // wording (owner C1 copy round).
 const JSON_LD_SHA256 = 'A2zES8a+fkfPcUFptiSkitbnce8yjkkqvmFQOzuMIEA=';
 
+/* r441 (N7) — the zod pre-seed (frontend/index.html, <script
+ * data-ula-zod-preseed>): seeds globalThis.__zod_globalConfig with
+ * jitless BEFORE any module chunk evaluates, so zod 4.6.7's
+ * allowsEval probe (`new Function("")`) never runs under the page's
+ * script-src CSP — Chrome's inspector reports the swallowed throw as
+ * a ContentSecurityPolicy issue and Lighthouse 13 scores
+ * best-practices 0.96 on every route (measured, run 50044393072).
+ * The attribute distinguishes the block from the attribute-less theme
+ * bootstrap in check-csp-hash.sh's slot logic. */
+const ZOD_PRESEED_SHA256 = 'Lg147uA4k+8xczO7T8+lSR4XCfnGx68rwvBDnA55vig=';
+
 /** r370 — does THIS request need its raw bytes kept?
  *
  * Only the HMAC-verified provider webhooks compute a signature over the
@@ -191,6 +202,7 @@ export function createApp() {
             "'self'",
             `'sha256-${THEME_BOOTSTRAP_SHA256}'`,
             `'sha256-${JSON_LD_SHA256}'`,
+            `'sha256-${ZOD_PRESEED_SHA256}'`,
           ],
           'style-src': ["'self'", "'unsafe-inline'"],
           'img-src': ["'self'", 'data:', 'blob:'],

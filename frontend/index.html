@@ -19,6 +19,25 @@
          applies with the parsed HTML). CSP allows inline styles
          (style-src 'unsafe-inline'). -->
     <style>html{min-height:100%}</style>
+    <script data-ula-zod-preseed>
+      /* r441 (N7) — pre-seed zod's global BEFORE any module chunk evaluates.
+       * Zod 4.6.7's `allowsEval` probe (`new Function("")`, once, cached)
+       * reports as a ContentSecurityPolicy inspector issue under this
+       * page's script-src CSP even though the throw is swallowed — Chrome's
+       * inspector flags it (kEvalViolation), and Lighthouse 13's
+       * inspector-issues audit scores best-practices 0.96 on every route
+       * (measured, run 50044393072). Zod's own documented escape hatch is
+       * `jitless: true`. Pre-seeding the global in a parse-time inline
+       * script is ORDER-PROOF: zod's core adopts the existing
+       * globalThis.__zod_globalConfig object at its module init (the
+       * `??`-assign), so the flag is set before the first schema
+       * definition in ANY chunk can run the probe — no chunk
+       * concatenation order can race it (an entry-imported module ran
+       * after the schema-defining chunks and lost that race; measured on
+       * the live deploy 3f5164a6). Validator semantics are unchanged —
+       * the interpreted path is exactly what every strict-CSP site runs. */
+      globalThis.__zod_globalConfig = Object.assign(globalThis.__zod_globalConfig || {}, { jitless: true });
+    </script>
     <!-- r405 · W5 (ember-public): the SVG stays first (modern browsers);
          the ICO carries 16/32/48 PNG cells for the browsers and legacy
          contexts that never read SVG favicons (same single source:

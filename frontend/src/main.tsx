@@ -1,10 +1,3 @@
-// r441 (N7) — Zod's eval probe guard, FIRST (see lib/zod-jitless.ts): it
-// must configure the global before any schema's first .parse() caches
-// `allowsEval`. Without it, Chrome logs a ContentSecurityPolicy inspector
-// issue (kEvalViolation) on every route and Lighthouse's best-practices
-// category scores 0.96 — measured on the live site, run 50044393072.
-import { zodRunsJitless } from './lib/zod-jitless';
-void zodRunsJitless;
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 // r323 B3.6 — the console tape installs ONCE (idempotent) before the

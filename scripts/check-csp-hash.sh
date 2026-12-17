@@ -44,17 +44,23 @@ const html = fs.readFileSync(process.argv[1], "utf8");
 // The theme bootstrap is the only attribute-less <script> in the file.
 const boot = html.match(/<script>([\s\S]*?)<\/script>/);
 const ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-if (!boot || !ld) {
+// r441 (N7): the zod pre-seed — <script data-ula-zod-preseed>, the
+// parse-time globalThis.__zod_globalConfig seed that beats every chunk
+// evaluation order (the attribute is also what keeps the attribute-less
+// theme-bootstrap slot above unambiguous).
+const zod = html.match(/<script data-ula-zod-preseed>([\s\S]*?)<\/script>/);
+if (!boot || !ld || !zod) {
   console.error(
-    "check-csp-hash: could not locate the theme bootstrap and/or JSON-LD " +
-    "inline <script> block in frontend/index.html — if a block was removed, " +
-    "update backend/src/app.ts script-src pins and this guard together."
+    "check-csp-hash: could not locate the theme bootstrap, the zod pre-seed " +
+    "and/or JSON-LD inline <script> block in frontend/index.html — if a block " +
+    "was removed, update backend/src/app.ts script-src pins and this guard together."
   );
   process.exit(1);
 }
 const pin = (s) => crypto.createHash("sha256").update(s).digest("base64");
 console.log("theme-bootstrap " + pin(boot[1]));
 console.log("json-ld " + pin(ld[1]));
+console.log("zod-preseed " + pin(zod[1]));
 ' "$INDEX_HTML")" || exit 1
 
 status=0

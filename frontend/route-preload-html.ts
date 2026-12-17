@@ -16,7 +16,12 @@
  *   · `<link rel="stylesheet" media="print" onload=…>`? — no: the
  *     route CSS rides the chunk import and the sheets are render-affecting;
  *     it is preloaded with `as="style"` only (the chunk import still
- *     applies it, the preload just moves the fetch earlier),
+ *     applies it, the preload just moves the fetch earlier) — and with
+ *     `crossorigin` (r441): the app's sheet loader fetches CSS in CORS
+ *     mode (the async-css pattern's links carry crossorigin), so a
+ *     preload WITHOUT it is a dead preload — the browser warns
+ *     «request credentials mode does not match» and re-fetches the
+ *     sheet (measured on the live root doc, deploy 3f5164a6).
  *   · for routes that never render Jomhuria (help/about), the 43KB
  *     monumental-face preload is STRIPPED — those documents stop
  *     donating their first ~270ms of pipe to a face they never paint
@@ -239,7 +244,7 @@ export function routePreloadHtml(): Plugin {
         const emitted = (f: string) => existsSync(join(dist, f));
         const preloads = [
           ...files.filter(emitted).map((f) => `<link rel="modulepreload" href="/${f}" fetchpriority="low" />`),
-          ...css.filter(emitted).map((f) => `<link rel="preload" href="/${f}" as="style" fetchpriority="low" />`),
+          ...css.filter(emitted).map((f) => `<link rel="preload" href="/${f}" as="style" crossorigin fetchpriority="low" />`),
           ...(spec.preloadFonts ?? [])
             .filter((f) => !seated.has(f.replace(/^\//, '')))
             .map((f) => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin />`),
