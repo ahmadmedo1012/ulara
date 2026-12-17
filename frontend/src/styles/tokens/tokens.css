@@ -150,9 +150,13 @@
        Grotesk is not licensed so the OFL stacks below carry the voice —
        audit: the retired r305 reference spec §4) ────────── */
     --font-sans:       'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --font-display:    'Reem Kufi', 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', system-ui, sans-serif;
+    /* r442 — the display voice is IBM Plex Sans Arabic (the r322 font-vote
+       winner): the self-hosted Reem Kufi faces collide letters at every
+       weight in Chromium (measured: glyphs overlap, words fuse), while
+       Plex 600/700 shapes cleanly in the same engine. */
+    --font-display:    'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', system-ui, sans-serif;
     --font-editorial:  'Amiri', 'Amiri Fallback', 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', Georgia, serif;
-    --font-monumental: 'Jomhuria', 'Reem Kufi', sans-serif;
+    --font-monumental: 'Jomhuria', 'IBM Plex Sans Arabic', sans-serif;
     --font-mono:       'Geist Mono', 'Geist Mono Fallback', 'IBM Plex Mono', 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', ui-monospace, 'SFMono-Regular', monospace;
 
     /* R313 — the FLUID-REM type ladder. The root itself is fluid (the

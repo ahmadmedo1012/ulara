@@ -175,7 +175,9 @@
 .w2-hero.r4-hero.r420-hero .r4-card--notif {
   inset-inline-start: 20px;
   inset-inline-end: auto;
-  top: -26px;
+  /* r442 — lifted clear of the window's own header row («لوحة الطالب»):
+     it sat over the title at rest */
+  top: -46px;
 }
 .w2-hero.r4-hero.r420-hero .r4-card--lecture {
   inset-inline-end: -42px;

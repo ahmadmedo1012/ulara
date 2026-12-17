@@ -259,43 +259,74 @@ export default function Pillars() {
   ];
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   /* the scroll-linked progress rail (desktop): the fill tracks the same
      scrub that slides the track; the counter is a pure DOM write */
   const fillRef = useRef<HTMLElement>(null);
   const countRef = useRef<HTMLElement>(null);
 
-  /* r420 P3 → r422 W1 — desktop: the section pins and the screen track
-     scrubs sideways (RTL: content extends to the left, so x travels
+  /* r420 P3 → r422 W1 → r442 — desktop: the section pins and the screen
+     track scrubs sideways (RTL: content extends to the left, so x travels
      positive); the rail fill and the 01–05 counter ride the same
-     progress. Phones/RM keep the static/snap composition. */
+     progress. r442: each screen centres in the lane (the CSS pads the
+     track by half the free lane), the stage masks both edges, the scrub
+     SNAPS to each card, and only the active screen is at full presence —
+     no mid-word clipping, one choreographed move per step. Phones/RM
+     keep the static/snap composition. */
   useEffect(() => {
     const section = sectionRef.current;
     const track = trackRef.current;
-    if (!section || !track) return undefined;
+    const stage = stageRef.current;
+    if (!section || !track || !stage) return undefined;
     return stageMatchMedia(({ isDesktop }) => {
       if (!isDesktop) return;
-      const dist = () => Math.max(0, track.scrollWidth - section.clientWidth);
-      gsap.to(track, {
+      const slots = [...track.querySelectorAll<HTMLElement>('.r5-card-slot')];
+      const n = slots.length;
+      let lastIdx = -1;
+      const setActive = (idx: number) => {
+        if (idx === lastIdx) return;
+        lastIdx = idx;
+        slots.forEach((el, i) => {
+          const on = i === idx ? 'true' : 'false';
+          if (el.dataset.active !== on) el.dataset.active = on;
+        });
+      };
+      const dist = () => Math.max(0, track.scrollWidth - stage.clientWidth);
+      setActive(0);
+      const tween = gsap.to(track, {
         x: () => dist(),
         ease: 'none',
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: () => `+=${dist()}`,
+          end: () => `+=${Math.max(1, dist())}`,
           pin: true,
           scrub: 0.4,
+          snap: {
+            snapTo: 1 / Math.max(1, n - 1),
+            duration: { min: 0.15, max: 0.45 },
+            delay: 0.04,
+            ease: 'power2.inOut',
+          },
           invalidateOnRefresh: true,
           onUpdate: (self) => {
+            const idx = Math.min(n - 1, Math.max(0, Math.round(self.progress * (n - 1))));
+            setActive(idx);
             if (fillRef.current) {
               fillRef.current.style.transform = `scaleX(${self.progress.toFixed(4)})`;
             }
             if (countRef.current) {
-              const n = PILLARS.length;
-              countRef.current.textContent = String(1 + Math.round(self.progress * (n - 1))).padStart(2, '0');
+              const next = String(1 + idx).padStart(2, '0');
+              if (countRef.current.textContent !== next) countRef.current.textContent = next;
             }
           },
         },
       });
+      return () => {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+        slots.forEach((el) => { delete el.dataset.active; });
+      };
     });
   }, []);
 
@@ -316,11 +347,12 @@ export default function Pillars() {
       </div>
       {/* r4-bento-grid class kept for the atlas anchor (the capture tools
           target it across the redesign) */}
-      <div className="r4-bento-grid r5-pillars-grid" ref={trackRef}>
-        {PILLARS.map((p, i) => {
-          const Demo = DEMOS[p.kind];
-          return (
-            <div key={p.kicker} className="r4-tile-slot r5-card-slot" ref={refs[i] as React.RefObject<HTMLDivElement>}>
+      <div className="r5-stage" ref={stageRef}>
+        <div className="r4-bento-grid r5-pillars-grid" ref={trackRef}>
+          {PILLARS.map((p, i) => {
+            const Demo = DEMOS[p.kind];
+            return (
+              <div key={p.kicker} className="r4-tile-slot r5-card-slot" data-active={i === 0 ? 'true' : undefined} ref={refs[i] as React.RefObject<HTMLDivElement>}>
               <article className="r4-tile r5-card r5-screen" data-w2-reveal data-w2-delay={String(Math.min(i, 3))}>
                 {/* the screen chrome: the same window voice as the chapter
                     above — dots + the screen's name */}
@@ -350,6 +382,7 @@ export default function Pillars() {
             </div>
           );
         })}
+        </div>
       </div>
       {/* the closing type strip: one statement, one honest disclosure */}
       <div className="r5-type-strip" data-w2-reveal>

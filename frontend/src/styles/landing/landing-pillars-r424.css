@@ -34,8 +34,36 @@
   .w2-pillars.r5-pillars .r5-rail-count b { color: var(--w-amber); }
   .w2-pillars.r5-pillars .r5-rail-count i { color: color-mix(in srgb, var(--w-cream) 60%, transparent); }
 
-  /* one centred window per beat — wide, tall, dark frame */
-  .w2-pillars.r5-pillars .r5-card-slot { flex: 0 0 min(1020px, 86vw); }
+  /* r442 — one centred screen per beat: the lane pads the track by half
+     the free lane so x = i·(card + gap) lands card i dead centre; the
+     stage masks both edges (no mid-word clipping at the viewport edge)
+     and only the active screen sits at full presence. */
+  .w2-pillars.r5-pillars {
+    --r5-card-w: min(860px, 70vw);
+    --r5-gap: clamp(20px, 2vw, 32px);
+  }
+  .w2-pillars.r5-pillars .r5-stage {
+    container-type: inline-size;
+    inline-size: 100%;
+    overflow: clip;
+    -webkit-mask-image: linear-gradient(to left, transparent 0, var(--w-ink) 10%, var(--w-ink) 90%, transparent 100%);
+    mask-image: linear-gradient(to left, transparent 0, var(--w-ink) 10%, var(--w-ink) 90%, transparent 100%);
+  }
+  .w2-pillars.r5-pillars .r5-card-slot {
+    flex: 0 0 var(--r5-card-w);
+    opacity: 0.28;
+    transform: scale(0.92);
+    transition:
+      opacity var(--w-dur-slow) var(--w-ease-out),
+      transform var(--w-dur-slow) var(--w-ease-out);
+  }
+  .w2-pillars.r5-pillars .r5-card-slot[data-active='true'] {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .w2-pillars.r5-pillars .r5-card-slot { opacity: 1; transform: none; transition: none; }
+  }
   .w2-pillars.r5-pillars .r5-screen {
     background: linear-gradient(180deg, var(--w-deep-4) 0%, var(--w-deep-5) 100%);
     border: 1px solid color-mix(in srgb, var(--w-white) 13%, transparent);

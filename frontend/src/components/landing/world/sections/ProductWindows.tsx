@@ -501,7 +501,7 @@ const GradingView = memo(function GradingView() {
           <div className="w2-trow" role="row" key={r.id} data-row-status={r.status}>
             <span role="cell">{r.student}</span>
             <span role="cell" dir="ltr">{r.id}</span>
-            <span role="cell">
+            <span role="cell" dir="ltr">
               {r.status === 'pending' ? <PendingGrade grade={r.grade} of={r.of} /> : <b>{arDigits(r.grade.toFixed(1))}</b>}
               {' '}/ {arDigits(r.of)}
             </span>

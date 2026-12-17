@@ -82,6 +82,51 @@
     inset-block-end: calc(var(--w-s4) + env(safe-area-inset-bottom, 0px));
     border-radius: var(--w-r-pill);
   }
+
+  /* ── r442 — the phone product-window header breathes: the student name
+     keeps one line beside the avatar; the ring and term chip stop
+     squeezing the name column into three lines ── */
+  .w2-root .w2-window .w2-scr-head {
+    flex-wrap: wrap;
+    row-gap: var(--w-s2);
+  }
+  .w2-root .w2-window .w2-scr-head > div {
+    flex: 1 1 140px;
+    min-inline-size: 0;
+  }
+  .w2-root .w2-window .w2-scr-title {
+    font-size: 1.06rem;
+    line-height: 1.45;
+  }
+  .w2-root .w2-window .w2-scr-sub {
+    font-size: var(--w-fs-caption);
+    line-height: 1.55;
+  }
+  .w2-root .w2-window .w2-scr-head .w2-ring {
+    inline-size: 46px;
+    block-size: 46px;
+    flex: none;
+  }
+  .w2-root .w2-window .w2-scr-head .w2-ring b { font-size: 0.75rem; }
+  .w2-root .w2-window .w2-scr-head .w2-chip {
+    white-space: nowrap;
+    font-size: 0.78rem; /* 12.5px — the legibility floor */
+    padding-inline: var(--w-s2);
+  }
+
+  /* ── r442 — the phone pillars cards sit tighter in the viewport: with
+     the snap position seated below the bar, the card's quiet link now
+     clears the fixed CTA (it was covered at rest) ── */
+  .w2-root .w2-pillars.r5-pillars { padding-block: var(--w-s6); }
+  .w2-root .w2-pillars.r5-pillars .w2-section-head { margin-block-end: var(--w-s4); }
+  .w2-root .w2-pillars.r5-pillars .r5-screen-body {
+    min-block-size: 0;
+    padding: var(--w-s4);
+  }
+  .w2-root .w2-pillars.r5-pillars .r5-screen-caption {
+    padding: var(--w-s3) var(--w-s4) var(--w-s4);
+    gap: var(--w-s1);
+  }
 }
 
 /* ── one idea per screen: proximity snap between landing bands ──

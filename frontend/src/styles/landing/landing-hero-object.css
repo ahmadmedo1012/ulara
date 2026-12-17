@@ -302,6 +302,9 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
+    /* r442 — both edges feather instead of slicing a role chip mid-word */
+    -webkit-mask-image: linear-gradient(to left, transparent 0, var(--w-ink) 16px, var(--w-ink) calc(100% - 16px), transparent 100%);
+    mask-image: linear-gradient(to left, transparent 0, var(--w-ink) 16px, var(--w-ink) calc(100% - 16px), transparent 100%);
   }
   .w2-object-chapter .w2-window-rail::-webkit-scrollbar { display: none; }
 }

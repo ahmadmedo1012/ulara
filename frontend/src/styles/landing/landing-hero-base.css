@@ -233,9 +233,13 @@
 
 /* ── 6 · the header: frosted once scrolled (additive to world.css) ─ */
 .w2-header[data-scrolled='true'] {
-  background: color-mix(in srgb, var(--w-paper) 82%, transparent);
+  /* r442 — a deliberate paper surface (92% paper + blur + hairline), not
+     a wash that turns grey over the dark chapters (those flip the bar
+     to ink glass via [data-tone='dark'] in world.css) */
+  background: color-mix(in srgb, var(--w-paper) 92%, transparent);
   backdrop-filter: blur(14px) saturate(1.15);
   -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  border-block-end: 1px solid var(--w-line-strong);
 }
 
 /* ── 7 · the phone: art above the fold, one CTA row, no clutter ──── */

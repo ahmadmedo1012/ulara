@@ -127,10 +127,14 @@
     display: flex;
     max-inline-size: none;
     inline-size: max-content;
+    /* r442 — symmetric lane padding centres the active screen (100cqw =
+       the .r5-stage lane; the r424 sheet owns the card width token) */
+    padding-inline: calc((100cqw - var(--r5-card-w, min(860px, 70vw))) / 2);
+    gap: var(--r5-gap, clamp(20px, 2vw, 32px));
   }
   .w2-pillars.r5-pillars { overflow-x: clip; }
   .w2-pillars.r5-pillars .r5-card-slot {
-    flex: 0 0 min(620px, 68vw);
+    flex: 0 0 var(--r5-card-w, min(860px, 70vw));
   }
   .w2-pillars.r5-pillars .r5-screen-body { min-block-size: 340px; }
 }

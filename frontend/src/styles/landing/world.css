@@ -36,7 +36,7 @@ html:has(.w2-root) { font-size: 16px; }
   --w2-ink: var(--w-ink);
   --w2-ink-2: var(--w-ink-2);
   --w2-ink-3: var(--w-ink-3);
-  --w2-display: 'Reem Kufi', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --w2-display: 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', system-ui, sans-serif;
   --w2-body: 'IBM Plex Sans Arabic', system-ui, sans-serif;
 }
 
@@ -48,7 +48,7 @@ html:has(.w2-root) { font-size: 16px; }
   --w2-ink: var(--w-ink);
   --w2-ink-2: var(--w-ink-2);
   --w2-ink-3: var(--w-ink-3);
-  --w2-display: 'Reem Kufi', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --w2-display: 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', system-ui, sans-serif;
   --w2-body: 'IBM Plex Sans Arabic', system-ui, sans-serif;
   background: var(--w2-ground);
   color: var(--w2-ink);
@@ -247,10 +247,40 @@ html:has(.w2-root) { font-size: 16px; }
     box-shadow var(--w-dur-base) var(--w-ease-out);
 }
 .w2-header[data-scrolled='true'] {
-  background: color-mix(in srgb, var(--w-paper) 88%, transparent);
+  background: color-mix(in srgb, var(--w-paper) 92%, transparent);
   backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow: var(--w-shadow-1);
+  border-block-end: 1px solid var(--w-line-strong);
 }
+/* r442 — the bar colour-adapts to the dark chapter beneath it: ink glass
+   + cream ink while a deep band (pillars stage, and in the light theme
+   the ink stage and footer) sits under the bar — never a grey slab. */
+.w2-header[data-tone='dark'][data-scrolled='true'] {
+  background: color-mix(in srgb, var(--w-deep-2) 90%, transparent);
+  border-block-end-color: color-mix(in srgb, var(--w-cream) 16%, transparent);
+  box-shadow: 0 10px 30px -22px color-mix(in srgb, var(--w-void) 70%, transparent);
+}
+.w2-header[data-tone='dark'] .w2-wordmark { color: var(--w-cream); }
+.w2-header[data-tone='dark'] .w2-header-link { color: color-mix(in srgb, var(--w-cream) 78%, transparent); }
+.w2-header[data-tone='dark'] .w2-header-link[aria-current='true'] { color: var(--w-cream); }
+@media (hover: hover) and (pointer: fine) {
+  .w2-header[data-tone='dark'] .w2-header-link:hover {
+    color: var(--w-cream);
+    background: color-mix(in srgb, var(--w-cream) 12%, transparent);
+  }
+}
+.w2-header[data-tone='dark'] .w2-header-login {
+  background: color-mix(in srgb, var(--w-cream) 10%, transparent);
+  color: var(--w-cream);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--w-cream) 26%, transparent);
+}
+.w2-header[data-tone='dark'] .w2-menu-btn {
+  background: color-mix(in srgb, var(--w-cream) 14%, transparent);
+  color: var(--w-cream);
+  box-shadow: none;
+}
+.w2-header[data-tone='dark'] .w2-progress i { background: var(--w-amber-bright); }
 
 .w2-progress {
   position: absolute;
@@ -609,16 +639,26 @@ html:has(.w2-root) { font-size: 16px; }
 
 /* the seam ornament: ONE entry rule — every sheet boundary carries the
    same flat-shape cluster crossing the seam (aria-hidden decoration) */
+/* r442 — the seam plate stays INSIDE the band's top seam: sized to fit
+   the 64px band padding (60px of ink below the seam; 34px on phones),
+   so it crosses the boundary as ornament and never collides with the
+   section headline that follows. */
 .w2-sheet-seam {
   position: absolute;
-  inset-block-start: calc(-1 * var(--w-s3) - 6px);
-  inset-inline-start: clamp(var(--w-s4), 10vw, 180px);
-  opacity: 0.95;
+  inset-block-start: calc(-1 * var(--w-s5));
+  inset-inline-start: clamp(var(--w-s4), 6vw, 96px);
+  inline-size: clamp(180px, 18vw, 260px);
+  opacity: 0.9;
   pointer-events: none;
+}
+.w2-sheet-seam svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
 }
 .w2-sheet-seam[data-flip='true'] {
   inset-inline-start: auto;
-  inset-inline-end: clamp(var(--w-s4), 12vw, 260px);
+  inset-inline-end: clamp(var(--w-s4), 6vw, 96px);
 }
 
 /* ── 5 · product windows ───────────────────────────────────────── */
@@ -1210,8 +1250,14 @@ html:has(.w2-root) { font-size: 16px; }
   .w2-footer-brand { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
-  .w2-footer-grid { grid-template-columns: 1fr; }
+  /* r442 — phones keep the two-column sitemap (a single long column read
+     thin); only very narrow screens fold to one */
+  .w2-footer-grid { grid-template-columns: 1fr 1fr; column-gap: var(--w-s4); }
+  .w2-footer-brand { grid-column: 1 / -1; }
   .w2-footer-cta { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 340px) {
+  .w2-footer-grid { grid-template-columns: 1fr; }
 }
 
 /* ── 12 · sticky phone CTA ─────────────────────────────────────── */
@@ -1239,11 +1285,25 @@ html:has(.w2-root) { font-size: 16px; }
      Visibility flips with the state, so the door is absent from the
      fold it does not belong to. */
   visibility: hidden;
-  transition: transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
+  transition:
+    transform var(--life-spring-snappy-dur) var(--life-spring-snappy),
+    opacity var(--w-dur-fast) var(--w-ease-out),
+    visibility var(--w-dur-fast) linear;
 }
 .w2-root[data-past-hero='true'] .w2-sticky-cta { transform: translateY(0); visibility: visible; }
 @media (max-width: 720px) {
   .w2-sticky-cta { display: flex; }
+  /* r442 — the fixed CTA owns a reserved bottom band: the last content of
+     every band can always scroll clear of it */
+  .w2-root .w2-page { padding-block-end: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  :root:has(.w2-root) { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
+/* r442 — the CTA retires when the footer arrives (it was covering the
+   footer's own doors at the page end) */
+.w2-root[data-at-footer='true'] .w2-sticky-cta {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(100%);
 }
 
 /* ── 13 · reveal engine ────────────────────────────────────────── */

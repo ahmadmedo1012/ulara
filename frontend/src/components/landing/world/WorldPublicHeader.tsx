@@ -61,6 +61,10 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
       vh: typeof window === 'undefined' ? 0 : window.innerHeight,
       max: 0,
       sections: [] as { id: string; top: number; bottom: number }[],
+      /* r442 — the dark chapters the bar must adapt to (cached bands) and
+         the footer top (the phone CTA retires when it arrives) */
+      dark: [] as { top: number; bottom: number }[],
+      footerTop: Infinity,
     };
     const measure = () => {
       const vh = window.innerHeight;
@@ -75,6 +79,23 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
         sections.push({ id: s.id, top: r.top + y, bottom: r.bottom + y });
       }
       metrics.sections = sections;
+      /* the pillars stage is dark on desktop; the ink stage and the footer
+         are dark in the light theme (they flip to cream in dark theme) */
+      const darkTheme = document.documentElement.getAttribute('data-theme') === 'dark';
+      const dark: { top: number; bottom: number }[] = [];
+      const addDark = (el: Element | null) => {
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        dark.push({ top: r.top + y, bottom: r.bottom + y });
+      };
+      if (window.matchMedia('(min-width: 961px)').matches) addDark(document.getElementById('pillars'));
+      if (!darkTheme) {
+        addDark(document.getElementById('stage'));
+        addDark(document.querySelector('.w2-footer'));
+      }
+      metrics.dark = dark;
+      const foot = document.querySelector('.w2-footer');
+      metrics.footerTop = foot ? foot.getBoundingClientRect().top + y : Infinity;
     };
     let lastY = window.scrollY;
     const read = () => {
@@ -99,6 +120,15 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
       const bar = barRef.current;
       if (bar) {
         if (bar.dataset.scrolled !== scrolled) bar.dataset.scrolled = scrolled;
+        /* r442 — colour-adapt to the chapter under the bar (pure
+           arithmetic on the cached bands, no layout read) */
+        const probe = y + 36;
+        let overDark = false;
+        for (const band of metrics.dark) {
+          if (probe >= band.top && probe < band.bottom) { overDark = true; break; }
+        }
+        const tone = overDark ? 'dark' : 'light';
+        if (bar.dataset.tone !== tone) bar.dataset.tone = tone;
       }
       /* the hairline advances via a direct transform on its own <i> (one leaf
          element, compositor-friendly). Writing --w2-progress on the header
@@ -113,6 +143,11 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
       const root = bar?.closest('.w2-root') ?? bar;
       if (root && (root as HTMLElement).dataset.pastHero !== pastHero) {
         (root as HTMLElement).dataset.pastHero = pastHero;
+      }
+      /* r442 — the phone CTA retires when the footer arrives */
+      const atFooter = metrics.footerTop < y + vh ? 'true' : 'false';
+      if (root && (root as HTMLElement).dataset.atFooter !== atFooter) {
+        (root as HTMLElement).dataset.atFooter = atFooter;
       }
       /* only commit to React when the active section actually changes: the
          old functional updater was invoked every scroll frame (even when it
@@ -138,11 +173,17 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
       ro = new ResizeObserver(onResize);
       ro.observe(document.body);
     }
+    /* a theme flip changes which bands are dark — re-measure then */
+    const themeObs = typeof MutationObserver !== 'undefined'
+      ? new MutationObserver(onResize)
+      : null;
+    themeObs?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('load', onResize);
       ro?.disconnect();
+      themeObs?.disconnect();
       if (raf) window.cancelAnimationFrame(raf);
     };
   }, []);
@@ -183,6 +224,7 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
         className="w2-header"
         ref={barRef}
         data-scrolled="false"
+        data-tone="light"
         data-menu-open={menuOpen ? 'true' : 'false'}
       >
         {progress && (

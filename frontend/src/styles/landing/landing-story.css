@@ -50,11 +50,13 @@
 }
 .w2-story-clutter-cap {
   position: absolute;
-  inset-block-start: 12px;
-  inset-inline-start: 14px;
-  z-index: var(--r4-z-skin);
-  padding: 2px var(--w-s2);
+  inset-block-start: 16px;
+  inset-inline-start: 18px;
+  /* r442 — stays above the scattered notes (they painted over the label) */
+  z-index: calc(var(--r4-z-skin) + 5);
+  padding: 3px var(--w-s3);
   border-radius: var(--w-r-pill);
+  box-shadow: var(--w-shadow-1);
   background: var(--w2-ground-2, var(--w-amber-soft));
   color: var(--w2-ink-2, var(--w-ink));
   font-size: 0.75rem;
