@@ -12,6 +12,37 @@ name: "r372 — dark: login → settings → داكن → dashboard"
 - launchApp:
     appId: ly.ulara.app
     clearState: true
+# r441: the DEV-CLIENT launcher hand-off (smoke-role.yaml's proven block,
+# same semantics): after a clear state the prebuilt debug build stops at
+# the Expo «Development Build» launcher and never reaches Metro, so the
+# scroll below can never find «ابدأ الآن» (run 50020554159 forensics: this
+# flow died at that scroll — «the dark flip journey failed» — while the
+# five-role journeys that carry the block all passed). The `when` guard
+# is a no-op on the release lane (no launcher there).
+- runFlow:
+    when:
+      visible: "Development Build"
+    commands:
+      - openLink: "ulara://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081"
+      - extendedWaitUntil:
+          visible: "ابدأ الآن|Continue|Go home"
+          timeout: 300000
+      - runFlow:
+          when:
+            visible: "Continue"
+          commands:
+            - tapOn: "Continue"
+      - extendedWaitUntil:
+          visible: "ابدأ الآن|Go home"
+          timeout: 60000
+      - runFlow:
+          when:
+            visible: "Go home"
+          commands:
+            - tapOn: "Close"
+      - extendedWaitUntil:
+          visible: "ابدأ الآن"
+          timeout: 120000
 - tapOn:
     text: "Wait"
     optional: true
@@ -40,6 +71,20 @@ name: "r372 — dark: login → settings → داكن → dashboard"
 - inputText: "${PASSWORD}"
 - hideKeyboard
 - tapOn: "دخول"
+# r441: the STUDENT fixture holds two memberships (the r436 multi-
+# institution seed) → the login lands on /select-institution, not the
+# role home, so the «حسابي» wait below can never pass without picking
+# the primary row first. Optional: single-membership accounts never see
+# the screen (smoke-role.yaml 2c, same selector).
+- tapOn:
+    text: "مساحة عمل أُلارا"
+    optional: true
+# r441: first-run tour defense (smoke-role.yaml 2b): on this lane the
+# five-role journey already completed the tour server-side; the optional
+# skip is a settled no-op when it never appears.
+- tapOn:
+    text: "تخطي"
+    optional: true
 - extendedWaitUntil:
     visible: "حسابي"
     timeout: 45000

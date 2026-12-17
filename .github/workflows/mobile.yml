@@ -749,6 +749,13 @@ jobs:
             cat adb-devices.txt >> logcat.txt 2>/dev/null || true
             wc -c logcat.txt || true
             cp -r "$HOME/.maestro/tests" maestro-debug 2>/dev/null || echo "(maestro debug output not found under \$HOME/.maestro/tests — no flow produced output)" > maestro-debug.txt || true
+            # r441: Maestro nests each flow's debug dir under the flow NAME;
+            # names carry ':' («r373 CI visual smoke — student: boot → …»),
+            # which upload-artifact rejects — the whole forensics artifact
+            # died AFTER collection on run 50020554159, making every failed
+            # leg's evidence unreachable. Sanitize the COPY (':' → '-'),
+            # never the source.
+            find maestro-debug -depth -name '*:*' 2>/dev/null | while IFS= read -r p; do d="${p%/*}"; b="${p##*/}"; mv -- "$p" "$d/${b//:/-}"; done || true
             grep -c . metro.log >> metro-summary.txt 2>/dev/null || echo "(metro.log empty — did the device ever request the bundle?)" > metro-summary.txt
             if [ -f fail.flag ]; then echo "::error::android-smoke-prebuilt stages failed — forensics are in the artifact"; exit 1; fi
       - name: Crash gate (logcat forensics — fails the job on signatures)
@@ -1138,6 +1145,13 @@ jobs:
             cat adb-devices.txt >> logcat.txt 2>/dev/null || true
             wc -c logcat.txt || true
             cp -r "$HOME/.maestro/tests" maestro-debug 2>/dev/null || echo "(maestro debug output not found under \$HOME/.maestro/tests — no flow produced output)" > maestro-debug.txt || true
+            # r441: Maestro nests each flow's debug dir under the flow NAME;
+            # names carry ':' («r373 CI visual smoke — student: boot → …»),
+            # which upload-artifact rejects — the whole forensics artifact
+            # died AFTER collection on run 50020554159, making every failed
+            # leg's evidence unreachable. Sanitize the COPY (':' → '-'),
+            # never the source.
+            find maestro-debug -depth -name '*:*' 2>/dev/null | while IFS= read -r p; do d="${p%/*}"; b="${p##*/}"; mv -- "$p" "$d/${b//:/-}"; done || true
             if [ -f fail.flag ]; then echo "::error::android-smoke stages failed — forensics are in the artifact"; exit 1; fi
       - name: Crash gate (logcat forensics — fails the job on signatures)
         # Deliberately OUTSIDE the emulator-runner script so it always

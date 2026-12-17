@@ -10,6 +10,37 @@ name: "r373 CI visual smoke — student: boot → login → dashboard"
 - launchApp:
     appId: ly.ulara.app
     clearState: true
+# r441: the DEV-CLIENT launcher hand-off (smoke-role.yaml's proven block,
+# same semantics): after a clear state the prebuilt debug build stops at
+# the Expo «Development Build» launcher and never reaches Metro, so the
+# scroll below can never find «ابدأ الآن» (run 50020554159 forensics: the
+# five-role journeys — which carry this block — all passed, while this
+# flow died at that scroll and the digit-ink guard read the launcher tree).
+# The `when` guard is a no-op on the release lane (no launcher there).
+- runFlow:
+    when:
+      visible: "Development Build"
+    commands:
+      - openLink: "ulara://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081"
+      - extendedWaitUntil:
+          visible: "ابدأ الآن|Continue|Go home"
+          timeout: 300000
+      - runFlow:
+          when:
+            visible: "Continue"
+          commands:
+            - tapOn: "Continue"
+      - extendedWaitUntil:
+          visible: "ابدأ الآن|Go home"
+          timeout: 60000
+      - runFlow:
+          when:
+            visible: "Go home"
+          commands:
+            - tapOn: "Close"
+      - extendedWaitUntil:
+          visible: "ابدأ الآن"
+          timeout: 120000
 - tapOn:
     text: "Wait"
     optional: true
@@ -39,6 +70,13 @@ name: "r373 CI visual smoke — student: boot → login → dashboard"
 # rename). Optional: single-membership accounts never see the screen.
 - tapOn:
     text: "مساحة عمل أُلارا"
+    optional: true
+# r441: the first-run tour defense (smoke-role.yaml's 2b): on this lane
+# the five-role journey already completed the tour server-side, but a
+# standalone run against a fresh DB would surface it — the optional skip
+# is a settled no-op when it never appears.
+- tapOn:
+    text: "تخطي"
     optional: true
 # the fresh-boot IME bounce (r372 item 08): a second launch re-forges the
 # task — the persisted session hydrates onto the role home.
