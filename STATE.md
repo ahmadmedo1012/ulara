@@ -463,3 +463,16 @@ A wide sweep across bundle, correctness, deadcode, and test surface on head `e09
 - **Runner re-read on `f1121b62` (CI run 50320354803):** completed = **7 success / 1 failure**; the 1 failure is the **License gate** (pre-existing, integrator-owned, 21 upstream metadata gaps — reported, not touched). **Typecheck is now green** (left the non-success list). Test (backend)/(frontend), Build, Axe light/dark, 3× E2E still in flight — the TZ-pin fix's runner confirmation lands once they settle.
 - **`Surface drift` skip explained:** it `needs: [test-frontend, test-backend]` and was skipped on `367da928` only because test-frontend FAILED there (the TZ-drift pin) — now fixed, so it runs. Consistent with the cancel-in-progress supersession noted earlier.
 - **Net:** no new agent-actionable defect found; the agent-actionable surface remains exhausted at this checkpoint. The sole runner RED is the integrator/owner-owned License gate.
+
+
+## r446 (cont.) — License gate RED traced to its EXACT originating commit (TD-11), not "vague upstream gaps"
+
+- **Precise root cause (the broad inspection paid off):** the License gate's 21 problems are NOT vague — they trace to ONE commit: `2c3014cc` *"chore: TD-11 — upgrade TypeScript to 7.1.2 + reanimated to 4.8.0"* (author `ember-lead <ember@ulara.local>`, 2026-12-18 13:00). That deliberate upgrade introduced BOTH failures:
+  - frontend `typescript` **5.9.3 → 7.1.2**: the TS-7 native port ships 20 `@typescript/typescript-<platform>@7.1.2` optionalDependencies whose package.json carries NO `license` field upstream → 20× "NO license metadata". TypeScript 5.9.3 ships NO platform binaries at all, so those 20 packages exist ONLY because of this pin.
+  - `apps/mobile` reanimated **→ 4.8.0**: react-native-reanimated@4.8.0 has NO license metadata (mobile-track-owned).
+- **Legitimate fix routes, all owner/integrator/lead-gated (none agent-actionable blind):**
+  1. **Revert TD-11** — undo the lead's deliberate major upgrade. Blast radius: frontend TS 7.x→5.x is a MAJOR downgrade AND TD-11 also edited frontend src (chartTheme.ts, AdminPages.tsx, OwnerAiPage.tsx) to adapt to TS 7, so a revert must undo those too. This is a product/lead decision, not a blind agent edit.
+  2. **Amend `scripts/gates/license-policy.json`** (`reviewed`/`unknown_reviewed`) — integrator-owned (AGENTS.md §4) AND the policy's own comment forbids "add an entry to force green."
+  3. **Fix upstream metadata** — impossible (the packages are upstream's).
+- **Functionally the upgrade is fine:** frontend typecheck:tests + full suite are green under TS 7.1.2 locally; only the license METADATA is the issue. So this is a policy/ownership decision, not a code defect.
+- **Conclusion:** the License gate is the sole runner RED and is genuinely lead/integrator-owned. The agent-actionable surface (tests, dead code, primitives, TZ pin, lint, design gates) is exhausted at this checkpoint; every remaining lever names the lead/integrator/owner. Reported precisely, not forced green.
