@@ -124,7 +124,10 @@ export const personStatusSchema = z
   .strict();
 
 // ─── appointments ──────────────────────────────────────────────────
-export const appointmentListSchema = paginationSchema.extend({
+// r444 (offset→cursor lane): the appointments browse joins the keyset
+// contract (the r395 pattern, additive — ?cursor= walks stably under
+// new/removed appointments; without it the window is byte-identical).
+export const appointmentListSchema = cursorPaginationSchema.extend({
   status: z.enum(['SCHEDULED', 'ACTIVE', 'ENDED', 'CANCELLED']).optional(),
   personId: z.string().cuid().optional(),
   orgUnitId: z.string().cuid().optional(),

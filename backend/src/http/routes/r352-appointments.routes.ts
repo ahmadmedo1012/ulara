@@ -21,7 +21,7 @@ import { requireInstitution } from '../middleware/institution.js';
 import { requireCapability } from '../middleware/requireCapability.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
-import { buildMeta } from '../../lib/pagination.js';
+import { pageWindow, pageResult } from '../../lib/pagination.js';
 import {
   appointmentConflicts,
   appointmentDatesValid,
@@ -50,7 +50,7 @@ const appointmentSelect = {
 router.get('/appointments', validate(appointmentListSchema, 'query'), async (req, res, next) => {
   try {
     const institutionId = req.institution!.id;
-    const { page, limit, status, personId, orgUnitId, positionId } = req.query as unknown as z.infer<typeof appointmentListSchema>;
+    const { page, limit, cursor, status, personId, orgUnitId, positionId } = req.query as unknown as z.infer<typeof appointmentListSchema>;
     const where: Prisma.PositionAppointmentWhereInput = {
       institutionId,
       ...(status ? { status } : {}),
@@ -68,12 +68,14 @@ router.get('/appointments', validate(appointmentListSchema, 'query'), async (req
           position: { select: { id: true, code: true, titleAr: true, titleEn: true, category: true } },
           orgUnit: { select: { id: true, nameAr: true, type: true } },
         },
-        orderBy: { startDate: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: startDate desc keeps the browse order; the id tiebreaker is
+        // the deterministic cursor seat (start dates can tie).
+        orderBy: [{ startDate: 'desc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) {
     next(e);
   }

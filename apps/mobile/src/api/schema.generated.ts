@@ -13519,6 +13519,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     status?: "SCHEDULED" | "ACTIVE" | "ENDED" | "CANCELLED";
                     personId?: string;
                     orgUnitId?: string;
