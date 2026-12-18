@@ -46,7 +46,7 @@ import {
 } from '../../hooks/useResources';
 import { EXAM_KIND_LABEL, courseIcon, courseTint } from '../../lib/courseMeta';
 import { countAr } from '../../lib/format';
-import { tripoliWeekday } from '../../lib/calendar';
+import { tripoliWeekday, tripoliDayKey } from '../../lib/calendar';
 import { formatInt, formatNum, formatDate, formatTime, formatPctValue } from '../../utils/numbers';
 /* R319 C1-C — the visible-text hygiene layer (§B2 seed leaks + §E-10):
    no raw revision codes, no placeholder test names, ONE numeral system
@@ -129,8 +129,15 @@ export function classWhenMs(
   c: { when: 'today' | 'tomorrow'; startTime: string },
   now: Date = new Date(),
 ): number {
-  const day = new Date(now);
-  if (c.when === 'tomorrow') day.setDate(day.getDate() + 1);
+  /* r443 — «today»/«tomorrow» follow the audience civil day, not the
+     device calendar: a Sunday 23:00 UTC instant is Monday 01:00 in
+     Tripoli, so the agenda must answer the Libyan day. The wall-clock
+     hour still rides the device's locale-neutral setHours (the API
+     sends HH:MM wall times against the audience zone, which is UTC+2
+     without DST — the same offset the backend uses). */
+  const [ty, tm, td] = tripoliDayKey(now).split('-').map(Number) as [number, number, number];
+  const day = new Date(Date.UTC(ty, tm - 1, td));
+  if (c.when === 'tomorrow') day.setUTCDate(day.getUTCDate() + 1);
   const parts = c.startTime.split(':');
   const h = Number(parts[0]);
   const m = Number(parts[1]);
@@ -139,9 +146,9 @@ export function classWhenMs(
     Number.isFinite(h) && Number.isFinite(m) &&
     h >= 0 && h < 24 && m >= 0 && m < 60;
   if (wellFormed) {
-    day.setHours(h, m, 0, 0);
+    day.setUTCHours(h, m, 0, 0);
   } else {
-    day.setHours(23, 59, 59, 999);
+    day.setUTCHours(23, 59, 59, 999);
   }
   return day.getTime();
 }
