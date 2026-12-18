@@ -32,7 +32,7 @@ import { authMiddleware } from '../middleware/auth.js';
 import { requireInstitution } from '../middleware/institution.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
-import { buildMeta } from '../../lib/pagination.js';
+import { pageWindow, pageResult } from '../../lib/pagination.js';
 import {
   COUNCIL_TRANSITIONS, MINUTES_TRANSITIONS, RESOLUTION_TRANSITIONS, transitionAllowed,
 } from '../../lib/lifecycle-rules.js';
@@ -149,7 +149,7 @@ async function audit(
 // ── councils ───────────────────────────────────────────────────────
 router.get('/councils', validate(councilListSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, q, type, status } = req.query as unknown as z.infer<typeof councilListSchema>;
+    const { page, limit, cursor, q, type, status } = req.query as unknown as z.infer<typeof councilListSchema>;
     const where: Prisma.CouncilWhereInput = {
       institutionId: req.institution!.id,
       ...(type ? { type } : {}),
@@ -161,18 +161,20 @@ router.get('/councils', validate(councilListSchema, 'query'), async (req, res, n
       prisma.council.findMany({
         where,
         include: { _count: { select: { memberships: true, meetings: true } } },
-        orderBy: { createdAt: 'asc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: createdAt asc keeps the browse order; the id tiebreaker is
+        // the deterministic cursor seat (created values can tie).
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
+    const paged = pageResult(data, { page, limit, cursor }, total);
     res.json({
-      data: data.map(({ _count, ...council }) => ({
+      data: paged.rows.map(({ _count, ...council }) => ({
         ...council,
         membershipCount: _count.memberships,
         meetingCount: _count.meetings,
       })),
-      meta: buildMeta(page, limit, total),
+      meta: paged.meta,
     });
   } catch (e) {
     next(e);
@@ -390,18 +392,20 @@ router.post(
 router.get('/councils/:id/meetings', validate(meetingListSchema, 'query'), async (req, res, next) => {
   try {
     const council = await requireCouncil(req.institution!.id, req.params.id!);
-    const { page, limit } = req.query as unknown as z.infer<typeof meetingListSchema>;
+    const { page, limit, cursor } = req.query as unknown as z.infer<typeof meetingListSchema>;
     const where = { councilId: council.id };
     const [total, data] = await Promise.all([
       prisma.councilMeeting.count({ where }),
       prisma.councilMeeting.findMany({
         where,
-        orderBy: { scheduledAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: scheduledAt desc keeps the browse order; the id tiebreaker
+        // is the deterministic cursor seat (scheduled times can tie).
+        orderBy: [{ scheduledAt: 'desc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) {
     next(e);
   }

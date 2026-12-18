@@ -162,7 +162,10 @@ export const appointmentCancelSchema = z
   .strict();
 
 // ─── councils ──────────────────────────────────────────────────────
-export const councilListSchema = paginationSchema.extend({
+// r444 (offset→cursor lane): the councils browse joins the keyset contract
+// (the r395 pattern, additive — ?cursor= walks stably under new/removed
+// councils; without it the window is byte-identical).
+export const councilListSchema = cursorPaginationSchema.extend({
   type: z
     .enum([
       'UNIVERSITY_COUNCIL', 'FACULTY_COUNCIL', 'DEPARTMENT_COUNCIL',
@@ -310,7 +313,10 @@ export const councilDocumentCreateSchema = z
   .strict();
 
 // r352 hardening §7.4 — paginated council meetings list.
-export const meetingListSchema = paginationSchema.extend({}).strict();
+// r444 (offset→cursor lane): the meetings browse joins the keyset contract
+// (additive — ?cursor= walks stably under new/removed meetings; without it
+// the window is byte-identical).
+export const meetingListSchema = cursorPaginationSchema.extend({}).strict();
 
 // ─── learners (r352 hardening §5 — the generalized learner) ────────
 export const learnerListSchema = paginationSchema.extend({

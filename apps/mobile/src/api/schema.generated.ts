@@ -11730,6 +11730,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     type?: "UNIVERSITY_COUNCIL" | "FACULTY_COUNCIL" | "DEPARTMENT_COUNCIL" | "SCIENTIFIC_COUNCIL" | "INSTITUTE_COUNCIL" | "DISCIPLINARY_COUNCIL" | "STANDING_COMMITTEE" | "OTHER";
                     status?: "ACTIVE" | "DISSOLVED" | "CANCELLED";
                 };
@@ -12091,6 +12092,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                 };
                 header?: never;
                 path?: never;
