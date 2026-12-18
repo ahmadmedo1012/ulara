@@ -301,6 +301,7 @@ export default function Pillars() {
           start: 'top top',
           end: () => `+=${Math.max(1, dist())}`,
           pin: true,
+          pinType: 'transform',
           scrub: 0.4,
           snap: {
             snapTo: 1 / Math.max(1, n - 1),

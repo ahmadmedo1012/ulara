@@ -108,6 +108,7 @@ export default function ProductWindows() {
         start: 'top top',
         end: () => `+=${window.innerHeight * 2.6}`,
         pin: true,
+        pinType: 'transform',
         onUpdate: (self) => {
           if (manualRef.current) return;
           const idx = Math.min(TABS.length - 1, Math.floor(self.progress * TABS.length));

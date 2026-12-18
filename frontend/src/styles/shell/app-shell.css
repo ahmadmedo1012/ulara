@@ -153,7 +153,12 @@
 .has-shell .sidebar-brand-name {
   font-family: var(--font-monumental);
   font-size: 34px;
-  line-height: 0.9;
+  /* r445: was line-height 0.9 — the 34px monumental glyph extent (~51px
+     with Arabic diacritics) overflowed the 30.6px line box, and the
+     overflow:hidden + ellipsis rule (layout.css) clipped it 11px above /
+     9px below (the r155d descender-clipping defect class). Inheriting
+     --lh-base (1.65 → 56px box) contains the glyphs; r155d precedent. */
+  line-height: var(--lh-base);
   letter-spacing: 0;
   color: var(--w-ink);
 }
