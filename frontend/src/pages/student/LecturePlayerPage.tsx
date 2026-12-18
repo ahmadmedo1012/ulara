@@ -1131,7 +1131,7 @@ export default function LecturePlayerPage() {
               so the sticky column tracks the video without a wall of
               cards; the keyboard legend lives behind «?» (and the
               inline strip under the panel on fine pointers). */}
-          <div className="tabs lecture-tabs" role="tablist" aria-label="أقسام غرفة الدرس" onKeyDown={(e) => {
+          <div className="tabs lecture-tabs" role="tablist" aria-label="أقسام غرفة المحاضرة" onKeyDown={(e) => {
             const tabs = ['outline', 'transcript', 'notes'] as const;
             const idx = tabs.indexOf(panelTab);
             let target: (typeof tabs)[number] | undefined | null = null;

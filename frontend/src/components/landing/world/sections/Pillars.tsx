@@ -70,7 +70,7 @@ const PILLARS: readonly Pillar[] = [
     kicker: 'بيئة العمل الرقمية',
     claim: 'أدوات الجامعة في لوحةٍ واحدة',
     body: 'الجداول والحضور والمختبرات والإعلانات تعمل كنظامٍ واحد متصل.',
-    link: { to: '/campus', label: 'استكشف بيئة العمل' },
+    link: { to: '/campus', label: 'جرّب المنصّة' },
   },
   {
     kind: 3,
