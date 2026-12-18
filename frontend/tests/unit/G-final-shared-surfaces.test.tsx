@@ -294,7 +294,7 @@ describe('G · ai.css — the chat controls meet the 44px touch floor on every d
       ai.match(new RegExp(`^${sel.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&')} \\{[^}]*\\}`, 'm'))?.[0] ?? '';
     /* The floor seats may pin the literal or ride the design token
        (its fallback IS 44px) — both are the same floor. */
-    const floor44 = /min-block-size: (?:44px|var\(--touch-floor(?:, 44px)?\));/;
+    const floor44 = /min-block-size: (?:44px|var\(--(?:touch-floor|w-touch)(?:, 44px)?\));/;
     expect(topRule('.ai-surface .chat-input')).toMatch(floor44);
     expect(topRule('.ai-surface .chat-send')).toMatch(floor44);
     expect(topRule('.ai-surface .ai-quick-chip')).toMatch(floor44);

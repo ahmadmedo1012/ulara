@@ -20,8 +20,8 @@ describe('stage2 wave2 — settings prose link touch floor', () => {
   it('keeps the floor outside any max-width media query', () => {
     const rule = css.match(/\.set-note a, \.inst-crumb a\s*\{[^}]*\}/);
     expect(rule).not.toBeNull();
-    expect(rule![0]).toContain('min-block-size: var(--touch-floor, 44px)');
-    expect(rule![0]).toContain('min-inline-size: var(--touch-floor, 44px)');
+    expect(rule![0]).toContain('min-block-size: var(--w-touch, 44px)');
+    expect(rule![0]).toContain('min-inline-size: var(--w-touch, 44px)');
     // The rule must not be the old phone-only copy.
     expect(css).not.toMatch(/@media \(max-width: 767px\) \{\s*\.set-note a/);
   });

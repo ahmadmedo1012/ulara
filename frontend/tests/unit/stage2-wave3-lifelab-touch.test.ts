@@ -18,7 +18,7 @@ describe('stage2 wave3 — life lab footer touch floor', () => {
   });
 
   it('gives the footer link a 44px block floor', () => {
-    expect(css).toMatch(/\.ll-foot a\s*\{[^}]*min-block-size:\s*var\(--touch-floor,\s*44px\)/);
+    expect(css).toMatch(/\.ll-foot a\s*\{[^}]*min-block-size:\s*var\(--w-touch,\s*44px\)/);
   });
 
   it('centers the glyph inline-flex without moving paint', () => {

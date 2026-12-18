@@ -19,7 +19,7 @@ describe('stage2 wave1 — design lab footer touch floor', () => {
   });
 
   it('gives the footer link a 44px block floor', () => {
-    expect(css).toMatch(/\.r323d-foot a\s*\{[^}]*min-block-size:\s*var\(--touch-floor,\s*44px\)/);
+    expect(css).toMatch(/\.r323d-foot a\s*\{[^}]*min-block-size:\s*var\(--w-touch,\s*44px\)/);
   });
 
   it('centers the glyph inside the grown hit area (inline-flex, no paint shift)', () => {
