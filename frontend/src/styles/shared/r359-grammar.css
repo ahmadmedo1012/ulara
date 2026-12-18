@@ -488,8 +488,11 @@ a.sg-row-link {
   .sg-table tbody th::before {
     content: attr(data-label);
     font-family: var(--font-mono);
-    font-size: var(--fs-mono-xs);
-    letter-spacing: 0;  /* r410: the data-labels are Arabic («الطالب», «الدرجة») — tracking breaks joining; the mono voice stays in the family/size */
+    /* r444: the data-labels are Arabic («الطالب», «الدرجة») — the 11px mono
+       rung is the Latin micro-label register; Arabic needs the 13px caption
+       floor. The mono voice stays in the family; letter-spacing stays 0. */
+    font-size: var(--w-fs-caption);
+    letter-spacing: 0;
     text-transform: uppercase;
     color: var(--text-secondary);
   }
@@ -729,7 +732,10 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0; }  /* r410: Arabic joining is s
 .pf-breadcrumbs ol li a,
 .pf-breadcrumbs ol li span {
   font-family: var(--font-mono);
-  font-size: var(--fs-mono-xs);
+  /* r444: the trail is ARABIC real content («لوحة إدارة المؤسسة», «الطلاب»)
+     — the 11px mono rung is the Latin micro-label register; Arabic text
+     needs the 13px caption floor (matches the r305ao 13px-floor intent). */
+  font-size: var(--w-fs-caption);
   letter-spacing: 0;  /* r410: Arabic breadcrumbs — never tracked */
   color: var(--text-secondary);
 }
@@ -781,7 +787,10 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0; }  /* r410: Arabic joining is s
 .pf-stat-hint {
   order: 3;
   font-family: var(--font-mono);
-  font-size: var(--fs-mono-xs);
+  /* r444: the hint is Arabic real content («1,042 طالبًا · 137 أستاذًا») —
+     the 11px mono rung is the Latin micro-label register; Arabic needs the
+     13px caption floor. The tabular figures keep the mono voice. */
+  font-size: var(--w-fs-caption);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }

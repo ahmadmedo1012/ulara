@@ -795,7 +795,10 @@
 }
 .td-hero-date {
   font-family: var(--font-mono);
-  font-size: var(--fs-mono-xs);
+  /* r444: the weekday+date is ARABIC real content («الجمعة · 18 ديسمبر») —
+     the 11px mono rung is the Latin micro-label register; Arabic text needs
+     the 13px caption floor (the r440 mobile-floor law applied to the shell). */
+  font-size: var(--w-fs-caption);
   letter-spacing: 0;  /* r410: the weekday+date is Arabic — never tracked */
   color: var(--text-muted);
   white-space: nowrap;
