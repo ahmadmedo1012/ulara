@@ -1009,7 +1009,7 @@ export default function DesignPage(): React.JSX.Element {
             states (hover/pressed) live on the interactive cells — a
             reader feels them; the matrix pins the non-pointer seats
             (selected/disabled/loading/invalid) so the gate sees them. */}
-        <Section index="18" title="مصفوفة الحالات الموحّدة" note="r393. عائلة × حالة على سجل واحد: طبقة التحويم 5% والضغط 8% من التوكنات · التحديد مقعد --accent-soft · التحميل/العجز بمقعديهما">
+        <Section index="20" title="مصفوفة الحالات الموحّدة" note="r393. عائلة × حالة على سجل واحد: طبقة التحويم 5% والضغط 8% من التوكنات · التحديد مقعد --accent-soft · التحميل/العجز بمقعديهما">
           <div className="r323d-grid">
             <Cell label="Button. ساكن · محمّل · معطّل">
               <div className="r323d-row">
