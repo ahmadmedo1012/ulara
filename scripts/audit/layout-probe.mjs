@@ -45,6 +45,11 @@ const SURFACES = [
   { name: 'owner-users', url: '/owner/users', role: 'OWNER' },
   { name: 'owner-activity', url: '/owner/activity', role: 'OWNER' },
   { name: 'settings', url: '/settings', role: 'STUDENT' },
+  /* r445 — the routed system/error sheets (guest-visible) */
+  { name: 'page-404', url: '/404', role: 'guest' },
+  { name: 'page-500', url: '/500', role: 'guest' },
+  { name: 'page-403', url: '/403', role: 'guest' },
+  { name: 'maintenance', url: '/maintenance', role: 'guest' },
 ];
 
 const WIDTHS = [
