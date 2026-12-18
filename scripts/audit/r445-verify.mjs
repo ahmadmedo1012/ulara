@@ -49,6 +49,18 @@ const SURFACES = [
   { name: 'owner-dashboard', url: '/owner/dashboard', role: 'OWNER' },
   { name: 'institution', url: '/institution', role: 'OWNER' },
   { name: 'settings', url: '/settings', role: 'STUDENT' },
+  { name: 'student-exams', url: '/student/exams', role: 'STUDENT' },
+  { name: 'student-training', url: '/student/training', role: 'STUDENT' },
+  { name: 'student-achievements', url: '/student/achievements', role: 'STUDENT' },
+  { name: 'student-community', url: '/student/community', role: 'STUDENT' },
+  { name: 'student-colleges', url: '/student/colleges', role: 'STUDENT' },
+  { name: 'teacher-exams', url: '/teacher/exams', role: 'TEACHER' },
+  { name: 'admin-students', url: '/admin/students', role: 'ADMIN' },
+  { name: 'owner-institutions', url: '/owner/institutions', role: 'OWNER' },
+  { name: 'forgot-password', url: '/auth/forgot-password', role: 'guest' },
+  { name: 'error-403', url: '/403', role: 'guest' },
+  { name: 'universities', url: '/universities', role: 'guest' },
+  { name: 'maintenance', url: '/maintenance', role: 'guest' },
   { name: 'not-found', url: '/r445-no-such-route', role: 'guest' },
 ];
 const VIEWPORTS = [
