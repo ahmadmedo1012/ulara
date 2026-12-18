@@ -2701,16 +2701,20 @@ export interface paths {
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    page?: number;
+                    limit?: number;
+                    q?: string;
+                    cursor?: string;
+                    unitId?: string;
+                    userId?: string;
+                    includeSubtree?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["r352UnitCapabilitiesunitCapabilitiesListQuerySchema"];
-                };
-            };
+            requestBody?: never;
             responses: {
                 /** @description Success envelope `{ data }` */
                 200: {
@@ -29642,16 +29646,6 @@ export interface components {
         teacherverifyTeacherSchema: {
             verified: boolean;
             notes?: string;
-        };
-        r352UnitCapabilitiesunitCapabilitiesListQuerySchema: {
-            /** @default 1 */
-            page: number;
-            /** @default 20 */
-            limit: number;
-            q?: string;
-            unitId?: string;
-            userId?: string;
-            includeSubtree?: string;
         };
         permissionssetOverrideSchema: {
             /** @enum {string} */

@@ -43,8 +43,7 @@ import { assertCapabilityForUnit, assertCapabilityIn, callerAuthorityCoversUnit 
 import { assertOrgUnitInInstitution } from '../../lib/tenant-guards.js';
 import { isPrismaWriteConflictOrDeadlock } from '../../lib/prisma-errors.js';
 import { unitCapabilityGrantCreateSchema } from '../../modules/r352/dto.js';
-import { paginationSchema } from '../../lib/pagination.js';
-import { buildMeta } from '../../lib/pagination.js';
+import { cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagination.js';
 
 const router = Router();
 
@@ -316,7 +315,10 @@ router.post(
  * closed on junk — the same ruling as PUSH_ENABLED in env.ts.
  * Exported for DB-free tests (tests/modules/unit-capabilities-query.test.ts).
  */
-export const unitCapabilitiesListQuerySchema = paginationSchema.extend({
+// r444 (offset→cursor lane): the grants browse joins the keyset contract
+// (the r395 pattern, additive — ?cursor= walks stably under new/removed
+// grants; without it the window is byte-identical).
+export const unitCapabilitiesListQuerySchema = cursorPaginationSchema.extend({
   unitId: z.string().trim().min(1).optional(),
   userId: z.string().trim().min(1).optional(),
   includeSubtree: z.stringbool().catch(false).default(false).optional(),
@@ -326,7 +328,11 @@ router.get(
   '/admin/unit-capabilities',
   requireCapability('UNIT_CAPABILITIES_ASSIGN'),
   requireInstitutionUnlessOwner,
-  validate(unitCapabilitiesListQuerySchema),
+  // r444: this route reads QUERY params, so validate must target 'query'
+  // (the default source is 'body' — every other r352 list route passes
+  // 'query' explicitly). Without it req.query is never coerced, leaving
+  // page/limit as strings (the cursor window would concat, not add).
+  validate(unitCapabilitiesListQuerySchema, 'query'),
   async (req, res, next) => {
     try {
       const scope = resolveAdminInstitutionScope(req);
@@ -338,8 +344,8 @@ router.get(
         );
       }
       if (scope.explicit) await assertOwnerTargetInstitution(scope.institutionId);
-      const { page, limit, q, unitId, userId, includeSubtree } = req.query as unknown as {
-        page: number; limit: number; q?: string; unitId?: string; userId?: string; includeSubtree?: boolean;
+      const { page, limit, cursor, q, unitId, userId, includeSubtree } = req.query as unknown as {
+        page: number; limit: number; cursor?: string; q?: string; unitId?: string; userId?: string; includeSubtree?: boolean;
       };
 
       let unitIds: string[] | null = null;
@@ -387,12 +393,14 @@ router.get(
         prisma.unitCapabilityGrant.findMany({
           where,
           include: GRANT_INCLUDE,
-          orderBy: { createdAt: 'desc' },
-          skip: (page - 1) * limit,
-          take: limit,
+          // r444: createdAt desc keeps the browse order; the id tiebreaker
+          // is the deterministic cursor seat (created values can tie).
+          orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+          ...pageWindow({ page, limit, cursor }),
         }),
       ]);
-      res.json({ data, meta: buildMeta(page, limit, total) });
+      const paged = pageResult(data, { page, limit, cursor }, total);
+      res.json({ data: paged.rows, meta: paged.meta });
     } catch (e) {
       next(e);
     }

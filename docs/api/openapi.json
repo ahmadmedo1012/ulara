@@ -3256,16 +3256,74 @@
           }
         },
         "security": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/r352UnitCapabilitiesunitCapabilitiesListQuerySchema"
-              }
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "unitId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "includeSubtree",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
-        }
+        ]
       }
     },
     "/api/v1/admin/unit-capabilities/{id}/revoke": {
@@ -30649,39 +30707,6 @@
         "additionalProperties": false,
         "x-source-ident": "teacher.routes.ts#verifyTeacherSchema"
       },
-      "r352UnitCapabilitiesunitCapabilitiesListQuerySchema": {
-        "type": "object",
-        "properties": {
-          "page": {
-            "default": 1,
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "maximum": 9007199254740991
-          },
-          "limit": {
-            "default": 20,
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "maximum": 100
-          },
-          "q": {
-            "type": "string",
-            "maxLength": 120
-          },
-          "unitId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "userId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "includeSubtree": {
-            "type": "string"
-          }
-        },
-        "x-source-ident": "r352-unit-capabilities.routes.ts#unitCapabilitiesListQuerySchema"
-      },
       "permissionssetOverrideSchema": {
         "type": "object",
         "properties": {
@@ -35342,7 +35367,7 @@
   },
   "x-generator": {
     "tool": "backend/scripts/generate-openapi.ts (hand-rolled: express-stack walk + zod-v3 walker)",
-    "generatedAt": "2026-12-18T12:02:06.120Z",
+    "generatedAt": "2026-12-18T12:11:24.714Z",
     "operationCount": 391,
     "pathCount": 318,
     "contractSnapshotCovered": 13,
