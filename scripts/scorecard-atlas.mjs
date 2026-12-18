@@ -11,8 +11,10 @@ const EV = path.join(os.homedir(), 'ulara-evidence', 'r411', 'atlas');
 mkdirSync(EV, { recursive: true });
 
 const { chromium } = await import('playwright-core');
-const exe = '/home/z/.cache/ms-playwright/chromium-1200/chrome-linux64/chrome';
-const b = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'] });
+// Resolve the cached chromium from the installed playwright-core. The old
+// hardcoded /home/z path came from a different machine and pinned revision
+// 1200, which is not installed here.
+const b = await chromium.launch({ args: ['--no-sandbox'] });
 
 const SURFACES = [
   { id: 'landing',    url: '/' },

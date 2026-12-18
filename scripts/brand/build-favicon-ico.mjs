@@ -13,10 +13,15 @@ import { createRequire } from 'node:module';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const reqS = createRequire('/home/z/.npm-global/lib/node_modules/sharp/');
+import { fileURLToPath } from 'node:url';
+
+// Resolve sharp from this repo's own node_modules (the old /home/z path came
+// from a different machine). fileURLToPath, NOT .pathname: the pathname stays
+// percent-encoded, so a repo dir with non-ASCII characters resolves wrong.
+const reqS = createRequire(new URL('../../package.json', import.meta.url));
 const sharp = reqS('sharp');
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+const ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const SVG = path.join(ROOT, 'frontend/public/favicon.svg');
 const OUT = path.join(ROOT, 'frontend/public/favicon.ico');
 

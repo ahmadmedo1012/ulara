@@ -51,7 +51,7 @@ import { ROLE_USERS } from '../../frontend/tests/e2e/fixtures/api-fixtures.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BASE = (process.env.CSS_COVERAGE_URL ?? 'http://localhost:5173').replace(/\/+$/, '');
-const FULL_OUT = process.env.CSS_COVERAGE_FULL ?? '/home/z/ulara-lab/css-coverage-full.json';
+const FULL_OUT = process.env.CSS_COVERAGE_FULL ?? resolve(HERE, '../../.work/css-coverage-full.json');
 const SUMMARY_OUT = resolve(HERE, '../../docs/design/css-coverage.json');
 const CKPT_OUT = FULL_OUT.replace(/\.json$/, '') + '.ckpt.json';
 

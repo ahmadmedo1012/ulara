@@ -80,8 +80,10 @@ async function staticScan() {
 
 async function liveAudit() {
   const { chromium } = await import('playwright-core');
-  const exe = '/home/z/.cache/ms-playwright/chromium-1200/chrome-linux64/chrome';
-  const b = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'] });
+  // Resolve the browser from the installed playwright-core. The old hardcoded
+  // /home/z path came from a different machine and pinned revision 1200, which
+  // is not installed here — launch() resolves the cached chromium for 1.65.2.
+  const b = await chromium.launch({ args: ['--no-sandbox'] });
   const out = [];
   try {
     for (const vp of viewports) {
