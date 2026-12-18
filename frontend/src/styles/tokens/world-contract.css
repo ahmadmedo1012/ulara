@@ -1,121 +1,81 @@
-/* ULARA WORLD CONTRACT v1
-   Path: frontend/src/styles/tokens/world-contract.css
-   IDENTICAL, byte for byte, in all four lanes (git merges identical additions cleanly).
-   Only lane 1 may extend it later (additive). Dark selector: if the repo uses a different
-   dark-theme hook than [data-theme="dark"], change ONLY the selector, never a name. */
+/* ULARA WORLD CONTRACT v2 — heronai colour language (r446 repaint)
+   Near-monochrome neutral ladder, ONE violet accent. Dark default aesthetic.
+   Old variable names retained and mapped to new values. */
 :root {
-  /* paper and ink */
-  --w-paper: #FBF6EC;   --w-paper-2: #F4ECDC;   --w-paper-3: #EBE0CB;
-  /* r410: the surface reseat moves HOME (was re-forced in world/fixes.css
-     §8): #FFFDF8 is the shipped paper-adjacent card ground — the pure
-     #FFFFFF never survived the fix round, so the contract carries the
-     measured truth. Dark keeps #1F1A3A (identical to the old reseat). */
-  --w-surface: #FFFDF8; --w-surface-2: #FFFCF6;
-  --w-ink: #1E1A3C;     --w-ink-2: #4B4768;     --w-ink-3: #66627F;
-  /* r401 integrator: --w-ink-3 was re-keyed #76728F → #6F6B8A (4.70:1) on
-     paper in the r401 notes, but the SHIPPED value is #66627F (5.39:1 on
-     paper, measured — one step darker, still the AA body/meta text seat;
-     --neutral-500/--text-muted alias to it). Dark keeps #9A94B3 (6.38:1). */
-  --w-line: rgb(30 26 60 / 0.10);  --w-line-strong: rgb(30 26 60 / 0.18);
+  /* paper and ink (light theme default) */
+  --w-paper: #FFFFFF;   --w-paper-2: #FAFAFA;   --w-paper-3: #F5F5F5;
+  --w-surface: #F5F5F5; --w-surface-2: #FFFFFF;
+  --w-ink: #0A0A0A;     --w-ink-2: #404040;     --w-ink-3: #737373;
+  --w-line: #E5E5E5;  --w-line-strong: #D4D4D4;
   /* signals */
-  --w-amber: #F29A1F;   --w-amber-deep: #B8680A; --w-amber-soft: #FDE8C4;
-  /* r401 integrator: the AA amber TEXT seats (the signal amber #F29A1F is 2.2:1 on paper —
-     never for text). TEXT ≥4.5:1 measured: light #8A4E05 = 6.14:1, dark #F29A1F = 8.28:1.
-     HOVER = the amber text/link hover rung (light darkens, dark brightens). */
-  --w-amber-text: #8A4E05;  --w-amber-hover: #7E4704;
-  /* r401 integrator: the theme-stable READABLE ink ON the amber fill
-     (--accent-fg / --text-on-accent ride this). --w-ink flips per theme,
-     so in dark it resolves #F5EFE2 on amber ≈ 1.74:1 — invisible. The
-     amber fill is near-identical in both themes, so its text ink is one
-     constant: light ink #1E1A3C on light amber = 7.57:1, on dark amber
-     #F5A93A = 8.35:1. */
-  --w-ink-on-amber: #1E1A3C;
-  /* r427 (GLM): the deep-band stage register — the r422→r424 landing
-     story's dark theatre (pillars deep bands, their cream type, glass
-     hairlines and glow shadows). The values are the shipped literals,
-     now named so every consumer flows through the token system; the
-     alpha variants ride color-mix(in srgb, var(--x) N%, transparent)
-     at the consumer, which computes to the exact shipped color. */
-  --w-deep-1: #211a45;  --w-deep-2: #171233;  --w-deep-3: #120e29;
-  --w-deep-4: #262052;  --w-deep-5: #1b1538;
-  --w-cream: #f7f0e1;   --w-cream-soft: #f3ecdd;
-  --w-amber-bright: #ffc65c;
-  --w-white: #ffffff;   /* the glass overlays' pure white (the press rungs carry the same literal) */
-  --w-void: #050218;    /* the deep-band glow/elevation shadow tone */
-  --w-royal: #2540D9;   --w-royal-soft: #E4E9FF;          /* links and info only */
-  --w-ok: #1F8F5F;      --w-ok-soft: #DDF3E8;
-  --w-ok-text: #14684A;
-  --w-danger: #C23A3A;  --w-danger-soft: #FBE3E1;
-  /* r410: the AA danger TEXT twin — completes the signal-tier pattern the
-     contract already set for amber/ok (--w-amber-text / --w-ok-text): the
-     raw --w-danger #C23A3A measures 4.34:1 on the danger-soft chip ground
-     (sub-AA for the 11–13px badge labels); the text twin clears AA on
-     both grounds in both themes, measured:
-     light #9E2F2F = 6.72:1 on paper / 5.9:1 on danger-soft;
-     dark  #F0807F = 6.39:1 on surface / 5.82:1 on danger-soft. */
-  --w-danger-text: #9E2F2F;
-  /* decorative shape palette (never for text) */
-  --w-shape-peach: #F6B7A0; --w-shape-mint: #A3DBC6; --w-shape-lilac: #C2B5F4;
-  --w-shape-sky: #A8CCF6;   --w-shape-sun: #F7D774;  --w-shape-ink: #2B2654;
+  --w-amber: #6A3FC4;   --w-amber-deep: #5B34A8; --w-amber-soft: #EDE9F7;
+  --w-amber-text: #6A3FC4;  --w-amber-hover: #5B34A8;
+  --w-ink-on-amber: #FFFFFF;
+  /* deep theatre (kept for landing dark bands) */
+  --w-deep-1: #141414;  --w-deep-2: #0A0A0A;  --w-deep-3: #050505;
+  --w-deep-4: #1A1A1A;  --w-deep-5: #141414;
+  --w-cream: #FFFFFF;   --w-cream-soft: #F5F5F5;
+  --w-amber-bright: #A78BFA;
+  --w-white: #FFFFFF;
+  --w-void: #050505;
+  --w-royal: #3898EC;   --w-royal-soft: #DBEAFE;
+  --w-ok: #16A34A;      --w-ok-soft: #DCFCE7;
+  --w-ok-text: #15803D;
+  --w-danger: #EF4444;  --w-danger-soft: #FEE2E2;
+  --w-danger-text: #B91C1C;
+  /* decorative shape palette (neutralized) */
+  --w-shape-peach: #E5E5E5; --w-shape-mint: #E5E5E5; --w-shape-lilac: #EDE9F7;
+  --w-shape-sky: #DBEAFE;   --w-shape-sun: #FEF3C7;  --w-shape-ink: #0A0A0A;
   /* radii */
-  --w-r-xs: 8px; --w-r-sm: 12px; --w-r-md: 16px; --w-r-lg: 22px; --w-r-xl: 32px; --w-r-pill: 999px;
-  /* spacing, 4 px base */
+  --w-r-xs: 8px; --w-r-sm: 12px; --w-r-md: 16px; --w-r-lg: 24px; --w-r-xl: 32px; --w-r-pill: 999px;
+  /* spacing */
   --w-s1: 4px; --w-s2: 8px; --w-s3: 12px; --w-s4: 16px; --w-s5: 24px; --w-s6: 32px;
   --w-s7: 48px; --w-s8: 64px; --w-s9: 96px; --w-s10: 128px;
-  /* type scale (Arabic leading is generous on purpose).
-     r401 integrator — ONE ROOT ANCHOR: the rungs move from rem to px/floor
-     (the repo's own convention) with IDENTICAL computed values to the old
-     16px-root reading (1rem → 16px …), so the world contract holds ONE size
-     truth on every page regardless of the app fluid root (tokens.css §R313).
-     The vw clamps keep the same midpoint ratios as before. */
+  /* type scale */
   --w-fs-caption: 13px; --w-lh-caption: 1.7;
   --w-fs-body: 16px;    --w-lh-body: 1.8;
   --w-fs-lead: 19px;    --w-lh-lead: 1.7;
   --w-fs-h4: 22px;      --w-lh-h4: 1.45;
   --w-fs-h3: 28px;      --w-lh-h3: 1.4;
-  /* the app-frame masthead rung (lane-3 request): between h3 and h2 */
   --w-fs-masthead: clamp(28px, 2.4vw, 34px); --w-lh-masthead: 1.35;
   --w-fs-h2: clamp(28px, 3.4vw, 40px);  --w-lh-h2: 1.35;
   --w-fs-h1: clamp(34px, 5vw, 56px);    --w-lh-h1: 1.3;
   --w-fs-display: clamp(44px, 7.5vw, 88px); --w-lh-display: 1.3;
   /* elevation */
-  --w-shadow-1: 0 1px 0 rgb(30 26 60 / 0.04), 0 6px 18px -10px rgb(30 26 60 / 0.18);
-  --w-shadow-2: 0 2px 0 rgb(30 26 60 / 0.04), 0 18px 36px -18px rgb(30 26 60 / 0.28);
-  --w-shadow-3: 0 30px 60px -24px rgb(30 26 60 / 0.34);
-  /* motion: ONE family */
+  --w-shadow-1: 0 1px 0 rgba(0,0,0,.04), 0 6px 18px -10px rgba(0,0,0,.18);
+  --w-shadow-2: 0 2px 0 rgba(0,0,0,.04), 0 18px 36px -18px rgba(0,0,0,.28);
+  --w-shadow-3: 0 30px 60px -24px rgba(0,0,0,.34);
+  /* motion */
   --w-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --w-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --w-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);   /* press release only */
+  --w-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --w-dur-instant: 90ms; --w-dur-fast: 160ms; --w-dur-base: 260ms; --w-dur-slow: 420ms; --w-dur-scene: 700ms;
-  /* tactile press recipe (primary = ink button, accent = amber button, quiet = white button) */
-  --w-press-primary: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -3px 0 rgb(0 0 0 / 0.45), 0 0 0 1px var(--w-ink), 0 14px 24px -14px rgb(30 26 60 / 0.5);
-  --w-press-accent:  inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -3px 0 var(--w-amber-deep), 0 0 0 1px var(--w-amber-deep), 0 14px 24px -14px rgb(184 104 10 / 0.5);
-  --w-press-quiet:   inset 0 -4px 0 rgb(30 26 60 / 0.07), 0 0 0 1px var(--w-line-strong), 0 12px 22px -14px rgb(30 26 60 / 0.3);
-  --w-press-down:    inset 0 -1px 0 rgb(0 0 0 / 0.35), 0 0 0 1px var(--w-ink), 0 4px 8px -6px rgb(30 26 60 / 0.4);
+  --w-press-primary: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -3px 0 rgba(0,0,0,.45), 0 0 0 1px var(--w-ink), 0 14px 24px -14px rgba(0,0,0,.5);
+  --w-press-accent:  inset 0 1px 0 rgba(255,255,255,.35), inset 0 -3px 0 var(--w-amber-deep), 0 0 0 1px var(--w-amber-deep), 0 14px 24px -14px rgba(106,63,196,.5);
+  --w-press-quiet:   inset 0 -4px 0 rgba(0,0,0,.07), 0 0 0 1px var(--w-line-strong), 0 12px 22px -14px rgba(0,0,0,.3);
+  --w-press-down:    inset 0 -1px 0 rgba(0,0,0,.35), 0 0 0 1px var(--w-ink), 0 4px 8px -6px rgba(0,0,0,.4);
   --w-press-travel: 2px;
   --w-ring: 0 0 0 3px var(--w-paper), 0 0 0 5px var(--w-royal);
   --w-touch: 44px; --w-control-h: 48px;
 }
 :root[data-theme="dark"] {
-  --w-paper: #141126;   --w-paper-2: #1B1733;   --w-paper-3: #252045;
-  --w-surface: #1F1A3A; --w-surface-2: #262046;
-  --w-ink: #F5EFE2;     --w-ink-2: #CFC8D8;     --w-ink-3: #9A94B3;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
-  --w-line: rgb(245 239 226 / 0.12); --w-line-strong: rgb(245 239 226 / 0.22);
-  --w-amber: #F5A93A;   --w-amber-deep: #C9801A; --w-amber-soft: #3A2A10;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
-  --w-amber-text: #F29A1F;  --w-amber-hover: #FFB55C;
-  /* r401 integrator: the theme-stable readable ink on the amber fill
-     (see the light block — one constant, both themes, ≥7.5:1). */
-  --w-ink-on-amber: #1E1A3C;
-  --w-royal: #8AA0FF;   --w-royal-soft: #232A5C;
-  --w-ok: #5CCB98;      --w-ok-soft: #123626;
-  --w-ok-text: #7FE0B4;
-  --w-danger: #F0807F;  --w-danger-soft: #3D1D1D;
-  --w-danger-text: #F0807F;  /* r410: the dark danger TEXT twin (6.39:1 on surface, 5.82:1 on soft — measured; the signal itself is already AA-capable here, mirroring how dark --w-amber-text reuses the light signal) */
-  --w-shadow-1: 0 1px 0 rgb(0 0 0 / 0.3), 0 6px 18px -10px rgb(0 0 0 / 0.6);
-  --w-shadow-2: 0 2px 0 rgb(0 0 0 / 0.3), 0 18px 36px -18px rgb(0 0 0 / 0.7);
-  --w-shadow-3: 0 30px 60px -24px rgb(0 0 0 / 0.8);
-  --w-press-primary: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -3px 0 rgb(30 26 60 / 0.25), 0 0 0 1px var(--w-ink), 0 14px 24px -14px rgb(0 0 0 / 0.7);
-  --w-press-quiet: inset 0 -4px 0 rgb(0 0 0 / 0.35), 0 0 0 1px var(--w-line-strong), 0 12px 22px -14px rgb(0 0 0 / 0.6);
+  --w-paper: #050505;   --w-paper-2: #0A0A0A;   --w-paper-3: #141414;
+  --w-surface: #141414; --w-surface-2: #1A1A1A;
+  --w-ink: #FFFFFF;     --w-ink-2: #D4D4D4;     --w-ink-3: #A3A3A3;
+  --w-line: #262626;  --w-line-strong: #333333;
+  --w-amber: #8B63E6;   --w-amber-deep: #A78BFA; --w-amber-soft: #1E1633;
+  --w-amber-text: #A78BFA;  --w-amber-hover: #A78BFA;
+  --w-ink-on-amber: #FFFFFF;
+  --w-royal: #3898EC;   --w-royal-soft: #1E3A5F;
+  --w-ok: #22C55E;      --w-ok-soft: #14532D;
+  --w-ok-text: #4ADE80;
+  --w-danger: #EF4444;  --w-danger-soft: #450A0A;
+  --w-danger-text: #FCA5A5;
+  --w-shadow-1: 0 1px 0 rgba(0,0,0,.3), 0 6px 18px -10px rgba(0,0,0,.6);
+  --w-shadow-2: 0 2px 0 rgba(0,0,0,.3), 0 18px 36px -18px rgba(0,0,0,.7);
+  --w-shadow-3: 0 30px 60px -24px rgba(0,0,0,.8);
+  --w-press-primary: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -3px 0 rgba(0,0,0,.25), 0 0 0 1px var(--w-ink), 0 14px 24px -14px rgba(0,0,0,.7);
+  --w-press-quiet: inset 0 -4px 0 rgba(0,0,0,.35), 0 0 0 1px var(--w-line-strong), 0 12px 22px -14px rgba(0,0,0,.6);
   --w-ring: 0 0 0 3px var(--w-paper), 0 0 0 5px var(--w-royal);
 }
 @media (prefers-reduced-motion: reduce) {
