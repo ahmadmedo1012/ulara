@@ -166,7 +166,7 @@ describe('r442 — /colleges gallery: failure then recovery', () => {
     expect(await screen.findByText('كلية الآداب')).toBeTruthy();
     expect(screen.queryByText('دليل الكلّيّات غير متاح الآن')).toBeNull();
     expect(h.get).toHaveBeenCalledTimes(2);
-    expect(h.get.mock.calls[0][1]).toMatchObject({ timeout: 10_000 });
+    expect(h.get.mock.calls[0]![1]).toMatchObject({ timeout: 10_000 });
   });
 
   it('a timeout with no response lands on the same honest state', async () => {
