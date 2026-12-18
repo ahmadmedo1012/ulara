@@ -497,3 +497,12 @@ A wide sweep across bundle, correctness, deadcode, and test surface on head `e09
 - **Pushed to main (tree clean, HEAD==origin/main):** `569c2082` (CLS+brand+probe) → `5c4902d7` (jest) → `7f665e47` (probe system pages) → `fadf4ee4` (worklets) → `febeccfe` (baselines).
 - **Runner verdicts:** pixel-check `febeccfe` = **success** (confirmed on the runner — baselines cured it). Mobile `fadf4ee4` + Android APK `fadf4ee4` still in flight with the worklets fix (`npm ci` proven green locally, exit 0).
 - **Owner-only:** rotate the pasted GITHUB_PAT + VERCEL_TOKEN; real-phone test.
+
+## r445 (cont.) — visual loop round 2: hover-guard batch, type floor, dup-rule cure; verify probes green light+dark
+
+- **Sticky-hover discipline:** 17 unguarded `:hover` visual rules moved into `@media (hover: hover) and (pointer: fine)` across 12 files — stuck hover states on touch devices gone; focus-visible stays unguarded. Scanner 51→2 (remaining 2 = reduced-motion resets + scrollbar thumb, by design).
+- **Type floor:** brand og-item figcaption 11px → `var(--w-fs-caption)` (13px). **Dup-rule cure:** merged duplicate `a.sg-kpi:focus-visible` — stylelint no-duplicate-selectors errors 1→0, `lint:css` exit 2→0. **Tap floor:** `.sg-table tbody tr[data-clickable]` min-block-size 44px (click-audit pointer-without-floor 1→0).
+- **New probes:** `scripts/audit/r445-verify.mjs` (ink-coverage + clip + bottom-nav clearance; 13 surfaces × 390/1440 × light+dark), `r445-geom.mjs`, `r445-auth-geom.mjs`. Verdict both themes: realClips=0, clearance true on every surface; every ink hit = fixed-bar scroll-under (auth nav proven overlap 0 at scroll-0; title hits are content passing under the bar, clears at full scroll).
+- **Verified:** build green; 3640 unit tests green; layout-probe overflow=0, CLS≤0.0164, small-targets=0; voice scan + click audit + stylelint (0 errors) green; hardcoded-hex scan = all token/print/mask by-design; css-coverage gate needs dev-server (CI-owned).
+- **LOCAL only (network down — push withheld on owner signal):** 7ea39d5a, fde875f4, 500e6b43, 67b42eb4, 58a2ae3, 33f16ca0. License-gate evidence (1fcc2e5d) already pushed — runner job success.
+- **Owner-only:** rotate pasted GITHUB_PAT + VERCEL_TOKEN; real-phone test; Apple/Google accounts.
