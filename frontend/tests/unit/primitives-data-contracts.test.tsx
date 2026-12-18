@@ -22,9 +22,10 @@
  */
 import { describe, expect, it, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { Building2 } from 'lucide-react';
 import { Num } from '../../src/components/primitives/Num';
-import { Sparkline, ProgressRing } from '../../src/components/primitives/Ledger';
+import { Sparkline, ProgressRing, StatStrip, LedgerPanel, LedgerRow } from '../../src/components/primitives/Ledger';
 import { PageGlyph } from '../../src/components/primitives/PageGlyph';
 
 afterEach(cleanup);
@@ -138,5 +139,90 @@ describe('PageGlyph — the decorative seat (r389 Q5)', () => {
     const glyph = container.querySelector('.page-glyph');
     expect(glyph).toBeTruthy();
     expect(glyph!.getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
+describe('StatStrip — the typographic KPI strip', () => {
+  it('renders each cell as a dl: mono label over the value, optional trend tone', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <StatStrip
+          ariaLabel="مؤشرات الفصل"
+          cells={[
+            { label: 'المعدل التراكمي', value: '3.52', trend: '+0.18', trendTone: 'up' },
+            { label: 'السجلات', value: '128' },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    const strip = container.querySelector('.stat-strip');
+    expect(strip).toBeTruthy();
+    expect(strip!.getAttribute('aria-label')).toBe('مؤشرات الفصل');
+    expect(container.querySelector('.stat-label')!.textContent).toBe('المعدل التراكمي');
+    expect(container.querySelector('.stat-value')!.textContent).toBe('3.52');
+    const trend = container.querySelector('.stat-trend.up');
+    expect(trend).toBeTruthy();
+    expect(trend!.textContent).toBe('+0.18');
+  });
+
+  it('a cell with a destination renders as a navigable link', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <StatStrip ariaLabel="مؤشرات" cells={[{ label: 'المعدل', value: '3.5', to: '/student/gpa' }]} />
+      </MemoryRouter>,
+    );
+    const link = container.querySelector('.stat-cell-link');
+    expect(link).toBeTruthy();
+    expect(link!.tagName).toBe('A');
+  });
+});
+
+describe('LedgerPanel — the labelled region with a real h2 title', () => {
+  it('renders a section with aria-label and a REAL h2 ledger-title + mono tag', () => {
+    const { container } = render(
+      <LedgerPanel title="قائمة المحاضرات" tag="02" ariaLabel="لوحة المحاضرات">
+        <div>محتوى</div>
+      </LedgerPanel>,
+    );
+    const panel = container.querySelector('.ledger');
+    expect(panel).toBeTruthy();
+    expect(panel!.getAttribute('aria-label')).toBe('لوحة المحاضرات');
+    const h2 = container.querySelector('.ledger-title');
+    expect(h2).toBeTruthy();
+    expect(h2!.tagName).toBe('H2');
+    expect(h2!.textContent).toBe('قائمة المحاضرات');
+    expect(container.querySelector('.ledger-tag')!.textContent).toBe('02');
+  });
+
+  it('a zone tint lands on the section class', () => {
+    const { container } = render(
+      <LedgerPanel zone="sky" ariaLabel="لوحة">
+        <div>م</div>
+      </LedgerPanel>,
+    );
+    expect(container.querySelector('.ledger.zone-sky')).toBeTruthy();
+  });
+});
+
+describe('LedgerRow — the repeating data row', () => {
+  it('renders the lead / what / tail anatomy with a bold lead label', () => {
+    const { container } = render(
+      <LedgerRow leadLabel="09:00" lead="القاعة أ" title="محاضرة الخوارزميات" subtitle="30 طالبًا" />,
+    );
+    expect(container.querySelector('.ledger-row')).toBeTruthy();
+    expect(container.querySelector('.ledger-lead b')!.textContent).toBe('09:00');
+    expect(container.querySelector('.ledger-what')!.textContent).toContain('محاضرة الخوارزميات');
+    expect(container.querySelector('.ledger-what small')!.textContent).toBe('30 طالبًا');
+  });
+
+  it('a row with a destination renders the WHOLE row as a link', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <LedgerRow title="محاضرة" to="/campus/lectures/1" />
+      </MemoryRouter>,
+    );
+    const link = container.querySelector('.ledger-row-link');
+    expect(link).toBeTruthy();
+    expect(link!.tagName).toBe('A');
   });
 });
