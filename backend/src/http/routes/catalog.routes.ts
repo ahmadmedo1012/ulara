@@ -338,6 +338,11 @@ export interface ViewerApplicationRow {
  * upsert kept the application. Reads `jobId` (NOT the application's own
  * id — the realistic mix-up this extraction pins) and preserves row
  * order; the (jobId, userId) unique constraint guarantees no duplicates.
+ *
+ * r444 (offset→cursor lane): the optional `nextCursor` seat is additive —
+ * the 5-arg offset call is byte-identical (meta has no nextCursor), and a
+ * cursor call passes the pageResult seat so `meta.nextCursor` rides the
+ * keyset walk (string id, or null on the last page).
  */
 export function jobsListPayload<T extends { id: string }>(
   data: readonly T[],
@@ -345,22 +350,24 @@ export function jobsListPayload<T extends { id: string }>(
   page: number,
   limit: number,
   applications: readonly ViewerApplicationRow[],
-): { data: T[]; meta: ReturnType<typeof buildMeta>; appliedJobIds: string[] } {
+  nextCursor?: string | null,
+): { data: T[]; meta: ReturnType<typeof buildMeta> & { nextCursor?: string | null }; appliedJobIds: string[] } {
   return {
     data: [...data],
-    meta: buildMeta(page, limit, total),
+    meta: { ...buildMeta(page, limit, total), ...(nextCursor !== undefined ? { nextCursor } : {}) },
     appliedJobIds: applications.map((a) => a.jobId),
   };
 }
 
 router.get(
   '/jobs',
-  validate(paginationSchema.extend({ category: z.string().optional() }), 'query'),
+  validate(cursorPaginationSchema.extend({ category: z.string().optional() }), 'query'),
   async (req, res, next) => {
     try {
-      const { page, limit, q, category } = req.query as unknown as {
+      const { page, limit, cursor, q, category } = req.query as unknown as {
         page: number;
         limit: number;
+        cursor?: string;
         q?: string;
         category?: string;
       };
@@ -378,23 +385,28 @@ router.get(
       const [data, total] = await Promise.all([
         prisma.job.findMany({
           where,
-          skip: (page - 1) * limit,
-          take: limit,
-          orderBy: { postedAt: 'desc' },
+          ...pageWindow({ page, limit, cursor }),
+          // r444: postedAt desc keeps the browse order; the id tiebreaker
+          // is the deterministic cursor seat (postedAt values can tie).
+          orderBy: [{ postedAt: 'desc' }, { id: 'asc' }],
         }),
         prisma.job.count({ where }),
       ]);
+      const paged = pageResult(data, { page, limit, cursor }, total);
       // Viewer's applications, bounded by the page (≤ limit) — never an
       // unbounded scan of a user's whole application history (11-c P2-14).
       // Runs for every authenticated caller: POST /jobs/:id/apply has no
       // role guard, so truth is not role-gated either.
-      const applications = data.length > 0
+      const applications = paged.rows.length > 0
         ? await prisma.jobApplication.findMany({
-            where: { userId: req.user!.id, jobId: { in: data.map((j) => j.id) } },
+            where: { userId: req.user!.id, jobId: { in: paged.rows.map((j) => j.id) } },
             select: { jobId: true },
           })
         : [];
-      res.json(jobsListPayload(data, total, page, limit, applications));
+      // r444: nextCursor rides only in cursor mode — the `in` guard narrows
+      // pageResult's union meta (offset meta has no nextCursor seat).
+      const nextCursor = 'nextCursor' in paged.meta ? paged.meta.nextCursor : undefined;
+      res.json(jobsListPayload(paged.rows, total, page, limit, applications, nextCursor));
     } catch (e) {
       next(e);
     }
