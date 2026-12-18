@@ -48,6 +48,7 @@
    ═════════════════════════════════════════════════════════════════════ */
 
 import { WEEKDAY_NAMES_AR } from '../../lib/format';
+import { AUDIENCE_TZ } from '../../utils/numbers';
 
 const DAY_MS = 86_400_000;
 
@@ -397,15 +398,28 @@ export function ScheduleStrip({
   now?: Date;
   ariaLabel?: string;
 }) {
-  const todayDow = now.getDay();
-  const weekStart = new Date(now);
-  weekStart.setHours(0, 0, 0, 0);
-  weekStart.setDate(weekStart.getDate() - todayDow);
+  /* r443 — the header's «today» and its date numerals follow the
+     AUDIENCE civil calendar (Africa/Tripoli, the zone every label here
+     pins), not the device clock: a Sunday 22:00 UTC instant is Monday
+     in Tripoli and must ink the الاثنين column on every device. The
+     en-CA trick is lib/format's own civilDayKeyFormatter recipe; the
+     weekday comes from getUTCDay on that UTC-midnight civil day. */
+  const [cy, cm, cd] = new Intl.DateTimeFormat('en-CA', {
+    timeZone: AUDIENCE_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now).split('-').map(Number);
+  const todayUTC = Date.UTC(cy!, cm! - 1, cd!);
+  const todayDow = new Date(todayUTC).getUTCDay();
+  const weekStart = todayUTC - todayDow * DAY_MS;
   return (
     <div className="ind-sched" role="group" aria-label={ariaLabel}>
       {WEEKDAY_NAMES_AR.map((name, i) => {
         const slots = columns[i] ?? [];
-        const date = new Date(weekStart.getTime() + i * DAY_MS);
+        /* the civil day is a UTC-midnight instant — getUTCDate prints
+           the Tripoli calendar date verbatim. */
+        const date = new Date(weekStart + i * DAY_MS);
         /* r351 A2 (Q3, review fix 2): an EMPTY day keeps its GRID TRACK
            (the strip is repeat(7, 1fr) — dropping children would shift
            later days into the wrong weekday columns) but renders only
@@ -426,7 +440,7 @@ export function ScheduleStrip({
                 <span className="ind-sched-dayname">{name}</span>
               )}
               <bdi className="ind-mono ind-sched-date" dir="ltr" aria-hidden="true">
-                {date.getDate()}
+                {date.getUTCDate()}
               </bdi>
               {i === todayDow && <span className="sr-only">اليوم</span>}
             </span>
