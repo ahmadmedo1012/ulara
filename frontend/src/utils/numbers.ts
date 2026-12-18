@@ -198,12 +198,18 @@ export function bidiProse(text: string): string {
     .join('');
 }
 
+function toDate(date: Date | string | number): Date | null {
+  const d = typeof date === 'string' || typeof date === 'number' ? new Date(date) : date;
+  if (!d || isNaN(d.getTime())) return null;
+  return d;
+}
+
 export function formatDate(
   date: Date | string | number,
   options?: Intl.DateTimeFormatOptions
 ): string {
-  const d = typeof date === 'string' || typeof date === 'number' ? new Date(date) : date;
-  if (!d || isNaN(d.getTime())) return '';
+  const d = toDate(date);
+  if (!d) return '';
   // ar-LY renders the same Arabic month names + Latin digits the direct
   // toLocaleString('ar-LY') surfaces use (15-j P1-5: the former ar-EG-u-nu-latn
   // spelling was byte-identical output — pure locale drift, now closed).
@@ -219,7 +225,7 @@ export function formatTime(
   date: Date | string | number,
   options?: Intl.DateTimeFormatOptions
 ): string {
-  const d = typeof date === 'string' || typeof date === 'number' ? new Date(date) : date;
-  if (!d || isNaN(d.getTime())) return '';
+  const d = toDate(date);
+  if (!d) return '';
   return new Intl.DateTimeFormat('ar-LY-u-nu-latn', { timeZone: AUDIENCE_TZ, ...options }).format(d);
 }
