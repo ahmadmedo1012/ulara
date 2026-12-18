@@ -303,9 +303,28 @@ d('API contract (additive-only, mobile client)', () => {
       // ── Session plumbing for the later rows ──
       if (route.op === 'login' || route.op === 'refresh') {
         const actor = route.actor as 'student' | 'teacher';
-        const data = body['data'] as { accessToken?: string };
+        const data = body['data'] as {
+          accessToken?: string;
+          user?: { currentInstitution?: unknown; memberships?: { institutionId: string }[] };
+        };
         if (typeof data?.accessToken === 'string') tokens[actor] = data.accessToken;
         refreshCookies[actor] = refreshCookieFrom(res);
+        // r178: an actor holding SEVERAL memberships gets no `inst` claim
+        // until it picks one (resolveDefaultContext auto-selects only a
+        // single membership). The real client selects on login — mirror it
+        // so the institution-scoped rows below see a verified context.
+        if (route.op === 'login' && !data.user?.currentInstitution) {
+          const first = data.user?.memberships?.[0];
+          if (first) {
+            const sel = await call('POST', '/api/v1/auth/select-institution', {
+              actor,
+              body: { institutionId: first.institutionId },
+            });
+            const selData = (await sel.json()) as { data?: { accessToken?: string } };
+            if (typeof selData.data?.accessToken === 'string') tokens[actor] = selData.data.accessToken;
+            refreshCookies[actor] = refreshCookieFrom(sel);
+          }
+        }
       }
     });
   }
