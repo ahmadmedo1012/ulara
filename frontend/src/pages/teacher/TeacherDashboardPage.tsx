@@ -41,6 +41,7 @@ import {
   type TeacherOffering,
 } from '../../hooks/useResources';
 import { countAr, formatRelativeAr, WEEKDAY_NAMES_AR } from '../../lib/format';
+import { tripoliWeekday } from '../../lib/calendar';
 import { formatDate, formatNum } from '../../utils/numbers';
 /* r420b slice 1 — home-hero life (response tier only): kinetic section
    headings + the attendance arc drawing itself in the header seat
@@ -153,7 +154,7 @@ export function todaySlots(
   offerings: ReadonlyArray<TeacherOffering>,
   now: Date = new Date(),
 ): TodaySlot[] {
-  const dow = now.getDay();
+  const dow = tripoliWeekday(now);
   const slots: TodaySlot[] = [];
   for (const o of offerings) {
     for (const slot of o.schedule) {
@@ -354,7 +355,7 @@ export function TeacherDashboardPage() {
            * chip alone — nothing is fabricated. */
           <span className="td-hero-meta">
             <span className="td-hero-date">
-              {WEEKDAY_NAMES_AR[new Date().getDay()]} · {formatDate(new Date(), { day: 'numeric', month: 'long' })}
+              {WEEKDAY_NAMES_AR[tripoliWeekday(new Date())]} · {formatDate(new Date(), { day: 'numeric', month: 'long' })}
             </span>
             {nextSlot && (
               /* r391 — the next commitment is a TIME: the course title is

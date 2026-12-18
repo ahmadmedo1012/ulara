@@ -29,6 +29,7 @@ import { formatNum, formatPctValue } from '../../utils/numbers';
 import { useAuthStore, type InstitutionSummary } from '../../stores/auth.store';
 import { cartesianOptions, chartAnimation, chartColors, useChartThemeKey } from '../../lib/chartTheme';
 import { arUnit, countAr, timeAgoAr, WEEKDAY_NAMES_AR, formatDateTimeAr } from '../../lib/format';
+import { tripoliWeekday } from '../../lib/calendar';
 import { TIER_LABEL } from '../../lib/gamification';
 import { gradeBand, type GradeBandKey } from '../../lib/courseMeta';
 import { PageFrame, PageHeader as PatternPageHeader, RowList, RowItem, StatLine } from '../../components/patterns';
@@ -932,7 +933,7 @@ export function SchedulePage() {
   /* 22-c (A5 P3-6): the week rendered in a fixed 0–6 order regardless
      of the actual day. Anchor the rotation on TODAY (today's group
      first, then the coming days) and badge today's title. */
-  const todayDow = new Date().getDay();
+  const todayDow = tripoliWeekday(new Date());
   const orderedDays = [
     ...daysWithItems.filter((d) => d.dow === todayDow),
     ...daysWithItems.filter((d) => d.dow !== todayDow)

@@ -46,6 +46,7 @@ import {
 } from '../../hooks/useResources';
 import { EXAM_KIND_LABEL, courseIcon, courseTint } from '../../lib/courseMeta';
 import { countAr } from '../../lib/format';
+import { tripoliWeekday } from '../../lib/calendar';
 import { formatInt, formatNum, formatDate, formatTime, formatPctValue } from '../../utils/numbers';
 /* R319 C1-C — the visible-text hygiene layer (§B2 seed leaks + §E-10):
    no raw revision codes, no placeholder test names, ONE numeral system
@@ -643,7 +644,7 @@ export default function StudentDashboardPage() {
      (dayOfWeek 0=Sunday), sorted by clock. The band answers «where am
      I in my day?» before the lists do. */
   const todaySlots = useMemo<DaySlot[]>(() => {
-    const today = new Date().getDay();
+    const today = tripoliWeekday(new Date());
     return (enrollments.data ?? [])
       .flatMap((e) =>
         e.offering.schedule
@@ -1286,7 +1287,7 @@ export default function StudentDashboardPage() {
             <div className="dash-indicator">
               <span className="ind-microlabel">أسبوع الدراسة</span>
               <StreakTicks
-                todayIndex={now.getDay()}
+                todayIndex={tripoliWeekday(now)}
                 note=""
               />
             </div>

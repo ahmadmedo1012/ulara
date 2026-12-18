@@ -55,6 +55,7 @@ import {
   WEEKDAY_NAMES_AR,
 } from '../../lib/format';
 import { ASSIGNMENT_KIND_LABEL, MATERIAL_TYPE_LABEL, gradeBand, GRADE_BANDS } from '../../lib/courseMeta';
+import { tripoliWeekday } from '../../lib/calendar';
 import { validatePdfFile, pdfUploadErrorMessage } from '../../lib/pdfUpload';
 import ResearchReviewPage from './ResearchReviewPage';
 import { bidi, formatDate, formatNum, formatPct1, formatPctValue } from '../../utils/numbers';
@@ -231,7 +232,7 @@ export function TeacherSchedulePage() {
   // A6 P3 (22-a): a "اليوم" anchor — the same dayOfWeek convention as
   // Date#getDay() (0=Sunday), so a teacher scanning for today's
   // lectures stops at the marked header instead of reading them all.
-  const todayDow = new Date().getDay();
+  const todayDow = tripoliWeekday(new Date());
 
   return (
     /* R305 DS: .hr-scope (display:contents) declares the ember tokens

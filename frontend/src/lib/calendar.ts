@@ -72,6 +72,17 @@ export function tripoliToday(now: Date = new Date()): CivilDate {
   const [y, m, d] = tripoliDayKey(now).split('-').map(Number) as [number, number, number];
   return { year: y, month: m - 1, day: d };
 }
+/** The weekday (0=Sunday … 6=Saturday — the WEEKDAY_NAMES_AR index
+ *  and the schedule slots' dayOfWeek contract) of an instant's
+ *  AFRICA/TRIPOLI civil day, not the device-local day. Used by the
+ *  student/teacher dashboards where the schedule slots' dayOfWeek is
+ *  defined against the audience calendar, so a device in another zone
+ *  must not shift which weekday is «today». */
+export function tripoliWeekday(now: Date = new Date()): number {
+  const [y, m, d] = tripoliDayKey(now).split('-').map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
 
 /** The 'YYYY-MM-DD' civil-day key of a CivilDate (the monthGrid cell
  *  key format — tripoliToday + civilKeyOf = today's cell key). */
