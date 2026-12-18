@@ -1240,10 +1240,3 @@ RTL mirrors directional graphics only; every effect has a reduced-motion +
 forced-colors fallback; no `letter-spacing` on Arabic. The mascot (مِداد) lives
 ONLY in empty/error state art (`EmptyStateArt`); data graphics = `ULChart`;
 duotone icon seats = `.icon-duo`/`.icon-chip`/`.icon-container`.
-
-## r446 (repaint) — new canon
-
-Colour language: heronai-adapted neutral ladder + ONE violet accent. Dark default, light twin.
-Tokens: `shared/design-tokens.json` v4 → `tokens.generated.css` / mobile `tokens.generated.ts`; `world-contract.css` v2; mobile `world.ts`.
-Palette: bg #050505/#FFFFFF, surface ladder #141414/#F5F5F5, text #FFFFFF/#0A0A0A, muted #A3A3A3/#737373, accent violet #8B63E6 (dark) / #6A3FC4 (light), secondary blue #3898EC, gold #EDB74C, success #22C55E/#16A34A, danger #EF4444.
-Radii 8/12/16/24/pill; motion ease cubic-bezier(0.22,1,0.36,1), 160/260/420/700ms. Amber/paper-cream/ink-indigo/pastel blobs retired.

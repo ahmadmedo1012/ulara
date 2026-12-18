@@ -515,6 +515,3 @@ A wide sweep across bundle, correctness, deadcode, and test surface on head `e09
 - **Gates green:** build, 3640 unit tests, stylelint 0 errors, click-audit 0 findings, voice scan banned 0, css-coverage gate (7576 selectors / 3010 matched / 4566 dead candidates), layout-probe overflow=0 + CLS≤0.0164 + small-targets=0.
 - **Pushed + deployed:** `4df162a3` (RowList fix) + `30da92b1` (25-surface probe) → origin/main; Vercel production deploy READY (dpl_HmErGzrDvwcz). CI at `30da92b1`: Web quality / Size gate / Pixel check / deadcode / Deploy / Deploy smoke all **success**, 0 red (CI umbrella + Product sweep still in flight).
 - **Owner-only:** rotate pasted GITHUB_PAT + VERCEL_TOKEN; real-phone test; Apple/Google accounts; license-gate TD-11 (lead/integrator).
-
-## r446 (repaint)
-Foundation repainted to heronai colour language: design-tokens.json v4 (neutral ladder + violet accent), tokens.generated.css/mobile, world-contract.css v2, mobile world.ts, tokens.css hand seats, DESIGN.md canon. Dark default + light twin, radii 8/12/16/24/pill, motion ease 0.22,1,0.36,1. Amber/paper-cream/ink-indigo retired. Build + typecheck + tokens:check green; check-colors clean.
