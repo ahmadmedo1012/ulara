@@ -44,8 +44,8 @@ export const worldLight = {
   ink: "#282828",
   ink2: "#414140",
   ink3: "#626260", // r401 contract darkening 76728F→66627F (5.39:1 on paper) — the verbatim decorative rung
-  line: "rgba(30, 26, 60, 0.10)",
-  lineStrong: "rgba(30, 26, 60, 0.18)",
+  line: "rgba(40, 40, 40, 0.10)",
+  lineStrong: "rgba(40, 40, 40, 0.18)",
 } as const;
 
 export const worldDark = {
@@ -259,8 +259,8 @@ export const worldPress = {
     },
     /** The quiet white button — the secondary. */
     quiet: {
-      edge: "rgba(30, 26, 60, 0.10)",
-      ring: "rgba(30, 26, 60, 0.18)",
+      edge: "rgba(40, 40, 40, 0.10)",
+      ring: "rgba(40, 40, 40, 0.18)",
       topLight: "transparent",
       drop: { shadowColor: "#282828", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.18, shadowRadius: 16, elevation: 3 },
       dropDown: { shadowColor: "#282828", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.18, shadowRadius: 8, elevation: 2 },

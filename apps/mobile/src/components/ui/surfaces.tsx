@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 // fields/footer of short (non-scrolling) forms on iOS.
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { life as lifeContract, springConfig as lifeSpring } from "@/brand/life";
+import { worldLight } from "@/brand/world";
 import { haptics } from "@/haptics";
 import { usePalette, useTheme, useStatusTones } from "@/design/theme";
 import { radius, sp, type StatusToneName } from "@/design/tokens";
@@ -79,7 +80,7 @@ export function Card({
       padding: sp[16],
       // The world elevation tier 1 (worldShadows): the ink-tinted soft
       // drop, deeper on night — the single licensed shadow family.
-      shadowColor: name === "light" ? "#1E1A3C" : "#000000",
+      shadowColor: name === "light" ? worldLight.ink : "#000000",
       shadowOffset: { width: 0, height: 6 },
       shadowOpacity: name === "light" ? 0.16 : 0.55,
       shadowRadius: 18,

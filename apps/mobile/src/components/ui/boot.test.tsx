@@ -164,8 +164,8 @@ describe("BootMark — render net (real svg subtree, the Logo pattern)", () => {
 
   it("themes through the live palette: ink U stroke, amber star fill", async () => {
     const { toJSON } = await render(<BootMark size={SEAT} />);
-    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed("#1E1A3C")); // world ink
-    expect(collectProp(toJSON(), "fill")).toContainEqual(processed("#F29A1F")); // world amber signal
+    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed("#282828")); // world ink
+    expect(collectProp(toJSON(), "fill")).toContainEqual(processed("#fa3600")); // world amber signal
   });
 
   it("composes exactly one star path, filled with the accent", async () => {

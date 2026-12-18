@@ -69,8 +69,7 @@ export interface SemanticColors {
   /** Tertiary ink — metadata, timestamps. */
   textTertiary: string;
   /**
-   * THE accent seat — r397 canon: imperial crimson light #C82924,
-   * lifted crimson dark #E54842. The accent text rung is separate in dark
+   * THE accent seat — world amber (see @/brand/world).
    * (#F06B65). One accented element per screen; the
    * amber `gold` seat is the reward signal, not a second accent.
    */

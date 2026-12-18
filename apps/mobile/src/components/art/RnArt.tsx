@@ -36,8 +36,8 @@ interface Pal {
 // scripts/art/build-native.mjs — re-keyed by the world rebuild; the web
 // twin maps the same --r359-* var names in its own sheet.)
 const PALETTE: Record<'light' | 'dark', Pal> = {
-  light: { ink: '#1E1A3C', ink2: '#4B4768', hair: '#D9CCAF', sig: '#F29A1F', paper: '#FBF6EC' },
-  dark: { ink: '#F5EFE2', ink2: '#CFC8D8', hair: '#3B3560', sig: '#F5A93A', paper: '#141126' },
+  light: { ink: '#282828', ink2: '#414140', hair: '#dddddd', sig: '#fa3600', paper: '#f5f5ed' },
+  dark: { ink: '#f5f5ed', ink2: '#b3b3af', hair: '#2a2a2a', sig: '#f15534', paper: '#1a1a1a' },
 };
 
 const CAMEL: Record<string, string> = {

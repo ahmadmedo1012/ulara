@@ -25,7 +25,7 @@
  * count is a CEILING: a new offender fails, a removal must lower the
  * number (the test prints the new figure to paste in).
  *
- * The scan strips comments first: a docblock that QUOTES `#1E1A3C` while
+ * The scan strips comments first: a docblock that QUOTES `#282828` while
  * explaining why the literal is banned is not an offence.
  */
 import { describe, expect, test } from "@jest/globals";
