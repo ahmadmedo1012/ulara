@@ -7,7 +7,7 @@
  * route files' imports.
  */
 import { z } from 'zod';
-import { paginationSchema } from '../../lib/pagination.js';
+import { paginationSchema, cursorPaginationSchema } from '../../lib/pagination.js';
 
 // ─── shared primitives ─────────────────────────────────────────────
 const id = z.string().cuid();
@@ -80,7 +80,10 @@ export const orgUnitStatusSchema = z
   .strict();
 
 // ─── people ────────────────────────────────────────────────────────
-export const peopleListSchema = paginationSchema.extend({
+// r444 (offset→cursor lane): the people browse joins the keyset contract
+// (the r395 pattern, additive — ?cursor= walks stably under new/removed
+// people; without it the window is byte-identical).
+export const peopleListSchema = cursorPaginationSchema.extend({
   category: z
     .enum([
       'ACADEMIC_STAFF', 'TEACHING_ASSISTANT', 'TRAINER', 'ASSISTANT_TRAINER',

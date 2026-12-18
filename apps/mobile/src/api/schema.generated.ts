@@ -14421,6 +14421,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     category?: "ACADEMIC_STAFF" | "TEACHING_ASSISTANT" | "TRAINER" | "ASSISTANT_TRAINER" | "TEACHER" | "TECHNICAL_GUIDE" | "ADMINISTRATIVE_STAFF" | "TECHNICIAN" | "PROFESSIONAL" | "OTHER";
                     status?: "ACTIVE" | "ON_LEAVE" | "SUSPENDED" | "ENDED";
                     orgUnitId?: string;

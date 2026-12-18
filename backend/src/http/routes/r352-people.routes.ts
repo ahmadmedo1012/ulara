@@ -16,7 +16,7 @@ import { requireInstitution } from '../middleware/institution.js';
 import { requireCapability } from '../middleware/requireCapability.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
-import { buildMeta } from '../../lib/pagination.js';
+import { pageWindow, pageResult } from '../../lib/pagination.js';
 import {
   peopleListSchema,
   personCreateSchema,
@@ -53,7 +53,7 @@ async function requireOrgUnitInInstitution(institutionId: string, orgUnitId: str
 router.get('/people', validate(peopleListSchema, 'query'), async (req, res, next) => {
   try {
     const institutionId = req.institution!.id;
-    const { page, limit, q, category, status, orgUnitId } = req.query as unknown as z.infer<typeof peopleListSchema>;
+    const { page, limit, cursor, q, category, status, orgUnitId } = req.query as unknown as z.infer<typeof peopleListSchema>;
     const where: Prisma.InstitutionalPersonWhereInput = {
       institutionId,
       ...(category ? { category } : {}),
@@ -74,12 +74,14 @@ router.get('/people', validate(peopleListSchema, 'query'), async (req, res, next
       prisma.institutionalPerson.findMany({
         where,
         select: personSelect,
-        orderBy: { fullNameAr: 'asc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: fullNameAr asc keeps the browse order; the id tiebreaker is
+        // the deterministic cursor seat (names can tie).
+        orderBy: [{ fullNameAr: 'asc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) {
     next(e);
   }
