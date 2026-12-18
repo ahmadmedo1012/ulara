@@ -21,7 +21,7 @@ import { authMiddleware } from '../middleware/auth.js';
 import { requireInstitution } from '../middleware/institution.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
-import { buildMeta } from '../../lib/pagination.js';
+import { pageWindow, pageResult } from '../../lib/pagination.js';
 import { buildTree } from '../../lib/org-tree.js';
 import { assertCapabilityForUnit, assertCapabilityIn } from '../../lib/permissions.js';
 import {
@@ -74,7 +74,7 @@ const unitSelect = {
 router.get('/org-units', validate(orgUnitListSchema, 'query'), async (req, res, next) => {
   try {
     const institutionId = req.institution!.id;
-    const { page, limit, q, type, status, parentId } = req.query as unknown as z.infer<typeof orgUnitListSchema>;
+    const { page, limit, cursor, q, type, status, parentId } = req.query as unknown as z.infer<typeof orgUnitListSchema>;
     const where: Prisma.OrganizationalUnitWhereInput = {
       institutionId,
       ...(type ? { type } : {}),
@@ -95,12 +95,15 @@ router.get('/org-units', validate(orgUnitListSchema, 'query'), async (req, res, 
       prisma.organizationalUnit.findMany({
         where,
         select: unitSelect,
-        orderBy: [{ sortOrder: 'asc' }, { nameAr: 'asc' }],
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: sortOrder asc + nameAr asc keep the browse order; the id
+        // tiebreaker is the deterministic cursor seat (sortOrder/nameAr can
+        // tie, so the id seat is what makes the walk skip/dup-free).
+        orderBy: [{ sortOrder: 'asc' }, { nameAr: 'asc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) {
     next(e);
   }

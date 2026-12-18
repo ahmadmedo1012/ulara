@@ -13987,6 +13987,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     type?: string;
                     status?: "ACTIVE" | "INACTIVE" | "DISSOLVED";
                     parentId?: string;

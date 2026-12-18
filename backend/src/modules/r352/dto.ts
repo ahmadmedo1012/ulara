@@ -35,7 +35,10 @@ export const institutionClassificationSchema = z
   .strict();
 
 // ─── organizational units ──────────────────────────────────────────
-export const orgUnitListSchema = paginationSchema.extend({
+// r444 (offset→cursor lane): the org-units browse joins the keyset contract
+// (the r395 pattern, additive — ?cursor= walks stably under new/removed
+// units; without it the window is byte-identical).
+export const orgUnitListSchema = cursorPaginationSchema.extend({
   type: orgUnitType.optional(),
   status: z.enum(['ACTIVE', 'INACTIVE', 'DISSOLVED']).optional(),
   parentId: z.string().cuid().optional(),
