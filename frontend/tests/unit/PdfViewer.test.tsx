@@ -19,7 +19,7 @@
  * render path early-returns — each test drives only the behavior it
  * asserts (load, search walk, error classification).
  */
-import { describe, expect, it, vi, beforeAll, afterAll, afterEach } from 'vitest';
+import { describe, expect, it, vi, beforeAll, afterAll, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import PdfViewer from '../../src/components/pdf/PdfViewer';
 import { useAuthStore } from '../../src/stores/auth.store';
@@ -295,6 +295,10 @@ describe('PdfViewer — search', () => {
 });
 
 describe('PdfViewer — authorized document access (A9 P0-1)', () => {
+  beforeEach(() => {
+    // The auth store is module-global — never leak a token between tests.
+    useAuthStore.getState().clear();
+  });
   afterEach(() => {
     // The auth store is module-global — never leak a token into other
     // test files through the persisted sessionStorage entry.

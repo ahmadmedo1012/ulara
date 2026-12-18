@@ -95,7 +95,6 @@ export interface SessionInstitutionExtras {
  *  r178: widened deliberately — see the D4 block above. */
 type PersistedSession = SessionInstitutionExtras & {
   user: AuthUser | null;
-  accessToken: string | null;
 };
 
 /** Synchronous string storage — what localStorage and the memory shim expose. */
@@ -106,6 +105,7 @@ type SyncStringStorage = {
 };
 
 interface AuthState extends PersistedSession {
+  accessToken: string | null;
   isHydrated: boolean;
   /** r178: extras are optional for call sites holding only a bare
    *  {user, token} pair — omitting them RESETS the institution context
@@ -248,7 +248,7 @@ export const useAuthStore = create<AuthState>()(
       // membershipRole: null — which is exactly what the server would
       // resolve for a re-minted token, so the next refresh re-establishes
       // context instead of the chip rendering a fabricated selection.
-      version: 1,
+      version: 2,
       migrate: (persisted) => {
         // F1: validate the persisted payload at the edge; fall back to
         // defaults on a malformed/unknown shape (no crash, no stale).
@@ -261,7 +261,8 @@ export const useAuthStore = create<AuthState>()(
         }).passthrough();
         const PersistedSchema = z.object({
           user: AuthUserSchema.nullable().optional(),
-          accessToken: z.string().nullable().optional(),
+          // accessToken is no longer persisted (memory only); old payloads
+          // may still carry it — ignored on rehydrate.
           memberships: z.array(z.unknown()).optional(),
           currentInstitution: z.unknown().nullable().optional(),
           membershipRole: z.enum(['STUDENT', 'TEACHER', 'ADMIN', 'QUALITY', 'OWNER']).nullable().optional(),
@@ -270,7 +271,6 @@ export const useAuthStore = create<AuthState>()(
         if (!parsed.success) {
           return {
             user: null,
-            accessToken: null,
             memberships: [],
             currentInstitution: null,
             membershipRole: null,
@@ -279,7 +279,6 @@ export const useAuthStore = create<AuthState>()(
         const old = parsed.data;
         return {
           user: (old.user ?? null) as PersistedSession['user'],
-          accessToken: old.accessToken ?? null,
           memberships: (old.memberships ?? []) as PersistedSession['memberships'],
           currentInstitution: (old.currentInstitution ?? null) as PersistedSession['currentInstitution'],
           membershipRole: (old.membershipRole ?? null) as PersistedSession['membershipRole'],
@@ -287,7 +286,6 @@ export const useAuthStore = create<AuthState>()(
       },
       partialize: (s) => ({
         user: s.user,
-        accessToken: s.accessToken,
         memberships: s.memberships,
         currentInstitution: s.currentInstitution,
         membershipRole: s.membershipRole,

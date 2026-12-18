@@ -146,7 +146,7 @@ describe('setSession institution context (r178)', () => {
     const state = reloaded.useAuthStore.getState();
     expect(state.isHydrated).toBe(true);
     expect(state.user?.id).toBe('u1');
-    expect(state.accessToken).toBe('tok-ctx');
+    expect(state.accessToken).toBeNull();
     expect(state.memberships).toHaveLength(2);
     expect(state.currentInstitution?.slug).toBe('ulara-showcase');
     expect(state.membershipRole).toBe('STUDENT');
@@ -157,7 +157,7 @@ describe('persist migrate v0 → v1 (r178)', () => {
   it('folds a legacy {user, accessToken} payload into the new defaults', async () => {
     localStorage.setItem(
       'ula-auth',
-      JSON.stringify({ state: { user: USER_A, accessToken: 'tok-0' }, version: 0 }),
+      JSON.stringify({ state: { user: USER_A }, version: 0 }),
     );
     const { useAuthStore } = await importAuthStore();
     await flush();
@@ -166,7 +166,7 @@ describe('persist migrate v0 → v1 (r178)', () => {
     // The legacy session survives…
     expect(state.isHydrated).toBe(true);
     expect(state.user?.id).toBe('u1');
-    expect(state.accessToken).toBe('tok-0');
+    expect(state.accessToken).toBeNull();
     // …and the institution context resolves to the honest defaults —
     // no fabricated selection the token doesn't carry (the next
     // refresh re-resolves context server-side).

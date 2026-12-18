@@ -672,8 +672,18 @@ export async function installMockApi(
       return;
     }
     if (method === 'POST' && url.pathname.endsWith('/auth/refresh')) {
-      // A refresh only fires after a non-auth 401 — none of the mocks
-      // produce one, but answer honestly if something asks.
+      // TD-16a: the access token is memory-only now, so a boot-time
+      // refresh (or a 401 recovery) mints a new one from the httpOnly
+      // refresh cookie. The mock has no cookie, but a seeded session
+      // user (or a just-logged-in one) is enough to answer honestly.
+      if (session.user) {
+        await fulfillJson(route, 200, ok({
+          user: session.user,
+          accessToken: 'e2e-token-student',
+          ...(options.selectedInstitution ? institutionContext(session.user) : {}),
+        }));
+        return;
+      }
       await fulfillJson(route, 401, fail('SESSION_EXPIRED', 'انتهت صلاحية الجلسة'));
       return;
     }
@@ -805,8 +815,8 @@ function institutionContext(user: FixtureUser) {
     memberships: [{ institutionId: id, name, nameEn, slug, role: user.role, isActive: true }],
   };
 }
-export function authStorageJson(user: FixtureUser, token: string, selectedInstitution = false): string {
-  return JSON.stringify({ state: { user, accessToken: token, ...(selectedInstitution ? institutionContext(user) : {}) }, version: selectedInstitution ? 1 : 0 });
+export function authStorageJson(user: FixtureUser, _token: string, selectedInstitution = false): string {
+  return JSON.stringify({ state: { user, ...(selectedInstitution ? institutionContext(user) : {}) }, version: 2 });
 }
 
 /** localStorage payload for `ulara-theme` (theme.store.ts v2). */

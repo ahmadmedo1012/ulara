@@ -134,6 +134,7 @@ export interface LoginSession {
     [key: string]: unknown;
   };
   accessToken: string;
+  cookies?: string[];
 }
 
 /** POST /auth/login against the real local API. Throws with the status
@@ -159,6 +160,10 @@ export async function loginRole(role: StackRole): Promise<LoginSession> {
   if (!data?.accessToken || !data?.user) {
     throw new Error(`real-API login returned no session for ${role}`);
   }
+  // TD-16a: capture the httpOnly refresh cookie so the storageState
+  // can carry it (access token is memory-only now).
+  const setCookies = res.headers.getSetCookie?.() ?? [];
+  data.cookies = setCookies;
   // r355 — complete the chooser server-side when the login is
   // CONTEXT-LESS (r178: several active memberships → no auto-selected
   // context; the seeded student has been multi-membership since the
@@ -191,6 +196,7 @@ export async function loginRole(role: StackRole): Promise<LoginSession> {
     if (!selected?.data?.accessToken || !selected?.data?.user) {
       throw new Error(`select-institution returned no session for ${role}`);
     }
+    selected.data.cookies = sel.headers.getSetCookie?.() ?? data.cookies;
     return selected.data;
   }
   return data;
@@ -201,16 +207,15 @@ export async function loginRole(role: StackRole): Promise<LoginSession> {
  * REAL token, the REAL user payload and the CURRENT persist version 1
  * (no migrate on hydration). */
 export function authStorageJson(session: LoginSession): string {
-  const { user, accessToken } = session;
+  const { user } = session;
   return JSON.stringify({
     state: {
       user,
-      accessToken,
       memberships: user.memberships ?? [],
       currentInstitution: user.currentInstitution ?? null,
       membershipRole: user.membershipRole ?? null,
     },
-    version: 1,
+    version: 2,
   });
 }
 
@@ -223,8 +228,35 @@ export function authStorageJson(session: LoginSession): string {
  */
 export async function storageStateForRole(role: StackRole): Promise<StorageStateOption> {
   const session = await loginRole(role);
+  const cookies = (session.cookies ?? []).map((c) => {
+    // Minimal parse: name=value; attributes
+    const [pair, ...attrs] = c.split(';').map((x) => x.trim());
+    const eq = (pair ?? '').indexOf('=');
+    const name = (pair ?? '').slice(0, eq);
+    const value = (pair ?? '').slice(eq + 1);
+    const cookie: { name: string; value: string; domain: string; path: string; expires: number; httpOnly: boolean; secure: boolean; sameSite: 'Strict' | 'Lax' | 'None' } = {
+      name,
+      value,
+      domain: new URL(WEB_ORIGIN).hostname,
+      path: '/',
+      expires: -1,
+      httpOnly: false,
+      secure: false,
+      sameSite: 'Lax',
+    };
+    for (const a of attrs) {
+      const parts = a.split('=').map((x) => x.trim());
+      const k = parts[0] ?? '';
+      const v = parts[1];
+      if (k.toLowerCase() === 'path' && v) cookie.path = v;
+      if (k.toLowerCase() === 'httponly') cookie.httpOnly = true;
+      if (k.toLowerCase() === 'secure') cookie.secure = true;
+      if (k.toLowerCase() === 'samesite') cookie.sameSite = (v as 'Strict' | 'Lax' | 'None') ?? 'Lax';
+    }
+    return cookie;
+  });
   return {
-    cookies: [],
+    cookies,
     origins: [
       {
         origin: WEB_ORIGIN,

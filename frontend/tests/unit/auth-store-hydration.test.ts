@@ -36,14 +36,14 @@ describe('auth store hydration (P2-13)', () => {
   it('rehydrates a persisted session and marks hydration complete', async () => {
     localStorage.setItem(
       'ula-auth',
-      JSON.stringify({ state: { user: USER_A, accessToken: 'tok-1' }, version: 0 }),
+      JSON.stringify({ state: { user: USER_A }, version: 0 }),
     );
     const { useAuthStore } = await importAuthStore();
     await flush();
 
     expect(useAuthStore.getState().isHydrated).toBe(true);
     expect(useAuthStore.getState().user?.id).toBe('u1');
-    expect(useAuthStore.getState().accessToken).toBe('tok-1');
+    expect(useAuthStore.getState().accessToken).toBeNull();
   });
 
   it('marks hydration complete when storage access throws (blocked webview)', async () => {
