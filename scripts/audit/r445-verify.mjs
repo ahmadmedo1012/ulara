@@ -24,7 +24,7 @@ const REPO = resolve(import.meta.dirname, '../..');
 const { installMockApi, seedSession } = await import(
   resolve(REPO, 'frontend/tests/e2e/fixtures/mock-transport.ts')
 );
-const { STUDENT_USER, ADMIN_USER, QUALITY_USER } = await import(
+const { STUDENT_USER, ADMIN_USER, QUALITY_USER, TEACHER_USER, OWNER_USER } = await import(
   resolve(REPO, 'frontend/tests/e2e/fixtures/api-fixtures.ts')
 );
 
@@ -33,15 +33,22 @@ const BASE = arg('base', 'http://127.0.0.1:4173').replace(/\/+$/, '');
 const only = arg('only', '');
 const OUT = resolve(REPO, '.work/r445-verify.json');
 
-const USERS = { STUDENT: STUDENT_USER, ADMIN: ADMIN_USER, QUALITY: QUALITY_USER };
+const USERS = { STUDENT: STUDENT_USER, ADMIN: ADMIN_USER, QUALITY: QUALITY_USER, TEACHER: TEACHER_USER, OWNER: OWNER_USER };
 
 const SURFACES = [
   { name: 'landing', url: '/', role: 'guest' },
+  { name: 'auth-login', url: '/auth', role: 'guest' },
+  { name: 'auth-register', url: '/auth/register', role: 'guest' },
+  { name: 'login-route', url: '/login', role: 'guest' },
   { name: 'student-dashboard', url: '/student/dashboard', role: 'STUDENT' },
   { name: 'student-courses', url: '/student/courses', role: 'STUDENT' },
+  { name: 'teacher-dashboard', url: '/teacher/dashboard', role: 'TEACHER' },
   { name: 'admin-dashboard', url: '/admin/dashboard', role: 'ADMIN' },
   { name: 'quality-dashboard', url: '/quality/dashboard', role: 'QUALITY' },
+  { name: 'owner-dashboard', url: '/owner/dashboard', role: 'OWNER' },
+  { name: 'institution', url: '/institution', role: 'OWNER' },
   { name: 'settings', url: '/settings', role: 'STUDENT' },
+  { name: 'not-found', url: '/r445-no-such-route', role: 'guest' },
 ];
 const VIEWPORTS = [
   { tag: '390', width: 390, height: 844, mobile: true },

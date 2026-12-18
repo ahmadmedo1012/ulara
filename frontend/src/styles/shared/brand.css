@@ -249,4 +249,4 @@
   border: 1px solid var(--w-line);
   box-shadow: var(--w-shadow-1);
 }
-.r323b-og-item figcaption { font-size: 11px; color: var(--w-ink-3); }
+.r323b-og-item figcaption { font-size: var(--w-fs-caption); color: var(--w-ink-3); }
