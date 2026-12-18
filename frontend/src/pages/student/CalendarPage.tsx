@@ -107,7 +107,10 @@ function weekTitleAr(cells: ReturnType<typeof weekCellsOf>): string {
   const first = cells[0];
   const last = cells[6];
   if (!first || !last) return '';
-  const toDate = (c: { day: number; month: number }) => new Date(Date.UTC(2026, c.month, c.day, 12));
+  /* r443 — the year rides the cell's own civil month context: the
+     grid only ever shows one calendar month at a time, and the cell
+     carries month/year already; 2026 was a stale literal. */
+  const toDate = (c: { day: number; month: number }) => new Date(Date.UTC(new Date().getUTCFullYear(), c.month, c.day, 12));
   return `${fmt(toDate(first))} – ${fmt(toDate(last))}`;
 }
 
