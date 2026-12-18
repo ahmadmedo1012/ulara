@@ -16650,6 +16650,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     category?: string;
                 };
                 header?: never;

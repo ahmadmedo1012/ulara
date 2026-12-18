@@ -94,12 +94,18 @@ router.use(authMiddleware);
 // ════════════════════════════════════════════════════
 router.get(
   '/library/books',
-  validate(paginationSchema.extend({ category: z.string().optional() }), 'query'),
+  // r444 (offset→cursor lane): the book catalog joins the keyset contract
+  // (the r395 pattern, additive — the platform slices already ride it):
+  // without ?cursor= the window is byte-identical; with it, the walk is
+  // stable under new/removed books. The id tiebreaker makes the cursor
+  // position deterministic (title asc keeps the browse order).
+  validate(cursorPaginationSchema.extend({ category: z.string().optional() }), 'query'),
   async (req, res, next) => {
     try {
-      const { page, limit, q, category } = req.query as unknown as {
+      const { page, limit, cursor, q, category } = req.query as unknown as {
         page: number;
         limit: number;
+        cursor?: string;
         q?: string;
         category?: string;
       };
@@ -117,13 +123,13 @@ router.get(
       const [data, total] = await Promise.all([
         prisma.book.findMany({
           where,
-          skip: (page - 1) * limit,
-          take: limit,
-          orderBy: { title: 'asc' },
+          ...pageWindow({ page, limit, cursor }),
+          orderBy: [{ title: 'asc' }, { id: 'asc' }],
         }),
         prisma.book.count({ where }),
       ]);
-      res.json({ data, meta: buildMeta(page, limit, total) });
+      const paged = pageResult(data, { page, limit, cursor }, total);
+      res.json({ data: paged.rows, meta: paged.meta });
     } catch (e) {
       next(e);
     }
