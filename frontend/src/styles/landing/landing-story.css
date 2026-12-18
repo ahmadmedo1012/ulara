@@ -191,8 +191,16 @@
     justify-self: start;
     opacity: 1;
   }
+  /* r442 — relative, not static: the amber document tag (.w2-story-doc,
+     absolute) anchors to its own note; with static all tags piled on the
+     stage's top corner over the «قبل ألارا» cap. The scatter insets
+     ([data-m] rules, 0-2-0) would offset a relative box, so reset them
+     at the same specificity. */
+  .w2-story-clutter .w2-story-mess {
+    inset: auto;
+  }
   .w2-story-mess {
-    position: static;
+    position: relative;
     max-inline-size: none;
     padding: 7px 10px;
     font-size: 0.75rem;
