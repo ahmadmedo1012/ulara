@@ -345,11 +345,13 @@ const ATT_OPTIONS: Array<{ v: AttStatus; label: string; tone: 'success' | 'warni
   { v: 'EXCUSED', label: 'بعذر',   tone: 'brand' },
 ];
 
-/** 'YYYY-MM-DD' of the client-local calendar day — the roll-call default
- *  (15-h P1-6): slicing `toISOString()` yields the UTC day, which reads
- *  as yesterday's date during the first ~2h of a Libyan night. */
+/* r443 — the roll-call default is the AUDIENCE civil day, not the
+   device calendar (15-h P1-6's intent was exactly this — the local
+   shift only fixed UTC-vs-Libya, but a teacher outside Libya still
+   needs the Libyan day). The en-CA recipe is the same lib/calendar
+   uses. */
 function localDayKey(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Tripoli', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 }
 
 /* ─── R304: sortable roster headers (grades + students read tables) ────
