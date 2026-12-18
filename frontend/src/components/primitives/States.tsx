@@ -124,7 +124,7 @@ export function EmptyState({
         <p className="state-hatch-label" aria-hidden="true">
           <span dir="ltr">EMPTY CELL</span>
         </p>
-        <h3 className="state-title">{title}</h3>
+        <h2 className="state-title">{title}</h2>
         {description && <div className="state-desc">{description}</div>}
         {action && <div style={{ marginTop: 'var(--sp-3)' }}>{action}</div>}
       </div>
@@ -137,7 +137,7 @@ export function EmptyState({
       ) : (
         <div className="state-icon"><Icon icon={icon} size={20} /></div>
       )}
-      <h3 className="state-title">{title}</h3>
+      <h2 className="state-title">{title}</h2>
       {description && <div className="state-desc">{description}</div>}
       {action && <div style={{ marginTop: 'var(--sp-3)' }}>{action}</div>}
     </div>
@@ -224,7 +224,7 @@ export function ErrorState({
         <div className="state-illustration" aria-hidden>
           <MkIllustration name="not-found" />
         </div>
-        <h3 className="state-title">العنصر غير موجود</h3>
+        <h2 className="state-title">العنصر غير موجود</h2>
         <div className="state-desc">{apiDetail ?? 'ربما تم حذفه أو أن الرابط غير صحيح.'}</div>
         {onRetry && (
           <div style={{ marginTop: 'var(--sp-3)' }}>
@@ -251,7 +251,7 @@ export function ErrorState({
            for callers that pass their own Lucide `icon` context. */
         <StateIllustrationBlock name={apiAnswered ? 'art-error' : 'art-offline'} />
       )}
-      <h3 className="state-title">{message}</h3>
+      <h2 className="state-title">{message}</h2>
       <div className="state-desc" data-support-code={supportCode ?? undefined}>
         {detail}
       </div>
@@ -347,7 +347,7 @@ export function PermissionDeniedState({
       <div className="state-illustration" aria-hidden>
         <MkIllustration name="forbidden" />
       </div>
-      <h3 className="state-title">{title}</h3>
+      <h2 className="state-title">{title}</h2>
       <div className="state-desc">
         {detail ?? 'هذا القسم متاح لأدوار أو صلاحيات محددة فقط.'}
       </div>
