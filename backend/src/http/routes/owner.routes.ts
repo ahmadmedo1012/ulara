@@ -6,7 +6,7 @@ import { env } from '../../env.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { validate } from '../validate.js';
-import { paginationSchema, buildMeta, cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagination.js';
+import { cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagination.js';
 import { AppError } from '../../lib/errors.js';
 import { getStorageReachability, type StorageReachability } from '../../lib/storage.js';
 import { resolveProvisionInstitution } from '../../lib/governance.js';
@@ -85,7 +85,7 @@ router.get(
     /* limit mirrors the /admin/users picker window cap (max 200 — the
      * governance roster + every console picker share the same hard
      * cap; the default stays paginationSchema's 20). */
-    paginationSchema.extend({
+    cursorPaginationSchema.extend({
       role: z.nativeEnum(Role).optional(),
       institutionSlug: z.string().trim().min(1).max(64).optional(),
       limit: z.coerce.number().int().positive().max(200).default(20),
@@ -94,9 +94,10 @@ router.get(
   ),
   async (req, res, next) => {
     try {
-      const { page, limit, q, role, institutionSlug } = req.query as unknown as {
+      const { page, limit, cursor, q, role, institutionSlug } = req.query as unknown as {
         page: number;
         limit: number;
+        cursor?: string;
         q?: string;
         role?: Role;
         institutionSlug?: string;
@@ -132,9 +133,8 @@ router.get(
       const [data, total] = await Promise.all([
         prisma.user.findMany({
           where,
-          skip: (page - 1) * limit,
-          take: limit,
-          orderBy: { createdAt: 'desc' },
+          ...pageWindow({ page, limit, cursor }),
+          orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
           select: {
             id: true,
             email: true,
@@ -166,7 +166,8 @@ router.get(
         }),
         prisma.user.count({ where }),
       ]);
-      res.json({ data, meta: buildMeta(page, limit, total) });
+      const paged = pageResult(data, { page, limit, cursor }, total);
+      res.json({ data: paged.rows, meta: paged.meta });
     } catch (e) {
       next(e);
     }

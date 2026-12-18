@@ -24162,6 +24162,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     role?: "STUDENT" | "TEACHER" | "ADMIN" | "QUALITY" | "OWNER";
                     institutionSlug?: string;
                 };
