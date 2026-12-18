@@ -30,7 +30,7 @@ import { Icon } from '../Icon';
 import { useMyMessages, useMarkAllMessagesRead, apiErrorMessage, type MessageRow } from '../../hooks/useResources';
 import { useAuthStore } from '../../stores/auth.store';
 import { countAr, formatRelativeArShort, formatDateTimeAr } from '../../lib/format';
-import { formatDate } from '../../utils/numbers';
+import { formatDate, AUDIENCE_TZ } from '../../utils/numbers';
 /* The §B2 component anatomy (the .r319s-bar / .r319s-chip / .r319s-empty
  * registers) — owned HERE so both role inboxes draw the same sheet
  * grammar regardless of which page shell mounts them. */
@@ -153,14 +153,14 @@ export function collectCorrespondents(
  * older day (formatDateWithYearAr's exact option set — day + month
  * + year, the app's own date grammar).
  *
- * Boundaries are LOCAL calendar days (midnight cuts, not rolling
- * 24h windows — "أمس" stays the calendar yesterday across the
- * week's Sunday seam) and the week starts Sunday (Date#getDay 0 =
- * الأحد — the platform's own WEEKDAY_NAMES_AR contract). The group
- * function is pure and deterministic on its Arabic labels given
- * (rows, now); the unit suite pins the boundaries with the repo's
- * fixed-clock convention (vi.setSystemTime at noon UTC, TZ=UTC —
- * format.test.ts). */
+ * Boundaries are AUDIENCE civil calendar days (Africa/Tripoli, midnight
+ * cuts, not rolling 24h windows — "أمس" stays the calendar yesterday
+ * across the week's Sunday seam) — the same one-Libyan-date law as the
+ * labels (formatDate pins AUDIENCE_TZ) and r431-F4 dayGroupLabelAr: a
+ * student on a device set to another zone still sees today's Libyan
+ * mail under اليوم. The week starts Sunday (getUTCDay 0 = الأحد — the
+ * platform's own WEEKDAY_NAMES_AR contract). The group function is pure
+ * and deterministic on its Arabic labels given (rows, now). */
 
 /** One rendered day group: a stable machine key (group identity for
  * React reconciliation + the unit suite — never shown) + the
@@ -173,19 +173,29 @@ interface MessageDayGroup<T extends { createdAt: string }> {
 
 const MS_PER_DAY = 86_400_000;
 
-/** Midnight of the value's own local day. Pure — copies, never
- * mutates the argument. */
-function startOfDay(d: Date): Date {
-  const copy = new Date(d);
-  copy.setHours(0, 0, 0, 0);
-  return copy;
+/** Audience civil-day key (YYYY-MM-DD) in Africa/Tripoli — via the
+ * en-CA formatting trick (same as lib/format's civilDayKeyFormatter),
+ * so the key and the ar-LY label always name ONE Libyan date on any
+ * device timezone. Null for an invalid instant. */
+const audienceDayFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: AUDIENCE_TZ,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+function audienceDayKey(d: Date): string | null {
+  if (isNaN(d.getTime())) return null;
+  return audienceDayFormatter.format(d);
 }
 
-/** Local calendar-day key (YYYY-MM-DD) — machine identity for older
- * groups so two rows from the same day share one header regardless
- * of their times. Never rendered. */
-function localDayKey(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/** UTC-midnight number of the audience civil day (0 for invalid) —
+ * day arithmetic without device-timezone or DST offsets. */
+function audienceDayNumber(d: Date): number {
+  const key = audienceDayKey(d);
+  if (!key) return NaN;
+  const [y, m, day] = key.split('-').map(Number);
+  return Date.UTC(y!, m! - 1, day!);
 }
 
 /** Group inbox rows under day headers. Rows keep server order within
@@ -198,29 +208,31 @@ export function groupMessagesByDay<T extends { createdAt: string }>(
   rows: readonly T[],
   now: Date = new Date(),
 ): MessageDayGroup<T>[] {
-  const today = startOfDay(now);
-  const yesterday = new Date(today.getTime() - MS_PER_DAY);
-  /* Sunday-start week (getDay 0 = الأحد): this-week = the Sunday at
-   * or before today. On a Sunday "this week" holds only today —
-   * yesterday (Saturday) already took أمس, so older rows fall to
-   * dated labels: honest, the week genuinely began today. */
-  const weekStart = new Date(today.getTime() - today.getDay() * MS_PER_DAY);
+  const todayN = audienceDayNumber(now);
+  const yesterdayN = todayN - MS_PER_DAY;
+  /* Sunday-start week (getUTCDay 0 = الأحد on the civil-day number):
+   * this-week = the Sunday at or before today. On a Sunday "this week"
+   * holds only today — yesterday (Saturday) already took أمس, so older
+   * rows fall to dated labels: honest, the week began today. */
+  const weekStartN = todayN - new Date(todayN).getUTCDay() * MS_PER_DAY;
   const byKey = new Map<string, MessageDayGroup<T>>();
   for (const row of rows) {
     const d = new Date(row.createdAt);
+    const dN = audienceDayNumber(d);
     let key: string;
     let label: string;
-    if (d >= today) {
+    if (dN >= todayN) {
       key = 'today';
       label = 'اليوم';
-    } else if (d >= yesterday) {
+    } else if (dN >= yesterdayN) {
       key = 'yesterday';
       label = 'أمس';
-    } else if (d >= weekStart) {
+    } else if (dN >= weekStartN) {
       key = 'this-week';
       label = 'هذا الأسبوع';
     } else {
-      key = `date:${localDayKey(d)}`;
+      const dayKey = audienceDayKey(d);
+      key = `date:${dayKey ?? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`}`;
       label = formatDate(d, { day: 'numeric', month: 'short', year: 'numeric' });
     }
     let group = byKey.get(key);

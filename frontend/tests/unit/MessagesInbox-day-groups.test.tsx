@@ -4,15 +4,15 @@
  * The inbox rendered one flat 30-row run; the rows now run under
  * day-group headers. Two layers pinned here:
  *   1. PURE — groupMessagesByDay: the اليوم / أمس / هذا الأسبوع /
- *      dated-label boundaries on LOCAL calendar days, the Sunday-start
- *      week (Date#getDay 0 = الأحد), first-appearance group order
- *      (never re-sorted), same-day rows sharing one group, and label
- *      determinism. Clock conventions follow format.test.ts: the
- *      suite must hold in ANY timezone (CI is UTC, developers are
- *      not), so fixtures are built from LOCAL calendar components —
- *      `at(day, h)` — instead of fixed UTC instants (which silently
- *      encode the runner's offset: a 23:59Z fixture is "tomorrow"
- *      at UTC+02:00).
+ *      dated-label boundaries on AUDIENCE civil calendar days
+ *      (Africa/Tripoli, the one-Libyan-date law of formatDate and
+ *      r431-F4 dayGroupLabelAr), the Sunday-start week (getUTCDay 0 =
+ *      الأحد), first-appearance group order (never re-sorted), same-day
+ *      rows sharing one group, and label determinism. Fixtures are
+ *      explicit UTC instants of the Tripoli wall clock (UTC+2
+ *      year-round, no DST): boundaries and labels both follow
+ *      AUDIENCE_TZ, so the suite holds on ANY runner timezone (CI is
+ *      UTC, developers are not).
  *   2. RENDER — the shared MessagesInbox inserts the header rows:
  *      aria-hidden (presentational organization — never joins row
  *      semantics), the ROW pins stay byte-identical (same count, same
@@ -46,18 +46,19 @@ const componentsCss = readFileSync(path.join(STYLES_DIR, 'components.css'), 'utf
 
 /* ── Fixtures: the format.test.ts fixed-clock convention ────────── */
 
-// The fixtures are LOCAL instants: the helper groups by the user's local
-// calendar day, so a UTC literal would mean a different day on a UTC+02:00
-// runner (and the assertions would only pass under TZ=UTC).
-const at = (day: number, h = 0, m = 0, s = 0) => new Date(2026, 2, day, h, m, s).toISOString();
+// The fixtures are explicit UTC instants of the AUDIENCE wall clock
+// (Africa/Tripoli = UTC+2 year-round, no DST): grouping boundaries and
+// formatDate labels both follow AUDIENCE_TZ, so these instants name the
+// same Libyan civil day on every runner timezone.
+const at = (day: number, h = 0, m = 0, s = 0) => new Date(Date.UTC(2026, 2, day, h - 2, m, s)).toISOString();
 
-// Wednesday, noon local — a mid-week vantage where "this week" has
+// Wednesday, noon Tripoli — a mid-week vantage where "this week" has
 // real members on both sides of أمس.
-const NOW_WED = new Date(2026, 2, 18, 12, 0, 0);
-// Sunday, noon local — the week-seam edge case: the Arabic week began
+const NOW_WED = new Date(Date.UTC(2026, 2, 18, 12 - 2, 0, 0));
+// Sunday, noon Tripoli — the week-seam edge case: the Arabic week began
 // TODAY, so this-week holds only today and yesterday (Saturday)
 // already took أمس.
-const NOW_SUN = new Date(2026, 2, 15, 12, 0, 0);
+const NOW_SUN = new Date(Date.UTC(2026, 2, 15, 12 - 2, 0, 0));
 
 const row = (id: string, createdAt: string) => ({ id, createdAt });
 
@@ -99,7 +100,12 @@ describe('groupMessagesByDay — boundaries (r173a)', () => {
       [row('sat', at(14, 23, 59, 59)), row('old1', at(5, 10)), row('old2', at(5, 8))],
       NOW_WED,
     );
-    expect(groups.map((g) => g.label)).toEqual(['15 مارس 2026', '5 مارس 2026']);
+    // Saturday 14 March 23:59:59 Tripoli is still 14 March in the
+    // audience zone (no day flip with the runner's offset) — label,
+    // key and the grouped row all name the same Libyan date.
+    expect(groups.map((g) => g.label)).toEqual(['14 مارس 2026', '5 مارس 2026']);
+    expect(groups[0]!.key).toBe('date:2026-03-14');
+    expect(groups[0]!.rows.map((r) => r.id)).toEqual(['sat']);
     // Same-day rows share ONE header.
     expect(groups[1]!.rows.map((r) => r.id)).toEqual(['old1', 'old2']);
     // Machine keys are stable per-day, never shown.
