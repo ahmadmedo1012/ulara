@@ -164,7 +164,7 @@ const CLEARANCE_MEASURE = () => {
     textBottom: Math.round(maxBottom), who,
     pagePadBottom: page ? getComputedStyle(page).paddingBottom : null,
     scrollY: Math.round(window.scrollY), docH: document.body.scrollHeight,
-    clears: navH === 0 ? true : maxBottom <= nr.top + 1, // no bottom-nav on this viewport = nothing to clear
+    clears: nr.height === 0 ? true : maxBottom <= nr.top + 1, // no bottom-nav on this viewport = nothing to clear
   };
 };
 
