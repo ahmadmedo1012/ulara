@@ -376,6 +376,15 @@ h3.pf-section-title { font-size: var(--fs-body); }
 }
 .pf-row { border-block-end: 1px solid var(--surface-divider); }
 .pf-row:last-child { border-block-end: none; }
+/* r445: an EXPANDED row stacks its body under the line. The world lane
+   sheets render .pf-row as a flex ROW (align-items: center), so a mounted
+   .pf-row-body would sit BESIDE the line and its min-content overflows the
+   list track (community@390 dx=8). Column stacking is the RowItem contract;
+   :has scopes it to expanded rows only (closed rows carry no body node). */
+.pf-row:has(.pf-row-body) {
+  flex-direction: column;
+  align-items: stretch;
+}
 .pf-row-line {
   display: flex;
   align-items: center;
