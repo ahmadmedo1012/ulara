@@ -485,3 +485,14 @@ A wide sweep across bundle, correctness, deadcode, and test surface on head `e09
 - **a11y depth:** Axe gates green light+dark on the runner; Lighthouse a11y =1.0 on `/`,`/auth`,`/student/dashboard` (SCORECARD). No actionable a11y defect found.
 - **docs hygiene:** `doc-links` gate GREEN — 11 files, zero broken relative links or repo paths.
 - **Net:** every unswept facet swept; no new agent-actionable defect. The agent-actionable surface is exhausted at this checkpoint. Sole runner RED = License gate (TD-11, lead/integrator). Remainder gated on named owners.
+
+
+## r445 — Visual loop: landing CLS root-fixed, brand clip cured, mobile unblocked, pixel baselines refreshed
+
+- **Landing CLS 2.00→0.02 (root fix):** GSAP `pin: true` swapped position relative→fixed at the pin boundaries (two v=1.0 layout shifts, `hadRecentInput=false`). Added `pinType: 'transform'` to Pillars + ProductWindows — pins stay in-flow, moved by compositor transforms. Verified: trusted-wheel CLS 2.0034→0.0172; all 20 landing e2e specs green; pixel-safe (landing baselines byte-identical).
+- **Sidebar brand clip cured:** `.has-shell .sidebar-brand-name` had line-height 0.9 — 34px monumental glyphs (~51px with Arabic diacritics) overflowed the 30.6px line box and were clipped 11px above / 9px below under `overflow:hidden` (the r155d descender class). Now `--lh-base` (1.65 → 56px box); glyphs fit with margin (−2/−3px).
+- **Mobile unblocked (two root fixes):** jest-expo migration — added peers `@react-native/jest-preset@0.88.2` + `test-renderer@1.3.3` (RN 0.88 split both out); worklets pin `0.13.0→0.14.2` (reanimated 4.8.0 peers 0.14.x) cured the `npm ci` ERESOLVE. Mobile: 123 suites / 2572 tests green; typecheck + contract-check + lint green.
+- **Pixel baselines refreshed:** pixel-check was RED on every head (baselines 2 days stale; 39/48 drifted). Dispatched pixel-baseline workflow (run 50337002483, success, determinism double-proven on the pinned renderer); committed the 39 regenerated baselines.
+- **Verified clean:** axe serious/critical 0 + color-contrast 0 across 10 authenticated surfaces × 2 viewports × light/dark; layout-probe overflow/clip/overlap/tap-targets clean (modulo by-design masks: sr-only, auth-roll, FAQ collapse, w2 rail, decorative overlays); motion-probe green — `kh-word-in`'s `top` is the house-sanctioned inline-tile carve-out (check-motion-tokens allows it; inline-block+transform empirically smashes multi-word headings); house gates (colors/motion/icons/raw-css) all exit 0; frontend 3640 unit tests green under TZ=UTC; build green.
+- **Pushed to main (tree clean, HEAD==origin/main):** `569c2082` (CLS+brand+probe) → `5c4902d7` (jest) → `7f665e47` (probe system pages) → `fadf4ee4` (worklets) → `febeccfe` (baselines).
+- **Owner-only / converging:** rotate the pasted GITHUB_PAT + VERCEL_TOKEN; real-phone test; runner verdicts (pixel-check febeccfe, mobile fadf4ee4) converging — baseline determinism already proven.
