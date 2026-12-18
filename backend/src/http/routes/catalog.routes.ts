@@ -245,14 +245,22 @@ router.get('/me/loans', async (req, res, next) => {
 // ════════════════════════════════════════════════════
 // MOOC
 // ════════════════════════════════════════════════════
+// r444 (offset→cursor lane): the MOOC list joins the keyset contract
+// (the r395 pattern, additive — /library/books already rides it):
+// without ?cursor= the window is byte-identical; with it, the walk is
+// stable under new/removed courses. The id tiebreaker makes the cursor
+// position deterministic — rating desc keeps the browse order, and
+// rating values tie often (2.1-decimal column), so the id seat is what
+// makes the keyset walk skip/dup-free between equal-rating rows.
 router.get(
   '/mooc',
-  validate(paginationSchema.extend({ category: z.string().optional() }), 'query'),
+  validate(cursorPaginationSchema.extend({ category: z.string().optional() }), 'query'),
   async (req, res, next) => {
     try {
-      const { page, limit, q, category } = req.query as unknown as {
+      const { page, limit, cursor, q, category } = req.query as unknown as {
         page: number;
         limit: number;
+        cursor?: string;
         q?: string;
         category?: string;
       };
@@ -263,13 +271,13 @@ router.get(
       const [data, total] = await Promise.all([
         prisma.moocCourse.findMany({
           where,
-          skip: (page - 1) * limit,
-          take: limit,
-          orderBy: { rating: 'desc' },
+          ...pageWindow({ page, limit, cursor }),
+          orderBy: [{ rating: 'desc' }, { id: 'asc' }],
         }),
         prisma.moocCourse.count({ where }),
       ]);
-      res.json({ data, meta: buildMeta(page, limit, total) });
+      const paged = pageResult(data, { page, limit, cursor }, total);
+      res.json({ data: paged.rows, meta: paged.meta });
     } catch (e) {
       next(e);
     }
