@@ -16,7 +16,7 @@ import { requireInstitution } from '../middleware/institution.js';
 import { requireCapability } from '../middleware/requireCapability.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
-import { buildMeta } from '../../lib/pagination.js';
+import { pageWindow, pageResult } from '../../lib/pagination.js';
 import { isPrismaWriteConflictOrDeadlock } from '../../lib/prisma-errors.js';
 import {
   PROGRAM_ENROLLMENT_TRANSITIONS, PROGRAM_TRANSITIONS, PROGRAM_VERSION_TRANSITIONS,
@@ -101,7 +101,7 @@ router.post(
 // ── programs ───────────────────────────────────────────────────────
 router.get('/programs', validate(programListSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, q, kind, status, orgUnitId } = req.query as unknown as z.infer<typeof programListSchema>;
+    const { page, limit, cursor, q, kind, status, orgUnitId } = req.query as unknown as z.infer<typeof programListSchema>;
     const where: Prisma.ProgramWhereInput = {
       institutionId: req.institution!.id,
       ...(kind ? { kind } : {}),
@@ -118,16 +118,18 @@ router.get('/programs', validate(programListSchema, 'query'), async (req, res, n
           orgUnit: { select: { id: true, nameAr: true, type: true } },
           _count: { select: { versions: true, enrollments: true } },
         },
-        orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: createdAt desc keeps the browse order; the id tiebreaker is
+        // the deterministic cursor seat (created values can tie).
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
+    const paged = pageResult(data, { page, limit, cursor }, total);
     res.json({
-      data: data.map(({ _count, ...program }) => ({
+      data: paged.rows.map(({ _count, ...program }) => ({
         ...program, versionCount: _count.versions, enrollmentCount: _count.enrollments,
       })),
-      meta: buildMeta(page, limit, total),
+      meta: paged.meta,
     });
   } catch (e) {
     next(e);
@@ -485,7 +487,7 @@ router.delete('/program-versions/:id/courses/:courseId', requireCapability('PROG
 // ── learners (r352 hardening §5 — the generalized learner) ─────────
 router.get('/learners', validate(learnerListSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, q, category, status, orgUnitId } = req.query as unknown as z.infer<typeof learnerListSchema>;
+    const { page, limit, cursor, q, category, status, orgUnitId } = req.query as unknown as z.infer<typeof learnerListSchema>;
     const where: Prisma.LearnerProfileWhereInput = {
       institutionId: req.institution!.id,
       ...(category ? { category } : {}),
@@ -509,12 +511,14 @@ router.get('/learners', validate(learnerListSchema, 'query'), async (req, res, n
           orgUnit: { select: { id: true, nameAr: true, type: true } },
           user: { select: { id: true, email: true, firstName: true, lastName: true } },
         },
-        orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: createdAt desc keeps the browse order; the id tiebreaker is
+        // the deterministic cursor seat (created values can tie).
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) {
     next(e);
   }
@@ -770,7 +774,7 @@ async function resolveLearnerForCreate(
 // ── program enrollments ────────────────────────────────────────────
 router.get('/program-enrollments', validate(programEnrollmentListSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, programId, learnerProfileId, studentProfileId, status } = req.query as unknown as z.infer<typeof programEnrollmentListSchema>;
+    const { page, limit, cursor, programId, learnerProfileId, studentProfileId, status } = req.query as unknown as z.infer<typeof programEnrollmentListSchema>;
     const where: Prisma.ProgramEnrollmentWhereInput = {
       program: { institutionId: req.institution!.id },
       ...(programId ? { programId } : {}),
@@ -788,12 +792,14 @@ router.get('/program-enrollments', validate(programEnrollmentListSchema, 'query'
           learnerProfile: { select: { id: true, learnerNumber: true, fullNameAr: true, category: true } },
           studentProfile: { select: { id: true, universityId: true, learnerCategory: true, user: { select: { firstName: true, lastName: true } } } },
         },
-        orderBy: { entryDate: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: entryDate desc keeps the browse order; the id tiebreaker is
+        // the deterministic cursor seat (entryDate values can tie).
+        orderBy: [{ entryDate: 'desc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) {
     next(e);
   }
@@ -964,7 +970,7 @@ router.post(
 // ── training placements ────────────────────────────────────────────
 router.get('/training-placements', validate(placementListSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, status, learnerProfileId, studentProfileId } = req.query as unknown as z.infer<typeof placementListSchema>;
+    const { page, limit, cursor, status, learnerProfileId, studentProfileId } = req.query as unknown as z.infer<typeof placementListSchema>;
     const where: Prisma.TrainingPlacementWhereInput = {
       institutionId: req.institution!.id,
       ...(status ? { status } : {}),
@@ -981,12 +987,14 @@ router.get('/training-placements', validate(placementListSchema, 'query'), async
           hostOrgUnit: { select: { id: true, nameAr: true, type: true } },
           supervisorPerson: { select: { id: true, fullNameAr: true } },
         },
-        orderBy: { startsAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: startsAt desc keeps the browse order; the id tiebreaker is
+        // the deterministic cursor seat (startsAt values can tie).
+        orderBy: [{ startsAt: 'desc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) {
     next(e);
   }
@@ -1136,7 +1144,7 @@ router.patch(
 // ── credentials ────────────────────────────────────────────────────
 router.get('/credentials', validate(credentialListSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, learnerProfileId, studentProfileId, credentialTypeId, status } = req.query as unknown as z.infer<typeof credentialListSchema>;
+    const { page, limit, cursor, learnerProfileId, studentProfileId, credentialTypeId, status } = req.query as unknown as z.infer<typeof credentialListSchema>;
     const where: Prisma.AwardedCredentialWhereInput = {
       institutionId: req.institution!.id,
       ...(learnerProfileId ? { learnerProfileId } : {}),
@@ -1154,12 +1162,14 @@ router.get('/credentials', validate(credentialListSchema, 'query'), async (req, 
           learnerProfile: { select: { id: true, learnerNumber: true, fullNameAr: true, category: true } },
           studentProfile: { select: { id: true, universityId: true, learnerCategory: true, user: { select: { firstName: true, lastName: true } } } },
         },
-        orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: createdAt desc keeps the browse order; the id tiebreaker is
+        // the deterministic cursor seat (created values can tie).
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) {
     next(e);
   }

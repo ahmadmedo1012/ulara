@@ -21,6 +21,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     learnerProfileId?: string;
                     studentProfileId?: string;
                     credentialTypeId?: string;
@@ -262,6 +263,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     category?: "STUDENT" | "TRAINEE";
                     status?: "ACTIVE" | "SUSPENDED" | "GRADUATED" | "WITHDRAWN" | "TRANSFERRED";
                     orgUnitId?: string;
@@ -545,6 +547,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     programId?: string;
                     learnerProfileId?: string;
                     studentProfileId?: string;
@@ -1062,6 +1065,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     kind?: "ACADEMIC" | "TECHNICAL" | "PROFESSIONAL" | "VOCATIONAL_TRAINING" | "BASIC_FORMATION";
                     status?: "DRAFT" | "APPROVED" | "ACTIVE" | "SUSPENDED" | "CLOSED";
                     orgUnitId?: string;
@@ -1562,6 +1566,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     status?: "PLANNED" | "ACTIVE" | "COMPLETED" | "CANCELLED" | "TERMINATED";
                     learnerProfileId?: string;
                     studentProfileId?: string;

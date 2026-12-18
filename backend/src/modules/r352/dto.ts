@@ -322,7 +322,8 @@ export const councilDocumentCreateSchema = z
 export const meetingListSchema = cursorPaginationSchema.extend({}).strict();
 
 // ─── learners (r352 hardening §5 — the generalized learner) ────────
-export const learnerListSchema = paginationSchema.extend({
+// r444: the learners browse joins the keyset contract (additive).
+export const learnerListSchema = cursorPaginationSchema.extend({
   q: z.string().trim().max(120).optional(),
   category: z.enum(['STUDENT', 'TRAINEE']).optional(),
   status: z.enum(['ACTIVE', 'SUSPENDED', 'GRADUATED', 'WITHDRAWN', 'TRANSFERRED']).optional(),
@@ -366,7 +367,10 @@ export const termCreateSchema = z
   })
   .strict();
 
-export const programListSchema = paginationSchema.extend({
+// r444 (offset→cursor lane): the programs browse joins the keyset contract
+// (the r395 pattern, additive — ?cursor= walks stably under new/removed
+// programs; without it the window is byte-identical).
+export const programListSchema = cursorPaginationSchema.extend({
   kind: z
     .enum(['ACADEMIC', 'TECHNICAL', 'PROFESSIONAL', 'VOCATIONAL_TRAINING', 'BASIC_FORMATION'])
     .optional(),
@@ -430,7 +434,8 @@ export const programCourseCreateSchema = z
   })
   .strict();
 
-export const programEnrollmentListSchema = paginationSchema.extend({
+// r444: the program-enrollments browse joins the keyset contract (additive).
+export const programEnrollmentListSchema = cursorPaginationSchema.extend({
   programId: z.string().cuid().optional(),
   learnerProfileId: z.string().cuid().optional(),
   studentProfileId: z.string().cuid().optional(),
@@ -464,7 +469,8 @@ export const programEnrollmentStatusSchema = z
   })
   .strict();
 
-export const placementListSchema = paginationSchema.extend({
+// r444: the training-placements browse joins the keyset contract (additive).
+export const placementListSchema = cursorPaginationSchema.extend({
   status: z.enum(['PLANNED', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'TERMINATED']).optional(),
   learnerProfileId: z.string().cuid().optional(),
   studentProfileId: z.string().cuid().optional(),
@@ -499,7 +505,8 @@ export const placementUpdateSchema = z
   .strict();
 
 // ─── credentials ───────────────────────────────────────────────────
-export const credentialListSchema = paginationSchema.extend({
+// r444: the credentials browse joins the keyset contract (additive).
+export const credentialListSchema = cursorPaginationSchema.extend({
   learnerProfileId: z.string().cuid().optional(),
   studentProfileId: z.string().cuid().optional(),
   credentialTypeId: z.string().cuid().optional(),
