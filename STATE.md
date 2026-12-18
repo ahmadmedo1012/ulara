@@ -506,3 +506,12 @@ A wide sweep across bundle, correctness, deadcode, and test surface on head `e09
 - **Verified:** build green; 3640 unit tests green; layout-probe overflow=0, CLS≤0.0164, small-targets=0; voice scan + click audit + stylelint (0 errors) green; hardcoded-hex scan = all token/print/mask by-design; css-coverage gate needs dev-server (CI-owned).
 - **LOCAL only (network down — push withheld on owner signal):** 7ea39d5a, fde875f4, 500e6b43, 67b42eb4, 58a2ae3, 33f16ca0. License-gate evidence (1fcc2e5d) already pushed — runner job success.
 - **Owner-only:** rotate pasted GITHUB_PAT + VERCEL_TOKEN; real-phone test; Apple/Google accounts.
+
+
+## r445 (cont.) — visual loop round 3: RowList expanded-body overflow cured; verify matrix 39 surfaces green light+dark; deploy READY
+
+- **RowList overflow cured (real defect):** `.pf-row` renders as a flex ROW (world lane `styles/world/surfaces.css:125`), so an EXPANDED `.pf-row-body` sat BESIDE the line; its min-content (322px) overflowed the list track (314px) → community@390 dx=8 clipped under `overflow:hidden`. Fix in the contract sheet `styles/patterns.css`: `.pf-row:has(.pf-row-body){flex-direction:column;align-items:stretch}` stacks the body under the line; `:has` scopes it to expanded rows only (closed rows carry no body node). Verified: row column, min-content 209<314, realClips=0 @390+@1440.
+- **Verify matrix widened to 39 surfaces** (+14: admin-analysis, colleges-leaderboard, register, about, features, contact, help, campus, legal×6). Light sweep 78 rows: realClips=0, navClears=true everywhere. Dark 25-surface sweep: realClips=0, 0 nav-clear failures. Every ink hit = fixed-bar scroll-under (clears at full scroll).
+- **Gates green:** build, 3640 unit tests, stylelint 0 errors, click-audit 0 findings, voice scan banned 0, css-coverage gate (7576 selectors / 3010 matched / 4566 dead candidates), layout-probe overflow=0 + CLS≤0.0164 + small-targets=0.
+- **Pushed + deployed:** `4df162a3` (RowList fix) + `30da92b1` (25-surface probe) → origin/main; Vercel production deploy READY (dpl_HmErGzrDvwcz). CI at `30da92b1`: Web quality / Size gate / Pixel check / deadcode / Deploy / Deploy smoke all **success**, 0 red (CI umbrella + Product sweep still in flight).
+- **Owner-only:** rotate pasted GITHUB_PAT + VERCEL_TOKEN; real-phone test; Apple/Google accounts; license-gate TD-11 (lead/integrator).
