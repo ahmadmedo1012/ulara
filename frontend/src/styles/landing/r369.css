@@ -2320,9 +2320,11 @@ html:not([data-theme='dark']) .w369-footer {
   font-weight: 700;
 }
 
-.w369-stage-item:hover,
 .w369-stage-item:focus-visible {
   color: var(--text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .w369-stage-item:hover { color: var(--text); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2357,9 +2359,13 @@ html:not([data-theme='dark']) .w369-footer {
   color: var(--gold-ink);
 }
 
-.w369-tour-btn:hover .w369-tour-play,
 .w369-tour-btn:focus-visible .w369-tour-play {
   background: color-mix(in srgb, var(--gold) 36%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .w369-tour-btn:hover .w369-tour-play {
+    background: color-mix(in srgb, var(--gold) 36%, transparent);
+  }
 }
 
 .w369-hero-cue {
@@ -4700,8 +4706,10 @@ html:not([data-theme='dark']) .w369-footer {
   stroke: var(--ink-stroke);
 }
 
-.w369-footer-tile:hover .exp-perlin path,
 .w369-footer-tile:focus-visible .exp-perlin path {
   stroke: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .w369-footer-tile:hover .exp-perlin path { stroke: var(--accent); }
 }
 

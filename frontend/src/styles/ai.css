@@ -186,10 +186,17 @@
   cursor: pointer;
   transition: var(--t-clean);
 }
-.ai-surface .ai-quick-chip:is(:hover, :focus-visible),
-.ai-surface .chat-retry:is(:hover, :focus-visible) {
+.ai-surface .ai-quick-chip:focus-visible,
+.ai-surface .chat-retry:focus-visible {
   color: var(--c-copper-deep);
   border-color: var(--c-copper-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ai-surface .ai-quick-chip:hover,
+  .ai-surface .chat-retry:hover {
+    color: var(--c-copper-deep);
+    border-color: var(--c-copper-ink);
+  }
 }
 .ai-surface .ai-quick-chip:active:not(:disabled),
 .ai-surface .chat-retry:active:not(:disabled) {
@@ -469,10 +476,15 @@ button.ai-conv-open { min-block-size: 44px; }
   text-decoration: none;
   max-inline-size: 100%;
 }
-a.ai-cite-chip:hover,
 a.ai-cite-chip:focus-visible {
   border-color: var(--accent);
   color: var(--text);
+}
+@media (hover: hover) and (pointer: fine) {
+  a.ai-cite-chip:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
 }
 .ai-cite-chip--info {
   color: var(--text-subtle);

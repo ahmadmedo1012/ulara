@@ -298,13 +298,15 @@
 .mk-ill svg {
   transition: transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
 }
-.mk-ill:hover svg,
 .mk-ill:focus-within svg {
   transform: rotate(-2deg) translateY(-3px);
 }
-[dir='ltr'] .mk-ill:hover svg,
 [dir='ltr'] .mk-ill:focus-within svg {
   transform: rotate(2deg) translateY(-3px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mk-ill:hover svg { transform: rotate(-2deg) translateY(-3px); }
+  [dir='ltr'] .mk-ill:hover svg { transform: rotate(2deg) translateY(-3px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

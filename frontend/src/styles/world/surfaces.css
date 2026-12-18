@@ -78,10 +78,15 @@
       box-shadow var(--w-dur-base) var(--w-ease-out),
       transform var(--w-dur-base) var(--w-ease-out);
   }
-  .metric:hover,
   .metric:focus-visible {
     box-shadow: var(--w-shadow-2);
     transform: translateY(-1px);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .metric:hover {
+      box-shadow: var(--w-shadow-2);
+      transform: translateY(-1px);
+    }
   }
   .metric:active { transform: translateY(0); }
   .metric-label {

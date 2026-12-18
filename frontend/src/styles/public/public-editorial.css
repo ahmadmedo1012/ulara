@@ -80,9 +80,11 @@
     background: transparent;
     transition: background-color var(--motion-duration-short) var(--ease-out);
   }
-  .r405-toc a:hover {
-    background: color-mix(in srgb, var(--surface) 70%, transparent);
-    color: var(--text);
+  @media (hover: hover) and (pointer: fine) {
+    .r405-toc a:hover {
+      background: color-mix(in srgb, var(--surface) 70%, transparent);
+      color: var(--text);
+    }
   }
   .r405-toc a[data-current] {
     background: color-mix(in srgb, var(--gold) 14%, transparent);

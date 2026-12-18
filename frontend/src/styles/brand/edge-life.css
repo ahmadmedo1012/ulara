@@ -40,8 +40,10 @@
   }
 }
 
-[dir='ltr'] .nf-scene:hover .nf-illustration svg {
-  transform: rotate(2deg) translateY(-3px);
+@media (hover: hover) and (pointer: fine) {
+  [dir='ltr'] .nf-scene:hover .nf-illustration svg {
+    transform: rotate(2deg) translateY(-3px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

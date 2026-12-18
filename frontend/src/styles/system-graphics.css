@@ -107,9 +107,11 @@
     background-color var(--t-micro) var(--ease-out);
 }
 
-.icon-chip--action:hover,
 .icon-chip--action:focus-visible {
   --sg-chip-line: var(--rule-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .icon-chip--action:hover { --sg-chip-line: var(--rule-strong); }
 }
 
 /* ── .icon-container — the centred sizing box, sm/md/lg ─────────── */
@@ -178,9 +180,12 @@
   transition: box-shadow var(--t-micro) var(--ease-out);
 }
 
-.card:hover,
 .card:focus-within {
   box-shadow: var(--gfx-shadow-2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover { box-shadow: var(--gfx-shadow-2); }
 }
 
 @media (prefers-reduced-motion: reduce) {

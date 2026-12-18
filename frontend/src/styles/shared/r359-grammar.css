@@ -287,9 +287,11 @@
 }
 /* interactive KPI (to=) — the hover fills the cell with the surface
    step and ticks the inline-start edge with the signal, 160ms */
-a.sg-kpi:hover,
 a.sg-kpi:focus-visible {
   background: var(--surface-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  a.sg-kpi:hover { background: var(--surface-2); }
 }
 /* Keyboard focus keeps the universal ring (it was suppressed, leaving
    only a fill and a 2px tick); inset so the sheet's cell edges stay put. */
@@ -308,8 +310,10 @@ a.sg-kpi::after {
   transform-origin: block-start;
   transition: transform var(--t-micro) var(--ease);
 }
-a.sg-kpi:hover::after,
 a.sg-kpi:focus-visible::after { transform: scaleY(1); }
+@media (hover: hover) and (pointer: fine) {
+  a.sg-kpi:hover::after { transform: scaleY(1); }
+}
 
 /* ═══ 3 · THE DATA SHEET (table) ════════════════════════════════════
    Dense hairline rows, mono numerics, sticky mono head. The white
@@ -383,7 +387,7 @@ a.sg-kpi:focus-visible::after { transform: scaleY(1); }
   .sg-table tbody tr:hover { background: var(--surface-2); }
 }
 
-.sg-table tbody tr[data-clickable='true'] { cursor: pointer; }
+.sg-table tbody tr[data-clickable='true'] { cursor: pointer; min-block-size: 44px; }
 .sg-table tbody tr:last-child td,
 .sg-table tbody tr:last-child th { border-block-end: 0; }
 .sg-table .sg-row-pin {

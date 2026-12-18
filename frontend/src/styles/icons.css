@@ -58,11 +58,15 @@
   transform-origin: 50% 18%;
 }
 
-.ui-glyph-ring:hover .ui-glyph-accent,
 .ui-glyph-ring:focus-visible .ui-glyph-accent,
-:is(a, button):hover > .ui-glyph-ring .ui-glyph-accent,
 :is(a, button):focus-visible > .ui-glyph-ring .ui-glyph-accent {
   animation: ui-glyph-ring var(--motion-duration-short) var(--ease-out) 2;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ui-glyph-ring:hover .ui-glyph-accent,
+  :is(a, button):hover > .ui-glyph-ring .ui-glyph-accent {
+    animation: ui-glyph-ring var(--motion-duration-short) var(--ease-out) 2;
+  }
 }
 
 @keyframes ui-glyph-ring {
@@ -82,14 +86,17 @@
   transition: transform var(--motion-duration-micro) var(--ease-out);
 }
 
-:is(a, button):hover > .ui-glyph-nudge,
 :is(a, button):focus-visible > .ui-glyph-nudge {
   transform: translateX(-3px);
 }
 
-:is(a, button):hover > .ui-glyph-nudge-rtl,
 :is(a, button):focus-visible > .ui-glyph-nudge-rtl {
   transform: translateX(3px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(a, button):hover > .ui-glyph-nudge { transform: translateX(-3px); }
+  :is(a, button):hover > .ui-glyph-nudge-rtl { transform: translateX(3px); }
 }
 
 /* ── draw: a check that inks itself in ──────────────────────────── */

@@ -273,8 +273,10 @@
   display: inline-block;
   transition: translate var(--life-spring-snappy-dur) var(--life-spring-snappy);
 }
-.w2-quiet-link:hover span,
 .w2-quiet-link:focus-visible span { translate: -3px 0; }
+@media (hover: hover) and (pointer: fine) {
+  .w2-quiet-link:hover span { translate: -3px 0; }
+}
 
 /* ── 4 · reduced motion: the static twin ────────────────────────────
    Every animated thing above has a resting frame that still explains
