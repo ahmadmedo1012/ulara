@@ -140,7 +140,7 @@ body {
      #9A94B3 measures ~4.9:1 on the paper but reads faint at caption
      sizes on the surfaces (the round-2 reviewer census); var(--w-ink-3)
      clears 6:1 on both dark poles while keeping the same hue family. */
-  --w-ink-3: #ABA6C6;  /* color-gate: allow - world reseat: dark muted rung (6:1 both poles) */
+  --w-ink-3: #72726f;  /* color-gate: allow - world reseat: dark muted rung (token dark tone) */
 }
 
 /* 0c · The night film re-authored on the contract (docs/world/lane3).
@@ -436,7 +436,7 @@ body {
 .r319s-ruler-tick {
   block-size: 6px;
   inline-size: 2px;
-  border-radius: 1px;
+  border-radius: 0;
   background: color-mix(in srgb, var(--w-ink) 14%, transparent);
   inset-block-end: auto;
   inset-block-start: 50%;
@@ -1040,7 +1040,7 @@ body {
 .content-inner .ind-mastery-cell {
   inline-size: 16px;
   block-size: 16px;
-  border-radius: 5px;
+  border-radius: 0;
   border: 1px solid var(--w-line-strong);
   background: var(--w-surface);
 }

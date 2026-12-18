@@ -25,7 +25,7 @@
     inset-inline-start: calc(-1 * var(--sp-4));
     inset-block: var(--sp-3);
     inline-size: 3px;
-    border-radius: 2px;
+    border-radius: 0;
     background: var(--text);
   }
   @media (prefers-reduced-motion: no-preference) {

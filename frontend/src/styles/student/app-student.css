@@ -257,7 +257,7 @@
   inset-inline: 0;
   inset-block-end: 0;
   block-size: 7px;
-  border-radius: 4px 4px 0 0;
+  border-radius: 0;
   background: color-mix(in srgb, var(--w-amber) 72%, var(--w-surface));
   transform: scaleX(var(--r404-heat, 0));
   transform-origin: var(--r404-heat-origin, 100%) 50%;
@@ -404,7 +404,7 @@
   flex: 1 1 0;
   inline-size: 18px;
   block-size: 6px;
-  border-radius: 3px;
+  border-radius: 0;
   background: var(--w-line);
 }
 /* r420b slice 1 — the ticks land WITH the ring's draw (same life-in
