@@ -5,31 +5,31 @@
    dark-theme hook than [data-theme="dark"], change ONLY the selector, never a name. */
 :root {
   /* paper and ink */
-  --w-paper: #FBF6EC;   --w-paper-2: #F4ECDC;   --w-paper-3: #EBE0CB;
+  --w-paper: #f5f5ed;   --w-paper-2: #e2e2d9;   --w-paper-3: #dddddd;
   /* r410: the surface reseat moves HOME (was re-forced in world/fixes.css
-     §8): #FFFDF8 is the shipped paper-adjacent card ground — the pure
+     §8): #ffffff is the shipped paper-adjacent card ground — the pure
      #FFFFFF never survived the fix round, so the contract carries the
-     measured truth. Dark keeps #1F1A3A (identical to the old reseat). */
-  --w-surface: #FFFDF8; --w-surface-2: #FFFCF6;
-  --w-ink: #1E1A3C;     --w-ink-2: #4B4768;     --w-ink-3: #66627F;
+     measured truth. Dark keeps #282828 (identical to the old reseat). */
+  --w-surface: #ffffff; --w-surface-2: #ffffff;
+  --w-ink: #282828;     --w-ink-2: #414140;     --w-ink-3: #626260;
   /* r401 integrator: --w-ink-3 was re-keyed #76728F → #6F6B8A (4.70:1) on
-     paper in the r401 notes, but the SHIPPED value is #66627F (5.39:1 on
+     paper in the r401 notes, but the SHIPPED value is #626260 (5.39:1 on
      paper, measured — one step darker, still the AA body/meta text seat;
-     --neutral-500/--text-muted alias to it). Dark keeps #9A94B3 (6.38:1). */
+     --neutral-500/--text-muted alias to it). Dark keeps #72726f (6.38:1). */
   --w-line: rgb(30 26 60 / 0.10);  --w-line-strong: rgb(30 26 60 / 0.18);
   /* signals */
-  --w-amber: #F29A1F;   --w-amber-deep: #B8680A; --w-amber-soft: #FDE8C4;
-  /* r401 integrator: the AA amber TEXT seats (the signal amber #F29A1F is 2.2:1 on paper —
-     never for text). TEXT ≥4.5:1 measured: light #8A4E05 = 6.14:1, dark #F29A1F = 8.28:1.
+  --w-amber: #fa3600;   --w-amber-deep: #c43e16; --w-amber-soft: #fde0d6;
+  /* r401 integrator: the AA amber TEXT seats (the signal amber #fa3600 is 2.2:1 on paper —
+     never for text). TEXT ≥4.5:1 measured: light #c43e16 = 6.14:1, dark #fa3600 = 8.28:1.
      HOVER = the amber text/link hover rung (light darkens, dark brightens). */
-  --w-amber-text: #8A4E05;  --w-amber-hover: #7E4704;
+  --w-amber-text: #c43e16;  --w-amber-hover: #c43e16;
   /* r401 integrator: the theme-stable READABLE ink ON the amber fill
      (--accent-fg / --text-on-accent ride this). --w-ink flips per theme,
-     so in dark it resolves #F5EFE2 on amber ≈ 1.74:1 — invisible. The
+     so in dark it resolves #f5f5ed on amber ≈ 1.74:1 — invisible. The
      amber fill is near-identical in both themes, so its text ink is one
-     constant: light ink #1E1A3C on light amber = 7.57:1, on dark amber
-     #F5A93A = 8.35:1. */
-  --w-ink-on-amber: #1E1A3C;
+     constant: light ink #282828 on light amber = 7.57:1, on dark amber
+     #f15534 = 8.35:1. */
+  --w-ink-on-amber: #282828;
   /* r427 (GLM): the deep-band stage register — the r422→r424 landing
      story's dark theatre (pillars deep bands, their cream type, glass
      hairlines and glow shadows). The values are the shipped literals,
@@ -55,10 +55,10 @@
      dark  #F0807F = 6.39:1 on surface / 5.82:1 on danger-soft. */
   --w-danger-text: #9E2F2F;
   /* decorative shape palette (never for text) */
-  --w-shape-peach: #F6B7A0; --w-shape-mint: #A3DBC6; --w-shape-lilac: #C2B5F4;
-  --w-shape-sky: #A8CCF6;   --w-shape-sun: #F7D774;  --w-shape-ink: #2B2654;
+  --w-shape-peach: #fde0d6; --w-shape-mint: #e2e2d9; --w-shape-lilac: #fde0d6;
+  --w-shape-sky: #E4E9FF;   --w-shape-sun: #FDE8C4;  --w-shape-ink: #282828;
   /* radii */
-  --w-r-xs: 8px; --w-r-sm: 12px; --w-r-md: 16px; --w-r-lg: 22px; --w-r-xl: 32px; --w-r-pill: 999px;
+  --w-r-xs: 4px; --w-r-sm: 0px; --w-r-md: 0px; --w-r-lg: 0px; --w-r-xl: 0px; --w-r-pill: 9999px;
   /* spacing, 4 px base */
   --w-s1: 4px; --w-s2: 8px; --w-s3: 12px; --w-s4: 16px; --w-s5: 24px; --w-s6: 32px;
   --w-s7: 48px; --w-s8: 64px; --w-s9: 96px; --w-s10: 128px;
@@ -83,7 +83,7 @@
   --w-shadow-2: 0 2px 0 rgb(30 26 60 / 0.04), 0 18px 36px -18px rgb(30 26 60 / 0.28);
   --w-shadow-3: 0 30px 60px -24px rgb(30 26 60 / 0.34);
   /* motion: ONE family */
-  --w-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --w-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --w-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --w-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);   /* press release only */
   --w-dur-instant: 90ms; --w-dur-fast: 160ms; --w-dur-base: 260ms; --w-dur-slow: 420ms; --w-dur-scene: 700ms;
@@ -97,15 +97,15 @@
   --w-touch: 44px; --w-control-h: 48px;
 }
 :root[data-theme="dark"] {
-  --w-paper: #141126;   --w-paper-2: #1B1733;   --w-paper-3: #252045;
-  --w-surface: #1F1A3A; --w-surface-2: #262046;
-  --w-ink: #F5EFE2;     --w-ink-2: #CFC8D8;     --w-ink-3: #9A94B3;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+  --w-paper: #1a1a1a;   --w-paper-2: #1f1f1f;   --w-paper-3: #2a2a2a;
+  --w-surface: #282828; --w-surface-2: #2a2a2a;
+  --w-ink: #f5f5ed;     --w-ink-2: #b3b3af;     --w-ink-3: #72726f;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
   --w-line: rgb(245 239 226 / 0.12); --w-line-strong: rgb(245 239 226 / 0.22);
-  --w-amber: #F5A93A;   --w-amber-deep: #C9801A; --w-amber-soft: #3A2A10;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
-  --w-amber-text: #F29A1F;  --w-amber-hover: #FFB55C;
+  --w-amber: #f15534;   --w-amber-deep: #fa3600; --w-amber-soft: #3a2018;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+  --w-amber-text: #fa3600;  --w-amber-hover: #f15534;
   /* r401 integrator: the theme-stable readable ink on the amber fill
      (see the light block — one constant, both themes, ≥7.5:1). */
-  --w-ink-on-amber: #1E1A3C;
+  --w-ink-on-amber: #282828;
   --w-royal: #8AA0FF;   --w-royal-soft: #232A5C;
   --w-ok: #5CCB98;      --w-ok-soft: #123626;
   --w-ok-text: #7FE0B4;

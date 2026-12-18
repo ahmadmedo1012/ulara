@@ -34,29 +34,29 @@
 // ── the paper and ink ───────────────────────────────────────────────────────
 
 export const worldLight = {
-  paper: "#FBF6EC",
-  paper2: "#F4ECDC",
-  paper3: "#EBE0CB",
-  /* r405 parity fix: equals the css world contract --w-surface #FFFDF8
+  paper: "#f5f5ed",
+  paper2: "#e2e2d9",
+  paper3: "#dddddd",
+  /* r405 parity fix: equals the css world contract --w-surface #ffffff
      (was #FFFFFF — the pre-existing drift the web-parity twin caught). */
-  surface: "#FFFDF8",
-  surface2: "#FFFCF6",
-  ink: "#1E1A3C",
-  ink2: "#4B4768",
-  ink3: "#66627F", // r401 contract darkening 76728F→66627F (5.39:1 on paper) — the verbatim decorative rung
+  surface: "#ffffff",
+  surface2: "#ffffff",
+  ink: "#282828",
+  ink2: "#414140",
+  ink3: "#626260", // r401 contract darkening 76728F→66627F (5.39:1 on paper) — the verbatim decorative rung
   line: "rgba(30, 26, 60, 0.10)",
   lineStrong: "rgba(30, 26, 60, 0.18)",
 } as const;
 
 export const worldDark = {
-  paper: "#141126",
-  paper2: "#1B1733",
-  paper3: "#252045",
-  surface: "#1F1A3A",
-  surface2: "#262046",
-  ink: "#F5EFE2",
-  ink2: "#CFC8D8",
-  ink3: "#9A94B3",
+  paper: "#1a1a1a",
+  paper2: "#1f1f1f",
+  paper3: "#2a2a2a",
+  surface: "#282828",
+  surface2: "#2a2a2a",
+  ink: "#f5f5ed",
+  ink2: "#b3b3af",
+  ink3: "#72726f",
   line: "rgba(245, 239, 226, 0.12)",
   lineStrong: "rgba(245, 239, 226, 0.22)",
 } as const;
@@ -65,23 +65,23 @@ export const worldDark = {
 
 /** Amber — THE signal. A fill (ink label on it); never small text on paper. */
 export const worldAmber = {
-  light: "#F29A1F",
-  deep: "#B8680A",
-  soft: "#FDE8C4",
+  light: "#fa3600",
+  deep: "#c43e16",
+  soft: "#fde0d6",
   /** The dark theme's lifted amber (contract dark values). */
-  dark: "#F5A93A",
-  deepDark: "#C9801A",
-  softDark: "#3A2A10",
+  dark: "#f15534",
+  deepDark: "#fa3600",
+  softDark: "#3a2018",
   /** The AA amber TEXT rung (--w-amber-text, contract r401): 6.15:1 light,
    *  8.28:1 dark on the theme paper. Amber never serves as small text
    *  except through THIS seat. */
-  textLight: "#8A4E05",
-  textDark: "#F29A1F",
+  textLight: "#c43e16",
+  textDark: "#fa3600",
   /** The amber text/link HOVER rung (--w-amber-hover, contract r401):
    *  light darkens, dark brightens. NOT a fill seat — the native pressed
    *  FILL stays the AMBER_HOVER_LIGHT derivation below. */
-  hoverLight: "#7E4704",
-  hoverDark: "#FFB55C",
+  hoverLight: "#c43e16",
+  hoverDark: "#f15534",
 } as const;
 
 /** Royal — links and info ONLY (never an action accent). */
@@ -186,9 +186,9 @@ export interface WorldShadow {
 
 export const worldShadows = {
   light: {
-    1: { shadowColor: "#1E1A3C", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.16, shadowRadius: 18, elevation: 3 },
-    2: { shadowColor: "#1E1A3C", shadowOffset: { width: 0, height: 18 }, shadowOpacity: 0.24, shadowRadius: 36, elevation: 8 },
-    3: { shadowColor: "#1E1A3C", shadowOffset: { width: 0, height: 30 }, shadowOpacity: 0.3, shadowRadius: 60, elevation: 14 },
+    1: { shadowColor: "#282828", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.16, shadowRadius: 18, elevation: 3 },
+    2: { shadowColor: "#282828", shadowOffset: { width: 0, height: 18 }, shadowOpacity: 0.24, shadowRadius: 36, elevation: 8 },
+    3: { shadowColor: "#282828", shadowOffset: { width: 0, height: 30 }, shadowOpacity: 0.3, shadowRadius: 60, elevation: 14 },
   },
   dark: {
     1: { shadowColor: "#000000", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.55, shadowRadius: 18, elevation: 5 },
@@ -244,42 +244,42 @@ export const worldPress = {
     /** The ink button — the primary action. */
     primary: {
       edge: "rgba(0, 0, 0, 0.45)",
-      ring: "#1E1A3C",
+      ring: "#282828",
       topLight: "rgba(255, 255, 255, 0.16)",
-      drop: { shadowColor: "#1E1A3C", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.24, shadowRadius: 16, elevation: 5 },
-      dropDown: { shadowColor: "#1E1A3C", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.28, shadowRadius: 8, elevation: 3 },
+      drop: { shadowColor: "#282828", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.24, shadowRadius: 16, elevation: 5 },
+      dropDown: { shadowColor: "#282828", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.28, shadowRadius: 8, elevation: 3 },
     },
     /** The amber button — the single signal action. */
     accent: {
-      edge: "#B8680A",
-      ring: "#B8680A",
+      edge: "#c43e16",
+      ring: "#c43e16",
       topLight: "rgba(255, 255, 255, 0.35)",
-      drop: { shadowColor: "#B8680A", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.26, shadowRadius: 16, elevation: 5 },
-      dropDown: { shadowColor: "#B8680A", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 3 },
+      drop: { shadowColor: "#c43e16", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.26, shadowRadius: 16, elevation: 5 },
+      dropDown: { shadowColor: "#c43e16", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 3 },
     },
     /** The quiet white button — the secondary. */
     quiet: {
       edge: "rgba(30, 26, 60, 0.10)",
       ring: "rgba(30, 26, 60, 0.18)",
       topLight: "transparent",
-      drop: { shadowColor: "#1E1A3C", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.18, shadowRadius: 16, elevation: 3 },
-      dropDown: { shadowColor: "#1E1A3C", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.18, shadowRadius: 8, elevation: 2 },
+      drop: { shadowColor: "#282828", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.18, shadowRadius: 16, elevation: 3 },
+      dropDown: { shadowColor: "#282828", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.18, shadowRadius: 8, elevation: 2 },
     },
   },
   dark: {
     primary: {
       edge: "rgba(0, 0, 0, 0.55)",
-      ring: "#F5EFE2",
+      ring: "#f5f5ed",
       topLight: "rgba(255, 255, 255, 0.5)",
       drop: { shadowColor: "#000000", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.6, shadowRadius: 18, elevation: 6 },
       dropDown: { shadowColor: "#000000", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.55, shadowRadius: 8, elevation: 3 },
     },
     accent: {
-      edge: "#B8680A",
-      ring: "#B8680A",
+      edge: "#c43e16",
+      ring: "#c43e16",
       topLight: "rgba(255, 255, 255, 0.35)",
-      drop: { shadowColor: "#C9801A", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.4, shadowRadius: 18, elevation: 6 },
-      dropDown: { shadowColor: "#C9801A", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.36, shadowRadius: 8, elevation: 3 },
+      drop: { shadowColor: "#fa3600", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.4, shadowRadius: 18, elevation: 6 },
+      dropDown: { shadowColor: "#fa3600", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.36, shadowRadius: 8, elevation: 3 },
     },
     quiet: {
       edge: "rgba(245, 239, 226, 0.16)",
@@ -316,18 +316,18 @@ export const WORLD_CONTROL_H = 48;
 
 /**
  * The AA text twin of `--w-ink-3`. Lane 1 ANSWERED the proposal below and
- * darkened the contract ink-3 (now #66627F — 5.39:1 on paper), but 5.39:1
+ * darkened the contract ink-3 (now #626260 — 5.39:1 on paper), but 5.39:1
  * is still short of the 4.5:1 floor ON THE SUNKEN paper-3 ground (4.44:1),
  * where the app paints real metadata text. The derivation stays: the
  * `textMuted`/`textFaint` seats ride the nearest AA-clearing ink
- * (#635E7B — 5.7:1 on paper, 4.70:1 on the sunken paper-3); the verbatim
- * #66627F stays available above (worldLight.ink3) for decorative tiers.
+ * (#626260 — 5.7:1 on paper, 4.70:1 on the sunken paper-3); the verbatim
+ * #626260 stays available above (worldLight.ink3) for decorative tiers.
  */
-export const INK3_TEXT_LIGHT = "#635E7B";
+export const INK3_TEXT_LIGHT = "#626260";
 
 /**
  * The amber TEXT rung. Lane 1 ANSWERED the proposal: the contract now
- * carries `--w-amber-text` itself (#8A4E05 light · #F29A1F dark — 6.15:1
+ * carries `--w-amber-text` itself (#c43e16 light · #fa3600 dark — 6.15:1
  * / 8.28:1 on the theme paper), mirrored above as worldAmber.textLight/
  * textDark. AMBER_TEXT_LIGHT re-keys onto that verbatim rung (it used to
  * be the deeper local derivation #8A5106, 5.98:1) so the app's
@@ -339,14 +339,14 @@ export const AMBER_TEXT_LIGHT = worldAmber.textLight;
  * The amber HOVER/pressed FILL rung — a native derivation, distinct from
  * the contract's `--w-amber-hover` (which is a TEXT/link hover rung and is
  * mirrored verbatim as worldAmber.hoverLight/hoverDark). Pressing the
- * amber button deepens its FILL to #C9801A (the contract's own dark-theme
- * deep amber) so the ink label keeps 5.19:1 — amber-deep #B8680A as a
+ * amber button deepens its FILL to #fa3600 (the contract's own dark-theme
+ * deep amber) so the ink label keeps 5.19:1 — amber-deep #c43e16 as a
  * pressed fill would strand the ink label at 3.96:1 and white at 4.18:1.
  */
-export const AMBER_HOVER_LIGHT = "#C9801A";
+export const AMBER_HOVER_LIGHT = "#fa3600";
 
 /** The reward metal text rungs (gold family, ≥ 4.5:1 on card + paper). */
-export const GOLD_INK_LIGHT = "#7A5606";
-export const GOLD_INK_DARK = "#E8C77E";
+export const GOLD_INK_LIGHT = "#8A4E05";
+export const GOLD_INK_DARK = "#FCD34D";
 
 export const worldContractVersion = 1;

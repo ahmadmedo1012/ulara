@@ -36,48 +36,48 @@
     --sp-2-5: 10px;
 
     /* ── Radius — R313: the ladder collapses to 0; full = circular primitives ── */
-    --r-xs: 8px;
-    --r-sm: 10px;
-    --r-md: 14px;
-    --r-lg: 16px;
-    --r-xl: 20px;
-    --r-2xl: 24px;
-    --r-3xl: 28px;
+    --r-xs: 4px;
+    --r-sm: 0px;
+    --r-md: 0px;
+    --r-lg: 0px;
+    --r-xl: 0px;
+    --r-2xl: 0px;
+    --r-3xl: 0px;
     --r-full: 9999px;
 
     /* ── Motion — the measured motion register (r305) ── */
-    --t-micro: 120ms;
-    --t-fast: 200ms;
-    --t-base: 320ms;
-    --t-slow: 480ms;
-    --t-slower: 720ms;
+    --t-micro: 300ms;
+    --t-fast: 300ms;
+    --t-base: 400ms;
+    --t-slow: 500ms;
+    --t-slower: 800ms;
     --t-cinema: 1200ms;
     --t-sheet-exit: 280ms;
     --t-guest-reveal: 480ms;
-    --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+    --ease: cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   /* LIGHT THEME — the ds blueprint paper */
   :root,
   [data-theme="light"] {
     /* The warm vintage-paper neutral ramp (light) */
-    --neutral-0: #FFFFFF;
-    --neutral-50: #FBF6EC;
-    --neutral-100: #F4ECDC;
-    --neutral-150: #F4ECDC;
-    --neutral-200: #EBE0CB;
-    --neutral-300: #C2BDBE;
-    --neutral-400: #918C98;
-    --neutral-500: #66627F;
-    --neutral-700: #4B4768;
-    --neutral-800: #4B4768;
-    --neutral-900: #1E1A3C;
+    --neutral-0: #ffffff;
+    --neutral-50: #f5f5ed;
+    --neutral-100: #e2e2d9;
+    --neutral-150: #e2e2d9;
+    --neutral-200: #dddddd;
+    --neutral-300: #d4d4cc;
+    --neutral-400: #b3b3af;
+    --neutral-500: #72726f;
+    --neutral-700: #626260;
+    --neutral-800: #414140;
+    --neutral-900: #282828;
     /* r405 — the paper ladder (world contract --w-* poles) */
-    --paper-0: #FFFDF8;
-    --paper-1: #FFFCF6;
-    --paper-2: #FBF6EC;
-    --paper-3: #F4ECDC;
-    --paper-4: #EBE0CB;
+    --paper-0: #ffffff;
+    --paper-1: #f5f5ed;
+    --paper-2: #f5f5ed;
+    --paper-3: #e2e2d9;
+    --paper-4: #dddddd;
 
     /* The 9 section families — soft ground · saturated ink · deep text */
     --c-lavender-bg: #EDE7F7;  --c-lavender-ink: #6B4FA8;  --c-lavender-deep: #412F6E;
@@ -104,24 +104,24 @@
     --surface-3: var(--paper-3);
     --bg-soft: var(--surface-2);
     --surface-elevated: var(--paper-0);
-    --text: #1E1A3C;
-    --text-strong: #1E1A3C;
-    --text-secondary: #4B4768;
-    --text-muted: #66627F;
-    --text-faint: #66627F;
-    --text-on-accent: #1E1A3C;
-    --text-on-dark: #FBF6EC;
-    --border: #E5E0DA;
-    --border-strong: #D3CECC;
-    --rule: #E5E0DA;
-    --rule-strong: #D3CECC;
-    --accent: #F29A1F;
-    --accent-hover: #B8680A;
-    --accent-hover-fg: #1E1A3C;
-    --accent-soft: #FDE8C4;
-    --accent-strong: #8A4E05;
-    --accent-fg: #1E1A3C;
-    --accent-ink: #8A4E05;
+    --text: #282828;
+    --text-strong: #282828;
+    --text-secondary: #414140;
+    --text-muted: #626260;
+    --text-faint: #72726f;
+    --text-on-accent: #ffffff;
+    --text-on-dark: #f5f5ed;
+    --border: #b3b3af;
+    --border-strong: #a0a09a;
+    --rule: #b3b3af;
+    --rule-strong: #a0a09a;
+    --accent: #fa3600;
+    --accent-hover: #f15534;
+    --accent-hover-fg: #ffffff;
+    --accent-soft: #fde0d6;
+    --accent-strong: #c43e16;
+    --accent-fg: #ffffff;
+    --accent-ink: #c43e16;
     --success: #1F8F5F;
     --success-soft: #DDF3E8;
     --success-ink: #14684A;
@@ -140,31 +140,31 @@
     --gold-ink: #8A4E05;
     --primary: var(--accent);
     --primary-fg: var(--accent-fg);
-    --ink-stroke: #1E1A3C;
-    --hull-ink: #1E1A3C;
-    --frame-base: #252045;
+    --ink-stroke: #282828;
+    --hull-ink: #282828;
+    --frame-base: #282828;
   }
 
   /* DARK THEME — the charcoal night */
   [data-theme="dark"] {
     /* The warm vintage-paper neutral ramp (dark) */
-    --neutral-0: #1F1A3A;
-    --neutral-50: #141126;
-    --neutral-100: #1B1733;
-    --neutral-150: #1B1733;
-    --neutral-200: #252045;
-    --neutral-300: #4E4B57;
-    --neutral-400: #807C80;
-    --neutral-500: #9A94B3;
-    --neutral-700: #CFC8D8;
-    --neutral-800: #CFC8D8;
-    --neutral-900: #F5EFE2;
+    --neutral-0: #282828;
+    --neutral-50: #1a1a1a;
+    --neutral-100: #1f1f1f;
+    --neutral-150: #1f1f1f;
+    --neutral-200: #2a2a2a;
+    --neutral-300: #414140;
+    --neutral-400: #626260;
+    --neutral-500: #72726f;
+    --neutral-700: #b3b3af;
+    --neutral-800: #d4d4cc;
+    --neutral-900: #f5f5ed;
     /* r405 — the paper ladder (world contract --w-* poles) */
-    --paper-0: #1F1A3A;
-    --paper-1: #262046;
-    --paper-2: #2C2650;
-    --paper-3: #3A2A10;
-    --paper-4: #141126;
+    --paper-0: #282828;
+    --paper-1: #1a1a1a;
+    --paper-2: #1a1a1a;
+    --paper-3: #414140;
+    --paper-4: #141414;
 
     /* The 9 section families — soft ground · saturated ink · deep text */
     --c-lavender-bg: #2A2350;  --c-lavender-ink: #B49BF5;  --c-lavender-deep: #DED2FF;
@@ -184,31 +184,31 @@
     --c-coral-deep: var(--c-peach-deep);
 
     /* Role tokens — components consume these */
-    --bg: var(--paper-4);
+    --bg: var(--paper-2);
     --surface: var(--paper-0);
     --surface-1: var(--paper-0);
     --surface-2: var(--paper-1);
     --surface-3: var(--paper-4);
     --bg-soft: var(--surface-2);
     --surface-elevated: var(--surface-2);
-    --text: #F5EFE2;
-    --text-strong: #F5EFE2;
-    --text-secondary: #CFC8D8;
-    --text-muted: #9A94B3;
-    --text-faint: #9A94B3;
-    --text-on-accent: #1E1A3C;
-    --text-on-dark: #F5EFE2;
-    --border: #2F2C3D;
-    --border-strong: #46424F;
-    --rule: #2F2C3D;
-    --rule-strong: #46424F;
-    --accent: #F5A93A;
-    --accent-hover: #C9801A;
-    --accent-hover-fg: #1E1A3C;
-    --accent-soft: #3A2A10;
-    --accent-strong: #F29A1F;
-    --accent-fg: #1E1A3C;
-    --accent-ink: #F29A1F;
+    --text: #f5f5ed;
+    --text-strong: #f5f5ed;
+    --text-secondary: #b3b3af;
+    --text-muted: #72726f;
+    --text-faint: #626260;
+    --text-on-accent: #ffffff;
+    --text-on-dark: #f5f5ed;
+    --border: #414140;
+    --border-strong: #626260;
+    --rule: #414140;
+    --rule-strong: #626260;
+    --accent: #f15534;
+    --accent-hover: #fa3600;
+    --accent-hover-fg: #ffffff;
+    --accent-soft: #3a2018;
+    --accent-strong: #fa3600;
+    --accent-fg: #ffffff;
+    --accent-ink: #f15534;
     --success: #5CCB98;
     --success-soft: #123626;
     --success-ink: #7FE0B4;
@@ -223,12 +223,12 @@
     --info-soft: #232A5C;
     --info-ink: #8AA0FF;
     --brand: var(--accent);
-    --gold: #C9801A;
-    --gold-ink: #F29A1F;
+    --gold: #EDB74C;
+    --gold-ink: #FCD34D;
     --primary: var(--accent);
     --primary-fg: var(--accent-fg);
-    --ink-stroke: #F5EFE2;
-    --hull-ink: #F5EFE2;
-    --frame-base: #252045;
+    --ink-stroke: #f5f5ed;
+    --hull-ink: #f5f5ed;
+    --frame-base: #1a1a1a;
   }
 }
