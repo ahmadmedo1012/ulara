@@ -821,7 +821,7 @@
   font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
-.p369-status-tag[data-live] { color: var(--gold-ink, var(--gold)); font-weight: var(--fw-semibold); }
+.p369-status-tag[data-live] { color: var(--w-amber-text); font-weight: var(--fw-semibold); }
 
 /* ── the reveal states for the kit's armed blocks ─────────────────────
    The r369 hook arms [data-reveal='pending'|'in']; the global
@@ -972,7 +972,7 @@
   outline: none; border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
-.p369 .auth-input[aria-invalid="true"] { border-color: var(--c-coral-ink); }
+.p369 .auth-input[aria-invalid="true"] { border-color: var(--danger); }
 .p369 .auth-input-wrap { position: relative; }
 .p369 .auth-input-wrap.has-toggle .auth-input { padding-inline-end: 52px; }
 .p369 .auth-input-toggle {
@@ -987,7 +987,7 @@
   .p369 .auth-input-toggle:hover { color: var(--text); background: var(--accent-soft); }
 }
 
-.p369 .auth-field-error { color: var(--c-coral-ink); font-family: inherit; font-size: var(--fs-sm); }
+.p369 .auth-field-error { color: var(--danger-ink); font-family: inherit; font-size: var(--fs-sm); }
 .p369 .auth-error {
   background: var(--c-rose-bg); color: var(--text);
   border: 1px solid var(--border); border-radius: var(--r-md);

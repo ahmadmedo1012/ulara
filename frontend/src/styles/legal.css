@@ -109,7 +109,7 @@
     unicode-bidi: isolate;
     font-family: var(--font-mono);
     font-size: var(--fs-xs);
-    color: var(--accent-ink);
+    color: var(--accent-strong);
     white-space: nowrap;
   }
 
