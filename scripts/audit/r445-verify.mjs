@@ -31,7 +31,8 @@ const { STUDENT_USER, ADMIN_USER, QUALITY_USER, TEACHER_USER, OWNER_USER } = awa
 const arg = (n, f) => { const i = process.argv.indexOf(`--${n}`); return i === -1 ? f : process.argv[i + 1] ?? f; };
 const BASE = arg('base', 'http://127.0.0.1:4173').replace(/\/+$/, '');
 const only = arg('only', '');
-const OUT = resolve(REPO, '.work/r445-verify.json');
+const THEME = arg('theme', 'light');
+const OUT = arg('out', resolve(REPO, '.work/r445-verify.json'));
 
 const USERS = { STUDENT: STUDENT_USER, ADMIN: ADMIN_USER, QUALITY: QUALITY_USER, TEACHER: TEACHER_USER, OWNER: OWNER_USER };
 
@@ -129,6 +130,7 @@ const CLIP_MEASURE = () => {
     else if (cs.textOverflow === 'ellipsis') byDesign = 'ellipsis';
     else if (el.matches('.r4-footer-giant') || el.closest('.r4-footer-giant')) byDesign = 'footer-seam';
     else if (el.closest('.w2-window-body')) byDesign = 'rail';
+    else if (el.matches('.auth-roll') || el.closest('.auth-roll')) byDesign = 'roll-swap';
     out.push({ sel: describe(el), dx: el.scrollWidth - el.clientWidth, dy: el.scrollHeight - el.clientHeight, byDesign });
   }
   return out;
@@ -162,7 +164,7 @@ const CLEARANCE_MEASURE = () => {
     textBottom: Math.round(maxBottom), who,
     pagePadBottom: page ? getComputedStyle(page).paddingBottom : null,
     scrollY: Math.round(window.scrollY), docH: document.body.scrollHeight,
-    clears: maxBottom <= nr.top + 1,
+    clears: navH === 0 ? true : maxBottom <= nr.top + 1, // no bottom-nav on this viewport = nothing to clear
   };
 };
 
@@ -178,7 +180,7 @@ for (const s of SURFACES) {
     });
     const sessionUser = s.role === 'guest' ? null : USERS[s.role] ?? null;
     await installMockApi(context, { sessionUser });
-    await seedSession(context, sessionUser, { theme: 'light' });
+    await seedSession(context, sessionUser, { theme: THEME });
     const page = await context.newPage();
     await page.goto(`${BASE}${s.url}`, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(2200); // past the splash (min-visible 1050 ms + 240 ms exit)
