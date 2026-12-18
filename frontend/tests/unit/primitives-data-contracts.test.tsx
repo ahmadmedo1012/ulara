@@ -27,6 +27,8 @@ import { Building2 } from 'lucide-react';
 import { Num } from '../../src/components/primitives/Num';
 import { Sparkline, ProgressRing, StatStrip, LedgerPanel, LedgerRow } from '../../src/components/primitives/Ledger';
 import { PageGlyph } from '../../src/components/primitives/PageGlyph';
+import { Button, Input, FormField } from '../../src/components/primitives/Form';
+import { PermissionDeniedState } from '../../src/components/primitives/States';
 
 afterEach(cleanup);
 
@@ -224,5 +226,132 @@ describe('LedgerRow — the repeating data row', () => {
     const link = container.querySelector('.ledger-row-link');
     expect(link).toBeTruthy();
     expect(link!.tagName).toBe('A');
+  });
+});
+
+describe('Button — loading, reason, and the label roll', () => {
+  it('loading swaps to the spinner, hides the real label, sets aria-busy + disabled', () => {
+    const { container } = render(<Button loading>حفظ</Button>);
+    const btn = container.querySelector('button')!;
+    const spinner = container.querySelector('.spinner');
+    expect(spinner).toBeTruthy();
+    expect(spinner!.getAttribute('aria-hidden')).toBe('true');
+    // the real label survives in a visually-hidden span (SR name intact)
+    expect(container.querySelector('.visually-hidden')!.textContent).toBe('حفظ');
+    expect(btn.disabled).toBe(true);
+    expect(btn.getAttribute('aria-busy')).toBe('true');
+    expect(btn.getAttribute('data-loading')).toBe('true');
+  });
+
+  it('a disabled button with a reason announces WHY (sr-only + aria-describedby + title)', () => {
+    const { container } = render(
+      <Button disabled reason="لا يوجد اتصال الآن">حفظ</Button>,
+    );
+    const btn = container.querySelector('button')!;
+    const sr = container.querySelector('.sr-only');
+    expect(sr).toBeTruthy();
+    expect(sr!.textContent).toBe('لا يوجد اتصال الآن');
+    expect(btn.getAttribute('aria-describedby')).toBe(sr!.id);
+    expect(btn.getAttribute('title')).toBe('لا يوجد اتصال الآن');
+  });
+
+  it('a plain-text label rolls with an aria-hidden duplicate (name stays one copy)', () => {
+    const { container } = render(<Button>حفظ</Button>);
+    const btn = container.querySelector('button')!;
+    expect(container.querySelector('.btn-motion-label')).toBeTruthy();
+    const dup = container.querySelector('.btn-motion-label-dup');
+    expect(dup).toBeTruthy();
+    expect(dup!.getAttribute('aria-hidden')).toBe('true');
+    expect(btn.getAttribute('data-motion-label')).toBe('true');
+  });
+
+  it('a decorative trailing icon is aria-hidden (never pollutes the name)', () => {
+    const { container } = render(
+      <Button iconRight={<Building2 />}>حفظ</Button>,
+    );
+    const btn = container.querySelector('button')!;
+    const iconWrap = container.querySelector('.btn-motion-icon');
+    expect(iconWrap).toBeTruthy();
+    expect(iconWrap!.getAttribute('aria-hidden')).toBe('true');
+    expect(btn.getAttribute('data-motion-icon')).toBe('true');
+  });
+});
+
+describe('Input — the loading affix and the error state', () => {
+  it('loading wraps the input in an affix with aria-busy + an aria-hidden spinner', () => {
+    const { container } = render(<Input loading placeholder="بحث" />);
+    const affix = container.querySelector('.input-affix');
+    expect(affix).toBeTruthy();
+    expect(affix!.getAttribute('data-loading')).toBe('true');
+    const input = container.querySelector('input')!;
+    expect(input.getAttribute('aria-busy')).toBe('true');
+    expect(container.querySelector('.input-affix-spinner')!.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('error marks the input invalid + carries the error class', () => {
+    const { container } = render(<Input error placeholder="بريد" />);
+    const input = container.querySelector('input')!;
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.className).toContain('input-error');
+  });
+});
+
+describe('FormField — the full ARIA association contract', () => {
+  it('htmlFor-wires the label, marks the control invalid, and points aria-describedby at hint + error', () => {
+    const { container } = render(
+      <FormField label="الدرجة" hint="من 0 إلى 100" error="قيمة غير صالحة">
+        <Input type="number" />
+      </FormField>,
+    );
+    const label = container.querySelector('.form-field-label')!;
+    const input = container.querySelector('input')!;
+    expect(label.tagName).toBe('LABEL');
+    expect(label.getAttribute('for')).toBe(input.id);
+    expect(input.id).toBeTruthy();
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    const described = input.getAttribute('aria-describedby') ?? '';
+    expect(described).toContain(`${input.id}-hint`);
+    expect(described).toContain(`${input.id}-error`);
+  });
+
+  it('the error message is role="alert" and the hint is a separate node', () => {
+    const { container } = render(
+      <FormField label="الدرجة" hint="تلميح" error="خطأ">
+        <Input type="number" />
+      </FormField>,
+    );
+    const alert = container.querySelector('.form-field-error');
+    expect(alert).toBeTruthy();
+    expect(alert!.getAttribute('role')).toBe('alert');
+    expect(alert!.textContent).toBe('خطأ');
+    expect(container.querySelector('.form-field-hint')!.textContent).toBe('تلميح');
+  });
+});
+
+describe('PermissionDeniedState — the 403 surface (not a crash)', () => {
+  it('renders an alert region with the honest default title + detail', () => {
+    const { container } = render(<PermissionDeniedState />);
+    const region = container.querySelector('.state-error');
+    expect(region).toBeTruthy();
+    expect(region!.getAttribute('role')).toBe('alert');
+    expect(container.querySelector('.state-title')!.textContent).toBe('لا تملك صلاحية الوصول');
+    expect(container.querySelector('.state-desc')!.textContent).toBe(
+      'هذا القسم متاح لأدوار أو صلاحيات محددة فقط.',
+    );
+    expect(container.querySelector('.state-illustration')!.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('a provided detail replaces the default copy', () => {
+    const { container } = render(
+      <PermissionDeniedState detail="هذا القسم يتطلب دور المدير" />,
+    );
+    expect(container.querySelector('.state-desc')!.textContent).toBe('هذا القسم يتطلب دور المدير');
+  });
+
+  it('onBack renders the go-back action (the fix is NOT retry)', () => {
+    const { container } = render(<PermissionDeniedState onBack={() => undefined} />);
+    const btn = container.querySelector('button');
+    expect(btn).toBeTruthy();
+    expect(btn!.textContent).toContain('العودة للوحة التحكم');
   });
 });
