@@ -285,19 +285,16 @@
   font-weight: var(--fw-regular);
   color: var(--text-faint);
 }
-/* interactive KPI (to=) — the hover fills the cell with the surface
-   step and ticks the inline-start edge with the signal, 160ms */
+/* interactive KPI (to=) — hover fills the cell with the surface step and
+   ticks the inline-start edge with the signal, 160ms; keyboard focus keeps
+   the universal ring (inset so the sheet's cell edges stay put). */
 a.sg-kpi:focus-visible {
   background: var(--surface-2);
+  outline: var(--state-focus-ring-width) solid var(--state-focus-ring-color);
+  outline-offset: calc(var(--state-focus-ring-width) * -1);
 }
 @media (hover: hover) and (pointer: fine) {
   a.sg-kpi:hover { background: var(--surface-2); }
-}
-/* Keyboard focus keeps the universal ring (it was suppressed, leaving
-   only a fill and a 2px tick); inset so the sheet's cell edges stay put. */
-a.sg-kpi:focus-visible {
-  outline: var(--state-focus-ring-width) solid var(--state-focus-ring-color);
-  outline-offset: calc(var(--state-focus-ring-width) * -1);
 }
 a.sg-kpi::after {
   content: '';
