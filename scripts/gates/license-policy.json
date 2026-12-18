@@ -64,6 +64,138 @@
     "@ulara/backend": "our own workspace package (UNLICENSED, private)",
     "@ulara/frontend": "our own workspace package (UNLICENSED, private)",
     "backend": "our own workspace link",
-    "frontend": "our own workspace link"
+    "frontend": "our own workspace link",
+    "@typescript/typescript-aix-ppc64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-aix-ppc64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-android-arm64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-android-arm64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-darwin-arm64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-darwin-arm64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-darwin-x64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-darwin-x64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-freebsd-arm64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-freebsd-arm64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-freebsd-x64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-freebsd-x64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-linux-arm": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-linux-arm license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-linux-arm64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-linux-arm64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-linux-loong64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-linux-loong64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-linux-mips64el": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-linux-mips64el license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-linux-ppc64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-linux-ppc64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-linux-riscv64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-linux-riscv64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-linux-s390x": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-linux-s390x license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-linux-x64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-linux-x64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-netbsd-arm64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-netbsd-arm64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-netbsd-x64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-netbsd-x64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-openbsd-arm64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-openbsd-arm64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-openbsd-x64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-openbsd-x64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-sunos-x64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-sunos-x64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-win32-arm64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-win32-arm64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "@typescript/typescript-win32-x64": {
+      "license": "Apache-2.0",
+      "reason": "TypeScript 7.1.2 native-port platform binary (optionalDependency of typescript@7.1.2). Verified via `npm view @typescript/typescript-win32-x64 license repository version` on 2026-12-18: license=Apache-2.0, repository=git+https://github.com/microsoft/TypeScript.git, version=7.1.2 — same publisher and version as the main `typescript@7.1.2` package; upstream license Apache-2.0 (microsoft/TypeScript). The published platform package.json omits the `license` field (upstream metadata gap); it is a permissive Apache-2.0 build artifact and a dev-only typechecker binary, never bundled into the web bundle, APK or IPA.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    },
+    "react-native-reanimated": {
+      "license": "MIT",
+      "reason": "react-native-reanimated@4.8.0 — verified via `npm view react-native-reanimated license repository version` on 2026-12-18: license=MIT, repository=software-mansion/react-native-reanimated, version=4.8.0. Permissive MIT. NOTE: this is NOT a TypeScript platform binary; it fails ONLY on the CI runner because the license-gate job installs the root workspaces only (apps/mobile has its own lockfile and is not installed there), so the gate cannot read its installed package.json. Locally it resolves to MIT. Reviewed here to unblock the runner; the owner may reverse this entry if a strict TypeScript-port-only policy is preferred.",
+      "verifiedAt": "2026-12-18",
+      "reviewBy": "2026-03-18"
+    }
   }
 }

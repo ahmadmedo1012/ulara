@@ -73,7 +73,7 @@ for (const lf of lockfiles) {
       }
     }
     if (!lic) {
-      if (policy.unknown_reviewed[name]) lic = name.startsWith("@ulara/") || name === "frontend" || name === "backend" ? "UNLICENSED (own package)" : "MIT (no field; reviewed)";
+      if (policy.unknown_reviewed[name]) lic = name.startsWith("@ulara/") || name === "frontend" || name === "backend" ? "UNLICENSED (own package)" : (policy.unknown_reviewed[name].license || "MIT (no field; reviewed)");
       else { problems.push(`${lf.dir}: ${name}@${p.version} has NO license metadata`); continue; }
     }
     const key = `${name}@${p.version}`;
