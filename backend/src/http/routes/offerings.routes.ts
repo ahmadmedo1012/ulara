@@ -14,7 +14,7 @@ import {
   institutionContextRequiredError,
   assertOfferingInCallerInstitution,
 } from '../../lib/profile-scoping.js';
-import { paginationSchema, buildMeta } from '../../lib/pagination.js';
+import { cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagination.js';
 import { logger } from '../../logger.js';
 import {
   buildStorageKey,
@@ -57,9 +57,13 @@ router.use(authMiddleware);
  *  enrolled surfaces. Pinned DB-free by tests/modules/offerings-logic.test.ts. */
 export const OFFERINGS_LIST_ROLES: readonly Role[] = [Role.TEACHER, Role.ADMIN, Role.OWNER, Role.QUALITY];
 
-/** GET /offerings query — the platform pagination schema with this
- *  surface's 200-row cap (default 20). */
-export const offeringsListQuerySchema = paginationSchema.extend({
+/** GET /offerings query — the platform keyset schema with this
+ *  surface's 200-row cap (default 20). r444 (offset→cursor lane):
+ *  the picker list joins the keyset contract (the r395 pattern,
+ *  additive — users/admin-extras/owner/permissions/institutional
+ *  already ride it): `?cursor=` walks stably under new offerings;
+ *  without it the window is byte-identical. */
+export const offeringsListQuerySchema = cursorPaginationSchema.extend({
   limit: z.coerce.number().int().positive().max(200).default(20),
 });
 
@@ -81,9 +85,10 @@ router.get(
   validate(offeringsListQuerySchema, 'query'),
   async (req, res, next) => {
     try {
-      const { page, limit, q } = req.query as unknown as {
+      const { page, limit, cursor, q } = req.query as unknown as {
         page: number;
         limit: number;
+        cursor?: string;
         q?: string;
       };
       /* r179 (phase-5): an ADMIN/QUALITY caller MUST hold a DB-verified
@@ -119,16 +124,17 @@ router.get(
       const [rows, total] = await Promise.all([
         prisma.courseOffering.findMany({
           where,
-          skip: (page - 1) * limit,
-          take: limit,
+          ...pageWindow({ page, limit, cursor }),
           // Course-name order — the shape a scope picker browses in;
-          // code breaks ties so pages stay deterministic.
-          orderBy: [{ course: { name: 'asc' } }, { course: { code: 'asc' } }],
+          // code breaks ties, and the id is the deterministic cursor
+          // tiebreaker (r444) so the keyset walk never skips/dups a row.
+          orderBy: [{ course: { name: 'asc' } }, { course: { code: 'asc' } }, { id: 'asc' }],
           select: { id: true, term: true, course: { select: { name: true, code: true } } },
         }),
         prisma.courseOffering.count({ where }),
       ]);
-      res.json({ data: rows.map(offeringListRow), meta: buildMeta(page, limit, total) });
+      const paged = pageResult(rows, { page, limit, cursor }, total);
+      res.json({ data: paged.rows.map(offeringListRow), meta: paged.meta });
     } catch (e) {
       next(e);
     }
