@@ -288,7 +288,7 @@ export function OwnerEducationPage() {
             }}
             height={240}
           >
-            <Line key={themeKey} data={lineData} options={lineOptions} />
+            <Line key={themeKey} data={lineData} options={lineOptions as unknown as never} />
           </ChartFrame>
         )}
       </SheetSection>

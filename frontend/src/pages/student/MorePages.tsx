@@ -1343,7 +1343,7 @@ export function ResultsPage() {
                   x: { ...baseOpts.scales!.x, reverse: true, min: 0, max: 100 },
                   y: { ...baseOpts.scales!.y, position: 'right' },
                 },
-              }}
+              } as unknown as never}
             />
           </ChartFrame>
         )}

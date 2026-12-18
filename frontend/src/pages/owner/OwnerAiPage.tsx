@@ -384,7 +384,7 @@ export function OwnerAiPage() {
                   }}
                   height={240}
                 >
-                  <Bar key={themeKey} data={barData} options={chartOptions} />
+                  <Bar key={themeKey} data={barData} options={chartOptions as unknown as never} />
                 </ChartFrame>
               )}
             </SheetSection>
@@ -403,7 +403,7 @@ export function OwnerAiPage() {
                   }}
                   height={240}
                 >
-                  <Line key={themeKey} data={lineData} options={chartOptions} />
+                  <Line key={themeKey} data={lineData} options={chartOptions as unknown as never} />
                 </ChartFrame>
               )}
             </SheetSection>

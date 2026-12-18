@@ -283,7 +283,7 @@ export function OwnerGovernancePage() {
                 rows: (govData.weeklyGrowth ?? []).map((w) => [weekLabelAr(w.week), w.count]),
               }}
             >
-              <Line key={themeKey} data={growthChartData!} options={growthOptions} />
+              <Line key={themeKey} data={growthChartData!} options={growthOptions as unknown as never} />
             </ChartFrame>
           )}
         </SheetSection>

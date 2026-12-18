@@ -514,7 +514,7 @@ export function TeacherDashboardPage() {
                     ...baseOpts.scales,
                     y: { ...baseOpts.scales!.y, min: 0, max: 100 },
                   },
-                }}
+                } as unknown as never}
               />
             </ChartFrame>
           )}

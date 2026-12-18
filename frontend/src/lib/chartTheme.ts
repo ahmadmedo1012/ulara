@@ -785,7 +785,7 @@ export function radialOptions(opts?: {
  * at its end. The chart domain guidance recommends value labels on bars
  * for clarity. No external dependency. Register per-chart via `plugins`.
  */
-export const valueLabels = {
+export const valueLabels: Plugin = {
   id: 'valueLabels',
   afterDatasetsDraw(chart: Chart) {
     const { ctx } = chart;

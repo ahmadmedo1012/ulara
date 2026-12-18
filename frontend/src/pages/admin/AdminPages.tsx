@@ -461,18 +461,18 @@ export function AdminDashboardPage() {
                     maxBarThickness: 22,
                   }],
                 }}
-                plugins={[valueLabels]}
+                plugins={[valueLabels as unknown as never]}
                 options={{
                   ...cartesianOptions({ horizontal: true }),
                   indexAxis: 'y' as const,
                   // 5-A8 §5 row 5: a bar is a question — "who are this
                   // faculty's students?" The answer lands pre-filtered.
-                  onClick: (_e, elements) => {
-                    const el = elements[0];
+                  onClick: (_e: unknown, elements: unknown) => {
+                    const el = (elements as { index: number }[])[0];
                     const fac = el ? topByStudents[el.index] : undefined;
                     if (fac) navigate(`/admin/students?facultyId=${fac.id}`);
                   },
-                }}
+                } as unknown as never}
               />
             </ChartFrame>
           )}
@@ -572,7 +572,7 @@ export function AdminDashboardPage() {
                     },
                   ],
                 }}
-                options={cartesianOptions({ legend: true, gradientFill: true })}
+                options={cartesianOptions({ legend: true, gradientFill: true }) as unknown as never}
               />
             </ChartFrame>
           )}

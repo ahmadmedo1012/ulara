@@ -22,7 +22,6 @@
     // R320 §C — `@shared/…` maps at the repo-root shared/ directory
     // (vite.config.ts + vitest.config.ts carry the SAME alias — keep the
     // three in sync). Import as `@shared/testAccounts`.
-    "baseUrl": ".",
     "paths": {
       "@shared/*": ["../shared/*"]
     }

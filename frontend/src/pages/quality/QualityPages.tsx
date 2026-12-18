@@ -610,7 +610,7 @@ export function QualityDashboardPage() {
                       ...(e.weeklyActiveEstimated ? { showLine: false, fill: false, pointRadius: 5, pointHoverRadius: 7 } : {}),
                     }],
                   }}
-                  options={opts}
+                  options={opts as unknown as never}
                 />
               </ChartFrame>
             </SheetSection>
