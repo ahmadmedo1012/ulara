@@ -21250,6 +21250,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     status?: "IN_SERVICE" | "UNDER_MAINTENANCE" | "OUT_OF_SERVICE" | "DECOMMISSIONED" | "LOST";
                     facilityId?: string;
                 };
@@ -21627,6 +21628,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     type?: "LABORATORY" | "WORKSHOP" | "CLASSROOM" | "PRACTICAL_TRAINING_FACILITY" | "LECTURE_HALL" | "OTHER";
                     status?: "ACTIVE" | "UNDER_MAINTENANCE" | "CLOSED" | "DECOMMISSIONED";
                 };
@@ -21909,6 +21911,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     facilityId?: string;
                     status?: "REQUESTED" | "APPROVED" | "REJECTED" | "CANCELLED" | "COMPLETED";
                 };
@@ -22132,6 +22135,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     status?: string;
                     facilityId?: string;
                 };
@@ -22355,6 +22359,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     status?: "OPEN" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
                     equipmentId?: string;
                     facilityId?: string;

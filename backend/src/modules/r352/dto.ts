@@ -817,7 +817,10 @@ export const evidenceCreateSchema = z
   .strict();
 
 // ─── operations: facilities, equipment, work orders ───────────────
-export const facilityListSchema = paginationSchema.extend({
+// r444 (offset→cursor lane): the facilities browse joins the keyset contract
+// (the r395 pattern, additive — ?cursor= walks stably under new/removed
+// facilities; without it the window is byte-identical).
+export const facilityListSchema = cursorPaginationSchema.extend({
   type: z.enum(['LABORATORY', 'WORKSHOP', 'CLASSROOM', 'PRACTICAL_TRAINING_FACILITY', 'LECTURE_HALL', 'OTHER']).optional(),
   status: z.enum(['ACTIVE', 'UNDER_MAINTENANCE', 'CLOSED', 'DECOMMISSIONED']).optional(),
 });
@@ -850,7 +853,8 @@ export const facilityUpdateSchema = z
   })
   .strict();
 
-export const equipmentListSchema = paginationSchema.extend({
+// r444: the equipment browse joins the keyset contract (additive).
+export const equipmentListSchema = cursorPaginationSchema.extend({
   status: z.enum(['IN_SERVICE', 'UNDER_MAINTENANCE', 'OUT_OF_SERVICE', 'DECOMMISSIONED', 'LOST']).optional(),
   facilityId: z.string().cuid().optional(),
 });
@@ -882,7 +886,8 @@ export const equipmentProgramLinkSchema = z
   })
   .strict();
 
-export const workOrderListSchema = paginationSchema.extend({
+// r444: the work-orders browse joins the keyset contract (additive).
+export const workOrderListSchema = cursorPaginationSchema.extend({
   status: z.enum(['OPEN', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']).optional(),
   equipmentId: z.string().cuid().optional(),
   /* r363 P6 (audit #3): the facility board reads its own slice —
@@ -911,7 +916,8 @@ export const workOrderUpdateSchema = z
   })
   .strict();
 
-export const reservationListSchema = paginationSchema.extend({
+// r444: the reservations browse joins the keyset contract (additive).
+export const reservationListSchema = cursorPaginationSchema.extend({
   facilityId: z.string().cuid().optional(),
   status: z.enum(['REQUESTED', 'APPROVED', 'REJECTED', 'CANCELLED', 'COMPLETED']).optional(),
 });
@@ -933,7 +939,8 @@ export const reservationUpdateSchema = z
   })
   .strict();
 
-export const safetyIncidentListSchema = paginationSchema.extend({
+// r444: the safety-incidents browse joins the keyset contract (additive).
+export const safetyIncidentListSchema = cursorPaginationSchema.extend({
   status: z.string().trim().max(40).optional(),
   /* r363 P6 (audit #3): the facility board reads its own slice. */
   facilityId: z.string().cuid().optional(),
