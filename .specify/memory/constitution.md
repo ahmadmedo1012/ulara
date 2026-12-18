@@ -1,50 +1,61 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# ULARA Constitution — أُلارا
+
+> Spec-Driven Development constitution for the ULARA repository.
+> Binding on every spec, plan, and task in this repo. Derived from
+> AGENTS.md, DESIGN.md, and the round ledger (STATE.md / CHANGELOG.md).
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Code Wins Over Docs
+On any conflict between documentation and code, the code is the truth and
+the doc is fixed in the same change. Sources of truth: `backend/src/app.ts`,
+`docs/api/openapi.json`, `prisma/schema.prisma`, `frontend/src/styles/tokens/`,
+`vercel.json`. Never guess a contract — read it.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Measurement Before Assertion (NON-NEGOTIABLE)
+No claim of "done", "green", or "world-class" without a run that produced
+the output in this session. Test counts, ratios, and timings are measured,
+never copied from prose. A failing gate is reported, never silenced,
+weakened, or converted into a success.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Gates Are Law
+`scripts/verify.sh` and the CI gates mirror each other. E2E and contract
+tests are law: reconcile the markup, never the test. Never raise a ceiling,
+lower a ratchet, weaken an assertion, or add `continue-on-error`. A ceiling
+or baseline moves only with a measured reason in the commit message.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. One Design Authority
+`frontend/src/styles/tokens/world-contract.css` is the single visual canon
+(plus `life-contract.css` for motion). No raw colors, type, radius, spacing,
+or motion values outside the token sheets. Arabic-first: letter-spacing 0,
+Arabic line-height floor. Icons: Lucide only via `Icon.tsx`. No competing
+design systems; no ad-hoc per-component styling.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Test-First For Behavior Changes
+Any behavior change ships with its failing test first (red → green →
+refactor). Visual-only changes ship with measured before/after evidence
+(screenshots, computed styles, pixel diffs) and the affected gates re-run.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### VI. Accessibility Is a Contract, Not a Feature
+WCAG 2.2 AA in both themes; keyboard and focus behavior correct; touch
+targets ≥44px; contrast ≥4.5:1 text / ≥3:1 UI; reduced-motion twins for
+every animation. An axe violation on a shipped surface is a defect, full stop.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### VII. Small Verified Batches
+One wave = one coherent defect set with its own proofs, committed and
+pushed before the next wave. Branch/worktree per task per repo policy;
+commit after every completed sub-step. Never one enormous unreviewable change.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
-
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### VIII. Honesty Over Completeness
+No fabricated data, no vacuous tests, no self-closed audit rows. Owner-only
+decisions (token rotation, httpOnly cookie semantics, business rules) are
+isolated and never invented. Degraded states are honest (outage states,
+empty states, disabled actions) — never fake success.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+- This constitution supersedes ad-hoc agent instructions; specs reference it.
+- Amendments require an owner word recorded in this file with date and reason.
+- Complexity against this constitution must be justified in the plan's
+  "Complexity Violations" section, with a written reason per deviation.
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
-
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-18 (r444 round) | **Last amendable**: —
