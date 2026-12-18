@@ -319,7 +319,7 @@ export function AdminTeachersPage() {
             alignItems: 'center',
             gap: 'var(--sp-2)',
             padding: 'var(--sp-1) 0',
-            minBlockSize: 'var(--touch-floor, 44px)',
+            minBlockSize: 'var(--w-touch, 44px)',
             border: 0,
             background: 'none',
             font: 'inherit',

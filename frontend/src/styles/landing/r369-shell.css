@@ -83,7 +83,7 @@
   /* D09 (r379): the 44px floor (was 36) — the topbar cluster law
      (r347) seats every topbar control at 44; the chip was the last
      short seat in the band. */
-  min-block-size: var(--touch-floor, 44px);
+  min-block-size: var(--w-touch, 44px);
   padding-inline: var(--sp-3);
   border-radius: var(--r-full);
   border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);

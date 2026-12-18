@@ -168,7 +168,7 @@
 .r5-docs-hairline i {
   display: block;
   block-size: 100%;
-  background: var(--w-royal, var(--w-info));
+  background: var(--w-royal);
   border-radius: inherit;
 }
 .r5-docs-page {
@@ -186,7 +186,7 @@
   block-size: 7px;
   border-radius: 3px;
   background: color-mix(in srgb, var(--w-ink) 14%, transparent);
-  inline-size: calc(var(--w, 90) * 1%);
+  inline-size: calc(90 * 1%);
 }
 .r5-docs-line--hl {
   background: color-mix(in srgb, var(--w-amber) 55%, transparent);

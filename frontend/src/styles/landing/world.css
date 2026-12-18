@@ -294,7 +294,7 @@ html:has(.w2-root) { font-size: 16px; }
   inline-size: 100%;
   /* integration motion debt PAID: layout-width → composited scaleX.
      The 0..1 value rides --w2-progress; origin follows the reading edge. */
-  transform: scaleX(var(--w2-progress, 0));
+  transform: scaleX(0);
   transform-origin: inline-start;
   background: var(--w-amber);
   border-radius: var(--w-r-pill);
@@ -863,7 +863,7 @@ html:has(.w2-root) { font-size: 16px; }
   inline-size: 100%;
   /* integration motion debt PAID: layout-width → composited scaleX
      (ProductWindows sets --fill-scale 0..1; header bar keeps --w2-progress) */
-  transform: scaleX(var(--fill-scale, var(--w2-progress, 0)));
+  transform: scaleX(var(--fill-scale, 0));
   transform-origin: inline-start;
   background: linear-gradient(to left, var(--w-amber), var(--w-shape-sun));
   border-radius: inherit;

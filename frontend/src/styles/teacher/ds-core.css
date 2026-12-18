@@ -912,10 +912,10 @@
   .live-session-link {
     display: inline-flex;
     align-items: center;
-    min-block-size: var(--touch-floor, 44px);
+    min-block-size: var(--w-touch, 44px);
     /* r363 P4 sweep @320: the join link measured 42px WIDE — the
        floor is both axes. */
-    min-inline-size: var(--touch-floor, 44px);
+    min-inline-size: var(--w-touch, 44px);
   }
 }
 
@@ -924,7 +924,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--sp-2);
-    min-block-size: var(--touch-floor, 44px);
+    min-block-size: var(--w-touch, 44px);
   }
 }
 
@@ -1239,7 +1239,7 @@
    Empty only while indeterminate — inert once permitted (the flex
    row's height is then the buttons' own). */
 .hr-scope .exa-detail-actions[data-reserve] {
-  min-block-size: var(--touch-floor, 44px);
+  min-block-size: var(--w-touch, 44px);
 }
 /* Narrow widths the real strip wraps below the heading (its own
    flex row); an empty inline-end item would sit on row 1 and reserve
@@ -1612,8 +1612,8 @@
 .live-session-link {
   display: inline-flex;
   align-items: center;
-  min-block-size: var(--touch-floor, 44px);
-  min-inline-size: var(--touch-floor, 44px);
+  min-block-size: var(--w-touch, 44px);
+  min-inline-size: var(--w-touch, 44px);
 }
 
 /* ═══ Stage2-product — teacher dashboard density (2026-12-12) ════════
@@ -1956,9 +1956,9 @@
   align-items: center;
   gap: var(--sp-3);
   padding: var(--sp-3) var(--sp-4);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border);
   border-radius: var(--r-md);
-  background: var(--surface-raised);
+  background: var(--surface-elevated);
   margin-block-end: var(--sp-4);
 }
 .td-worknow-lead {
@@ -1966,7 +1966,7 @@
   align-items: center;
   gap: var(--sp-2);
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--text);
   margin-inline-end: auto;
 }
 .feed-late-chip {
@@ -1992,9 +1992,9 @@
   align-items: flex-start;
   gap: var(--sp-1);
   padding: var(--w-s3) var(--w-s4);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border);
   border-radius: var(--r-md);
-  background: var(--surface-raised);
+  background: var(--surface-elevated);
   color: var(--text-secondary);
   font: inherit;
   text-align: start;
@@ -2002,7 +2002,7 @@
 }
 .hr-scope .tier-seat.on {
   border-color: var(--text-strong);
-  color: var(--text-primary);
+  color: var(--text);
 }
 .hr-scope .tier-seat:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -2019,7 +2019,7 @@
 .hr-scope .tier-seat-label {
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
-  color: var(--text-primary);
+  color: var(--text);
 }
 .hr-scope .tier-seat-delta {
   font-size: var(--fs-xs);
@@ -2040,9 +2040,9 @@
   gap: var(--sp-2);
   margin-block-end: var(--sp-2);
   padding: var(--sp-2) var(--sp-3);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border);
   border-radius: var(--r-md);
-  background: var(--surface-raised);
+  background: var(--surface-elevated);
   color: var(--text-secondary);
 }
 .hr-scope .risk-search-input {
@@ -2052,7 +2052,7 @@
   background: transparent;
   font: inherit;
   font-size: var(--fs-sm);
-  color: var(--text-primary);
+  color: var(--text);
 }
 .hr-scope .risk-search-input:focus-visible {
   outline: 2px solid var(--focus-ring);

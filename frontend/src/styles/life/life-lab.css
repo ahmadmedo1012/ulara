@@ -175,7 +175,7 @@
   color: var(--w-royal);
   display: inline-flex;
   align-items: center;
-  min-block-size: var(--touch-floor, 44px);
+  min-block-size: var(--w-touch, 44px);
 }
 
 /* ── demo sub-seats (moved inline spacing here per the raw-css gate) ── */

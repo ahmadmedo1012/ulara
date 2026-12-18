@@ -148,7 +148,7 @@
 }
 
 .cs-today-row[data-tone='amber'] .cs-today-icon { background: color-mix(in srgb, var(--gold) 18%, var(--bg)); color: var(--gold-ink); }
-.cs-today-row[data-tone='sky'] .cs-today-icon { background: color-mix(in srgb, var(--brand-purple) 16%, var(--bg)); color: var(--brand-purple-ink); }
+.cs-today-row[data-tone='sky'] .cs-today-icon { background: color-mix(in srgb, var(--brand-purple) 16%, var(--bg)); color: var(--brand-purple); }
 .cs-today-row[data-tone='rose'] .cs-today-icon { background: color-mix(in srgb, var(--danger) 14%, var(--bg)); color: var(--danger-ink); }
 
 .cs-today-title {

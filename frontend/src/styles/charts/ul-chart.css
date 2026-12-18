@@ -266,7 +266,7 @@
 }
 
 .ul-donut-row-pct {
-  font-weight: var(--fw-normal);
+  font-weight: var(--fw-regular);
   color: var(--chart-text);
 }
 

@@ -155,7 +155,7 @@
      campaign sheet now agrees (padding keeps its one-rung voice). */
   .btn.sm,
   .btn.small {
-    min-block-size: var(--touch-floor, 44px);
+    min-block-size: var(--w-touch, 44px);
     padding-inline: var(--sp-4);
     padding-block: var(--sp-1-5);
   }
@@ -211,7 +211,7 @@
      (the teacher sort pills measured 31px from this chip padding
      alone). The non-interactive chips above keep their chip height. */
   .filter-pill {
-    min-block-size: var(--touch-floor, 44px);
+    min-block-size: var(--w-touch, 44px);
   }
   /* D09 (r379) second census: the primitives Pill renders as a BUTTON
      only when interactive (Pill.ts `onClick`); a button.pill is
@@ -219,7 +219,7 @@
      27px from the chip padding alone. Same floor, same scope (span
      pills keep their chip height). */
   button.pill {
-    min-block-size: var(--touch-floor, 44px);
+    min-block-size: var(--w-touch, 44px);
   }
 
   /* the achievement chip rides the amber signal + its glow — the ONE

@@ -531,7 +531,7 @@ a.pf-row-link {
    The hint line carries the why («لا تقييمات بعد»). */
 .pf-stat-value--empty {
   font-size: var(--fs-body);
-  font-weight: var(--fw-normal);
+  font-weight: var(--fw-regular);
   color: var(--text-faint);
 }
 .pf-stat-hint { font-size: var(--fs-sm); color: var(--text-faint); }

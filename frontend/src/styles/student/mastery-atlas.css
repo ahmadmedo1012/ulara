@@ -12,7 +12,7 @@
   display: grid;
   gap: var(--sp-3);
   padding-block-end: var(--sp-5);
-  border-block-end: 1px solid var(--line);
+  border-block-end: 1px solid var(--border);
   margin-block-end: var(--sp-5);
 }
 
@@ -92,12 +92,12 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  transition: background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .atlas-row:hover {
     background: var(--surface-2);
-    border-color: var(--line);
+    border-color: var(--border);
   }
 }
 
@@ -170,7 +170,7 @@
 .atlas-breakdown span[data-tone='none'] i {
   background: repeating-linear-gradient(
     45deg,
-    var(--line) 0 2px,
+    var(--border) 0 2px,
     transparent 2px 5px
   );
 }

@@ -109,7 +109,7 @@
    scope rename; the two never share a tree. Locked levels ride the
    base muted ink; the earned/current cells flip to their tier ink. */
 .has-shell .g369-badge-svg { color: var(--text-faint); overflow: visible; }
-.has-shell .g369-badge-svg[data-tier='leaf'] { color: var(--c-leaf-ink, var(--accent)); }
+.has-shell .g369-badge-svg[data-tier='leaf'] { color: var(--c-mint-ink); }
 .has-shell .g369-badge-svg[data-tier='sky'] { color: var(--c-sky-ink, var(--accent)); }
 .has-shell .g369-badge-svg[data-tier='violet'] { color: var(--c-lavender-ink); }
 .has-shell .g369-badge-svg[data-tier='amber'] { color: var(--gold-ink); }

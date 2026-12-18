@@ -77,7 +77,7 @@
   block-size: 1px;
   background: var(--text);
   transform: scaleX(0);
-  transform-origin: var(--sg-draw-origin, inline-start);
+  transform-origin: inline-start;
   transition: transform var(--sg-draw) var(--ease);
 }
 .sg-section[data-revealed='true']::before { transform: scaleX(1); }
@@ -163,7 +163,7 @@
 
 .sg-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--sg-kpi-min, 148px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
 }
 /* five cells on a tablet: four columns left one cell alone on a second row;
    three columns give a 3 + 2 rhythm instead */
@@ -176,7 +176,7 @@
   flex-direction: column;
   gap: var(--sp-1);
   padding: var(--sp-3) var(--sp-4) var(--sp-4);
-  min-block-size: calc(var(--touch-floor, 44px) + var(--sp-6));
+  min-block-size: calc(var(--w-touch, 44px) + var(--sp-6));
   text-decoration: none;
   color: inherit;
   /* r394 (W2): the KPI cell answers hover/focus as motion — the wash
@@ -422,7 +422,7 @@ a.sg-row-link {
 .sg-table .sg-row-go svg { max-width: none; }
 /* WEB-TOUCH D03: hover-capable pointers only — on touch a tap leaves :hover stuck (lift / text roll / nudge stays after the finger leaves) */
 @media (hover: hover) {
-  .sg-table tbody tr:hover .sg-row-go { color: var(--accent); transform: var(--sg-go-nudge, translateX(-3px)); }
+  .sg-table tbody tr:hover .sg-row-go { color: var(--accent); transform: translateX(-3px); }
   html[dir='rtl'] .sg-table tbody tr:hover .sg-row-go { transform: translateX(3px); }
 }
 
@@ -645,7 +645,7 @@ a.sg-row-link {
 @layer pages {
   /* SettingsPage's Arabic chip: retire the Latin mono INBOX register for the tactile pill. */
   .sg-label {
-    font-family: var(--w-font, var(--font-sans, inherit));
+    font-family: var(--font-sans, inherit);
     font-size: var(--w-fs-caption);
     font-weight: 600;
     letter-spacing: 0;
@@ -741,7 +741,7 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0; }  /* r410: Arabic joining is s
 
 .pf-statline {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--sg-kpi-min, 148px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
   border: 1px solid var(--rule);
   background: transparent;
 }
@@ -751,7 +751,7 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0; }  /* r410: Arabic joining is s
   flex-direction: column;
   gap: var(--sp-1);
   padding: var(--sp-3) var(--sp-4);
-  min-block-size: calc(var(--touch-floor, 44px) + var(--sp-4));
+  min-block-size: calc(var(--w-touch, 44px) + var(--sp-4));
   text-decoration: none;
   color: inherit;
 }
@@ -868,7 +868,7 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0; }  /* r410: Arabic joining is s
 
 .stat-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--sg-kpi-min, 148px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
   border: 1px solid var(--rule);
   border-radius: var(--r-md);
   background: transparent;
@@ -876,7 +876,7 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0; }  /* r410: Arabic joining is s
 .stat-cell {
   display: block;
   padding: var(--sp-3) var(--sp-4) var(--sp-4);
-  min-block-size: calc(var(--touch-floor, 44px) + var(--sp-4));
+  min-block-size: calc(var(--w-touch, 44px) + var(--sp-4));
   text-decoration: none;
   color: inherit;
 }
@@ -974,8 +974,8 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0; }  /* r410: Arabic joining is s
    The crumb links' padding-based target measured 42px on the roster
    captures — the floor becomes explicit (44px, both axes). */
 .pf-breadcrumbs a {
-  min-block-size: var(--touch-floor, 44px);
-  min-inline-size: var(--touch-floor, 44px);
+  min-block-size: var(--w-touch, 44px);
+  min-inline-size: var(--w-touch, 44px);
   display: inline-flex;
   align-items: center;
 }
@@ -993,7 +993,7 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0; }  /* r410: Arabic joining is s
   .sg-table a.sg-cell-title {
     display: inline-flex;
     align-items: center;
-    min-block-size: var(--touch-floor, 44px);
+    min-block-size: var(--w-touch, 44px);
   }
 }
 
@@ -1017,7 +1017,7 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0; }  /* r410: Arabic joining is s
 }
 .owner-live-meta-cell { display: inline-flex; align-items: baseline; gap: var(--sp-1); }
 @media (max-width: 640px) {
-  .sg-pad-in .filter-bar button.pill { min-block-size: var(--touch-floor, 44px); }
+  .sg-pad-in .filter-bar button.pill { min-block-size: var(--w-touch, 44px); }
   .teacher-overview .sg-kpi {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -1040,8 +1040,8 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0; }  /* r410: Arabic joining is s
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
-  min-block-size: var(--touch-floor, 44px);
-  min-inline-size: var(--touch-floor, 44px);
+  min-block-size: var(--w-touch, 44px);
+  min-inline-size: var(--w-touch, 44px);
 }
 
 /* Secondary dashboard readings open in place with native keyboard semantics. */

@@ -487,7 +487,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   display: grid;
   justify-items: center;
   gap: var(--sp-3);
-  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+  transform: translate3d(0px, 0px, 0);
   transition: transform var(--t-base) var(--ease-out);
   position: relative;
 }
@@ -527,7 +527,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 }
 .w369-float span { display: grid; gap: var(--sp-1); }
 .w369-float b { font-weight: 700; }
-.w369-float em { font-style: normal; font-size: var(--fs-xxs); color: var(--ink-soft, var(--ink)); opacity: 0.75; }
+.w369-float em { font-style: normal; font-size: var(--fs-xxs); color: var(--ink); opacity: 0.75; }
 /* the straddle lives in the two-column composition only. Measured, the
    floats crossed the viewport's inline-end edge at 761–1024 viewports:
    -14% of the art track threw a 40–47px overhang against a 30–41px
@@ -1988,7 +1988,7 @@ html:not([data-theme='dark']) .w369-footer {
   display: block;
   block-size: 100%;
   inline-size: 100%;
-  transform-origin: var(--w369-rail-origin, 100% 50%);
+  transform-origin: 100% 50%;
   background: var(--gold);
   /* scale only: the rail never reflows and never triggers layout. No
    * transition: the value is written once per scroll frame, so a transition
@@ -2175,11 +2175,11 @@ html:not([data-theme='dark']) .w369-footer {
  * transition (nothing to restart per step); only a tap on the button
  * gets the eased tween, fill and marker on the same curve and clock. */
 .w369-road[data-tap] .w369-road-fill {
-  transition: stroke-dashoffset var(--motion-duration-slow) var(--ease-out);
+  transition: stroke-dashoffset var(--motion-duration-long) var(--ease-out);
 }
 .w369-road[data-tap] .w369-road-dot,
 .w369-road[data-tap] .w369-road-halo {
-  transition: offset-distance var(--motion-duration-slow) var(--ease-out);
+  transition: offset-distance var(--motion-duration-long) var(--ease-out);
 }
 .w369-road-stop {
   position: absolute;
@@ -2280,8 +2280,8 @@ html:not([data-theme='dark']) .w369-footer {
   left: 0;
   block-size: 38px;
   margin-block-start: -19px;
-  inline-size: var(--stage-w, 0px);
-  translate: var(--stage-x, 0px) 0;
+  inline-size: 0px;
+  translate: 0px 0;
   border-radius: var(--r-full);
   background: color-mix(in srgb, var(--gold) 20%, transparent);
   /* transform-only: the pill never reflows, the label does not shift */
@@ -2301,7 +2301,7 @@ html:not([data-theme='dark']) .w369-footer {
   border-radius: var(--r-full);
   color: var(--text-secondary);
   font-size: var(--fs-sm);
-  font-weight: var(--fs-weight-semibold, 600);
+  font-weight: var(--fw-semibold);
   text-decoration: none;
   white-space: nowrap;
   /* r394 (W2): the activation weight flip and the focus ring join the
@@ -2316,13 +2316,13 @@ html:not([data-theme='dark']) .w369-footer {
 }
 
 .w369-stage-item[data-on='true'] {
-  color: var(--text-primary);
+  color: var(--text);
   font-weight: 700;
 }
 
 .w369-stage-item:hover,
 .w369-stage-item:focus-visible {
-  color: var(--text-primary);
+  color: var(--text);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2381,7 +2381,7 @@ html:not([data-theme='dark']) .w369-footer {
   block-size: 8px;
   border-radius: var(--r-full);
   background: var(--gold);
-  animation: w369-cue-bob var(--motion-duration-ambient) var(--ease-standard) infinite;
+  animation: w369-cue-bob var(--motion-duration-ambient) var(--motion-ease-standard) infinite;
 }
 
 @keyframes w369-cue-bob {
@@ -2397,7 +2397,7 @@ html:not([data-theme='dark']) .w369-footer {
   border: 0;
   border-radius: var(--r-xl);
   background: var(--surface);
-  color: var(--text-primary);
+  color: var(--text);
   box-shadow: var(--shadow-lg);
 }
 
@@ -2452,9 +2452,9 @@ html:not([data-theme='dark']) .w369-footer {
   color: var(--gold-ink);
 }
 
-.w369-tour-icon[data-tone='1'] { background: color-mix(in srgb, var(--violet) 18%, transparent); color: var(--violet-ink); }
-.w369-tour-icon[data-tone='2'] { background: color-mix(in srgb, var(--teal) 18%, transparent); color: var(--teal-ink); }
-.w369-tour-icon[data-tone='3'] { background: color-mix(in srgb, var(--coral) 18%, transparent); color: var(--coral-ink); }
+.w369-tour-icon[data-tone='1'] { background: color-mix(in srgb, var(--c-lavender-ink) 18%, transparent); color: var(--c-lavender-ink); }
+.w369-tour-icon[data-tone='2'] { background: color-mix(in srgb, var(--c-mint-ink) 18%, transparent); color: var(--c-mint-ink); }
+.w369-tour-icon[data-tone='3'] { background: color-mix(in srgb, var(--c-coral-ink) 18%, transparent); color: var(--c-coral-ink); }
 
 .w369-tour-title {
   font-family: var(--font-display);
@@ -2762,7 +2762,7 @@ html:not([data-theme='dark']) .w369-footer {
   display: flex;
   flex-direction: column;
   transition: transform var(--t-base) var(--ease-out);
-  transform: translateY(calc(var(--dig, 0) * -1em));
+  transform: translateY(calc(0 * -1em));
 }
 .w369-roll-strip > span {
   block-size: 1em;
@@ -2938,7 +2938,7 @@ html:not([data-theme='dark']) .w369-footer {
 }
 
 .w369-badge-svg { color: var(--text-muted); overflow: visible; }
-.w369-badge-svg[data-tier='leaf'] { color: var(--c-leaf-ink, var(--accent)); }
+.w369-badge-svg[data-tier='leaf'] { color: var(--c-mint-ink); }
 .w369-badge-svg[data-tier='sky'] { color: var(--c-sky-ink, var(--accent)); }
 .w369-badge-svg[data-tier='violet'] { color: var(--c-lavender-ink); }
 /* r397 F-dark-landing-pastels: the mastery tiers read the canon accents
@@ -3148,8 +3148,8 @@ html:not([data-theme='dark']) .w369-footer {
 .w369-dots { list-style: none; display: flex; gap: 0; margin: var(--sp-4) 0 0; padding: 0; /* r389A: wrap — 7 × 44px touch targets were a 308px min-content floor
    that blew the mobile grid column past the page clip edge */ flex-wrap: wrap; }
 .w369-dot {
-  inline-size: var(--touch-floor, 44px);
-  block-size: var(--touch-floor, 44px);
+  inline-size: var(--w-touch, 44px);
+  block-size: var(--w-touch, 44px);
   border: 0;
   padding: 0;
   border-radius: var(--r-full);
@@ -4370,7 +4370,7 @@ html:not([data-theme='dark']) .w369-footer {
 
 .w369-products,
 .w369-collection {
-  padding-block: clamp(var(--sp-12), 8vw, var(--sp-20));
+  padding-block: clamp(var(--sp-12), 8vw, var(--sp-16));
   padding-inline: clamp(var(--sp-4), 5vw, var(--sp-10));
   background: var(--paper);
   color: var(--ink);
@@ -4433,7 +4433,7 @@ html:not([data-theme='dark']) .w369-footer {
 .w369-taste {
   background: var(--accent);
   color: var(--text-on-accent); /* r397 P4.6 (measured): the taste band rides the accent ground — the seat is the on-accent ink (white 5.53:1 on the light crimson / #121212 4.76:1 on the night crimson), never a page-ground muted seat */
-  padding-block: clamp(var(--sp-14), 10vw, var(--sp-24));
+  padding-block: clamp(var(--sp-14), 10vw, var(--sp-16));
   padding-inline: clamp(var(--sp-4), 5vw, var(--sp-10));
 }
 
@@ -4601,7 +4601,7 @@ html:not([data-theme='dark']) .w369-footer {
 }
 
 .w369-retail {
-  padding-block: clamp(var(--sp-12), 8vw, var(--sp-20));
+  padding-block: clamp(var(--sp-12), 8vw, var(--sp-16));
   padding-inline: clamp(var(--sp-4), 5vw, var(--sp-10));
   background: var(--surface);
   color: var(--ink);

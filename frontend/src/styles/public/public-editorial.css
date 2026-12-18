@@ -32,7 +32,7 @@
        rail bled through its text (measured on /campus mid-scroll);
        a contents rail is chrome, it must occlude cleanly. */
     background: var(--surface);
-    border: 1px solid var(--w369-line, var(--rule));
+    border: 1px solid var(--rule);
     border-radius: var(--r-xl, 16px);
     box-shadow: var(--shadow-card);
     --r405-toc-z: 40;
@@ -67,8 +67,8 @@
     line-height: var(--lh-snug, 1.45);
     text-decoration: none;
     position: relative;
-    transition: background-color var(--motion-duration-fast) var(--motion-ease-out),
-      color var(--motion-duration-fast) var(--motion-ease-out);
+    transition: background-color var(--motion-duration-short) var(--ease-out),
+      color var(--motion-duration-short) var(--ease-out);
   }
   /* the amber rail marker — a transform, never a layout shift */
   .r405-toc a::before {
@@ -78,7 +78,7 @@
     block-size: 18px;
     border-radius: var(--r-full, 999px);
     background: transparent;
-    transition: background-color var(--motion-duration-fast) var(--motion-ease-out);
+    transition: background-color var(--motion-duration-short) var(--ease-out);
   }
   .r405-toc a:hover {
     background: color-mix(in srgb, var(--surface) 70%, transparent);
@@ -114,7 +114,7 @@
 .w369 .r405-callout {
   border-radius: var(--r-2xl, 20px);
   background: var(--surface);
-  border: 1px solid var(--w369-line, var(--rule));
+  border: 1px solid var(--rule);
   border-inline-start: 3px solid var(--gold-ink);
   box-shadow: var(--shadow-card);
   padding: var(--sp-4) var(--sp-5);
@@ -169,12 +169,12 @@
   min-block-size: 60px;
   padding: var(--sp-3) var(--sp-4);
   background: var(--surface);
-  border: 1px solid var(--w369-line, var(--rule));
+  border: 1px solid var(--rule);
   border-radius: var(--r-xl, 16px);
   box-shadow: var(--shadow-card);
   text-decoration: none;
-  transition: transform var(--motion-duration-fast) var(--motion-ease-out),
-    box-shadow var(--motion-duration-fast) var(--motion-ease-out);
+  transition: transform var(--motion-duration-short) var(--ease-out),
+    box-shadow var(--motion-duration-short) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .w369 .r405-linkrow:hover {
@@ -248,7 +248,7 @@
   gap: var(--sp-2);
   padding: var(--sp-4);
   background: var(--surface);
-  border: 1px solid var(--w369-line, var(--rule));
+  border: 1px solid var(--rule);
   border-radius: var(--r-xl, 16px);
   box-shadow: var(--shadow-card);
 }
@@ -305,7 +305,7 @@
   gap: var(--sp-2);
   padding: var(--sp-5) var(--sp-5) var(--sp-4);
   background: var(--surface);
-  border: 1px solid var(--w369-line, var(--border));
+  border: 1px solid var(--border);
   border-radius: var(--r-2xl, 20px);
   box-shadow: var(--shadow-card);
   overflow: hidden;
@@ -394,7 +394,7 @@
      clear cluster (44px seat) so typed text never slides under it. */
   padding-inline: calc(var(--sp-4) * 2 + 8px) calc(var(--sp-4) + 48px);
   border-radius: var(--r-full, 999px);
-  border: 1px solid var(--w369-line, var(--rule));
+  border: 1px solid var(--rule);
   background: var(--surface);
   color: var(--text);
   font-size: var(--fs-body);
@@ -450,7 +450,7 @@
   font-size: var(--fs-xs);
   line-height: 1.5;
   padding-inline: var(--sp-2);
-  border: 1px solid var(--w369-line, var(--rule));
+  border: 1px solid var(--rule);
   border-radius: var(--r-sm, 8px);
   background: var(--surface);
   color: var(--text-muted);
@@ -527,7 +527,7 @@
   min-block-size: 45px;
   padding-inline: var(--sp-4);
   border-radius: var(--r-full, 999px);
-  border: 1px solid var(--w369-line, var(--rule));
+  border: 1px solid var(--rule);
   background: var(--surface);
   color: var(--text-secondary);
   font-family: inherit;
@@ -583,7 +583,7 @@
   text-align: center;
   color: var(--text-secondary);
   background: var(--surface);
-  border: 1px solid var(--w369-line, var(--rule));
+  border: 1px solid var(--rule);
   border-radius: var(--r-2xl, 20px);
   box-shadow: var(--shadow-card);
 }
@@ -626,7 +626,7 @@
   display: grid;
   grid-template-rows: 0fr;
   overflow: clip;
-  transition: grid-template-rows var(--motion-duration-medium) var(--motion-ease-out);
+  transition: grid-template-rows var(--motion-duration-medium) var(--ease-out);
 }
 .w369 .p369-faq details[open]::details-content {
   grid-template-rows: 1fr;
@@ -652,7 +652,7 @@
   align-items: center;
   padding: var(--sp-5);
   background: var(--surface);
-  border: 1px solid var(--w369-line, var(--rule));
+  border: 1px solid var(--rule);
   border-radius: var(--r-2xl, 20px);
   box-shadow: var(--shadow-card);
 }
@@ -673,7 +673,7 @@
   display: grid;
   gap: var(--sp-2);
   background: var(--surface);
-  border: 1px solid var(--w369-line, var(--rule));
+  border: 1px solid var(--rule);
   border-radius: var(--r-2xl, 20px);
 }
 .w369 .r405-notyet li {
@@ -717,7 +717,7 @@
   min-block-size: 48px;
   padding: var(--sp-2) var(--sp-4);
   background: var(--surface);
-  border: 1px solid var(--w369-line, var(--rule));
+  border: 1px solid var(--rule);
   border-radius: var(--r-lg, 12px);
   text-decoration: none;
   color: var(--text);

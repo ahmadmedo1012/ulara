@@ -1236,8 +1236,8 @@
     gap: var(--sp-1);
     /* D09 (r379): the 44px floor at every pointer (was 32 on fine
        pointers — the ≤640 rule below now agrees). */
-    min-block-size: var(--touch-floor, 44px);
-    min-inline-size: var(--touch-floor, 44px);
+    min-block-size: var(--w-touch, 44px);
+    min-inline-size: var(--w-touch, 44px);
     padding-inline: var(--sp-2);
     border: 1px solid var(--rule);
     border-radius: var(--r-sm);
@@ -2887,8 +2887,8 @@
      wave 5-c's moderation / rank pulses. ─────────────────────────── */
   @keyframes ulara-perm-confirm {
     from {
-      background: var(--pulse-wash);
-      box-shadow: 0 0 0 0 var(--pulse-ring);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 0 var(--accent);
     }
     to {
       background: var(--surface);
@@ -4250,6 +4250,6 @@ a.sg-cell-title {
    a desktop pointer got a 13×40 reaction target. A control's tap floor is
    not a breakpoint's business: it holds at every width. */
 .post-action {
-  min-block-size: var(--touch-floor, 44px);
-  min-inline-size: var(--touch-floor, 44px);
+  min-block-size: var(--w-touch, 44px);
+  min-inline-size: var(--w-touch, 44px);
 }

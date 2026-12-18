@@ -1058,7 +1058,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: var(--touch-floor, 44px);
+  min-block-size: var(--w-touch, 44px);
   padding-inline: var(--sp-2);
 }
 
@@ -1585,7 +1585,7 @@
 }
 
 .owner-detail-toggle {
-  min-block-size: var(--touch-floor, 44px);
+  min-block-size: var(--w-touch, 44px);
 }
 
 /* r387 (lane H): the chevron half of the toggle language was never

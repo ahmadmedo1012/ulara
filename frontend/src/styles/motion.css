@@ -563,17 +563,17 @@
 
   [data-mask-word-inner] {
     display: inline-block;
-    transform: translateY(calc(115% + var(--mask-pad, 0.16em)));
+    transform: translateY(calc(115% + 0.16em));
     will-change: transform;
   }
 
   [data-mask-reveal].in-view [data-mask-word-inner] {
     animation: mask-word-rise var(--motion-duration-reveal) var(--motion-ease-decelerate) both;
-    animation-delay: var(--mask-delay, 0ms);
+    animation-delay: 0ms;
   }
 
   @keyframes mask-word-rise {
-    from { transform: translateY(calc(115% + var(--mask-pad, 0.16em))); }
+    from { transform: translateY(calc(115% + 0.16em)); }
     to   { transform: translateY(0); }
   }
 

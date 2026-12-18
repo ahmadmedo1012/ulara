@@ -66,7 +66,7 @@
   will-change: transform;
   transform: translate3d(
     calc(var(--par-x, 0) * var(--r4-par, -10px)),
-    calc(var(--par-y, 0) * var(--r4-par, -10px) + (var(--scroll-p, 0.45) - 0.45) * var(--r4-drift, 30px)),
+    calc(var(--par-y, 0) * var(--r4-par, -10px) + (0.45 - 0.45) * var(--r4-drift, 30px)),
     0
   );
 }

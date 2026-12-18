@@ -176,7 +176,7 @@
   gap: var(--sp-1);
   /* D09 (r379): the 44px floor at every pointer (the coarse/≤767 block
      below now agrees with the base). */
-  min-block-size: var(--touch-floor, 44px);
+  min-block-size: var(--w-touch, 44px);
   padding: var(--sp-1) var(--sp-3);
   border: 1px solid var(--surface-border);
   background: var(--surface);
@@ -504,7 +504,7 @@ a.ai-cite-chip:focus-visible {
    only; no new colour, no motion beyond the shared fast tier. */
 .ai-context-line {
   margin: 0 0 var(--sp-3);
-  font-size: var(--text-sm);
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
 .ai-conv-search {
@@ -513,9 +513,9 @@ a.ai-cite-chip:focus-visible {
   gap: var(--sp-2);
   margin-block-end: var(--sp-2);
   padding: var(--sp-2) var(--sp-3);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border);
   border-radius: var(--r-md);
-  background: var(--surface-raised);
+  background: var(--surface-elevated);
   color: var(--text-secondary);
 }
 .ai-conv-search-input {
@@ -524,8 +524,8 @@ a.ai-cite-chip:focus-visible {
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: var(--text-sm);
-  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  color: var(--text);
 }
 .ai-conv-search-input:focus-visible {
   outline: 2px solid var(--focus-ring);

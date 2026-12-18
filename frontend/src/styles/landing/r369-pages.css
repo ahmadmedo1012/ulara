@@ -412,8 +412,8 @@
 }
 
 .p369-faq-item {
-  background: var(--w369-card, var(--surface));
-  border: 1px solid var(--w369-line, var(--border));
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--r-2xl);
   box-shadow: var(--shadow-card);
   overflow: clip;
@@ -548,8 +548,8 @@
 
 .lg.p369-t1 .lg-cell {
   text-align: start;
-  background: var(--w369-card, var(--surface));
-  border: 1px solid var(--w369-line, var(--border));
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--r-2xl);
   /* r389A · the graphic system's light ladder (one light direction) */
   box-shadow: var(--gfx-shadow-2);
@@ -655,7 +655,7 @@
 .lg-qr img {
   /* the SVG carries its own fixed white scan plate (r355) */
   border-radius: var(--r-lg, 12px);
-  border: 1px solid var(--w369-line, var(--border));
+  border: 1px solid var(--border);
 }
 
 /* ── the /app install steps + the long mono runs (r378 WP2 · D02) ── */
@@ -775,8 +775,8 @@
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  background: var(--w369-card, var(--surface));
-  border: 1px solid var(--w369-line, var(--border));
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--r-2xl);
   box-shadow: var(--shadow-card);
   padding: var(--sp-3) var(--sp-4);
@@ -804,10 +804,10 @@
   flex-wrap: wrap;
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-xl, 16px);
-  border: 1px solid var(--w369-line, var(--border));
+  border: 1px solid var(--border);
 }
 .p369-status-row[data-live] {
-  background: var(--w369-card, var(--surface));
+  background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 .p369-status-k {
@@ -972,7 +972,7 @@
   outline: none; border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
-.p369 .auth-input[aria-invalid="true"] { border-color: var(--coral); }
+.p369 .auth-input[aria-invalid="true"] { border-color: var(--c-coral-ink); }
 .p369 .auth-input-wrap { position: relative; }
 .p369 .auth-input-wrap.has-toggle .auth-input { padding-inline-end: 52px; }
 .p369 .auth-input-toggle {
@@ -987,7 +987,7 @@
   .p369 .auth-input-toggle:hover { color: var(--text); background: var(--accent-soft); }
 }
 
-.p369 .auth-field-error { color: var(--coral-ink); font-family: inherit; font-size: var(--fs-sm); }
+.p369 .auth-field-error { color: var(--c-coral-ink); font-family: inherit; font-size: var(--fs-sm); }
 .p369 .auth-error {
   background: var(--c-rose-bg); color: var(--text);
   border: 1px solid var(--border); border-radius: var(--r-md);

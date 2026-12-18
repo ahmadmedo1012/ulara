@@ -246,7 +246,7 @@
   align-items: center;
   gap: var(--sp-3);
   margin-block-end: var(--sp-3);
-  padding: var(--sp-2-5) var(--sp-3-5);
+  padding: var(--sp-2-5) var(--sp-3);
   /* r427 sweep cure (P1 SMALL_TAP_TARGETS @320–390): the strip is a
      navigable link — it carries the 44px touch floor at every band. */
   min-block-size: 44px;
@@ -255,7 +255,7 @@
   background: var(--surface-2);
   color: var(--text-secondary);
   text-decoration: none;
-  transition: border-color var(--dur-fast) var(--ease-out);
+  transition: border-color var(--t-fast) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .cal-next-strip:hover { border-color: var(--text-secondary); }
@@ -274,7 +274,7 @@
 .cal-next-when {
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
-  color: var(--text-primary);
+  color: var(--text);
   white-space: nowrap;
 }
 .cal-next-title {
@@ -303,7 +303,7 @@
 }
 .cal-legend-btn.on {
   border-color: var(--text-strong);
-  color: var(--text-primary);
+  color: var(--text);
 }
 .cal-legend-btn:focus-visible {
   outline: 2px solid var(--focus-ring);

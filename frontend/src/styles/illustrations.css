@@ -143,7 +143,7 @@
 @layer components {
 
   .mk-r359 {
-    --r359-ink: var(--text-primary);
+    --r359-ink: var(--text);
     --r359-ink-2: var(--text-secondary);
     --r359-hair: var(--rule);
     --r359-sig: var(--c-royal-ink);

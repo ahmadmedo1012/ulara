@@ -323,8 +323,8 @@
 .artlib-ctl { display: inline-flex; border: 1px solid var(--neutral-300); }
 
 .artlib-btn {
-  min-block-size: var(--touch-floor, 44px);
-  min-inline-size: var(--touch-floor, 44px);
+  min-block-size: var(--w-touch, 44px);
+  min-inline-size: var(--w-touch, 44px);
   appearance: none;
   border: 0;
   border-inline-end: 1px solid var(--neutral-300);
@@ -363,7 +363,7 @@
   color: var(--text-muted);
 }
 
-.artcard-title { font-size: var(--fs-sm); color: var(--text-primary); }
+.artcard-title { font-size: var(--fs-sm); color: var(--text); }
 
 .artcard-missing {
   font-family: var(--font-mono);

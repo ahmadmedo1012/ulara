@@ -7,7 +7,7 @@
 .r323d {
   min-height: 100dvh;
   background: var(--bg);
-  color: var(--text-primary);
+  color: var(--text);
   padding: var(--space-xl, 24px) var(--space-lg, 16px) 64px; /* spacing-gate: allow — the /__design specimen sheet exhibits the literal rung as data */
   max-width: 1180px;
   margin-inline: auto;
@@ -303,20 +303,20 @@
    lands after the grammar sheet's own rules; the gallery only). */
 .r323d-sheet-demo {
   margin-block-start: var(--sp-4);
-  margin-inline: calc(var(--sg-reg-size, 11px) + var(--sp-1));
+  margin-inline: calc(11px + var(--sp-1));
 }
 
 .r323d-foot a {
   display: inline-flex;
   align-items: center;
-  min-block-size: var(--touch-floor, 44px);
+  min-block-size: var(--w-touch, 44px);
 }
 
 @media (max-width: 640px) {
   .r323d .r323d-inline,
   .r323d button,
   .r323d a.sg-kpi {
-    min-block-size: var(--touch-floor, 44px);
-    min-inline-size: var(--touch-floor, 44px);
+    min-block-size: var(--w-touch, 44px);
+    min-inline-size: var(--w-touch, 44px);
   }
 }

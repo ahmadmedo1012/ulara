@@ -321,7 +321,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-block-size: var(--touch-floor, 44px);
+    min-block-size: var(--w-touch, 44px);
     padding: var(--sp-3) var(--sp-4);
     border-block-start: 1px solid var(--rule);
     color: var(--text);
@@ -516,7 +516,7 @@
     .cal-day-num { min-inline-size: 24px; min-block-size: 24px; }
     .cal-head, .cal-legend, .cal-detail-head { padding-inline: var(--sp-3); }
     .cal-grid, .cal-grid-skel, .cal-dow-row { padding-inline: 0; column-gap: 0; }
-    .faculty-chip-row { display: flex; align-items: center; min-block-size: var(--touch-floor, 44px); }
+    .faculty-chip-row { display: flex; align-items: center; min-block-size: var(--w-touch, 44px); }
   }
 
   /* D09 (r379) second census: the faculty-chip row floor was
@@ -526,7 +526,7 @@
   .faculty-chip-row {
     display: flex;
     align-items: center;
-    min-block-size: var(--touch-floor, 44px);
+    min-block-size: var(--w-touch, 44px);
   }
 
   /* ═══ Matrix — the heatmap filter signature ═══ */
@@ -993,7 +993,7 @@
   }
   .upload-file-remove {
     flex: none;
-    min-block-size: var(--touch-floor, 44px);
+    min-block-size: var(--w-touch, 44px);
   }
   /* ── Process explainer tiles ── */
   /* ═══ Library — research cards, search-stagger, skeletons ═══ */
@@ -1305,7 +1305,7 @@
     background: var(--accent);
     transform-origin: left center;
     animation: campus-fill-in var(--motion-duration-stat) var(--motion-ease-decelerate) both;
-    animation-delay: calc(var(--city-i, 0) * var(--motion-stagger-step));
+    animation-delay: calc(0 * var(--motion-stagger-step));
   }
   [dir="rtl"] .campus-city-fill { transform-origin: right center; }
   .campus-city-row.on .campus-city-fill { background: var(--accent-strong); }
