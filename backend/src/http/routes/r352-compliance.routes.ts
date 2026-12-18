@@ -20,7 +20,7 @@ import { requireInstitution } from '../middleware/institution.js';
 import { requireCapability } from '../middleware/requireCapability.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
-import { buildMeta } from '../../lib/pagination.js';
+import { pageWindow, pageResult } from '../../lib/pagination.js';
 import { governanceKeyInstitution } from '../../lib/tenant-guards.js';
 import {
   ACCREDITATION_TRANSITIONS, CORRECTIVE_ACTION_TRANSITIONS, FINDING_TRANSITIONS,
@@ -99,7 +99,7 @@ async function assertScopeTargets(
 // ── external accreditations ────────────────────────────────────────
 router.get('/accreditations', validate(accreditationListSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, status, type } = req.query as unknown as z.infer<typeof accreditationListSchema>;
+    const { page, limit, cursor, status, type } = req.query as unknown as z.infer<typeof accreditationListSchema>;
     const where: Prisma.ExternalAccreditationWhereInput = {
       institutionId: req.institution!.id,
       ...(status ? { status } : {}),
@@ -115,12 +115,14 @@ router.get('/accreditations', validate(accreditationListSchema, 'query'), async 
           orgUnit: { select: { id: true, nameAr: true } },
           program: { select: { id: true, code: true, nameAr: true } },
         },
-        orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: createdAt desc keeps the browse order; the id tiebreaker is
+        // the deterministic cursor seat (created values can tie).
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) {
     next(e);
   }
@@ -223,7 +225,7 @@ router.patch(
 // ── operational licenses ───────────────────────────────────────────
 router.get('/licenses', validate(licenseListSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, status, kind } = req.query as unknown as z.infer<typeof licenseListSchema>;
+    const { page, limit, cursor, status, kind } = req.query as unknown as z.infer<typeof licenseListSchema>;
     const where: Prisma.OperationalLicenseWhereInput = {
       institutionId: req.institution!.id,
       ...(status ? { status } : {}),
@@ -238,12 +240,14 @@ router.get('/licenses', validate(licenseListSchema, 'query'), async (req, res, n
           orgUnit: { select: { id: true, nameAr: true } },
           program: { select: { id: true, code: true, nameAr: true } },
         },
-        orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: createdAt desc keeps the browse order; the id tiebreaker is
+        // the deterministic cursor seat (created values can tie).
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) {
     next(e);
   }
@@ -337,7 +341,7 @@ router.patch(
 // ── inspections ────────────────────────────────────────────────────
 router.get('/inspections', validate(inspectionListSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, status } = req.query as unknown as z.infer<typeof inspectionListSchema>;
+    const { page, limit, cursor, status } = req.query as unknown as z.infer<typeof inspectionListSchema>;
     const where: Prisma.RegulatoryInspectionWhereInput = {
       institutionId: req.institution!.id,
       ...(status ? { status } : {}),
@@ -351,14 +355,16 @@ router.get('/inspections', validate(inspectionListSchema, 'query'), async (req, 
           orgUnit: { select: { id: true, nameAr: true } },
           _count: { select: { findings: true } },
         },
-        orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: createdAt desc keeps the browse order; the id tiebreaker is
+        // the deterministic cursor seat (created values can tie).
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
+    const paged = pageResult(data, { page, limit, cursor }, total);
     res.json({
-      data: data.map(({ _count, ...row }) => ({ ...row, findingCount: _count.findings })),
-      meta: buildMeta(page, limit, total),
+      data: paged.rows.map(({ _count, ...row }) => ({ ...row, findingCount: _count.findings })),
+      meta: paged.meta,
     });
   } catch (e) {
     next(e);
@@ -454,7 +460,7 @@ router.patch(
 // ── findings + corrective actions ──────────────────────────────────
 router.get('/findings', validate(findingListSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, status, severity } = req.query as unknown as z.infer<typeof findingListSchema>;
+    const { page, limit, cursor, status, severity } = req.query as unknown as z.infer<typeof findingListSchema>;
     const where: Prisma.ComplianceFindingWhereInput = {
       institutionId: req.institution!.id,
       ...(status ? { status } : {}),
@@ -471,12 +477,14 @@ router.get('/findings', validate(findingListSchema, 'query'), async (req, res, n
           program: { select: { id: true, code: true, nameAr: true } },
           correctiveActions: true,
         },
-        orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: createdAt desc keeps the browse order; the id tiebreaker is
+        // the deterministic cursor seat (created values can tie).
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) {
     next(e);
   }
@@ -655,7 +663,7 @@ router.patch(
 // ── internal self-assessments (QUALITY_INTERNAL_MANAGE) ───────────
 router.get('/self-assessments', validate(selfAssessmentListSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, status } = req.query as unknown as z.infer<typeof selfAssessmentListSchema>;
+    const { page, limit, cursor, status } = req.query as unknown as z.infer<typeof selfAssessmentListSchema>;
     const where: Prisma.InternalSelfAssessmentWhereInput = {
       institutionId: req.institution!.id,
       ...(status ? { status } : {}),
@@ -668,12 +676,14 @@ router.get('/self-assessments', validate(selfAssessmentListSchema, 'query'), asy
           orgUnit: { select: { id: true, nameAr: true } },
           criteriaSet: { select: { id: true, code: true, version: true, nameAr: true } },
         },
-        orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: createdAt desc keeps the browse order; the id tiebreaker is
+        // the deterministic cursor seat (created values can tie).
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) {
     next(e);
   }
@@ -957,7 +967,7 @@ router.post(
 // ── evidence ───────────────────────────────────────────────────────
 router.get('/evidence', validate(evidenceListSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, ownerType, ownerId } = req.query as unknown as z.infer<typeof evidenceListSchema>;
+    const { page, limit, cursor, ownerType, ownerId } = req.query as unknown as z.infer<typeof evidenceListSchema>;
     const where: Prisma.ComplianceEvidenceWhereInput = {
       institutionId: req.institution!.id,
       ...(ownerType ? { ownerType } : {}),
@@ -967,12 +977,14 @@ router.get('/evidence', validate(evidenceListSchema, 'query'), async (req, res, 
       prisma.complianceEvidence.count({ where }),
       prisma.complianceEvidence.findMany({
         where,
-        orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: createdAt desc keeps the browse order; the id tiebreaker is
+        // the deterministic cursor seat (created values can tie).
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) {
     next(e);
   }

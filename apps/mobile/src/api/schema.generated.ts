@@ -7111,6 +7111,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     status?: "PENDING" | "IN_REVIEW" | "GRANTED" | "CONDITIONAL" | "RENEWED" | "SUSPENDED" | "REVOKED" | "EXPIRED" | "WITHDRAWN";
                     type?: "INSTITUTIONAL" | "PROGRAM";
                 };
@@ -7413,6 +7414,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     ownerType?: string;
                     ownerId?: string;
                 };
@@ -7557,6 +7559,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     status?: "OPEN" | "ACKNOWLEDGED" | "IN_REMEDIATION" | "RESOLVED" | "DISPUTED" | "CLOSED";
                     severity?: "MINOR" | "MAJOR" | "CRITICAL";
                 };
@@ -7859,6 +7862,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     status?: "SCHEDULED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
                 };
                 header?: never;
@@ -8081,6 +8085,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     status?: "PENDING" | "ACTIVE" | "RENEWED" | "SUSPENDED" | "REVOKED" | "EXPIRED";
                     kind?: "TECHNICAL_LICENSE" | "OPERATING_PERMIT" | "ESTABLISHMENT_DECISION" | "OTHER";
                 };
@@ -8304,6 +8309,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     status?: "DRAFT" | "SUBMITTED" | "UNDER_REVIEW" | "APPROVED" | "ARCHIVED";
                 };
                 header?: never;

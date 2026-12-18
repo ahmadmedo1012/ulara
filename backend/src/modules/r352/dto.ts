@@ -7,7 +7,7 @@
  * route files' imports.
  */
 import { z } from 'zod';
-import { paginationSchema, cursorPaginationSchema } from '../../lib/pagination.js';
+import { cursorPaginationSchema } from '../../lib/pagination.js';
 
 // ─── shared primitives ─────────────────────────────────────────────
 const id = z.string().cuid();
@@ -618,7 +618,10 @@ const accreditationScope = z
   })
   .strict();
 
-export const accreditationListSchema = paginationSchema.extend({
+// r444 (offset→cursor lane): the accreditations browse joins the keyset
+// contract (the r395 pattern, additive — ?cursor= walks stably under
+// new/removed accreditations; without it the window is byte-identical).
+export const accreditationListSchema = cursorPaginationSchema.extend({
   status: z
     .enum(['PENDING', 'IN_REVIEW', 'GRANTED', 'CONDITIONAL', 'RENEWED', 'SUSPENDED', 'REVOKED', 'EXPIRED', 'WITHDRAWN'])
     .optional(),
@@ -655,7 +658,8 @@ export const accreditationUpdateSchema = z
   })
   .strict();
 
-export const licenseListSchema = paginationSchema.extend({
+// r444: the licenses browse joins the keyset contract (additive).
+export const licenseListSchema = cursorPaginationSchema.extend({
   status: z.enum(['PENDING', 'ACTIVE', 'RENEWED', 'SUSPENDED', 'REVOKED', 'EXPIRED']).optional(),
   kind: z.enum(['TECHNICAL_LICENSE', 'OPERATING_PERMIT', 'ESTABLISHMENT_DECISION', 'OTHER']).optional(),
 });
@@ -689,7 +693,8 @@ export const licenseUpdateSchema = z
   })
   .strict();
 
-export const inspectionListSchema = paginationSchema.extend({
+// r444: the inspections browse joins the keyset contract (additive).
+export const inspectionListSchema = cursorPaginationSchema.extend({
   status: z.enum(['SCHEDULED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']).optional(),
 });
 
@@ -713,7 +718,8 @@ export const inspectionUpdateSchema = z
   })
   .strict();
 
-export const findingListSchema = paginationSchema.extend({
+// r444: the findings browse joins the keyset contract (additive).
+export const findingListSchema = cursorPaginationSchema.extend({
   status: z.enum(['OPEN', 'ACKNOWLEDGED', 'IN_REMEDIATION', 'RESOLVED', 'DISPUTED', 'CLOSED']).optional(),
   severity: z.enum(['MINOR', 'MAJOR', 'CRITICAL']).optional(),
 });
@@ -756,7 +762,8 @@ export const correctiveActionUpdateSchema = z
   })
   .strict();
 
-export const selfAssessmentListSchema = paginationSchema.extend({
+// r444: the self-assessments browse joins the keyset contract (additive).
+export const selfAssessmentListSchema = cursorPaginationSchema.extend({
   status: z.enum(['DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'APPROVED', 'ARCHIVED']).optional(),
 });
 
@@ -801,7 +808,8 @@ export const selfAssessmentUpdateSchema = z
   })
   .strict();
 
-export const evidenceListSchema = paginationSchema.extend({
+// r444: the evidence browse joins the keyset contract (additive).
+export const evidenceListSchema = cursorPaginationSchema.extend({
   ownerType: z.string().trim().max(64).optional(),
   ownerId: z.string().cuid().optional(),
 });
