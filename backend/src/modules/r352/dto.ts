@@ -960,7 +960,10 @@ export const safetyIncidentUpdateSchema = z
   .strict();
 
 // ─── research ──────────────────────────────────────────────────────
-export const researchProjectListSchema = paginationSchema.extend({
+// r444 (offset→cursor lane): the research-projects browse joins the keyset
+// contract (the r395 pattern, additive — ?cursor= walks stably under
+// new/removed projects; without it the window is byte-identical).
+export const researchProjectListSchema = cursorPaginationSchema.extend({
   status: z.enum(['PROPOSED', 'APPROVED', 'ACTIVE', 'SUSPENDED', 'COMPLETED', 'TERMINATED']).optional(),
 });
 
@@ -1006,7 +1009,10 @@ export const researchMemberCreateSchema = z
   })
   .strict();
 
-export const researchOutputListSchema = paginationSchema.extend({
+// r444 (offset→cursor lane): the research-outputs browse joins the keyset
+// contract (the r395 pattern, additive — ?cursor= walks stably under
+// new/removed outputs; without it the window is byte-identical).
+export const researchOutputListSchema = cursorPaginationSchema.extend({
   projectId: z.string().cuid().optional(),
   type: z.enum(['PUBLICATION', 'PATENT', 'PROTOTYPE', 'APPLIED_PRODUCT', 'TECHNICAL_REPORT']).optional(),
 });

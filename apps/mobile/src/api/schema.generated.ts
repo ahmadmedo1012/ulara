@@ -25520,6 +25520,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     projectId?: string;
                     type?: "PUBLICATION" | "PATENT" | "PROTOTYPE" | "APPLIED_PRODUCT" | "TECHNICAL_REPORT";
                 };
@@ -25664,6 +25665,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     status?: "PROPOSED" | "APPROVED" | "ACTIVE" | "SUSPENDED" | "COMPLETED" | "TERMINATED";
                 };
                 header?: never;

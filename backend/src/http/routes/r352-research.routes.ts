@@ -17,7 +17,7 @@ import { requireInstitution } from '../middleware/institution.js';
 import { requireCapability } from '../middleware/requireCapability.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
-import { buildMeta } from '../../lib/pagination.js';
+import { pageWindow, pageResult } from '../../lib/pagination.js';
 import { RESEARCH_PROJECT_TRANSITIONS, transitionAllowed } from '../../lib/lifecycle-rules.js';
 import {
   researchProjectListSchema, researchProjectCreateSchema, researchProjectUpdateSchema,
@@ -78,7 +78,7 @@ async function assertResearchApplicableToKind(institutionId: string): Promise<vo
 
 router.get('/research-projects', validate(researchProjectListSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, q, status } = req.query as unknown as z.infer<typeof researchProjectListSchema>;
+    const { page, limit, cursor, q, status } = req.query as unknown as z.infer<typeof researchProjectListSchema>;
     const where: Prisma.ResearchProjectWhereInput = {
       institutionId: req.institution!.id,
       ...(status ? { status } : {}),
@@ -93,14 +93,16 @@ router.get('/research-projects', validate(researchProjectListSchema, 'query'), a
           principalInvestigator: { select: { id: true, fullNameAr: true } },
           _count: { select: { members: true, outputs: true } },
         },
-        orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: createdAt desc keeps the browse order; the id tiebreaker is
+        // the deterministic cursor seat (created values can tie).
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
+    const paged = pageResult(data, { page, limit, cursor }, total);
     res.json({
-      data: data.map(({ _count, ...row }) => ({ ...row, memberCount: _count.members, outputCount: _count.outputs })),
-      meta: buildMeta(page, limit, total),
+      data: paged.rows.map(({ _count, ...row }) => ({ ...row, memberCount: _count.members, outputCount: _count.outputs })),
+      meta: paged.meta,
     });
   } catch (e) {
     next(e);
@@ -305,7 +307,7 @@ router.delete('/research-projects/:id/members/:personId', requireCapability('RES
 // ── outputs ────────────────────────────────────────────────────────
 router.get('/research-outputs', validate(researchOutputListSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, q, projectId, type } = req.query as unknown as z.infer<typeof researchOutputListSchema>;
+    const { page, limit, cursor, q, projectId, type } = req.query as unknown as z.infer<typeof researchOutputListSchema>;
     const where: Prisma.ResearchOutputWhereInput = {
       institutionId: req.institution!.id,
       ...(projectId ? { projectId } : {}),
@@ -321,12 +323,14 @@ router.get('/research-outputs', validate(researchOutputListSchema, 'query'), asy
           person: { select: { id: true, fullNameAr: true } },
           researchPaper: { select: { id: true, title: true, status: true } },
         },
-        orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        // r444: createdAt desc keeps the browse order; the id tiebreaker is
+        // the deterministic cursor seat (created values can tie).
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
       }),
     ]);
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) {
     next(e);
   }
