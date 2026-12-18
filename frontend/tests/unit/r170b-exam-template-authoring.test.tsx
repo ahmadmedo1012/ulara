@@ -233,14 +233,17 @@ describe('publishGateReason (per-status honesty)', () => {
 });
 
 describe('isoToLocalInputValue (ISO → datetime-local seed)', () => {
-  it('renders the stored instant in local time; null/invalid → empty', () => {
+  it('renders the stored instant in the AUDIENCE zone (Africa/Tripoli); null/invalid → empty', () => {
     expect(isoToLocalInputValue(null)).toBe('');
     expect(isoToLocalInputValue('not-a-date')).toBe('');
-    // The seed is the LOCAL wall-clock the picker shows, so the fixture is
-    // built from local components — a Z literal would render as 11:05 at
-    // UTC+02:00 and this pin would only hold under TZ=UTC.
-    const localInstant = new Date(2026, 10, 1, 9, 5, 0, 0).toISOString();
-    expect(isoToLocalInputValue(localInstant)).toBe('2026-11-01T09:05');
+    // The seed rides the AUDIENCE civil zone (tripoliDayKey/tripoliTime —
+    // Africa/Tripoli, no DST since 2013 → fixed +02:00), NOT the device
+    // clock: a runner in any TZ must see the Libyan wall-clock. The old
+    // fixture built the instant from LOCAL components, which drifted with
+    // the runner's zone — it only held under TZ=Africa/Tripoli and failed
+    // under the UTC CI runner (09:05 local → 11:05 audience). A fixed Z
+    // instant pins the contract under every runner TZ.
+    expect(isoToLocalInputValue('2026-11-01T09:05:00.000Z')).toBe('2026-11-01T11:05');
   });
 });
 
