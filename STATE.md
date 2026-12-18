@@ -451,3 +451,15 @@ A wide sweep across bundle, correctness, deadcode, and test surface on head `e09
 - **Verified:** the file 19/19 under TZ=UTC AND under machine TZ · frontend `typecheck:tests` exit 0 · FULL frontend suite under TZ=UTC (the CI condition): **3640/3640 passed, exit 0** · backend untouched this round.
 - **hermes duplicate FAIL cleared (agent-excellence skill, invoked on the real stack):** `agent-ctl doctor` had FAIL `hermes duplicates: vercel-react-best-practices` — `~/.hermes/skills/react-best-practices` and `~/.hermes/skills/vercel-react-best-practices` declare the SAME frontmatter name. No external refs to either dir name; the canonical copy (name-matching dir) kept; the mismatched duplicate ARCHIVED reversibly to `~/.hermes/skills-archive/react-best-practices` (least-destruction per §4 — not deleted). Re-measured: fail count 2→1, the remaining FAIL (`production flags`) is ornith-stack-owned, reported.
 - **`3ae3af58` CI/Deploy-smoke/Product-sweep showed `cancelled`** — that is `cancel-in-progress: true` on the shared-ref concurrency group (the `367da928` push superseded them), NOT defects; their successors on `367da928` carry the verdicts.
+
+
+## r446 (cont.) — fresh broad gate sweep: every locally-reproducible gate GREEN; runner Typecheck green again
+
+- **Fresh broad inspection (the "huge wide scan" demand), run on head `f1121b62`:** mirrored the CI's local gate set and every one is green —
+  - `npm run lint` (eslint, frontend/src + backend/src) → **exit 0**
+  - `node scripts/tokens/build.mjs --check` → **exit 0** (46 semantic seats · both themes · web↔RN byte-identical)
+  - `bash scripts/check-icons.sh` → exit 0 · `check-colors.sh --strict` → exit 0 · `check-motion-tokens.sh` → exit 0 · `check-csp-hash.sh` → exit 0 · `check-life.mjs` → exit 0 · `check-raw-css.sh --strict` → exit 0 · `scripts/brand/logo-gate.sh` → **PASS** (U-vessel one source/platform, arch retired)
+- **Two stale-comment false alarms, NOT missing gates:** `shared/tokens/build.mjs` and `scripts/verify-parity-export.mjs` don't exist as files — the real paths are `scripts/tokens/build.mjs` (green) and the parity gate is a comment reference only (no live gate missing). Confirmed against `scripts/verify.sh`'s authoritative gate list.
+- **Runner re-read on `f1121b62` (CI run 50320354803):** completed = **7 success / 1 failure**; the 1 failure is the **License gate** (pre-existing, integrator-owned, 21 upstream metadata gaps — reported, not touched). **Typecheck is now green** (left the non-success list). Test (backend)/(frontend), Build, Axe light/dark, 3× E2E still in flight — the TZ-pin fix's runner confirmation lands once they settle.
+- **`Surface drift` skip explained:** it `needs: [test-frontend, test-backend]` and was skipped on `367da928` only because test-frontend FAILED there (the TZ-drift pin) — now fixed, so it runs. Consistent with the cancel-in-progress supersession noted earlier.
+- **Net:** no new agent-actionable defect found; the agent-actionable surface remains exhausted at this checkpoint. The sole runner RED is the integrator/owner-owned License gate.
