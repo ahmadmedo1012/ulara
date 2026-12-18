@@ -134,7 +134,7 @@ beforeEach(async () => {
 
 const get = (path: string) =>
   fetch(`${baseUrl}${path}`, { headers: { authorization: token } }).then((r) =>
-    r.json() as Promise<{ data: { id: string; equipmentCount?: number }[]; meta: Record<string, unknown> }>,
+    r.json() as Promise<{ data: { id: string; equipmentCount?: number; reservationCount?: number }[]; meta: Record<string, unknown> }>,
   );
 
 describe('GET /operations/facilities — keyset paging (additive, r444)', () => {
