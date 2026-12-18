@@ -29,10 +29,16 @@ import { revealOnce } from '../../lib/life/life';
 
 const DAY_MS = 86_400_000;
 
-/** Local calendar-day floor (midnight of `d`'s own day). */
+/* r443 — the term's start/end are UTC instants (Prisma TIMESTAMP and
+   the backend's AUDIENCE_TZ only governs display); the week index is
+   a COUNT of days between those instants and `now`, so it must not be
+   re-tilted by the device zone. dayFloor therefore floors the UTC day
+   (setUTCHours), not the device day — the difference only matters on a
+   device outside Libya, but it changes the week number by ±1 near
+   midnight. */
 function dayFloor(d: Date): number {
   const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
+  x.setUTCHours(0, 0, 0, 0);
   return x.getTime();
 }
 
