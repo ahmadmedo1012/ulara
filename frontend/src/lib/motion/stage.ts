@@ -28,7 +28,12 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { CustomEase } from 'gsap/CustomEase';
-import { Flip } from 'gsap/Flip';
+// r444 entry-diet: gsap/Flip was registered here but NEVER called anywhere
+// in src/ (the only Flip-API surface would be Flip.from/to; the house FLIP
+// list life is lib/life/flip.ts — WAAPI, no gsap). The import rode the
+// landing chunk as dead weight (~52 KB raw / ~13 KB gz of the route's
+// 76.8 KB gz). Removed with zero behavior change — every choreography
+// below uses ScrollTrigger/SplitText/CustomEase/useGSAP only.
 import { useGSAP } from '@gsap/react';
 import { getLenis } from './sheetLenis';
 import { getMotionEase } from './tokens';
@@ -39,7 +44,7 @@ let registered = false;
 function registerStage(): void {
   if (registered) return;
   registered = true;
-  gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, Flip, useGSAP);
+  gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, useGSAP);
 }
 
 
