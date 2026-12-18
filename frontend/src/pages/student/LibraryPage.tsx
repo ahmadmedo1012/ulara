@@ -19,6 +19,7 @@ import {
 } from '../../hooks/useResources';
 import { courseTint } from '../../lib/courseMeta';
 import { countAr, apiErrorMessage, formatDateAr } from '../../lib/format';
+import { tripoliDayKey } from '../../lib/calendar';
 import { toast } from '../../lib/toast';
 import { formatDate, formatInt, formatNum, formatPctValue } from '../../utils/numbers';
 import {
@@ -483,7 +484,7 @@ export default function LibraryPage() {
     },
     {
       label: 'منشورة هذا العام',
-      value: research.data ? research.data.filter((p) => p.publishedAt && new Date(p.publishedAt).getFullYear() >= new Date().getFullYear()).length : 0,
+      value: research.data ? research.data.filter((p) => p.publishedAt && tripoliDayKey(new Date(p.publishedAt)).slice(0, 4) >= tripoliDayKey(new Date()).slice(0, 4)).length : 0,
       empty: research.isPending || research.isError,
     },
   ];

@@ -7,6 +7,7 @@
  * keeps its own stage navigator; these pages get the public register.
  */
 import { useEffect, useRef } from 'react';
+import { tripoliDayKey } from '../../../../lib/calendar';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Glyph } from '../../../icons';
 import { Logo } from '../../../../brand';
@@ -148,7 +149,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
     const timer = window.setTimeout(() => el.classList.remove('w-route-enter'), 700);
     return () => window.clearTimeout(timer);
   }, [pathname]);
-  const year = new Date().getFullYear();
+  const year = Number(tripoliDayKey(new Date()).slice(0, 4));
   return (
     <div className="w369 p369">
       <a href="#main" className="skip-link w369-skip">تخطَّ إلى المحتوى</a>

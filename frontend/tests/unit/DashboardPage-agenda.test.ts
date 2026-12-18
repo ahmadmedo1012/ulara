@@ -16,10 +16,11 @@
 import { describe, expect, it } from 'vitest';
 import { classWhenMs, safeMs } from '../../src/pages/student/DashboardPage';
 
-// A fixed "now" so today/tomorrow anchoring is deterministic (local
-// midnight, 10:00 — the helpers only read the DATE of `now`).
-const NOW = new Date(2026, 0, 15, 10, 0, 0, 0);
-const midnight = (dayOffset: number) => new Date(2026, 0, 15 + dayOffset).setHours(0, 0, 0, 0);
+// A fixed "now" so today/tomorrow anchoring is deterministic. Explicit
+// UTC instants (Tripoli is UTC+2): the helpers read the AUDIENCE civil
+// date of `now` and anchor classes on the UTC-midnight civil day.
+const NOW = new Date(Date.UTC(2026, 0, 15, 10, 0, 0, 0));
+const midnight = (dayOffset: number) => Date.UTC(2026, 0, 15 + dayOffset);
 
 describe('classWhenMs — class slots', () => {
   it('PIN 1: a today slot always sorts before a tomorrow slot', () => {
@@ -63,8 +64,8 @@ describe('safeMs — ISO dates (assignments + live)', () => {
     expect(farFuture).toBeGreaterThan(0);
     expect(farFuture).toBeLessThan(safeMs('garbage'));
     // And a valid near date reads as its own epoch millis.
-    const valid = new Date(2026, 0, 15, 12, 0, 0).toISOString();
-    expect(safeMs(valid)).toBe(new Date(2026, 0, 15, 12, 0, 0).getTime());
+    const valid = new Date(Date.UTC(2026, 0, 15, 12, 0, 0)).toISOString();
+    expect(safeMs(valid)).toBe(new Date(Date.UTC(2026, 0, 15, 12, 0, 0)).getTime());
   });
 });
 
@@ -73,7 +74,7 @@ describe('the merged agenda stream (page merge, ascending whenMs)', () => {
     // Mirrors the page's composition: classes carry classWhenMs(c),
     // assignments/live carry safeMs(iso) — then the merged array is
     // sorted ascending by whenMs (equal keys keep per-kind order).
-    const day = (h: number, m = 0) => new Date(2026, 0, 15, h, m, 0, 0);
+    const day = (h: number, m = 0) => new Date(Date.UTC(2026, 0, 15, h, m, 0, 0));
     const merged = [
       { kind: 'class', whenMs: classWhenMs({ when: 'today', startTime: '10:00' }, NOW) },
       { kind: 'class', whenMs: classWhenMs({ when: 'tomorrow', startTime: '09:00' }, NOW) },

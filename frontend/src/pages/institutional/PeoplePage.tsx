@@ -23,6 +23,7 @@ import { KpiBand, SheetSection, SheetEmpty, DataSheet, type DataSheetColumn } fr
 import { StatusFlag, rowToneFromStatus } from '../../components/institutional/kit';
 import { TablePaginationFooter } from '../admin/TablePaginationFooter';
 import { useInstitutionScope } from '../../stores/auth.store';
+import { tripoliDayKey } from '../../lib/calendar';
 import {
   useMyCapabilities, useOrgUnitTree, usePeople, usePerson, useInstActions,
 } from '../../hooks/institutional/queries';
@@ -319,7 +320,7 @@ export function InstitutionPersonDetailPage() {
       await peopleMutations.setStatus({
         id: person.id,
         status: next,
-        endedAt: next === 'ENDED' ? new Date().toISOString().slice(0, 10) : undefined,
+        endedAt: next === 'ENDED' ? tripoliDayKey(new Date()) : undefined,
       });
       toast.success('حُدِّثت حالة الفرد');
     } catch (err) {

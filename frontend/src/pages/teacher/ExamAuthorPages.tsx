@@ -71,6 +71,7 @@ import type { AppRole } from '../../stores/auth.store';
 import { toast } from '../../lib/toast';
 import { countAr, formatDateTimeAr, formatRelativeArShort } from '../../lib/format';
 import { formatPctValue } from '../../utils/numbers';
+import { tripoliDayKey, tripoliTime } from '../../lib/calendar';
 import { api, unwrap } from '../../lib/api';
 import {
   useMyPermissions, useQuestionBank, useQuestionCategories, useExamTemplates,
@@ -254,8 +255,7 @@ export function isoToLocalInputValue(iso: string | null): string {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${tripoliDayKey(d)}T${tripoliTime(d)}`;
 }
 
 export interface EditTemplateDraftState {

@@ -18,6 +18,7 @@ import {
   InstPagedTable, InstSection, InstStates, InstSelect,
   type InstColumn, type InstField, type InstFormValues,
 } from './scaffold';
+import { tripoliDayKey } from '../../lib/calendar';
 import { GraduationCap } from 'lucide-react';
 import { InstConfirm, StatusFlag } from '../../components/institutional/kit';
 import { KpiBand } from '../../components/patterns';
@@ -243,7 +244,7 @@ export function InstitutionStudentsPage() {
         id: e.id,
         status: next,
         completionAt: next === 'COMPLETED' || next === 'GRADUATED'
-          ? new Date().toISOString().slice(0, 10)
+          ? tripoliDayKey(new Date())
           : undefined,
       });
       toast.success('حُدِّثت حالة الالتحاق');

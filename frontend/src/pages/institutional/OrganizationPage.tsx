@@ -16,6 +16,7 @@ import { useSearchParams } from 'react-router-dom';
 import { PageFrame, PageHeader, KpiBand } from '../../components/patterns';
 import { toast } from '../../lib/toast';
 import { formatDate } from '../../utils/numbers';
+import { tripoliDayKey } from '../../lib/calendar';
 import {
   serverError, DetailList, EnumChip, InstConfirm, InstFilters, InstFormDialog, InstPagedTable,
   InstSection, InstSelect, InstStates, InstTable, StatusFlag, type InstColumn, type InstField, type InstFormValues,
@@ -597,7 +598,7 @@ export function InstitutionOrganizationPage() {
           try {
             await mutations.setStatus({
               id: statusTarget.id, status: String(values.status),
-              dissolvedAt: values.status === 'DISSOLVED' ? new Date().toISOString().slice(0, 10) : undefined,
+              dissolvedAt: values.status === 'DISSOLVED' ? tripoliDayKey(new Date()) : undefined,
             });
             toast.success('حُدِّثت حالة الوحدة');
             setStatusDialogOpen(false);

@@ -493,8 +493,7 @@ export function OwnerUsersPage() {
               <RowList aria-label="قائمة المستخدمين">
                 {users.map((user) => {
                   const joined = new Date(user.createdAt);
-                  const sevenDaysAgo = new Date();
-                  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+                  const sevenDaysAgo = new Date(Date.now() - 7 * 86_400_000);
                   const isRecent = joined > sevenDaysAgo;
                   return (
                     <RowItem

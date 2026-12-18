@@ -851,8 +851,11 @@ export default function StudentDashboardPage() {
      actable wherever their window sits, so they join the SAME list
      right after (never buried below the fold). The week ledger keeps
      the non-exam remainder grouped by real date. */
-  const endOfToday = new Date();
-  endOfToday.setHours(23, 59, 59, 999);
+  /* r443 — end of the AUDIENCE civil day, in the same UTC-midnight
+     convention classWhenMs uses (Tripoli wall treated as UTC hours so
+     the boundary stays consistent with the agenda's whenMs). */
+  const [ey, em, ed] = tripoliDayKey(new Date()).split('-').map(Number) as [number, number, number];
+  const endOfToday = new Date(Date.UTC(ey, em - 1, ed, 23, 59, 59, 999));
   const today = agenda.filter((it) => it.whenMs <= endOfToday.getTime());
   const exams = agenda.filter((it) => it.kind === 'exam');
   /* r351 A2 (Q3, review fix): the «أسبوعك القادم» SECTION retired

@@ -1,4 +1,5 @@
 import { useAuthStore } from '../stores/auth.store';
+import { tripoliDayKey } from './calendar';
 import type {
   AppRole,
   AuthUser,
@@ -188,7 +189,7 @@ export async function downloadUsersExport(
   const res = await api.get<Blob>('/users/export', { params, responseType: 'blob', timeout: 60_000 });
   const rowsHeader = (res.headers as Record<string, string> | undefined)?.['x-export-rows'];
   const rows = rowsHeader != null && /^\d+$/.test(rowsHeader) ? Number(rowsHeader) : null;
-  const stamp = new Date().toISOString().slice(0, 10);
+  const stamp = tripoliDayKey(new Date());
   const roleSuffix = opts.role ? `-${opts.role.toLowerCase()}` : '';
   return {
     blob: res.data as Blob,

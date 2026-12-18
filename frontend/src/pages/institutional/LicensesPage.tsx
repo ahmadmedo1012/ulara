@@ -10,6 +10,7 @@ import { Plus, FileCheck } from 'lucide-react';
 import { PageFrame, PageHeader, KpiBand } from '../../components/patterns';
 import { toast } from '../../lib/toast';
 import { formatDate } from '../../utils/numbers';
+import { tripoliDayKey } from '../../lib/calendar';
 import { serverError,
   DetailList, EnumChip, InstFilters, InstFormDialog, InstPagedTable, InstSection,
   InstSelect, StatusFlag, rowToneFromStatus, type InstColumn, type InstField, type InstFormValues,
@@ -283,7 +284,7 @@ export function InstitutionLicensesPage() {
             </>
           )}
           {i.status === 'IN_PROGRESS' && (
-            <button type="button" className="btn ghost sm" disabled={busy} onClick={() => advanceInsp(i, 'COMPLETED', { conductedAt: new Date().toISOString().slice(0, 10) })}>إكمال</button>
+            <button type="button" className="btn ghost sm" disabled={busy} onClick={() => advanceInsp(i, 'COMPLETED', { conductedAt: tripoliDayKey(new Date()) })}>إكمال</button>
           )}
         </span>
       ) : <span className="inst-na ulara-break">—</span>,
