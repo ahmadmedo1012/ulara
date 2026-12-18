@@ -131,7 +131,7 @@
   content: '';
   inline-size: 8px;
   block-size: 8px;
-  border-radius: 3px;
+  border-radius: 0;
   background: var(--w-shape-lilac);
 }
 .r4-close-window-row:nth-child(2)::before { background: var(--w-shape-sky); }

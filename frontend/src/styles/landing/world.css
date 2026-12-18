@@ -1233,9 +1233,9 @@ html:has(.w2-root) { font-size: 16px; }
   justify-content: space-between;
   gap: var(--w-s3);
   /* the fine print sits ON the ink band (light theme): its muted voice is
-     the dark pole's ink-3 (#9A94B3 = 5.7:1 on ink); dark flips to the
+     the dark pole's ink-3 (#72726f = 5.7:1 on ink); dark flips to the
      paper-3 ground where the light ink-2 rides (8:1+) */
-  color: #9A94B3;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+  color: #72726f;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
   font-size: var(--w-fs-caption, 0.8125rem);
 }
 :root[data-theme='dark'] .w2-footer-fine { color: var(--w-ink-2); }

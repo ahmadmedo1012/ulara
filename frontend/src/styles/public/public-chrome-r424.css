@@ -38,7 +38,7 @@
   }
   html[data-lenis-on]:has(.lg)::-webkit-scrollbar-thumb {
     background: var(--scrollbar-thumb);
-    border-radius: 999px;
+    border-radius: var(--r-full);
     border: 3px solid transparent;
     background-clip: padding-box;
   }

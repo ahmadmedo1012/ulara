@@ -132,7 +132,7 @@
   margin: 8px auto;
   inline-size: 16px;
   block-size: 3px;
-  border-radius: 2px;
+  border-radius: 0;
   background: var(--w-shape-ink);
   box-shadow: 0 7px 0 var(--w-shape-ink);
 }

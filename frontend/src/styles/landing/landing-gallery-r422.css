@@ -141,8 +141,8 @@
 
 /* ── 3 · the document viewer screen ─────────────────────────────── */
 /* the two new screens join the role-shape map (bento ships 0/1/2) */
-.r5-card-role[data-kind='3'] { background: var(--w-shape-mint); border-radius: 3px; }
-.r5-card-role[data-kind='4'] { background: var(--w-shape-sun); border-radius: 3px; }
+.r5-card-role[data-kind='3'] { background: var(--w-shape-mint); border-radius: 0; }
+.r5-card-role[data-kind='4'] { background: var(--w-shape-sun); border-radius: 0; }
 .r5-demo--docs {
   display: grid;
   grid-template-columns: 1.6fr 1fr;
@@ -184,7 +184,7 @@
 .r5-docs-line {
   display: block;
   block-size: 7px;
-  border-radius: 3px;
+  border-radius: 0;
   background: color-mix(in srgb, var(--w-ink) 14%, transparent);
   inline-size: calc(90 * 1%);
 }

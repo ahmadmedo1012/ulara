@@ -38,7 +38,7 @@
 }
 /* 1 · arch over the disc-seat (العربية أولًا) */
 .w2-principles .w2-principles-list li:nth-child(1)::before {
-  border-radius: 9px 9px 0 0;
+  border-radius: 0;
   background: var(--w-shape-sun);
 }
 /* 2 · the disc (داخل أسوار جامعتك) */
@@ -48,13 +48,13 @@
 }
 /* 3 · the folded sheet (هادئة بلا ضجيج) */
 .w2-principles .w2-principles-list li:nth-child(3)::before {
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--w-shape-lilac);
   transform: rotate(-8deg);
 }
 /* 4 · the half-disc (نهار وليل) */
 .w2-principles .w2-principles-list li:nth-child(4)::before {
-  border-radius: 9px 0 0 9px;
+  border-radius: 0;
   background: var(--w-shape-sky);
 }
 /* r424 cure (type-gate): raw 1.28rem rode no rung — the h4 token (22px) is the seat */

@@ -70,8 +70,8 @@
   border-radius: 50%;
   background: var(--w-shape-peach);
 }
-.w2-story-tab-ico[data-role='teacher'] { background: var(--w-shape-sky); border-radius: 3px; }
-.w2-story-tab-ico[data-role='admin']   { background: var(--w-shape-lilac); border-radius: 3px; }
+.w2-story-tab-ico[data-role='teacher'] { background: var(--w-shape-sky); border-radius: 0; }
+.w2-story-tab-ico[data-role='admin']   { background: var(--w-shape-lilac); border-radius: 0; }
 .w2-story-tab[data-on] .w2-story-tab-ico { background: var(--w-ink-on-amber, var(--w-ink)); }
 
 /* ── 2 · the pin: a 220vh track whose inner scene holds still ─────── */

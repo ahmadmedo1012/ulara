@@ -111,7 +111,7 @@
 .w2-window-tab-tone {
   inline-size: 9px;
   block-size: 9px;
-  border-radius: 3px;
+  border-radius: 0;
   flex: none;
   background: var(--tone, var(--w-shape-sun));
 }

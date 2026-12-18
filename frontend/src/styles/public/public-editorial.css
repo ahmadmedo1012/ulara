@@ -570,7 +570,7 @@
 .w369 .r405-mark {
   background: color-mix(in srgb, var(--gold) 28%, transparent);
   color: inherit;
-  border-radius: 4px;
+  border-radius: 0;
   padding-inline: 2px;
 }
 /* r424-a · A12 — the empty state as a designed recovery seat

@@ -50,8 +50,8 @@
   border-radius: 50%;
   background: var(--w-shape-peach);
 }
-.r5-card-role[data-kind='1'] { background: var(--w-shape-sky); border-radius: 3px; }
-.r5-card-role[data-kind='2'] { background: var(--w-shape-lilac); border-radius: 3px; }
+.r5-card-role[data-kind='1'] { background: var(--w-shape-sky); border-radius: 0; }
+.r5-card-role[data-kind='2'] { background: var(--w-shape-lilac); border-radius: 0; }
 .w2-pillars.r5-pillars .r5-card-claim {
   margin: 0;
   font-family: var(--font-display, inherit);
