@@ -159,8 +159,11 @@
     box-shadow: var(--w-shadow-1);
     padding: var(--w-s4) var(--w-s5);
   }
-  .w2-auth-panel-list b { font-family: var(--font-display); font-weight: 600; color: var(--w-ink); font-size: var(--fs-lead, 1.1875rem); }
-  .w2-auth-panel-list span { color: var(--w-ink-2); font-size: var(--fs-body, 1rem); line-height: 1.7; }
+  /* r442 — --fs-lead/--fs-caption never existed; the rem fallbacks
+     resolved against the fluid root (1rem = 8.33px at 1440) and the
+     three selling points rendered at 9.9px / 6.8px. Real tokens now. */
+  .w2-auth-panel-list b { font-family: var(--font-display); font-weight: 600; color: var(--w-ink); font-size: var(--fs-body-lg); }
+  .w2-auth-panel-list span { color: var(--w-ink-2); font-size: var(--fs-body); line-height: 1.7; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════

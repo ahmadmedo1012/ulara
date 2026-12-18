@@ -350,8 +350,10 @@
     box-shadow: var(--w-shadow-1);
     padding: var(--w-s4) var(--w-s5);
   }
-  .w369 .w2-auth-panel-list b { font-family: var(--font-display); font-weight: 600; color: var(--w-ink); }
-  .w369 .w2-auth-panel-list span { color: var(--w-ink-2); font-size: var(--fs-caption, 0.8125rem); line-height: 1.7; }
+  /* r442 — real tokens (the old --fs-caption fallback was 6.8px under
+     the fluid root); title 18–22px, body 16–18px on both auth doors. */
+  .w369 .w2-auth-panel-list b { font-family: var(--font-display); font-weight: 600; color: var(--w-ink); font-size: var(--fs-body-lg); }
+  .w369 .w2-auth-panel-list span { color: var(--w-ink-2); font-size: var(--fs-body); line-height: 1.7; }
 }
 
 /* ── P7 · edge-page action rhythm — one control grammar ─────────── */
