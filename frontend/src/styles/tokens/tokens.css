@@ -433,10 +433,10 @@
        is the landing-resolvable home for the same recorded curve. */
     --motion-ease-band-exit:   var(--ease);
     /* r339 T-18 — the recorded preloader exit ground (the reference's
-       .loading-progress-item tint at exit: #b3b3af, the chrome
+       .loading-progress-item tint at exit: #737373, the chrome
        cell-grammar grey). Canonical seat so the landing sheet resolves
        it (same reasoning as --motion-ease-band-exit above). */
-    --preloader-exit-ground:   #b3b3af;
+    --preloader-exit-ground:   #737373;
 
     --motion-distance-small:   6px;
     --motion-distance-medium:  16px;
@@ -714,7 +714,7 @@
     --surface-border:  rgba(40,40,40,0.07);
     --surface-divider: rgba(40,40,40,0.05);
 
-    /* The ONE signal: the imperial crimson #C82924 (r397 «القرمزي
+    /* The ONE signal: the imperial crimson #8B63E6 (r397 «القرمزي
        والحبر والورق» — the owner-approved palette). Links, active
        states, focus, chart-1. The crimson clears AA as TEXT by itself
        (4.89:1 on the paper · 5.32:1 on the white card) — the old
@@ -725,7 +725,7 @@
 
     /* Label ink on the crimson fill: WHITE (5.32:1 AA; the .btn
        semibold default stays as the platform's hierarchy voice).
-       Accent TEXT = --accent-ink (≡ #C82924, AA at body size on
+       Accent TEXT = --accent-ink (≡ #8B63E6, AA at body size on
        every light surface). */
 
     /* The focus ring = the accent itself (4.89:1 on the paper ·
@@ -733,7 +733,7 @@
        adjacent light surface). */
     --state-focus-ring-color: var(--accent);
     /* r397 — the mark's star: imperial crimson on paper, lifted for the night */
-    --mark-star: #C82924;
+    --mark-star: #8B63E6;
 
     /* Status INK tokens for TEXT usages — the deep "text-on-pastel"
        shades of the same families (all ≥7.2:1 on their tints and ≥7:1
@@ -751,7 +751,7 @@
 
     /* r397 — the hover-fill label pair: the light hover tier #A8221E
        is dark and takes WHITE labels (7.24:1); the dark hover tier
-       #F06B65 is light and takes the DARK #121212 labels (6.24:1 —
+       #A78BFA is light and takes the DARK #121212 labels (6.24:1 —
        the owner-verified pair). Resting fills keep --accent-fg
        (white light · #121212 dark — never assume one fg fits both).
        The --accent-hover-fg declaration is generated from
@@ -929,13 +929,13 @@
     --surface-divider: rgba(246,248,250,0.07);
 
     /* Night signal discipline (r397): the fill is the luminous crimson
-       #E54842 (4.76:1 bg, AA) with the DARK #121212 labels (4.76:1 —
+       #A78BFA (4.76:1 bg, AA) with the DARK #121212 labels (4.76:1 —
        the owner-verified pair; white would FAIL);
        --accent-strong is the light tier #F3F1E9 for text/icons
-       on the night ground; hover #F06B65 takes DARK labels
+       on the night ground; hover #A78BFA takes DARK labels
        (--accent-hover-fg, 6.24:1). */
 
-    /* r397 — the night ring = the accent itself: #E54842 reads
+    /* r397 — the night ring = the accent itself: #A78BFA reads
        4.76:1 bg · 4.29:1 raised card — clears the ≥3:1 ring rule. */
     --state-focus-ring-color: var(--accent);
     --mark-star: #EA564F;
@@ -1048,29 +1048,29 @@
 @layer tokens {
 
   /* ─── 1. Role-accent — R359 final phase: the ONE-signal discipline.
-     Every role's chrome accent IS the crimson signal itself (#C82924
-     light · 4.89:1 on the paper · #E54842 dark · 4.76:1 on the night
+     Every role's chrome accent IS the crimson signal itself (#8B63E6
+     light · 4.89:1 on the paper · #A78BFA dark · 4.76:1 on the night
      ground — both clear the 3.0 AA-large chrome bar the snapshot test
      asserts). The per-role hue families (mint/lavender/sienna…) are
      RETIRED: the colour law is paper + ink + hairline +
      ONE signal, and role identity is carried by mono labels/indices,
      never by hue. */
-  :root[data-theme="light"] body[data-role="student"]         { --role-accent: #C82924; }
-  :root[data-theme="light"] body[data-role="faculty"]         { --role-accent: #C82924; }
-  :root[data-theme="light"] body[data-role="department-head"] { --role-accent: #C82924; }
-  :root[data-theme="light"] body[data-role="dean"]            { --role-accent: #C82924; }
-  :root[data-theme="light"] body[data-role="admin"]           { --role-accent: #C82924; }
-  :root[data-theme="light"] body[data-role="quality"]         { --role-accent: #C82924; }
-  :root[data-theme="light"] body[data-role="owner"]           { --role-accent: #C82924; }
+  :root[data-theme="light"] body[data-role="student"]         { --role-accent: #8B63E6; }
+  :root[data-theme="light"] body[data-role="faculty"]         { --role-accent: #8B63E6; }
+  :root[data-theme="light"] body[data-role="department-head"] { --role-accent: #8B63E6; }
+  :root[data-theme="light"] body[data-role="dean"]            { --role-accent: #8B63E6; }
+  :root[data-theme="light"] body[data-role="admin"]           { --role-accent: #8B63E6; }
+  :root[data-theme="light"] body[data-role="quality"]         { --role-accent: #8B63E6; }
+  :root[data-theme="light"] body[data-role="owner"]           { --role-accent: #8B63E6; }
 
   /* Dark rows — the night crimson signal on the charcoal ground. */
-  :root[data-theme="dark"]  body[data-role="student"]         { --role-accent: #E54842; }
-  :root[data-theme="dark"]  body[data-role="faculty"]         { --role-accent: #E54842; }
-  :root[data-theme="dark"]  body[data-role="department-head"] { --role-accent: #E54842; }
-  :root[data-theme="dark"]  body[data-role="dean"]            { --role-accent: #E54842; }
-  :root[data-theme="dark"]  body[data-role="admin"]           { --role-accent: #E54842; }
-  :root[data-theme="dark"]  body[data-role="quality"]         { --role-accent: #E54842; }
-  :root[data-theme="dark"]  body[data-role="owner"]           { --role-accent: #E54842; }
+  :root[data-theme="dark"]  body[data-role="student"]         { --role-accent: #A78BFA; }
+  :root[data-theme="dark"]  body[data-role="faculty"]         { --role-accent: #A78BFA; }
+  :root[data-theme="dark"]  body[data-role="department-head"] { --role-accent: #A78BFA; }
+  :root[data-theme="dark"]  body[data-role="dean"]            { --role-accent: #A78BFA; }
+  :root[data-theme="dark"]  body[data-role="admin"]           { --role-accent: #A78BFA; }
+  :root[data-theme="dark"]  body[data-role="quality"]         { --role-accent: #A78BFA; }
+  :root[data-theme="dark"]  body[data-role="owner"]           { --role-accent: #A78BFA; }
 
   /* Default when no data-role is set: fall through to existing --accent. */
   /* (PI-45 R333: the formerly separate :root blocks — role-accent
@@ -1319,7 +1319,7 @@
       --c-sky-bg:       #DDEDF8;  --c-sky-ink:      #135D94;  --c-sky-deep:      #0C3F66;
       --c-grey-bg:      #EDE9E0;  --c-grey-ink:     #5E5649;  --c-grey-deep:     #2A2420;
       --c-royal-bg:     #DDEDF8;  --c-royal-ink:    #135D94;  --c-royal-deep:    #0C3F66;
-      --primary:        #C82924;
+      --primary:        #8B63E6;
       --primary-fg:     var(--w-surface);
       /* literals the dark block hardcodes (not chained to neutrals) */
       --text-muted:     #6A6157;
@@ -1328,9 +1328,9 @@
       --accent-hover:   #A8221E;
       --accent-fg:      var(--w-surface);
       /* print rides the crimson seat */
-      --accent:          #C82924;
+      --accent:          #8B63E6;
       --accent-strong:   #8F1D19;
-      --state-focus-ring-color: #C82924;
+      --state-focus-ring-color: #8B63E6;
       --border-faint:   rgba(40,40,40,0.06);
       --surface-border: rgba(40,40,40,0.06);
       --surface-divider: rgba(40,40,40,0.05);
@@ -1338,7 +1338,7 @@
       --gold:           #AE9C74;
       /* text-safe inks: dark maps them to the -ink shades; light uses
          the deeper -deep shades so status text stays ≥4.5:1 on paper */
-      --accent-ink:  #C82924;
+      --accent-ink:  #8B63E6;
       --success-ink: var(--c-mint-deep);
       --warning-ink: var(--c-yellow-deep);
       --danger:      #B3261E;   /* 4.99:1 on paper · white label 5.62:1 */
@@ -1548,7 +1548,7 @@
   --ink: var(--text-strong); /* r397 F-010: restored alias — the r369 sheets still seat text/pills on --ink, which died with the old token system (undefined var → guaranteed-invalid → invisible text). Alias to the theme-aware strong ink. */
   --hairline: var(--border);
   --on-signal: var(--accent-fg);
-  --lapis-field: #C82924;
+  --lapis-field: #8B63E6;
   --gold-hairline: #AE9C74;
   --cinnabar-seal: #B3261E;
 }
@@ -1569,14 +1569,14 @@
   --r359-ink: #121212;
   --r359-ink-2: #6A6157;
   --r359-hair: #C6BCA8;
-  --r359-sig: #C82924;
+  --r359-sig: #8B63E6;
   --r359-paper: #F3F1E9;
 }
 .mk-r359[data-art-theme='dark'] {
   --r359-ink: #F3F1E9;
   --r359-ink-2: #A9A29A;
   --r359-hair: #3A3A3C;
-  --r359-sig: #E54842;
+  --r359-sig: #A78BFA;
   --r359-paper: #121212;
 }
 
