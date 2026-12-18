@@ -1,4 +1,4 @@
-import rateLimit, { type Options, type RateLimitRequestHandler } from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator, type Options, type RateLimitRequestHandler } from 'express-rate-limit';
 
 /*
  * Trust-topology note (r170c, probe-verified — the setting itself lives
@@ -78,7 +78,12 @@ export const changePasswordRateLimiter = rateLimit({
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   skipSuccessfulRequests: true,
-  keyGenerator: (req) => req.user?.id ?? req.ip ?? 'anon',
+  // r446: ipKeyGenerator normalizes the IP fallback to the IPv6 /64
+    // subnet — a raw req.ip keys every distinct IPv6 address into its
+    // own bucket, so a rotating-IPv6 client slips past the limit
+    // (express-rate-limit ERR_ERL_KEY_GEN_IPV6). IPv4 + authenticated
+    // users are unchanged.
+    keyGenerator: (req) => req.user?.id ?? (req.ip ? ipKeyGenerator(req.ip) : 'anon'),
   message: {
     error: {
       code: 'TOO_MANY_REQUESTS',
@@ -186,6 +191,11 @@ export const createRouteLimiter = (overrides: Partial<Options> = {}): RateLimitR
     // live against the scan limiter (11th request). Route-specific
     // messages keep overriding via `overrides.message`.
     message: { error: { code: 'TOO_MANY_REQUESTS', message: 'طلبات كثيرة — انتظر قليلاً ثم أعد المحاولة' } },
-    keyGenerator: (req) => req.user?.id ?? req.ip ?? 'anon',
+    // r446: ipKeyGenerator normalizes the IP fallback to the IPv6 /64
+    // subnet — a raw req.ip keys every distinct IPv6 address into its
+    // own bucket, so a rotating-IPv6 client slips past the limit
+    // (express-rate-limit ERR_ERL_KEY_GEN_IPV6). IPv4 + authenticated
+    // users are unchanged.
+    keyGenerator: (req) => req.user?.id ?? (req.ip ? ipKeyGenerator(req.ip) : 'anon'),
     ...overrides,
   });
