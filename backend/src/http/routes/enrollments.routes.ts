@@ -5,7 +5,7 @@ import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { validate } from '../validate.js';
-import { paginationSchema, buildMeta } from '../../lib/pagination.js';
+import { cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagination.js';
 import { AppError } from '../../lib/errors.js';
 import {
   assertWithinScope,
@@ -204,18 +204,26 @@ router.get('/', requireRole(Role.ADMIN, Role.OWNER), async (req, res, next) => {
      * consumer) expects the complete list. */
     let page = 1;
     let limit = Number.POSITIVE_INFINITY; // per-student path: unbounded by design (naturally small)
+    let cursor: string | undefined;
     if (!studentId) {
-      const parsed = paginationSchema.safeParse(req.query);
+      // r444 (offset→cursor lane): the BROAD listing joins the keyset
+      // contract (the r395 pattern, additive — the platform slices already
+      // ride it): without ?cursor= the window is byte-identical; with it,
+      // the walk is stable under NEW enrollment rows arriving at the head
+      // of an enrolledAt-desc feed. The per-student path stays unbounded.
+      const parsed = cursorPaginationSchema.safeParse(req.query);
       if (!parsed.success) throw AppError.badRequest('معاملات ترقيم غير صالحة');
       page = parsed.data.page;
       limit = parsed.data.limit;
+      cursor = parsed.data.cursor;
     }
     const where = buildScopedEnrollmentWhere(scopeFacultyId, studentId, callerInstitution);
     const [rows, total] = await Promise.all([
       prisma.enrollment.findMany({
         where,
-        skip: studentId ? undefined : (page - 1) * limit,
-        take: studentId ? undefined : limit,
+        // r444: the broad path rides pageWindow (offset or keyset); the
+        // per-student path stays unbounded (no skip/take seat).
+        ...(studentId ? {} : pageWindow({ page, limit, cursor })),
         select: {
           id: true,
           progressPct: true,
@@ -232,11 +240,19 @@ router.get('/', requireRole(Role.ADMIN, Role.OWNER), async (req, res, next) => {
             },
           },
         },
-        orderBy: { enrolledAt: 'desc' },
+        // enrolledAt desc keeps the browse order; the id tiebreaker is the
+        // deterministic cursor seat (r444) so the keyset walk never
+        // skips/dups a row filed in the same second.
+        orderBy: [{ enrolledAt: 'desc' }, { id: 'asc' }],
       }),
       studentId ? Promise.resolve(0) : prisma.enrollment.count({ where }),
     ]);
-    res.json(studentId ? { data: rows } : { data: rows, meta: buildMeta(page, limit, total) });
+    if (studentId) {
+      res.json({ data: rows });
+      return;
+    }
+    const paged = pageResult(rows, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) {
     next(e);
   }
