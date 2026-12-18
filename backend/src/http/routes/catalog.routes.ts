@@ -10,7 +10,7 @@ import {
   ensureOrgUnitForDepartment,
   ensureOrgUnitForFaculty,
 } from '../../modules/r352/org-units.service.js';
-import { paginationSchema, cursorPaginationSchema, buildMeta, pageWindow, pageResult } from '../../lib/pagination.js';
+import { cursorPaginationSchema, buildMeta, pageWindow, pageResult } from '../../lib/pagination.js';
 import { AppError } from '../../lib/errors.js';
 import { isSanctionedMediaUrl } from '../../lib/sanctioned-url.js';
 import { resolveCallerInstitutionScope, institutionContextRequiredError } from '../../lib/profile-scoping.js';
@@ -1272,7 +1272,7 @@ const adminCourseInclude = Prisma.validator<Prisma.CourseInclude>()({
  * /posts fix closed (audit P2-8) — so it now really filters (course code
  * or name, case-insensitive). Exported for unit tests.
  */
-export const adminCoursesQuerySchema = paginationSchema.extend({
+export const adminCoursesQuerySchema = cursorPaginationSchema.extend({
   facultyId: z.string().cuid().optional(),
   // r181 (phase-8 owner setup): the OWNER console's institution-
   // scoped catalogue view (the /admin/faculties convention — unknown/
@@ -1310,9 +1310,10 @@ router.get(
   validate(adminCoursesQuerySchema, 'query'),
   async (req, res, next) => {
     try {
-      const { page, limit, q, facultyId, institutionSlug } = req.query as unknown as {
+      const { page, limit, cursor, q, facultyId, institutionSlug } = req.query as unknown as {
         page: number;
         limit: number;
+        cursor?: string;
         q?: string;
         facultyId?: string;
         institutionSlug?: string;
@@ -1356,18 +1357,21 @@ router.get(
       const [courses, total] = await Promise.all([
         prisma.course.findMany({
           where,
-          skip: (page - 1) * limit,
-          take: limit,
-          orderBy: [{ code: 'asc' }],
+          ...pageWindow({ page, limit, cursor }),
+          // r444: code asc keeps the browse order; the id tiebreaker is the
+          // deterministic cursor seat (code values can tie within a faculty).
+          orderBy: [{ code: 'asc' }, { id: 'asc' }],
           include: adminCourseInclude,
         }),
         prisma.course.count({ where }),
       ]);
+      const paged = pageResult(courses, { page, limit, cursor }, total);
 
       // Real per-course totals across ALL of each course's offerings
       // (count aggregation, not hydration) — summing the take:3 preview
       // above undercounted courses with more offerings (audit P2-7).
-      const courseIds = courses.map((c) => c.id);
+      // Bounded by the TRIMMED page (paged.rows), never the look-ahead row.
+      const courseIds = paged.rows.map((c) => c.id);
       const offeringTotals = courseIds.length
         ? await prisma.courseOffering.findMany({
             where: { courseId: { in: courseIds } },
@@ -1389,7 +1393,7 @@ router.get(
         totalsByCourse.set(o.courseId, t);
       }
 
-      const data = courses.map((c) => {
+      const data = paged.rows.map((c) => {
         const totals = totalsByCourse.get(c.id) ?? { enrollments: 0, lectures: 0, materials: 0 };
         return {
           id: c.id,
@@ -1421,7 +1425,7 @@ router.get(
         };
       });
 
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    res.json({ data, meta: paged.meta });
   } catch (e) { next(e); }
 });
 

@@ -1786,6 +1786,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     facultyId?: string;
                     institutionSlug?: string;
                 };

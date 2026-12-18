@@ -2323,6 +2323,15 @@
             }
           },
           {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          {
             "name": "facultyId",
             "in": "query",
             "required": false,
@@ -35288,7 +35297,7 @@
   },
   "x-generator": {
     "tool": "backend/scripts/generate-openapi.ts (hand-rolled: express-stack walk + zod-v3 walker)",
-    "generatedAt": "2026-12-18T11:45:06.448Z",
+    "generatedAt": "2026-12-18T11:49:54.066Z",
     "operationCount": 391,
     "pathCount": 318,
     "contractSnapshotCovered": 13,
