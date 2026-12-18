@@ -476,3 +476,12 @@ A wide sweep across bundle, correctness, deadcode, and test surface on head `e09
   3. **Fix upstream metadata** — impossible (the packages are upstream's).
 - **Functionally the upgrade is fine:** frontend typecheck:tests + full suite are green under TS 7.1.2 locally; only the license METADATA is the issue. So this is a policy/ownership decision, not a code defect.
 - **Conclusion:** the License gate is the sole runner RED and is genuinely lead/integrator-owned. The agent-actionable surface (tests, dead code, primitives, TZ pin, lint, design gates) is exhausted at this checkpoint; every remaining lever names the lead/integrator/owner. Reported precisely, not forced green.
+
+
+## r446 (cont.) — genuinely-fresh broad sweep of the UNSWEPT facets (backend coverage · perf · a11y · docs hygiene): no new actionable slice
+
+- **Backend pure-logic coverage (the fresh facet):** `exams/exam-decisions.ts` and `ai/mastery-rules.ts` showed 0 file-level test refs, but EVERY exported function is covered indirectly — gradeExamAnswer/decideExamStart/decideTemplateEdit/…/shuffleQuestions/answerPatchFor each have ≥1 test file (exams via the exams.routes.ts re-exports), and isMasteryAwareRole/masteryTier/matchConceptInMessage/conversationTitle/worstGapMastery each ≥1 (route tests). The 0-ref read was a false positive. `coverage-inventory` gate: pages-without-direct-test 23→17, **no category regressions**. Backend test-coverage direction: EXHAUSTED (confirms the standing finding).
+- **perf / Lighthouse:** budgets pinned in `lighthouserc.json` (perf ≥0.75, a11y =1, LCP<3000, CLS<0.05, TBT<800) measured on PRODUCTION by a weekly cron — integrator/CI-runner-owned; I never touch prod. The r405 "entry CSS 113KB" lever has PARTIALLY landed: 62 CSS chunks exist, landing CSS split out (`LandingPage-*.css` 23KB gz), entry CSS now 92.9KB gz = the shared foundation layer-stack every page needs. Further splitting risks the pixel baselines (integrator) and needs prod Lighthouse to validate — not blind-actionable.
+- **a11y depth:** Axe gates green light+dark on the runner; Lighthouse a11y =1.0 on `/`,`/auth`,`/student/dashboard` (SCORECARD). No actionable a11y defect found.
+- **docs hygiene:** `doc-links` gate GREEN — 11 files, zero broken relative links or repo paths.
+- **Net:** every unswept facet swept; no new agent-actionable defect. The agent-actionable surface is exhausted at this checkpoint. Sole runner RED = License gate (TD-11, lead/integrator). Remainder gated on named owners.
