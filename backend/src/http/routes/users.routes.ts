@@ -8,7 +8,7 @@ import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { createRouteLimiter } from '../middleware/rateLimit.js';
 import { validate } from '../validate.js';
-import { paginationSchema, buildMeta } from '../../lib/pagination.js';
+import { cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagination.js';
 import { AppError } from '../../lib/errors.js';
 import { hashPassword } from '../../lib/password.js';
 import {
@@ -64,15 +64,28 @@ router.delete(
 );
 
 // ── List users (admin only) ──────────────────────────────────────
+/*
+ * r444 (offset→cursor lane): the platform roster joins the keyset
+ * contract (the r395 pattern, additive — the admin-extras/owner/
+ * permissions/institutional slices already ride it): without `?cursor=`
+ * the window is byte-identical (same skip/take, same meta, no
+ * nextCursor); with it, the walk is stable under NEW rows arriving at
+ * the head of a createdAt-desc feed — an offset window would skip/dup
+ * rows between pages exactly then. The id tiebreaker in the orderBy
+ * makes the cursor position deterministic for rows filed in the same
+ * second. The role filter + the governance/institution scope belts keep
+ * riding both modes.
+ */
 router.get(
   '/',
   requireRole(Role.ADMIN, Role.OWNER),
-  validate(paginationSchema.extend({ role: z.nativeEnum(Role).optional() }), 'query'),
+  validate(cursorPaginationSchema.extend({ role: z.nativeEnum(Role).optional() }), 'query'),
   async (req, res, next) => {
     try {
-      const { page, limit, q, role } = req.query as unknown as {
+      const { page, limit, cursor, q, role } = req.query as unknown as {
         page: number;
         limit: number;
+        cursor?: string;
         q?: string;
         role?: Role;
       };
@@ -111,9 +124,8 @@ router.get(
       const [data, total] = await Promise.all([
         prisma.user.findMany({
           where,
-          skip: (page - 1) * limit,
-          take: limit,
-          orderBy: { createdAt: 'desc' },
+          ...pageWindow({ page, limit, cursor }),
+          orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
           select: {
             id: true,
             email: true,
@@ -128,7 +140,8 @@ router.get(
         }),
         prisma.user.count({ where }),
       ]);
-      res.json({ data, meta: buildMeta(page, limit, total) });
+      const paged = pageResult(data, { page, limit, cursor }, total);
+      res.json({ data: paged.rows, meta: paged.meta });
     } catch (e) {
       next(e);
     }
