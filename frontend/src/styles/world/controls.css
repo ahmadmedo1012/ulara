@@ -154,8 +154,8 @@
   .btn.ghost.danger { color: var(--w-danger); }
   /* danger / success fills */
   .btn.danger {
-    --_w-btn-bg: var(--w-danger);
-    --_w-btn-fg: var(--w-surface);
+    --_w-btn-bg: var(--danger);
+    --_w-btn-fg: var(--danger-fg);
     --_w-btn-press: inset 0 1px 0 color-mix(in srgb, white 20%, transparent), inset 0 -3px 0 color-mix(in srgb, black 35%, transparent), 0 0 0 1px var(--w-danger), 0 14px 24px -14px color-mix(in srgb, var(--w-danger) 50%, transparent);
   }
   .btn.success {
@@ -221,7 +221,7 @@
     line-height: var(--w-lh-body);
     color: var(--w-ink);
     background: var(--w-surface);
-    border: 1px solid var(--w-line-strong);
+    border: 1px solid var(--op-control-border);
     border-radius: var(--w-r-md);
     box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--w-ink) 5%, transparent);
     transition:
@@ -234,14 +234,7 @@
   @media (hover: hover) and (pointer: fine) {
     .input:hover:not(:disabled):not(:focus) { border-color: var(--w-ink-3); }
   }
-  .input:focus,
-  .input:focus-visible {
-    outline: none;
-    border-color: var(--w-royal);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-royal) 22%, transparent);
-  }
   .input:disabled { opacity: 0.55; cursor: not-allowed; background: var(--w-paper-2); }
-  .input[aria-invalid='true'] { border-color: var(--w-danger); }
 
   select.input {
     appearance: none;

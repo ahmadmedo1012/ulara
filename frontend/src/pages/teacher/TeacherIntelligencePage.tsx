@@ -141,7 +141,7 @@ export default function TeacherIntelligencePage() {
              * other Latin fragment on teacher surfaces. R359: the AI
              * affordance rides the royal signal flag — the one warm
              * accent on this panel. */}
-            <span className="sg-flag" data-tone="signal"><Icon icon={Brain} size={16} /> <bdi>AI</bdi></span>
+            <span className="sg-flag" data-tone="info"><Icon icon={Brain} size={16} /> <bdi>AI</bdi></span>
           </>
         )}
       >

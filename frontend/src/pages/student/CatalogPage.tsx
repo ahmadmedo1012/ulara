@@ -269,7 +269,7 @@ export default function CatalogPage() {
             {searching && meta && (
               <p className="courses-summary catalog-search-summary">
                 نتائج البحث عن «<bdi>{debouncedQ}</bdi>»
-                <span className="sg-flag" data-tone="signal">
+                <span className="sg-flag" data-tone="quiet">
                   {countAr(meta.total, COURSE_UNIT)}
                 </span>
               </p>

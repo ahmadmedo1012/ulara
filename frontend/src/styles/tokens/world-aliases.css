@@ -96,19 +96,14 @@
      (3.78:1 on paper, the r404 product sweep's axe finding on
      /institution); --w-ok-text is the same canon's text-safe twin. */
   --success-ink: var(--w-ok-text);
-  --warning: var(--w-amber-deep);
-  --warning-soft: var(--w-amber-soft);
-  /* r416 a11y: --warning-ink is the TEXT-safe warning seat — it rode
-     --w-amber-deep (#B8680A = 4.11:1 on paper, sub-AA at small sizes;
-     the sweep flagged .risk-row-pct and the student amber chips). It
-     rides the AA amber TEXT rung (6.51:1 light / 8.28:1 dark) per the
-     fixes-round3 convention: every amber TEXT seat rides --w-amber-text.
-     Fill/dot consumers that want the old deep tone use --warning. */
-  --warning-ink: var(--w-amber-text);
-  --danger: var(--w-danger);
+  /* Pair legacy badge text with its wash; keep the solid signals separate. */
+  --warning: var(--op-warning-ink);
+  --warning-soft: var(--op-warning-fill);
+  --warning-ink: var(--op-warning-ink);
+  --danger: var(--w-danger-fill);
   --danger-soft: var(--w-danger-soft);
-  --danger-ink: var(--w-danger);
-  --danger-fg: var(--w-paper);
+  --danger-ink: var(--w-danger-text);
+  --danger-fg: var(--w-surface);
   --info: var(--w-royal);
   --info-soft: var(--w-royal-soft);
   --info-ink: var(--w-royal);

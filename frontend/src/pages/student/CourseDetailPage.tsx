@@ -294,7 +294,7 @@ export default function CourseDetailPage() {
           <span className="flex flex-wrap items-center gap-1">
             {completed && <span className="sg-flag" data-tone="positive">مكتملة</span>}
             {rowPending > 0 && <span className="sg-flag">نقاط تفاعل متبقية</span>}
-            {isNext && <span className="sg-flag" data-tone="signal">تابع من هنا</span>}
+            {isNext && <span className="sg-flag" data-tone="action">تابع من هنا</span>}
             {!completed && rowPending === 0 && !isNext && <span className="text-subtle">—</span>}
           </span>
         );

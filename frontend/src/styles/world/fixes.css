@@ -38,12 +38,6 @@ a.w369-btn, .w369-btn {
   color: var(--w-royal-deep) !important;
   text-decoration-color: currentColor;
 }
-/* r410: the dark .btn.accent/.gold re-keys RETIRE — they forced the
-   flipping var(--w-ink) (cream in dark = a measured 1.73:1 on the amber
-   fill). controls.css now carries the theme-stable --w-ink-on-amber pair
-   (8.37:1 dark), so no dark twin is needed for the fill grammar. */
-:root[data-theme='dark'] .btn.accent:active { color: var(--w-ink-on-royal); }
-
 /* 3 — sidebar labels: ink-2 at rest; the ACTIVE row is owned by the live
    .nav-item.on / [aria-current] seats (r397/r404) — the legacy
    .sidebar-item.active / .nav-item.active / .sidebar-nav a.active

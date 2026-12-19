@@ -62,6 +62,8 @@
   --w-ok-text: #14684A;
   --w-danger: #C23A3A;  --w-danger-soft: #FBE3E1;
   --w-danger-text: #9E2F2F;
+  /* Darker than the indicator red to retain readable labels on hover. */
+  --w-danger-fill: #9E2F2F;
   /* decorative shape palette (never for text) — v2: the warm peach pole
      re-keys to the cool periwinkle wash so the landing cards, the hero
      stage wash and the illustration seats speak the one blue family;
@@ -118,6 +120,7 @@
   --w-ok-text: #7FE0B4;
   --w-danger: #F0807F;  --w-danger-soft: #3D1D1D;
   --w-danger-text: #F0807F;
+  --w-danger-fill: #F0807F;
   --w-shadow-1: 0 1px 2px rgb(2 6 16 / 0.5), 0 4px 14px -6px rgb(2 6 16 / 0.5);
   --w-shadow-2: 0 1px 2px rgb(2 6 16 / 0.55), 0 12px 32px -12px rgb(2 6 16 / 0.6);
   --w-shadow-3: 0 2px 6px rgb(2 6 16 / 0.6), 0 28px 64px -24px rgb(2 6 16 / 0.7);

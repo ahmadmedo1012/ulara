@@ -251,11 +251,8 @@ export function TeacherSchedulePage() {
         /* r351 A2 (Q3): header subtitle retired — the timetable explains itself. */
         brow="عضو هيئة التدريس · الجدول"
         actions={(
-          /* R341 D8 — the calendar-page precedent: a read-only ledger
-           * still names its ONE honest next action on the accent
-           * register — today's lectures are exactly what the roll call
-           * records, and the link is in the first fold at every width. */
-          <Link to={todayFirstOfferingId ? `/teacher/attendance?offering=${todayFirstOfferingId}` : '/teacher/attendance'} className="btn accent sm">تسجيل حضور اليوم</Link>
+          /* The timetable's only header action opens today's attendance. */
+          <Link to={todayFirstOfferingId ? `/teacher/attendance?offering=${todayFirstOfferingId}` : '/teacher/attendance'} className="btn primary sm">تسجيل حضور اليوم</Link>
         )}
       />
       {days.length === 0 ? (
@@ -656,7 +653,7 @@ export function AttendancePage() {
               {existingSession.topic ? <> · الموضوع: <bdi>{existingSession.topic}</bdi></> : null}).
               تحديث السجلّ سيستبدل علامات الجلسة كلّها.
             </span>
-            <span className="hr-chip" data-tone="warn">مسجَّل سابقًا</span>
+            <span className="hr-chip" data-tone="info">مسجَّل سابقًا</span>
           </div>
         )}
       </SheetSection>
@@ -699,7 +696,7 @@ export function AttendancePage() {
                   <span className="tpg-att-summary-label">غائب</span>
                   <span className="tpg-att-summary-value">{formatNum(counts.a)}</span>
                 </span>
-                <span className="tpg-att-summary-item" data-tone="brand">
+                <span className="tpg-att-summary-item" data-tone="neutral">
                   <span className="tpg-att-summary-label">بعذر</span>
                   <span className="tpg-att-summary-value">{formatNum(counts.e)}</span>
                 </span>
@@ -949,10 +946,7 @@ export function GradesPage() {
         brow="عضو هيئة التدريس · الدرجات"
         actions={(
           <>
-            {/* R341 D8 — the page's ONE primary action on the accent
-             * register: a first-fold jump to the semester-entry card
-             * (the write half the read table above feeds). */}
-            <a href="#grade-entry" className="btn accent sm">إدخال الدرجات</a>
+            <a href="#grade-entry" className="btn outline sm">إدخال الدرجات</a>
             <OfferingPickerSelect
               offerings={offerings}
               effectiveOfferingId={effectiveOfferingId}

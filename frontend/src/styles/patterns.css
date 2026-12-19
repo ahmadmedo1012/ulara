@@ -5425,12 +5425,12 @@ a.list-row:active {
 
 /* ─── 6.3 · Status legibility on the attendance roll call ──────────
    The sticky summary strip gets tone-inked counts (present green,
-   late amber, absent rose, excused copper) so the session state reads
+   late amber, absent rose, excused neutral) so the session state reads
    without comparing numbers; zero-count stats dim honestly. */
 .tpg-att-summary-item[data-tone=success] .tpg-att-summary-value { color: var(--success-ink); }
 .tpg-att-summary-item[data-tone=warning] .tpg-att-summary-value { color: var(--warning-ink); }
 .tpg-att-summary-item[data-tone=danger]  .tpg-att-summary-value { color: var(--danger-ink); }
-.tpg-att-summary-item[data-tone=brand]   .tpg-att-summary-value { color: var(--accent-ink); }
+.tpg-att-summary-item[data-tone=neutral] .tpg-att-summary-value { color: var(--text-secondary); }
 .tpg-att-stat,
 .tpg-dist-row { transition: opacity var(--t-fast) var(--ease); }
 .tpg-att-stat.is-dim,

@@ -200,12 +200,6 @@ body {
 .content-inner .btn.sm { min-block-size: var(--w-touch); padding-inline: var(--w-s4); }
 .content-inner .btn.icon-btn { padding-inline: 0; }
 
-/* The ink button (primary): paper text on ink, the deepest press. */
-.content-inner .btn.primary {
-  background: var(--w-ink);
-  color: var(--w-paper);
-  /* flat-surface canon: hairline carries the rhythm, no shadow */
-}
 /* The amber button (accent): the ONE signal action on a screen. Amber
    is a fill — ink text on it, per contract. */
 .content-inner .btn.accent {
@@ -316,7 +310,7 @@ body {
 .content-inner textarea.input,
 .content-inner select.input {
   border-radius: var(--w-r-md);
-  border: 1px solid var(--w-line-strong);
+  border: 1px solid var(--op-control-border);
   background: var(--w-surface);
   color: var(--w-ink);
   min-block-size: var(--w-touch);
@@ -328,10 +322,8 @@ body {
 @media (hover: hover) and (pointer: fine) {
   .content-inner .input:hover:not(:disabled):not(:focus) { border-color: var(--w-ink-3); }
 }
-.content-inner .input:focus {
-  outline: none;
+.content-inner .input:focus:not(.input-error, [aria-invalid='true']) {
   border-color: var(--w-royal);
-  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .content-inner .input:disabled { background: var(--w-paper-2); color: var(--w-ink-3); }
 
@@ -1371,11 +1363,6 @@ body > .dropdown-panel .btn {
     color var(--w-dur-fast) var(--w-ease-out),
     opacity var(--w-dur-fast) var(--w-ease-out);
 }
-body > .modal-overlay .btn.primary {
-  background: var(--w-ink);
-  color: var(--w-paper);
-  /* flat-surface canon: hairline carries the rhythm, no shadow */
-}
 @media (hover: hover) and (pointer: fine) {
   body > .modal-overlay .btn.primary:hover { transform: translateY(-1px); }
 }
@@ -1394,7 +1381,6 @@ body > .modal-overlay .btn.outline {
   color: var(--w-ink);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
-body > .modal-overlay .btn:focus-visible,
 body > .notification-panel .btn:focus-visible,
 body > .dropdown-panel .btn:focus-visible {
   outline: none;
@@ -1407,18 +1393,19 @@ body > .modal-overlay .select,
 body > .modal-overlay textarea.input,
 body > .notification-panel .input {
   border-radius: var(--w-r-md);
-  border: 1px solid var(--w-line-strong);
+  border: 1px solid var(--op-control-border);
   background: var(--w-surface);
   color: var(--w-ink);
   min-block-size: var(--w-control-h);
   transition: border-color var(--w-dur-fast) var(--w-ease-out),
     box-shadow var(--w-dur-fast) var(--w-ease-out);
 }
-body > .modal-overlay .input:focus-visible,
-body > .modal-overlay textarea.input:focus-visible {
-  outline: none;
-  border-color: var(--w-ink);
-  /* flat-surface canon: hairline carries the rhythm, no shadow */
+body > .modal-overlay .input:focus:not(.input-error, [aria-invalid='true']) {
+  border-color: var(--w-royal);
+}
+.content-inner .input:is(.input-error, [aria-invalid='true']),
+body > .modal-overlay .input:is(.input-error, [aria-invalid='true']) {
+  border-color: var(--state-input-error-border);
 }
 
 /* Form feedback — the honest state cards */

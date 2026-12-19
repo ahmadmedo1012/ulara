@@ -325,17 +325,6 @@
     cursor: var(--state-input-loading-cursor);
   }
 
-  /* Input error state — adds the canonical error border + ring. */
-  .input.input-error {
-    border-color: var(--state-input-error-border);
-  }
-  .input.input-error:focus,
-  .input.input-error:focus-visible {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--state-input-error-border) 35%, transparent);
-    border-color: var(--state-input-error-border);
-    outline: none;
-  }
-
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  r305-c — SHARED MOTION ENGINE (task 2-c) — ADDITIVE SECTION   ║
      ║  Everything below is new (branch redesign/r305-c-motion): the  ║

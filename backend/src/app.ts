@@ -134,7 +134,7 @@ const FRONTEND_DIST = path.resolve(__dirname, '..', '..', 'frontend', 'dist');
  * (dark #282828 / light #F6F6EE — the warm vintage paper, owner
  * decision; audits/evidence/r313/reference/digest.json); the metas and
  * the boot plate moved with it. */
-const THEME_BOOTSTRAP_SHA256 = '4Om1I3BlS9UUQJIITI1NzjnQfgLVkWv9R524O/ZlMK8='; /* r397 — the boot plate and the theme-color metas re-keyed to the engraved paper ground (#FBF6EC light · #141126 dark) — r401 world re-key; the gate logic is unchanged */
+const THEME_BOOTSTRAP_SHA256 = 'Q9Cs+ysydiweMFovpd2SyXaatQ4jTpwvpdpPT/nwgco='; /* r397 — the boot plate and the theme-color metas re-keyed to the engraved paper ground (#FBF6EC light · #141126 dark) — r401 world re-key; the gate logic is unchanged */
 /* r188: pin refreshed — the JSON-LD block now describes the INDEPENDENT
  * platform alone (WebSite node; the retired pre-ULARA university
  * `about` node is gone — the only demo-data story is the labeled neutral
@@ -175,7 +175,7 @@ const ZOD_PRESEED_SHA256 = 'Lg147uA4k+8xczO7T8+lSR4XCfnGx68rwvBDnA55vig=';
  * check-csp-hash.sh recomputes and verifies both style pins below
  * exactly like the script pins (edit a block → refresh the pin). */
 const STYLE_MIN_HEIGHT_SHA256 = 'm7XuwwyLQQDxRFWcI/oNLBvZg/d9X3SfwO6O3yp34Js=';
-const STYLE_BOOT_PLATE_SHA256 = 'tVo/0I6D9H0CkEhgE2mwHptJOhTKIAhHLdTgHXZ0wIg=';
+const STYLE_BOOT_PLATE_SHA256 = '6Xgp1OR+zGFi5gNmJCP8E+ETdt4M/lLYoKKNUQkLBiA=';
 /* The standalone offline plate (frontend/public/offline.html) ships its
  * own self-contained <style> (the sheet must survive when the app
  * stylesheet, JS and network are all gone) and its own retry <script>

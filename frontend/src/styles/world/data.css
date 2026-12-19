@@ -99,6 +99,11 @@
   tbody tr.selected, tbody tr[aria-selected='true'] {
     background: var(--w-royal-soft);
   }
+  @media (min-width: 641px) {
+    /* Give keyboard scroll-into-view room below the pinned header. */
+    .table-wrap.sticky { scroll-padding-block-start: var(--w-s7); }
+  }
+
   /* sticky key column on desktop */
   @media (min-width: 1024px) {
     .col-key, td:first-child.sticky-col, th:first-child.sticky-col {
@@ -112,6 +117,20 @@
       z-index: 1;
     }
     thead .col-key, th.sticky-col { background: var(--w-paper-2); z-index: 2; }
+    :is(.table-wrap, .table-scroll):has(.col-key, .sticky-col) {
+      isolation: isolate;
+      scroll-padding-inline-start: var(--table-key-width, var(--w-s10));
+    }
+    /* Browsers may not scroll a focused control already inside the raw
+       scrollport. Paint it above the frozen key column in that case, but
+       keep pinned column headers above the active control. */
+    :is(.table-wrap, .table-scroll):has(.col-key, .sticky-col) tbody td:not(.col-key, .sticky-col) :focus-visible {
+      position: relative;
+      z-index: var(--z-header);
+    }
+    :is(.table-wrap, .table-scroll):has(.col-key, .sticky-col) thead th {
+      z-index: var(--z-sticky);
+    }
   }
 
   /* tables become labelled cards below 640px */
@@ -195,4 +214,10 @@
     grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
     gap: var(--w-s3);
   }
+}
+
+/* A focusable pinned cell sits at the scrollport edge. Keep its ring
+   inside, including when the global forced-colors ring is thicker. */
+:where(.table-wrap, .table-scroll) :is(thead th, .col-key, .sticky-col):focus-visible {
+  outline-offset: -3px;
 }

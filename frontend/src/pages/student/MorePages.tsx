@@ -646,7 +646,7 @@ export function AlertsPage() {
               <>
                 {/* R359: the unread count rides the flat hairline flag
                     (the ONE signal tone) — never a tinted pill. */}
-                <span className="sg-flag" data-tone="signal">{arUnit(unreadCount, 'إشعار غير مقروء', 'إشعاران غير مقروءان', 'إشعارات غير مقروءة')}</span>
+                <span className="sg-flag" data-tone="info">{arUnit(unreadCount, 'إشعار غير مقروء', 'إشعاران غير مقروءان', 'إشعارات غير مقروءة')}</span>
                 {/* r395 recompose (BEFORE finding 4): reading and
                     following the notifications is the page's primary
                     act — the mark-all sweep steps down from the accent
@@ -796,7 +796,7 @@ export function AlertsPage() {
                           {titleNode}
                           {/* R359: the unread state rides the flat hairline
                               flag (the ONE signal tone). */}
-                          <span className="sg-flag" data-tone="signal">غير مقروء</span>
+                          <span className="sg-flag" data-tone="info">غير مقروء</span>
                         </span>
                       ) : titleNode}
                     </p>

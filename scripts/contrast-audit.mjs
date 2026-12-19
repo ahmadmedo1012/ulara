@@ -41,7 +41,7 @@ const L = {}, D = {};
 for (const t of ['--w-paper', '--w-paper-2', '--w-paper-3', '--w-surface', '--w-surface-2',
   '--w-ink', '--w-ink-2', '--w-ink-3', '--w-royal', '--w-royal-deep', '--w-royal-soft',
   '--w-royal-lum', '--w-ink-on-royal', '--w-amber', '--w-amber-soft', '--w-amber-text',
-  '--w-ok', '--w-ok-soft', '--w-ok-text', '--w-danger', '--w-danger-soft', '--w-danger-text',
+  '--w-ok', '--w-ok-soft', '--w-ok-text', '--w-danger', '--w-danger-soft', '--w-danger-text', '--w-danger-fill',
   '--w-deep-1', '--w-deep-2', '--w-deep-3', '--w-deep-4', '--w-deep-5']) {
   L[t] = hexOf(t, 'light');
   D[t] = hexOf(t, 'dark');
@@ -111,6 +111,14 @@ for (const [theme, T] of [['light', L], ['dark', D]]) {
   check(`${theme} ok on paper (non-text UI, 1.4.11)`, T['--w-ok'], paper, 3.0);
   check(`${theme} danger-text on danger-soft`, T['--w-danger-text'], T['--w-danger-soft']);
   check(`${theme} danger on paper`, T['--w-danger'], paper);
+  check(`${theme} destructive label on fill`, surface, T['--w-danger-fill']);
+  const { opControlBorder, opWarningInk, opWarningFill } = sourceColors[theme];
+  check(`${theme} warning badge text`, opWarningInk, opWarningFill);
+  check(`${theme} warning text on surface`, opWarningInk, surface);
+  for (const seat of ['--w-paper', '--w-paper-2', '--w-paper-3', '--w-surface', '--w-surface-2']) {
+    check(`${theme} control border on ${seat}`, opControlBorder, T[seat], 3);
+    check(`${theme} keyboard focus on ${seat}`, royal, T[seat], 3);
+  }
   // the deep band: bg = ink pole in light, paper pole in dark (the inkstage rule)
   const bandBg = theme === 'light' ? ink : paper;
   check(`${theme} royal-lum on deep band`, T['--w-royal-lum'], bandBg);

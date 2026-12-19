@@ -103,6 +103,7 @@
     --op-recess: #E8E0D1;
     --op-panel: #FFFFFF;
     --op-raised: #FBF8F1;
+    --op-control-border: #897D6C;
     --op-ink: #262019;
     --op-secondary: #50473B;
     --op-muted: #655D51;
@@ -204,6 +205,7 @@
     --op-recess: #222D41;
     --op-panel: #1B2232;
     --op-raised: #222D41;
+    --op-control-border: #76869F;
     --op-ink: #F5F1E8;
     --op-secondary: #D4DAE6;
     --op-muted: #ADB8CC;

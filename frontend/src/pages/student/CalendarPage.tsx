@@ -658,7 +658,7 @@ export default function StudentCalendarPage() {
               <section key={key} className="cal-agenda-day" data-today={key === todayKey || undefined}>
                 <h4 className="cal-agenda-head">
                   <span className="cal-agenda-date">{key === todayKey ? `اليوم · ${selectedDayLabel(key)}` : selectedDayLabel(key)}</span>
-                  <span className="sg-flag" data-tone="signal">{arUnit(events.length, 'حدث واحد', 'حدثان', 'أحداث')}</span>
+                  <span className="sg-flag" data-tone="quiet">{arUnit(events.length, 'حدث واحد', 'حدثان', 'أحداث')}</span>
                 </h4>
                 <div className="cal-detail-list">
                   {events.map((ev) => (
@@ -809,7 +809,7 @@ export default function StudentCalendarPage() {
                   )}
                   {/* R359: the day's event count rides the flat hairline
                       flag (the ONE signal tone) — never a tinted pill. */}
-                  <span className="sg-flag" data-tone="signal">{kindFilter === 'all'
+                  <span className="sg-flag" data-tone="quiet">{kindFilter === 'all'
                     ? arUnit(selectedEvents.length, 'حدث واحد', 'حدثان', 'أحداث')
                     : `${arUnit(filteredSelectedEvents.length, 'حدث واحد', 'حدثان', 'أحداث')} من نوع «${KIND_LEGEND.find((k) => k.kind === kindFilter)?.label ?? ''}»`}</span>
                 </span>
