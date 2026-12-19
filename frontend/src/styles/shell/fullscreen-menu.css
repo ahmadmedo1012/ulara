@@ -4,7 +4,16 @@
    --fsm-i (set inline by the component); under reduced motion the
    whole animation is retired and rows land at final opacity at once.
    RTL: rows flow with the document direction; the close seat is at
-   the inline-end (margin-inline-start:auto on the head row). */
+   the inline-end (margin-inline-start:auto on the head row).
+
+   r450 system-layer pass: the stagger is token-driven and capped. The
+   active layer (world-aliases) defines --motion-stagger-step as a TIME
+   and --motion-stagger-cap as a TIME BUDGET, so the sweep is
+   index × step capped at the budget: a long index travels 0…cap
+   instead of running away uncapped (cap + duration stays inside the
+   layer's stagger ceiling). The exit rides the wave 7-a contract:
+   data-closing swaps in ulara-overlay-out while useDelayedUnmount
+   holds the mount — the same contract Modal and Sheet already ride. */
 
 .fsm {
   position: fixed;
@@ -83,11 +92,22 @@
   gap: var(--sp-1);
 }
 
-.fsm-item { animation: fsm-row-in var(--motion-duration-short) var(--ease-soft) both; animation-delay: calc(var(--fsm-i, 0) * 35ms); }
+.fsm-item {
+  animation: fsm-row-in var(--motion-duration-short) var(--ease-soft) both;
+  animation-delay: min(calc(var(--fsm-i, 0) * var(--motion-stagger-step)), var(--motion-stagger-cap));
+}
 
 @keyframes fsm-row-in {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
+}
+
+/* Exit — the data-closing contract (components.css wave 7-a family):
+   the scrim-fade keyframe plays over --motion-duration-short while
+   useDelayedUnmount holds the mount; reduced motion collapses the
+   duration to ~0, so the surface simply leaves. */
+.fsm[data-closing="true"] {
+  animation: ulara-overlay-out var(--motion-duration-short) var(--motion-ease-decelerate) both;
 }
 
 .fsm-link {

@@ -13,10 +13,17 @@
  * grouped NavLinks (the sidebar's exact routes) and a close on any
  * navigation while open.
  *
- * Reduced motion is a CSS contract (styles/shell/fullscreen-menu.css):
- * the stagger animation is disabled wholesale and every row lands at
- * final opacity instantly. RTL needs no logic: the rows flow in the
- * document direction and the close seat sits at the inline-end.
+ * r450 system-layer pass: the entrance stagger is token-driven and
+ * capped (styles/shell/fullscreen-menu.css — one rhythm for the whole
+ * layer, never a private millisecond literal), and the exit rides the
+ * wave 7-a contract: useDelayedUnmount + data-closing keeps the surface
+ * mounted while `ulara-overlay-out` plays, exactly like Modal and Sheet.
+ *
+ * Reduced motion is a CSS contract: the stagger is disabled wholesale,
+ * rows land at final opacity at once, and the exit duration collapses
+ * to ~0 so the delayed unmount is instant. RTL needs no logic: the rows
+ * flow in the document direction and the close seat sits at the
+ * inline-end.
  */
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -25,6 +32,7 @@ import { Search, X } from 'lucide-react';
 import { Icon } from '../Icon';
 import type { NavGroup } from '../../lib/nav';
 import { useFocusTrap } from './useFocusTrap';
+import { useDelayedUnmount } from './useDelayedUnmount';
 import '../../styles/shell/fullscreen-menu.css';
 
 interface FullScreenMenuProps {
@@ -49,6 +57,11 @@ export function FullScreenMenu({
   const cardRef = useRef<HTMLDivElement | null>(null);
   useFocusTrap({ open, containerRef: cardRef, closeOnEscape: true, onClose, overlayKind: 'fullscreen-menu' });
 
+  // wave 7-a (audit 0-c P2-1): stay mounted through the exit fade,
+  // then unmount — the safety-net timeout inside the hook covers
+  // environments where animationend never fires.
+  const { rendered, onExitEnd } = useDelayedUnmount(open, '--motion-duration-short');
+
   // Any navigation while open closes the menu — a link click closes
   // instantly via its onClick, and a programmatic navigation (guard
   // bounce, palette jump) closes here instead of stranding the trap.
@@ -59,7 +72,7 @@ export function FullScreenMenu({
     onClose();
   }, [location.pathname, onClose]);
 
-  if (!open) return null;
+  if (!rendered) return null;
 
   // One running index across all groups — the stagger reads as a
   // single sweep down the index, not a restart per group.
@@ -74,6 +87,10 @@ export function FullScreenMenu({
       aria-modal="true"
       aria-labelledby="fsm-title"
       tabIndex={-1}
+      data-closing={!open ? 'true' : undefined}
+      onAnimationEnd={(e) => {
+        if (e.animationName === 'ulara-overlay-out') onExitEnd();
+      }}
     >
       <div className="fsm-head">
         <div className="fsm-head-title">

@@ -154,8 +154,11 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
-/* ── 3. full-screen menu (topbar trigger, both widths) ──────────── */
-for (const [width, height, mobile] of [[390, 844, true], [1440, 900, false]]) {
+/* ── 3. full-screen menu (desktop surface; 390 is by-design hidden) ──
+   r422-a2: the topbar fsm trigger stands down ≤640px (display:none) —
+   the phone burger + drawer already speak there, so fsm-390 is not a
+   reachable surface; the phone menu IS the drawer (surface 2). */
+for (const [width, height, mobile] of [[1440, 900, false]]) {
   for (const theme of ['light', 'dark']) {
     await runSurface(`fsm-${width}-${theme}`, {
       url: '/student/dashboard', user: STUDENT_USER, width, height, mobile, theme,
@@ -166,6 +169,10 @@ for (const [width, height, mobile] of [[390, 844, true], [1440, 900, false]]) {
         row.steps.fsm = await motionOf(page, '.fsm');
         row.steps.rowDelays = await page.evaluate(() =>
           Array.from(document.querySelectorAll('.fsm-item')).map((el) => getComputedStyle(el).animationDelay));
+        row.steps.rowAnimation = await page.evaluate(() => {
+          const el = document.querySelector('.fsm-item');
+          return el ? getComputedStyle(el).animationName : null;
+        });
         row.steps.rowCount = await page.evaluate(() => document.querySelectorAll('.fsm-item').length);
         row.steps.closeBtn = await motionOf(page, '.fsm-close');
         row.steps.shot = await shoot(page, `fsm-${width}-${theme}-open`);
@@ -231,18 +238,25 @@ for (const r of report) {
   if (r.error) continue;
   const s = r.steps;
   const tag = `${r.surface}`;
-  if (s.fsm && s.fsm.animationName === 'none') findings.push(`${tag}: .fsm surface has NO enter animation`);
+  // The entrance motion lives in the ROWS (fsm-row-in stagger); the
+  // container is a static ground by design — check the rows, not .fsm.
+  if (s.rowAnimation != null && s.rowAnimation === 'none') findings.push(`${tag}: fsm rows have NO enter animation`);
   if (s.inDomRightAfterClose === false && s.fsm) findings.push(`${tag}: menu VANISHES instantly on close (no exit window)`);
   if (s.rowDelays && s.rowDelays.some((d) => d && !d.startsWith('0s') && /(^|\s)35ms/.test(d)))
     findings.push(`${tag}: fsm stagger uses raw 35ms (untokened)`);
-  if (s.drawerOpen && s.drawerOpen.animationName === 'none' && s.backdropOpen && s.backdropOpen.animationName === 'none')
+  // The drawer rides TRANSITIONS (transform/opacity), not keyframes —
+  // animationName:none is expected there; flag only when neither runs.
+  if (s.drawerOpen && s.drawerOpen.animationName === 'none' && s.drawerOpen.transitionDuration === '0s'
+    && s.backdropOpen && s.backdropOpen.animationName === 'none' && s.backdropOpen.transitionDuration === '0s')
     findings.push(`${tag}: drawer + backdrop have NO motion`);
   if (s.inDomRightAfterClose === false && s.backdropOpen) findings.push(`${tag}: drawer backdrop vanishes instantly on close`);
   if (s.modalOverlay && s.modalOverlay.animationName === 'none') findings.push(`${tag}: modal overlay has NO enter animation`);
   if (s.toast && s.toast.animationName === 'none') findings.push(`${tag}: toast has NO enter animation`);
   if (s.skeleton && s.skeleton.animationName === 'none' && s.skeleton.animationDuration === '0s')
     findings.push(`${tag}: skeleton has NO shimmer motion`);
-  if (s.emptyTitle == null) findings.push(`${tag}: empty state title missing`);
+  // Only the design specimen renders an empty state; every other
+  // surface leaves the field undefined (== null would fire there).
+  if (s.emptyTitle === null) findings.push(`${tag}: empty state title missing`);
 }
 console.log('\nfindings:');
 if (!findings.length) console.log('  none');
