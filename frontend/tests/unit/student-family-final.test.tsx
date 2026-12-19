@@ -116,6 +116,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.clearAllMocks();
 });
 
@@ -166,7 +167,10 @@ describe('r299 — the student-learning family rides the patterns contract', () 
     // One enrollment carrying two slots on two different weekdays —
     // every day group renders with its real rows (time + course +
     // room + teacher).
-    const today = new Date().getDay();
+    // Saturday in UTC, Sunday in the university's Africa/Tripoli timezone.
+    // The fixture must match the explicit civil day, not the runner's clock.
+    vi.setSystemTime(new Date('2026-12-19T22:30:00Z'));
+    const today = 0; // Sunday
     mocks.enrollments = [
       {
         id: 'enr1',
