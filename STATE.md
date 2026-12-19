@@ -524,3 +524,6 @@ Web+mobile a11y/perf round7: touch targets 0 small, focus rings <=4px, reduced-m
 
 ## r447 (never-stop ascent)
 All 12 waves run by LEAD+A+B: W1 cohesion (authed+public rounded shapes removed), W2 composition, W3 Arabic typesetting (balance/pretty/orphans/bidi/tabular, no sub-12px), W4 motion/scroll verified (hero-ring 10/9px restored), W5 forms (data-error hook), W6 states/system (unclosed CSS repaired), W7 perf (lightningcss minify + route-preload writeBundle), W8 native parity (147 routes, 2572 tests), W9 cross-browser, W10 copy («عيّنة»), W11 engineering (deadcode/stylelint re-pinned), W12 delight (state-icon entrance). Gates: typecheck/lint/tests/build/check-colors/motion/life all green; pushes continuous.
+
+## r447 (iter2)
+Second pass complete: A — Arabic typesetting round2 + WebKit sticky prefixes (a3f8d14d), perf round2 (lazy WorldLanding sections 200.6→156.2KB, 92b6e753), engineering floor (dead CSS removed, fixes.css folded, 711823d3), W1+W2 deeper (76088755). B — native parity round2 (fd7ce0fd), states+copy (259eb8a0), motion round2 (FLIP RM early-return, 4fc1bf24), delight round2 (staggered state wells, 84ad6282). All gates green; continuous pushes.
