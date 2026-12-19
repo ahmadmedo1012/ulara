@@ -10,52 +10,51 @@
 @media (min-width: 961px) {
   .w2-principles { grid-template-columns: 1.08fr 1fr; }
 }
+/* r450 — the ledger sheet is flat paper in the canon: no heavy cast
+   shadow, the hairline frame carries the edge. */
 .w2-principles .w2-principles-art .w2-post-art {
-  inline-size: min(470px, 100%);
-  filter: drop-shadow(0 34px 44px color-mix(in srgb, var(--w-ink) 20%, transparent));
+  inline-size: min(420px, 100%);
   will-change: transform;
 }
 .w2-principles .w2-principles-word { will-change: transform; }
 .w2-principles-word { font-size: clamp(72px, 7.2vw, 124px); }
 
 /* each principle owns a shape — the poster legend, read top-to-bottom */
-.w2-principles .w2-principles-list { display: grid; gap: var(--w-s6); }
+.w2-principles .w2-principles-list { display: grid; gap: var(--w-s6); counter-reset: w2-principle; }
 .w2-principles .w2-principles-list li {
   position: relative;
+  counter-increment: w2-principle;
   padding-inline-start: 34px;
   padding-block-end: var(--w-s5);
   border-block-end: 1px solid color-mix(in srgb, var(--w-ink) 9%, transparent);
 }
 .w2-principles .w2-principles-list li:last-child { border-block-end: 0; }
+/* r450 — the legend marker is the ledger's index square, not a pastel
+   shape: 01–04 in a 24px ink hairline square, the first row filled
+   amber exactly like the poster sheet. One system, two seats. */
 .w2-principles .w2-principles-list li::before {
-  content: '';
+  content: counter(w2-principle, decimal-leading-zero);
+  display: grid;
+  place-items: center;
   position: absolute;
   inset-inline-start: 0;
-  inset-block-start: 4px;
-  inline-size: 18px;
-  block-size: 18px;
+  inset-block-start: 0;
+  inline-size: 24px;
+  block-size: 24px;
+  border: 1.5px solid var(--w-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--w-ink);
+  font-family: var(--font-mono);
+  font-size: var(--w-fs-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.w2-principles .w2-principles-list li:first-child::before {
+  border-color: var(--w-amber);
   background: var(--w-amber);
-}
-/* 1 · arch over the disc-seat (العربية أولًا) */
-.w2-principles .w2-principles-list li:nth-child(1)::before {
-  border-radius: 0;
-  background: var(--w-shape-sun);
-}
-/* 2 · the disc (داخل أسوار جامعتك) */
-.w2-principles .w2-principles-list li:nth-child(2)::before {
-  border-radius: 50%;
-  background: var(--w-shape-peach);
-}
-/* 3 · the folded sheet (هادئة بلا ضجيج) */
-.w2-principles .w2-principles-list li:nth-child(3)::before {
-  border-radius: 0;
-  background: var(--w-shape-lilac);
-  transform: rotate(-8deg);
-}
-/* 4 · the half-disc (نهار وليل) */
-.w2-principles .w2-principles-list li:nth-child(4)::before {
-  border-radius: 0;
-  background: var(--w-shape-sky);
+  color: var(--w-ink-on-amber);
 }
 /* r424 cure (type-gate): raw 1.28rem rode no rung — the h4 token (22px) is the seat */
 .w2-principles .w2-principles-list h3 { font-size: var(--w-fs-h4); line-height: var(--w-lh-h4, 1.45); }

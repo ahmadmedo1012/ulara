@@ -21,7 +21,7 @@
   padding: var(--sp-5);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--r-lg);
+  border-radius: 0;
   align-content: start;
 }
 
@@ -38,7 +38,7 @@
   justify-content: center;
   inline-size: 32px;
   block-size: 32px;
-  border-radius: var(--r-full);
+  border-radius: 0;
   background: color-mix(in srgb, var(--gold) 16%, var(--surface));
   color: var(--gold-ink);
 }
@@ -79,7 +79,7 @@
   background: var(--bg);
   /* r390 — un-boxed inside the seat (no box-in-box; tint groups). */
   border: 0;
-  border-radius: var(--r-md);
+  border-radius: 0;
 }
 
 .cs-stat dt {
@@ -124,7 +124,7 @@
 .cs-mini-card {
   background: var(--bg);
   border: 0; /* r390 — un-boxed inside the seat */
-  border-radius: var(--r-md);
+  border-radius: 0;
 }
 
 .cs-today-row {
@@ -142,7 +142,7 @@
   block-size: 30px;
   align-items: center;
   justify-content: center;
-  border-radius: var(--r-full);
+  border-radius: 0;
   background: color-mix(in srgb, var(--text-muted) 12%, var(--bg));
   color: var(--text-secondary);
 }
@@ -216,7 +216,7 @@
   padding: var(--sp-2) var(--sp-3);
   background: var(--bg);
   border: 0; /* r390 — un-boxed inside the seat */
-  border-radius: var(--r-full);
+  border-radius: 0;
 }
 
 .cs-search-glyph { display: inline-flex; color: var(--text-muted); }
@@ -274,7 +274,7 @@
 .cs-player-track {
   flex: 1;
   block-size: 6px;
-  border-radius: var(--r-full);
+  border-radius: 0;
   background: var(--rule);
   overflow: hidden;
   display: block;
@@ -283,7 +283,7 @@
 .cs-player-knob {
   display: block;
   block-size: 100%;
-  border-radius: var(--r-full);
+  border-radius: 0;
   background: var(--accent);
 }
 
@@ -358,7 +358,7 @@
   padding: var(--sp-3);
   background: color-mix(in srgb, var(--accent) 8%, var(--bg));
   border: 0; /* r390 — un-boxed inside the seat */
-  border-radius: var(--r-md);
+  border-radius: 0;
 }
 
 /* ── the page's seat layout (replaces the captures grid) ────────── */
@@ -373,3 +373,10 @@
   gap: var(--sp-4);
   align-items: start;
 }
+
+/* r450 — canon: the seat's progress bars drop the primitive pill radius
+   (the app's .progress primitive stays round in the app register; the
+   public sheet's seats speak the landing's square bar). */
+.cs-seat .progress-track,
+.cs-seat .progress-fill { border-radius: 0; }
+.cs-seat .pill { border-radius: 0; }

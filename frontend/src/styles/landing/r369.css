@@ -951,7 +951,10 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   inline-size: 62px;
   block-size: 62px;
   border-radius: 0;
-  background: var(--w369-tint-bg, var(--accent-soft));
+  /* r450 — canon: the band index is an outlined hairline square (the
+     landing ledger's seat), no peach plate, no card shadow. */
+  background: transparent;
+  border: 1.5px solid color-mix(in srgb, var(--gold) 55%, transparent);
   color: var(--w369-tint-deep, var(--accent));
   font-family: var(--font-display);
   font-weight: var(--fw-black);

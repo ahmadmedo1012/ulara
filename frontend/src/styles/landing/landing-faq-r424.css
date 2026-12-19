@@ -20,11 +20,23 @@
   padding: var(--w-s4) var(--w-s5);
   line-height: 1.5;
 }
+/* r450 — the marker is the canon square: a 32px ink hairline box with
+   the plus in ink; the open row fills it amber with the on-amber ink.
+   (The r424 peach disc read as soft pastel next to the sharp cards.) */
 .w2-faq .w2-faq-icon {
-  inline-size: 36px;
-  block-size: 36px;
-  background: var(--w-amber-soft);
-  color: var(--w-amber-deep, var(--w-ink));
+  inline-size: 34px;
+  block-size: 34px;
+  border: 1.5px solid var(--w-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--w-ink);
+  font-size: var(--w-fs-body, 1rem);
+}
+.w2-faq .w2-faq-icon i { display: block; font-style: normal; line-height: 1; }
+.w2-faq .w2-faq-item[data-open='true'] .w2-faq-icon {
+  border-color: var(--w-amber);
+  background: var(--w-amber);
+  color: var(--w-ink-on-amber);
 }
 .w2-faq .w2-faq-item[data-open='true'] {
   border-color: color-mix(in srgb, var(--w-amber) 45%, transparent);
