@@ -72,7 +72,7 @@
     padding: var(--card-padding);
     position: relative;
     min-inline-size: 0;
-    box-shadow: var(--shadow-card);
+    /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
   .card.flush   { padding: 0; overflow: clip; }
   /* R359 final — the cursor-follow spotlight is RETIRED: the reference
