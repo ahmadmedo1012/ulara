@@ -372,7 +372,11 @@ export function FormField({
   });
 
   return (
-    <div className={['form-field', className].filter(Boolean).join(' ')} style={style}>
+    <div
+      className={['form-field', className].filter(Boolean).join(' ')}
+      style={style}
+      data-error={error ? '' : undefined}
+    >
       <label className="form-field-label" htmlFor={controlId}>
         {label}
       </label>

@@ -2680,6 +2680,9 @@
     color: var(--text-muted);
     line-height: 1.4;
   }
+  .form-field[data-error] .form-field-label {
+    color: var(--danger-ink);
+  }
 
   /* ── .btn.success — completes the variant set (.btn.danger already
      exists, audit 0-e P1-28 wanted both). Ground = --success-ink so
