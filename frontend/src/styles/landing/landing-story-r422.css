@@ -115,17 +115,21 @@
 /* the arrival vectors (beat 1): each sheet drifts in from its own
    angle — small enough that the rest state is a desk mid-arrival,
    never an empty card */
-.w2-story-mess[data-m='0']  { --ix: 44px;  --iy: -34px; --it: -9deg; }
-.w2-story-mess[data-m='1']  { --ix: -52px; --iy: 40px;  --it: 7deg; }
-.w2-story-mess[data-m='2']  { --ix: -38px; --iy: -44px; --it: -8deg; }
-.w2-story-mess[data-m='3']  { --ix: 48px;  --iy: 30px;  --it: 9deg; }
-.w2-story-mess[data-m='4']  { --ix: 0px;   --iy: 52px;  --it: 6deg; }
-.w2-story-mess[data-m='5']  { --ix: -46px; --iy: -30px; --it: -7deg; }
-.w2-story-mess[data-m='6']  { --ix: 40px;  --iy: 44px;  --it: 8deg; }
-.w2-story-mess[data-m='7']  { --ix: -34px; --iy: -38px; --it: -6deg; }
-.w2-story-mess[data-m='8']  { --ix: 36px;  --iy: -42px; --it: 9deg; }
-.w2-story-mess[data-m='9']  { --ix: -44px; --iy: 36px;  --it: -8deg; }
-.w2-story-mess[data-m='10'] { --ix: 30px;  --iy: -36px; --it: 7deg; }
+/* r450 — the drift is capped at ~12px / 10px: at the full r422 vectors
+   (up to 52px) the REST state (p=0, fly=0) pushed the edge notes out
+   of the stage into the copy column and past the clipped rim. The
+   angle carries the arrival now; the seat never leaves the stage. */
+.w2-story-mess[data-m='0']  { --ix: 12px;  --iy: -8px;  --it: -8deg; }
+.w2-story-mess[data-m='1']  { --ix: -10px; --iy: 10px;  --it: 6deg; }
+.w2-story-mess[data-m='2']  { --ix: -12px; --iy: -9px;  --it: -7deg; }
+.w2-story-mess[data-m='3']  { --ix: 10px;  --iy: 8px;   --it: 8deg; }
+.w2-story-mess[data-m='4']  { --ix: 0px;   --iy: 12px;  --it: 5deg; }
+.w2-story-mess[data-m='5']  { --ix: -10px; --iy: -8px;  --it: -6deg; }
+.w2-story-mess[data-m='6']  { --ix: 10px;  --iy: 10px;  --it: 7deg; }
+.w2-story-mess[data-m='7']  { --ix: -8px;  --iy: -9px;  --it: -5deg; }
+.w2-story-mess[data-m='8']  { --ix: 8px;   --iy: -10px; --it: 8deg; }
+.w2-story-mess[data-m='9']  { --ix: -10px; --iy: 8px;   --it: -7deg; }
+.w2-story-mess[data-m='10'] { --ix: 8px;   --iy: -8px;  --it: 6deg; }
 
 /* ── 3 · the account window rises with weight ────────────────────── */
 .w2-story-skin {
