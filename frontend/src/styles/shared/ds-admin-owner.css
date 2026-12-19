@@ -982,3 +982,16 @@ body:has(.r305ao) .owner-confirm-actions .btn.danger {
   }
 }
 
+/* r451 — the owner dashboard's user-distribution honest zero: the
+   all-zero doughnut never paints; this seats its empty state in the
+   same box the chart occupies (no CLS on the data-land swap). */
+.owner-chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  height: 100%;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-read);
+}
