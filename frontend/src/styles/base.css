@@ -905,3 +905,23 @@ html.ula-scroll-locked { overflow: hidden; }
     transition-duration: 0s;
   }
 }
+
+/* ═══ r447 — Arabic typesetting pass (web) ═══ */
+/* headings balance; paragraphs avoid orphans */
+h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
+p { text-wrap: pretty; orphans: 3; widows: 3; }
+/* joins/kashida: never letter-space Arabic runs */
+:where(h1, h2, h3, h4, h5, h6, p, li, dd, dt, blockquote, figcaption) {
+  letter-spacing: 0;
+}
+/* bidi-safe names/emails/codes */
+code, kbd, samp, pre, .mono, [dir="ltr"] {
+  unicode-bidi: isolate;
+}
+code, kbd, samp, pre, .mono {
+  direction: ltr;
+}
+/* tabular Latin digits */
+body { font-variant-numeric: tabular-nums; }
+/* Arabic+Latin baseline rhythm: keep inline replaced elements on baseline */
+img, svg { vertical-align: middle; }

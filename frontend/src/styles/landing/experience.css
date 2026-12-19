@@ -1890,7 +1890,7 @@ body.w369-exp-open .w369 {
 }
 .exp-spread-index .exp-plate-num {
   font-family: var(--font-mono);
-  font-size: clamp(0.6875rem, 0.78vw, 0.95rem);  /* r410: 11px Latin-mono floor (plate numerals) */
+  font-size: clamp(0.75rem, 0.78vw, 0.95rem);  /* r447: 12px Latin-mono floor (plate numerals) */
   color: var(--sp-accent);
   flex: 0 0 auto;
 }
@@ -1941,7 +1941,7 @@ body.w369-exp-open .w369 {
 }
 .exp-spread-folio {
   font-family: var(--font-mono);
-  font-size: clamp(0.6875rem, 0.78vw, 0.95rem);  /* r410: 11px Latin-mono floor (folio numerals) */
+  font-size: clamp(0.75rem, 0.78vw, 0.95rem);  /* r447: 12px Latin-mono floor (folio numerals) */
   color: var(--sp-accent);
   font-variant-numeric: tabular-nums;
 }
