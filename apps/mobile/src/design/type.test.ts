@@ -1,8 +1,7 @@
 /**
  * R334 2-f — Arabic typography helpers contract.
  *
- * Pins: the four roles sit on the LOADED Readex Pro weights (r369 slice
- * 04 re-key — the family swapped under unchanged fontMap keys),
+ * Pins: the four roles sit on loaded Body-* aliases,
  * sizes come from the shared px ladder, the body leading survives the
  * 200% font-scale policy, direction helpers are explicit, and the scaled
  * touch floor never drops below 44.
@@ -22,7 +21,7 @@ describe("typeStyles — the four composing roles", () => {
     expect(Object.keys(typeStyles).sort()).toEqual(["body", "display", "numeric", "title"]);
   });
 
-  it("uses ONLY the loaded Readex Pro body weights (never the Baloo display face/mono)", () => {
+  it("uses only the loaded Body-* weights (never Display-* or Mono-*)", () => {
     for (const role of Object.values(typeStyles)) {
       expect(BODY_FAMILIES).toContain(role.fontFamily);
       expect(role.fontFamily).not.toBe(fonts.display);
