@@ -46,16 +46,15 @@ for (const vp of [{ name: '1440x900', width: 1440, height: 900 }, { name: '390x8
     for (const id of SECTIONS) {
       test(`#${id} section is present and lays out a real band`, async ({ page }) => {
         await page.goto('/');
-        await page.waitForSelector('h1.w2-hero-title');
-        const box = await page.evaluate((sid) => {
-          const el = document.getElementById(sid);
-          if (!el) return null;
+        // The hero is eager; the following sections resolve their lazy chunks independently.
+        const section = page.locator(`#${id}`);
+        await expect(section, `#${id} must exist on the live landing`).toBeAttached();
+        const box = await section.evaluate((el) => {
           const r = el.getBoundingClientRect();
           return { h: Math.round(r.height), w: Math.round(r.width) };
-        }, id);
-        expect(box, `#${id} must exist on the live landing`).not.toBeNull();
-        expect(box!.h, `#${id} band height`).toBeGreaterThanOrEqual(200);
-        expect(box!.w, `#${id} band width`).toBeLessThanOrEqual(vp.width);
+        });
+        expect(box.h, `#${id} band height`).toBeGreaterThanOrEqual(200);
+        expect(box.w, `#${id} band width`).toBeLessThanOrEqual(vp.width);
       });
     }
 
@@ -96,9 +95,12 @@ for (const vp of [{ name: '1440x900', width: 1440, height: 900 }, { name: '390x8
       }
       expect(snap[1]).toBe('none');
       if (vp.width >= 1024) {
-        /* the splash layer owns the viewport for a moment — a wheel sent
-         * under it is (correctly) not a page scroll */
-        await page.locator('[data-fullscreen-layer="splash"]').waitFor({ state: 'detached', timeout: 8_000 });
+        /* The exit leaves a transparent splash seat mounted. Wait for the
+         * actual wheel target to stop landing on it, not for DOM removal. */
+        await expect.poll(() => page.evaluate(() => Boolean(
+          document.elementFromPoint(innerWidth / 2, innerHeight / 2)
+            ?.closest('[data-fullscreen-layer="splash"]'),
+        )), { timeout: 8_000, message: 'The splash no longer intercepts input at the wheel target' }).toBe(false);
         await page.waitForTimeout(400);
         await page.mouse.move(vp.width / 2, vp.height / 2);
         const y0 = await page.evaluate(() => scrollY);
