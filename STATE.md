@@ -533,3 +533,6 @@ Sub-agent A: deeper cohesion + composition on authenticated web — tabular nums
 
 ## r447 (iter3)
 Third pass: A authed cohesion round3 (76088755, a3f8d14d, 92b6e753, 711823d3); B native parity round3 (no deltas, 157440c9). All gates green; continuous pushes; no regressions.
+
+## r450 (iter1) — LEAD flat-surface W1 sweep
+LEAD removed box-shadows across ~120 sites (plates, landing, world, components, shell, controls, auth, student, polish) per flat-surface canon; kept focus rings and press feedback. Auth submit now ring-only. Build green. Sub-agents A (cohesion audit) and B (native parity) completed rounds 6-7 via free deepai nemotron; A reported all 6 focus areas compliant; B hit model availability limits. Continuous pushes to main. No regressions.
