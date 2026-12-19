@@ -52,7 +52,7 @@
     margin-block-start: 0;
   }
   .w2-root .r4-window {
-    border-radius: var(--w-r-md);
+    border-radius: 0;
   }
   .w2-root .r4-win-bar {
     padding-block: 6px;
@@ -80,7 +80,7 @@
     min-block-size: 52px;
     inset-inline: var(--w-s4);
     inset-block-end: calc(var(--w-s4) + env(safe-area-inset-bottom, 0px));
-    border-radius: var(--w-r-pill);
+    border-radius: 0;
   }
 
   /* ── r442 — the phone product-window header breathes: the student name

@@ -24,7 +24,7 @@
   inset-inline-end: var(--w-s2);
   inset-block-end: 2px;
   block-size: 2px;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w-amber);
   transform: scaleX(1);
   transform-origin: inline-start;
@@ -37,7 +37,7 @@
     inset-inline-end: var(--w-s2);
     inset-block-end: 2px;
     block-size: 2px;
-    border-radius: var(--w-r-pill);
+    border-radius: 0;
     background: var(--w-amber);
     transform: scaleX(0);
     transform-origin: inline-start;

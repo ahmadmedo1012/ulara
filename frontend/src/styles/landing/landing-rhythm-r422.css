@@ -89,7 +89,7 @@
 }
 .r4-close-window {
   inline-size: min(300px, 62vw);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   background: var(--w-surface);
   box-shadow: var(--w-shadow-3);
   overflow: clip;
@@ -142,7 +142,7 @@
   inline-size: min(180px, 46vw);
   block-size: 44px;
   margin-block-start: calc(-1 * var(--w-s4));
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w-amber);
   opacity: 0.25;
 }

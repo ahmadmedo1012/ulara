@@ -69,7 +69,7 @@
   max-inline-size: 1160px;
   margin-inline: auto;
   background: var(--w-ink);
-  border-radius: var(--w-r-xl);
+  border-radius: 0;
   box-shadow:
     0 60px 120px -48px color-mix(in srgb, var(--w-ink) 55%, transparent),
     0 24px 48px -24px color-mix(in srgb, var(--w-ink) 32%, transparent),
@@ -80,7 +80,7 @@
 .w2-object-chapter .w2-window-chrome {
   background: transparent;
   box-shadow: none;
-  border-radius: var(--w-r-xl) var(--w-r-xl) 0 0;
+  border-radius: 0 0 0;
   color: var(--w-paper);
   padding: var(--w-s4) var(--w-s5) var(--w-s2);
 }
@@ -148,7 +148,7 @@
 /* ── 4 · the screen: paper body, room to breathe, bigger voice ───── */
 .w2-object-chapter .w2-window-body {
   background: var(--w-surface);
-  border-radius: var(--w-r-lg);
+  border-radius: 0;
   margin-inline: var(--w-s2);
   margin-block-end: var(--w-s2);
   padding: var(--w-s6) var(--w-s7);
@@ -158,10 +158,10 @@
 .w2-object-chapter .w2-scr { gap: var(--w-s5); }
 .w2-object-chapter .w2-scr-title { font-size: clamp(22px, 2vw, 30px); }
 .w2-object-chapter .w2-scr-sub { font-size: var(--w-fs-body, 1rem); }
-.w2-object-chapter .w2-kpi { padding: var(--w-s5); border-radius: var(--w-r-md); }
+.w2-object-chapter .w2-kpi { padding: var(--w-s5); border-radius: 0;
 .w2-object-chapter .w2-kpi b { font-size: clamp(26px, 2.4vw, 36px); }
 .w2-object-chapter .w2-kpi span { font-size: var(--w-fs-body, 1rem); }
-.w2-object-chapter .w2-row { padding: var(--w-s4) var(--w-s5); border-radius: var(--w-r-md); }
+.w2-object-chapter .w2-row { padding: var(--w-s4) var(--w-s5); border-radius: 0;
 .w2-object-chapter .w2-row-main b { font-size: var(--w-fs-lead, 1.1875rem); }
 .w2-object-chapter .w2-row-main span { font-size: var(--w-fs-body, 1rem); }
 .w2-object-chapter .w2-scr-rows-title,
@@ -254,7 +254,7 @@
 /* ── 7 · phones: the object stays monumental but fits the thumb ──── */
 @media (max-width: 960px) {
 
-  .w2-object-chapter .w2-window-frame3d { border-radius: var(--w-r-lg); }
+  .w2-object-chapter .w2-window-frame3d { border-radius: 0; }
   .w2-object-chapter .w2-window-body {
     margin-inline: var(--w-s1);
     padding: var(--w-s4);
@@ -320,7 +320,7 @@
 .w2-object-chapter .w2-exam-seg {
   flex: 1 1 0;
   block-size: 6px;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: color-mix(in srgb, var(--w-ink) 14%, transparent);
 }
 .w2-object-chapter .w2-exam-seg[data-state='done'] { background: var(--w-ok); }
@@ -337,7 +337,7 @@
 }
 .w2-object-chapter .w2-exam-navbtn {
   padding: var(--w-s2) var(--w-s4);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   font-weight: 600;
   font-size: var(--w-fs-caption, 0.8125rem);
 }

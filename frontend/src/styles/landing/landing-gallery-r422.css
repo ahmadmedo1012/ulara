@@ -50,7 +50,7 @@
 .r5-rail-line {
   inline-size: clamp(120px, 14vw, 220px);
   block-size: 3px;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: color-mix(in srgb, var(--w-ink) 14%, transparent);
   overflow: hidden;
 }
@@ -73,7 +73,7 @@
   grid-template-rows: auto 1fr auto;
   overflow: clip;
   background: var(--w-surface);
-  border-radius: var(--w-r-lg);
+  border-radius: 0;
   box-shadow: var(--w-shadow-2);
 }
 .r5-scr-bar {
@@ -141,8 +141,8 @@
 
 /* ── 3 · the document viewer screen ─────────────────────────────── */
 /* the two new screens join the role-shape map (bento ships 0/1/2) */
-.r5-card-role[data-kind='3'] { background: var(--w-shape-mint); border-radius: 0; }
-.r5-card-role[data-kind='4'] { background: var(--w-shape-sun); border-radius: 0; }
+.r5-card-role[data-kind='3'] { background: var(--w-shape-mint); border-radius: 0;
+.r5-card-role[data-kind='4'] { background: var(--w-shape-sun); border-radius: 0;
 .r5-demo--docs {
   display: grid;
   grid-template-columns: 1.6fr 1fr;
@@ -161,7 +161,7 @@
   display: block;
   block-size: 3px;
   margin-block-start: var(--w-s1);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: color-mix(in srgb, var(--w-ink) 12%, transparent);
   overflow: hidden;
 }
@@ -177,7 +177,7 @@
   align-content: start;
   padding: var(--w-s4);
   border: 1px solid color-mix(in srgb, var(--w-ink) 12%, transparent);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   background: var(--w-surface);
   box-shadow: var(--w-shadow-1);
 }
@@ -196,7 +196,7 @@
   gap: var(--w-s2);
   align-content: start;
   padding: var(--w-s4);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   background: color-mix(in srgb, var(--w-amber) 10%, var(--w-surface));
   border: 1px dashed color-mix(in srgb, var(--w-amber-deep) 40%, transparent);
 }
@@ -222,7 +222,7 @@
   font-weight: 700;
   color: var(--w-amber-deep);
   background: color-mix(in srgb, var(--w-amber) 16%, transparent);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   padding: 4px var(--w-s3);
   font-variant-numeric: tabular-nums;
 }
@@ -234,7 +234,7 @@
 .r5-exam-nav i {
   inline-size: 22px;
   block-size: 22px;
-  border-radius: var(--w-r-xs);
+  border-radius: 0;
   background: color-mix(in srgb, var(--w-ink) 8%, transparent);
 }
 .r5-exam-nav i[data-state='done'] { background: color-mix(in srgb, var(--w-ok) 38%, transparent); }
@@ -255,7 +255,7 @@
   align-items: center;
   gap: var(--w-s3);
   padding: var(--w-s3) var(--w-s4);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   border: 1px solid color-mix(in srgb, var(--w-ink) 12%, transparent);
   font-size: var(--w-fs-body, 1rem);
   background: var(--w-surface);

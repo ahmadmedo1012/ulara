@@ -94,7 +94,7 @@
   padding: 10px 14px;
   background: var(--w-surface);
   border: 1px solid var(--w-line);
-  border-radius: var(--w-r-lg);
+  border-radius: 0;
   box-shadow: var(--w-shadow-2);
 }
 .r4-card-body {
@@ -123,7 +123,7 @@
   inline-size: 34px;
   block-size: 34px;
   flex: none;
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   background: var(--w-shape-sky);
 }
 .r4-card-ico[data-tone='sky']::after {
@@ -147,7 +147,7 @@
 .r4-card-bar {
   display: block;
   block-size: 5px;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w2-ground-2, var(--w-amber-soft));
   overflow: hidden;
 }
@@ -160,7 +160,7 @@
 .r4-chip {
   justify-self: start;
   padding: 1px var(--w-s2);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w2-ground-2);
   font-size: 0.8125rem;  /* r410: 13px — the chips carry Arabic («الإحصاء», «مختبر العلوم»); 12px sat under the repo's own caption floor */
   white-space: nowrap;
@@ -170,7 +170,7 @@
   inset-inline-end: 13%;
   bottom: 21%;
   padding: 2px var(--w-s2);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w2-ground-2);
   color: var(--w2-ink-2, var(--w-ink));
   font-size: 0.8125rem;  /* r410: 13px Arabic floor (was 12px) — «عيّنة» */
@@ -228,7 +228,7 @@
   min-block-size: 58px;
   padding-block: 15px 17px;
   font-size: 1.1875rem;
-  border-radius: var(--w-r-lg);
+  border-radius: 0;
 }
 
 /* ── 6 · the header: frosted once scrolled (additive to world.css) ─ */

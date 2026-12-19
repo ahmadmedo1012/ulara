@@ -29,7 +29,7 @@
   inline-size: var(--w-s7);
   block-size: 2px;
   background: var(--w-amber);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
 }
 
 /* ── 2 · hero: lede measure (one calmer sentence block) ─────────── */
@@ -65,7 +65,7 @@
 .r4-path,
 .w2-hero.r4-hero .r4-card,
 .w2-pillars.r5-pillars .r5-card {
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   border-color: var(--w-line-strong);
   box-shadow: var(--w-shadow-1);
 }
@@ -90,7 +90,7 @@
   inline-size: var(--w-s9);
   block-size: var(--w-s1);
   background: var(--w-amber);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
 }
 .w2-hero.r4-hero .w2-hero-stat .r4-num {
   font-size: 1.55em;
@@ -135,7 +135,7 @@
   block-size: var(--w-s1);
   margin-block-end: var(--w-s4);
   background: var(--w-amber);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
 }
 .w2-faq .w2-section-title,
 .w2-journey .w2-section-title,
@@ -149,7 +149,7 @@
 .w2-institutions .w2-inst-cta,
 .w2-footer.r4-footer .w2-footer-cta {
   border: 1px solid var(--w-line-strong);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   padding: var(--w-s6) var(--w-s5);
 }
 .w2-pillars.r5-pillars .r5-card {
@@ -163,17 +163,17 @@
   inline-size: var(--w-s8);
   block-size: var(--w-s1);
   background: var(--w-amber);
-  border-radius: 0 0 var(--w-r-pill) var(--w-r-pill);
+  border-radius: 0;
 }
 
 /* ── 10 · institutions (colleges): squared plates + CTA panel ───── */
 .w2-institutions .w2-inst-card {
   border: 1px solid var(--w-line-strong);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   box-shadow: var(--w-shadow-1);
 }
 .w2-institutions .w2-inst-mark {
-  border-radius: var(--w-r-sm);
+  border-radius: 0;
 }
 .w2-institutions .w2-inst-name {
   line-height: var(--w-lh-h4);
@@ -231,16 +231,16 @@
 .w2-pillars.r5-pillars .r5-demo {
   background: var(--w-paper-2);
   border: 1px solid var(--w-line);
-  border-radius: var(--w-r-sm);
+  border-radius: 0;
 }
 
 /* ── 14 · batch 5 uniques: window corners, faq open shadow, tabular reads ── */
 .w2-windows .w2-window-chrome {
-  border-radius: var(--w-r-md) var(--w-r-md) 0 0;
+  border-radius: 0 0 0;
   border-color: var(--w-line-strong);
 }
 .w2-windows .w2-window-body {
-  border-radius: 0 0 var(--w-r-md) var(--w-r-md);
+  border-radius: 0;
   border-color: var(--w-line-strong);
 }
 .w2-faq .w2-faq-item[data-open='true'] {

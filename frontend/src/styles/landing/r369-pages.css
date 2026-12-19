@@ -24,7 +24,7 @@
   align-items: center;
   min-block-size: 44px;
   padding-inline: var(--sp-3);
-  border-radius: var(--r-full);
+  border-radius: 0;
   font-size: var(--fs-chrome); line-height: var(--lh-normal);
   font-weight: var(--fw-semibold);
   color: var(--text-secondary);
@@ -78,7 +78,7 @@
   gap: var(--sp-2);
   min-block-size: 44px;
   padding-inline: var(--sp-4);
-  border-radius: var(--r-full);
+  border-radius: 0;
   background: var(--surface);
   box-shadow: var(--shadow-card);
   color: var(--text);
@@ -122,7 +122,7 @@
   flex-direction: column;
   gap: var(--sp-2);
   padding: var(--sp-6);
-  border-radius: var(--r-2xl);
+  border-radius: 0;
   background: var(--surface);
   box-shadow: var(--shadow-card);
   text-decoration: none;
@@ -145,7 +145,7 @@
   justify-content: center;
   inline-size: 48px;
   block-size: 48px;
-  border-radius: var(--r-md);
+  border-radius: 0;
   background: color-mix(in srgb, var(--gold) 14%, var(--surface));
   color: var(--gold-ink);
 }
@@ -223,7 +223,7 @@
 
 .p369-article-card {
   background: var(--surface);
-  border-radius: var(--r-2xl);
+  border-radius: 0;
   box-shadow: var(--shadow-card);
   padding: var(--sp-6);
   margin-block-end: var(--sp-5);
@@ -251,7 +251,7 @@
   min-block-size: 44px;
   padding: var(--sp-3) var(--sp-5);
   background: var(--surface);
-  border-radius: var(--r-md);
+  border-radius: 0;
   box-shadow: var(--shadow-card);
   /* the rows are grid items of the dl: without this each one keeps its
      content minimum (362px — the unbroken SHA-256 run) and spills past
@@ -324,7 +324,7 @@
   text-align: center;
   gap: var(--sp-2);
   padding: clamp(32px, 6vw, 64px) var(--sp-6);
-  border-radius: var(--r-2xl);
+  border-radius: 0;
   background: var(--surface);
   box-shadow: var(--shadow-card);
   margin-block: var(--sp-8);
@@ -356,7 +356,7 @@
 .p369-shimmer { display: grid; gap: var(--sp-3); margin-block: var(--sp-8); }
 .p369-shimmer-row {
   block-size: 88px;
-  border-radius: var(--r-2xl);
+  border-radius: 0;
   background: linear-gradient(
     100deg,
     var(--surface) 40%,
@@ -378,7 +378,7 @@
 
 .p369-focus-card {
   background: var(--surface);
-  border-radius: var(--r-2xl);
+  border-radius: 0;
   box-shadow: var(--shadow-card);
   padding: clamp(24px, 4vw, 48px);
   margin-block-start: var(--sp-8);
@@ -390,7 +390,7 @@
   margin: clamp(48px, 8vw, 128px) auto;
   padding: clamp(32px, 5vw, 64px);
   inline-size: min(100% - (var(--w369-gutter) * 2), var(--w369-max));
-  border-radius: var(--r-2xl);
+  border-radius: 0;
   background: var(--surface);
   box-shadow: var(--shadow-card);
   text-align: center;
@@ -414,7 +414,7 @@
 .p369-faq-item {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--r-2xl);
+  border-radius: 0;
   box-shadow: var(--shadow-card);
   overflow: clip;
   transition: box-shadow var(--t-fast) var(--ease-out);
@@ -550,7 +550,7 @@
   text-align: start;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--r-2xl);
+  border-radius: 0;
   /* r389A · the graphic system's light ladder (one light direction) */
   box-shadow: var(--gfx-shadow-2);
   padding: var(--sp-5) var(--sp-6);
@@ -654,7 +654,7 @@
 }
 .lg-qr img {
   /* the SVG carries its own fixed white scan plate (r355) */
-  border-radius: var(--r-lg, 12px);
+  border-radius: 0;
   border: 1px solid var(--border);
 }
 
@@ -673,7 +673,7 @@
   min-block-size: 44px;
   padding: var(--sp-3) var(--sp-4);
   background: var(--surface);
-  border-radius: var(--r-md);
+  border-radius: 0;
 }
 .lg-step-num {
   flex: none;
@@ -682,7 +682,7 @@
   justify-content: center;
   inline-size: 32px;
   min-block-size: 32px;
-  border-radius: var(--r-full);
+  border-radius: 0;
   background: color-mix(in srgb, var(--accent) 14%, var(--surface));
   color: var(--accent-ink);
   font-weight: var(--fw-semibold);
@@ -777,7 +777,7 @@
   gap: var(--sp-3);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--r-2xl);
+  border-radius: 0;
   box-shadow: var(--shadow-card);
   padding: var(--sp-3) var(--sp-4);
 }
@@ -803,7 +803,7 @@
   gap: var(--sp-3);
   flex-wrap: wrap;
   padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-xl, 16px);
+  border-radius: 0;
   border: 1px solid var(--border);
 }
 .p369-status-row[data-live] {
@@ -871,7 +871,7 @@
 }
 .p369 .auth-flowbar .auth-back-home {
   display: inline-flex; align-items: center; gap: var(--sp-2);
-  border: 1px solid var(--border); border-radius: var(--r-full);
+  border: 1px solid var(--border); border-radius: 0;
   background: var(--surface); color: var(--text);
   padding: 8px 16px; font: inherit; font-size: var(--fs-sm);
   cursor: pointer; text-decoration: none;
@@ -927,7 +927,7 @@
   display: flex; flex-direction: column; gap: var(--sp-5);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--r-2xl);
+  border-radius: 0;
   /* r389A · the graphic system's light ladder (one light direction:
      top-inline-start, warm shadow) replaces the surface-local card shadow */
   box-shadow: var(--gfx-shadow-2), var(--gfx-shadow-3);
@@ -963,7 +963,7 @@
 .p369 .auth-input {
   inline-size: 100%;
   background: var(--surface); color: var(--text);
-  border: 1px solid var(--border); border-radius: var(--r-md);
+  border: 1px solid var(--border); border-radius: 0;
   padding: 12px 16px; font: inherit;
   font-size: 16px; /* iOS-zoom floor (21-c) — never below 16px */
   transition: border-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
@@ -980,7 +980,7 @@
   display: inline-flex; align-items: center; justify-content: center;
   /* 44×44 touch floor (was a 36px box — P4 sweep P1 on /auth at 390) */
   inline-size: 44px; block-size: 44px;
-  background: none; border: 0; border-radius: var(--r-md);
+  background: none; border: 0; border-radius: 0;
   color: var(--text-secondary); cursor: pointer;
 }
   @media (hover: hover) and (pointer: fine) {
@@ -990,7 +990,7 @@
 .p369 .auth-field-error { color: var(--danger-ink); font-family: inherit; font-size: var(--fs-sm); }
 .p369 .auth-error {
   background: var(--c-rose-bg); color: var(--text);
-  border: 1px solid var(--border); border-radius: var(--r-md);
+  border: 1px solid var(--border); border-radius: 0;
   padding: 12px 16px; font-family: inherit; font-size: var(--fs-body); line-height: var(--lh-base);
 }
 .p369 .auth-error-link, .p369 .auth-retry-link { color: var(--accent-ink); font-weight: var(--fw-semibold); }
@@ -1000,7 +1000,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
   inline-size: 100%;
   background: var(--accent); color: var(--accent-fg);
-  border: 0; border-radius: var(--r-full);
+  border: 0; border-radius: 0;
   padding: 14px 24px; font: inherit; font-size: var(--fs-body-lg); font-weight: var(--fw-bold);
   cursor: pointer; box-shadow: var(--shadow-card); font-family: inherit;
   transition: var(--t-clean);
@@ -1035,7 +1035,7 @@
 .p369 .auth-demo-hint {
   /* r390 — un-boxed panel: the lavender tint groups it; the credential
      pills inside stay pills (they are controls). */
-  border: 0; border-radius: var(--r-md);
+  border: 0; border-radius: 0;
   background: var(--c-lavender-bg); padding: var(--sp-4);
   display: grid; gap: var(--sp-3);
 }
@@ -1049,7 +1049,7 @@
 }
 .p369 .auth-demo-hint-body { color: var(--text-secondary); font-size: var(--fs-sm); margin: 0; }
 .p369 .auth-demo-hint-reopen {
-  border: 1px dashed var(--border-strong); border-radius: var(--r-full);
+  border: 1px dashed var(--border-strong); border-radius: 0;
   background: none; color: var(--text-secondary); cursor: pointer;
   padding: 8px 16px; font: inherit; font-size: var(--fs-sm);
 }
@@ -1078,7 +1078,7 @@
 .p369 .auth-demo-fill {
   /* r390 — quiet row action (un-boxed): 12 bordered pills inside the
      auth card were box-in-box; the action reads as text + hover tint. */
-  border: 0; border-radius: var(--r-full);
+  border: 0; border-radius: 0;
   background: transparent; color: var(--text); cursor: pointer;
   padding: 6px 12px; font: inherit; font-size: var(--fs-chrome); line-height: var(--lh-normal); font-weight: var(--fw-semibold);
 }
@@ -1100,7 +1100,7 @@
      reads as a tinted row, its states deepen the tint. */
   background: color-mix(in srgb, var(--text) 3%, transparent);
   border: 0;
-  border-radius: var(--r-md); padding: var(--sp-4);
+  border-radius: 0;
   font: inherit; cursor: pointer;
   transition: var(--t-clean);
 }
@@ -1111,7 +1111,7 @@
 .p369 .role-card-index { color: var(--gold-ink); font-size: var(--fs-chrome); line-height: var(--lh-normal); }
 
 .p369 .auth-steps { display: flex; gap: var(--sp-2); justify-content: center; }
-.p369 .auth-step-dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--border-strong); }
+.p369 .auth-step-dot { inline-size: 8px; block-size: 8px; border-radius: 0;
 .p369 .auth-step[data-state="current"] .auth-step-dot { background: var(--gold); }
 
 .p369 .auth-bottom {

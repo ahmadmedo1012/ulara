@@ -14,7 +14,7 @@
   min-block-size: 300px;
   padding: var(--w-s6);
   gap: var(--w-s3);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   box-shadow:
     0 1px 0 color-mix(in srgb, var(--w-white) 60%, transparent) inset,
     var(--w-shadow-1);
@@ -31,7 +31,7 @@
   inline-size: 64px;
   block-size: 64px;
   font-size: 1.9rem;
-  border-radius: var(--w-r-sm);
+  border-radius: 0;
 }
 .w2-institutions .w2-inst-name { font-size: 1.45rem; font-weight: 700; }
 .w2-institutions .w2-inst-about {

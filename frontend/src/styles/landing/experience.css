@@ -87,7 +87,7 @@ html:has(.exp-root) { font-size: 16px; }
     padding: var(--sp-2) var(--sp-3);
     background: var(--accent);
     color: var(--accent-fg);
-    border-radius: var(--r-xs);
+    border-radius: 0;
   }
   .exp-skip-link:focus {
     position: static;
@@ -102,7 +102,7 @@ html:has(.exp-root) { font-size: 16px; }
     gap: var(--sp-2);
     min-block-size: 44px;
     padding-inline: var(--sp-4);
-    border-radius: var(--r-full);
+    border-radius: 0;
     font-family: var(--font-sans);
     font-size: var(--fs-chrome);
     font-weight: var(--fw-semibold);
@@ -165,7 +165,7 @@ html:has(.exp-root) { font-size: 16px; }
     inline-size: 1.5rem;
     block-size: 1.5rem;
     padding: 0;
-    border-radius: var(--r-full);
+    border-radius: 0;
     border: 1.5px solid var(--gold);
     background: transparent;
     cursor: pointer;
@@ -246,7 +246,7 @@ html:has(.exp-root) { font-size: 16px; }
     gap: var(--sp-3);
     padding: var(--sp-4) var(--sp-6);
     border: 1px solid var(--gold);
-    border-radius: var(--r-xl);
+    border-radius: 0;
     background: var(--surface);
     box-shadow: var(--shadow-card);
   }
@@ -258,7 +258,7 @@ html:has(.exp-root) { font-size: 16px; }
   .exp-act-mantra {
     inline-size: 100%;
     padding: var(--sp-7) var(--sp-5);
-    border-radius: var(--r-xl);
+    border-radius: 0;
     background: var(--accent);
     color: var(--accent-fg);
     display: flex;
@@ -272,7 +272,7 @@ html:has(.exp-root) { font-size: 16px; }
     gap: var(--sp-3);
     min-block-size: 44px;
     padding: var(--sp-2) var(--sp-5);
-    border-radius: var(--r-full);
+    border-radius: 0;
     border: 1px solid var(--accent);
     background: var(--surface);
     color: var(--text);
@@ -294,7 +294,7 @@ html:has(.exp-root) { font-size: 16px; }
     gap: var(--sp-2);
     min-block-size: 10rem;
     padding: var(--sp-6);
-    border-radius: var(--r-xl);
+    border-radius: 0;
     border: 1.5px solid var(--border-strong);
     cursor: pointer;
     transition: transform var(--t-fast) var(--ease-ink), border-color var(--t-fast) var(--ease-ink);
@@ -436,7 +436,7 @@ html:has(.exp-root) { font-size: 16px; }
   .exp-demo-badge {
     align-self: flex-start;
     padding: var(--sp-0-5) var(--sp-2);
-    border-radius: var(--r-full);
+    border-radius: 0;
     background: var(--accent);
     color: var(--accent-fg);
     font-size: var(--fs-xs);
@@ -445,7 +445,7 @@ html:has(.exp-root) { font-size: 16px; }
   /* Act IV */
   .exp-plate {
     border: 1px solid var(--border-strong);
-    border-radius: var(--r-xl);
+    border-radius: 0;
     background: var(--surface);
     padding: var(--sp-4);
     text-align: start;
@@ -495,7 +495,7 @@ html:has(.exp-root) { font-size: 16px; }
   }
   .exp-mini-bar {
     block-size: 0.5rem;
-    border-radius: var(--r-full);
+    border-radius: 0;
     background: var(--surface-2);
     overflow: hidden;
   }
@@ -516,7 +516,7 @@ html:has(.exp-root) { font-size: 16px; }
   .exp-mini-tabs button {
     min-block-size: 44px;
     padding-inline: var(--sp-3);
-    border-radius: var(--r-md);
+    border-radius: 0;
     border: 1px solid var(--border-strong);
     font-size: var(--fs-xs);
   }
@@ -623,7 +623,7 @@ html:has(.exp-root) { font-size: 16px; }
     position: relative;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-full);
+    border-radius: 0;
     padding-inline: var(--sp-2);
   }
 
@@ -651,7 +651,7 @@ html:has(.exp-root) { font-size: 16px; }
     padding: var(--sp-3);
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    border-radius: 0;
     box-shadow: var(--shadow-lg);
   }
 
@@ -674,7 +674,7 @@ html:has(.exp-root) { font-size: 16px; }
     padding: var(--sp-1) var(--sp-2);
     background: none;
     border: 1px solid transparent;
-    border-radius: var(--radius-sm);
+    border-radius: 0;
     color: var(--text);
     font: inherit;
     text-align: start;
@@ -698,7 +698,7 @@ html:has(.exp-root) { font-size: 16px; }
     padding: var(--sp-2);
     background: none;
     border: 1px solid var(--border);
-    border-radius: var(--radius-full);
+    border-radius: 0;
     color: var(--text);
     font: inherit;
     cursor: pointer;
@@ -710,7 +710,7 @@ html:has(.exp-root) { font-size: 16px; }
     margin-inline: auto;
     padding: var(--sp-6);
     background: var(--surface);
-    border-radius: var(--radius-lg);
+    border-radius: 0;
   }
 
   .exp-welcome-body {
@@ -749,7 +749,7 @@ html:has(.exp-root) { font-size: 16px; }
     position: absolute;
     inset-inline: 0;
     block-size: 14vh;
-    border-radius: var(--radius-full);
+    border-radius: 0;
     background: var(--ink);
     transition: background-color var(--t-fast) var(--ease-ink);
   }
@@ -1281,7 +1281,7 @@ body.w369-exp-open .w369 {
     /* merged from the duplicate selector block stylelint caught
        (identical cascade — one selector, one seat) */
     max-inline-size: min(100%, 18rem);
-    border-radius: var(--r-xl);
+    border-radius: 0;
     padding: var(--sp-3) var(--sp-5);
     display: flex;
     flex-direction: column;
@@ -1433,7 +1433,7 @@ body.w369-exp-open .w369 {
   gap: var(--sp-2);
   min-block-size: 44px;
   padding-inline: var(--sp-4);
-  border-radius: var(--r-full);
+  border-radius: 0;
   font-family: var(--font-sans);
   font-size: var(--fs-chrome);
   font-weight: var(--fw-semibold);
@@ -1460,7 +1460,7 @@ body.w369-exp-open .w369 {
   gap: var(--sp-2);
   min-block-size: 10rem;
   padding: var(--sp-6);
-  border-radius: var(--r-xl);
+  border-radius: 0;
   text-align: start;
   cursor: pointer;
 }
@@ -1492,7 +1492,7 @@ body.w369-exp-open .w369 {
   inline-size: auto;
   min-inline-size: 9rem;
   padding: var(--sp-3) var(--sp-5);
-  border-radius: var(--r-xl);
+  border-radius: 0;
   background: var(--surface);
   box-shadow: var(--shadow-card);
 }
@@ -1501,7 +1501,7 @@ body.w369-exp-open .w369 {
   inline-size: 1.5rem;
   block-size: 1.5rem;
   padding: 0;
-  border-radius: var(--r-full);
+  border-radius: 0;
   border: 1.5px solid var(--gold);
   background: transparent;
 }
@@ -1917,7 +1917,7 @@ body.w369-exp-open .w369 {
   font-size: clamp(0.8125rem, 0.66vw, 0.85rem);  /* r410: 13px floor — «مطبوعة» is Arabic */
   color: var(--sp-accent);
   border: 1px solid currentColor;
-  border-radius: var(--r-full);
+  border-radius: 0;
   padding-inline: 0.55vw;
   flex: 0 0 auto;
 }

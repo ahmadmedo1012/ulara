@@ -20,7 +20,7 @@
   padding: var(--w-s3) var(--w-s4);
   background: var(--w-surface);
   border: 1px solid var(--w-line);
-  border-radius: var(--w-r-lg);
+  border-radius: 0;
   box-shadow: var(--w-shadow-1);
   rotate: -1.1deg;
 }
@@ -91,7 +91,7 @@
   margin: 0;
   accent-color: var(--w-amber);
   cursor: pointer;
-  border-radius: var(--w-r-sm, 6px);
+  border-radius: 0;
 }
 /* the ring is outline-only (r394 law: focus never mutates geometry) */
 .r4-path-range:focus-visible {
@@ -117,7 +117,7 @@
   justify-self: start;
   margin-block-start: 2px;
   padding: 1px var(--w-s2);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w2-ground-2, var(--w-amber-soft));
   color: var(--w2-ink-2, var(--w-ink));
   font-size: 0.75rem;

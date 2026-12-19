@@ -40,7 +40,7 @@
   padding: 6px;
   background: color-mix(in srgb, var(--w-surface) 86%, transparent);
   border: 1px solid var(--w-line);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   box-shadow: var(--w-shadow-2);
   backdrop-filter: blur(12px) saturate(1.1);
   -webkit-backdrop-filter: blur(12px) saturate(1.1);
@@ -52,7 +52,7 @@
   min-block-size: var(--w-touch);
   padding-inline: var(--w-s4);
   border: 0;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: transparent;
   color: var(--w2-ink-2, var(--w-ink));
   font: inherit;
@@ -70,8 +70,8 @@
   border-radius: 50%;
   background: var(--w-shape-peach);
 }
-.w2-story-tab-ico[data-role='teacher'] { background: var(--w-shape-sky); border-radius: 0; }
-.w2-story-tab-ico[data-role='admin']   { background: var(--w-shape-lilac); border-radius: 0; }
+.w2-story-tab-ico[data-role='teacher'] { background: var(--w-shape-sky); border-radius: 0;
+.w2-story-tab-ico[data-role='admin']   { background: var(--w-shape-lilac); border-radius: 0;
 .w2-story-tab[data-on] .w2-story-tab-ico { background: var(--w-ink-on-amber, var(--w-ink)); }
 
 /* ── 2 · the pin: a 220vh track whose inner scene holds still ─────── */
@@ -167,7 +167,7 @@
   position: relative;
   z-index: var(--r4-z-stage);
   block-size: clamp(440px, 56vh, 600px);
-  border-radius: var(--w-r-xl);
+  border-radius: 0;
   background: var(--w-surface);
   border: 1px solid color-mix(in srgb, var(--w-ink) 16%, var(--w-line));
   box-shadow: var(--w-shadow-3);
@@ -192,7 +192,7 @@
   padding: 9px 14px;
   background: var(--w-surface);
   border: 1px solid var(--w-line);
-  border-radius: var(--w-r-lg);
+  border-radius: 0;
   box-shadow: var(--w-shadow-2);
   color: var(--w2-ink-2, var(--w-ink));
   font-size: 0.8125rem;
@@ -212,7 +212,7 @@
   inset-block-end: 14px;
   inset-inline-end: 14px;
   padding: 2px var(--w-s2);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w2-ground-2, var(--w-amber-soft));
   color: var(--w2-ink-2, var(--w-ink));
   font-size: 0.75rem;
@@ -330,7 +330,7 @@
   content: 'محاضرتك الآن';
   margin-inline-start: 8px;
   padding: 1px var(--w-s2);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w-amber-soft);
   color: var(--w-amber-text);
   font-size: 13px;  /* r415: «محاضرتك الآن» carries Arabic — the 13px floor (was 11px); the twin .w2-skin-state already lifted r410 */
@@ -347,7 +347,7 @@
 .w2-skin-chips { display: flex; flex-wrap: wrap; gap: var(--w-s2); }
 .w2-skin-chip {
   padding: 3px var(--w-s3);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w2-ground-2, var(--w-amber-soft));
   color: var(--w2-ink-2, var(--w-ink));
   font-size: 0.75rem;
@@ -383,7 +383,7 @@
 }
 .w2-skin-state {
   padding: 1px var(--w-s2);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   font-size: 13px;  /* r410: «محاضرتك الآن» carries Arabic — the 13px floor (was 11px) */
   font-weight: 700;
   background: var(--w2-ground-2, var(--w-amber-soft));
@@ -403,7 +403,7 @@
   gap: 2px;
   padding: var(--w-s2);
   border: 1px solid var(--w-line);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   background: var(--w2-ground, var(--w-paper));
   text-align: center;
 }
@@ -421,7 +421,7 @@
 .w2-skin-bars i {
   display: block;
   block-size: 10px;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w-shape-sky);
 }
 .w2-skin-bars i[data-tone='ok'] { background: var(--w-ok); }

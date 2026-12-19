@@ -59,7 +59,7 @@
   inline-size: var(--w-s8);
   block-size: 2px;
   background: var(--w-amber);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
 }
 .w2-inkstage .ink-title {
   color: var(--w-paper);
@@ -215,7 +215,7 @@
   display: block;
   inline-size: var(--w-s7);
   block-size: 3px;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w-amber);
   margin-block-end: var(--w-s3);
 }

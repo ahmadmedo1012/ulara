@@ -14,7 +14,7 @@
    Retires: the charcoal ink wipe (.nav-fill scaleX, chrome.css §2), the
    2px accent tick (.nav-item.on::before, polish.css), the surface-step
    active and the charcoal hover wash (layout.css R319 pair). */
-.has-shell .nav-item { border-radius: var(--r-full); }
+.has-shell .nav-item { border-radius: 0; }
 
 /* The --_bg/--_fg pair alone is NOT enough here: world.css's r368
    sweep twin (.nav-item.on { background: var(--accent-soft) }, the
@@ -85,7 +85,7 @@
      short seat in the band. */
   min-block-size: var(--w-touch, 44px);
   padding-inline: var(--sp-3);
-  border-radius: var(--r-full);
+  border-radius: 0;
   border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
   background: color-mix(in srgb, var(--gold) 12%, transparent);
   /* 70% gold-ink toward the page ink: measured 6.4:1 on the chip's
@@ -121,7 +121,7 @@
    Retires: the 2px accent top rule (.bottom-nav-item.active::before,
    notifications.css R319) — the rail's amber pill grammar, compressed
    to the dock's register (icon + label in gold-ink, bolder label). */
-.has-shell .bottom-nav-item { border-radius: var(--r-md); }
+.has-shell .bottom-nav-item { border-radius: 0; }
 .has-shell .bottom-nav-item[aria-current="page"],
 .has-shell .bottom-nav-item.active {
   --_fg: var(--gold-ink);
@@ -139,8 +139,8 @@
    the surface-2 selected step. Hover stays the quiet surface step —
    the r305 conservation holds (the signal belongs to the committed
    cursor row, not to a passing pointer). */
-.has-shell .search-dropdown { border-radius: var(--r-xl); }
-.has-shell .search-row { border-radius: var(--r-full); }
+.has-shell .search-dropdown { border-radius: 0; }
+.has-shell .search-row { border-radius: 0; }
 .has-shell .search-row::before { content: none; }
 .has-shell .search-row.active,
 .has-shell .search-row[aria-selected="true"] {
@@ -168,7 +168,7 @@
    document.body by the anchored primitive, so every rule in this
    section scopes to .notification-panel, never .has-shell — the
    batch-2 capture proved the .has-shell variants match nothing. */
-.notification-panel { border-radius: var(--r-xl); }
+.notification-panel { border-radius: 0; }
 .notification-panel .notif-item.unread .notif-item-title {
   font-weight: var(--fw-bold);
   color: var(--text);
@@ -196,8 +196,8 @@
 @media (max-width: 920px) {
 
   .has-shell .sidebar {
-    border-start-end-radius: var(--r-xl);
-    border-end-end-radius: var(--r-xl);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
   }
   /* grouped pill rows: the R319 hairline-separated square cells and
      the mono [NN] gutter counter (layout.css, the drafting grammar's

@@ -99,7 +99,7 @@ html:has(.w2-root) { font-size: 16px; }
   min-block-size: var(--w-control-h);
   padding-inline: var(--w-s6);
   border: none;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   font-family: var(--w2-body);
   font-size: var(--w-fs-body, 1rem);
   font-weight: 600;
@@ -193,7 +193,7 @@ html:has(.w2-root) { font-size: 16px; }
   color: var(--w-royal);
   text-decoration: none;
   font-weight: 600;
-  border-radius: var(--w-r-xs);
+  border-radius: 0;
   padding: var(--w-s1) 0;
   /* the touch floor (the sweep's SMALL_TAP_TARGETS P1: measured 37px
      tall at 390) — padding grows the invisible seat, the text never
@@ -213,7 +213,7 @@ html:has(.w2-root) { font-size: 16px; }
   align-items: center;
   gap: var(--w-s1);
   padding: var(--w-s1) var(--w-s3);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w2-ground-2);
   color: var(--w2-ink-2);
   font-size: var(--w-fs-caption, 0.8125rem);
@@ -297,7 +297,7 @@ html:has(.w2-root) { font-size: 16px; }
   transform: scaleX(0);
   transform-origin: inline-start;
   background: var(--w-amber);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
 }
 
 .w2-wordmark {
@@ -334,7 +334,7 @@ html:has(.w2-root) { font-size: 16px; }
   font-weight: 500;
   font-size: var(--w-fs-body, 1rem);
   padding: var(--w-s2) var(--w-s3);
-  border-radius: var(--w-r-sm);
+  border-radius: 0;
   transition: color var(--w-dur-fast) var(--w-ease-out), background-color var(--w-dur-fast) var(--w-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -352,7 +352,7 @@ html:has(.w2-root) { font-size: 16px; }
   color: var(--w2-ink);
   background: var(--w2-ground-2);
   border: none;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   min-block-size: 44px;
   padding-inline: var(--w-s5);
   cursor: pointer;
@@ -424,7 +424,7 @@ html:has(.w2-root) { font-size: 16px; }
   text-decoration: none;
   font-size: var(--w-fs-lead, 1.1875rem);
   font-weight: 600;
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   transition: background-color var(--w-dur-fast) var(--w-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -445,7 +445,7 @@ html:has(.w2-root) { font-size: 16px; }
   color: var(--w2-ink);
   background: var(--w2-ground-2);
   border: none;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   min-block-size: 44px;
   padding-inline: var(--w-s5);
   cursor: pointer;
@@ -540,7 +540,7 @@ html:has(.w2-root) { font-size: 16px; }
 }
 .w2-hero-sample {
   padding: 2px var(--w-s2);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w2-ground-2);
   color: var(--w2-ink-2);
   font-weight: 600;
@@ -621,8 +621,8 @@ html:has(.w2-root) { font-size: 16px; }
 .w2-windows, .w2-pillars, .w2-institutions, .w2-principles, .w2-faq, .w2-journey {
   position: relative;
   padding-block: var(--w-s8);
-  border-start-start-radius: var(--w-r-xl);
-  border-start-end-radius: var(--w-r-xl);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
   margin-block-start: calc(-1 * var(--w-s5));
   box-shadow: 0 -8px 24px -20px color-mix(in srgb, var(--w-ink) 25%, transparent);
 }
@@ -675,7 +675,7 @@ html:has(.w2-root) { font-size: 16px; }
   gap: var(--w-s3);
   padding: var(--w-s3) var(--w-s4);
   background: var(--w-surface);
-  border-radius: var(--w-r-xl) var(--w-r-xl) 0 0;
+  border-radius: 0 0 0;
   box-shadow: var(--w-shadow-2);
 }
 .w2-window-dots { display: inline-flex; gap: 6px; }
@@ -691,7 +691,7 @@ html:has(.w2-root) { font-size: 16px; }
   font-size: var(--w-fs-caption, 0.8125rem);
   color: var(--w2-ink-3);
   background: var(--w2-ground-2);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   padding: 2px var(--w-s3);
   direction: ltr;
 }
@@ -725,7 +725,7 @@ html:has(.w2-root) { font-size: 16px; }
   color: var(--w2-ink-2);
   background: var(--w2-ground-2);
   border: none;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   padding: 0 var(--w-s4);
   /* the touch floor (the sweep's SMALL_TAP_TARGETS P1: measured 40px) */
   min-block-size: var(--w-touch, 44px);
@@ -749,7 +749,7 @@ html:has(.w2-root) { font-size: 16px; }
 
 .w2-window-body {
   background: var(--w-surface-2);
-  border-radius: 0 0 var(--w-r-xl) var(--w-r-xl);
+  border-radius: 0;
   box-shadow: var(--w-shadow-2);
   padding: var(--w-s5);
   min-block-size: 380px;
@@ -788,7 +788,7 @@ html:has(.w2-root) { font-size: 16px; }
 }
 .w2-kpi {
   background: var(--w-surface);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   padding: var(--w-s4);
   display: grid;
   gap: var(--w-s1);
@@ -806,7 +806,7 @@ html:has(.w2-root) { font-size: 16px; }
   align-items: center;
   gap: var(--w-s3);
   background: var(--w-surface);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   padding: var(--w-s3) var(--w-s4);
   box-shadow: var(--w-shadow-1);
   transition: transform var(--w-dur-fast) var(--w-ease-out), box-shadow var(--w-dur-fast) var(--w-ease-out);
@@ -853,7 +853,7 @@ html:has(.w2-root) { font-size: 16px; }
 
 .w2-window .w2-progress {
   block-size: 12px;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w2-ground-2);
   overflow: hidden;
 }
@@ -879,7 +879,7 @@ html:has(.w2-root) { font-size: 16px; }
   align-items: center;
   gap: var(--w-s3);
   background: var(--w-surface);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   padding: var(--w-s3) var(--w-s4);
   box-shadow: var(--w-shadow-1);
 }
@@ -888,7 +888,7 @@ html:has(.w2-root) { font-size: 16px; }
 .w2-option-letter {
   inline-size: 32px;
   block-size: 32px;
-  border-radius: var(--w-r-sm);
+  border-radius: 0;
   display: grid;
   place-items: center;
   background: var(--w2-ground-2);
@@ -906,7 +906,7 @@ html:has(.w2-root) { font-size: 16px; }
   gap: var(--w-s3);
   align-items: center;
   padding: var(--w-s3) var(--w-s4);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   background: var(--w-surface);
   font-size: var(--w-fs-caption, 0.8125rem);
 }
@@ -930,7 +930,7 @@ html:has(.w2-root) { font-size: 16px; }
 }
 .w2-pillar {
   background: var(--w-surface);
-  border-radius: var(--w-r-lg);
+  border-radius: 0;
   padding: var(--w-s6) var(--w-s5);
   display: flex;
   flex-direction: column;
@@ -981,7 +981,7 @@ html:has(.w2-root) { font-size: 16px; }
 }
 .w2-inst-card {
   background: var(--w-surface);
-  border-radius: var(--w-r-lg);
+  border-radius: 0;
   padding: var(--w-s6) var(--w-s5);
   display: flex;
   flex-direction: column;
@@ -996,7 +996,7 @@ html:has(.w2-root) { font-size: 16px; }
 .w2-inst-mark {
   inline-size: 52px;
   block-size: 52px;
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   display: grid;
   place-items: center;
   background: var(--w-shape-peach);
@@ -1022,7 +1022,7 @@ html:has(.w2-root) { font-size: 16px; }
 /* stage2 batch-1: inline text links carry the touch floor like
    .w2-quiet-link — measured 19px tall (68x19) at the caption size;
    the padding grows the seat, the text never moves. */
-.w2-inst-fine a { color: var(--w-royal); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-block-size: var(--w-touch, 44px); padding-block: var(--w-s1); border-radius: var(--w-r-xs); }
+.w2-inst-fine a { color: var(--w-royal); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-block-size: var(--w-touch, 44px); padding-block: var(--w-s1); border-radius: 0; }
 @media (hover: hover) and (pointer: fine) {
   .w2-inst-fine a:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
@@ -1055,7 +1055,7 @@ html:has(.w2-root) { font-size: 16px; }
 .w2-principles-list p { color: var(--w2-ink-2); }
 .w2-principles-list li {
   background: var(--w-surface);
-  border-radius: var(--w-r-lg);
+  border-radius: 0;
   padding: var(--w-s5);
   box-shadow: var(--w-shadow-1);
 }
@@ -1076,7 +1076,7 @@ html:has(.w2-root) { font-size: 16px; }
 }
 .w2-faq-item {
   background: var(--w-surface);
-  border-radius: var(--w-r-lg);
+  border-radius: 0;
   box-shadow: var(--w-shadow-1);
   overflow: hidden;
   transition: box-shadow var(--w-dur-base) var(--w-ease-out);
@@ -1150,7 +1150,7 @@ html:has(.w2-root) { font-size: 16px; }
   padding-block: var(--w-s6);
   color: var(--w2-ink-2);
 }
-.w2-faq-more a { color: var(--w-royal); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-block-size: var(--w-touch, 44px); padding-block: var(--w-s1); border-radius: var(--w-r-xs); }
+.w2-faq-more a { color: var(--w-royal); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-block-size: var(--w-touch, 44px); padding-block: var(--w-s1); border-radius: 0; }
 @media (hover: hover) and (pointer: fine) {
   .w2-faq-more a:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
@@ -1158,8 +1158,8 @@ html:has(.w2-root) { font-size: 16px; }
 /* ── 11 · footer ───────────────────────────────────────────────── */
 
 .w2-footer {
-  border-start-start-radius: var(--w-r-xl);
-  border-start-end-radius: var(--w-r-xl);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
   margin-block-start: calc(-1 * var(--w-s5));
   background: var(--w2-ink);
   color: var(--w-paper);
@@ -1216,7 +1216,7 @@ html:has(.w2-root) { font-size: 16px; }
      padding grows the invisible seat only (caption line ~18px +
      2×16px = 50, over the floor). */
   padding-block: calc(var(--w-s3) + var(--w-s1));
-  border-radius: var(--w-r-xs);
+  border-radius: 0;
   transition: opacity var(--w-dur-fast) var(--w-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -1344,7 +1344,7 @@ html:has(.w2-root) { font-size: 16px; }
   background: var(--w2-ink);
   color: var(--w-paper);
   padding: var(--w-s3) var(--w-s5);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   text-decoration: none;
   font-weight: 600;
   transform: translateY(-200%);

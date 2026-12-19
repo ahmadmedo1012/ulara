@@ -31,7 +31,7 @@
 .w2-story-light {
   position: absolute;
   inset: 0;
-  border-radius: var(--w-r-xl);
+  border-radius: 0;
   background:
     radial-gradient(58% 52% at 62% 34%,
       color-mix(in srgb, var(--w-amber) 18%, transparent) 0%,
@@ -43,7 +43,7 @@
 .w2-story-grain {
   position: absolute;
   inset: 0;
-  border-radius: var(--w-r-xl);
+  border-radius: 0;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
   opacity: 0.05;
@@ -135,7 +135,7 @@
     translateY(calc(26px * (1 - var(--rise))))
     scale(calc(0.94 + 0.06 * var(--rise)));
   box-shadow: 0 44px 90px -46px color-mix(in srgb, var(--w-ink) 48%, transparent);
-  border-radius: var(--w-r-lg);
+  border-radius: 0;
 }
 
 /* ── 4 · phones: the stacked pair keeps the paper look, drops the

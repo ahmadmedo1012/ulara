@@ -104,7 +104,7 @@
 .r4-window {
   background: var(--w-surface);
   border: 1px solid var(--w-line-strong);
-  border-radius: var(--w-r-xl);
+  border-radius: 0;
   box-shadow: var(--w-shadow-3);
   padding: var(--w-s5) var(--w-s6);
   text-align: start;
@@ -217,7 +217,7 @@
 .stage-cursor-label {
   position: absolute;
   padding: 7px 14px;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w-ink);
   color: var(--w-paper);
   font-size: 12px;

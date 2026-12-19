@@ -173,7 +173,7 @@
   display: block;
   block-size: 3px;
   inline-size: 100%;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w2-ground-2);
   margin-block-start: var(--w-s1);
   overflow: hidden;
@@ -227,7 +227,7 @@
   gap: var(--w-s2);
   background: var(--w-surface);
   border: 1px solid var(--w-line-strong);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   padding: var(--w-s2) var(--w-s3);
   box-shadow: var(--w-shadow-2);
   color: var(--w2-ink);
@@ -307,7 +307,7 @@
 .w2-motion-stage {
   position: relative;
   background: var(--w-surface);
-  border-radius: var(--w-r-lg);
+  border-radius: 0;
   box-shadow: var(--w-shadow-1);
   padding: var(--w-s5);
   overflow: hidden;
@@ -331,7 +331,7 @@
   min-inline-size: 88px;
   min-block-size: 36px;
   padding-inline: var(--w-s3);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w-ink);
   color: var(--w-paper);
   font-weight: 700;
@@ -385,7 +385,7 @@
   border: 2.5px solid var(--w-ink);
   /* r438 census: the raw 28px snapped to the world ladder's nearest rung
      (the r437 institutions-card precedent). */
-  border-radius: var(--w-r-xl);
+  border-radius: 0;
   background: var(--w-paper);
   overflow: hidden;
   box-shadow: var(--w-shadow-2);
@@ -419,7 +419,7 @@
   display: grid;
   gap: 2px;
   background: var(--w-surface);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   padding: var(--w-s2);
   box-shadow: var(--w-shadow-1);
   /* r410: px floors — the flow demo also mounts on /app OUTSIDE the
@@ -434,7 +434,7 @@
   align-items: center;
   gap: var(--w-s2);
   background: var(--w-surface);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   padding: var(--w-s2) var(--w-s3);
   box-shadow: var(--w-shadow-1);
 }
@@ -460,7 +460,7 @@
 .w2-flow-row span { font-size: 13px; color: var(--w2-ink-3); }  /* r410: px floors — «حضور» / «09:00 · قاعة A2» carry Arabic; 13px = the caption floor, root-independent */
 .w2-flow-progress {
   block-size: 10px;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w2-ground-2);
   overflow: hidden;
 }
@@ -485,7 +485,7 @@
   gap: var(--w-s2);
   background: var(--w-surface);
   border: 1px solid var(--w-line-strong);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   padding: var(--w-s2) var(--w-s3);
   box-shadow: var(--w-shadow-2);
   font-size: 0.75rem;
@@ -493,7 +493,7 @@
   opacity: 0;
   transform: translateY(120%);
 }
-.w2-flow-toast-dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--w-ok); flex: none; }
+.w2-flow-toast-dot { inline-size: 8px; block-size: 8px; border-radius: 0; }
 .w2-flow-phone[data-life-on='true'] .w2-flow-toast {
   animation: w2-flow-toast var(--flow-loop) var(--w-ease-in-out) infinite;
   animation-delay: 10.2s;
@@ -536,7 +536,7 @@
 .w2-lp {
   margin: 0;
   background: var(--w-surface);
-  border-radius: var(--w-r-lg);
+  border-radius: 0;
   box-shadow: var(--w-shadow-1);
   overflow: hidden;
   display: flex;
@@ -598,8 +598,8 @@
   block-size: 84px;
   overflow: hidden;
 }
-.w2-lp-ground-a { background: var(--w2-ground); border-radius: var(--w-r-lg) var(--w-r-lg) 0 0; }
-.w2-lp-ground-b { background: var(--w2-ground-2); border-radius: 0 0 var(--w-r-lg) var(--w-r-lg); }
+.w2-lp-ground-a { background: var(--w2-ground); border-radius: 0; }
+.w2-lp-ground-b { background: var(--w2-ground-2); border-radius: 0; }
 .w2-lp-ground-a svg { translate: 0 14px; }
 .w2-lp-ground-b svg { translate: 0 -14px; }
 

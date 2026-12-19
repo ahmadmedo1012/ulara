@@ -56,7 +56,7 @@
 /* ── tactile buttons (the contract press recipes) ──────────────── */
 .w369 .w369-btn {
   min-block-size: 48px;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   border: none;
   font-weight: 600;
   box-shadow: var(--w-press-quiet);
@@ -135,7 +135,7 @@
 .w369 .p369-t5 { background: transparent; }
 
 .w369 :is(.p369-card, .cs-card, .lg-card) {
-  border-radius: var(--w-r-lg);
+  border-radius: 0;
   box-shadow: var(--w-shadow-1);
   background: var(--w-surface);
   border: 1px solid var(--w-line);
@@ -147,7 +147,7 @@
 /* the numbered section marks — world chips instead of gold rules */
 .w369 .p369-num,
 .w369 .w369-num {
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w-amber-soft);
   color: var(--w-amber-deep);
   font-family: var(--font-display);
@@ -184,15 +184,15 @@
 /* ── the ground ladder for long pages — paper-2 sheet sections ─── */
 .w369 .p369-band,
 .w369 .p369-section {
-  border-start-start-radius: var(--w-r-xl);
-  border-start-end-radius: var(--w-r-xl);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
   background: var(--w-paper-2);
 }
 
 /* ── the scroll spine — world ink/amber ─────────────────────────── */
 .w369 :is(.spine-rail, .w369-rail) { color: var(--w-ink-3); }
 .w369 :is(.spine-chip, .w369-chip) {
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
   background: var(--w-surface);
   box-shadow: var(--w-shadow-1);
   color: var(--w-ink-2);
@@ -211,7 +211,7 @@
 .w369 textarea,
 .w369 select {
   font-size: var(--fs-body-lg);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   border: 1px solid var(--w-line-strong);
   background: var(--w-surface);
   color: var(--w-ink);
@@ -242,7 +242,7 @@
 .w369 .auth-demo-hint {
   max-block-size: none;
   overflow: visible;
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   border: 1px solid var(--w-line);
   background: var(--w-surface-2);
 }
@@ -250,7 +250,7 @@
   max-block-size: 240px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: var(--w-r-sm);
+  border-radius: 0;
 }
 .w369 .auth-demo-row code,
 .w369 .auth-demo-row .lg-mono {
@@ -263,7 +263,7 @@
 }
 /* Match the LTR password field so the eye and reserved padding share
    the same logical end, even on an RTL page. */
-.w369 .auth-input { border-radius: var(--w-r-md); }
+.w369 .auth-input { border-radius: 0; }
 .w369 .auth-input-wrap.has-toggle { direction: ltr; }
 .w369 .auth-input-wrap.has-toggle .auth-input { padding-inline-end: 56px; }
 .w369 .auth-input-wrap.has-toggle .auth-input-toggle { inset-inline-end: 6px; }
@@ -346,7 +346,7 @@
     gap: var(--w-s1);
     background: var(--w-surface);
     border: 1px solid var(--w-line);
-    border-radius: var(--w-r-lg);
+    border-radius: 0;
     box-shadow: var(--w-shadow-1);
     padding: var(--w-s4) var(--w-s5);
   }
@@ -359,7 +359,7 @@
 /* ── P7 · edge-page action rhythm — one control grammar ─────────── */
 .w369 .p369-t5 :is(.w369-btn, .nf-actions a, .err-actions a) {
   min-block-size: 48px;
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
 }
 .w369 .nf-actions,
 .w369 .p369-t5 .nf-actions,

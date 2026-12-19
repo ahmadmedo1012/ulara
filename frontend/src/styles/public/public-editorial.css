@@ -33,7 +33,7 @@
        a contents rail is chrome, it must occlude cleanly. */
     background: var(--surface);
     border: 1px solid var(--rule);
-    border-radius: var(--r-xl, 16px);
+    border-radius: 0;
     box-shadow: var(--shadow-card);
     --r405-toc-z: 40;
     z-index: var(--r405-toc-z);
@@ -61,7 +61,7 @@
     gap: var(--sp-3);
     min-block-size: 44px;
     padding-inline: var(--sp-4);
-    border-radius: var(--r-lg, 12px);
+    border-radius: 0;
     color: var(--text-secondary);
     font-size: var(--fs-sm);
     line-height: var(--lh-snug, 1.45);
@@ -76,7 +76,7 @@
     flex: none;
     inline-size: 3px;
     block-size: 18px;
-    border-radius: var(--r-full, 999px);
+    border-radius: 0;
     background: transparent;
     transition: background-color var(--motion-duration-short) var(--ease-out);
   }
@@ -114,7 +114,7 @@
 
 /* ── Callout — the honest note, one seat per section ─────────────── */
 .w369 .r405-callout {
-  border-radius: var(--r-2xl, 20px);
+  border-radius: 0;
   background: var(--surface);
   border: 1px solid var(--rule);
   border-inline-start: 3px solid var(--gold-ink);
@@ -172,7 +172,7 @@
   padding: var(--sp-3) var(--sp-4);
   background: var(--surface);
   border: 1px solid var(--rule);
-  border-radius: var(--r-xl, 16px);
+  border-radius: 0;
   box-shadow: var(--shadow-card);
   text-decoration: none;
   transition: transform var(--motion-duration-short) var(--ease-out),
@@ -251,7 +251,7 @@
   padding: var(--sp-4);
   background: var(--surface);
   border: 1px solid var(--rule);
-  border-radius: var(--r-xl, 16px);
+  border-radius: 0;
   box-shadow: var(--shadow-card);
 }
 .w369 .r405-role-icon {
@@ -308,7 +308,7 @@
   padding: var(--sp-5) var(--sp-5) var(--sp-4);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--r-2xl, 20px);
+  border-radius: 0;
   box-shadow: var(--shadow-card);
   overflow: hidden;
 }
@@ -370,7 +370,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  border-radius: var(--r-full, 999px);
+  border-radius: 0;
   /* r424-a · A12: card elevation — the flat pill vanished into the
      paper ground (measured in the A12 before-shots); the focus ring
      replaces the shadow while focused, never stacks under it. */
@@ -395,7 +395,7 @@
   /* r424-a · A12: the end padding reserves the shortcut-hint /
      clear cluster (44px seat) so typed text never slides under it. */
   padding-inline: calc(var(--sp-4) * 2 + 8px) calc(var(--sp-4) + 48px);
-  border-radius: var(--r-full, 999px);
+  border-radius: 0;
   border: 1px solid var(--rule);
   background: var(--surface);
   color: var(--text);
@@ -453,7 +453,7 @@
   line-height: 1.5;
   padding-inline: var(--sp-2);
   border: 1px solid var(--rule);
-  border-radius: var(--r-sm, 8px);
+  border-radius: 0;
   background: var(--surface);
   color: var(--text-muted);
 }
@@ -468,7 +468,7 @@
   min-block-size: 44px;
   padding: 0;
   border: 0;
-  border-radius: var(--r-full, 999px);
+  border-radius: 0;
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -528,7 +528,7 @@
   gap: var(--sp-2);
   min-block-size: 45px;
   padding-inline: var(--sp-4);
-  border-radius: var(--r-full, 999px);
+  border-radius: 0;
   border: 1px solid var(--rule);
   background: var(--surface);
   color: var(--text-secondary);
@@ -586,7 +586,7 @@
   color: var(--text-secondary);
   background: var(--surface);
   border: 1px solid var(--rule);
-  border-radius: var(--r-2xl, 20px);
+  border-radius: 0;
   box-shadow: var(--shadow-card);
 }
 .w369 .r405-help-empty-icon {
@@ -595,7 +595,7 @@
   justify-content: center;
   inline-size: 56px;
   block-size: 56px;
-  border-radius: var(--r-full, 999px);
+  border-radius: 0;
   border: 1px solid color-mix(in srgb, var(--gold-ink) 35%, transparent);
   background: color-mix(in srgb, var(--gold) 12%, var(--surface));
   color: var(--gold-ink);
@@ -655,7 +655,7 @@
   padding: var(--sp-5);
   background: var(--surface);
   border: 1px solid var(--rule);
-  border-radius: var(--r-2xl, 20px);
+  border-radius: 0;
   box-shadow: var(--shadow-card);
 }
 @media (min-width: 780px) {
@@ -676,7 +676,7 @@
   gap: var(--sp-2);
   background: var(--surface);
   border: 1px solid var(--rule);
-  border-radius: var(--r-2xl, 20px);
+  border-radius: 0;
 }
 .w369 .r405-notyet li {
   display: flex;
@@ -691,7 +691,7 @@
 .w369 .r405-help-still {
   margin-block: var(--sp-6) 0;
   padding: var(--sp-4) var(--sp-5);
-  border-radius: var(--r-2xl, 20px);
+  border-radius: 0;
   background: color-mix(in srgb, var(--gold) 7%, var(--surface));
   color: var(--text-secondary);
   border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
@@ -720,7 +720,7 @@
   padding: var(--sp-2) var(--sp-4);
   background: var(--surface);
   border: 1px solid var(--rule);
-  border-radius: var(--r-lg, 12px);
+  border-radius: 0;
   text-decoration: none;
   color: var(--text);
   font-size: var(--fs-sm);
@@ -738,7 +738,7 @@
   padding: var(--sp-4) var(--sp-5);
   background: color-mix(in srgb, var(--gold) 8%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
-  border-radius: var(--r-2xl, 20px);
+  border-radius: 0;
 }
 .w369 .r405-install-copy { margin: 0; flex: 1 1 260px; color: var(--text-secondary); }
 

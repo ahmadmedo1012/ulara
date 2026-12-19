@@ -22,7 +22,7 @@
   block-size: var(--w-s1);
   margin-block-end: var(--w-s3);
   background: var(--w-amber);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
 }
 .college-page .inx-head {
   position: relative;
@@ -40,7 +40,7 @@
 .w369 .r405-callout,
 .w369 .r405-linkrow {
   border-color: var(--w-line-strong);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   box-shadow: var(--w-shadow-1);
 }
 
@@ -48,7 +48,7 @@
 .college-page .guest-cta-band {
   background: var(--w-surface);
   border: 1px solid var(--w-line-strong);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   box-shadow: var(--w-shadow-1);
 }
 .college-page .guest-cta-note {

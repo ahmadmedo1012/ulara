@@ -47,7 +47,7 @@
    the head's bottom rule. */
 .has-shell .sg-section {
   border: 1px solid var(--rule);
-  border-radius: var(--r-xl);
+  border-radius: 0;
   background: var(--surface);
   box-shadow: var(--shadow-card);
   overflow: clip;
@@ -95,9 +95,9 @@
 .has-shell input[type="time"],
 .has-shell textarea,
 .has-shell select {
-  border-radius: var(--r-md);
+  border-radius: 0;
 }
-.has-shell .table-wrap { border-radius: var(--r-lg); }
+.has-shell .table-wrap { border-radius: 0; }
 .has-shell .sg-section .table-wrap {
   border: 0;
   border-radius: 0;
@@ -142,7 +142,7 @@
   gap: var(--sp-1);
   padding: var(--sp-3) var(--sp-2);
   border: 1px solid transparent;
-  border-radius: var(--r-lg);
+  border-radius: 0;
   background: transparent;
   min-block-size: 44px;
   cursor: default;
@@ -261,7 +261,7 @@
   margin: 0;
   padding: 10px var(--sp-4, 16px);
   border: 1px solid var(--border);
-  border-radius: var(--r-full);
+  border-radius: 0;
   background: var(--surface);
   box-shadow: var(--shadow-card);
   position: relative;
@@ -271,7 +271,7 @@
   width: 10px;
   height: 10px;
   flex: 0 0 auto;
-  border-radius: var(--r-full);
+  border-radius: 0;
   background: var(--gold);
   animation: g369-celebrate-halo var(--t-slower) var(--ease) var(--t-micro) both;
 }
