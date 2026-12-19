@@ -84,7 +84,8 @@
   border-radius: var(--r-full);
   background: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-pop);
+  box-shadow: none;
+
   font-size: var(--fs-xs);
   color: var(--text-secondary);
   max-inline-size: min(60vw, 34rem);

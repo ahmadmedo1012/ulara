@@ -107,7 +107,7 @@
   .r305rp-band {
     background: var(--surface-2);
     border: 1px solid var(--rule);
-    border-radius: var(--r-lg);
+    border-radius: 0;
   }
   .r305rp-band--deep {
     background: var(--neutral-900);
@@ -322,7 +322,7 @@
     border: 0;
     border-block-end: 1px solid var(--surface-divider);
     border-inline-start: 2px solid transparent;
-    border-radius: var(--r-md);
+    border-radius: 0;
     cursor: pointer;
     font-family: inherit;
     transition: background var(--t-fast) var(--ease);
@@ -380,7 +380,7 @@
      body:has(.r305rp) per the §9 contract. */
   .r305rp .rs-review-work.r305rp-rev-work {
     border: 1px solid var(--rule);
-    border-radius: var(--r-lg);
+    border-radius: 0;
     background: var(--surface);
     box-shadow: none;
     position: sticky;
@@ -654,7 +654,7 @@
   .r305rp .chat-bubble {
     max-inline-size: min(72ch, 100%);
     padding: var(--sp-3) var(--sp-4);
-    border-radius: var(--r-lg);
+    border-radius: 0;
     background: var(--surface-2);
     border: 1px solid var(--surface-border);
     font-size: var(--fs-body);
@@ -670,7 +670,7 @@
   .r305rp .ai-bubble-skeleton {
     background: var(--surface-2);
     border: 1px solid var(--surface-border);
-    border-radius: var(--r-lg);
+    border-radius: 0;
     padding: var(--sp-3) var(--sp-4);
     max-inline-size: min(72ch, 100%);
   }
@@ -820,7 +820,7 @@
     font-size: var(--fs-sm);
     border: 1px solid var(--surface-border);
     background: var(--surface-2);
-    border-radius: var(--r-sm);
+    border-radius: 0;
     padding: var(--sp-1) var(--sp-2-5);
     gap: var(--sp-1-5);
     align-items: center;

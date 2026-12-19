@@ -248,7 +248,7 @@
   min-block-size: var(--sp-13);
   margin-block-start: var(--sp-4);
   border: 1px dashed var(--app-line);
-  border-radius: var(--r-md);
+  border-radius: 0;
   overflow: hidden;
 }
 .r323d-stack-stage .r323d-stackdemo-banner,

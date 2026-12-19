@@ -46,7 +46,8 @@
   background: var(--w-paper-2);
   color: var(--w-ink);
   border-inline-end: 1px solid var(--w-line);
-  box-shadow: var(--w-shadow-1);
+  box-shadow: none;
+
   /* the collapse re-seats INSTANTLY, by law (4-A11 P2-10 / the motion
      gate: layout-property animation = reflow on interaction). The
      retired inline-size ease also spilled the slab over the page for
@@ -133,7 +134,8 @@
   place-items: center;
   border-radius: 50%;
   background: color-mix(in srgb, var(--w-shape-peach) 40%, var(--w-ink));
-  box-shadow: var(--w-shadow-1);
+  box-shadow: none;
+
 }
 /* the rotating dashed amber arc — ambient, transform-only, RM-still */
 .has-shell .sb-medal-ring {
@@ -210,7 +212,7 @@
   content: '';
   inline-size: 3px;
   block-size: 12px;
-  border-radius: 2px;
+  border-radius: 0;
   background: color-mix(in srgb, var(--w-amber) 75%, transparent);
   margin-inline-end: 2px;
   flex: none;
@@ -292,7 +294,8 @@
   top: 0;
   border-radius: var(--w-r-pill);
   background: color-mix(in srgb, var(--w-amber) 92%, var(--w-paper));
-  box-shadow: var(--w-shadow-1), var(--w-press-primary, 0 2px 0 color-mix(in srgb, var(--w-amber-deep) 45%, transparent));
+  box-shadow: none;
+
   transform: translateY(var(--sb-pill-y, 0px));
   opacity: 0;
   pointer-events: none;
@@ -331,7 +334,7 @@
 /* ── §5 · RAIL (collapsed) — the key becomes an edge slab ─────── */
 html[data-sidebar-collapsed] .has-shell .sb-pill {
   inset-inline: 12px;
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   background: color-mix(in srgb, var(--w-amber) 88%, var(--w-paper));
 }
 html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
@@ -393,7 +396,7 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   inline-size: var(--w-touch);
   block-size: var(--w-touch);
   flex: none;
-  border-radius: var(--w-r-sm);
+  border-radius: 0;
   color: var(--w-ink-2);
   transition: background-color var(--r404-t-fast) var(--w-ease-out), color var(--r404-t-fast) var(--w-ease-out);
 }
@@ -474,7 +477,7 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   block-size: 44px;
   display: inline-grid;
   place-items: center;
-  border-radius: var(--w-r-sm);
+  border-radius: 0;
   border: 1px solid transparent;
   background: transparent;
   color: var(--w-ink-2);
@@ -607,7 +610,7 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
 
 /* ── §10 · SKELETONS — shaped like the page, shimmering on the clock ─ */
 .has-shell .skeleton {
-  border-radius: var(--w-r-sm);
+  border-radius: 0;
   background: color-mix(in srgb, var(--w-ink) 7%, transparent);
   animation: r404-skel-shimmer var(--life-shimmer) var(--w-ease-in-out) infinite;
 }
@@ -624,13 +627,14 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-block-start: 1px solid var(--w-line);
-  box-shadow: 0 -8px 24px color-mix(in srgb, var(--w-ink) 8%, transparent);
+  box-shadow: none;
+
 }
 .has-shell .r404-dock-pill {
   position: absolute;
   block-size: calc(100% - 12px);
   inset-block-start: 6px;
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   background: color-mix(in srgb, var(--w-amber) 18%, transparent);
   transform: translateX(var(--r404-dock-x, 0px));
   opacity: 0;

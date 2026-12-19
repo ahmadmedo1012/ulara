@@ -880,7 +880,7 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0; }  /* r410: Arabic joining is s
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
   border: 1px solid var(--rule);
-  border-radius: var(--r-md);
+  border-radius: 0;
   background: transparent;
 }
 .stat-cell {

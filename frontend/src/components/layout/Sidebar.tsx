@@ -446,7 +446,7 @@ export function Sidebar() {
                     letterSpacing: 'inherit',
                     cursor: 'pointer',
                     textAlign: 'start',
-                    borderRadius: 'var(--r-sm)',
+                    borderRadius: 0,
                   }}
                 >
                   <span style={{ flex: 1, textAlign: 'start', minWidth: 0 }}>{g.label}</span>

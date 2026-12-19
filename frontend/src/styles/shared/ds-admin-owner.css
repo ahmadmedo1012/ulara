@@ -167,7 +167,7 @@
 /* The ledger band — restrained corner (r-lg, not the r-xl hero frame)
    and the fine outline. Cells keep the internal hairline dividers. */
 .r305ao .stat-strip {
-  border-radius: var(--r-lg);
+  border-radius: 0;
   border-color: var(--rule);
 }
 /* Honest trend inks — the -ink (text-safe) tiers, not raw fills. */
@@ -215,7 +215,7 @@
 .r305ao .admin-students-input {
   background: var(--surface);
   border-color: var(--border);
-  border-radius: var(--r-md);
+  border-radius: 0;
 }
 @media (hover: hover) and (pointer: fine) {
   .r305ao .admin-students-search:hover,
@@ -231,7 +231,7 @@
 .r305ao .pf-filterbar { gap: var(--sp-2); }
 .r305ao .pf-filterbar-search input {
   border-color: var(--border);
-  border-radius: var(--r-md);
+  border-radius: 0;
   background: var(--surface);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -338,7 +338,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--text-secondary);
-  border-radius: var(--r-sm);
+  border-radius: 0;
 }
 @media (hover: hover) and (pointer: fine) {
   .r305ao .table-pagination-actions button:hover:not(:disabled) {
@@ -381,7 +381,7 @@
 .r305ao textarea {
   background: var(--surface);
   border-color: var(--border);
-  border-radius: var(--r-md);
+  border-radius: 0;
   color: var(--text);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -491,7 +491,7 @@ body:has(.r305ao) .owner-confirm-actions .btn.danger {
    -ink pairing verbatim. */
 .r305ao .owner-live-status {
   border-color: var(--border);
-  border-radius: var(--r-md);
+  border-radius: 0;
 }
 
 /* Severity alert cards — hairline + soft wash; severity on the
@@ -520,7 +520,7 @@ body:has(.r305ao) .owner-confirm-actions .btn.danger {
   background: var(--surface-2);
   border: 1px solid var(--border-faint);
   color: var(--text-muted);
-  border-radius: var(--r-md);
+  border-radius: 0;
 }
 .r305ao .state.state-error .state-icon {
   background: var(--danger-soft);
@@ -539,13 +539,13 @@ body:has(.r305ao) .owner-confirm-actions .btn.danger {
   max-inline-size: 46ch;
 }
 /* Boxed states inside cards lose the extra radius chrome. */
-.r305ao .card > .state { border-radius: var(--r-md); }
+.r305ao .card > .state { border-radius: 0; }
 
 /* Owner skeletons — the shimmer rides the canonical skeleton recipe;
    only the owners' custom shapes get the quiet ground. */
 .r305ao .owner-timeline-skel,
 .r305ao .owner-alert-skel {
-  border-radius: var(--r-md);
+  border-radius: 0;
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -563,7 +563,7 @@ body:has(.r305ao) .owner-confirm-actions .btn.danger {
 .r305ao .r305ao-danger-zone {
   background: color-mix(in srgb, var(--danger-soft) 40%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
-  border-radius: var(--r-md);
+  border-radius: 0;
   padding: var(--sp-4) var(--sp-5);
   display: flex;
   flex-direction: column;
@@ -589,7 +589,7 @@ body:has(.r305ao) .owner-confirm-actions .btn.danger {
   background: var(--danger);
   color: var(--danger-fg);
   border: 1px solid var(--danger);
-  border-radius: var(--r-md);
+  border-radius: 0;
   font-weight: var(--fw-semibold);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -674,7 +674,7 @@ body:has(.r305ao) .owner-confirm-actions .btn.danger {
 /* Chart containers — hairline well, restrained corner. */
 .r305ao .owner-chart-container {
   border: 1px solid var(--border-faint);
-  border-radius: var(--r-md);
+  border-radius: 0;
   background: var(--surface);
 }
 
@@ -702,7 +702,7 @@ body:has(.r305ao) .owner-confirm-actions .btn.danger {
 
   /* Tables — the canonical stack (components.css) does the heavy
      lifting; the workspace identity cell becomes the card title. */
-  .r305ao .table-wrap { border-radius: var(--r-md); }
+  .r305ao .table-wrap { border-radius: 0; }
   .r305ao .ws-table.tbl-stack tr { display: flex; flex-direction: column; }
   .r305ao .ws-table.tbl-stack td.ws-id {
     order: -1;

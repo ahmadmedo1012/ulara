@@ -101,7 +101,8 @@
     padding: clamp(16px, 3vw, 32px); /* spacing-gate: allow — the /__brand specimen sheet exhibits the literal rung as data */
     background: var(--surface);
     /* r389A · the light ladder (one light direction) */
-    box-shadow: var(--gfx-shadow-2);
+    box-shadow: none;
+
     display: grid;
     gap: var(--sp-6);
     justify-items: center;
@@ -230,11 +231,11 @@
   align-items: center;
   padding: var(--sp-4);
   background: var(--w-paper);
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   border: 1px solid var(--w-line);
 }
 .r323b-lockups img { max-inline-size: 220px; block-size: auto; }
-.r323b-lockups-icons img { inline-size: 72px; block-size: 72px; border-radius: 14px; }
+.r323b-lockups-icons img { inline-size: 72px; block-size: 72px; border-radius: 0; }
 .r323b-world-og {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -245,8 +246,9 @@
 .r323b-og-item img {
   inline-size: 100%;
   block-size: auto;
-  border-radius: var(--w-r-md);
+  border-radius: 0;
   border: 1px solid var(--w-line);
-  box-shadow: var(--w-shadow-1);
+  box-shadow: none;
+
 }
 .r323b-og-item figcaption { font-size: var(--w-fs-caption); color: var(--w-ink-3); }
