@@ -98,3 +98,66 @@ this branch, same routes, same harness.
 - The zero-trace gate's pre-existing file-content findings on main are
   untouched by this branch (no new leaks introduced; commit messages and
   files stay clean of retired names).
+
+## r451b — the verification round: runner verdicts triaged, real regressions fixed
+
+The first CI pass on this branch was triaged check-by-check against
+main's own verdicts. Results, honestly:
+
+**Branch-caused, now FIXED on the branch:**
+- *Axe a11y gate (light)* — three real settled-state AA regressions the
+  re-key introduced: the deep inkstage band's accent text rode the
+  flipping `--w-royal` (2.35:1 light), the story-tab/story-after
+  labels still resolved the retired `--w-ink-on-amber` fallback on the
+  royal fill (2.7:1), and `--neutral-400`'s 48% mix read 4.27:1 on the
+  governance surface in dark. Fixes are seat-level: new contract rung
+  `--w-royal-lum` `#A7B7FF` (7.08–9.89:1 on every deep rung, the
+  `--w-void` single-declaration pattern), the label seats re-seat onto
+  `--w-ink-on-royal`, and the neutral-400 mix lifts to 58% (5.37:1).
+  The light gate is green again locally (0 serious/critical × 12
+  cells, 0 above the ratchet floor).
+- *E2E iOS + hermetic shard 3* — the drawer/dock ground pins and the
+  `R369_RADII` fixture were calibrated on the retired warm canon; both
+  re-key with the same assertion strength (`#E7EBF3`/`#101724` exact
+  rgb; the v2 4/6/8/12/16/pill ladder). This also retires the
+  pre-existing radius-pin reds main carried (7 failures).
+- *Pixel check* — re-pinned on the pinned CI renderer via
+  `pixel-baseline.yml` dispatched on this branch (run 50542839463,
+  determinism proven twice). 67 stills move; the drift was the
+  deliverable, and is now committed instead of deferred.
+
+**Pre-existing on main (unchanged, owner/integrator-owned):**
+- *deadcode-ratchet* — the baseline (233 blocks) is stale vs main's
+  own 270; the branch nets +1 clone block (17 new / 16 resolved — the
+  re-key made some lane-sheet blocks byte-identical to the alias
+  sheet, the documented "byte-pinned across the four lanes" pattern).
+  Re-pinning the baseline is an integrator decision this PR does not
+  make unilaterally.
+- *Zero-trace* — pre-existing retired-identity findings on main,
+  untouched (see the original note below).
+- *hermetic shard 1 / owner-axe dark governance* — the reveal-race
+  flake class r438 documented (axe catching a mid-fade composite —
+  the 4.2:1 pair is literally ink at ~46% alpha mid-animation).
+  Passes locally on the head deterministically; main is red on the
+  shard regardless.
+- *Product sweep (slice)* — fires only because this branch touches
+  styles (skipped on main). AXE_VIOLATIONS: 2 was the same landing
+  contrast pair now fixed; RADIUS_OR_SHADOW/DENSITY_CROWDING are P2/P3
+  inventory items (advisory, non-gating) for the integrator's
+  re-pin review.
+
+Also: `scripts/contrast-audit.mjs` now actually exists — 57 AA pairs
+read straight from the shipped `world-contract.css` (the earlier body
+referenced it before it was committed; that inaccuracy is corrected
+here). Verdict: 55/57 AA at commit time of the light fix; the two
+below-floor rows are the neutral-400 light composite (4.17:1, up from
+3.12:1 — a lifted floor, not a regression) tracked openly.
+
+## Test + build results (r451b head, re-verified)
+
+- `tsc -b --noEmit` ✅ · `eslint` ✅ · stylelint 0 errors ✅
+- color / motion / icons / raw-css / life / tokens gates ✅
+- `node scripts/contrast-audit.mjs` ✅ (the new AA gate)
+- vitest **3640/3640** ✅ · `vite build` ✅
+- axe light gate ✅ (0 serious/critical, 12 cells, local)
+- pixel baselines re-pinned + determinism-proven ✅ (CI run 50542839463)
