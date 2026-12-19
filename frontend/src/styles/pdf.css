@@ -977,6 +977,8 @@
      viewport's bottom edge while the paper is on screen */
   .pdf-canvas-wrap:has(> .r305pdf-selbar) { flex-wrap: wrap; }
   .r305pdf-selbar {
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    position: -webkit-sticky;
     position: sticky;
     inset-block-end: var(--sp-3);
     z-index: 2;

@@ -383,6 +383,8 @@
     border-radius: 0;
     background: var(--surface);
     box-shadow: none;
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    position: -webkit-sticky;
     position: sticky;
     inset-block-start: var(--sp-4);
   }

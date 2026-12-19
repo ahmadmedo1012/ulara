@@ -325,6 +325,8 @@ a.sg-kpi:focus-visible::after { transform: scaleY(1); }
   font-size: var(--fs-body);
 }
 .sg-table thead th {
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+  position: -webkit-sticky;
   position: sticky;
   inset-block-start: 0;
   z-index: var(--z-base);

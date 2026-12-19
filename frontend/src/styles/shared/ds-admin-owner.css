@@ -320,6 +320,8 @@
 /* Sticky header opt-in — pinned th keeps its surface-2 ground so
    rows slide UNDER a solid band, never a translucent blur. */
 .r305ao .table-wrap.sticky thead th {
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+  position: -webkit-sticky;
   position: sticky;
   inset-block-start: 0;
   background: var(--surface-2);
@@ -863,6 +865,8 @@ body:has(.r305ao) .owner-confirm-actions .btn.danger {
 
 .bimp-table { inline-size: 100%; border-collapse: collapse; font-size: 12.5px; /* type-gate: allow — the r305 the reference overlay admin rungs (authored literals, reviewed) */ }
 .bimp-table th {
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+  position: -webkit-sticky;
   position: sticky;
   inset-block-start: 0;
   background: var(--surface);

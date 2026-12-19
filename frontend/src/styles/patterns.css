@@ -488,6 +488,8 @@ a.pf-row-link {
 .pf-split.narrow { grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); }
 .pf-split-list { min-inline-size: 0; }
 .pf-split-detail {
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+  position: -webkit-sticky;
   position: sticky;
   top: 0;
   /* r374 S2 — dvh, not vh: on iOS/Android the address bar is part of
@@ -601,6 +603,8 @@ a.pf-row-link {
   gap: var(--sp-2);
 }
 .pf-filterbar.sticky {
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+  position: -webkit-sticky;
   position: sticky;
   top: 0;
   z-index: 3;
@@ -2232,6 +2236,8 @@ a.pf-row-link {
   .ap-header,
   .hp-header,
   .lg-header {
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    position: -webkit-sticky;
     position: sticky;
     inset-block-start: 0;
     z-index: var(--z-dropdown);
@@ -2982,6 +2988,8 @@ a.pf-row-link {
      chrome those behaviors render through. */
 
   .oex-bar {
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    position: -webkit-sticky;
     position: sticky;
     inset-block-start: 0;
     /* Local paint order above the question cards; overlays are portaled
@@ -3758,6 +3766,8 @@ a.pf-row-link {
 
 /* ── the thin chrome bar — sticky, hairline, the back funnel ─────── */
 .cu-header {
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+  position: -webkit-sticky;
   position: sticky;
   inset-block-start: 0;
   z-index: 60;
@@ -4579,6 +4589,8 @@ a.list-row:active {
      above the roster while it scrolls (the topbar height + one step of
      breathing room keeps it clear of the sticky chrome). */
   .tpg-att-summary {
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    position: -webkit-sticky;
     position: sticky;
     inset-block-start: calc(var(--topbar-h) + var(--sp-2));
     z-index: 1; /* local paint order above the roster rows — not a --z-* layer */

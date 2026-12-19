@@ -244,6 +244,8 @@
 /* ── nav ──────────────────────────────────────────────────────────── */
 
 .w369-nav {
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+  position: -webkit-sticky;
   position: sticky;
   inset-block-start: 0;
   z-index: var(--z-nav);
@@ -1473,6 +1475,8 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   display: flex;
   align-items: center;
   gap: var(--sp-4);
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+  position: -webkit-sticky;
   position: sticky;
   inset-block-start: 96px;
 }
@@ -1533,6 +1537,8 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
      changes, so the r383 never-look-frozen law holds). Was `static`,
      which let the section scroll past its own headline. */
   .w369-faq-head {
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    position: -webkit-sticky;
     position: sticky;
     inset-block-start: calc(var(--topbar-h) + var(--sp-2));
     background: var(--bg);
@@ -3844,6 +3850,8 @@ html:not([data-theme='dark']) .w369-footer {
 @media (prefers-reduced-motion: no-preference) {
 
   :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles) .w369-band-stage {
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    position: -webkit-sticky;
     position: sticky;
     inset-block-start: 0;
     min-block-size: 100svh;
@@ -3968,6 +3976,8 @@ html:not([data-theme='dark']) .w369-footer {
 
   :is(#progress, #rewards, #levels).w369-band .w369-band-body { min-block-size: 150svh; }
   :is(#progress, #rewards, #levels).w369-band .w369-band-body > :only-child {
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    position: -webkit-sticky;
     position: sticky;
     inset-block-start: calc(var(--sp-11) + var(--sp-4));
   }
@@ -4027,6 +4037,8 @@ html:not([data-theme='dark']) .w369-footer {
   #rewards.w369-band > .w369-band-head,
   #rewards.w369-band .w369-band-body { /* r394 (W5): was 280svh */ min-block-size: calc(var(--stop-runway) * 1.4); }
   :is(#story, #progress, #rewards).w369-band .w369-band-body > :only-child {
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    position: -webkit-sticky;
     position: sticky;
     inset-block-start: calc(var(--sp-11) + var(--sp-4));
   }
@@ -4059,6 +4071,8 @@ html:not([data-theme='dark']) .w369-footer {
   #levels.w369-band .w369-band-head .w369-h2 { font-size: clamp(2.6rem, 4.6vw, 4.6rem); }
   #levels.w369-band .w369-band-body { /* r394 (W5): was 220svh */ min-block-size: calc(var(--stop-runway) * 1.1); }
   #levels.w369-band .w369-band-body > :only-child {
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    position: -webkit-sticky;
     position: sticky;
     inset-block-start: calc(var(--sp-11) + var(--sp-1));
   }
@@ -4116,6 +4130,8 @@ html:not([data-theme='dark']) .w369-footer {
   .w369-show .w369-band-head .w369-h2 { font-size: clamp(2.6rem, 4.6vw, 4.6rem); }
   .w369-show > .w369-carousel {
     margin-block-start: 0;
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    position: -webkit-sticky;
     position: sticky;
     inset-block-start: 26svh;
   }
@@ -4250,6 +4266,8 @@ html:not([data-theme='dark']) .w369-footer {
   }
   :is(#stars, #progress, #rewards, #levels).w369-band .w369-band-body::before {
     content: '';
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    position: -webkit-sticky;
     position: sticky;
     inset-block-start: var(--sp-9);
     display: block;
@@ -4343,6 +4361,8 @@ html:not([data-theme='dark']) .w369-footer {
     padding-block: 0;
   }
   .w369-cta-stop {
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    position: -webkit-sticky;
     position: sticky;
     inset-block-start: 0;
     min-block-size: calc(100svh - var(--topbar-h));

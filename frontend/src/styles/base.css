@@ -426,6 +426,8 @@
 
   .has-shell > .sidebar {
     grid-column: 1;
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    position: -webkit-sticky;
     position: sticky;
     inset-block-start: 0;
     /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
@@ -449,6 +451,8 @@
   }
 
   .topbar {
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    position: -webkit-sticky;
     position: sticky;
     inset-block-start: 0;
     z-index: var(--z-dropdown);
@@ -912,22 +916,24 @@ html.ula-scroll-locked { overflow: hidden; }
   }
 }
 
-/* ═══ r447 — Arabic typesetting pass (web) ═══ */
-/* headings balance; paragraphs avoid orphans */
+/* ═══ r447 iter2 — Arabic typesetting pass round 2 (web) ═══ */
+/* headings balance; paragraphs avoid orphans/widows */
 h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
-p { text-wrap: pretty; orphans: 3; widows: 3; }
-/* joins/kashida: never letter-space Arabic runs */
-:where(h1, h2, h3, h4, h5, h6, p, li, dd, dt, blockquote, figcaption) {
+p, li, dd, dt, blockquote, figcaption, td, th { text-wrap: pretty; orphans: 3; widows: 3; }
+/* joins/kashida: never letter-space or kashida-stretch Arabic runs */
+:where(h1, h2, h3, h4, h5, h6, p, li, dd, dt, blockquote, figcaption, td, th) {
   letter-spacing: 0;
+  text-justify: inter-word;
+  hyphens: none;
 }
-/* bidi-safe names/emails/codes */
-code, kbd, samp, pre, .mono, [dir="ltr"] {
-  unicode-bidi: isolate;
-}
-code, kbd, samp, pre, .mono {
-  direction: ltr;
-}
-/* tabular Latin digits */
-body { font-variant-numeric: tabular-nums; }
+/* bidi-safe names/emails/codes/inputs */
+code, kbd, samp, pre, .mono, [dir="ltr"] { unicode-bidi: isolate; }
+code, kbd, samp, pre, .mono { direction: ltr; }
+input, textarea, [contenteditable="true"], [contenteditable=""] { unicode-bidi: plaintext; }
+/* tabular Latin digits everywhere data reads */
+body { font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+table, .tabular, [data-tabular] { font-variant-numeric: tabular-nums; }
+/* WebKit text-size-adjust baseline */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Arabic+Latin baseline rhythm: keep inline replaced elements on baseline */
 img, svg { vertical-align: middle; }

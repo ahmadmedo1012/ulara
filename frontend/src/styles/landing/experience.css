@@ -61,6 +61,8 @@ html:has(.exp-root) { font-size: 16px; }
   }
 
   .exp-header {
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    position: -webkit-sticky;
     position: sticky;
     inset-block-start: 0;
     z-index: var(--z-nav);

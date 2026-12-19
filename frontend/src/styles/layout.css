@@ -440,6 +440,8 @@
     .sidebar-collapse-btn { display: none; }
     /* Brand row becomes a sticky drawer header */
     .sidebar-brand {
+      /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+      position: -webkit-sticky;
       position: sticky;
       inset-block-start: 0;
       /* R319 (c1-A · B1b): the header rides the sheet's own paper
@@ -509,7 +511,8 @@
      there, and on mobile `position: fixed` is itself a containing block
      for the ::before constellation, so nothing else changes. */
   @media (min-width: 921px) {
-    [data-theme="dark"] .has-shell > .sidebar { position: sticky; }
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    [data-theme="dark"] .has-shell > .sidebar { position: -webkit-sticky; position: sticky; }
     [data-theme="dark"] .sidebar { position: relative; }
   }
 
