@@ -254,30 +254,28 @@ trackMedia('(prefers-contrast: more)', (m) => {
  * reference — the same scope ruling the color gate grants palette
  * content — not styling drift. */
 const FALLBACK = {
-  /* WORLD LANE 1 · P3-S10 — the canvas-layer fallbacks mirror the
-     world contract (tokens/world-contract.css): warm paper neutrals,
-     ink text, amber the one signal; series 1 IS the amber (mirrors the
-     aliased --chart-1); royal for series 2 (links/info family); ok/
-     danger mirrors the signal seats. Live surfaces resolve the CSS
-     tokens first — these serve JSDOM tests and pre-style mounts. */
-  chartText:   '#66627F', /* r410: the shipped --w-ink-3 (5.39:1 on paper); #76728F was the retired pre-r401 rung */
-  chartGrid:   '#EBE0CB',
-  accent:      '#F29A1F',
-  surface1:    '#FFFDF8', /* r410: the shipped --w-surface reseat (world-contract.css) */
-  surface3:    '#F4ECDC',
+  /* heronaiapp palette — world contract (tokens/world-contract.css):
+     paper #f5f5ed, ink #282828, ONE orange accent #fa3600. Canvas-layer
+     fallbacks mirror the aliased --chart-* seats so JSDOM tests and
+     pre-style mounts render the heronaiapp language. */
+  chartText:   '#626260',
+  chartGrid:   'rgb(30 26 60 / 0.10)',
+  accent:      '#fa3600',
+  surface1:    '#ffffff',
+  surface3:    '#e2e2d9',
   success:     '#1F8F5F',
   chart6Warm:  '#B8680A',
   danger:      '#C23A3A',
   chart6Gold:  '#B8680A',
-  chart1:      '#F29A1F',
+  chart1:      '#fa3600',
   chart2:      '#2540D9',
   chart3:      '#1F8F5F',
-  chart4:      '#C2B5F4',
-  chart5:      '#F6B7A0',
-  chart6:      '#A3DBC6',
-  chart7:      '#4B4768',
-  chart8:      '#A8CCF6',
-  text:        '#1E1A3C',
+  chart4:      '#fde0d6',
+  chart5:      '#fde0d6',
+  chart6:      '#e2e2d9',
+  chart7:      '#414140',
+  chart8:      '#E4E9FF',
+  text:        '#282828',
 } as const;
 
 export function chartColors() {

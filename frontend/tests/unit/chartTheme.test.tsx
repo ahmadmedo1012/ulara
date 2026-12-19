@@ -127,11 +127,10 @@ describe('chartColors / chartPalette', () => {
 
   it('falls back to documented defaults when the token is missing', () => {
     const c = chartColors();
-    // WORLD LANE 1 · P3-S10 re-key: the fallback family rides the
-    // world contract — surfaceMuted is the paper step #F4ECDC, accent
-    // is the #F29A1F amber signal (the crimson canon is retired).
-    expect(c.surfaceMuted).toBe('#F4ECDC');
-    expect(c.accent).toBe('#F29A1F');
+    // heronaiapp re-key: surfaceMuted is the paper step #e2e2d9,
+    // accent is the #fa3600 orange signal.
+    expect(c.surfaceMuted).toBe('#e2e2d9');
+    expect(c.accent).toBe('#fa3600');
   });
 
   it('exposes an 8-color categorical palette driven by --chart-N tokens', () => {
