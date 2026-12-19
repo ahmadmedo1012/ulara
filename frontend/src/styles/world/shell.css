@@ -20,6 +20,7 @@
   .topbar, .app-topbar {
     /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     position: -webkit-sticky;
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     position: sticky;
     inset-block-start: 0;
     z-index: var(--z-header);

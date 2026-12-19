@@ -30,6 +30,7 @@
 .w2-story-tabs {
   /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   position: -webkit-sticky;
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   position: sticky;
   top: var(--story-top);
   z-index: var(--r4-z-story-tabs);
@@ -83,6 +84,7 @@
 .w2-story-pin {
   /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   position: -webkit-sticky;
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   position: sticky;
   top: calc(var(--story-top) + 58px);
   display: grid;

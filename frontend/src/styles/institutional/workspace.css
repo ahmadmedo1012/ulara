@@ -44,6 +44,7 @@
   scrollbar-width: thin;
   /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   position: -webkit-sticky;
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   position: sticky;
   inset-block-start: 0;
   /* A sticky content strip sits just above flowed content — the

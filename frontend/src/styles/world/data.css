@@ -73,6 +73,7 @@
   thead th, .data-table th {
     /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     position: -webkit-sticky;
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     position: sticky;
     inset-block-start: 0;
     z-index: 1;
@@ -103,6 +104,7 @@
     .col-key, td:first-child.sticky-col, th:first-child.sticky-col {
       /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
       position: -webkit-sticky;
+      /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
       position: sticky;
       inset-inline-start: 0;
       background: var(--w-surface);

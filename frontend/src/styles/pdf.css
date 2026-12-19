@@ -979,6 +979,7 @@
   .r305pdf-selbar {
     /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     position: -webkit-sticky;
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     position: sticky;
     inset-block-end: var(--sp-3);
     z-index: 2;

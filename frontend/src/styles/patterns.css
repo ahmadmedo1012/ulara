@@ -490,6 +490,7 @@ a.pf-row-link {
 .pf-split-detail {
   /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   position: -webkit-sticky;
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   position: sticky;
   top: 0;
   /* r374 S2 — dvh, not vh: on iOS/Android the address bar is part of
@@ -605,6 +606,7 @@ a.pf-row-link {
 .pf-filterbar.sticky {
   /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   position: -webkit-sticky;
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   position: sticky;
   top: 0;
   z-index: 3;
@@ -2238,6 +2240,7 @@ a.pf-row-link {
   .lg-header {
     /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     position: -webkit-sticky;
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     position: sticky;
     inset-block-start: 0;
     z-index: var(--z-dropdown);
@@ -2990,6 +2993,7 @@ a.pf-row-link {
   .oex-bar {
     /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     position: -webkit-sticky;
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     position: sticky;
     inset-block-start: 0;
     /* Local paint order above the question cards; overlays are portaled
@@ -3768,6 +3772,7 @@ a.pf-row-link {
 .cu-header {
   /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   position: -webkit-sticky;
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   position: sticky;
   inset-block-start: 0;
   z-index: 60;
@@ -4591,6 +4596,7 @@ a.list-row:active {
   .tpg-att-summary {
     /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     position: -webkit-sticky;
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     position: sticky;
     inset-block-start: calc(var(--topbar-h) + var(--sp-2));
     z-index: 1; /* local paint order above the roster rows — not a --z-* layer */

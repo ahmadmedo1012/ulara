@@ -322,6 +322,7 @@
 .r305ao .table-wrap.sticky thead th {
   /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   position: -webkit-sticky;
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   position: sticky;
   inset-block-start: 0;
   background: var(--surface-2);
@@ -867,6 +868,7 @@ body:has(.r305ao) .owner-confirm-actions .btn.danger {
 .bimp-table th {
   /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   position: -webkit-sticky;
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   position: sticky;
   inset-block-start: 0;
   background: var(--surface);

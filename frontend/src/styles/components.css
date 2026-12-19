@@ -1123,6 +1123,7 @@
   .table-wrap.sticky thead th {
     /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     position: -webkit-sticky;
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     position: sticky;
     inset-block-start: 0;
     background: var(--surface-2);
@@ -2094,6 +2095,7 @@
      'ulara-overlay-out'; useDelayedUnmount pins the mount until
      then). ── */
   .sheet-overlay {
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     position: fixed; inset: 0;
     background: var(--overlay-veil);
     display: flex;

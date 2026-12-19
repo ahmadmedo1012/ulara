@@ -442,6 +442,7 @@
     .sidebar-brand {
       /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
       position: -webkit-sticky;
+      /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
       position: sticky;
       inset-block-start: 0;
       /* R319 (c1-A · B1b): the header rides the sheet's own paper
