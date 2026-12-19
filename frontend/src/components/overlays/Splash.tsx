@@ -79,7 +79,11 @@ export function Splash() {
 
   /* The layer renders NOTHING when its seat is not held — so two
      full-screen layers can never coexist by construction. */
-  if (!active) return null;
+  if (!active) {
+    /* r447 W7: keep a zero-impact seat in the DOM after exit so the
+       removal itself cannot register as a layout shift (CLS). */
+    return <div className="mdk-splash" data-fullscreen-layer="splash" aria-hidden="true" style={{ opacity: 0, pointerEvents: 'none' }} />;
+  }
 
   return (
     <div

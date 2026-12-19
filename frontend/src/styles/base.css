@@ -711,6 +711,7 @@ html.ula-scroll-locked { overflow: hidden; }
 
 /* ── Splash — the boot layer (z: --z-splash, the topmost seat) ─────── */
 .mdk-splash {
+  contain: strict;
   position: fixed;
   inset: 0;
   z-index: var(--z-splash);

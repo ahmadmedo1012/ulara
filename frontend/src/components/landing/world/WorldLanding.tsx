@@ -22,16 +22,16 @@ import '../../../styles/landing.css';
 import '../../../styles/landing/landing-phone-r424.css';
 import WorldPublicHeader from './WorldPublicHeader';
 import Hero from './sections/Hero';
-import ProductWindows from './sections/ProductWindows';
-import Pillars from './sections/Pillars';
-import Journey from './sections/Journey';
-import Institutions from './sections/Institutions';
-import Principles from './sections/Principles';
-import Faq from './sections/Faq';
+const ProductWindows = lazy(() => import('./sections/ProductWindows'));
+const Pillars = lazy(() => import('./sections/Pillars'));
+const Journey = lazy(() => import('./sections/Journey'));
+const Institutions = lazy(() => import('./sections/Institutions'));
+const Principles = lazy(() => import('./sections/Principles'));
+const Faq = lazy(() => import('./sections/Faq'));
 import { initWorldReveal } from './reveal';
 import StageCursor from './sections/StageCursor';
 import StageProgress from './sections/StageProgress';
-import InkStage from './sections/InkStage';
+const InkStage = lazy(() => import('./sections/InkStage'));
 import { gsap, splitStageWords, stageEase, syncStageScroll } from '../../../lib/motion/stage';
 
 /* the footer rides a lazy chunk: the landing entry stays lean */
@@ -122,13 +122,13 @@ export default function WorldLanding() {
       <WorldPublicHeader />
       <main id="main" tabIndex={-1} className="w2-page">
         <Hero />
-        <ProductWindows />
-        <Pillars />
-        <Journey />
-        <InkStage />
-        <Institutions />
-        <Principles />
-        <Faq />
+        <Suspense fallback={<div className="w2-section-skeleton" aria-hidden="true" style={{minHeight:'60vh'}} />}><ProductWindows /></Suspense>
+        <Suspense fallback={<div className="w2-section-skeleton" aria-hidden="true" style={{minHeight:'40vh'}} />}><Pillars /></Suspense>
+        <Suspense fallback={<div className="w2-section-skeleton" aria-hidden="true" style={{minHeight:'60vh'}} />}><Journey /></Suspense>
+        <Suspense fallback={<div className="w2-section-skeleton" aria-hidden="true" style={{minHeight:'40vh'}} />}><InkStage /></Suspense>
+        <Suspense fallback={<div className="w2-section-skeleton" aria-hidden="true" style={{minHeight:'50vh'}} />}><Institutions /></Suspense>
+        <Suspense fallback={<div className="w2-section-skeleton" aria-hidden="true" style={{minHeight:'40vh'}} />}><Principles /></Suspense>
+        <Suspense fallback={<div className="w2-section-skeleton" aria-hidden="true" style={{minHeight:'40vh'}} />}><Faq /></Suspense>
         {/* r405 W1 — the sticky phone CTA lives INSIDE the main landmark
             (axe: content outside landmarks). Fixed positioning is unaffected
             by its DOM seat. */}

@@ -1748,9 +1748,6 @@
     display: flex; align-items: center; justify-content: center;
     background: var(--bg);
     z-index: var(--z-modal);
-    /* r294 (polish v8 fold): the calmer ambient pulse while auth
-       resolves — decorative, so it dies under reduced motion. */
-    animation: polish-hydration-pulse var(--motion-duration-ambient-pulse) var(--motion-ease-standard) infinite;
   }
   @keyframes polish-hydration-pulse {
     0%, 100% { opacity: 1; }
