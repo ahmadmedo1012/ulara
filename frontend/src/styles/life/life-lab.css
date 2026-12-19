@@ -70,7 +70,7 @@
 .ll-ball {
   position: absolute; inset-block-start: 8px; inset-inline-start: 8px;
   inline-size: 28px; block-size: 28px; border-radius: 50%;
-  background: var(--w-amber); box-shadow: var(--w-shadow-2);
+  background: var(--w-amber);
   will-change: transform;
 }
 .ll-meta { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--w-ink-2); margin-block-start: 6px; font-variant-numeric: tabular-nums; }

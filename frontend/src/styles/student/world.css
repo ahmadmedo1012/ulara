@@ -1163,7 +1163,7 @@ body {
 }
 .content-inner .oex-mod { border: 1px solid var(--w-line); border-radius: var(--w-r-md); background: var(--w-surface-2); }
 .content-inner .oex-cover { border-radius: var(--w-r-xl); }
-.content-inner .oex-result { border-radius: var(--w-r-xl); border: 1px solid var(--w-line); background: var(--w-surface); box-shadow: var(--w-shadow-2); }
+.content-inner .oex-result { border-radius: var(--w-r-xl); border: 1px solid var(--w-line); background: var(--w-surface); }
 /* the runner is SILENT: the begin footer rides the card surface — the
    legacy surface-2 band read as a stray strip beside the CTA in dark
    (the reviewer census: «empty strip + fragment at the card bottom») */
@@ -1666,7 +1666,7 @@ body > [class*='toast'] {
   /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--w-s3) var(--w-s4);
 }
-.content-inner .pf-filterbar.sticky:sticky { box-shadow: var(--w-shadow-2); }
+.content-inner .pf-filterbar.sticky:sticky { }
 
 /* Community sections — the warm section card */
 .content-inner .cp-sec {
