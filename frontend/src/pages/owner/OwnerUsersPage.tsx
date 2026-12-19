@@ -15,6 +15,7 @@ import { ErrorState, EmptyState, ListSkeleton } from '../../components/primitive
 import { Icon } from '../../components/Icon';
 import { ConfirmDialog } from '../../components/owner/ConfirmDialog';
 import { apiErrorMessage } from '../../hooks/useResources';
+import { toast } from '../../lib/toast';
 import { downloadUsersExport, type ExportRole } from '../../lib/api';
 import { useOwnerStats, useOwnerUsers, useChangeUserRole, useToggleUserStatus } from '../../hooks/useOwner';
 import { formatDate, formatNum } from '../../utils/numbers';
@@ -221,8 +222,15 @@ export function OwnerUsersPage() {
     try {
       if (attempt.kind === 'role') {
         await changeRole.mutateAsync({ userId: attempt.user.id, role: attempt.role });
+        /* r451 — success names the act (the failure path already did):
+         * the row flips visually, but a mutation that happened 2
+         * screens of scroll away deserved its own confirmation. */
+        toast.success(`أُصبح دور «${name}» ${SHARED_ROLE_LABELS[attempt.role as keyof typeof SHARED_ROLE_LABELS] ?? attempt.role}`);
       } else {
         await toggleStatus.mutateAsync({ userId: attempt.user.id, isActive: !attempt.user.isActive });
+        toast.success(attempt.user.isActive
+          ? `عُطّل حساب «${name}»`
+          : `أُعيد تفعيل حساب «${name}»`);
       }
       setActionError(null);
     } catch (e) {
