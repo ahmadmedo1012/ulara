@@ -915,7 +915,7 @@ html:has(.w2-root) { font-size: 16px; }
   font-size: var(--w-fs-caption, 0.8125rem);
 }
 .w2-trow--head { background: transparent; color: var(--w2-ink-3); font-weight: 700; }
-.w2-trow[role='row']:not(.w2-trow--head) { box-shadow: var(--w-shadow-1); }
+.w2-trow[role='row']:not(.w2-trow--head) { /* flat-surface canon: hairline carries the rhythm, no shadow */ }
 @media (max-width: 640px) {
   .w2-trow { grid-template-columns: 1.2fr 0.8fr 0.8fr; }
   .w2-trow > span:nth-child(2) { display: none; }
@@ -1085,7 +1085,7 @@ html:has(.w2-root) { font-size: 16px; }
   overflow: hidden;
   transition: box-shadow var(--w-dur-base) var(--w-ease-out);
 }
-.w2-faq-item[data-open='true'] { box-shadow: var(--w-shadow-2); }
+.w2-faq-item[data-open='true'] { /* flat-surface canon: hairline carries the rhythm, no shadow */ }
 .w2-faq-q {
   display: flex;
   align-items: center;
