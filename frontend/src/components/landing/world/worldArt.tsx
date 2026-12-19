@@ -158,63 +158,74 @@ export function SealArt({ size = 92 }: { size?: number }) {
   );
 }
 
-/** Section-boundary ornament — r422 W1: poster scale. The old cluster
- *  (240×90) read as clip-art confetti; the seam is now ONE composed
- *  plate: a big arch, an overlapping disc, a rotated slab and the dot
- *  registration, joined by a thin ink rule — the system's shapes at
- *  the size they were drawn for. (aria-hidden; sits at band seams.) */
+/** Section-boundary ornament — r450: the canon register. The r422 plate
+ *  (pastel arch, disc, rotated slab) was the last pastel-shape cluster
+ *  on the page and clashed with the sharp world canon; the seam now
+ *  carries ONE hairline rule with index ticks and a single amber
+ *  square — quiet, meaningful (it marks the chapter seam), and the
+ *  same geometry at every boundary. (aria-hidden; sits at band seams.) */
 export function SeamArt({ flip = false }: { flip?: boolean }) {
   return (
     <svg viewBox="0 0 460 150" width="460" height="150" fill="none" aria-hidden="true" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
-      {/* the arch: the system's signature quarter-disc, ink-edged */}
-      <path d="M96 150 A96 96 0 0 0 0 54 L0 150 Z" fill="var(--w-shape-sun)" />
-      <path d="M96 150 A96 96 0 0 0 0 54" stroke="var(--w-shape-ink)" strokeWidth="2.5" fill="none" opacity="0.35" />
-      {/* the overlapping disc, warm peach */}
-      <circle cx="150" cy="52" r="54" fill="var(--w-shape-peach)" opacity="0.92" />
-      <circle cx="150" cy="52" r="54" stroke="var(--w-shape-ink)" strokeWidth="2" opacity="0.14" fill="none" />
-      {/* the slab: a rounded plate crossing the seam, sky */}
-      <rect x="228" y="18" width="132" height="66" rx="22" fill="var(--w-shape-sky)" transform="rotate(-10 228 18)" />
-      <circle cx="345" cy="30" r="7" fill="var(--w-shape-ink)" opacity="0.85" />
-      {/* the mint bead + the ink rule that ties the plate together */}
-      <circle cx="404" cy="96" r="20" fill="var(--w-shape-mint)" />
-      <path d="M118 128 H 400" stroke="var(--w-shape-ink)" strokeWidth="2" opacity="0.3" strokeLinecap="round" />
-      {/* the registration dots */}
+      {/* the register rule crossing the seam */}
+      <path d="M0 132 H460" stroke="var(--w-ink)" strokeWidth="1.5" opacity="0.28" />
+      {/* index ticks rising from the rule */}
+      <path d="M36 132 V 98" stroke="var(--w-ink)" strokeWidth="1.5" opacity="0.5" />
+      <path d="M68 132 V 82" stroke="var(--w-ink)" strokeWidth="1.5" opacity="0.5" />
+      <path d="M100 132 V 66" stroke="var(--w-ink)" strokeWidth="1.5" opacity="0.5" />
+      {/* the one accent: a sharp amber square seated on the rule */}
+      <rect x="142" y="110" width="22" height="22" fill="var(--w-amber)" />
+      {/* the ink slab echoing it */}
+      <rect x="184" y="122" width="10" height="10" fill="var(--w-ink)" opacity="0.6" />
+      {/* registration dots along the rule */}
       {Array.from({ length: 8 }).map((_, i) => (
-        <circle key={i} cx={372 + (i % 4) * 14} cy={118 + Math.floor(i / 4) * 12} r="2.4" fill="var(--w-ink)" opacity="0.4" />
+        <circle key={i} cx={224 + i * 14} cy="132" r="2.2" fill="var(--w-ink)" opacity="0.45" />
       ))}
-      <circle cx="86" cy="132" r="5" fill="var(--w-shape-ink)" opacity="0.8" />
+      <circle cx="372" cy="132" r="4" fill="var(--w-ink)" opacity="0.7" />
     </svg>
   );
 }
 
-/** The principles poster — r422 W1: replaces the 140px stacked-bars
- *  clip-art with a poster-scale composition in the shape palette:
- *  arch over disc, a folded study sheet, the orbit ring and the dot
- *  field — overlapping, shadowed, quiet. Decorative only. */
+/** The principles poster — r450: the ledger sheet. Replaces the r422
+ *  pastel composition (arch, peach disc, lilac sheet, orbit ring) with
+ *  a paper ledger in the canon: one hairline frame, sharp corners, an
+ *  ink head band, four ruled rows with an index square each (the first
+ *  row amber — the accent), and a closing rule with date marks. It is
+ *  the four principles drawn as the document they are. Decorative. */
 export function PostArt() {
   return (
     <svg viewBox="0 0 320 340" width="100%" fill="none" aria-hidden="true" className="w2-post-art">
-      {/* far: the orbit ring */}
-      <circle cx="164" cy="150" r="118" stroke="var(--w-ink)" strokeWidth="2" opacity="0.35" fill="none" strokeDasharray="2 12" strokeLinecap="round" />
-      {/* the arch: amber quarter-disc anchoring the composition */}
-      <path d="M232 216 A104 104 0 0 0 128 112 L128 216 Z" fill="var(--w-shape-sun)" />
-      <circle cx="206" cy="140" r="8" fill="var(--w-shape-ink)" opacity="0.9" />
-      {/* the disc: peach, overlapping the arch's foot */}
-      <circle cx="110" cy="230" r="58" fill="var(--w-shape-peach)" opacity="0.92" />
-      <circle cx="110" cy="230" r="58" stroke="var(--w-shape-ink)" strokeWidth="2" opacity="0.12" fill="none" />
-      {/* the folded study sheet: lilac plate with ruled lines */}
-      <g transform="rotate(-8 196 262)">
-        <rect x="150" y="222" width="118" height="88" rx="16" fill="var(--w-shape-lilac)" />
-        <path d="M168 248h82M168 264h64M168 280h74" stroke="var(--w-shape-ink)" strokeWidth="5" strokeLinecap="round" opacity="0.55" />
-      </g>
-      {/* the bead + the dot field */}
-      <circle cx="286" cy="106" r="14" fill="var(--w-shape-sky)" />
-      {Array.from({ length: 12 }).map((_, i) => (
-        <circle key={i} cx={34 + (i % 4) * 15} cy={54 + Math.floor(i / 4) * 15} r="2.6" fill="var(--w-ink)" opacity="0.4" />
+      {/* the offset twin sheet behind — quiet depth, no shadow */}
+      <path d="M42 46 H 270 V 318" stroke="var(--w-ink)" strokeWidth="1.5" opacity="0.22" />
+      {/* the ledger sheet: paper, one hairline frame, sharp corners */}
+      <rect x="54" y="34" width="228" height="272" fill="var(--w-paper)" stroke="var(--w-ink)" strokeWidth="1.5" />
+      {/* the head band in ink with the amber square mark */}
+      <rect x="54" y="34" width="228" height="40" fill="var(--w-ink)" />
+      <rect x="70" y="48" width="12" height="12" fill="var(--w-amber)" />
+      <rect x="94" y="49" width="96" height="3" fill="var(--w-paper)" opacity="0.85" />
+      <rect x="94" y="57" width="56" height="2.5" fill="var(--w-paper)" opacity="0.5" />
+      {/* four ledger rows — the four principles */}
+      {[0, 1, 2, 3].map((i) => {
+        const y = 98 + i * 46;
+        return (
+          <g key={i}>
+            {i > 0 && <path d={`M54 ${y - 10} H 282`} stroke="var(--w-ink)" strokeWidth="1" opacity="0.16" />}
+            {i === 0
+              ? <rect x="70" y={y} width="16" height="16" fill="var(--w-amber)" />
+              : <rect x="70" y={y} width="16" height="16" stroke="var(--w-ink)" strokeWidth="1.5" opacity="0.6" />}
+            <rect x="98" y={y + 1} width={i === 0 ? 128 : 108} height="4" fill="var(--w-ink)" opacity={i === 0 ? 0.9 : 0.72} />
+            <rect x="98" y={y + 10} width={i === 0 ? 72 : 60} height="3" fill="var(--w-ink)" opacity="0.3" />
+          </g>
+        );
+      })}
+      {/* foot: closing rule, date marks and the seal block */}
+      <path d="M54 282 H 282" stroke="var(--w-ink)" strokeWidth="1.5" opacity="0.4" />
+      {Array.from({ length: 5 }).map((_, i) => (
+        <circle key={i} cx={72 + i * 12} cy="293" r="2" fill="var(--w-ink)" opacity="0.45" />
       ))}
-      {/* the mint bead closing the orbit */}
-      <circle cx="56" cy="300" r="18" fill="var(--w-shape-mint)" />
-      <circle cx="56" cy="300" r="18" stroke="var(--w-shape-ink)" strokeWidth="2" opacity="0.15" fill="none" />
+      <rect x="248" y="287" width="18" height="12" fill="var(--w-ink)" opacity="0.85" />
+      {/* the margin tab on the sheet's edge */}
+      <rect x="30" y="62" width="6" height="54" fill="var(--w-ink)" opacity="0.45" />
     </svg>
   );
 }

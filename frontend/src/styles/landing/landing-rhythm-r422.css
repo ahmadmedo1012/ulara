@@ -59,10 +59,11 @@
 }
 
 /* ── 3 · the principles poster column: PostArt at poster scale ───── */
+/* r450 — the ledger sheet sits flat on the paper ladder; the r422 cast
+   shadow is retired with the pastel composition. */
 .w2-principles .w2-principles-art .w2-post-art {
-  inline-size: min(320px, 88%);
+  inline-size: min(360px, 88%);
   block-size: auto;
-  filter: drop-shadow(0 24px 32px color-mix(in srgb, var(--w-ink) 18%, transparent));
   opacity: 1;
 }
 .w2-principles .w2-principles-art svg { opacity: 1; }

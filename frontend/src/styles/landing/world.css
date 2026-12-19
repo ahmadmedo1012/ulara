@@ -190,9 +190,12 @@ html:has(.w2-root) { font-size: 16px; }
   .w2-btn:hover { translate: none; }
 }
 
-/* the quiet text link (in-body) */
+/* the quiet text link (in-body) — r450: the public surface keeps ONE
+   accent. The royal link blue broke the canon's cohesion on every
+   landing card action; the deep amber text twin is the AA seat in
+   both themes. */
 .w2-quiet-link {
-  color: var(--w-royal);
+  color: var(--w-amber-text);
   text-decoration: none;
   font-weight: 600;
   border-radius: 0;
@@ -1026,7 +1029,7 @@ html:has(.w2-root) { font-size: 16px; }
 /* stage2 batch-1: inline text links carry the touch floor like
    .w2-quiet-link — measured 19px tall (68x19) at the caption size;
    the padding grows the seat, the text never moves. */
-.w2-inst-fine a { color: var(--w-royal); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-block-size: var(--w-touch, 44px); padding-block: var(--w-s1); border-radius: 0; }
+.w2-inst-fine a { color: var(--w-amber-text); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-block-size: var(--w-touch, 44px); padding-block: var(--w-s1); border-radius: 0; }
 @media (hover: hover) and (pointer: fine) {
   .w2-inst-fine a:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
@@ -1154,7 +1157,7 @@ html:has(.w2-root) { font-size: 16px; }
   padding-block: var(--w-s6);
   color: var(--w2-ink-2);
 }
-.w2-faq-more a { color: var(--w-royal); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-block-size: var(--w-touch, 44px); padding-block: var(--w-s1); border-radius: 0; }
+.w2-faq-more a { color: var(--w-amber-text); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-block-size: var(--w-touch, 44px); padding-block: var(--w-s1); border-radius: 0; }
 @media (hover: hover) and (pointer: fine) {
   .w2-faq-more a:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
