@@ -441,7 +441,7 @@
   background: var(--w-surface);
   border: 1px solid var(--w-line);
   border-radius: var(--w-r-lg);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: clamp(20px, 4vw, 40px);  /* spacing-gate: allow - fluid clamp rung of the plates page (measured) */
   margin-block-end: 32px;  /* spacing-gate: allow - fluid rung of the plates gallery, measured on the page */
 }
@@ -506,5 +506,5 @@
   block-size: auto;
   border-radius: var(--w-r-md);
   border: 1px solid var(--w-line);
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
