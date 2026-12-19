@@ -211,11 +211,13 @@ describe('r170d — landing skip link (keyboard-only entry to #main)', () => {
   });
 });
 
-/* Source-level pin: the fix itself (CoursesPage) must keep the ref-based
- * focus call — a regression that swaps it for getElementById or drops it
- * shows up here, not just in the browser. */
+/* Source-level pin: the fix itself (the submission modal — now the
+ * student component kit's SubmitAssignmentModal.tsx, re-exported by
+ * CoursesPage) must keep the ref-based focus call — a regression that
+ * swaps it for getElementById or drops it shows up here, not just in
+ * the browser. */
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const coursesSrc = readFileSync(path.join(root, 'src/pages/student/CoursesPage.tsx'), 'utf8');
+const coursesSrc = readFileSync(path.join(root, 'src/components/student/SubmitAssignmentModal.tsx'), 'utf8');
 describe('r170d — source contract: CoursesPage focus-on-error', () => {
   it('focuses the answer textarea ref when validation fails', () => {
     const stripped = coursesSrc.replace(/\/\*[\s\S]*?\*\//g, '');
