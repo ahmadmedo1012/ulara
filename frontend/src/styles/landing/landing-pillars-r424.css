@@ -15,7 +15,7 @@
   .w2-pillars.r5-pillars {
     background:
       radial-gradient(52% 38% at 50% -4%,
-        color-mix(in srgb, var(--w-amber) 16%, transparent) 0%,
+        color-mix(in srgb, var(--w-royal) 16%, transparent) 0%,
         transparent 70%),
       linear-gradient(180deg, var(--w-deep-1) 0%, var(--w-deep-2) 58%, var(--w-deep-3) 100%);
     color: var(--w-cream-soft);
@@ -32,10 +32,10 @@
   /* the amber light: progress fill glows as it travels */
   .w2-pillars.r5-pillars .r5-rail-line { background: color-mix(in srgb, var(--w-white) 16%, transparent); }
   .w2-pillars.r5-pillars .r5-rail-line i {
-    background: var(--w-amber);
-    box-shadow: 0 0 14px 2px color-mix(in srgb, var(--w-amber) 65%, transparent);
+    background: var(--w-royal);
+    box-shadow: 0 0 14px 2px color-mix(in srgb, var(--w-royal) 65%, transparent);
   }
-  .w2-pillars.r5-pillars .r5-rail-count b { color: var(--w-amber); }
+  .w2-pillars.r5-pillars .r5-rail-count b { color: var(--w-royal); }
   .w2-pillars.r5-pillars .r5-rail-count i { color: color-mix(in srgb, var(--w-cream) 60%, transparent); }
 
   /* r442 — the stage masks both edges (no mid-word clipping at the
@@ -95,7 +95,7 @@
      empty, content huddled at one edge (filmstrip qa). */
   /* the paper screen IS the panel now — drop the dashed inner frame */
   .w2-pillars.r5-pillars .r5-demo { border: 0; background: transparent; padding: 0; margin: 0; gap: var(--w-s5); inline-size: 100%; block-size: 100%; align-self: stretch; justify-self: stretch; }
-  .w2-pillars.r5-pillars .r5-demo-flag { background: var(--w-amber-soft); }
+  .w2-pillars.r5-pillars .r5-demo-flag { background: var(--w-royal-soft); }
   .w2-pillars.r5-pillars .r5-demo-row { border-block-end: 1px solid color-mix(in srgb, var(--w-ink) 8%, transparent); padding-block: var(--w-s2); }
   .w2-pillars.r5-pillars .r5-demo-ring { inline-size: 132px; align-self: center; }
   .w2-pillars.r5-pillars .r5-demo-lects li i { inline-size: 13px; block-size: 13px; }
@@ -133,7 +133,7 @@
     padding: var(--w-s5) var(--w-s6) var(--w-s6);
     gap: var(--w-s2);
   }
-  .w2-pillars.r5-pillars .r5-card-kicker { color: var(--w-amber-bright); font-size: 13px; }
+  .w2-pillars.r5-pillars .r5-card-kicker { color: var(--w-royal); font-size: 13px; }
   .w2-pillars.r5-pillars .r5-screen .r5-card-claim {
     color: var(--w-cream);
     font-size: clamp(26px, 2.3vw, 34px);
@@ -144,15 +144,15 @@
     font-size: 1.02rem;
     max-inline-size: 56ch;
   }
-  .w2-pillars.r5-pillars .r5-card-link { color: var(--w-amber-bright); }
+  .w2-pillars.r5-pillars .r5-card-link { color: var(--w-royal); }
     @media (hover: hover) and (pointer: fine) {
-  .w2-pillars.r5-pillars .r5-card-link:hover { color: var(--w-amber-bright); }
+  .w2-pillars.r5-pillars .r5-card-link:hover { color: var(--w-royal); }
 }
 
   .w2-pillars.r5-pillars .r5-type-strip { color: color-mix(in srgb, var(--w-cream) 85%, transparent); }
   .w2-pillars.r5-pillars .r5-type-word { color: var(--w-cream); }
   /* r438 census: the deep amber keeps the dot ≥3:1 on the band AND on
      the paper strip it also paints (4.41 light / 5.79 dark). */
-  .w2-pillars.r5-pillars .r5-type-word i { color: var(--w-amber-bright); }
+  .w2-pillars.r5-pillars .r5-type-word i { color: var(--w-royal); }
   .w2-pillars.r5-pillars .r5-type-cap { color: color-mix(in srgb, var(--w-cream) 66%, transparent); }
 }

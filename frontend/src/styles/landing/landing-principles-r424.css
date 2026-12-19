@@ -52,8 +52,8 @@
   line-height: 1;
 }
 .w2-principles .w2-principles-list li:first-child::before {
-  border-color: var(--w-amber);
-  background: var(--w-amber);
+  border-color: var(--w-royal);
+  background: var(--w-royal);
   color: var(--w-ink-on-royal);
 }
 /* r424 cure (type-gate): raw 1.28rem rode no rung — the h4 token (22px) is the seat */

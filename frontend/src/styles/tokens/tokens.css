@@ -1548,7 +1548,10 @@
   --ink: var(--text-strong); /* r397 F-010: restored alias — the r369 sheets still seat text/pills on --ink, which died with the old token system (undefined var → guaranteed-invalid → invisible text). Alias to the theme-aware strong ink. */
   --hairline: var(--border);
   --on-signal: var(--accent-fg);
-  --lapis-field: #fa3600;
+  /* v2: the landing rides the same royal signal as the app — one accent
+     family across the product (the v1 orange signal retires). The
+     cinnabar seal keeps its decorative ink-red seat. */
+  --lapis-field: var(--w-royal);
   --gold-hairline: #AE9C74;
   --cinnabar-seal: #B3261E;
 }
@@ -1560,7 +1563,7 @@
   --ink: var(--text-strong); /* r397 F-010: restored alias (see above) */
   --hairline: var(--border);
   --on-signal: var(--accent-fg);
-  --lapis-field: #B3261E;
+  --lapis-field: var(--w-royal);
   --gold-hairline: #E0CFA6;
   --cinnabar-seal: #FF8A7A;
 }

@@ -141,21 +141,21 @@
   block-size: 10px;
   flex: none;
   border-radius: 50%;
-  background: var(--w-amber);
-  box-shadow: 0 0 0 4px var(--w-amber-soft);
+  background: var(--w-royal);
+  box-shadow: 0 0 0 4px var(--w-royal-soft);
 }
 .r4-card-bar {
   display: block;
   block-size: 5px;
   border-radius: 0;
-  background: var(--w2-ground-2, var(--w-amber-soft));
+  background: var(--w2-ground-2, var(--w-royal-soft));
   overflow: hidden;
 }
 .r4-card-bar > i {
   display: block;
   block-size: 100%;
   border-radius: inherit;
-  background: var(--w-amber);
+  background: var(--w-royal);
 }
 .r4-chip {
   justify-self: start;

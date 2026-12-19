@@ -72,8 +72,11 @@
   --w-ok-text: #14684A;
   --w-danger: #C23A3A;  --w-danger-soft: #FBE3E1;
   --w-danger-text: #9E2F2F;
-  /* decorative shape palette (never for text) */
-  --w-shape-peach: #fde0d6; --w-shape-mint: #e2e2d9; --w-shape-lilac: #fde0d6;
+  /* decorative shape palette (never for text) — v2: the warm peach pole
+     re-keys to the cool periwinkle wash so the landing cards, the hero
+     stage wash and the illustration seats speak the one blue family;
+     --w-amber-soft (the WARNING chip ground) keeps its v1 value. */
+  --w-shape-peach: #DFE7FF; --w-shape-mint: #e2e2d9; --w-shape-lilac: #DFE7FF;
   --w-shape-sky: #E4E9FF;   --w-shape-sun: #FDE8C4;  --w-shape-ink: #10192B;
   /* radii — v2 soft-precise ladder (v1 was the zero ladder) */
   --w-r-xs: 4px; --w-r-sm: 6px; --w-r-md: 8px; --w-r-lg: 12px; --w-r-xl: 16px; --w-r-pill: 9999px;
