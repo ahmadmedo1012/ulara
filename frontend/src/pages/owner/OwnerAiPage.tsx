@@ -173,7 +173,7 @@ export function OwnerAiPage() {
       label: 'عدد الطلبات',
       data: (data?.byFeature ?? []).map((f) => f.count),
       backgroundColor: c.accent,
-      borderRadius: 6,
+      borderRadius: 0,
     }],
   }), [data, c]);
 
