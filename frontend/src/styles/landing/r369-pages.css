@@ -748,7 +748,7 @@
   background-size: var(--pattern-size-dot);
   opacity: var(--pattern-opacity-soft);
 }
-.p369-t4 .cs-seat { box-shadow: var(--gfx-shadow-2); }
+.p369-t4 .cs-seat { }
 .p369-t4 .p369-captures-foot {
   padding-block-start: var(--sp-5);
   background-image: var(--gfx-seam-rule);
@@ -928,9 +928,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0;
-  /* r389A · the graphic system's light ladder (one light direction:
-     top-inline-start, warm shadow) replaces the surface-local card shadow */
-  box-shadow: var(--gfx-shadow-2), var(--gfx-shadow-3);
+  /* r389A · flat-surface canon: hairline carries the rhythm, no shadow */
   padding: clamp(24px, 4vw, 40px);
 }
 .p369 .auth-card--wide { max-inline-size: 720px; }
@@ -1002,7 +1000,7 @@
   background: var(--accent); color: var(--accent-fg);
   border: 0; border-radius: 0;
   padding: 14px 24px; font: inherit; font-size: var(--fs-body-lg); font-weight: var(--fw-bold);
-  cursor: pointer; box-shadow: var(--shadow-card); font-family: inherit;
+  cursor: pointer; font-family: inherit;
   transition: var(--t-clean);
 }
 .p369 .auth-submit:disabled { opacity: .65; cursor: progress; }
