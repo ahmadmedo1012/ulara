@@ -108,12 +108,12 @@ export const worldDanger = {
 
 /** The decorative shape palette — flat ORIGINAL shape art ONLY, never text. */
 export const worldShapes = {
-  peach: "#F6B7A0",
-  mint: "#A3DBC6",
-  lilac: "#C2B5F4",
-  sky: "#A8CCF6",
-  sun: "#F7D774",
-  ink: "#2B2654",
+  peach: "#fde0d6",
+  mint: "#e2e2d9",
+  lilac: "#fde0d6",
+  sky: "#E4E9FF",
+  sun: "#FDE8C4",
+  ink: "#282828",
 } as const;
 
 // ── the radius ladder ───────────────────────────────────────────────────────

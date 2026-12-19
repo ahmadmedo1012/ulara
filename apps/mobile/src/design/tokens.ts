@@ -118,7 +118,7 @@ const light: DsPalette = {
   danger: "#C23A3A",
   dangerSoft: "#FBE3E1",
   amberDeep: worldAmber.deep,
-  shapes: { peach: "#F6B7A0", mint: "#A3DBC6", lilac: "#C2B5F4", sky: "#A8CCF6", sun: "#F7D774", ink: "#2B2654" },
+  shapes: { peach: "#fde0d6", mint: "#e2e2d9", lilac: "#fde0d6", sky: "#E4E9FF", sun: "#FDE8C4", ink: "#282828" },
 };
 
 const dark: DsPalette = {
@@ -153,7 +153,7 @@ const dark: DsPalette = {
   danger: "#F0807F",
   dangerSoft: "#3D1D1D",
   amberDeep: worldAmber.deepDark,
-  shapes: { peach: "#F6B7A0", mint: "#A3DBC6", lilac: "#C2B5F4", sky: "#A8CCF6", sun: "#F7D774", ink: "#2B2654" },
+  shapes: { peach: "#fde0d6", mint: "#e2e2d9", lilac: "#fde0d6", sky: "#E4E9FF", sun: "#FDE8C4", ink: "#282828" },
 };
 
 /** THE palette — the world contract, keyed to the legacy seat names. */

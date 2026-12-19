@@ -46,7 +46,7 @@ import {
 } from "@/brand";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
-import { dsEase } from "@/design/tokens.generated";
+import { dsEase } from "@/design/tokens";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { T } from "./text";
 import AsyncStorage from "@react-native-async-storage/async-storage";
