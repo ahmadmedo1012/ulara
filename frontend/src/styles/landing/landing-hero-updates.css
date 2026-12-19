@@ -88,7 +88,7 @@
 /* ── 3 · the floating cards: one pinned-paper family ───────────── */
 .w2-hero.r4-hero .r4-card {
   max-inline-size: 236px;
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   rotate: -1.1deg;
 }
 /* one PINNED-PAPER family: same tilt (a board leaned against the
