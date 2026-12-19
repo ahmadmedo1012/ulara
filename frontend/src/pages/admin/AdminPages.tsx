@@ -2021,7 +2021,7 @@ export function AdminCoursesPage() {
             className="btn primary"
             onClick={submit}
             disabled={!form.code || !form.name || !form.departmentId ||
-              !(form.credits >= 1) ||
+              !(form.credits >= 1) || form.credits > 10 || !Number.isInteger(Number(form.credits)) ||
               createCourse.isPending || updateCourse.isPending}
           >
             {createCourse.isPending || updateCourse.isPending
@@ -2150,7 +2150,7 @@ export function AdminCoursesPage() {
             className="btn primary"
             onClick={submitOffering}
             disabled={!offeringForm.term.trim() || !offeringForm.teacherId
-              || !(offeringForm.capacity >= 1) || createOffering.isPending}
+              || !(offeringForm.capacity >= 1) || offeringForm.capacity > 10000 || createOffering.isPending}
           >
             {createOffering.isPending ? 'جارٍ الفتح…' : 'فتح الشعبة'}
           </button>
