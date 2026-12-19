@@ -41,7 +41,9 @@
     color: var(--_w-btn-fg);
     background: var(--_w-btn-bg);
     border: 1px solid transparent;
-    border-radius: var(--w-r-pill);
+    /* v2: the soft-precise control corner (the v1 warm-pill era ends;
+       chips/switches/segmented tracks keep the pill idiom) */
+    border-radius: var(--w-r-md);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
     cursor: pointer;
     user-select: none;
@@ -171,7 +173,7 @@
     min-block-size: 40px;
     min-inline-size: 40px;
     padding: 0;
-    border-radius: var(--w-r-pill);
+    border-radius: var(--w-r-md);
     background: transparent;
     color: var(--w-ink-2);
     box-shadow: 0 0 0 1px var(--w-line);

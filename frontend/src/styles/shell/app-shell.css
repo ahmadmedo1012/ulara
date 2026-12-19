@@ -396,7 +396,7 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   inline-size: var(--w-touch);
   block-size: var(--w-touch);
   flex: none;
-  border-radius: 0;
+  border-radius: var(--r-md);
   color: var(--w-ink-2);
   transition: background-color var(--r404-t-fast) var(--w-ease-out), color var(--r404-t-fast) var(--w-ease-out);
 }
@@ -477,7 +477,7 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   block-size: 44px;
   display: inline-grid;
   place-items: center;
-  border-radius: 0;
+  border-radius: var(--r-md);
   border: 1px solid transparent;
   background: transparent;
   color: var(--w-ink-2);
@@ -610,7 +610,7 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
 
 /* ── §10 · SKELETONS — shaped like the page, shimmering on the clock ─ */
 .has-shell .skeleton {
-  border-radius: 0;
+  border-radius: var(--r-md);
   background: color-mix(in srgb, var(--w-ink) 7%, transparent);
   animation: r404-skel-shimmer var(--life-shimmer) var(--w-ease-in-out) infinite;
 }
@@ -634,7 +634,7 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   position: absolute;
   block-size: calc(100% - 12px);
   inset-block-start: 6px;
-  border-radius: 0;
+  border-radius: var(--r-md);
   background: color-mix(in srgb, var(--w-royal) 18%, transparent);
   transform: translateX(var(--r404-dock-x, 0px));
   opacity: 0;

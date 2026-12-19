@@ -240,7 +240,7 @@
     min-block-size: 56px;
     border: none;
     border-block-end: 1px solid var(--w-line);
-    border-radius: 0;
+    border-radius: var(--r-md);
     background: transparent;
     font-size: var(--w-fs-body);
   }

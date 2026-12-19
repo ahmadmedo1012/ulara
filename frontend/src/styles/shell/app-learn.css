@@ -40,7 +40,7 @@
 
 /* ── §2 · THE QUESTION MAP — the state grammar ────────────────────── */
 .oex-qmap-dot {
-  border-radius: 0;
+  border-radius: var(--r-md);
   transition:
     background-color var(--r404-t-tick) var(--w-ease-out),
     color var(--r404-t-tick) var(--w-ease-out),

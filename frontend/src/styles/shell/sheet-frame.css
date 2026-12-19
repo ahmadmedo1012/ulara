@@ -210,5 +210,5 @@ html[data-theme='dark'] .sheet-grain {
    (only the corner changes). */
 .topbar-notif,
 .topbar-search-toggle {
-  border-radius: 0; /* raw-css: permitted zero — the radius-0 chrome ladder */
+  border-radius: var(--r-md); /* raw-css: permitted zero — the radius-0 chrome ladder */
 }

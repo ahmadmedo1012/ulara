@@ -159,13 +159,27 @@
   --c-coral-ink: var(--c-peach-ink);
   --c-coral-deep: var(--c-peach-deep);
 
-  /* ── radii ladder → the contract ladder ─────────────────────── */
-  --radius-sm: var(--w-r-xs);
-  --radius-lg: var(--w-r-md);
-  --radius-2xl: var(--w-r-lg);
+  /* ── radii ladder → the v2 soft-precise ladder (1:1) ──────────
+     v1 collapsed these rungs to 0 (the aliases mapped legacy names to
+     the nearest meaningful rung to survive the zero ladder). v2
+     restores the 1:1 mapping: every rung reads its own contract rung
+     (xs 4 · sm 6 · md 8 · lg 12 · xl 16 · pill 9999). */
+  --r-xs: var(--w-r-xs);
   --r-sm: var(--w-r-sm);
-  --st-r-default: var(--w-r-md);
-  --st-r-xl: var(--w-r-lg);
+  --r-md: var(--w-r-md);
+  --r-lg: var(--w-r-lg);
+  --r-xl: var(--w-r-xl);
+  --r-2xl: var(--w-r-xl);
+  --radius-xs: var(--w-r-xs);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-2xl: var(--r-2xl);
+  --st-r-default: var(--r-sm);
+  --st-r-lg: var(--r-md);
+  --st-r-xl: var(--r-lg);
+  --st-r-2xl: var(--r-xl);
   --st-r-full: var(--w-r-pill);
 
   /* ── elevation → contract shadows ───────────────────────────── */

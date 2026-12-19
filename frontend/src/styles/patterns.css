@@ -5521,7 +5521,7 @@ a.list-row:active {
 .r321x-page .oex-qmap-dot,
 .r321x-page .oex-review-q,
 .r321x-page .oex-timer,
-.r321x-page .oex-save-warn { border-radius: 0; }
+.r321x-page .oex-save-warn { border-radius: var(--r-md); }
 
 /* r421f (F4) — the moderation queue's StatStrip seats 2 + 1-half on
    phone widths: the shared auto-fit grid repeats tracks, so the
