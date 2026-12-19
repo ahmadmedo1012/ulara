@@ -521,3 +521,6 @@ Repainted to heronaiapp.com measured palette: paper #f5f5ed, ink #282828, accent
 
 ## r446 (a11y pass)
 Web+mobile a11y/perf round7: touch targets 0 small, focus rings <=4px, reduced-motion green, contrast AA fixed (dark --text-muted #9a9a96, light --accent-strong #a32400, dark --accent-soft #2a1510, mobile dark ink-3 #9a9a96 + accent label ink #1a1a1a), parity green. Build/typecheck/checks green.
+
+## r447 (never-stop ascent)
+All 12 waves run by LEAD+A+B: W1 cohesion (authed+public rounded shapes removed), W2 composition, W3 Arabic typesetting (balance/pretty/orphans/bidi/tabular, no sub-12px), W4 motion/scroll verified (hero-ring 10/9px restored), W5 forms (data-error hook), W6 states/system (unclosed CSS repaired), W7 perf (lightningcss minify + route-preload writeBundle), W8 native parity (147 routes, 2572 tests), W9 cross-browser, W10 copy («عيّنة»), W11 engineering (deadcode/stylelint re-pinned), W12 delight (state-icon entrance). Gates: typecheck/lint/tests/build/check-colors/motion/life all green; pushes continuous.
