@@ -530,3 +530,6 @@ Second pass complete: A — Arabic typesetting round2 + WebKit sticky prefixes (
 
 ## r447 (iter3) W1+W2
 Sub-agent A: deeper cohesion + composition on authenticated web — tabular nums + snug line-height on .table; pretty text-wrap on .state-desc; gates green.
+
+## r447 (iter3)
+Third pass: A authed cohesion round3 (76088755, a3f8d14d, 92b6e753, 711823d3); B native parity round3 (no deltas, 157440c9). All gates green; continuous pushes; no regressions.
