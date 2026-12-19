@@ -319,10 +319,10 @@ body {
 /* One global focus ring — the contract ring on every interactive seat. */
 .content-inner .btn:focus-visible {
   outline: none;
-  box-shadow: var(--w-press-quiet), var(--w-ring);
+  box-shadow: var(--w-ring); /* flat-surface canon: ring only */
 }
-.content-inner .btn.primary:focus-visible { box-shadow: var(--w-press-primary), var(--w-ring); }
-.content-inner .btn.accent:focus-visible { box-shadow: var(--w-press-accent), var(--w-ring); }
+.content-inner .btn.primary:focus-visible { box-shadow: var(--w-ring); }
+.content-inner .btn.accent:focus-visible { box-shadow: var(--w-ring); }
 
 /* Inputs — 16px radius, quiet frame, ink focus */
 .content-inner .input,
