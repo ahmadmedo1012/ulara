@@ -207,8 +207,8 @@
        the legibility rung the type census asserts. */
     /* r387 H — mono-md merged into mono-sm (11.67 vs 11/11.91 rendered: one micro step). */
     --fs-mono-md: var(--fs-mono-sm);
-    --fs-mono-sm: max(11px, 1.2rem);    /* 11px floor @1440 (was 10px) — the reference txt-12 (loader %) */
-    --fs-mono-xs: max(11px, 1rem);      /* 11px floor @1440 (was 8.33px) — the reference txt-10 (coords) */
+    --fs-mono-sm: max(12px, 1.2rem);    /* 12px floor @1440 (was 10px) — the reference txt-12 (loader %) */
+    --fs-mono-xs: max(12px, 1rem);      /* 12px floor @1440 (was 8.33px) — the reference txt-10 (coords) */
 
     /* type aliases — the live steps plus the r304 restorations
        (--fs-base, --fs-4xl, headline/label pairs — historical mapping). */
