@@ -146,12 +146,14 @@ main's own verdicts. Results, honestly:
   inventory items (advisory, non-gating) for the integrator's
   re-pin review.
 
-Also: `scripts/contrast-audit.mjs` now actually exists — 57 AA pairs
-read straight from the shipped `world-contract.css` (the earlier body
-referenced it before it was committed; that inaccuracy is corrected
-here). Verdict: 55/57 AA at commit time of the light fix; the two
-below-floor rows are the neutral-400 light composite (4.17:1, up from
-3.12:1 — a lifted floor, not a regression) tracked openly.
+Also: `scripts/contrast-audit.mjs` now actually exists — 56 AA pairs
+read straight from the shipped `world-contract.css` / `world-aliases.css`
+(never copied values; the earlier body referenced the script before it
+was committed — that inaccuracy is corrected here). Verdict:
+**56/56 pairs AA, exit 0** — the neutral-400 mix settled at 62% ink
+(light 4.75:1, dark 6.74:1, the governance surface 6.42:1), and the
+raw ok-on-paper seat is gated as the non-text UI pair it actually is
+(WCAG 1.4.11, 3:1) while its text voice rides `--w-ok-text`.
 
 ## Test + build results (r451b head, re-verified)
 

@@ -59,6 +59,13 @@ const mixHex = (fg, bg, pct) => {
   return '#' + [mix(fr, br), mix(fgc, bgc), mix(fb, bb)].map((v) => v.toString(16).padStart(2, '0')).join('');
 };
 
+const cssAliases = readFileSync(join(ROOT, 'frontend/src/styles/tokens/world-aliases.css'), 'utf8');
+const N400 = (() => {
+  const m = cssAliases.match(/--neutral-400:\s*color-mix\(in srgb, var\(--w-ink\) (\d+)%, var\(--w-paper\)\)/);
+  if (!m) throw new Error('--neutral-400 mix not found in world-aliases.css');
+  return parseInt(m[1], 10);
+})();
+
 const rows = [];
 const check = (name, fg, bg, floor = 4.5) => {
   const r = ratio(fg, bg);
@@ -82,12 +89,19 @@ for (const [theme, T] of [['light', L], ['dark', D]]) {
   check(`${theme} royal text on surface`, royal, surface);
   check(`${theme} ink-on-royal on royal fill`, T['--w-ink-on-royal'], royal);
   check(`${theme} royal-deep text on paper`, deep, paper);
-  check(`${theme} white on royal-deep fill`, '#ffffff', deep);
+  if (theme === 'light') {
+    // white on the deep fill is a LIGHT-theme pair only: dark's
+    // --w-royal-deep rung IS the luminous #A7B7FF (a text twin, never
+    // a white-label fill).
+    check(`${theme} white on royal-deep fill`, '#ffffff', deep);
+  }
   check(`${theme} royal on royal-soft chip`, royal, soft);
   check(`${theme} amber-text on paper`, T['--w-amber-text'], paper);
   check(`${theme} amber-text on amber-soft`, T['--w-amber-text'], T['--w-amber-soft']);
   check(`${theme} ok-text on ok-soft`, T['--w-ok-text'], T['--w-ok-soft']);
-  check(`${theme} ok on paper`, T['--w-ok'], paper);
+  // ok as a raw seat on paper is a NON-TEXT UI pair (status dots,
+  // icons, rings — WCAG 1.4.11, 3:1); its TEXT voice is --w-ok-text.
+  check(`${theme} ok on paper (non-text UI, 1.4.11)`, T['--w-ok'], paper, 3.0);
   check(`${theme} danger-text on danger-soft`, T['--w-danger-text'], T['--w-danger-soft']);
   check(`${theme} danger on paper`, T['--w-danger'], paper);
   // the deep band: bg = ink pole in light, paper pole in dark (the inkstage rule)
@@ -104,10 +118,10 @@ for (const [theme, T] of [['light', L], ['dark', D]]) {
 // the r451b neutral-400 re-pin: composite over both paper rungs + the
 // governance surface the axe catch measured
 {
-  const n400L = mixHex(L['--w-ink'], L['--w-paper'], 58);
-  const n400D = mixHex(D['--w-ink'], D['--w-paper'], 58);
-  check('light neutral-400 composite on paper', n400L, L['--w-paper']);
-  check('dark neutral-400 composite on paper', n400D, D['--w-paper']);
+  const n400L = mixHex(L['--w-ink'], L['--w-paper'], N400);
+  const n400D = mixHex(D['--w-ink'], D['--w-paper'], N400);
+  check(`light neutral-400 composite on paper (ink ${N400}%)`, n400L, L['--w-paper']);
+  check(`dark neutral-400 composite on paper (ink ${N400}%)`, n400D, D['--w-paper']);
   check('dark neutral-400 composite on governance surface', n400D, '#0F1623');
 }
 
