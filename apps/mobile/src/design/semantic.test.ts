@@ -79,7 +79,7 @@ describe("the ONE signal", () => {
        --w-amber-text = #c43e16 light (6.15:1 on paper) · #fa3600 dark
        (8.28:1 on night); the app's accentInk rides those verbatim. */
     const light = semanticColorsFor("light");
-    expect(light.accentInk).toBe("#c43e16");
+    expect(light.accentInk).toBe("#a32400");
     expect(light.accentInk).not.toBe(light.accent);
     const dark = semanticColorsFor("dark");
     expect(dark.accent).toBe("#f15534");

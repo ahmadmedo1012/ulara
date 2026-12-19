@@ -66,21 +66,21 @@ export const worldDark = {
 /** Amber — THE signal. A fill (ink label on it); never small text on paper. */
 export const worldAmber = {
   light: "#fa3600",
-  deep: "#c43e16",
+  deep: "#a32400",
   soft: "#fde0d6",
   /** The dark theme's lifted amber (contract dark values). */
   dark: "#f15534",
   deepDark: "#fa3600",
-  softDark: "#3a2018",
+  softDark: "#2a1510",
   /** The AA amber TEXT rung (--w-amber-text, contract r401): 6.15:1 light,
    *  8.28:1 dark on the theme paper. Amber never serves as small text
    *  except through THIS seat. */
-  textLight: "#c43e16",
+  textLight: "#a32400",
   textDark: "#fa3600",
   /** The amber text/link HOVER rung (--w-amber-hover, contract r401):
    *  light darkens, dark brightens. NOT a fill seat — the native pressed
    *  FILL stays the AMBER_HOVER_LIGHT derivation below. */
-  hoverLight: "#c43e16",
+  hoverLight: "#a32400",
   hoverDark: "#f15534",
 } as const;
 
