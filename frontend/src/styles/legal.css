@@ -137,7 +137,6 @@
     .lg-table tr {
       border: 1px solid var(--rule);
       padding: var(--sp-3) var(--sp-4);
-      border-radius: var(--r-sm); /* 0 */
     }
     .lg-table tr + tr { margin-block-start: var(--sp-3); }
     .lg-table td {
