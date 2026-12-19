@@ -28,7 +28,10 @@
   --neutral-150: var(--w-paper-2);
   --neutral-200: color-mix(in srgb, var(--w-ink) 14%, var(--w-paper));
   --neutral-300: color-mix(in srgb, var(--w-ink) 26%, var(--w-paper));
-  --neutral-400: color-mix(in srgb, var(--w-ink) 48%, var(--w-paper));
+  /* r451b AA re-pin: the 48% mix read 4.27:1 on the governance
+     surface in dark (axe color-contrast catch) — 58% reads 5.37:1
+     there and lifts the light seat 3.12:1 → 4.17:1 with it. */
+  --neutral-400: color-mix(in srgb, var(--w-ink) 58%, var(--w-paper));
   --neutral-500: var(--w-ink-3);
   --neutral-700: var(--w-ink-2);
   --neutral-800: var(--w-ink-2);

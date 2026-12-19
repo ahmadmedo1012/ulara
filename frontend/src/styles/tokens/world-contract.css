@@ -65,8 +65,15 @@
      label (#0B101B) 7.75:1. --w-royal-deep is the hover/text rung:
      light #1B2FA8 (9.62:1 paper · 10.40:1 white-on-fill), dark
      #A7B7FF (8.81:1 surface). --w-royal-soft is the wash/chip ground:
-     light #E8ECFF (royal text on it 6.35:1), dark #1D2749 (5.95:1). */
+     light #E8ECFF (royal text on it 6.35:1), dark #1D2749 (5.95:1).
+     --w-royal-lum is the THEME-STABLE luminous rung for the deep
+     bands (the inkstage/chapters paint a deep ground in BOTH themes,
+     so their accent text can't ride the flipping --w-royal — r451b:
+     the light-band pair measured 2.35:1). One declaration, never
+     re-keyed per theme (the --w-void pattern): #A7B7FF reads
+     7.08–9.89:1 across every deep rung. */
   --w-royal: #2540D9;   --w-royal-deep: #1B2FA8;   --w-royal-soft: #E8ECFF;
+  --w-royal-lum: #A7B7FF;
   --w-ink-on-royal: #ffffff;
   --w-ok: #1F8F5F;      --w-ok-soft: #DDF3E8;
   --w-ok-text: #14684A;

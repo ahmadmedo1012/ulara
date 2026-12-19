@@ -15,7 +15,7 @@
   font-size: clamp(72px, 11vw, 168px);
   font-weight: 500;
   line-height: 0.9;
-  color: var(--w-royal);
+  color: var(--w-royal-lum);
   opacity: 0.92;
   min-inline-size: auto;
   font-variant-numeric: tabular-nums;
@@ -27,7 +27,7 @@
 .w2-inkstage .ink-role {
   font-size: clamp(30px, 3.6vw, 46px);
 }
-:root[data-theme='dark'] .w2-inkstage .ink-idx { color: var(--w-royal); }
+:root[data-theme='dark'] .w2-inkstage .ink-idx { color: var(--w-royal-lum); }
 
 /* ── 2 · scale moment B — the gallery's closing type strip: the word
    «أُلارا.» at poster scale, rising as the band settles ──────────── */

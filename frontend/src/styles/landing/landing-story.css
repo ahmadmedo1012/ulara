@@ -152,7 +152,7 @@
   padding: 2px var(--w-s2);
   border-radius: 0;
   background: var(--w-royal);
-  color: var(--w-ink-on-amber, var(--w-ink));
+  color: var(--w-ink-on-royal);
   font-size: 0.75rem;
   font-weight: 700;
   opacity: clamp(0, calc((var(--p, 1) - 0.35) / 0.3), 1);
