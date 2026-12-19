@@ -48,17 +48,22 @@ export const IPHONE_PROJECTS: ReadonlySet<string> = new Set(['webkit-iphone', 'c
 /** The owner's exact ghost row («مقرّراتي الدراسية») from the B1 screenshot. */
 export const GHOST_ROW_TEXT = 'مقرّراتي الدراسية';
 
-/** The shell ground (r436 C2 — the ONE warm paper family, both themes):
- *  the phone drawer AND the dock both paint --w-paper-2 (light #F4ECDC =
- *  rgb(244,236,220) / dark #1B1733 = rgb(27,23,51) — world-contract.css),
- *  the r436 rail-step the ≤920 chrome joined. The r404 ink-frame seats
- *  (INK light #1E1A3C / dark #F5EFE2) retired with the C2 ruling; the
- *  drawer- and dock-assertions read this ground (measured exact at 390,
- *  both themes, drawer open + dock live). */
-export const INK: Record<'light' | 'dark', string> = {
-  light: 'rgb(244, 236, 220)',
-  dark: 'rgb(27, 23, 51)',
-};
+/** Resolve the declared rail token on an independent element, not on the
+ * drawer or dock under test. This keeps exact equality across palette updates
+ * and catches either surface picking the wrong token or losing opacity. */
+export async function opaqueRailGround(page: Page): Promise<string> {
+  const ground = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.hidden = true;
+    probe.style.backgroundColor = 'var(--w-paper-2)';
+    document.body.append(probe);
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return color;
+  });
+  expect(ground, '--w-paper-2 must resolve to an opaque rail color').toMatch(/^rgb\(\d+, \d+, \d+\)$/);
+  return ground;
+}
 
 /** Runtime artifacts (gitignored) — plain screenshots, never pinned. */
 export const IOS_SHOTS_DIR = path.resolve(
