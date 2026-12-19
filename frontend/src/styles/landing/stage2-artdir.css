@@ -67,7 +67,7 @@
 .w2-pillars.r5-pillars .r5-card {
   border-radius: 0;
   border-color: var(--w-line-strong);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w2-hero.r4-hero .r4-card::before {
   content: none; /* the r405 pin dot — plates, not papers */
@@ -170,7 +170,7 @@
 .w2-institutions .w2-inst-card {
   border: 1px solid var(--w-line-strong);
   border-radius: 0;
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w2-institutions .w2-inst-mark {
   border-radius: 0;
@@ -184,7 +184,7 @@
 /* the closing door becomes an instrument panel, not a floating pill */
 .w2-institutions .w2-inst-cta {
   background: var(--w-surface);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 /* ── 11 · principles (the proof band): ledger rows ───────────────── */
@@ -208,7 +208,7 @@
 .w2-footer.r4-footer .w2-footer-cta {
   background: var(--w-paper);
   color: var(--w-ink);
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w2-footer.r4-footer .w2-footer-title {
   line-height: var(--w-lh-h2);
@@ -244,7 +244,7 @@
   border-color: var(--w-line-strong);
 }
 .w2-faq .w2-faq-item[data-open='true'] {
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w2-faq .w2-faq-icon {
   color: var(--w-amber-text);
