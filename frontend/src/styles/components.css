@@ -2287,7 +2287,7 @@
     background: var(--surface);
     border: 1px solid var(--rule);
     border-radius: var(--r-md);
-    box-shadow: var(--elev-2, var(--shadow-card-h));
+    /* flat-surface canon: hairline carries the rhythm, no shadow */
     min-inline-size: 180px;
     max-inline-size: min(320px, calc(100vw - var(--sp-6) * 2));
     padding: var(--sp-1);
@@ -4151,7 +4151,7 @@
                 box-shadow var(--t-base) var(--ease),
                 transform var(--t-base) var(--ease-out);
     min-block-size: 132px;
-    box-shadow: var(--elev-1, var(--shadow-card));
+    /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
   @media (hover: hover) and (pointer: fine) {
     .metric.metric-link:hover {
