@@ -29,6 +29,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import MatrixPage from '../../src/pages/student/MatrixPage';
+import { tripoliWeekday } from '../../src/lib/calendar';
 import StudentCalendarPage from '../../src/pages/student/CalendarPage';
 import { SchedulePage } from '../../src/pages/student/MorePages';
 
@@ -165,8 +166,10 @@ describe('r299 — the student-learning family rides the patterns contract', () 
   it('SchedulePage renders day groups as SectionHeader + RowList rows with the slot facts', () => {
     // One enrollment carrying two slots on two different weekdays —
     // every day group renders with its real rows (time + course +
-    // room + teacher).
-    const today = new Date().getDay();
+    // room + teacher). r451b: the day groups bucket by the AUDIENCE
+    // weekday (the Libya clock) — tripoliWeekday(), not the runner's
+    // UTC getDay(), which disagreed 22:00–24:00 UTC daily.
+    const today = tripoliWeekday();
     mocks.enrollments = [
       {
         id: 'enr1',
