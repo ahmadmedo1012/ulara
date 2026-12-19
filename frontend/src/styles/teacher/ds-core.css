@@ -1881,7 +1881,7 @@
   display: block;
   inline-size: 5px;
   min-block-size: 3px;
-  border-radius: 1px;
+  border-radius: 0;
   background: var(--w-paper-2);
   border: 1px solid var(--w-line);
 }

@@ -457,7 +457,7 @@ export function AdminDashboardPage() {
                     backgroundColor: `color-mix(in srgb, ${c.accent} 55%, transparent)`,
                     borderColor: c.accent,
                     borderWidth: 1,
-                    borderRadius: 6,
+                    borderRadius: 0,
                     maxBarThickness: 22,
                   }],
                 }}
