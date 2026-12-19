@@ -212,11 +212,10 @@ span.font-mono.text-xs {
 /* badges to full AA — r410: the probe literals tokenise to the contract
    twins (identical values in-tree, both flip per theme):
    #7A4304 ≈ --w-amber-text light (6.14:1 paper) / #9E2424+#F5A5A4 → the
-   new --w-danger-text rung (6.72:1 light on soft / 5.82:1 dark). */
+   new --w-danger-text rung (6.72:1 light on soft / 5.82:1 dark).
+   v2: .badge.brand left this amber seat — it rides the world surfaces
+   royal-wash group (.badge.brand in surfaces.css, AA both themes). */
 .badge.amber, .badge.gold { color: var(--w-amber-text) !important; }
-/* v2: the brand badge rides the signal — royal-deep text (9.62:1 paper /
-   8.81:1 surface measured). */
-.badge.brand { color: var(--w-royal-deep) !important; }
 .badge.red { color: var(--w-danger-text) !important; }
 
 /* r410: the deepened button-fill literals RETIRE — they pinned LIGHT-only
