@@ -18,9 +18,9 @@ import path from 'node:path';
 const root = path.resolve(__dirname, '../..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
 
-const CREAM = '#FBF6EC'; // r401 world re-key
-const NIGHT = '#141126'; // r401 world re-key
-const FRAME = '#1F1A3A';
+const CREAM = '#f5f5ed'; // heronaiapp
+const NIGHT = '#1a1a1a'; // heronaiapp
+const FRAME = '#1f1f1f';
 
 describe('r371 — install and offline surfaces speak the r369 canon', () => {
   it('the manifest background is the night ground and its theme the night surface', () => {

@@ -36,10 +36,10 @@ export const MARK_INK = { x: 10, y: 3, w: 52, h: 54 } as const;
 
 /** The literal brand colours (light, dark) — القرمزي والحبر والورق (r397). */
 export const MARK_COLORS = {
-  ink: '#121212',
-  inkDark: '#F3F1E9',
-  gold: '#C82924',
+  ink: '#282828',
+  inkDark: '#f5f5ed',
+  gold: '#fa3600',
   goldDark: '#EA564F',
-  paper: '#F3F1E9',
+  paper: '#f5f5ed',
   accentGold: '#AE9C74',
 } as const;

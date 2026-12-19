@@ -13,7 +13,7 @@
  *  · ONE amber star, 5 points, tilted -10 degrees, seated at the top right
  *    (50.5, 14.5) with a 3-unit round-joined outline of its own colour.
  *
- * COLOURS: ink #121212 (dark: #F3F1E9) · the star #fa3600 (dark: #f15534) ·\n * paper #F3F1E9 · engraved gold #AE9C74. In the app the ink rides currentColor and\n * the star rides var(--mark-star); tokens re-key both per theme.\n */
+ * COLOURS: ink #121212 (dark: #F3F1E9) · the star #C82924 (dark: #EA564F) ·\n * paper #F3F1E9 · engraved gold #AE9C74. In the app the ink rides currentColor and\n * the star rides var(--mark-star); tokens re-key both per theme.\n */
 
 /** The mark's own viewBox (the 64-unit grid). */
 export const MARK_VIEWBOX = '0 0 64 64';
@@ -36,10 +36,10 @@ export const MARK_INK = { x: 10, y: 3, w: 52, h: 54 } as const;
 
 /** The literal brand colours (light, dark) — القرمزي والحبر والورق (r397). */
 export const MARK_COLORS = {
-  ink: '#121212',
-  inkDark: '#F3F1E9',
+  ink: '#282828',
+  inkDark: '#f5f5ed',
   gold: '#fa3600',
-  goldDark: '#f15534',
-  paper: '#F3F1E9',
+  goldDark: '#EA564F',
+  paper: '#f5f5ed',
   accentGold: '#AE9C74',
 } as const;

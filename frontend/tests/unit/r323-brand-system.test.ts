@@ -297,11 +297,11 @@ describe('R323 gate (c) — favicon + brand twins are the ULARA system', () => {
     }
     /* the kit palette: ink, gold, paper + the dark twins */
     expect(MARK_COLORS).toEqual({
-      ink: '#121212',
-      inkDark: '#F3F1E9',
-      gold: '#C82924',
+      ink: '#282828',
+      inkDark: '#f5f5ed',
+      gold: '#fa3600',
       goldDark: '#EA564F',
-      paper: '#F3F1E9',
+      paper: '#f5f5ed',
       accentGold: '#AE9C74',
     });
     /* the vessel is M/V/Q only (no arcs, no cusp joins) */
@@ -350,7 +350,7 @@ describe('R323 contract — <Logo> (frontend/src/brand)', () => {
     expect(vessel?.getAttribute('stroke-width')).toBe(String(MARK_VESSEL_STROKE));
     /* auto tone: the stem rides currentColor, the star rides var(--gold) */
     expect(vessel?.getAttribute('stroke')).toBe('currentColor');
-    expect(svg?.querySelector('[fill="var(--mark-star, #C82924)"]')).not.toBeNull();
+    expect(svg?.querySelector('[fill="var(--mark-star, #fa3600)"]')).not.toBeNull();
     expect(svg?.innerHTML).not.toContain('#B57438');
   });
 
@@ -358,7 +358,7 @@ describe('R323 contract — <Logo> (frontend/src/brand)', () => {
     const ink = render(React.createElement(Logo, { tone: 'ink' })).container;
     expect(ink.querySelector(`[stroke="${MARK_COLORS.ink}"]`)).not.toBeNull();
     expect(ink.querySelector(`[fill="${MARK_COLORS.gold}"]`)).not.toBeNull();
-    expect(ink.querySelector('[fill="var(--mark-star, #C82924)"]')).toBeNull();
+    expect(ink.querySelector('[fill="var(--mark-star, #fa3600)"]')).toBeNull();
 
     const paper = render(React.createElement(Logo, { tone: 'paper' })).container;
     expect(paper.querySelector(`[stroke="${MARK_COLORS.paper}"]`)).not.toBeNull();
