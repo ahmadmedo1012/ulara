@@ -80,21 +80,7 @@ body {
   --surface-border: var(--w-line);
   --surface-divider: var(--w-line);
   --grid-line: var(--w-line);
-  /* THE signal: v2 — ROYAL carries every accent seat. The v1 amber
-     canon demoted to the warning family (the warning and gold seats
-     ride the amber rungs below); the brand seats read the royal rungs —
-     the same one-signal law, one hue family everywhere (measured: royal
-     text ≥5:1 on the wash, on-royal ink ≥7.4:1, royal-deep text twin
-     9.62:1 light / 8.81:1 dark — the contract header carries the
-     full table). */
-  --accent: var(--w-royal);
-  --accent-hover: var(--w-royal-deep);
-  --accent-hover-fg: var(--w-ink-on-royal);
-  --accent-soft: var(--w-royal-soft);
-  --accent-strong: var(--w-royal-deep);
-  --accent-fg: var(--w-ink-on-royal);
-  --accent-ink: var(--w-royal-deep);
-  --text-on-accent: var(--w-ink-on-royal);
+  /* Accent seats inherit the same shared aliases as the app shell. */
   /* semantic seats flow to the contract signals */
   --success: var(--w-ok);
   --success-soft: var(--w-ok-soft);
