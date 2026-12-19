@@ -23,7 +23,7 @@ export function useFlipList<T extends HTMLElement>(): RefObject<T> {
 
   useLayoutEffect(() => {
     const root = ref.current;
-    if (!root) return;
+    if (!root || reducedMotion()) return;
     const items = Array.from(root.children);
     const prev = rects.current;
     const next = new Map<Element, DOMRect>();
