@@ -55,6 +55,8 @@ html:has(.w2-root) { font-size: 16px; }
   font-family: var(--w2-body);
   font-size: var(--w-fs-body, 1rem);
   line-height: var(--w-lh-body);
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+  min-block-size: 100vh;
   min-block-size: 100dvh;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
@@ -366,6 +368,7 @@ html:has(.w2-root) { font-size: 16px; }
 .w2-header[data-menu-open='true'] {
   z-index: var(--z-dropdown);
   background: transparent;
+  -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none;
 }
@@ -400,6 +403,7 @@ html:has(.w2-root) { font-size: 16px; }
   align-items: flex-start;
   justify-content: flex-end;
   background: color-mix(in srgb, var(--w-ink) 32%, transparent);
+  -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   animation: w2-fade var(--w-dur-fast) var(--w-ease-out);
 }

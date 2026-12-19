@@ -1873,6 +1873,8 @@
     border-radius: var(--r-xl);
     box-shadow: var(--shadow-overlay);
     inline-size: min(560px, 100%);
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    max-block-size: calc(100vh - var(--sp-9));
     max-block-size: calc(100dvh - var(--sp-9));
     overflow: clip;
     display: flex; flex-direction: column;

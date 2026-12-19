@@ -475,7 +475,7 @@ const ExamView = memo(function ExamView() {
         <span className="w2-exam-navbtn" data-kind="ghost">السابق</span>
         <span className="w2-exam-navbtn" data-kind="primary">السؤال التالي</span>
       </div>
-      <p className="w2-scr-note">عرض توضيحي لبيئة الاختبار المؤقّت، لا يُحتسب ضمن أي نتيجة.</p>
+      <p className="w2-scr-note">عيّنة</p>
     </div>
   );
 });
@@ -579,7 +579,7 @@ const AdminView = memo(function AdminView() {
         <span className="w2-toast-dot" />
         <span>نُشرت درجة «{PREVIEW_EXAM.title}» للشعبة</span>
       </div>
-      <p className="w2-scr-note">الأرقام عيّنة توضيحية.</p>
+      <p className="w2-scr-note">عيّنة</p>
     </div>
   );
 });

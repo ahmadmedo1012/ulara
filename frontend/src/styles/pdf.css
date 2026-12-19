@@ -850,6 +850,8 @@
    generic 1080px page cap to the app's own content cap (--content-
    max-w) — the one surface that genuinely benefits from it. */
 .document-viewer-page {
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+  height: calc(100vh - var(--topbar-h));
   height: calc(100dvh - var(--topbar-h));
   padding-block-end: 0;
   max-inline-size: var(--content-max-w);

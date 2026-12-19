@@ -40,6 +40,8 @@
      in-flow child (.main) occupies the row. Print override + rationale
      live in the polish.css wave 7-b section. */
   .has-shell {
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    block-size: 100vh;
     block-size: 100dvh;
     grid-template-rows: minmax(0, 1fr);
     /* r304 fold (ex «final-visual-system»): the workspace paints its own
@@ -524,6 +526,8 @@
          under the browser toolbar): the drawer footer never slides
          under the chrome and the last rows never clip. */
       inset-block-start: 0;
+      /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+      block-size: 100vh;
       block-size: 100dvh;
       /* 4-A2 P1-4: dock the drawer to the inline-START edge — physical
          RIGHT in RTL, the same side as the burger trigger and the

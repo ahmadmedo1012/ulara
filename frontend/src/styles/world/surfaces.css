@@ -260,6 +260,7 @@
 
   .modal-overlay {
     background: var(--overlay-veil);
+    -webkit-backdrop-filter: blur(var(--scrim-blur));
     backdrop-filter: blur(var(--scrim-blur));
     animation: w-fade var(--w-dur-base) var(--w-ease-out);
   }

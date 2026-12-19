@@ -9,6 +9,8 @@ html:has(.exp-root) { font-size: 16px; }
 @layer pages {
   .exp-root {
     position: relative;
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    min-height: 100vh;
     min-height: 100dvh;
     background: var(--bg);
     color: var(--text);
@@ -69,6 +71,7 @@ html:has(.exp-root) { font-size: 16px; }
     padding-block: var(--sp-3);
     padding-inline: clamp(var(--sp-4), 4vw, var(--sp-9));
     background: var(--topbar-bg);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
     backdrop-filter: blur(var(--glass-blur));
     border-block-end: 1px solid var(--border);
   }

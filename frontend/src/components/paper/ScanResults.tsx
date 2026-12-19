@@ -102,7 +102,7 @@ export function ScanResults({
   plagiarismPct,
   aiContentPct,
   scanning = false,
-  note = 'قيم الفحص تجريبية معلنة — ليست قياساً فعلياً حتى تفعيل كشف حقيقي.',
+  note = 'عيّنة',
 }: {
   plagiarismPct?: number | null;
   aiContentPct?: number | null;

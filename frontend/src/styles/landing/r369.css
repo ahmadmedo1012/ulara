@@ -247,6 +247,7 @@
   position: sticky;
   inset-block-start: 0;
   z-index: var(--z-nav);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
   background: color-mix(in srgb, var(--bg) 82%, transparent);
   border-block-end: 1px solid var(--border);
@@ -2409,6 +2410,7 @@ html:not([data-theme='dark']) .w369-footer {
 
 .w369-tour::backdrop {
   background: color-mix(in srgb, var(--ink) 45%, transparent);
+  -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
 }
 

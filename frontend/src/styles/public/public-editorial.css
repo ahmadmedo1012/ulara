@@ -37,6 +37,8 @@
     box-shadow: var(--shadow-card);
     --r405-toc-z: 40;
     z-index: var(--r405-toc-z);
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    max-block-size: calc(100vh - 160px);
     max-block-size: calc(100dvh - 160px);
     overflow-y: auto;
   }

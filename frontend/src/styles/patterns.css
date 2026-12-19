@@ -493,6 +493,8 @@ a.pf-row-link {
   /* r374 S2 — dvh, not vh: on iOS/Android the address bar is part of
      ​100vh, so the sticky detail pane overhung the visible area and its
      last rows sat under the browser chrome. dvh follows the real viewport. */
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+  max-block-size: calc(100vh - var(--topbar-h) - var(--sp-6));
   max-block-size: calc(100dvh - var(--topbar-h) - var(--sp-6));
   overflow-y: auto;
   min-inline-size: 0;
@@ -2046,6 +2048,8 @@ a.pf-row-link {
   /* ══ 7 · 404 — the reference guest sheet (r313) ════════════════════════ */
 
   .nf-shell {
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    min-block-size: 100vh;
     min-block-size: 100dvh;
     display: flex;
     align-items: center;
@@ -2232,6 +2236,7 @@ a.pf-row-link {
     inset-block-start: 0;
     z-index: var(--z-dropdown);
     background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
     border-block-end: 1px solid var(--grid-line);
   }
@@ -3757,6 +3762,7 @@ a.pf-row-link {
   inset-block-start: 0;
   z-index: 60;
   background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border-block-end: 1px solid var(--grid-line);
 }

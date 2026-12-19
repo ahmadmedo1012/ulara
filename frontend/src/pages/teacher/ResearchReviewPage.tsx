@@ -708,7 +708,7 @@ function ReviewWorkspace({
           <ScanResults
             plagiarismPct={paper.plagiarismPct}
             aiContentPct={paper.aiContentPct}
-            note="قيم الفحص عيّنة توضيحية حتى تفعيل الكشف الفعلي."
+            note="عيّنة"
           />
         </section>
 

@@ -177,7 +177,7 @@ function DetailSheet({
               {scanLine(paper.plagiarismPct, paper.aiContentPct)}
             </T>
             <T variant="xs" color="muted">
-              فحص تجريبي — قيم عيّنة حتى تفعيل الكشف الفعلي.
+              عيّنة
             </T>
           </Card>
         ) : paper.status === "SCANNING" ? (

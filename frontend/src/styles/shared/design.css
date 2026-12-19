@@ -5,6 +5,8 @@
    dark mode is structural.
    ══════════════════════════════════════════════════════════════════ */
 .r323d {
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+  min-height: 100vh;
   min-height: 100dvh;
   background: var(--bg);
   color: var(--text);

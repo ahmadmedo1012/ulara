@@ -1156,6 +1156,7 @@ body {
 .content-inner .oex-bar {
   border: 1px solid var(--w-line);
   background: color-mix(in srgb, var(--w-paper) 88%, transparent);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   border-radius: var(--w-r-lg);
   box-shadow: var(--w-shadow-2);
@@ -1334,6 +1335,7 @@ body {
 body > .modal-overlay,
 body > .sheet-scrim {
   background: color-mix(in srgb, var(--w-ink) 44%, transparent);
+  -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
 }
 

@@ -50,6 +50,8 @@
     line-height: var(--lh-base);
     color: var(--text);
     background: var(--bg);
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    min-height: 100vh;
     min-height: 100dvh;
     overscroll-behavior-y: none;
     transition: background-color var(--t-base) var(--ease),
@@ -401,6 +403,8 @@
   .has-shell {
     display: grid;
     grid-template-columns: var(--sidebar-w) 1fr;
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    min-height: 100vh;
     min-height: 100dvh;
     /* R329 (gate:clean): the rail resize transition is polish.css's
        overrides seat (reveal + spring-soft) — this base-layer copy
@@ -424,6 +428,8 @@
     grid-column: 1;
     position: sticky;
     inset-block-start: 0;
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    block-size: 100vh;
     block-size: 100dvh;
     background: var(--sidebar-bg);
     border-inline-end: 1px solid var(--sidebar-rule);

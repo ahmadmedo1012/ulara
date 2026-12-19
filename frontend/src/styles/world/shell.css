@@ -27,6 +27,7 @@
     min-block-size: var(--topbar-h);
     padding-inline: var(--w-s4);
     background: var(--topbar-bg);
+    -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     border-block-end: 1px solid var(--w-line);
     /* never let the bar collapse its gaps to 0 — the r398 collision
@@ -167,6 +168,7 @@
     justify-content: space-around;
     align-items: stretch;
     background: color-mix(in srgb, var(--w-surface) 94%, transparent);
+    -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     border-block-start: 1px solid var(--w-line);
     padding-block-end: env(safe-area-inset-bottom, 0px);

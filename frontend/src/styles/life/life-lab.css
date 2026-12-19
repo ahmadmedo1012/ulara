@@ -10,6 +10,8 @@
   padding: var(--w-s5, 24px) var(--w-s4, 16px) 96px;
   color: var(--w-ink);
   background: var(--w-paper);
+  /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+  min-height: 100vh;
   min-height: 100dvh;
 }
 

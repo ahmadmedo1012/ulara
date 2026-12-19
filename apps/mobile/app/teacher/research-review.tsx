@@ -245,7 +245,7 @@ export default function ResearchReview() {
                 {selected.aiContentPct != null ? `${latn(Math.round(selected.aiContentPct))}%` : "—"}
               </T>
               <T variant="xs" color="muted">
-                قيم الفحص عيّنة توضيحية — ليست قياساً فعلياً حتى تفعيل الكشف الفعلي.
+                عيّنة
               </T>
             </Card>
 

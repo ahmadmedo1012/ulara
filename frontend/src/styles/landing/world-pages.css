@@ -113,6 +113,7 @@
 /* ── the nav chrome — world paper, blur, one shadow ────────────── */
 .w369 .w369-nav {
   background: color-mix(in srgb, var(--w-paper) 92%, transparent);
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   box-shadow: var(--w-shadow-1);
 }
