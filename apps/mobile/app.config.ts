@@ -119,9 +119,9 @@ const config: ExpoConfig = {
   icon: "./assets/images/icon.png",
   userInterfaceStyle: "automatic",
   description: "أُلارا — نظام تشغيل الجامعة (تطبيق الجوال الرسمي)",
-  backgroundColor: "#FBF6EC", // world contract: paper --w-paper
+  backgroundColor: "#f5f5ed", // world contract: paper --w-paper
   // The world signal is amber — the launcher/adaptive-icon tint.
-  primaryColor: "#F29A1F",
+  primaryColor: "#fa3600",
   ios: {
     bundleIdentifier: "ly.ulara.app",
     supportsTablet: true,
@@ -177,7 +177,7 @@ const config: ExpoConfig = {
       {
         // The world contract paper (--w-paper) — ONE ground from the first
         // frame, matching the app's runtime paper (brand/world.ts).
-        backgroundColor: "#FBF6EC",
+        backgroundColor: "#f5f5ed",
         // Dark ground: the PAPER-INK mark derivation (splash-icon-dark.png,
         // generated from the canonical mark.ts by scripts/build-splash-dark.mjs
         // — same geometry/weight/box as the light asset, ink swapped to the
@@ -185,7 +185,7 @@ const config: ExpoConfig = {
         // vessel invisible (1:1 against its own ground) on dark cold boots.
         dark: {
           // The world contract's night paper (--w-paper dark).
-          backgroundColor: "#141126",
+          backgroundColor: "#1a1a1a",
           image: "./assets/images/splash-icon-dark.png",
           imageWidth: 120,
         },
@@ -200,7 +200,7 @@ const config: ExpoConfig = {
       "expo-notifications",
       {
         icon: "./assets/images/notification-icon.png",
-        color: "#F29A1F",
+        color: "#fa3600",
       },
     ],
     // R340 T-M5 (LR-001) — expo-navigation-bar for Android gesture-handle
