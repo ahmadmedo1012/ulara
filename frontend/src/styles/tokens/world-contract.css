@@ -18,11 +18,11 @@
      --neutral-500/--text-muted alias to it). Dark keeps #72726f (6.38:1). */
   --w-line: rgb(30 26 60 / 0.10);  --w-line-strong: rgb(30 26 60 / 0.18);
   /* signals */
-  --w-amber: #fa3600;   --w-amber-deep: #c43e16; --w-amber-soft: #fde0d6;
+  --w-amber: #fa3600;   --w-amber-deep: #a32400; --w-amber-soft: #fde0d6;
   /* r401 integrator: the AA amber TEXT seats (the signal amber #fa3600 is 2.2:1 on paper —
      never for text). TEXT ≥4.5:1 measured: light #c43e16 = 6.14:1, dark #fa3600 = 8.28:1.
      HOVER = the amber text/link hover rung (light darkens, dark brightens). */
-  --w-amber-text: #c43e16;  --w-amber-hover: #c43e16;
+  --w-amber-text: #a32400;  --w-amber-hover: #a32400;
   /* r401 integrator: the theme-stable READABLE ink ON the amber fill
      (--accent-fg / --text-on-accent ride this). --w-ink flips per theme,
      so in dark it resolves #f5f5ed on amber ≈ 1.74:1 — invisible. The
@@ -101,7 +101,7 @@
   --w-surface: #282828; --w-surface-2: #2a2a2a;
   --w-ink: #f5f5ed;     --w-ink-2: #b3b3af;     --w-ink-3: #9a9a96;  /* mobile round7 AA fix */
   --w-line: rgb(245 239 226 / 0.12); --w-line-strong: rgb(245 239 226 / 0.22);
-  --w-amber: #f15534;   --w-amber-deep: #fa3600; --w-amber-soft: #3a2018;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+  --w-amber: #f15534;   --w-amber-deep: #fa3600; --w-amber-soft: #2a1510;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
   --w-amber-text: #fa3600;  --w-amber-hover: #f15534;
   /* r401 integrator: the theme-stable readable ink on the amber fill
      (see the light block — one constant, both themes, ≥7.5:1). */

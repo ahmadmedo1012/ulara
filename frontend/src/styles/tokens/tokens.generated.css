@@ -119,7 +119,7 @@
     --accent-hover: #f15534;
     --accent-hover-fg: #ffffff;
     --accent-soft: #fde0d6;
-    --accent-strong: #c43e16;
+    --accent-strong: #a32400;
     --accent-fg: #ffffff;
     --accent-ink: #c43e16;
     --success: #1F8F5F;
@@ -194,7 +194,7 @@
     --text: #f5f5ed;
     --text-strong: #f5f5ed;
     --text-secondary: #b3b3af;
-    --text-muted: #72726f;
+    --text-muted: #9a9a96;
     --text-faint: #626260;
     --text-on-accent: #ffffff;
     --text-on-dark: #f5f5ed;
@@ -205,7 +205,7 @@
     --accent: #f15534;
     --accent-hover: #fa3600;
     --accent-hover-fg: #ffffff;
-    --accent-soft: #3a2018;
+    --accent-soft: #2a1510;
     --accent-strong: #fa3600;
     --accent-fg: #ffffff;
     --accent-ink: #f15534;
