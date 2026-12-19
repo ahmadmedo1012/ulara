@@ -9,9 +9,8 @@
  *  · every row carries its stagger index (--fsm-i) for the CSS sweep;
  *  · closed = absent from the DOM entirely.
  */
-import { describe, expect, it, vi } from 'vitest'; import screen from '@testing-library/react/jsdom';
-import { render } from '@testing-library/react';
-import { userEvent } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { Home, BookOpen } from 'lucide-react';
 import { FullScreenMenu } from '../../components/overlays/FullScreenMenu';
@@ -54,7 +53,7 @@ describe('FullScreenMenu — r420 P4', () => {
 
   it('Escape closes (shared focus-trap contract)', () => {
     const onClose = renderMenu(true);
-    userEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
   });
 
