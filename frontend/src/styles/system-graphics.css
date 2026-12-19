@@ -176,12 +176,12 @@
 
 .card {
   border-radius: var(--shape-r-card);
-  box-shadow: var(--gfx-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   transition: box-shadow var(--t-micro) var(--ease-out);
 }
 
 .card:focus-within {
-  box-shadow: var(--gfx-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 @media (hover: hover) and (pointer: fine) {

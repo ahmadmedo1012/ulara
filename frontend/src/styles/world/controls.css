@@ -42,7 +42,7 @@
     background: var(--_w-btn-bg);
     border: 1px solid transparent;
     border-radius: var(--w-r-pill);
-    box-shadow: var(--_w-btn-press);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     cursor: pointer;
     user-select: none;
     text-decoration: none;
@@ -77,7 +77,7 @@
   /* press = travel down onto the pressed recipe */
   .btn:not(:disabled):not([data-loading='true']):active {
     transform: translateY(var(--w-press-travel));
-    box-shadow: var(--_w-btn-press-down);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     transition-duration: var(--w-dur-instant);
   }
   /* release = spring back */

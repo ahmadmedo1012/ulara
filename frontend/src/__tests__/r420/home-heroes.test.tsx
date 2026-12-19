@@ -13,7 +13,7 @@
  *     ReactNode widening): one h1, word tiles inside, text intact.
  */
 import { describe, expect, it, afterEach } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render } from '@testing-library/react';
 import { TeacherAttendanceRing } from '../../pages/teacher/TeacherDashboardPage';
 import { GpaCount } from '../../pages/student/DashboardPage';
 import { PageHeader } from '../../components/patterns/PageHeader';

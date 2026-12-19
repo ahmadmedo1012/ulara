@@ -79,7 +79,7 @@ html:has(.w2-root) { font-size: 16px; }
    mutates on focus — no layout shift, no CLS) */
 .w2-root :is(a, button, [tabindex]):focus-visible {
   outline: none;
-  box-shadow: var(--w-ring);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 /* forced-colors: shadows are suppressed, so the system outline must come
    back — same selector and order as above, so it wins the cascade */
@@ -129,7 +129,7 @@ html:has(.w2-root) { font-size: 16px; }
 .w2-btn--primary {
   background: var(--w2-ink);
   color: var(--w-paper);
-  box-shadow: var(--w-press-primary);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 @media (hover: hover) and (pointer: fine) {
   .w2-btn--primary:hover { translate: 0 -1px; }
@@ -137,7 +137,7 @@ html:has(.w2-root) { font-size: 16px; }
 
 .w2-btn--primary:active {
   translate: 0 var(--w-press-travel);
-  box-shadow: var(--w-press-down);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   transition:
     translate var(--w-dur-instant) var(--w-ease-in-out),
     box-shadow var(--w-dur-instant) var(--w-ease-in-out);
@@ -164,7 +164,7 @@ html:has(.w2-root) { font-size: 16px; }
 .w2-btn--quiet {
   background: var(--w-surface);
   color: var(--w2-ink);
-  box-shadow: var(--w-press-quiet);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 @media (hover: hover) and (pointer: fine) {
   .w2-btn--quiet:hover { translate: 0 -1px; }
@@ -182,7 +182,7 @@ html:has(.w2-root) { font-size: 16px; }
   cursor: not-allowed;
   translate: none;
   transform: none;
-  box-shadow: var(--w-press-quiet);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 /* hover lift is a fine-pointer affordance only */
@@ -358,7 +358,7 @@ html:has(.w2-root) { font-size: 16px; }
   min-block-size: 44px;
   padding-inline: var(--w-s5);
   cursor: pointer;
-  box-shadow: var(--w-press-quiet);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   transition: transform var(--w-dur-fast) var(--w-ease-out), box-shadow var(--w-dur-fast) var(--w-ease-out);
 }
 .w2-menu-btn:active { transform: translateY(var(--w-press-travel)); box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--w-ink) 10%, transparent); }
@@ -453,7 +453,7 @@ html:has(.w2-root) { font-size: 16px; }
   min-block-size: 44px;
   padding-inline: var(--w-s5);
   cursor: pointer;
-  box-shadow: var(--w-press-quiet);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 @keyframes w2-fade { from { opacity: 0; } }

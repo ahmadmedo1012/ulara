@@ -371,7 +371,7 @@ h3.pf-section-title { font-size: var(--fs-body); }
   background: var(--surface);
   border: 1px solid var(--border-faint);
   border-radius: var(--r-lg);
-  box-shadow: var(--elev-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   overflow: hidden;
 }
 .pf-row { border-block-end: 1px solid var(--surface-divider); }
@@ -719,7 +719,7 @@ a.pf-row-link {
   background: var(--surface);
   border: 1px solid var(--border-faint);
   border-radius: var(--r-lg);
-  box-shadow: var(--elev-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   overflow: hidden;
 }
 .pf-today-item {
@@ -3149,7 +3149,7 @@ a.pf-row-link {
      choice row (no elevation, no glow). */
   .oex-qmap-dot.current {
     border-color: var(--accent);
-    box-shadow: var(--state-card-selected-ring);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     color: var(--accent-ink);
   }
 

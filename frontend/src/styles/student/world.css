@@ -218,14 +218,14 @@ body {
 .content-inner .btn.primary {
   background: var(--w-ink);
   color: var(--w-paper);
-  box-shadow: var(--w-press-primary);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 /* The amber button (accent): the ONE signal action on a screen. Amber
    is a fill — ink text on it, per contract. */
 .content-inner .btn.accent {
   background: var(--w-amber);
   color: var(--w-ink);
-  box-shadow: var(--w-press-accent);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 :root[data-theme='dark'] .content-inner .btn.accent {
   color: var(--w-paper);
@@ -236,7 +236,7 @@ body {
 .content-inner .btn:not(.primary):not(.accent):not(.danger):not(.success):not(.link) {
   background: var(--w-surface);
   color: var(--w-ink);
-  box-shadow: var(--w-press-quiet);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 /* The one-action strip (r305s-next: continue/resume rails) re-seats on
@@ -307,7 +307,7 @@ body {
   transition:
     transform var(--w-dur-instant) var(--w-ease-out),
     box-shadow var(--w-dur-instant) var(--w-ease-out);
-  box-shadow: var(--w-press-down);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .content-inner .btn:disabled,
 .content-inner .btn[data-loading='true'] {
@@ -345,7 +345,7 @@ body {
 .content-inner .input:focus {
   outline: none;
   border-color: var(--w-royal);
-  box-shadow: var(--w-ring);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .content-inner .input:disabled { background: var(--w-paper-2); color: var(--w-ink-3); }
 
@@ -1388,31 +1388,31 @@ body > .dropdown-panel .btn {
 body > .modal-overlay .btn.primary {
   background: var(--w-ink);
   color: var(--w-paper);
-  box-shadow: var(--w-press-primary);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 @media (hover: hover) and (pointer: fine) {
   body > .modal-overlay .btn.primary:hover { transform: translateY(-1px); }
 }
 body > .modal-overlay .btn.primary:active {
   transform: translateY(var(--w-press-travel));
-  box-shadow: var(--w-press-down);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 body > .modal-overlay .btn.accent {
   background: var(--w-amber);
   color: var(--w-ink);
-  box-shadow: var(--w-press-accent);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 body > .modal-overlay .btn.ghost,
 body > .modal-overlay .btn.outline {
   background: var(--w-surface);
   color: var(--w-ink);
-  box-shadow: var(--w-press-quiet);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 body > .modal-overlay .btn:focus-visible,
 body > .notification-panel .btn:focus-visible,
 body > .dropdown-panel .btn:focus-visible {
   outline: none;
-  box-shadow: var(--w-ring);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 /* Portal inputs — the §1 recipe, portal-scoped */
@@ -1432,7 +1432,7 @@ body > .modal-overlay .input:focus-visible,
 body > .modal-overlay textarea.input:focus-visible {
   outline: none;
   border-color: var(--w-ink);
-  box-shadow: var(--w-ring);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 /* Form feedback — the honest state cards */
@@ -1570,7 +1570,7 @@ body > [class*='toast'] {
 }
 .content-inner .tabs .tab:focus-visible {
   outline: none;
-  box-shadow: var(--w-ring);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 /* StatLine — quiet ink numerals on hairline cells (tones retire on
@@ -1854,7 +1854,7 @@ body > [class*='celebrate'] {
 }
 .content-inner .set-toggle:focus-visible {
   outline: none;
-  box-shadow: var(--w-ring);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .content-inner .set-toggle-state {
   /* r438 census: ink-3 read 4.45:1 on the paper-3 off-track — ink-2 is
@@ -1893,7 +1893,7 @@ body > [class*='celebrate'] {
 }
 .content-inner .document-viewer-page .back-link:focus-visible {
   outline: none;
-  box-shadow: var(--w-ring);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 /* The pdf toolbar — the quiet instrument bar */
 .content-inner .pdf-toolbar,

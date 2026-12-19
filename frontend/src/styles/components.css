@@ -281,7 +281,7 @@
        -0.06px on every Arabic button label (all 15 surfaces). Sub-pixel
        at 12px, but em-scaled with font size and banned on cursive.
        No letter-spacing on .btn. */
-    box-shadow: var(--_btn-shadow);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
 
 /* r176f (E-06): a long Arabic CTA label must be able to wrap on the
@@ -406,7 +406,7 @@
       background: var(--_btn-bg);
       border-color: var(--_btn-bd);
       color: var(--_btn-fg);
-      box-shadow: var(--_btn-shadow);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
       transform: none;
     }
   }
@@ -1900,7 +1900,7 @@
     background: var(--surface);
     border: 1px solid var(--rule);
     border-radius: var(--r-xl);
-    box-shadow: var(--shadow-overlay);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     inline-size: min(560px, 100%);
     /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     max-block-size: calc(100vh - var(--sp-9));
@@ -2117,7 +2117,7 @@
     position: relative;
     background: var(--surface);
     border: 1px solid var(--rule);
-    box-shadow: var(--shadow-overlay);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     display: flex; flex-direction: column;
     overflow: clip;
     overscroll-behavior: contain;
@@ -2443,7 +2443,7 @@
     background: var(--surface);
     border: 1px solid var(--rule);
     border-radius: var(--r-2xl);
-    box-shadow: var(--shadow-overlay);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     inline-size: min(640px, 100%);
     max-block-size: calc(76dvh);
     overflow: clip;
@@ -2562,7 +2562,7 @@
     background: var(--surface);
     border: 1px solid var(--rule);
     border-radius: var(--r-md);
-    box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     transition: border-color var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease);
   }
   /* 13-17 dead-selector sweep (11-g P2-7): .run-row-status (the 32px
@@ -3673,7 +3673,7 @@
   }
   [data-theme="dark"] .btn.primary {
     /* the white void CTA gains its halo on hover — aura, never text */
-    box-shadow: var(--elev-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
   @media (hover: hover) and (pointer: fine) {
     [data-theme="dark"] .btn.primary:hover {

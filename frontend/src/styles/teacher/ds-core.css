@@ -1739,7 +1739,7 @@
 }
 .att-toggle:focus-visible {
   outline: none;
-  box-shadow: var(--w-ring);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 /* The four states read as ONE control: a hairline shell around the

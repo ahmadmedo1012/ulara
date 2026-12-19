@@ -254,7 +254,7 @@ html:has(.exp-root) { font-size: 16px; }
     border: 1px solid var(--gold);
     border-radius: 0;
     background: var(--surface);
-    box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
 
   /* Act I */
@@ -455,7 +455,7 @@ html:has(.exp-root) { font-size: 16px; }
     background: var(--surface);
     padding: var(--sp-4);
     text-align: start;
-    box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
   .exp-plate.is-open {
     border-color: var(--gold);
@@ -658,7 +658,7 @@ html:has(.exp-root) { font-size: 16px; }
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 0;
-    box-shadow: var(--shadow-lg);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
 
   .exp-menu-caption {
@@ -804,7 +804,7 @@ html:has(.exp-root) { font-size: 16px; }
     border-block-start: var(--sp-2) solid var(--gold);
     background: var(--paper);
     color: var(--ink);
-    box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
 
   .exp-chapter-beat[data-twin="T0"] > strong {
@@ -1210,7 +1210,7 @@ body.w369-exp-open .w369 {
     background: var(--paper);
     border: 1px solid var(--ink);
     border-block-start: var(--sp-2) solid var(--gold);
-    box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     text-align: start;
     align-items: flex-start;
     z-index: var(--z-exp-nav);
@@ -1295,7 +1295,7 @@ body.w369-exp-open .w369 {
     gap: var(--sp-2);
     background: var(--surface);
     border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
   .exp-selection-seal .exp-hold-ring {
     inline-size: 4.5rem;
@@ -1500,7 +1500,7 @@ body.w369-exp-open .w369 {
   padding: var(--sp-3) var(--sp-5);
   border-radius: 0;
   background: var(--surface);
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 .exp-rail-dot {

@@ -80,7 +80,7 @@
   padding-inline: var(--sp-4);
   border-radius: 0;
   background: var(--surface);
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   color: var(--text);
   font-size: var(--fs-chrome);
   font-weight: var(--fw-semibold);
@@ -124,7 +124,7 @@
   padding: var(--sp-6);
   border-radius: 0;
   background: var(--surface);
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   text-decoration: none;
   color: var(--text);
   transition: transform var(--t-fast) var(--ease-out),
@@ -134,7 +134,7 @@
 @media (hover: hover) {
   .p369-door:hover {
     transform: translateY(-3px);
-    box-shadow: var(--shadow-card-h);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     outline: 1.5px solid color-mix(in srgb, var(--gold) 45%, transparent);
   }
 }
@@ -224,7 +224,7 @@
 .p369-article-card {
   background: var(--surface);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--sp-6);
   margin-block-end: var(--sp-5);
 }
@@ -252,7 +252,7 @@
   padding: var(--sp-3) var(--sp-5);
   background: var(--surface);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   /* the rows are grid items of the dl: without this each one keeps its
      content minimum (362px — the unbroken SHA-256 run) and spills past
      the clamped dl, painting off-viewport at 280–390 even though the
@@ -326,7 +326,7 @@
   padding: clamp(32px, 6vw, 64px) var(--sp-6);
   border-radius: 0;
   background: var(--surface);
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   margin-block: var(--sp-8);
 }
 
@@ -379,7 +379,7 @@
 .p369-focus-card {
   background: var(--surface);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: clamp(24px, 4vw, 48px);
   margin-block-start: var(--sp-8);
 }
@@ -392,7 +392,7 @@
   inline-size: min(100% - (var(--w369-gutter) * 2), var(--w369-max));
   border-radius: 0;
   background: var(--surface);
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   text-align: center;
 }
 .p369-cta .w369-h2 { max-inline-size: 20ch; margin-inline: auto; }
@@ -415,13 +415,13 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   overflow: clip;
   transition: box-shadow var(--t-fast) var(--ease-out);
 }
   @media (hover: hover) and (pointer: fine) {
   .p369-faq-item:hover {
-    box-shadow: var(--shadow-card-h);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
 }
 
@@ -552,7 +552,7 @@
   border: 1px solid var(--border);
   border-radius: 0;
   /* r389A · the graphic system's light ladder (one light direction) */
-  box-shadow: var(--gfx-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--sp-5) var(--sp-6);
   margin-block-end: var(--sp-4);
   transition: box-shadow var(--t-fast) var(--ease-out);
@@ -778,7 +778,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--sp-3) var(--sp-4);
 }
 .p369-cap-text { flex: 1; }
@@ -808,7 +808,7 @@
 }
 .p369-status-row[data-live] {
   background: var(--surface);
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .p369-status-k {
   display: inline-flex;

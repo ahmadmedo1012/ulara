@@ -43,7 +43,7 @@
      overridden here — the world layer is the capstone). */
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: none;
-    box-shadow: var(--w-ring);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     /* r394: no geometry mutation inside :focus-visible — the ring
        follows the element's OWN border-radius (box-shadow does this
        natively), so no border-radius override here. */

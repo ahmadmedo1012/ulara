@@ -34,7 +34,7 @@
     background: var(--surface);
     border: 1px solid var(--rule);
     border-radius: 0;
-    box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     --r405-toc-z: 40;
     z-index: var(--r405-toc-z);
     /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
@@ -120,7 +120,7 @@
   background: var(--surface);
   border: 1px solid var(--rule);
   border-inline-start: 3px solid var(--gold-ink);
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--sp-4) var(--sp-5);
   margin-block: var(--sp-5) 0;
   max-inline-size: 68ch;
@@ -175,7 +175,7 @@
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   text-decoration: none;
   transition: transform var(--motion-duration-short) var(--ease-out),
     box-shadow var(--motion-duration-short) var(--ease-out);
@@ -254,7 +254,7 @@
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w369 .r405-role-icon {
   display: inline-flex;
@@ -311,7 +311,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   overflow: hidden;
 }
 .r405-how-num {
@@ -376,7 +376,7 @@
   /* r424-a · A12: card elevation — the flat pill vanished into the
      paper ground (measured in the A12 before-shots); the focus ring
      replaces the shadow while focused, never stacks under it. */
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   transition: box-shadow var(--t-fast) var(--ease-out);
 }
 .w369 .r405-help-search-icon {
@@ -589,7 +589,7 @@
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w369 .r405-help-empty-icon {
   display: inline-flex;
@@ -658,7 +658,7 @@
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 @media (min-width: 780px) {
   .w369 .r405-channel-card { grid-template-columns: minmax(0, 1fr) auto; }

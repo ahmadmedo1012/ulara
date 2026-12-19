@@ -283,7 +283,7 @@
   @media (hover: hover) and (pointer: fine) {
     .btn[data-loading="true"]:hover {
       transform: none;
-      box-shadow: var(--_btn-shadow);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     }
   }
 

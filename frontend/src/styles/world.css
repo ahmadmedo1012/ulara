@@ -41,7 +41,7 @@
     border-radius: var(--r-xl);
     border: 1px solid var(--border);
     background: var(--surface);
-    box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -49,7 +49,7 @@
     .stat-card:hover,
     .metric-card:hover,
     .tile:hover {
-      box-shadow: var(--shadow-card-h);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     }
 }
 
@@ -76,7 +76,7 @@
        box at 1920 and clipped it under overflow:hidden */
     padding-block: 0;
     font-weight: var(--fw-semibold);
-    box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     /* r394 (W2): the register grew the focus-ring tracks (the universal
        ring grows instead of popping) and the disabled fade (opacity). */
     transition: var(--t-clean);
@@ -85,13 +85,13 @@
   @media (hover: hover) and (pointer: fine) {
   .btn:hover:not(:disabled):not([aria-disabled='true']) {
       transform: translateY(-1px);
-      box-shadow: var(--shadow-card-h);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     }
 }
 
   .btn:active:not(:disabled):not([aria-disabled='true']) {
     transform: translateY(0) scale(var(--state-card-pressed-scale));
-    box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
 
   /* the secondary door: no fill, an INSET 1.5px outline at the ink/边框
@@ -188,7 +188,7 @@
   textarea:focus,
   .input:focus {
     border-color: var(--accent);
-    box-shadow: var(--state-input-focus-halo);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     outline: none;
   }
 
@@ -228,7 +228,7 @@
   .badge.amber,
   .chip.gold,
   .chip.amber {
-    box-shadow: var(--shadow-signal);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
 
   /* ── DATA ────────────────────────────────────────────────────────────
@@ -238,7 +238,7 @@
   .table-wrap {
     border-radius: var(--r-xl);
     border: 1px solid var(--border);
-    box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     overflow: clip;
     background: var(--surface);
   }
@@ -303,7 +303,7 @@
   }
 
   .modal-card {
-    box-shadow: var(--shadow-modal);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
 
   @media (max-width: 767px) {

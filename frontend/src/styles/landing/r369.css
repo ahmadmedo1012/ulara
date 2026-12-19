@@ -215,14 +215,14 @@
 .w369-btn-primary {
   background: var(--accent);
   color: var(--accent-fg);
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 /* WEB-TOUCH D03: hover-capable pointers only — on touch a tap leaves :hover stuck (lift / text roll / nudge stays after the finger leaves) */
 @media (hover: hover) {
   .w369-btn-primary:hover {
     transform: translateY(-2px);
-    box-shadow: var(--shadow-card-h);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
 }
 
@@ -526,7 +526,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0;
-  box-shadow: var(--gfx-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   color: var(--ink);
 }
 .w369-float span { display: grid; gap: var(--sp-1); }
@@ -574,7 +574,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   border-radius: 0;
   background: var(--ink);
   border: 1px solid color-mix(in srgb, var(--ink) 70%, var(--ink));
-  box-shadow: var(--gfx-shadow-3);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: 10px;
   rotate: -1.5deg;
 }
@@ -685,7 +685,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   padding: var(--sp-3);
   border-radius: 0;
   background: var(--surface);
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 .w369-phone-ico {
@@ -958,7 +958,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   font-size: var(--fs-h3);
   line-height: var(--lh-snug);
   margin-block-end: var(--sp-5);
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 .w369-band-head { max-inline-size: 46ch; }
@@ -1017,7 +1017,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--sp-6);
   display: grid;
   gap: var(--sp-2);
@@ -1064,7 +1064,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--sp-7);
 }
 
@@ -1197,7 +1197,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--sp-7);
 }
 
@@ -1307,7 +1307,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--sp-6);
 }
 
@@ -1356,7 +1356,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 
 .w369-level[data-top='true'] {
   background: color-mix(in srgb, var(--gold) 22%, var(--surface));
-  box-shadow: var(--shadow-signal);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 .w369-level-badge {
@@ -1412,7 +1412,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0;
-  box-shadow: var(--gfx-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--sp-7);
   display: grid;
   gap: var(--sp-2);
@@ -1489,7 +1489,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0;
-  box-shadow: var(--gfx-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding-inline: var(--sp-5);
 }
 
@@ -1568,7 +1568,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
     radial-gradient(70% 120% at 50% -10%, color-mix(in srgb, var(--gold) 28%, transparent), transparent 70%),
     var(--surface);
   border: 1px solid var(--border);
-  box-shadow: var(--gfx-shadow-3);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   text-align: center;
 }
 
@@ -1720,7 +1720,7 @@ html:not([data-theme='dark']) .w369-footer {
   border-radius: 0;
   background: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-pop);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   font-size: var(--fs-xs);
   color: var(--text-secondary);
   max-inline-size: calc(100vw - var(--sp-10));
@@ -1911,7 +1911,7 @@ html:not([data-theme='dark']) .w369-footer {
   border-radius: 0;
   background: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 .w369-source b {
@@ -2414,7 +2414,7 @@ html:not([data-theme='dark']) .w369-footer {
   border-radius: 0;
   background: var(--surface);
   color: var(--text);
-  box-shadow: var(--shadow-lg);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 .w369-tour::backdrop {
@@ -2544,7 +2544,7 @@ html:not([data-theme='dark']) .w369-footer {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: clamp(var(--sp-4), 2.4vw, var(--sp-7));
 }
 
@@ -2733,7 +2733,7 @@ html:not([data-theme='dark']) .w369-footer {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: clamp(var(--sp-4), 2.4vw, var(--sp-7));
 }
 
@@ -2836,7 +2836,7 @@ html:not([data-theme='dark']) .w369-footer {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0;
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: clamp(var(--sp-4), 2.4vw, var(--sp-7));
 }
 
@@ -3396,7 +3396,7 @@ html:not([data-theme='dark']) .w369-footer {
   .w369-role:hover,
   .w369-source:hover {
     transform: translateY(-3px);
-    box-shadow: var(--gfx-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     border-color: color-mix(in srgb, var(--gold) 45%, var(--border));
   }
 }
@@ -3678,7 +3678,7 @@ html:not([data-theme='dark']) .w369-footer {
 .w369-role:active,
 .w369-source:active {
   transform: translateY(0) scale(var(--state-card-pressed-scale));
-  box-shadow: var(--shadow-card);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w369-nav-link:active,
 .w369-footer-link:active,

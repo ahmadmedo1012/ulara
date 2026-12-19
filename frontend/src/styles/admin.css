@@ -140,7 +140,7 @@
      6.93:1 light / 7.52:1 dark), the same --w-ring every control
      uses; the pill reads as one focused field. */
   border-color: var(--accent);
-  box-shadow: var(--w-ring);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .admin-students-search input {
   /* r294 (polish v8 fold): the bare-input reset comes home — the

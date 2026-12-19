@@ -1712,7 +1712,7 @@
     a:hover .avatar,
     button:hover .avatar {
       transform: scale(1.05);
-      box-shadow: var(--elev-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     }
   }
 

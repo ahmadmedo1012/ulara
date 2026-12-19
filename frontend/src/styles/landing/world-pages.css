@@ -44,7 +44,7 @@
 /* ── the focus ring — one recipe, no geometry mutation ─────────── */
 .w369 :is(a, button, [tabindex]):focus-visible {
   outline: none;
-  box-shadow: var(--w-ring);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 @media (forced-colors: active) {
   .w369 :is(a, button, [tabindex]):focus-visible {
@@ -59,7 +59,7 @@
   border-radius: 0;
   border: none;
   font-weight: 600;
-  box-shadow: var(--w-press-quiet);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   transition:
     transform var(--w-dur-fast) var(--w-ease-out),
     box-shadow var(--w-dur-fast) var(--w-ease-out),
@@ -83,7 +83,7 @@
 .w369 .w369-btn-primary {
   background: var(--w-ink);
   color: var(--w-paper);
-  box-shadow: var(--w-press-primary);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 @media (hover: hover) and (pointer: fine) {
   .w369 .w369-btn-primary:hover {
@@ -98,7 +98,7 @@
 .w369 .w369-btn-ghost {
   background: var(--w-surface);
   color: var(--w-ink);
-  box-shadow: var(--w-press-quiet);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 @media (hover: hover) and (pointer: fine) {
   .w369 .w369-btn-ghost:hover { background: var(--w-surface-2); }
@@ -222,7 +222,7 @@
 .w369 textarea:focus-visible,
 .w369 select:focus-visible {
   outline: none;
-  box-shadow: var(--w-ring);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   border-color: var(--w-royal);
 }
 @media (forced-colors: active) {
@@ -271,7 +271,7 @@
 .w369 .auth-input:focus-visible {
   outline: none;
   border-color: var(--w-royal);
-  box-shadow: var(--w-ring);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 @media (forced-colors: active) {
   .w369 .auth-input:focus-visible {

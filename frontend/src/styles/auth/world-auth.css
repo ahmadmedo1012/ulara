@@ -86,7 +86,7 @@
 .auth-input:focus-visible {
   outline: none;
   border-color: var(--w-royal);
-  box-shadow: var(--w-ring);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 /* r416 — the keyboard ring on the primary submit. The world's one
    focus ring (world/theme.css) is a box-shadow, but the auth page's

@@ -150,7 +150,7 @@
   background-size: 100% 1px, 100% 100%;
   background-repeat: no-repeat, no-repeat;
   background-position: top center, center;
-  box-shadow: var(--gfx-shadow-accent);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   margin-block-start: var(--sp-4);
 }
 .guest-cta-title {
@@ -201,7 +201,7 @@
 .college-detail .metric {
   border-inline-start: 1px solid var(--college-accent, var(--rule));
   /* r389A · the light ladder (one light direction) */
-  box-shadow: var(--gfx-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 /* Gallery-shaped skeleton (r305 re-anatomy): the gallery renders

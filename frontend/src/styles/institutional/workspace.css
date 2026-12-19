@@ -514,7 +514,7 @@
   background: var(--surface-elevated);
   border: 1px solid var(--surface-border);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-xl);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--sp-5);
 }
 

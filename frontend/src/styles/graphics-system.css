@@ -386,7 +386,7 @@
   border-end-start-radius: var(--shape-r-plate);
   border-end-end-radius: var(--shape-r-plate);
   background: linear-gradient(180deg, color-mix(in oklch, var(--c-lavender-bg) 100%, transparent), color-mix(in oklch, var(--c-peach-bg) 55%, transparent));
-  box-shadow: var(--gfx-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 /* dark is re-authored, not inverted: the ink tints of the same two pastel tokens */
 [data-theme='dark'] .gfx-arch-plate::before {

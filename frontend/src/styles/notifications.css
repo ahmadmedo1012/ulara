@@ -738,7 +738,7 @@
   border-start-start-radius: var(--r-2xl);
   border-end-start-radius: var(--r-2xl);
   border-end-end-radius: var(--r-2xl);
-  box-shadow: var(--elev-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 /* ═══════════════════════════════════════════════════════════════════
