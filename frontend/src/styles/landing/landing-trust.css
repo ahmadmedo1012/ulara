@@ -41,7 +41,7 @@
   border: 1px solid transparent;
 }
 .w2-faq .w2-faq-item[data-open='true'] {
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   border-color: var(--w-line);
 }
 
