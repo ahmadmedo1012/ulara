@@ -126,7 +126,7 @@ export function EmptyState({
         </p>
         <h2 className="state-title">{title}</h2>
         {description && <div className="state-desc">{description}</div>}
-        {action && <div style={{ marginTop: 'var(--sp-3)' }}>{action}</div>}
+        {action && <div className="state-action" style={{ marginTop: 'var(--sp-3)' }}>{action}</div>}
       </div>
     );
   }
@@ -139,7 +139,7 @@ export function EmptyState({
       )}
       <h2 className="state-title">{title}</h2>
       {description && <div className="state-desc">{description}</div>}
-      {action && <div style={{ marginTop: 'var(--sp-3)' }}>{action}</div>}
+      {action && <div className="state-action" style={{ marginTop: 'var(--sp-3)' }}>{action}</div>}
     </div>
   );
 }
@@ -227,7 +227,7 @@ export function ErrorState({
         <h2 className="state-title">العنصر غير موجود</h2>
         <div className="state-desc">{apiDetail ?? 'ربما تم حذفه أو أن الرابط غير صحيح.'}</div>
         {onRetry && (
-          <div style={{ marginTop: 'var(--sp-3)' }}>
+          <div className="state-action" style={{ marginTop: 'var(--sp-3)' }}>
             <button type="button" className="btn primary sm" onClick={onRetry}>
               <Icon icon={RefreshCw} size={16} />
               إعادة المحاولة
@@ -256,7 +256,7 @@ export function ErrorState({
         {detail}
       </div>
       {onRetry && (
-        <div style={{ marginTop: 'var(--sp-3)' }}>
+        <div className="state-action" style={{ marginTop: 'var(--sp-3)' }}>
           <button type="button" className="btn primary sm" onClick={onRetry}>
             <Icon icon={RefreshCw} size={16} />
             إعادة المحاولة
@@ -352,7 +352,7 @@ export function PermissionDeniedState({
         {detail ?? 'هذا القسم متاح لأدوار أو صلاحيات محددة فقط.'}
       </div>
       {onBack && (
-        <div style={{ marginTop: 'var(--sp-3)' }}>
+        <div className="state-action" style={{ marginTop: 'var(--sp-3)' }}>
           <button type="button" className="btn primary sm" onClick={onBack}>
             <Icon icon={ArrowRight} size={16} />
             العودة للوحة التحكم

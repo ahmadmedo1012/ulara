@@ -1594,12 +1594,26 @@
     }
   }
 
-  /* r447 W12 delight: calm one-shot entrance for the state's well —
-     fade + 6px rise + tiny scale; transform/opacity only; dies under
-     reduced motion. */
+  /* r447 iter2 W12 delight round2: calm one-shot entrance for the
+     state's well — the illustration/icon lands first, then the title,
+     then the description, then the action, in a short stagger so the
+     state reads as a composed whole instead of a flash; transform/
+     opacity only; dies under reduced motion. */
   .state-icon,
   .state-illustration {
     animation: ulara-state-in var(--motion-duration-reveal) var(--ease-out) both;
+  }
+  .state-title {
+    animation: ulara-state-in var(--motion-duration-reveal) var(--ease-out) both;
+    animation-delay: 60ms;
+  }
+  .state-desc {
+    animation: ulara-state-in var(--motion-duration-reveal) var(--ease-out) both;
+    animation-delay: 110ms;
+  }
+  .state .state-action {
+    animation: ulara-state-in var(--motion-duration-reveal) var(--ease-out) both;
+    animation-delay: 160ms;
   }
   @keyframes ulara-state-in {
     from { opacity: 0; transform: translateY(6px) scale(0.96); }
@@ -1607,7 +1621,10 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .state-icon,
-    .state-illustration { animation: none; }
+    .state-illustration,
+    .state-title,
+    .state-desc,
+    .state .state-action { animation: none; }
   }
 
   /* ╔═══════════════════════════════════════════════════════════════╗
