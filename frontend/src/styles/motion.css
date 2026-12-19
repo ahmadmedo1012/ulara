@@ -639,8 +639,8 @@
   pointer-events: none;
   background: var(--bg);
   z-index: var(--pt-z);
-  animation-duration: 0.7s;
-  animation-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1); /* power2.out */
+  animation-duration: 0.8s;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
   /* both, never backwards: the held `to` state (off-screen) is what
      keeps the strips from re-covering the page after the open leg —
      the r351 defect this line repairs */
@@ -672,11 +672,11 @@
    swap replays the open leg. `both` holds the covered end state until
    the remount clears it. */
 .page-transition.is-route-leaving .page-transition-inner::before {
-  animation: pt-close-top 0.6s cubic-bezier(0.55, 0.055, 0.675, 0.19) both;
+  animation: pt-close-top 0.5s cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 .page-transition.is-route-leaving .page-transition-inner::after {
-  animation: pt-close-bot 0.6s cubic-bezier(0.55, 0.055, 0.675, 0.19) both;
+  animation: pt-close-bot 0.5s cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 @keyframes pt-close-top {
