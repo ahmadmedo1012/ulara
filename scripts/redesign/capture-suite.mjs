@@ -18,7 +18,7 @@
  */
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-import { loginRole, authStorageJson } from '../frontend/tests/e2e/fixtures/auth-storage.ts';
+import { loginRole, authStorageJson } from '../../frontend/tests/e2e/fixtures/auth-storage.ts';
 
 const TAG = process.argv.includes('--tag') ? process.argv[process.argv.indexOf('--tag') + 1] : 'after';
 const BASE = process.env.ULARA_E2E_BASE_URL ?? 'http://localhost:3000';

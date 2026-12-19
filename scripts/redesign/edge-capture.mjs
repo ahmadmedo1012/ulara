@@ -1,5 +1,5 @@
 import { chromium } from '@playwright/test';
-import { loginRole, authStorageJson } from '../frontend/tests/e2e/fixtures/auth-storage.ts';
+import { loginRole, authStorageJson } from '../../frontend/tests/e2e/fixtures/auth-storage.ts';
 const BASE = 'http://localhost:3000';
 const session = await loginRole('STUDENT');
 const storageState = { cookies: [{ name: 'ulara_refresh', value: 'x', domain: 'localhost', path: '/api/v1/auth', expires: -1, httpOnly: true, secure: false, sameSite: 'Lax' }], origins: [{ origin: BASE, localStorage: [{ name: 'ula-auth', value: authStorageJson(session) }] }] };
