@@ -158,10 +158,10 @@
 .w2-object-chapter .w2-scr { gap: var(--w-s5); }
 .w2-object-chapter .w2-scr-title { font-size: clamp(22px, 2vw, 30px); }
 .w2-object-chapter .w2-scr-sub { font-size: var(--w-fs-body, 1rem); }
-.w2-object-chapter .w2-kpi { padding: var(--w-s5); border-radius: 0;
+.w2-object-chapter .w2-kpi { padding: var(--w-s5); border-radius: 0; }
 .w2-object-chapter .w2-kpi b { font-size: clamp(26px, 2.4vw, 36px); }
 .w2-object-chapter .w2-kpi span { font-size: var(--w-fs-body, 1rem); }
-.w2-object-chapter .w2-row { padding: var(--w-s4) var(--w-s5); border-radius: 0;
+.w2-object-chapter .w2-row { padding: var(--w-s4) var(--w-s5); border-radius: 0; }
 .w2-object-chapter .w2-row-main b { font-size: var(--w-fs-lead, 1.1875rem); }
 .w2-object-chapter .w2-row-main span { font-size: var(--w-fs-body, 1rem); }
 .w2-object-chapter .w2-scr-rows-title,

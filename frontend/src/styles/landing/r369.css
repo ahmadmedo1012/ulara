@@ -3130,7 +3130,7 @@ html:not([data-theme='dark']) .w369-footer {
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
-.w369-slide-count i { display: block; inline-size: 28px; block-size: 2px; background: var(--border-strong); border-radius: 0;
+.w369-slide-count i { display: block; inline-size: 28px; block-size: 2px; background: var(--border-strong); border-radius: 0; }
 
 .w369-slide-nav { display: flex; gap: var(--sp-2); margin-block-start: var(--sp-5); }
 .w369-arrow {

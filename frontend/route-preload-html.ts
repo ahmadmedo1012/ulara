@@ -158,7 +158,7 @@ export function routePreloadHtml(): Plugin {
         chunkByFile.set(fileName, item);
       }
     },
-    closeBundle() {
+    writeBundle() {
       const dist = resolve(here, 'dist');
       const indexHtml = readFileSync(join(dist, 'index.html'), 'utf8');
       /* r441 — the SPA fallback document: the catch-all rewrite's

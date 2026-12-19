@@ -1111,7 +1111,7 @@
 .p369 .role-card-index { color: var(--gold-ink); font-size: var(--fs-chrome); line-height: var(--lh-normal); }
 
 .p369 .auth-steps { display: flex; gap: var(--sp-2); justify-content: center; }
-.p369 .auth-step-dot { inline-size: 8px; block-size: 8px; border-radius: 0;
+.p369 .auth-step-dot { inline-size: 8px; block-size: 8px; border-radius: 0; }
 .p369 .auth-step[data-state="current"] .auth-step-dot { background: var(--gold); }
 
 .p369 .auth-bottom {
