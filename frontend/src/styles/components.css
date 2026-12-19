@@ -1088,6 +1088,7 @@
   }
   .table thead th {
     text-align: start;
+    vertical-align: middle;
     padding: var(--sp-3) var(--sp-4);
     font-size: var(--fs-xxs);
     font-weight: var(--fw-semibold);
@@ -1099,6 +1100,7 @@
   .table tbody td {
     padding: var(--sp-3) var(--sp-4);
     text-align: start;
+    vertical-align: middle;
     border-block-end: 1px solid var(--rule);
   }
   .table tbody tr:last-child td { border-block-end: 0; }
