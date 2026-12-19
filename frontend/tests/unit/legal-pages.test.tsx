@@ -647,8 +647,8 @@ describe('R320 §D — the static identity (robots · sitemap · manifest · ico
     expect(manifest.lang).toBe('ar');
     expect(manifest.dir).toBe('rtl');
     expect(manifest.display).toBe('standalone');
-    expect(manifest.theme_color).toBe('#1f1f1f'); // heronaiapp
-    expect(manifest.background_color).toBe('#1a1a1a'); // heronaiapp
+    expect(manifest.theme_color).toBe('#1f1f1f'); // R450
+    expect(manifest.background_color).toBe('#1a1a1a'); // R450
     const purposes = manifest.icons.map((i: { purpose: string }) => i.purpose);
     expect(purposes).toContain('maskable');
     const sizes = manifest.icons.map((i: { sizes: string }) => i.sizes);

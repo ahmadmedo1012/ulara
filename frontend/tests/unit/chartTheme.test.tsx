@@ -127,7 +127,7 @@ describe('chartColors / chartPalette', () => {
 
   it('falls back to documented defaults when the token is missing', () => {
     const c = chartColors();
-    // heronaiapp re-key: surfaceMuted is the paper step #e2e2d9,
+    // R450 re-key: surfaceMuted is the paper step #e2e2d9,
     // accent is the #fa3600 orange signal.
     expect(c.surfaceMuted).toBe('#e2e2d9');
     expect(c.accent).toBe('#fa3600');

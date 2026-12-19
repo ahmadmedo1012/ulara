@@ -254,10 +254,10 @@ trackMedia('(prefers-contrast: more)', (m) => {
  * reference — the same scope ruling the color gate grants palette
  * content — not styling drift. */
 const FALLBACK = {
-  /* heronaiapp palette — world contract (tokens/world-contract.css):
+  /* R450 palette — world contract (tokens/world-contract.css):
      paper #f5f5ed, ink #282828, ONE orange accent #fa3600. Canvas-layer
      fallbacks mirror the aliased --chart-* seats so JSDOM tests and
-     pre-style mounts render the heronaiapp language. */
+     pre-style mounts render the R450 language. */
   chartText:   '#626260',
   chartGrid:   'rgb(30 26 60 / 0.10)',
   accent:      '#fa3600',
