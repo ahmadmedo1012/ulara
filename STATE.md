@@ -527,3 +527,6 @@ All 12 waves run by LEAD+A+B: W1 cohesion (authed+public rounded shapes removed)
 
 ## r447 (iter2)
 Second pass complete: A — Arabic typesetting round2 + WebKit sticky prefixes (a3f8d14d), perf round2 (lazy WorldLanding sections 200.6→156.2KB, 92b6e753), engineering floor (dead CSS removed, fixes.css folded, 711823d3), W1+W2 deeper (76088755). B — native parity round2 (fd7ce0fd), states+copy (259eb8a0), motion round2 (FLIP RM early-return, 4fc1bf24), delight round2 (staggered state wells, 84ad6282). All gates green; continuous pushes.
+
+## r447 (iter3) W1+W2
+Sub-agent A: deeper cohesion + composition on authenticated web — tabular nums + snug line-height on .table; pretty text-wrap on .state-desc; gates green.

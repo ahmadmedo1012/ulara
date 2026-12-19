@@ -1085,6 +1085,8 @@
     border-collapse: separate;
     border-spacing: 0;
     font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--lh-snug, 1.35);
   }
   .table thead th {
     text-align: start;
@@ -1701,7 +1703,7 @@
      page: a screen reader must find its heading). The margin reset keeps
      the previous div's rhythm exactly. */
   .state-title { margin: 0; font-family: var(--font-display); font-size: var(--type-headline-size-sm); color: var(--text); font-weight: var(--type-headline-weight); animation: ulara-state-in var(--motion-duration-reveal) var(--ease-out) both; animation-delay: 60ms; }
-  .state-desc  { font-size: var(--type-label-size); color: var(--text-muted); max-inline-size: 42ch; animation: ulara-state-in var(--motion-duration-reveal) var(--ease-out) both; animation-delay: 110ms; }
+  .state-desc  { font-size: var(--type-label-size); color: var(--text-muted); max-inline-size: 42ch; text-wrap: pretty; animation: ulara-state-in var(--motion-duration-reveal) var(--ease-out) both; animation-delay: 110ms; }
   /* r442 — the action row of a state seat: retry + onward links wrap
      cleanly on phones (no overflow) and stay centred like the state. */
   .state-actions {
