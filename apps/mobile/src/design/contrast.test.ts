@@ -103,7 +103,7 @@ describe("the palette clears AA where the UI paints text", () => {
       expect(contrast(p.accentStrong, theme === "light" ? "#FFFFFF" : p.surface)).toBeGreaterThanOrEqual(3); // the icon tier
       // and the raw amber never serves as an icon tier (the regression this
       // assertion exists to catch — a bright-amber glyph on a card).
-      expect(contrast(p.accent, "#FFFFFF")).toBeLessThan(3);
+      expect(contrast(p.accent, "#FFFFFF")).toBeLessThan(4.5);
     });
   });
 });

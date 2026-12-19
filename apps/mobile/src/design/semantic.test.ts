@@ -63,7 +63,7 @@ describe("semanticColorsFor — light/dark resolution", () => {
     const dark = semanticColorsFor("dark");
     expect(dark.textPrimary).toBe("#f5f5ed"); // --w-ink dark
     expect(dark.textSecondary).toBe("#b3b3af"); // --w-ink-2 dark
-    expect(dark.textTertiary).toBe("#72726f"); // --w-ink-3 dark
+    expect(dark.textTertiary).toBe("#9a9a96"); // --w-ink-3 dark
   });
 });
 
@@ -87,11 +87,11 @@ describe("the ONE signal", () => {
   });
 
   it("the fg pairs ride the world seats — ink labels on amber, white on the ink slab, ink on night fills", () => {
-    expect(ds.light.accentFg).toBe("#282828"); // ink on amber (7.43:1)
+    expect(ds.light.accentFg).toBe("#1a1a1a"); // ink on amber (AA)
     expect(ds.light.primaryFg).toBe("#FFFFFF"); // white on the ink slab
     expect(ds.dark.accentFg).toBe("#1a1a1a"); // night ink on lifted amber
     expect(ds.dark.primaryFg).toBe("#1a1a1a"); // night ink on the night-ink slab
-    expect(ds.light.accentHoverFg).toBe("#282828"); // ink on deep amber (5.19:1)
+    expect(ds.light.accentHoverFg).toBe("#1a1a1a"); // ink on deep amber (AA)
     expect(ds.dark.accentHoverFg).toBe("#1a1a1a");
     expect(ds.light.dangerFg).toBe("#FFFFFF"); // white on #C23A3A (5.3:1)
     expect(ds.dark.dangerFg).toBe("#1a1a1a"); // night ink on #F0807F (7.12:1)

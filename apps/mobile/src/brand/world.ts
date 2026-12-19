@@ -56,7 +56,7 @@ export const worldDark = {
   surface2: "#2a2a2a",
   ink: "#f5f5ed",
   ink2: "#b3b3af",
-  ink3: "#72726f",
+  ink3: "#9a9a96",
   line: "rgba(245, 239, 226, 0.12)",
   lineStrong: "rgba(245, 239, 226, 0.22)",
 } as const;

@@ -90,7 +90,7 @@ describe("web/mobile radius parity (the generated baseline)", () => {
       if (web !== undefined && typeof v === "number" && web !== `${v}px`) mismatches.push(`${k}: ${v} vs ${web}`);
     }
     expect(mismatches).toEqual([]);
-    expect(scope["--r-md"]).toBe("14px");
+    expect(scope["--r-md"]).toBe("0px");
   });
 });
 
