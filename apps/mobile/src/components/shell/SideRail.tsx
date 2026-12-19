@@ -92,7 +92,7 @@ export function RoleSideRail({
             ]}
           >
             <View>
-              <Icon size={22} color={active ? p.accent : p.text} fill={active ? p.accent : "transparent"} />
+              <Icon size={22} color={active ? p.accentStrong : p.text} fill={active ? p.accentStrong : "transparent"} />
               {badge > 0 ? (
                 <View
                   accessibilityLabel={`${latn(badge > 99 ? 99 : badge)} إشعارات غير مقروءة`}
