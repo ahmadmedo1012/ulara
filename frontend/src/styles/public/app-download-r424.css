@@ -12,6 +12,12 @@
    by construction — nothing here animates).
    ════════════════════════════════════════════════════════════════════ */
 
+/* r450 — canon: the download doors keep the app's .btn primitive but
+   drop its pill radius on this public sheet (sharp buttons, like every
+   other public CTA). Scoped to the sheet's root. */
+.app-sheet .btn,
+.app-sheet .btn i { border-radius: 0; }
+
 /* ── install plates ── */
 .r424-plates {
   display: grid;

@@ -198,8 +198,11 @@
   justify-content: center;
   inline-size: 40px;
   block-size: 40px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--gold) 14%, var(--surface));
+  /* r450 — canon: an outlined square seat with the gold hairline, not a
+     tinted pastel disc (matches the landing's ledger index marks). */
+  border-radius: 0;
+  background: transparent;
+  border: 1.5px solid color-mix(in srgb, var(--gold) 55%, transparent);
   color: var(--gold-ink);
 }
 .w369 .r405-linkrow-text {
@@ -262,8 +265,9 @@
   justify-content: center;
   inline-size: 40px;
   block-size: 40px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--gold) 14%, var(--surface));
+  border-radius: 0;
+  background: transparent;
+  border: 1.5px solid color-mix(in srgb, var(--gold) 55%, transparent);
   color: var(--gold-ink);
 }
 .w369 .r405-role-title { color: var(--text); font-weight: var(--fw-semibold); margin: 0; }
@@ -282,8 +286,9 @@
   justify-content: center;
   inline-size: 36px;
   block-size: 36px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--gold) 12%, var(--surface));
+  border-radius: 0;
+  background: transparent;
+  border: 1.5px solid color-mix(in srgb, var(--gold) 55%, transparent);
   color: var(--gold-ink);
 }
 @media (min-width: 880px) {

@@ -198,7 +198,9 @@
   justify-content: center;
   inline-size: 40px;
   block-size: 40px;
-  border-radius: 50%;
+  /* r450 — the canon index mark: a sharp outlined square, the same seat
+     as the landing's numbered principles (was a 50% circle). */
+  border-radius: 0;
   border: 1.5px solid color-mix(in srgb, var(--gold) 55%, transparent);
   /* 88% gold-ink toward the ink — the plain gold-ink reads 4.41:1 on the
      cream paper at this 15px bold size (axe serious on ten public pages:

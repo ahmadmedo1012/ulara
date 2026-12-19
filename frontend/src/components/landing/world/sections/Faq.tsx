@@ -75,7 +75,7 @@ export default function Faq() {
                   onClick={() => setOpen(isOpen ? null : i)}
                 >
                   <span>{item.q}</span>
-                  <span className="w2-faq-icon" aria-hidden="true">+</span>
+                  <span className="w2-faq-icon" aria-hidden="true"><i>+</i></span>
                 </button>
               </h3>
               <div

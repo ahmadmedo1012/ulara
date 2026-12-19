@@ -397,14 +397,21 @@ html:has(.w2-root) { font-size: 16px; }
   .w2-menu-btn { display: inline-flex; align-items: center; }
 }
 
-/* the menu sheet (sections-only — funnel contract) */
+/* the menu sheet (sections-only — funnel contract).
+   r450 — the panel anchors at the INLINE-START edge (right in RTL — it
+   sat at flex-end, left in RTL, leaving a 47px strip of live page on
+   the reading-start side), and its content clears the 72px header:
+   while open the header rises to --z-dropdown above the sheet, so the
+   «إغلاق» pill at the panel top was painted UNDER the header bar
+   (measured: pill rect 24,32 · header z 100 > menu z 60 — the only
+   close control read as near-invisible cream-on-cream). */
 .w2-menu {
   position: fixed;
   inset: 0;
   z-index: 60;
   display: flex;
   align-items: flex-start;
-  justify-content: flex-end;
+  justify-content: flex-start;
   background: color-mix(in srgb, var(--w-ink) 32%, transparent);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
@@ -414,8 +421,10 @@ html:has(.w2-root) { font-size: 16px; }
   background: var(--w-paper);
   block-size: 100%;
   inline-size: min(88vw, 380px);
-  padding: var(--w-s6) var(--w-s5);
+  /* 96px top rung = the 72px header bar + a 24px seat for the close pill */
+  padding: var(--w-s9) var(--w-s5) var(--w-s6);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
+  border-inline-start: 1px solid var(--w-line-strong);
   display: flex;
   flex-direction: column;
   gap: var(--w-s6);
@@ -445,7 +454,7 @@ html:has(.w2-root) { font-size: 16px; }
 }
 :root[data-theme='dark'] .w2-menu-num { color: var(--w-amber); }
 .w2-menu-close {
-  align-self: flex-end;
+  align-self: flex-start;
   font-family: var(--w2-body);
   font-size: var(--w-fs-body, 1rem);
   font-weight: 600;
@@ -1121,10 +1130,20 @@ html:has(.w2-root) { font-size: 16px; }
   font-family: var(--w2-body);
   font-size: 1.2rem;
   color: var(--w2-ink-2);
-  transition: transform var(--life-spring-snappy-dur) var(--life-spring-snappy), background-color var(--w-dur-fast) var(--w-ease-out);
+  transition: background-color var(--w-dur-fast) var(--w-ease-out), border-color var(--w-dur-fast) var(--w-ease-out), color var(--w-dur-fast) var(--w-ease-out);
+}
+/* r450 — the glyph turns into its × (the box stays axis-aligned: the
+   old whole-box rotate turned the square marker into a diamond). */
+.w2-faq-icon i {
+  display: block;
+  font-style: normal;
+  line-height: 1;
+  transition: transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
+}
+.w2-faq-item[data-open='true'] .w2-faq-icon i {
+  transform: rotate(45deg);
 }
 .w2-faq-item[data-open='true'] .w2-faq-icon {
-  transform: rotate(45deg);
   background: var(--w-amber-soft);
   color: var(--w-amber-deep);
 }
