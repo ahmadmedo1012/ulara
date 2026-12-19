@@ -1676,7 +1676,7 @@ a.pf-row-link {
     margin-block: calc(-1 * var(--sp-3));
   }
   @media (hover: hover) and (pointer: fine) {
-    .auth-register-prompt a:hover { color: var(--w-amber-hover); text-decoration: underline; text-underline-offset: 3px; }
+    .auth-register-prompt a:hover { color: var(--w-royal-deep); text-decoration: underline; text-underline-offset: 3px; }
   }
 
   /* R341/D1 — the hover-alive door seat (r329: no unguarded hovers):

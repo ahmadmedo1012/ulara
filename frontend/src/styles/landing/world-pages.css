@@ -30,9 +30,11 @@
   --text-muted: var(--w-ink-3);
   --rule: var(--w-line);
   --rule-strong: var(--w-line-strong);
-  --accent: var(--w-amber);
-  --accent-fg: var(--w-ink-on-amber);
-  --accent-soft: var(--w-amber-soft);
+  /* v2: the public pages ride the same royal signal as the app —
+     one accent family across the product (see world-contract.css). */
+  --accent: var(--w-royal);
+  --accent-fg: var(--w-ink-on-royal);
+  --accent-soft: var(--w-royal-soft);
   --gold-ink: var(--w-amber-text);
   --paper-2: var(--w-paper-2);
   --paper-3: var(--w-paper-3);

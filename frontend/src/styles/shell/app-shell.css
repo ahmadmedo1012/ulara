@@ -142,7 +142,7 @@
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  border: 2px dashed color-mix(in srgb, var(--w-amber) 75%, transparent);
+  border: 2px dashed color-mix(in srgb, var(--w-royal) 75%, transparent);
   animation: r404-medal-orbit var(--r404-dur-orbit) var(--ease-linear) infinite;
 }
 @keyframes r404-medal-orbit {
@@ -213,7 +213,7 @@
   inline-size: 3px;
   block-size: 12px;
   border-radius: 0;
-  background: color-mix(in srgb, var(--w-amber) 75%, transparent);
+  background: color-mix(in srgb, var(--w-royal) 75%, transparent);
   margin-inline-end: 2px;
   flex: none;
 }
@@ -248,7 +248,7 @@
     background: color-mix(in srgb, var(--w-ink) 8%, transparent);
     background-image: radial-gradient(
       130px 64px at var(--nx, 50%) var(--ny, 50%),
-      color-mix(in srgb, var(--w-amber) 16%, transparent),
+      color-mix(in srgb, var(--w-royal) 16%, transparent),
       transparent 72%
     );
     color: var(--w-ink);
@@ -293,7 +293,7 @@
   block-size: 48px;
   top: 0;
   border-radius: var(--w-r-pill);
-  background: color-mix(in srgb, var(--w-amber) 92%, var(--w-paper));
+  background: color-mix(in srgb, var(--w-royal) 92%, var(--w-paper));
   box-shadow: none;
 
   transform: translateY(var(--sb-pill-y, 0px));
@@ -335,7 +335,7 @@
 html[data-sidebar-collapsed] .has-shell .sb-pill {
   inset-inline: 12px;
   border-radius: 0;
-  background: color-mix(in srgb, var(--w-amber) 88%, var(--w-paper));
+  background: color-mix(in srgb, var(--w-royal) 88%, var(--w-paper));
 }
 html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
 /* stage2-lead: section labels have no room in the 78px rail — measured
@@ -403,8 +403,8 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
 @media (hover: hover) and (pointer: fine) {
   /* r410: fine-pointer-only (R319) — the wash stuck on touch after tap */
   .r404-crumb-home:hover {
-    background: color-mix(in srgb, var(--w-amber) 12%, transparent);
-    color: var(--w-amber-text);
+    background: color-mix(in srgb, var(--w-royal) 12%, transparent);
+    color: var(--w-royal-deep);
   }
 }
 .r404-crumb-sep {
@@ -489,15 +489,15 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
 @media (hover: hover) and (pointer: fine) {
   /* r410: fine-pointer-only (R319) — the wash stuck on touch after tap */
   .r404-topbtn:hover {
-    background: color-mix(in srgb, var(--w-amber) 12%, transparent);
-    color: var(--w-amber-text);
+    background: color-mix(in srgb, var(--w-royal) 12%, transparent);
+    color: var(--w-royal-deep);
   }
 }
 .r404-topbtn:active { transform: translateY(var(--w-press-travel, 1px)); }
 .r404-topbtn[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--w-amber) 16%, transparent);
-  color: var(--w-amber-text);
-  border-color: color-mix(in srgb, var(--w-amber) 34%, transparent);
+  background: color-mix(in srgb, var(--w-royal) 16%, transparent);
+  color: var(--w-royal-deep);
+  border-color: color-mix(in srgb, var(--w-royal) 34%, transparent);
 }
 @media (max-width: 640px) { .r404-topbtn { display: none; } }
 
@@ -635,7 +635,7 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   block-size: calc(100% - 12px);
   inset-block-start: 6px;
   border-radius: 0;
-  background: color-mix(in srgb, var(--w-amber) 18%, transparent);
+  background: color-mix(in srgb, var(--w-royal) 18%, transparent);
   transform: translateX(var(--r404-dock-x, 0px));
   opacity: 0;
   transition:
@@ -651,7 +651,7 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
 }
 .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
 .has-shell .bottom-nav-item.active .bottom-nav-icon {
-  color: var(--w-amber-text);
+  color: var(--w-royal-deep);
   animation: r404-dock-lift var(--life-spring-lively-dur)
     var(--life-spring-lively);
 }
@@ -691,10 +691,10 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   }
   .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
   .has-shell .bottom-nav-item.active .bottom-nav-icon {
-    color: var(--w-amber);
+    color: var(--w-royal);
   }
   .has-shell .r404-dock-pill {
-    background: color-mix(in srgb, var(--w-amber) 30%, transparent);
+    background: color-mix(in srgb, var(--w-royal) 30%, transparent);
   }
   /* The scroll viewport reserves the dock in base.css. Do not reserve
      it again on the parent column or content will clip a dock-height early. */

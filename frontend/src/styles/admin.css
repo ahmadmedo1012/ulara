@@ -403,7 +403,7 @@
      (axe serious color-contrast on /admin/settings). The link is TEXT
      at 13px, so it rides the AA amber text rung (--w-amber-text
      6.51:1), per the fixes-round3 convention. */
-  color: var(--accent-strong, var(--w-amber-text));
+  color: var(--accent-strong, var(--w-royal-deep));
   text-decoration: none;
   font-size: var(--fs-sm);
   transition: background var(--t-fast) var(--ease);
