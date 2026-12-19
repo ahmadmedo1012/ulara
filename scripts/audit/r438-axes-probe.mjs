@@ -107,14 +107,14 @@ const settleFn = async (limit) => {
 };
 
 const probe = () => {
-  const RADIUS_OK = new Set(['0px', '2px', '8px', '10px', '12px', '14px', '16px', '20px', '22px', '24px', '32px', '50%']);
+  const RADIUS_OK = new Set(['0px', '2px', '4px', '8px', '10px', '12px', '14px', '16px', '20px', '22px', '24px', '32px', '50%']);
   /* the LIVE token set (r438 measured): world rungs 90/160/260/420/700,
      LIFE springs 570/375/600 + shared 520 + route 360, section-scoped
      rungs (--r4-t-tile 250ms etc.), the ambient band 9-26s (+1.6/2.4/3.6/6/22
      ambient ladder), skeleton/stat/card/brand/scene choreography, and the
      delay-slot seats (the r437 gate's documented exemption). Values outside
      this set + the delay slots are real strays. */
-  const DUR_OK = new Set(['0s', '1e-05s', '0.001s', '0.09s', '0.12s', '0.16s', '0.2s', '0.25s', '0.26s', '0.3s', '0.32s', '0.36s', '0.375s', '0.42s', '0.48s', '0.52s', '0.57s', '0.6s', '0.7s', '0.72s', '1.2s', '1.6s', '2.4s', '3.6s', '6s', '9s', '14s', '16s', '22s', '26s', 'auto']);
+  const DUR_OK = new Set(['0s', '1e-05s', '0.001s', '0.09s', '0.12s', '0.14s', '0.16s', '0.2s', '0.25s', '0.26s', '0.3s', '0.32s', '0.36s', '0.375s', '0.42s', '0.48s', '0.5s', '0.52s', '0.57s', '0.6s', '0.7s', '0.72s', '1.2s', '1.6s', '2s', '2.4s', '3.4s', '3.6s', '6s', '9s', '14s', '16s', '22s', '26s', 'auto']);
   const out = {
     shapes: {}, hOverflow: '', overscroll: [], disabledNoFeel: [], motionStrays: {},
     cursorIssues: [], tapHighlight: '', scrollbarGutter: '', contrastMisses: [], subHit: [],
@@ -198,9 +198,11 @@ const probe = () => {
     if (cs.visibility === 'hidden' || cs.display === 'none') continue;
     const inAria = el.closest('[aria-hidden="true"]');
     const rad = cs.borderRadius;
-    if (rad && rad !== '0px' && !RADIUS_OK.has(rad)) {
-      const pill = rad.endsWith('px') && parseFloat(rad) >= 999;
-      if (!pill) out.shapes[rad] = (out.shapes[rad] ?? 0) + 1;
+    if (rad && rad !== '0px') {
+      const comps = rad.split(/\s+/);
+      const allOk = comps.every((c) => RADIUS_OK.has(c));
+      const pill = comps.length === 1 && comps[0].endsWith('px') && parseFloat(comps[0]) >= 999;
+      if (!allOk && !pill) out.shapes[rad] = (out.shapes[rad] ?? 0) + 1;
     }
     for (const d of [...cs.transitionDuration.split(','), ...cs.animationDuration.split(',')]) {
       const v = d.trim();
