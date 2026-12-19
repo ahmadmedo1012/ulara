@@ -1589,6 +1589,22 @@
     }
   }
 
+  /* r447 W12 delight: calm one-shot entrance for the state's well —
+     fade + 6px rise + tiny scale; transform/opacity only; dies under
+     reduced motion. */
+  .state-icon,
+  .state-illustration {
+    animation: ulara-state-in var(--motion-duration-reveal) var(--ease-out) both;
+  }
+  @keyframes ulara-state-in {
+    from { opacity: 0; transform: translateY(6px) scale(0.96); }
+    to   { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .state-icon,
+    .state-illustration { animation: none; }
+  }
+
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  STATE VARIANTS                                                ║
      ╚═══════════════════════════════════════════════════════════════╝ */
