@@ -105,7 +105,7 @@
   background: var(--w-surface);
   border: 1px solid var(--w-line-strong);
   border-radius: 0;
-  box-shadow: var(--w-shadow-3);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--w-s5) var(--w-s6);
   text-align: start;
   will-change: transform;
