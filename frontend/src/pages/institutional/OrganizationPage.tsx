@@ -302,18 +302,19 @@ export function InstitutionOrganizationPage() {
               role="tablist"
               aria-label="طريقة العرض"
               onKeyDown={(e) => {
-                // The WAI-ARIA tabs keyboard contract (RTL-aware: the
-                // arrows follow the reading direction — in the RTL
-                // document ArrowLeft is "forward"). With two tabs both
-                // directions toggle; focus follows the selection.
-                if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+                if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+                let next: typeof view;
+                if (e.key === 'Home') next = 'tree';
+                else if (e.key === 'End') next = 'list';
+                else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                  // With two tabs, either wrapping arrow selects the other view.
+                  next = view === 'tree' ? 'list' : 'tree';
+                } else return;
                 e.preventDefault();
-                const next = view === 'tree' ? 'list' : 'tree';
                 setView(next);
-                const target = document.getElementById(
-                  next === 'tree' ? 'org-view-tab-tree' : 'org-view-tab-list',
-                );
+                const target = e.currentTarget.querySelector<HTMLButtonElement>(`#org-view-tab-${next}`);
                 target?.focus();
+                target?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
               }}
             >
               <button

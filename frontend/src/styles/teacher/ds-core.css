@@ -1822,6 +1822,9 @@
   color: var(--w-danger-text);
 }
 
+/* Scores read low to high, while staying aligned with their RTL labels. */
+.input.teacher-score-input { text-align: end; }
+
 /* ── r424-F2 · grade-entry grid (vs Airtable · Google Sheets) ───────
    The entry roster is a keyboard grid now: arrows move the cursor
    (calm response-tier motion only), the focused row's ink edge names

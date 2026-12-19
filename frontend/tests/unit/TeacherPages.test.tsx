@@ -778,11 +778,10 @@ describe('GradeSubmissionModal — form + next-submission flow (5-B6 / A7 P2-2)'
     expect(next).toHaveFocus();
     fireEvent.click(next);
 
-    // The second modal opens on the OTHER assignment — fresh score box
-    // (jest-dom reads an empty <input type="number"> as value null)
+    // The second modal opens on the OTHER assignment — fresh score box.
     const second = await screen.findByRole('dialog', { name: 'تقييم تسليم تمرين الشبكات' });
     expect(second).toBeInTheDocument();
-    expect(screen.getByLabelText('الدرجة (من 0 إلى 20)')).toHaveValue(null);
+    expect(screen.getByLabelText('الدرجة (من 0 إلى 20)')).toHaveValue('');
   });
 
   it('hides «تقييم التالي» when this was the last pending submission', async () => {
@@ -1199,7 +1198,8 @@ describe('r180-F2 — GradesPage semester-grade entry', () => {
     // Two roster rows, ONE score filled (the FIRST student's).
     const scores = screen.getAllByPlaceholderText('0 – 100');
     expect(scores).toHaveLength(2);
-    fireEvent.change(scores[0]!, { target: { value: '85' } });
+    expect(scores[0]).toHaveAttribute('dir', 'ltr');
+    fireEvent.change(scores[0]!, { target: { value: '٨٥٫٥' } });
     fireEvent.click(screen.getByRole('button', { name: 'حفظ الدرجات' }));
 
     await waitFor(() => {
@@ -1209,7 +1209,7 @@ describe('r180-F2 — GradesPage semester-grade entry', () => {
       grades: [{
         studentId: 'st1',
         kind: 'HOMEWORK',
-        score: 85,
+        score: 85.5,
         maxScore: 100,
         weight: 10,
         feedback: undefined,
@@ -1219,7 +1219,7 @@ describe('r180-F2 — GradesPage semester-grade entry', () => {
     // its truth now the invalidated grades read) and the Arabic toast
     // confirms it.
     await waitFor(() => {
-      expect(scores[0]).toHaveValue(null);
+      expect(scores[0]).toHaveValue('');
     });
     const items = useToastStore.getState().items;
     expect(items).toHaveLength(1);
@@ -1272,7 +1272,7 @@ describe('r180-F2 — GradesPage semester-grade entry', () => {
     expect(item?.action?.label).toBe('تراجع');
     act(() => { item?.action?.onClick(); });
     /* the exact pre-save draft is back, nothing re-sent */
-    expect(scores[0]).toHaveValue(72);
+    expect(scores[0]).toHaveValue('72');
     expect(mocks.upsertGrades.mutateAsync).toHaveBeenCalledTimes(1);
     unmount();
   });
@@ -1307,7 +1307,7 @@ describe('r180-F2 — GradesPage semester-grade entry', () => {
     expect(screen.getByRole('combobox', { name: 'نوع التقييم' })).toHaveValue('MIDTERM');
     expect(screen.getByLabelText('الدرجة العظمى')).toHaveValue(100);
     expect(screen.getByLabelText('الوزن (% من الدرجات)')).toHaveValue(10);
-    expect(screen.getAllByPlaceholderText('0 – 100')[0]).toHaveValue(null);
+    expect(screen.getAllByPlaceholderText('0 – 100')[0]).toHaveValue('');
     unmount();
   });
 
@@ -1332,7 +1332,7 @@ describe('r180-F2 — GradesPage semester-grade entry', () => {
     // HOMEWORK (the default) has no stored rows — every score input
     // starts empty…
     for (const input of screen.getAllByPlaceholderText('0 – 100')) {
-      expect(input).toHaveValue(null);
+      expect(input).toHaveValue('');
     }
     // …switch to MIDTERM: the stored score AND feedback prefill their row.
     fireEvent.change(screen.getByRole('combobox', { name: 'نوع التقييم' }), { target: { value: 'MIDTERM' } });
