@@ -515,3 +515,6 @@ A wide sweep across bundle, correctness, deadcode, and test surface on head `e09
 - **Gates green:** build, 3640 unit tests, stylelint 0 errors, click-audit 0 findings, voice scan banned 0, css-coverage gate (7576 selectors / 3010 matched / 4566 dead candidates), layout-probe overflow=0 + CLS≤0.0164 + small-targets=0.
 - **Pushed + deployed:** `4df162a3` (RowList fix) + `30da92b1` (25-surface probe) → origin/main; Vercel production deploy READY (dpl_HmErGzrDvwcz). CI at `30da92b1`: Web quality / Size gate / Pixel check / deadcode / Deploy / Deploy smoke all **success**, 0 red (CI umbrella + Product sweep still in flight).
 - **Owner-only:** rotate pasted GITHUB_PAT + VERCEL_TOKEN; real-phone test; Apple/Google accounts; license-gate TD-11 (lead/integrator).
+
+## r446 (repaint)
+Repainted to heronaiapp.com measured palette: paper #f5f5ed, ink #282828, accent #fa3600, sharp corners, flat (no shadows), ease cubic-bezier(0.23,1,0.32,1). Tokens v5 + world-contract + mobile world.ts + tokens.css + favicons/OG/manifest/emails. Sub-agents A/B repainted student, landing/public, teacher/admin, institution/owner/quality, shells+primitives, charts, favicons and mobile (tokens, splash, screens, nav, components, charts). Branches cleaned (gardeneel, wip/r440-p3, work, worktrees removed; rescue/* preserved). tokens:check + check-colors + build + typecheck green.
