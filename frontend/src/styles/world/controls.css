@@ -295,7 +295,7 @@
   .segmented > [data-active='true'] {
     background: var(--w-surface);
     color: var(--w-ink);
-    box-shadow: var(--w-shadow-1), 0 0 0 1px var(--w-line);
+    box-shadow: 0 0 0 1px var(--w-line); /* flat-surface canon: ring only, no shadow */
   }
   .segmented > *:active:not(:disabled) { transform: translateY(1px); }
 
@@ -383,7 +383,7 @@
     block-size: 20px;
     border-radius: var(--w-r-pill);
     background: var(--w-surface);
-    box-shadow: var(--w-shadow-1), 0 0 0 1px var(--w-line-strong);
+    box-shadow: 0 0 0 1px var(--w-line-strong); /* flat-surface canon: ring only, no shadow */
     transition: transform var(--w-dur-base) var(--w-ease-out);
   }
   .toggle[aria-checked='true'],

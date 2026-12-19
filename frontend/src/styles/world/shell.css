@@ -124,7 +124,7 @@
   .sidebar-item.active {
     background: var(--w-surface);
     color: var(--w-ink);
-    box-shadow: var(--w-shadow-1), 0 0 0 1px var(--w-line);
+    box-shadow: 0 0 0 1px var(--w-line); /* flat-surface canon: ring only, no shadow */
     font-weight: 700;
   }
   .sidebar-nav a.active::before,
@@ -304,7 +304,7 @@
     block-size: 22px;
     border-radius: var(--w-r-pill);
     background: var(--w-surface);
-    box-shadow: var(--w-shadow-1), 0 0 0 1px var(--w-line-strong);
+    box-shadow: 0 0 0 1px var(--w-line-strong); /* flat-surface canon: ring only, no shadow */
     transition: transform var(--w-dur-base) var(--w-ease-spring);
   }
   [dir='rtl'] .theme-toggle::after { inset-inline-start: auto; inset-inline-end: 2px; }
