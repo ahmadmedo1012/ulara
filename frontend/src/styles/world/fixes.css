@@ -425,25 +425,6 @@ button.w369-btn.w369-btn-ghost {
    components.css mobile rung itself declares (120px ≤640, 160px
    above). The plate variant keeps its aspect reservation.        */
 
-.state-illustration {
-  /* the fixed square, reserved before the art lands */
-  min-block-size: 160px;
-  min-inline-size: 160px;
-}
-.state-illustration--plate {
-  /* plate variant: aspect box instead of the square */
-  min-inline-size: 0;
-  min-block-size: 96px;
-  aspect-ratio: 400 / 260;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-/* the ≤640 rung the sheet itself declares (120px) — reserved too */
-@media (max-width: 640px) {
-  .state-illustration { min-block-size: 120px; min-inline-size: 120px; }
-  .state-illustration--plate { min-block-size: 78px; }
-}
 /* The measured 0.298 shift (1734ms) is the r323d HEAD settling: the
    Reem Kufi display font swaps late (document.fonts.status 'loading'
    at first paint), the wordmark re-wraps (280→215px wide, the

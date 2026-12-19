@@ -1603,14 +1603,6 @@
   .state-illustration {
     animation: ulara-state-in var(--motion-duration-reveal) var(--ease-out) both;
   }
-  .state-title {
-    animation: ulara-state-in var(--motion-duration-reveal) var(--ease-out) both;
-    animation-delay: 60ms;
-  }
-  .state-desc {
-    animation: ulara-state-in var(--motion-duration-reveal) var(--ease-out) both;
-    animation-delay: 110ms;
-  }
   .state .state-action {
     animation: ulara-state-in var(--motion-duration-reveal) var(--ease-out) both;
     animation-delay: 160ms;
@@ -1708,8 +1700,8 @@
   /* r376 R2 — the title is a real <h2> (an error/empty page is still a
      page: a screen reader must find its heading). The margin reset keeps
      the previous div's rhythm exactly. */
-  .state-title { margin: 0; font-family: var(--font-display); font-size: var(--type-headline-size-sm); color: var(--text); font-weight: var(--type-headline-weight); }
-  .state-desc  { font-size: var(--type-label-size); color: var(--text-muted); max-inline-size: 42ch; }
+  .state-title { margin: 0; font-family: var(--font-display); font-size: var(--type-headline-size-sm); color: var(--text); font-weight: var(--type-headline-weight); animation: ulara-state-in var(--motion-duration-reveal) var(--ease-out) both; animation-delay: 60ms; }
+  .state-desc  { font-size: var(--type-label-size); color: var(--text-muted); max-inline-size: 42ch; animation: ulara-state-in var(--motion-duration-reveal) var(--ease-out) both; animation-delay: 110ms; }
   /* r442 — the action row of a state seat: retry + onward links wrap
      cleanly on phones (no overflow) and stay centred like the state. */
   .state-actions {
@@ -4293,4 +4285,25 @@ a.sg-cell-title {
 .post-action {
   min-block-size: var(--w-touch, 44px);
   min-inline-size: var(--w-touch, 44px);
+}
+
+/* r447 W11 fold: CLS reservation moved from world/fixes.css (owner: components.css .state-illustration) */
+.state-illustration {
+  /* the fixed square, reserved before the art lands */
+  min-block-size: 160px;
+  min-inline-size: 160px;
+}
+.state-illustration--plate {
+  /* plate variant: aspect box instead of the square */
+  min-inline-size: 0;
+  min-block-size: 96px;
+  aspect-ratio: 400 / 260;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* the ≤640 rung the sheet itself declares (120px) — reserved too */
+@media (max-width: 640px) {
+  .state-illustration { min-block-size: 120px; min-inline-size: 120px; }
+  .state-illustration--plate { min-block-size: 78px; }
 }
