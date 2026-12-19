@@ -115,7 +115,7 @@
   background: color-mix(in srgb, var(--w-paper) 92%, transparent);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w369 .w369-brand-word { font-family: var(--font-display); }
 
