@@ -214,8 +214,8 @@
      only). The amber-soft ground + deep border is the one signal
      the grid is allowed, per the single-signal discipline. */
   .cal-cell[data-today='true'] {
-    background: var(--w-amber-soft);
-    border-color: var(--w-amber-deep);
+    background: var(--w-royal-soft);
+    border-color: var(--w-royal-deep);
   }
 
   /* ── 7 · r421f F7 — the kind dots must stay distinguishable ─────
@@ -229,7 +229,7 @@
      primary kind), mint for assignments, coral-danger for
      exams, sky for live — four seats a reader can tell apart
      in both themes, no token file touched. */
-  .cal-dot[data-kind='class'] { background: var(--w-amber); }
+  .cal-dot[data-kind='class'] { background: var(--w-royal); }
   .cal-dot[data-kind='assignment'] { background: var(--w-shape-mint); }
   .cal-dot[data-kind='exam'] { background: var(--w-danger); }
   .cal-dot[data-kind='live'] { background: var(--w-shape-sky); }

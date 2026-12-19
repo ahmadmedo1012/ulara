@@ -28,7 +28,7 @@
   content: '';
   inline-size: var(--w-s7);
   block-size: 2px;
-  background: var(--w-amber);
+  background: var(--w-royal);
   border-radius: 0;
 }
 
@@ -89,7 +89,7 @@
   inset-inline-start: max(calc((100% - 1200px) / 2 + var(--w-s5)), var(--w-s5));
   inline-size: var(--w-s9);
   block-size: var(--w-s1);
-  background: var(--w-amber);
+  background: var(--w-royal);
   border-radius: 0;
 }
 .w2-hero.r4-hero .w2-hero-stat .r4-num {
@@ -134,7 +134,7 @@
   inline-size: var(--w-s8);
   block-size: var(--w-s1);
   margin-block-end: var(--w-s4);
-  background: var(--w-amber);
+  background: var(--w-royal);
   border-radius: 0;
 }
 .w2-faq .w2-section-title,
@@ -162,7 +162,7 @@
   inset-inline-start: var(--w-s6);
   inline-size: var(--w-s8);
   block-size: var(--w-s1);
-  background: var(--w-amber);
+  background: var(--w-royal);
   border-radius: 0;
 }
 
@@ -247,7 +247,7 @@
   /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w2-faq .w2-faq-icon {
-  color: var(--w-amber-text);
+  color: var(--w-royal-deep);
 }
 .r4-path-pct,
 .r4-path-count,

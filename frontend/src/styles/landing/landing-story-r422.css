@@ -34,8 +34,8 @@
   border-radius: 0;
   background:
     radial-gradient(58% 52% at 62% 34%,
-      color-mix(in srgb, var(--w-amber) 18%, transparent) 0%,
-      color-mix(in srgb, var(--w-amber) 7%, transparent) 46%,
+      color-mix(in srgb, var(--w-royal) 18%, transparent) 0%,
+      color-mix(in srgb, var(--w-royal) 7%, transparent) 46%,
       transparent 72%);
   pointer-events: none;
   z-index: var(--r422-z-light);
@@ -94,7 +94,7 @@
   font-weight: 700;
   line-height: 1.2;
   font-style: normal;
-  color: var(--w-amber-deep);
+  color: var(--w-royal-deep);
   opacity: 0.85;
 }
 

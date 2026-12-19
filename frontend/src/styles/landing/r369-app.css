@@ -191,7 +191,7 @@
   font-size: var(--fs-sm);
   /* r416 a11y: --gold-ink (= --w-amber-deep) measured 4.11:1 on paper —
      the AA amber TEXT rung reads 6.51:1 light / 8.28:1 dark. */
-  color: var(--w-amber-text);
+  color: var(--w-royal-deep);
   font-weight: var(--fw-semibold);
 }
 .has-shell .g369-progress-note {

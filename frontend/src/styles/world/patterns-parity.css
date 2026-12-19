@@ -42,7 +42,7 @@
   .pf-eyebrow {
     font-size: var(--w-fs-caption);
     font-weight: 700;
-    color: var(--w-amber-deep);   /* amber text on paper = deep only */
+    color: var(--w-royal-deep);   
   }
   .pf-page-meta { font-size: var(--w-fs-caption); color: var(--w-ink-2); }
 

@@ -28,6 +28,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AttendancePage, AssignmentsPage, MaterialsPage, MessagesPage, GradesPage, StudentsListPage, TeacherSchedulePage, queueDueLabel } from '../../src/pages/teacher/TeacherPages';
+import { tripoliDayKey } from '../../src/lib/calendar';
 import { useAuthStore } from '../../src/stores/auth.store';
 import { useToastStore } from '../../src/lib/toast';
 import type { AuthUser } from '../../src/stores/auth.store';
@@ -496,12 +497,12 @@ describe('AttendancePage — roll-call date guard (15-h P1-6)', () => {
     renderAttendance();
 
     const input = screen.getByLabelText('تاريخ الجلسة') as HTMLInputElement;
-    // Format + local-day pin. (On a UTC-TZ runner the old UTC-slice default
-    // computes the same string — the local-day distinction is only live for
-    // non-UTC clients; this at least pins the shape and non-emptiness.)
-    const d = new Date();
-    const local = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    expect(input.value).toBe(local);
+    // r451b re-pin: the input defaults to the AUDIENCE civil day (the
+    // component's localDayKey = Africa/Tripoli). The old pin computed
+    // the runner's UTC day and could only agree 22h of every day — the
+    // 22:00–24:00 UTC window flipped the Tripoli date and went red.
+    // Expect the exact semantic the component ships: tripoliDayKey(now).
+    expect(input.value).toBe(tripoliDayKey(new Date()));
   });
 });
 

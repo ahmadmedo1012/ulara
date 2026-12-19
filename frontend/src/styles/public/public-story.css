@@ -64,8 +64,8 @@
   cursor: pointer;
 }
 .w2-story-tab[data-on] {
-  background: var(--w-amber);
-  color: var(--w-ink-on-amber, var(--w-ink));
+  background: var(--w-royal);
+  color: var(--w-ink-on-royal);
 }
 .w2-story-tab-ico {
   inline-size: 10px;
@@ -75,7 +75,7 @@
 }
 .w2-story-tab-ico[data-role='teacher'] { background: var(--w-shape-sky); border-radius: 0; }
 .w2-story-tab-ico[data-role='admin']   { background: var(--w-shape-lilac); border-radius: 0; }
-.w2-story-tab[data-on] .w2-story-tab-ico { background: var(--w-ink-on-amber, var(--w-ink)); }
+.w2-story-tab[data-on] .w2-story-tab-ico { background: var(--w-ink-on-royal); }
 
 /* ── 2 · the pin: a 220vh track whose inner scene holds still ─────── */
 .w2-story-track {
@@ -97,7 +97,7 @@
 /* ── 3 · the copy column ──────────────────────────────────────────── */
 .w2-story-kicker {
   margin: 0 0 var(--w-s2);
-  color: var(--w-amber-text);
+  color: var(--w-royal-deep);
   font-size: var(--w-fs-caption);
   font-weight: 700;
 }
@@ -135,7 +135,7 @@
   inline-size: 8px;
   block-size: 8px;
   border-radius: 50%;
-  background: var(--w-amber);
+  background: var(--w-royal);
   translate: 0 -2px;
 }
 /* the register door keeps its natural width — never a full-column bar */
@@ -219,7 +219,7 @@
   inset-inline-end: 14px;
   padding: 2px var(--w-s2);
   border-radius: 0;
-  background: var(--w2-ground-2, var(--w-amber-soft));
+  background: var(--w2-ground-2, var(--w-royal-soft));
   color: var(--w2-ink-2, var(--w-ink));
   font-size: 0.75rem;
   font-weight: 600;
@@ -239,7 +239,7 @@
 /* the dark stage bathes in the canon's warm amber wash — the same
    «calm product» light the hero rides; visibly its own surface */
 :root[data-theme='dark'] .w2-story-stage {
-  background: color-mix(in srgb, var(--w-amber-soft) 30%, var(--w-surface));
+  background: color-mix(in srgb, var(--w-royal-soft) 30%, var(--w-surface));
 }
 
 /* ── 5 · the skins: window chrome + honest fixture content ───────── */
@@ -284,10 +284,10 @@
   inline-size: 104px;
 }
 .w2-skin-ring svg { inline-size: 104px; block-size: 104px; }
-.w2-skin-ring-track { fill: none; stroke: var(--w-amber-soft); stroke-width: 7; }
+.w2-skin-ring-track { fill: none; stroke: var(--w-royal-soft); stroke-width: 7; }
 .w2-skin-ring-val {
   fill: none;
-  stroke: var(--w-amber);
+  stroke: var(--w-royal);
   stroke-width: 7;
   stroke-linecap: round;
 }
@@ -331,14 +331,14 @@
 }
 .w2-skin-lects li[data-done] .w2-skin-dot { background: var(--w-ok); border-color: var(--w-ok); }
 .w2-skin-lects li[data-current] { color: var(--w-ink); font-weight: 700; }
-.w2-skin-lects li[data-current] .w2-skin-dot { border-color: var(--w-amber); box-shadow: 0 0 0 3px var(--w-amber-soft); }
+.w2-skin-lects li[data-current] .w2-skin-dot { border-color: var(--w-royal); box-shadow: 0 0 0 3px var(--w-royal-soft); }
 .w2-skin-lects li[data-current] .w2-skin-lect-t::after {
   content: 'محاضرتك الآن';
   margin-inline-start: 8px;
   padding: 1px var(--w-s2);
   border-radius: 0;
-  background: var(--w-amber-soft);
-  color: var(--w-amber-text);
+  background: var(--w-royal-soft);
+  color: var(--w-royal-deep);
   font-size: 13px;  /* r415: «محاضرتك الآن» carries Arabic — the 13px floor (was 11px); the twin .w2-skin-state already lifted r410 */
   font-weight: 700;
 }
@@ -354,7 +354,7 @@
 .w2-skin-chip {
   padding: 3px var(--w-s3);
   border-radius: 0;
-  background: var(--w2-ground-2, var(--w-amber-soft));
+  background: var(--w2-ground-2, var(--w-royal-soft));
   color: var(--w2-ink-2, var(--w-ink));
   font-size: 0.75rem;
   font-weight: 600;
@@ -392,7 +392,7 @@
   border-radius: 0;
   font-size: 13px;  /* r410: «محاضرتك الآن» carries Arabic — the 13px floor (was 11px) */
   font-weight: 700;
-  background: var(--w2-ground-2, var(--w-amber-soft));
+  background: var(--w2-ground-2, var(--w-royal-soft));
   color: var(--w2-ink-2, var(--w-ink));
 }
 .w2-skin-rows li[data-status='published'] .w2-skin-state {

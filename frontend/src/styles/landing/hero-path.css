@@ -64,9 +64,9 @@
   block-size: 40px;
   flex: none;
 }
-.r4-path .r4-ring-track { stroke: var(--w-amber-soft); }
+.r4-path .r4-ring-track { stroke: var(--w-royal-soft); }
 .r4-path .r4-ring-val {
-  stroke: var(--w-amber);
+  stroke: var(--w-royal);
   transition: stroke-dasharray var(--life-spring-snappy-dur) var(--life-spring-snappy);
 }
 .r4-path-pct {
@@ -89,7 +89,7 @@
   inline-size: 100%;
   block-size: 44px;
   margin: 0;
-  accent-color: var(--w-amber);
+  accent-color: var(--w-royal);
   cursor: pointer;
   border-radius: 0;
 }
@@ -108,27 +108,27 @@
   inline-size: 6px;
   block-size: 6px;
   border-radius: 50%;
-  background: var(--w-amber-soft);
+  background: var(--w-royal-soft);
   transition: background-color var(--life-spring-snappy-dur) var(--life-spring-snappy);
 }
-.r4-path-dots i[data-on] { background: var(--w-amber); }
+.r4-path-dots i[data-on] { background: var(--w-royal); }
 
 .r4-path-flag {
   justify-self: start;
   margin-block-start: 2px;
   padding: 1px var(--w-s2);
   border-radius: 0;
-  background: var(--w2-ground-2, var(--w-amber-soft));
+  background: var(--w2-ground-2, var(--w-royal-soft));
   color: var(--w2-ink-2, var(--w-ink));
   font-size: 0.75rem;
   font-weight: 600;
 }
 
 .r4-path[data-complete] {
-  border-color: var(--w-amber);
+  border-color: var(--w-royal);
 }
 .r4-path[data-complete] .r4-path-hint {
-  color: var(--w-amber-text, var(--w-amber));
+  color: var(--w-amber-text, var(--w-royal));
   font-weight: 700;
 }
 

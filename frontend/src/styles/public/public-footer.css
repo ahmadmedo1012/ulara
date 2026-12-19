@@ -72,7 +72,7 @@
   /* r450 — the wordmark dot sits on the footer's ink band in BOTH
      themes (light #282828 / dark #2a2a2a): the deep amber #a32400
      measured 1.97:1 there; the bright amber clears 3:1 on both. */
-  color: var(--w-amber-bright);
+  color: var(--w-royal);
   opacity: 1;
   font-style: normal;
 }
@@ -109,7 +109,7 @@
 @media (hover: hover) and (pointer: fine) {
   .r4-footer-theme:hover,
   .r4-footer-top:hover {
-    border-color: var(--w-amber);
+    border-color: var(--w-royal);
     color: var(--w-ink);
   }
 }
@@ -119,10 +119,10 @@
   inline-size: 18px;
   block-size: 18px;
 }
-.r4-theme-core { fill: var(--w-amber); stroke: none; }
+.r4-theme-core { fill: var(--w-royal); stroke: none; }
 .r4-theme-rays line,
-.r4-theme-auto line { stroke: var(--w-amber); stroke-linecap: round; }
-.r4-theme-auto rect { stroke: var(--w-amber); }
+.r4-theme-auto line { stroke: var(--w-royal); stroke-linecap: round; }
+.r4-theme-auto rect { stroke: var(--w-royal); }
 .r4-footer-top path { stroke: var(--w-ink); }
 
 /* ── 3 · reduced motion: plain tools, still wordmark ──────────────── */

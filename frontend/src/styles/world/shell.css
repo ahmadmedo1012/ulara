@@ -74,7 +74,7 @@
     block-size: 36px;
     border-radius: var(--w-r-sm);
     background: var(--w-ink);
-    color: var(--w-amber);
+    color: var(--w-royal);
     display: grid;
     place-items: center;
     font-weight: 800;
@@ -133,7 +133,7 @@
     inline-size: 3px;
     block-size: 18px;
     border-radius: var(--w-r-pill);
-    background: var(--w-amber);
+    background: var(--w-royal);
     order: -1;
     margin-inline-end: calc(-1 * var(--w-s2));
   }
@@ -217,8 +217,8 @@
   }
   .bottom-nav a.active .bottom-nav-icon,
   .bottom-nav .active .bottom-nav-icon {
-    background: var(--w-amber-soft);
-    color: var(--w-amber-deep);
+    background: var(--w-royal-soft);
+    color: var(--w-royal-deep);
   }
   .bottom-nav a:active .bottom-nav-icon { transform: scale(0.92); }
 
@@ -240,7 +240,7 @@
     min-block-size: 56px;
     border: none;
     border-block-end: 1px solid var(--w-line);
-    border-radius: 0;
+    border-radius: var(--r-md);
     background: transparent;
     font-size: var(--w-fs-body);
   }
@@ -256,7 +256,7 @@
     transition: background-color var(--w-dur-instant) var(--w-ease-out), color var(--w-dur-instant) var(--w-ease-out);
   }
   .cmdk-item[aria-selected='true'], .command-item.selected {
-    background: var(--w-amber-soft);
+    background: var(--w-royal-soft);
     color: var(--w-ink);
   }
 
@@ -277,7 +277,7 @@
     transition: background-color var(--w-dur-fast) var(--w-ease-out);
   }
   .notification-item:last-child { border-block-end: none; }
-  .notification-item.unread { background: var(--w-amber-soft); }
+  .notification-item.unread { background: var(--w-royal-soft); }
   /* r401 A: same sticky-hover guard as the drawer rows. */
   @media (hover: hover) and (pointer: fine) {
     .notification-item:hover { background: var(--w-paper-2); }
@@ -310,7 +310,7 @@
   [dir='rtl'] .theme-toggle::after { inset-inline-start: auto; inset-inline-end: 2px; }
   :root[data-theme='dark'] .theme-toggle::after {
     transform: translateX(calc(-24px * var(--motion-direction, 1)));
-    background: var(--w-amber);
+    background: var(--w-royal);
   }
   [dir='rtl'] :root[data-theme='dark'] .theme-toggle::after { transform: translateX(24px); }
 

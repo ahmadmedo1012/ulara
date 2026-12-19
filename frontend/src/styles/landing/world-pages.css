@@ -30,10 +30,12 @@
   --text-muted: var(--w-ink-3);
   --rule: var(--w-line);
   --rule-strong: var(--w-line-strong);
-  --accent: var(--w-amber);
-  --accent-fg: var(--w-ink-on-amber);
-  --accent-soft: var(--w-amber-soft);
-  --gold-ink: var(--w-amber-text);
+  /* v2: the public pages ride the same royal signal as the app —
+     one accent family across the product (see world-contract.css). */
+  --accent: var(--w-royal);
+  --accent-fg: var(--w-ink-on-royal);
+  --accent-soft: var(--w-royal-soft);
+  --gold-ink: var(--w-royal-deep);
   --paper-2: var(--w-paper-2);
   --paper-3: var(--w-paper-3);
   --elev-1: var(--w-shadow-1);
@@ -149,13 +151,13 @@
 .w369 .p369-num,
 .w369 .w369-num {
   border-radius: 0;
-  background: var(--w-amber-soft);
-  color: var(--w-amber-deep);
+  background: var(--w-royal-soft);
+  color: var(--w-royal-deep);
   font-family: var(--font-display);
   font-weight: 700;
 }
 :root[data-theme='dark'] .w369 .p369-num,
-:root[data-theme='dark'] .w369 .w369-num { color: var(--w-amber); }
+:root[data-theme='dark'] .w369 .w369-num { color: var(--w-royal); }
 
 /* the PageHead display seats — the world's confident statement */
 .w369 .p369-head-title,
@@ -172,10 +174,10 @@
 .w369 .w369-em,
 .w369 em {
   font-style: inherit;
-  color: var(--w-amber-deep);
+  color: var(--w-royal-deep);
 }
 :root[data-theme='dark'] .w369 .w369-em,
-:root[data-theme='dark'] .w369 em { color: var(--w-amber); }
+:root[data-theme='dark'] .w369 em { color: var(--w-royal); }
 
 /* links in body copy — royal, the contract's link seat */
 .w369 .w369-body a,
@@ -205,7 +207,7 @@
   /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w369 .w369-mobile-link { color: var(--w-ink); }
-.w369 .w369-mobile-link[aria-current='page'] { background: var(--w-amber-soft); }
+.w369 .w369-mobile-link[aria-current='page'] { background: var(--w-royal-soft); }
 
 /* ── form seats on public pages (help/contact) ─────────────────── */
 .w369 input,
@@ -332,7 +334,7 @@
     font-weight: 600;
     color: var(--w-ink);
   }
-  .w369 .w2-auth-panel-brand i { font-style: normal; color: var(--w-amber); }
+  .w369 .w2-auth-panel-brand i { font-style: normal; color: var(--w-royal); }
   .w369 .w2-auth-panel-list {
     list-style: none;
     margin: 0;

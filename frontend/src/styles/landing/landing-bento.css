@@ -37,7 +37,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  color: var(--w-amber-text);
+  color: var(--w-royal-deep);
   font-size: var(--w-fs-caption);
   font-weight: 700;
 }
@@ -89,7 +89,7 @@
   /* the warm ground tone: in light mode a near-white panel on a white
      card had no edge to read — the beige ground makes the demo read
      as «a screen inside the card» at a glance */
-  background: var(--w2-ground-2, var(--w-amber-soft));
+  background: var(--w2-ground-2, var(--w-royal-soft));
 }
 .r5-demo-flag {
   position: absolute;
@@ -97,7 +97,7 @@
   inset-inline-start: var(--w-s3);
   padding: 1px var(--w-s2);
   border-radius: 0;
-  background: var(--w2-ground-2, var(--w-amber-soft));
+  background: var(--w2-ground-2, var(--w-royal-soft));
   color: var(--w2-ink-2, var(--w-ink));
   font-size: 0.75rem; /* r442 — 12px legibility floor (was 11px) */
   font-weight: 700;
@@ -111,8 +111,8 @@
   inline-size: 76px;
 }
 .r5-demo-ring-svg { inline-size: 76px; block-size: 76px; }
-.r5-demo-ring-track { fill: none; stroke: var(--w-amber-soft); stroke-width: 7; }
-.r5-demo-ring-val { fill: none; stroke: var(--w-amber); stroke-width: 7; stroke-linecap: round; }
+.r5-demo-ring-track { fill: none; stroke: var(--w-royal-soft); stroke-width: 7; }
+.r5-demo-ring-val { fill: none; stroke: var(--w-royal); stroke-width: 7; stroke-linecap: round; }
 .r5-demo-ring b {
   position: absolute;
   font-family: var(--font-sans, inherit);
@@ -144,7 +144,7 @@
 }
 .r5-demo-lects li[data-done] i { background: var(--w-ok); border-color: var(--w-ok); }
 .r5-demo-lects li[data-current] { color: var(--w-ink); font-weight: 700; }
-.r5-demo-lects li[data-current] i { border-color: var(--w-amber); }
+.r5-demo-lects li[data-current] i { border-color: var(--w-royal); }
 .r5-demo-lects li em { margin-inline-start: auto; font-style: normal; font-size: 0.75rem; color: var(--w2-ink-3, var(--w-ink)); white-space: nowrap; }
 
 /* demo 2 · the day: schedule rows + the next assignment */
@@ -158,7 +158,7 @@
   background: var(--w-ok);
 }
 .r5-demo-row i[data-next] { background: var(--w-shape-sky); }
-.r5-demo-row i[data-todo] { background: var(--w-amber); box-shadow: 0 0 0 3px var(--w-amber-soft); }
+.r5-demo-row i[data-todo] { background: var(--w-royal); box-shadow: 0 0 0 3px var(--w-royal-soft); }
 .r5-demo-row b { display: block; font-size: 0.8125rem; color: var(--w-ink); }
 .r5-demo-row span { display: block; font-size: 0.75rem; color: var(--w2-ink-3, var(--w-ink)); }
 
@@ -215,7 +215,7 @@
 /* r438 census: the 68px wordmark dot read 2.07:1 on paper (the 3:1
    large-glyph floor) — the deep amber rung keeps the voice and clears
    3.88:1 light / 5.79:1 dark. */
-.r5-type-word i { color: var(--w-amber-bright); font-style: normal; }
+.r5-type-word i { color: var(--w-royal); font-style: normal; }
 .r5-type-cap {
   color: var(--w2-ink-2, var(--w-ink));
   font-size: 0.9375rem;

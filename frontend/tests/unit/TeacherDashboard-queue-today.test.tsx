@@ -28,6 +28,7 @@ import {
   slotPhase,
   type TodaySlot,
 } from '../../src/pages/teacher/TeacherDashboardPage';
+import { tripoliWeekday } from '../../src/lib/calendar';
 import type { TeacherOffering, TeacherRiskRow } from '../../src/hooks/useResources';
 
 // jsdom has no canvas — stub the chart component (see header note).
@@ -214,7 +215,7 @@ describe('slotPhase — the strip\'s now markers', () => {
 
 describe('TeacherDashboardPage — the daily-work trio (r164-h)', () => {
   it('renders the pending-grading queue: per-assignment counts + direct links into /teacher/assignments', () => {
-    const todayDow = new Date().getDay();
+    const todayDow = tripoliWeekday(); // r451b: the Libya clock, not the runner's UTC day
     mocks.dashboard.data = DASH([
       QUEUE_ENTRY(),
       QUEUE_ENTRY({ assignmentId: 'a2', title: 'مشروع الفصل', type: 'PROJECT', count: 1, oldestSubmittedAt: null }),
@@ -295,7 +296,10 @@ describe('TeacherDashboardPage — the daily-work trio (r164-h)', () => {
   });
 
   it('renders the today strip from the schedule — today\'s slot only, linking into /teacher/schedule', () => {
-    const todayDow = new Date().getDay();
+    /* r451b: the strip buckets by the AUDIENCE weekday (tripoliWeekday
+       — the Libya clock), so the fixture must too. The runner-UTC
+       getDay() disagreed with it 22:00–24:00 UTC daily and went red. */
+    const todayDow = tripoliWeekday();
     mocks.dashboard.data = DASH([]);
     mocks.offerings = [offering([
       slot('today', todayDow, '08:00', '09:30', 'قاعة 12'),
@@ -323,7 +327,7 @@ describe('TeacherDashboardPage — the daily-work trio (r164-h)', () => {
   });
 
   it('no slots today → the honest empty strip', () => {
-    const todayDow = new Date().getDay();
+    const todayDow = tripoliWeekday(); // r451b: the Libya clock, not the runner's UTC day
     mocks.dashboard.data = DASH([]);
     mocks.offerings = [offering([slot('other-day', (todayDow + 2) % 7, '08:00', '09:30', null)])];
     mocks.risks.data = [];
