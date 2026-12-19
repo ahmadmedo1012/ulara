@@ -31,7 +31,7 @@ const PAGES: Array<{ name: string; role: Role; path: string }> = [
   { name: 'owner-users', role: 'OWNER', path: '/owner/users' },
   { name: 'owner-activity', role: 'OWNER', path: '/owner/activity' },
 ];
-const WIDTHS = [390, 1280] as const;
+const WIDTHS = [390, 768, 1024] as const;
 const THEMES = ['light', 'dark'] as const;
 
 for (const theme of THEMES) {
