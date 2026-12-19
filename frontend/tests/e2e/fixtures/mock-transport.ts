@@ -83,6 +83,7 @@ import {
   OFFERING_ANALYTICS,
   OFFERING_FULL,
   OFFERING_GRADES,
+  OFFERING_ATTENDANCE,
   OFFERING_ID,
   OFFERING_LECTURES,
   OFFERING_STUDENTS,
@@ -359,6 +360,8 @@ export function standardRoutes(): MockRouteDef[] {
     { method: 'GET', path: '/teacher/offerings/:offeringId/students', json: ok(OFFERING_STUDENTS) },
     { method: 'GET', path: '/teacher/offerings/:offeringId/analytics', json: ok(OFFERING_ANALYTICS) },
     { method: 'GET', path: '/offerings/:offeringId/grades', json: ok(OFFERING_GRADES) },
+    // the course page's الحضور ledger (the student's own roll-call rows)
+    { method: 'GET', path: '/offerings/:offeringId/attendance', json: ok(OFFERING_ATTENDANCE) },
     { method: 'GET', path: '/research/queue', json: ok(RESEARCH_QUEUE) },
     // exams (moderation + authoring detail + the r360 F5 authoring list)
     { method: 'GET', path: '/exams/moderation-queue', json: ok(MODERATION_QUEUE) },

@@ -24,10 +24,11 @@ import {
 } from '../../components/student';
 import { useReducedMotion } from '../../components/motion';
 import { Icon } from '../../components/Icon';
-import { useOfferingFull, selectNextLecture, pendingCheckpoints } from '../../hooks/useResources';
+import { useOfferingFull, useOfferingAttendance, selectNextLecture, pendingCheckpoints, type OfferingAttendanceSession } from '../../hooks/useResources';
 import { useEntityPageTitle } from '../../components/layout/AppShell';
 import { materialHref } from '../../lib/materialHref';
 import { countAr, formatDateAr, WEEKDAY_NAMES_AR } from '../../lib/format';
+import { ATTENDANCE_LABELS } from '../../lib/institutional/labels';
 import { formatInt, formatPctValue } from '../../utils/numbers';
 import { courseTint, ASSIGNMENT_KIND_LABEL, MATERIAL_TYPE_LABEL, type AssignmentKind, type MaterialType } from '../../lib/courseMeta';
 /* R305-A5 (the reference): the shared student vocabulary + this family's sheet. */
@@ -131,6 +132,13 @@ export default function CourseDetailPage() {
      — tags the rendered header title (see useCourseVtTitle). */
   const vtTitleRef = useCourseVtTitle(offeringId);
   const { data, isPending, isError, error, refetch } = useOfferingFull(offeringId);
+  /* The roll-call ledger rides its own real query (GET /offerings/:id/
+   * attendance — the server projects the caller's own records only).
+   * It resolves independently of the /full payload, so the section
+   * appears the moment ITS data lands (the same independent-band
+   * contract the dashboard's resume hero holds). Hooks stay above the
+   * early returns — stable order across pending → resolved. */
+  const attendance = useOfferingAttendance(offeringId);
   // r183-B6 (A4 P3-4): the tab names the COURSE, not the pattern —
   // null while pending leaves the shell's «تفاصيل المقرّر» in place.
   useEntityPageTitle(data?.course.name ?? null);
@@ -328,6 +336,33 @@ export default function CourseDetailPage() {
       },
     },
   ];
+
+  /* الحضور — the roll-call summary from the caller's own records: the
+   * SAME canonical ratio the dashboard's «انتظام الدراسة» KPI rides
+   * (backend lib/risk.ts attendancePctFromStatusCounts:
+   * (PRESENT + 0.5·LATE) / (PRESENT + LATE + ABSENT) — EXCUSED
+   * deliberately excluded from the denominator). No sessions ⇒ null ⇒
+   * the honest «—», never a fabricated 100%. */
+  const attendanceSessions: OfferingAttendanceSession[] = attendance.data ?? [];
+  const attendanceCounts = { present: 0, late: 0, absent: 0, excused: 0 };
+  for (const s of attendanceSessions) {
+    for (const r of s.records) {
+      if (r.status === 'PRESENT') attendanceCounts.present += 1;
+      else if (r.status === 'LATE') attendanceCounts.late += 1;
+      else if (r.status === 'ABSENT') attendanceCounts.absent += 1;
+      else if (r.status === 'EXCUSED') attendanceCounts.excused += 1;
+    }
+  }
+  const attendanceDenominator = attendanceCounts.present + attendanceCounts.late + attendanceCounts.absent;
+  const attendancePct = attendanceDenominator === 0
+    ? null
+    : Math.round(((attendanceCounts.present + 0.5 * attendanceCounts.late) / attendanceDenominator) * 100);
+  const attendancePctTone = attendancePct === null
+    ? 'quiet'
+    : attendancePct >= 80 ? 'positive' : attendancePct >= 60 ? 'signal' : 'danger';
+  const attendanceStatusTone: Record<'PRESENT' | 'LATE' | 'ABSENT' | 'EXCUSED', string> = {
+    PRESENT: 'positive', LATE: 'signal', ABSENT: 'danger', EXCUSED: 'quiet',
+  };
 
   return (
     <div className="r319s-page">
@@ -654,6 +689,110 @@ export default function CourseDetailPage() {
         </section>
       </div>
 
+      {/* الحضور — the roll-call ledger (the student-experience pass): the
+          per-course attendance the backend has served all along
+          (GET /offerings/:id/attendance — the server projects the
+          caller's own record per session) but the course page never
+          surfaced. The summary strip rides the SAME canonical ratio the
+          dashboard's «انتظام الدراسة» KPI computes, the rows are the
+          server's newest-first sessions, and the status words come from
+          the shared ATTENDANCE_LABELS register (the same words the
+          institutional sheets speak). Pending / error / empty mirrors
+          follow the sheet grammar — no fabricated sessions, no
+          fabricated 100%. */}
+      <section aria-label="حضور المقرر">
+      <SheetSection
+        title="الحضور"
+        pad="none"
+        aside={
+          !attendance.isPending && !attendance.isError && attendanceSessions.length > 0 ? (
+            <BarCount
+              n={attendanceSessions.length}
+              srLabel={countAr(attendanceSessions.length, ['جلسة واحدة', 'جلستان', 'جلسات', 'جلسة'])}
+            />
+          ) : undefined
+        }
+      >
+        {attendance.isPending ? (
+          /* shape-matched skeleton: list rows (meta + title + sub lines) */
+          <div className="sg-pad-in flex-col gap-2" aria-busy="true">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="list-row" aria-hidden>
+                <Skeleton width={72} height={20} />
+                <div className="list-row-body flex-col gap-2">
+                  <Skeleton width="38%" height={13} />
+                  <Skeleton width="26%" height={11} />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : attendance.isError ? (
+          <div className="sg-pad-in">
+            <div className="ledger-row ledger-row-flat" role="alert">
+              <span className="ledger-lead"><b>الحضور</b></span>
+              <span className="ledger-what">
+                تعذَّر تحميل سجلّ الحضور.{' '}
+                <button type="button" className="btn ghost sm" onClick={() => attendance.refetch()}>إعادة المحاولة</button>
+              </span>
+            </div>
+          </div>
+        ) : attendanceSessions.length === 0 ? (
+          <div className="sg-pad-in">
+            <EmptyCell
+              label="لا جلسات حضور بعد"
+              note="لم يُسجَّل أي حضور لهذا المقرر حتى الآن. يظهر السجل هنا بعد أول جلسة يسجّلها الأستاذ."
+            />
+          </div>
+        ) : (
+          <>
+            <div className="sg-pad-in flex flex-wrap items-center gap-2" role="group" aria-label="ملخص حضورك في هذا المقرر">
+              <span className="sg-flag" data-tone={attendancePctTone}>
+                {attendancePct === null
+                  ? <span className="font-mono">—</span>
+                  : <><bdi className="font-mono">{formatPctValue(attendancePct, 0)}</bdi>{' '}نسبة الحضور</>}
+              </span>
+              {attendanceCounts.present > 0 && (
+                <span className="sg-flag" data-tone="positive">{ATTENDANCE_LABELS.PRESENT} <bdi className="font-mono">{formatInt(attendanceCounts.present)}</bdi></span>
+              )}
+              {attendanceCounts.late > 0 && (
+                <span className="sg-flag" data-tone="signal">{ATTENDANCE_LABELS.LATE} <bdi className="font-mono">{formatInt(attendanceCounts.late)}</bdi></span>
+              )}
+              {attendanceCounts.absent > 0 && (
+                <span className="sg-flag" data-tone="danger">{ATTENDANCE_LABELS.ABSENT} <bdi className="font-mono">{formatInt(attendanceCounts.absent)}</bdi></span>
+              )}
+              {attendanceCounts.excused > 0 && (
+                <span className="sg-flag" data-tone="quiet">{ATTENDANCE_LABELS.EXCUSED} <bdi className="font-mono">{formatInt(attendanceCounts.excused)}</bdi></span>
+              )}
+            </div>
+            <div className="sg-pad-in flex-col gap-2">
+              {attendanceSessions.map((s) => {
+                /* The server projects this session's records down to the
+                   caller's own row (STUDENT scope) — absent record ⇒ an
+                   unmarked session, rendered honestly without a flag. */
+                const own = s.records[0];
+                const status = own?.status;
+                return (
+                  <div key={s.id} className="list-row">
+                    <span className="list-row-meta"><bdi className="font-mono">{formatDateAr(s.date)}</bdi></span>
+                    <div className="list-row-body">
+                      <div className="list-row-title">{s.topic?.trim() ? s.topic : 'جلسة حضور'}</div>
+                      <div className="list-row-sub">
+                        {WEEKDAY_NAMES_AR[new Date(s.date).getDay()] ?? null}
+                        {own?.notes ? <> · {own.notes}</> : null}
+                      </div>
+                    </div>
+                    {status && (
+                      <span className="sg-flag" data-tone={attendanceStatusTone[status]}>{ATTENDANCE_LABELS[status]}</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </SheetSection>
+      </section>
+
       <section aria-label="واجبات المقرر">
       {/* R359 (final sweep): the assignments ledger joins the DataSheet
           register — mono weights + dates + the §B2 due chips. */}
@@ -670,7 +809,7 @@ export default function CourseDetailPage() {
         }
       >
         <div className="sg-pad-in">
-          <p className="r305c-sec-note">مواعيد التسليم ووزن كل واجب في درجة المقرر — التسليم من صفحة مقرّراتك.</p>
+          <p className="r305c-sec-note">مواعيد التسليم ووزن كل واجب في درجة المقرر — التسليم من <Link to="/student/courses" className="text-link">صفحة مقرّراتك</Link>.</p>
         </div>
         {!data.assignments.length ? (
           <div className="sg-pad-in">

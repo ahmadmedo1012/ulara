@@ -91,6 +91,16 @@ vi.mock('../../src/hooks/useResources', async (importOriginal) => {
       error: null,
       refetch: vi.fn(),
     }),
+    /* the course page's الحضور ledger rides its own query (the
+       student-experience pass) — pinned quiet here; the section's own
+       contract lives in CourseDetailPage.test.tsx */
+    useOfferingAttendance: () => ({
+      data: [] as unknown[],
+      isPending: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    }),
   };
 });
 
@@ -288,8 +298,12 @@ describe('R305 course detail — the curriculum sections ride the kicker heading
        محاضرتين» stays for assistive tech via sr-only). */
     /* R359 re-pin — the four curriculum sections are framed sheet
        sections now (h2.sg-title + Latin mono caption + [nn] index). */
+    /* student-experience re-pin — the roll-call ledger joins the
+       framed sheet family (الحضور — GET /offerings/:id/attendance, the
+       per-course attendance the backend served all along); the h2
+       contract extends to the new sixth section with it. */
     const titles = Array.from(document.querySelectorAll('section.sg-section h2.sg-title')).map((h) => h.textContent);
-    expect(titles).toEqual(['مؤشرات المقرّر', 'المحاضرات', 'المواد المرفقة', 'الجدول الأسبوعي', 'الواجبات']);
+    expect(titles).toEqual(['مؤشرات المقرّر', 'المحاضرات', 'المواد المرفقة', 'الجدول الأسبوعي', 'الحضور', 'الواجبات']);
     /* WORLD (lane 3): the Latin mono captions + [nn] indexes are
        retired — the academic calm voice is Arabic-first; the h2 titles
        above carry the same section contract alone. */
