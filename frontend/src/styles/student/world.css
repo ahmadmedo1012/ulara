@@ -224,11 +224,11 @@ body {
    is a fill — ink text on it, per contract. */
 .content-inner .btn.accent {
   background: var(--w-royal);
-  color: var(--w-ink-on-amber);
+  color: var(--w-ink-on-royal);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 :root[data-theme='dark'] .content-inner .btn.accent {
-  color: var(--w-ink-on-amber);
+  color: var(--w-ink-on-royal);
 }
 /* Quiet seats (ghost / outline / default): the white tactile button. */
 .content-inner .btn.ghost,
@@ -1399,7 +1399,7 @@ body > .modal-overlay .btn.primary:active {
 }
 body > .modal-overlay .btn.accent {
   background: var(--w-royal);
-  color: var(--w-ink-on-amber);
+  color: var(--w-ink-on-royal);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 body > .modal-overlay .btn.ghost,

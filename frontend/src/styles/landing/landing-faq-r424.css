@@ -36,7 +36,7 @@
 .w2-faq .w2-faq-item[data-open='true'] .w2-faq-icon {
   border-color: var(--w-amber);
   background: var(--w-amber);
-  color: var(--w-ink-on-amber);
+  color: var(--w-ink-on-royal);
 }
 .w2-faq .w2-faq-item[data-open='true'] {
   border-color: color-mix(in srgb, var(--w-amber) 45%, transparent);

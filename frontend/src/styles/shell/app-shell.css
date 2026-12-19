@@ -283,18 +283,18 @@
   to { transform: scale(1); opacity: 1; }
 }
 
-/* ── §4 · THE SLIDING ACTIVE PILL — one AMBER KEY that travels ── */
-/* A real pressable key on the panel: amber ground, amber-safe ink,
-   its own shadow. The per-row static washes (r369 §1) retire; the one
-   seat travels on the snappy spring. */
+/* ── §4 · THE SLIDING ACTIVE PILL — one ROYAL KEY that travels ── */
+/* A real pressable key on the panel: royal ground, the theme-stable
+   on-royal ink, its own soft royal lift. The per-row static washes
+   (r369 §1) retire; the one seat travels on the snappy spring. */
 .has-shell .sb-pill {
   position: absolute;
   inset-inline: var(--w-s2);
   block-size: 48px;
   top: 0;
-  border-radius: var(--w-r-pill);
-  background: color-mix(in srgb, var(--w-royal) 92%, var(--w-paper));
-  box-shadow: none;
+  border-radius: var(--w-r-md);
+  background: var(--w-royal);
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--w-royal) 55%, transparent);
 
   transform: translateY(var(--sb-pill-y, 0px));
   opacity: 0;
@@ -309,16 +309,16 @@
 .has-shell .nav-item[aria-current='page'] {
   background: transparent;
   background-image: none;
-  color: var(--w-ink-on-amber);
+  color: var(--w-ink-on-royal);
   font-weight: 700;
 }
 .has-shell .nav-item.on .nav-icon,
 .has-shell .nav-item[aria-current='page'] .nav-icon {
-  color: var(--w-ink-on-amber);
+  color: var(--w-ink-on-royal);
 }
 .has-shell .nav-item.on .nav-label,
 .has-shell .nav-item[aria-current='page'] .nav-label {
-  color: var(--w-ink-on-amber);
+  color: var(--w-ink-on-royal);
 }
 .has-shell .nav-item.on:active {
   background: transparent;
@@ -334,8 +334,8 @@
 /* ── §5 · RAIL (collapsed) — the key becomes an edge slab ─────── */
 html[data-sidebar-collapsed] .has-shell .sb-pill {
   inset-inline: 12px;
-  border-radius: 0;
-  background: color-mix(in srgb, var(--w-royal) 88%, var(--w-paper));
+  border-radius: var(--w-r-sm);
+  background: var(--w-royal);
 }
 html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
 /* stage2-lead: section labels have no room in the 78px rail — measured

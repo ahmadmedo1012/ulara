@@ -134,7 +134,7 @@
   .btn.accent,
   .btn.gold {
     --_w-btn-bg: var(--w-amber);
-    --_w-btn-fg: var(--w-ink-on-amber);
+    --_w-btn-fg: var(--w-ink-on-royal);
     --_w-btn-press: var(--w-press-accent);
   }
   /* outline = ink ring, transparent body */
