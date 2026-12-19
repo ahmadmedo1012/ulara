@@ -140,7 +140,9 @@ body {
      #9A94B3 measures ~4.9:1 on the paper but reads faint at caption
      sizes on the surfaces (the round-2 reviewer census); var(--w-ink-3)
      clears 6:1 on both dark poles while keeping the same hue family. */
-  --w-ink-3: #72726f;  /* color-gate: allow - world reseat: dark muted rung (token dark tone) */
+  /* r450 — the dark muted rung now rides the contract's --w-ink-3 (#9a9a96,
+     4.8:1+ on surface) instead of the hard #72726f (3.06–3.61:1 on
+     surface/paper, measured sub-AA in the r438 axes census). */
 }
 
 /* 0c · The night film re-authored on the contract (docs/world/lane3).
@@ -224,11 +226,11 @@ body {
    is a fill — ink text on it, per contract. */
 .content-inner .btn.accent {
   background: var(--w-amber);
-  color: var(--w-ink);
+  color: var(--w-ink-on-amber);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 :root[data-theme='dark'] .content-inner .btn.accent {
-  color: var(--w-paper);
+  color: var(--w-ink-on-amber);
 }
 /* Quiet seats (ghost / outline / default): the white tactile button. */
 .content-inner .btn.ghost,
@@ -668,7 +670,7 @@ body {
   .dash-resume-card,
   .dash-hero-deep { padding: var(--w-s5); border-radius: var(--w-r-lg); }
 }
-.dash-resume-eyebrow { color: var(--w-amber); font-size: var(--w-fs-caption); font-weight: 700; }
+.dash-resume-eyebrow { color: var(--w-amber-text); font-size: var(--w-fs-caption); font-weight: 700; }
 .dash-resume-course-name { color: inherit; font-weight: 600; }
 /* The Continue card stays on a dark surface in both themes, but the
    paper and ink ramps flip. Derive quiet copy from the card's own text
@@ -1399,7 +1401,7 @@ body > .modal-overlay .btn.primary:active {
 }
 body > .modal-overlay .btn.accent {
   background: var(--w-amber);
-  color: var(--w-ink);
+  color: var(--w-ink-on-amber);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 body > .modal-overlay .btn.ghost,

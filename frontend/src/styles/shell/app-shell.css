@@ -181,7 +181,7 @@
   gap: var(--w-s1);
   letter-spacing: 0;
   font-size: var(--w-fs-caption);
-  color: color-mix(in srgb, var(--w-ink) 66%, var(--w-paper));
+  color: var(--w-ink-2);
 }
 /* r420e · A (shell audit): the section labels rendered at
    rgb(75,71,104) — --text-secondary, the PAGE ground's secondary ink
@@ -193,7 +193,7 @@
    labels are panel furniture and must read ink-on-rail like every
    other sidebar word (r436: the rail step carries the same seat). */
 .has-shell > .sidebar .nav-section-label {
-  color: color-mix(in srgb, var(--w-ink) 66%, var(--w-paper));
+  color: var(--w-ink-2);
 }
 /* the section's hairline runs from the label to the rail edge */
 .has-shell .nav-section-label::after {

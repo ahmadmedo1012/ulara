@@ -215,7 +215,7 @@
 /* r438 census: the 68px wordmark dot read 2.07:1 on paper (the 3:1
    large-glyph floor) — the deep amber rung keeps the voice and clears
    3.88:1 light / 5.79:1 dark. */
-.r5-type-word i { color: var(--w-amber-deep); font-style: normal; }
+.r5-type-word i { color: var(--w-amber-bright); font-style: normal; }
 .r5-type-cap {
   color: var(--w2-ink-2, var(--w-ink));
   font-size: 0.9375rem;

@@ -108,7 +108,7 @@
   --info-ink: var(--w-royal);
   --gold: var(--w-amber);
   --gold-soft: var(--w-amber-soft);
-  --gold-ink: var(--w-amber-deep);
+  --gold-ink: var(--w-amber-text);
   --gold-hairline: color-mix(in srgb, var(--w-amber-deep) 35%, var(--w-line));
   --cinnabar-seal: var(--w-danger);
   --warm-ink: var(--w-ink-2);

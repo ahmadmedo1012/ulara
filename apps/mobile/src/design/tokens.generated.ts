@@ -43,7 +43,7 @@ export const ds = {
     text: "#f5f5ed",
     textSecondary: "#b3b3af",
     textMuted: "#9a9a96",
-    textFaint: "#626260",
+    textFaint: "#9a9a96",
     accent: "#f15534",
     accentHover: "#fa3600",
     accentHoverFg: "#ffffff",

@@ -133,7 +133,7 @@
     padding: var(--w-s5) var(--w-s6) var(--w-s6);
     gap: var(--w-s2);
   }
-  .w2-pillars.r5-pillars .r5-card-kicker { color: var(--w-amber); font-size: 13px; }
+  .w2-pillars.r5-pillars .r5-card-kicker { color: var(--w-amber-bright); font-size: 13px; }
   .w2-pillars.r5-pillars .r5-screen .r5-card-claim {
     color: var(--w-cream);
     font-size: clamp(26px, 2.3vw, 34px);
@@ -144,7 +144,7 @@
     font-size: 1.02rem;
     max-inline-size: 56ch;
   }
-  .w2-pillars.r5-pillars .r5-card-link { color: var(--w-amber); }
+  .w2-pillars.r5-pillars .r5-card-link { color: var(--w-amber-bright); }
     @media (hover: hover) and (pointer: fine) {
   .w2-pillars.r5-pillars .r5-card-link:hover { color: var(--w-amber-bright); }
 }
@@ -153,6 +153,6 @@
   .w2-pillars.r5-pillars .r5-type-word { color: var(--w-cream); }
   /* r438 census: the deep amber keeps the dot ≥3:1 on the band AND on
      the paper strip it also paints (4.41 light / 5.79 dark). */
-  .w2-pillars.r5-pillars .r5-type-word i { color: var(--w-amber-deep); }
+  .w2-pillars.r5-pillars .r5-type-word i { color: var(--w-amber-bright); }
   .w2-pillars.r5-pillars .r5-type-cap { color: color-mix(in srgb, var(--w-cream) 66%, transparent); }
 }

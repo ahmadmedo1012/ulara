@@ -51,7 +51,7 @@
   gap: var(--w-s3);
   font-weight: 700;
   font-size: var(--w-fs-caption);
-  color: var(--w-amber);
+  color: var(--w-amber-bright);
   margin-block-end: var(--w-s5);
 }
 .ink-eyebrow::after {

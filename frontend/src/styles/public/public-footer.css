@@ -69,8 +69,10 @@
   user-select: none;
 }
 .r4-footer-giant-word i {
-  /* r438 census: the 180px wordmark dot rides the deep amber (3:1 floor). */
-  color: var(--w-amber-deep);
+  /* r450 — the wordmark dot sits on the footer's ink band in BOTH
+     themes (light #282828 / dark #2a2a2a): the deep amber #a32400
+     measured 1.97:1 there; the bright amber clears 3:1 on both. */
+  color: var(--w-amber-bright);
   opacity: 1;
   font-style: normal;
 }

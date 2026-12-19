@@ -146,10 +146,10 @@ html:has(.w2-root) { font-size: 16px; }
 /* accent — the amber fill button (ink text on amber, per contract) */
 .w2-btn--accent {
   background: var(--w-amber);
-  color: #3A2A10;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+  color: var(--w-ink-on-amber);
   box-shadow: inset 0 1px 0 color-mix(in srgb, white 35%, transparent), inset 0 -3px 0 var(--w-amber-deep), 0 0 0 1px var(--w-amber-deep), 0 10px 18px -14px color-mix(in srgb, var(--w-amber-deep) 45%, transparent);
 }
-:root[data-theme='dark'] .w2-btn--accent { color: #231807; }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+:root[data-theme='dark'] .w2-btn--accent { color: var(--w-ink-on-amber); }
 @media (hover: hover) and (pointer: fine) {
   .w2-btn--accent:hover { translate: 0 -1px; }
 }
@@ -327,6 +327,10 @@ html:has(.w2-root) { font-size: 16px; }
      clears 3.88:1 light / 5.79:1 dark on every ground it paints. */
   color: var(--w-amber-deep);
 }
+/* r450 — when the bar colour-adapts to a dark chapter beneath it, the
+   wordmark turns cream but the dot kept the deep amber (#a32400 read
+   1.97:1 on #282828). The bright amber clears 3:1 on the ink glass. */
+.w2-header[data-tone='dark'] .w2-wordmark i { color: var(--w-amber-bright); }
 
 .w2-header-nav {
   display: flex;
@@ -1229,6 +1233,7 @@ html:has(.w2-root) { font-size: 16px; }
   padding-block: var(--w-s6);
 }
 .w2-footer .w2-wordmark { color: inherit; }
+.w2-footer .w2-wordmark i { color: var(--w-amber-bright); }
 .w2-footer-note { color: inherit; opacity: 0.7; margin-block-start: var(--w-s3); max-inline-size: 30ch; font-size: var(--w-fs-caption, 0.8125rem); }
 .w2-footer-col { display: flex; flex-direction: column; gap: var(--w-s2); }
 .w2-footer-col h3 { font-size: var(--w-fs-body, 1rem); /* type-gate: allow — world contract rem (16px re-anchored root, not the app fluid root) */ color: inherit; opacity: 1; margin-block-end: var(--w-s3); }
@@ -1261,7 +1266,7 @@ html:has(.w2-root) { font-size: 16px; }
   /* the fine print sits ON the ink band (light theme): its muted voice is
      the dark pole's ink-3 (#72726f = 5.7:1 on ink); dark flips to the
      paper-3 ground where the light ink-2 rides (8:1+) */
-  color: #72726f;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+  color: color-mix(in srgb, var(--w-cream) 74%, transparent);
   font-size: var(--w-fs-caption, 0.8125rem);
 }
 :root[data-theme='dark'] .w2-footer-fine { color: var(--w-ink-2); }

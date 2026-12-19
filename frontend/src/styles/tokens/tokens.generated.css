@@ -155,7 +155,7 @@
     --neutral-200: #2a2a2a;
     --neutral-300: #414140;
     --neutral-400: #626260;
-    --neutral-500: #72726f;
+    --neutral-500: #9a9a96;
     --neutral-700: #b3b3af;
     --neutral-800: #d4d4cc;
     --neutral-900: #f5f5ed;
@@ -195,7 +195,7 @@
     --text-strong: #f5f5ed;
     --text-secondary: #b3b3af;
     --text-muted: #9a9a96;
-    --text-faint: #626260;
+    --text-faint: #9a9a96;
     --text-on-accent: #ffffff;
     --text-on-dark: #f5f5ed;
     --border: #414140;

@@ -36,7 +36,7 @@
         "200": "#2a2a2a",
         "300": "#414140",
         "400": "#626260",
-        "500": "#72726f",
+        "500": "#9a9a96",
         "700": "#b3b3af",
         "800": "#d4d4cc",
         "900": "#f5f5ed"
@@ -226,7 +226,7 @@
         "textStrong": "#f5f5ed",
         "textSecondary": "#b3b3af",
         "textMuted": "#9a9a96",
-        "textFaint": "#626260",
+        "textFaint": "#9a9a96",
         "textOnAccent": "#ffffff",
         "textOnDark": "#f5f5ed",
         "border": "#414140",

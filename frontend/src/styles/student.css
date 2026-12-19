@@ -478,8 +478,11 @@
      tokens: accent mixed 82% toward --black ≈ #CD2C00 = 5.31:1 with
      the white numeral. Dark already passes by construction
      (--warm-ink #17130E on the luminous ember ≈ 4.7:1+) — untouched. */
+  /* r450 — the today numeral rides the full accent fill with the
+     theme-stable --w-ink-on-amber (#121212): 5.03:1 on #fa3600, where
+     the old 82%-toward-black mix (#d43307) read 3.85:1. */
   [data-theme='light'] .cal-cell[data-today='true'] .cal-day-num {
-    background: color-mix(in srgb, var(--accent) 82%, var(--black));
+    background: var(--accent);
   }
   .cal-dots {
     display: flex;

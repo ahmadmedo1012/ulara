@@ -29,7 +29,7 @@
      amber fill is near-identical in both themes, so its text ink is one
      constant: light ink #282828 on light amber = 7.57:1, on dark amber
      #f15534 = 8.35:1. */
-  --w-ink-on-amber: #1a1a1a;
+  --w-ink-on-amber: #121212;
   /* r427 (GLM): the deep-band stage register — the r422→r424 landing
      story's dark theatre (pillars deep bands, their cream type, glass
      hairlines and glow shadows). The values are the shipped literals,
@@ -102,10 +102,10 @@
   --w-ink: #f5f5ed;     --w-ink-2: #b3b3af;     --w-ink-3: #9a9a96;  /* mobile round7 AA fix */
   --w-line: rgb(245 239 226 / 0.12); --w-line-strong: rgb(245 239 226 / 0.22);
   --w-amber: #f15534;   --w-amber-deep: #fa3600; --w-amber-soft: #2a1510;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
-  --w-amber-text: #fa3600;  --w-amber-hover: #f15534;
+  --w-amber-text: #ff8a5c;  --w-amber-hover: #ff9e78;
   /* r401 integrator: the theme-stable readable ink on the amber fill
      (see the light block — one constant, both themes, ≥7.5:1). */
-  --w-ink-on-amber: #1a1a1a;
+  --w-ink-on-amber: #121212;
   --w-royal: #8AA0FF;   --w-royal-soft: #232A5C;
   --w-ok: #5CCB98;      --w-ok-soft: #123626;
   --w-ok-text: #7FE0B4;
