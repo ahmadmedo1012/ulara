@@ -31,7 +31,7 @@
 import { expectSheetSections } from './fixtures/sheet-sections';
 import { test, expect } from './fixtures/e2e';
 import { installStatefulApi, statefulJson } from './fixtures/mock-transport';
-import { R369_RADII } from './fixtures/r369-radii';
+import { expectRadiusToken, R369_RADII } from './fixtures/r369-radii';
 
 test.use({ e2eRole: 'STUDENT' });
 
@@ -91,10 +91,10 @@ test.describe('student pages B — §B2 sheet grammar (chromium · light)', () =
     const linksBar = page.locator('.sg-head', { hasText: 'الحسابات الأكاديمية' });
     await expect(linksBar.locator('.sg-aside bdi[dir=ltr]')).toHaveText('0/3');
 
-    // The account card (the card class sample) computes radius 0.
+    // The account section is a square SheetSection, not a rounded card.
     const card = page.locator('section.sg-section').filter({ has: linksBar });
     await expect(card).toBeVisible();
-    expect(R369_RADII).toContain(await card.evaluate((el) => getComputedStyle(el).borderRadius));
+    await expect(card).toHaveCSS('border-radius', '0px');
 
     await expectSheetContract(page);
   });
@@ -234,9 +234,9 @@ test.describe('student pages B — §B2 sheet grammar (chromium · light)', () =
     /* The gaps strip still renders its measured cards (top-3). */
     await expect(page.locator('.ai-gap-card')).toHaveCount(2, { timeout: 15000 });
 
-    // The gap card (the card class sample) computes radius 0.
+    // The gap card owns the medium rung.
     const gapCard = page.locator('.ai-gap-card').first();
-    expect(R369_RADII).toContain(await gapCard.evaluate((el) => getComputedStyle(el).borderRadius));
+    await expectRadiusToken(gapCard, '--r-md');
 
     await expectSheetContract(page);
   });
@@ -268,10 +268,10 @@ test.describe('student pages B — §B2 sheet grammar (chromium · light)', () =
     // Today's marker — the §B2 mono chip register.
     await expect(page.locator('.r319s-chip', { hasText: 'اليوم' })).toHaveCount(1);
 
-    // The day's RowList (the card class sample) computes radius 0.
+    // The day's RowList follows the large radius rung.
     const rowlist = page.locator('.pf-rowlist').first();
     await expect(rowlist).toBeVisible();
-    expect(R369_RADII).toContain(await rowlist.evaluate((el) => getComputedStyle(el).borderRadius));
+    await expectRadiusToken(rowlist, '--r-lg');
 
     await expectSheetContract(page);
   });

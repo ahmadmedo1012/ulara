@@ -1,3 +1,6 @@
+import type { Locator } from '@playwright/test';
+import { expect } from '@playwright/test';
+
 /** The r397 radius scale (tokens --r-xs … --r-full). The r319 sheet-era
  *  square grammar (radius 0) is retired; every surface radius must sit on
  *  this scale, never an off-scale literal. Keep in step with
@@ -13,3 +16,11 @@ export const R369_RADII = ['8px', '10px', '14px', '16px', '20px', '24px', '28px'
 // shared chip/seat surfaces onto it, so a pill on a world surface
 // measures 999px while a legacy --r-full circle still measures 9999px.
 // Both are contract values; neither is an off-scale literal.
+
+/** Pin a surface to its declared rung, not to a list from a retired palette.
+ * A missing token, off-scale literal, or wrong live rung fails the test. */
+export async function expectRadiusToken(locator: Locator, token: `--${string}`) {
+  const radius = await locator.evaluate((el, name) => getComputedStyle(el).getPropertyValue(name).trim(), token);
+  expect(radius, `${token} must resolve to a declared radius`).toMatch(/^\d+(?:\.\d+)?px$/);
+  await expect(locator).toHaveCSS('border-radius', radius);
+}
