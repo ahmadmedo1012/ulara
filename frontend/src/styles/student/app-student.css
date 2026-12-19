@@ -33,7 +33,8 @@
   border: 1px solid var(--w-line);
   border-radius: var(--w-r-lg);
   background: var(--w-surface);
-  box-shadow: var(--w-shadow-1);
+  /* r389 flat-surface law: hairline instead of shadow — the 1px
+     border-bottom on .r404-map-track below carries the layout rhythm. */
 }
 .r404-map-head {
   grid-column: 1 / -1;
