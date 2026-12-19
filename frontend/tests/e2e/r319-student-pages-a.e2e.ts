@@ -231,8 +231,8 @@ test.describe('student pages A — §B2 sheet grammar (chromium · light)', () =
     const loansPanel = page.locator('section.sg-section').filter({ has: page.getByRole('heading', { name: 'استعاراتي', exact: true }) });
     await expect(loansPanel).toContainText('لا استعارات نشطة');
 
-    // The panel (the card class sample) computes radius 0.
-    expect(R369_RADII).toContain(await loansPanel.evaluate((el) => getComputedStyle(el).borderRadius));
+    // The loans section is a square sheet frame, not a rounded card.
+    await expect(loansPanel).toHaveCSS('border-radius', '0px');
 
     await expectSheetContract(page);
   });
