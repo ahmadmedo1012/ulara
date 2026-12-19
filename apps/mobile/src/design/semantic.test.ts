@@ -13,6 +13,8 @@ const SEMANTIC_KEYS: (keyof SemanticColors)[] = [
   "surface",
   "surfaceElevated",
   "sunken",
+  "selected",
+  "action",
   "textPrimary",
   "textSecondary",
   "textTertiary",
@@ -35,19 +37,16 @@ describe("semanticColorsFor — light/dark resolution", () => {
     }
   });
 
-  it("surfaces follow the two-surface rule (paper ground / card surface / sunken paper-3)", () => {
-    const light = semanticColorsFor("light");
-    expect(light.surface).toBe("#f5f5ed"); // --w-paper
-    expect(light.surfaceElevated).toBe("#ffffff"); // --w-surface (r405 parity: the contract pole, was #FFFFFF)
-    expect(light.sunken).toBe("#dddddd"); // --w-paper-3
-
-    const dark = semanticColorsFor("dark");
-    expect(dark.surface).toBe("#1a1a1a"); // --w-paper dark
-    expect(dark.surfaceElevated).toBe("#282828"); // --w-surface dark
-    expect(dark.sunken).toBe("#2a2a2a"); // --w-paper-3 dark
+  it("maps operational grounds in both themes", () => {
+    expect(semanticColorsFor("light")).toMatchObject({
+      surface: "#F5F1E8", surfaceElevated: "#FFFFFF", sunken: "#E8E0D1", selected: "#E4E9FF",
+    });
+    expect(semanticColorsFor("dark")).toMatchObject({
+      surface: "#131723", surfaceElevated: "#1B2232", sunken: "#222D41", selected: "#2A365E",
+    });
   });
 
-  it("sunken is one step BELOW card-on-ground in both themes (never equal to the ground)", () => {
+  it("sunken is distinct from both canvas and panel", () => {
     for (const name of ["light", "dark"] as const) {
       const c = semanticColorsFor(name);
       expect(c.sunken).not.toBe(c.surface);
@@ -55,46 +54,29 @@ describe("semanticColorsFor — light/dark resolution", () => {
     }
   });
 
-  it("text tiers are distinct inks (primary → secondary → tertiary)", () => {
-    const light = semanticColorsFor("light");
-    expect(light.textPrimary).toBe("#282828"); // --w-ink
-    expect(light.textSecondary).toBe("#414140"); // --w-ink-2
-    expect(light.textTertiary).toBe("#626260"); // the AA ink-3 derivation
-    const dark = semanticColorsFor("dark");
-    expect(dark.textPrimary).toBe("#f5f5ed"); // --w-ink dark
-    expect(dark.textSecondary).toBe("#b3b3af"); // --w-ink-2 dark
-    expect(dark.textTertiary).toBe("#9a9a96"); // --w-ink-3 dark
+  it("maps the distinct operational text tiers", () => {
+    expect(semanticColorsFor("light")).toMatchObject({
+      textPrimary: "#262019", textSecondary: "#50473B", textTertiary: "#655D51",
+    });
+    expect(semanticColorsFor("dark")).toMatchObject({
+      textPrimary: "#F5F1E8", textSecondary: "#D4DAE6", textTertiary: "#ADB8CC",
+    });
   });
 });
 
-describe("the ONE signal", () => {
-  it("is amber in light and lifted amber in dark (the world contract)", () => {
-    expect(semanticColorsFor("light").accent).toBe("#fa3600"); // --w-amber
-    expect(semanticColorsFor("dark").accent).toBe("#f15534"); // --w-amber dark
+describe("royal action versus legacy editorial amber", () => {
+  it("uses the royal action/hover/on-fill trio in both themes", () => {
+    expect(semanticColorsFor("light").action).toEqual({ fill: "#2540D9", hover: "#1B30B0", onFill: "#FFFFFF" });
+    expect(semanticColorsFor("dark").action).toEqual({ fill: "#8AA0FF", hover: "#A7B7FF", onFill: "#131723" });
   });
 
-  it("the amber TEXT rung clears AA — the contract's --w-amber-text, never raw amber on paper", () => {
-    /* The world contract: amber is a FILL (ink label on it), never small
-       text on paper. r401 landed the rung in the contract itself:
-       --w-amber-text = #c43e16 light (6.15:1 on paper) · #fa3600 dark
-       (8.28:1 on night); the app's accentInk rides those verbatim. */
-    const light = semanticColorsFor("light");
-    expect(light.accentInk).toBe("#a32400");
-    expect(light.accentInk).not.toBe(light.accent);
-    const dark = semanticColorsFor("dark");
-    expect(dark.accent).toBe("#f15534");
-    expect(dark.accentInk).toBe("#fa3600");
-  });
-
-  it("the fg pairs ride the world seats — ink labels on amber, white on the ink slab, ink on night fills", () => {
-    expect(ds.light.accentFg).toBe("#1a1a1a"); // ink on amber (AA)
-    expect(ds.light.primaryFg).toBe("#FFFFFF"); // white on the ink slab
-    expect(ds.dark.accentFg).toBe("#1a1a1a"); // night ink on lifted amber
-    expect(ds.dark.primaryFg).toBe("#1a1a1a"); // night ink on the night-ink slab
-    expect(ds.light.accentHoverFg).toBe("#1a1a1a"); // ink on deep amber (AA)
-    expect(ds.dark.accentHoverFg).toBe("#1a1a1a");
-    expect(ds.light.dangerFg).toBe("#FFFFFF"); // white on #C23A3A (5.3:1)
-    expect(ds.dark.dangerFg).toBe("#1a1a1a"); // night ink on #F0807F (7.12:1)
+  it("keeps separate amber text, fill, and on-fill roles", () => {
+    expect(semanticColorsFor("light")).toMatchObject({ accent: "#fa3600", accentInk: "#a32400", accentFg: "#121212" });
+    expect(semanticColorsFor("dark")).toMatchObject({ accent: "#f15534", accentInk: "#ff8a5c", accentFg: "#121212" });
+    expect(ds.light.accentHoverFg).toBe("#121212");
+    expect(ds.dark.accentHoverFg).toBe("#121212");
+    expect(ds.light.dangerFg).toBe("#FFFFFF");
+    expect(ds.dark.dangerFg).toBe("#131723");
   });
 });
 
@@ -102,12 +84,12 @@ describe("status triples — tone-family mapping (text ink = the family deep run
   it("success/warning/danger resolve fill/soft/ink from the world tone families", () => {
     const light = semanticColorsFor("light");
     expect(light.success).toEqual({ fill: "#1F8F5F", soft: "#DDF3E8", ink: "#0C5C3C" }); // --w-ok family
-    expect(light.warning).toEqual({ fill: "#B8680A", soft: "#FDE8C4", ink: "#7A4A06" }); // amber family
+    expect(light.warning).toEqual({ fill: "#B8680A", soft: "#FDE8C4", ink: "#8A4E05" }); // amber family
     expect(light.danger).toEqual({ fill: "#C23A3A", soft: "#FBE3E1", ink: "#8F2323" }); // --w-danger family
 
     const dark = semanticColorsFor("dark");
     expect(dark.success).toEqual({ fill: "#5CCB98", soft: "#123626", ink: "#A9E8CC" });
-    expect(dark.warning).toEqual({ fill: "#F5A93A", soft: "#3A2A10", ink: "#F8D9A6" });
+    expect(dark.warning).toEqual({ fill: "#F5A93A", soft: "#3A2A10", ink: "#FFB55C" });
     expect(dark.danger).toEqual({ fill: "#F0807F", soft: "#3D1D1D", ink: "#F8C4C2" });
   });
 
@@ -116,6 +98,9 @@ describe("status triples — tone-family mapping (text ink = the family deep run
       const c = semanticColorsFor(name);
       expect(c.success.soft).toBe(statusTones[name].mint.bg);
       expect(c.warning.fill).toBe(statusTones[name].yellow.ink);
+      expect(c.warning.soft).toBe(statusTones[name].yellow.bg);
+      expect(c.warning.ink).toBe(statusTones[name].yellow.deep);
+      expect(c.warning.fill).not.toBe(c.warning.soft);
       expect(c.danger.ink).toBe(statusTones[name].rose.deep);
     }
   });
