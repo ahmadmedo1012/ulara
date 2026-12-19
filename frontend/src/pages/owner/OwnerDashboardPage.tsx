@@ -173,7 +173,10 @@ function OwnerActionStrip({ alerts }: { alerts: OperationalAlert[] }) {
   // slot, this pending state, and the resolved strip all occupy the
   // same box.
   if (education.isPending) {
-    return <StripSkeleton title="انتباه" subtitle="جارٍ التحقق من حالات تحتاج انتباهك…" />;
+    /* r451 — the strip speaks the ONE name its mirror taught (the
+     * loading skeleton said «انتباه» while the mirror above promised
+     * «يحتاج انتباهك» — same card, two names mid-load). */
+    return <StripSkeleton title="يحتاج انتباهك" subtitle="جارٍ التحقق من حالات تحتاج انتباهك…" />;
   }
 
   const rows: OwnerActionRow[] = [];
@@ -211,7 +214,7 @@ function OwnerActionStrip({ alerts }: { alerts: OperationalAlert[] }) {
    * pending StripSkeleton above is untouched (same Card anatomy). */
   return (
     <TodayList
-      title="انتباه"
+      title="يحتاج انتباهك"
       items={rows.map((r) => ({
         id: r.key,
         title: r.title,
@@ -512,7 +515,18 @@ export function OwnerDashboardPage() {
                top-two counts stay in the KPI hint); a data alternative
                was judged duplicative for the budget. */
           >
-            <Doughnut key={themeKey} data={chartData} options={chartOptions} />
+            {data.totalUsers === 0 ? (
+              /* r451 — the honest zero: an all-zero doughnut paints an
+               * empty ring and reads as a broken chart. The platform
+               * with no users yet gets the truthful empty state; the
+               * aria summary above already says the same. */
+              <div className="owner-chart-empty" role="status">
+                <Icon icon={Users} size={20} aria-hidden="true" />
+                <span>لا مستخدمين مسجَّلين بعد — يفتح المخطّط تلقائيًا مع أول حساب.</span>
+              </div>
+            ) : (
+              <Doughnut key={themeKey} data={chartData} options={chartOptions} />
+            )}
           </ChartFrame>
         </Card>
 

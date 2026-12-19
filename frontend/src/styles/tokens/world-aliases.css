@@ -28,7 +28,8 @@
   --neutral-150: var(--w-paper-2);
   --neutral-200: color-mix(in srgb, var(--w-ink) 14%, var(--w-paper));
   --neutral-300: color-mix(in srgb, var(--w-ink) 26%, var(--w-paper));
-  --neutral-400: color-mix(in srgb, var(--w-ink) 48%, var(--w-paper));
+  /* This ramp serves supporting text on the canvas and inset. */
+  --neutral-400: color-mix(in srgb, var(--w-ink) 66%, var(--w-paper));
   --neutral-500: var(--w-ink-3);
   --neutral-700: var(--w-ink-2);
   --neutral-800: var(--w-ink-2);
@@ -49,7 +50,11 @@
   --text-secondary: var(--w-ink-2);
   --text-muted: var(--w-ink-3);
   --text-faint: var(--w-ink-3);
-  --text-on-accent: var(--w-ink-on-amber); /* amber fill = ink text — r401: the THEME-STABLE ink seat (--w-ink flips per theme; in dark it resolves #F5EFE2 on amber ≈ 1.74:1) */
+  /* v2: the accent fill is the ROYAL signal — labels ride the
+     theme-stable on-royal ink (white light / deep-navy dark, both
+     ≥7.4:1 measured in the contract header). The amber fill keeps its
+     own --w-ink-on-amber seat for warning surfaces. */
+  --text-on-accent: var(--w-ink-on-royal);
   --text-on-dark: var(--w-paper);
   --border: var(--w-line);
   --border-strong: var(--w-line-strong);
@@ -61,27 +66,28 @@
   --r359-ink: var(--w-ink);
   --r359-ink-2: var(--w-ink-2);
   --r359-paper: var(--w-paper);
-  --r359-sig: var(--w-amber-deep);
+  --r359-sig: var(--w-royal-deep);
 
-  /* ── signals — amber is THE accent; royal = links/info only ── */
-  --accent: var(--w-amber);
-  --accent-hover: var(--w-amber-deep);
-  --accent-hover-fg: var(--w-ink-on-amber);
-  --accent-soft: var(--w-amber-soft);
-  /* accent-strong = the AA amber TEXT seat (--w-amber-text #8A4E05/#F29A1F,
-     5.52/7.91:1 on the soft) — 11 of its 13 consumers are text/border seats
-     (r183 pins the chapter-row title at ≥4.5). The two FILL consumers were
-     reconciled to the canon register: the pdf annotation-jump pressed state
-     rides --accent (amber fill + ink text, the fill law) and the campus
-     city-fill meter is a decorative bar (no text inside). */
-  --accent-strong: var(--w-amber-text);
-  --accent-fg: var(--w-ink-on-amber); /* r401: theme-stable on-amber ink — same seat as --text-on-accent */
-  --accent-ink: var(--w-amber-deep);
-  --accent-border: var(--w-amber-deep);
-  --brand: var(--w-amber-deep);
+  /* ── signals — v2: ROYAL is THE accent; amber = the warning family ──
+     Every brand seat (fill, hover, wash, text twin, border, chart-1,
+     role accent, the mark's star) reads the royal rungs. Amber keeps
+     ONLY its warning/status seats below (—warning* / —gold*). */
+  --accent: var(--w-royal);
+  --accent-hover: var(--w-royal-deep);
+  --accent-hover-fg: var(--w-ink-on-royal);
+  --accent-soft: var(--w-royal-soft);
+  /* accent-strong = the AA accent TEXT seat (--w-royal-deep: 9.62:1
+     light paper · 8.81:1 dark surface) — the v1 amber-text comment
+     carried the same contract for the warning family, which now lives
+     in --warning-ink. */
+  --accent-strong: var(--w-royal-deep);
+  --accent-fg: var(--w-ink-on-royal); /* theme-stable on-royal ink — same seat as --text-on-accent */
+  --accent-ink: var(--w-royal-deep);
+  --accent-border: var(--w-royal);
+  --brand: var(--w-royal);
   --brand-purple: var(--w-royal);
-  --primary: var(--w-ink);                  /* primary action = ink button */
-  --primary-fg: var(--w-paper);
+  --primary: var(--w-royal);
+  --primary-fg: var(--w-ink-on-royal);
   --success: var(--w-ok);
   --success-soft: var(--w-ok-soft);
   /* the semantic text tier rides the AA twins (the tokens.css law: "light
@@ -116,8 +122,8 @@
   --lapis-field: var(--w-royal-soft);
   --college-accent: var(--w-royal);
   --college-accent-soft: var(--w-royal-soft);
-  --role-accent: var(--w-amber);
-  --content--brand: var(--w-amber-deep);
+  --role-accent: var(--w-royal);
+  --content--brand: var(--w-royal);
 
   /* ── the 9 section families → contract shape/soft pairs ─────── */
   --c-lavender-bg: color-mix(in srgb, var(--w-shape-lilac) 26%, var(--w-surface));
@@ -154,13 +160,27 @@
   --c-coral-ink: var(--c-peach-ink);
   --c-coral-deep: var(--c-peach-deep);
 
-  /* ── radii ladder → the contract ladder ─────────────────────── */
-  --radius-sm: var(--w-r-xs);
-  --radius-lg: var(--w-r-md);
-  --radius-2xl: var(--w-r-lg);
+  /* ── radii ladder → the v2 soft-precise ladder (1:1) ──────────
+     v1 collapsed these rungs to 0 (the aliases mapped legacy names to
+     the nearest meaningful rung to survive the zero ladder). v2
+     restores the 1:1 mapping: every rung reads its own contract rung
+     (xs 4 · sm 6 · md 8 · lg 12 · xl 16 · pill 9999). */
+  --r-xs: var(--w-r-xs);
   --r-sm: var(--w-r-sm);
-  --st-r-default: var(--w-r-md);
-  --st-r-xl: var(--w-r-lg);
+  --r-md: var(--w-r-md);
+  --r-lg: var(--w-r-lg);
+  --r-xl: var(--w-r-xl);
+  --r-2xl: var(--w-r-xl);
+  --radius-xs: var(--w-r-xs);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-2xl: var(--r-2xl);
+  --st-r-default: var(--r-sm);
+  --st-r-lg: var(--r-md);
+  --st-r-xl: var(--r-lg);
+  --st-r-2xl: var(--r-xl);
   --st-r-full: var(--w-r-pill);
 
   /* ── elevation → contract shadows ───────────────────────────── */
@@ -270,8 +290,11 @@
   --glass-border: var(--w-line-strong);
   --sidebar-bg: var(--w-paper-2);
   --sidebar-item: var(--w-ink-2);
-  --sidebar-item-active-bg: var(--w-surface);
-  --sidebar-item-active-text: var(--w-ink);
+  /* v2: the active row is the royal wash — the seat travels with the
+     item (the sliding pill paints the same wash), royal text ≥5:1 on
+     the wash measured both themes. */
+  --sidebar-item-active-bg: color-mix(in srgb, var(--w-royal) 14%, transparent);
+  --sidebar-item-active-text: var(--w-royal-deep);
   --sidebar-item-hover-bg: color-mix(in srgb, var(--w-ink) 5%, transparent);
   --sidebar-rule: var(--w-line);
   --topbar-bg: color-mix(in srgb, var(--w-paper) 88%, transparent);
@@ -294,13 +317,13 @@
   --ill-hue-4: var(--w-shape-sky);
   --ill-hue-5: var(--w-shape-sun);
   --ill-hue-6: var(--w-ink-2);
-  --chart-1: var(--w-amber);
-  --chart-2: var(--w-royal);
-  --chart-3: var(--w-ok);
-  --chart-4: var(--w-shape-lilac);
-  --chart-5: var(--w-shape-peach);
-  --chart-6: var(--w-shape-mint);
-  --chart-7: var(--w-ink-2);
+  --chart-1: var(--w-royal);
+  --chart-2: var(--w-ok);
+  --chart-3: var(--w-amber-deep);
+  --chart-4: var(--w-danger);
+  --chart-5: var(--w-ink-2);
+  --chart-6: var(--w-royal-soft);
+  --chart-7: var(--w-ink-3);
   --chart-8: var(--w-shape-sky);
   --chart-grid: var(--w-line);
   --chart-text: var(--w-ink-3);
@@ -309,7 +332,7 @@
   --stop-runway: var(--w-dur-slow);
   --stop-runway-arrive: var(--w-dur-scene);
   --stop-runway-phone: var(--w-dur-base);
-  --mark-star: var(--w-amber);
+  --mark-star: var(--w-royal);
   --ink: var(--w-ink);
   --paper: var(--w-paper);
   --border-strong: var(--w-line-strong);

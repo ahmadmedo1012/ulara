@@ -120,7 +120,7 @@
   border: 1px solid var(--w-line);
 }
 
-/* ── §2 · BRAND MEDALLION — the mark inside an amber orbit ─────── */
+/* ── §2 · BRAND MEDALLION ──────────────────────────────────── */
 .has-shell .sidebar-brand {
   min-block-size: 84px;
   padding-block: var(--w-s3);
@@ -133,16 +133,15 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--w-shape-peach) 40%, var(--w-ink));
+  background: var(--w-royal-soft);
   box-shadow: none;
-
 }
-/* the rotating dashed amber arc — ambient, transform-only, RM-still */
+/* Accent tick ring. */
 .has-shell .sb-medal-ring {
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  border: 2px dashed color-mix(in srgb, var(--w-amber) 75%, transparent);
+  border: 2px dashed color-mix(in srgb, var(--w-royal) 75%, transparent);
   animation: r404-medal-orbit var(--r404-dur-orbit) var(--ease-linear) infinite;
 }
 @keyframes r404-medal-orbit {
@@ -213,7 +212,7 @@
   inline-size: 3px;
   block-size: 12px;
   border-radius: 0;
-  background: color-mix(in srgb, var(--w-amber) 75%, transparent);
+  background: color-mix(in srgb, var(--w-royal) 75%, transparent);
   margin-inline-end: 2px;
   flex: none;
 }
@@ -248,7 +247,7 @@
     background: color-mix(in srgb, var(--w-ink) 8%, transparent);
     background-image: radial-gradient(
       130px 64px at var(--nx, 50%) var(--ny, 50%),
-      color-mix(in srgb, var(--w-amber) 16%, transparent),
+      color-mix(in srgb, var(--w-royal) 16%, transparent),
       transparent 72%
     );
     color: var(--w-ink);
@@ -283,18 +282,18 @@
   to { transform: scale(1); opacity: 1; }
 }
 
-/* ── §4 · THE SLIDING ACTIVE PILL — one AMBER KEY that travels ── */
-/* A real pressable key on the panel: amber ground, amber-safe ink,
-   its own shadow. The per-row static washes (r369 §1) retire; the one
-   seat travels on the snappy spring. */
+/* ── §4 · THE SLIDING ACTIVE PILL — one ROYAL KEY that travels ── */
+/* A real pressable key on the panel: royal ground, the theme-stable
+   on-royal ink, its own soft royal lift. The per-row static washes
+   (r369 §1) retire; the one seat travels on the snappy spring. */
 .has-shell .sb-pill {
   position: absolute;
   inset-inline: var(--w-s2);
   block-size: 48px;
   top: 0;
-  border-radius: var(--w-r-pill);
-  background: color-mix(in srgb, var(--w-amber) 92%, var(--w-paper));
-  box-shadow: none;
+  border-radius: var(--w-r-md);
+  background: var(--w-royal);
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--w-royal) 55%, transparent);
 
   transform: translateY(var(--sb-pill-y, 0px));
   opacity: 0;
@@ -309,16 +308,16 @@
 .has-shell .nav-item[aria-current='page'] {
   background: transparent;
   background-image: none;
-  color: var(--w-ink-on-amber);
+  color: var(--w-ink-on-royal);
   font-weight: 700;
 }
 .has-shell .nav-item.on .nav-icon,
 .has-shell .nav-item[aria-current='page'] .nav-icon {
-  color: var(--w-ink-on-amber);
+  color: var(--w-ink-on-royal);
 }
 .has-shell .nav-item.on .nav-label,
 .has-shell .nav-item[aria-current='page'] .nav-label {
-  color: var(--w-ink-on-amber);
+  color: var(--w-ink-on-royal);
 }
 .has-shell .nav-item.on:active {
   background: transparent;
@@ -334,8 +333,8 @@
 /* ── §5 · RAIL (collapsed) — the key becomes an edge slab ─────── */
 html[data-sidebar-collapsed] .has-shell .sb-pill {
   inset-inline: 12px;
-  border-radius: 0;
-  background: color-mix(in srgb, var(--w-amber) 88%, var(--w-paper));
+  border-radius: var(--w-r-sm);
+  background: var(--w-royal);
 }
 html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
 /* stage2-lead: section labels have no room in the 78px rail — measured
@@ -396,15 +395,15 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   inline-size: var(--w-touch);
   block-size: var(--w-touch);
   flex: none;
-  border-radius: 0;
+  border-radius: var(--r-md);
   color: var(--w-ink-2);
   transition: background-color var(--r404-t-fast) var(--w-ease-out), color var(--r404-t-fast) var(--w-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   /* r410: fine-pointer-only (R319) — the wash stuck on touch after tap */
   .r404-crumb-home:hover {
-    background: color-mix(in srgb, var(--w-amber) 12%, transparent);
-    color: var(--w-amber-text);
+    background: color-mix(in srgb, var(--w-royal) 12%, transparent);
+    color: var(--w-royal-deep);
   }
 }
 .r404-crumb-sep {
@@ -477,7 +476,7 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   block-size: 44px;
   display: inline-grid;
   place-items: center;
-  border-radius: 0;
+  border-radius: var(--r-md);
   border: 1px solid transparent;
   background: transparent;
   color: var(--w-ink-2);
@@ -489,15 +488,15 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
 @media (hover: hover) and (pointer: fine) {
   /* r410: fine-pointer-only (R319) — the wash stuck on touch after tap */
   .r404-topbtn:hover {
-    background: color-mix(in srgb, var(--w-amber) 12%, transparent);
-    color: var(--w-amber-text);
+    background: color-mix(in srgb, var(--w-royal) 12%, transparent);
+    color: var(--w-royal-deep);
   }
 }
 .r404-topbtn:active { transform: translateY(var(--w-press-travel, 1px)); }
 .r404-topbtn[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--w-amber) 16%, transparent);
-  color: var(--w-amber-text);
-  border-color: color-mix(in srgb, var(--w-amber) 34%, transparent);
+  background: color-mix(in srgb, var(--w-royal) 16%, transparent);
+  color: var(--w-royal-deep);
+  border-color: color-mix(in srgb, var(--w-royal) 34%, transparent);
 }
 @media (max-width: 640px) { .r404-topbtn { display: none; } }
 
@@ -610,7 +609,7 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
 
 /* ── §10 · SKELETONS — shaped like the page, shimmering on the clock ─ */
 .has-shell .skeleton {
-  border-radius: 0;
+  border-radius: var(--r-md);
   background: color-mix(in srgb, var(--w-ink) 7%, transparent);
   animation: r404-skel-shimmer var(--life-shimmer) var(--w-ease-in-out) infinite;
 }
@@ -634,8 +633,8 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   position: absolute;
   block-size: calc(100% - 12px);
   inset-block-start: 6px;
-  border-radius: 0;
-  background: color-mix(in srgb, var(--w-amber) 18%, transparent);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--w-royal) 18%, transparent);
   transform: translateX(var(--r404-dock-x, 0px));
   opacity: 0;
   transition:
@@ -651,7 +650,7 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
 }
 .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
 .has-shell .bottom-nav-item.active .bottom-nav-icon {
-  color: var(--w-amber-text);
+  color: var(--w-royal-deep);
   animation: r404-dock-lift var(--life-spring-lively-dur)
     var(--life-spring-lively);
 }
@@ -691,10 +690,10 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   }
   .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
   .has-shell .bottom-nav-item.active .bottom-nav-icon {
-    color: var(--w-amber);
+    color: var(--w-royal);
   }
   .has-shell .r404-dock-pill {
-    background: color-mix(in srgb, var(--w-amber) 30%, transparent);
+    background: color-mix(in srgb, var(--w-royal) 30%, transparent);
   }
   /* The scroll viewport reserves the dock in base.css. Do not reserve
      it again on the parent column or content will clip a dock-height early. */

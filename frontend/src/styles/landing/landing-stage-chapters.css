@@ -13,7 +13,7 @@
   inset-inline: 0;
   block-size: 3px;
   z-index: 9998;
-  background: linear-gradient(to left, var(--w-amber), var(--w-amber-deep));
+  background: linear-gradient(to left, var(--w-royal), var(--w-royal-deep));
   transform: scaleX(0);
   transform-origin: right center;
   pointer-events: none;
@@ -51,14 +51,17 @@
   gap: var(--w-s3);
   font-weight: 700;
   font-size: var(--w-fs-caption);
-  color: var(--w-amber-bright);
+  /* r451b: the band is deep in BOTH themes — accent text rides the
+     theme-stable luminous rung, not the flipping --w-royal (the
+     light pair measured 2.35:1, axe catch). */
+  color: var(--w-royal-lum);
   margin-block-end: var(--w-s5);
 }
 .ink-eyebrow::after {
   content: '';
   inline-size: var(--w-s8);
   block-size: 2px;
-  background: var(--w-amber);
+  background: var(--w-royal-lum);
   border-radius: 0;
 }
 .w2-inkstage .ink-title {
@@ -93,7 +96,7 @@
 .ink-idx {
   font-family: var(--font-mono, monospace);
   font-size: var(--w-fs-h3);
-  color: var(--w-amber);
+  color: var(--w-royal-lum);
   min-inline-size: 2.2ch;
 }
 .w2-inkstage .ink-role {
@@ -104,7 +107,7 @@
   margin-block-end: var(--w-s2);
 }
 .ink-line-claim {
-  color: var(--w-amber);
+  color: var(--w-royal-lum);
 }
 .ink-line-text {
   color: color-mix(in srgb, var(--w-paper) 74%, transparent);
@@ -216,7 +219,7 @@
   inline-size: var(--w-s7);
   block-size: 3px;
   border-radius: 0;
-  background: var(--w-amber);
+  background: var(--w-royal);
   margin-block-end: var(--w-s3);
 }
   @media (hover: hover) and (pointer: fine) {
@@ -275,7 +278,7 @@
 /* r438 census: the wordmark dot rides the deep amber — 2.07:1 plain
    amber missed the 3:1 large-glyph floor on paper (3.88:1 deep). */
 .w2-principles-word i {
-  color: var(--w-amber-deep);
+  color: var(--w-royal-deep);
   font-style: normal;
 }
 .w2-principles .w2-principles-art svg {

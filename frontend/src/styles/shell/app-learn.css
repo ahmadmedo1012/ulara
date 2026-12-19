@@ -27,7 +27,7 @@
 }
 .oex-timer-ring-fill {
   fill: none;
-  stroke: var(--w-amber);
+  stroke: var(--w-royal);
   stroke-width: 3.5;
   stroke-linecap: round;
   transition: stroke-dashoffset var(--r404-t-drain) var(--w-ease-in-out), stroke var(--r404-t-tick) var(--w-ease-out);
@@ -40,7 +40,7 @@
 
 /* ── §2 · THE QUESTION MAP — the state grammar ────────────────────── */
 .oex-qmap-dot {
-  border-radius: 0;
+  border-radius: var(--r-md);
   transition:
     background-color var(--r404-t-tick) var(--w-ease-out),
     color var(--r404-t-tick) var(--w-ease-out),
@@ -70,9 +70,9 @@
 }
 /* the current question: the one amber seat, popped once on arrival */
 .oex-qmap-dot.current {
-  background: color-mix(in srgb, var(--w-amber) 26%, transparent);
-  border-color: color-mix(in srgb, var(--w-amber) 80%, transparent);
-  color: var(--w-amber-text);
+  background: color-mix(in srgb, var(--w-royal) 26%, transparent);
+  border-color: color-mix(in srgb, var(--w-royal) 80%, transparent);
+  color: var(--w-royal-deep);
   font-weight: 700;
   animation: r404-dot-pop var(--life-spring-lively-dur) var(--life-spring-lively);
 }

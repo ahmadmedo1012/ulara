@@ -1,28 +1,16 @@
-/**
- * Web <-> mobile token parity — TWO layers after the world rebuild:
- *
- * 1. THE GENERATED BASELINE (shared/design-tokens.json): both sides are
- *    generated from the shared JSON; this test reads the two GENERATED
- *    outputs and proves they still say the same thing after var()
- *    resolution. The generated sheet is the RETIRED r397 crimson — it no
- *    longer paints the app (the runtime palette is the world contract via
- *    @/brand/world) but the generation pipeline must stay drift-free until
- *    the integrator re-keys the shared JSON at merge time.
- *
- * 2. THE WORLD CONTRACT (the NEW shared truth): once lanes 1–3 land
- *    `frontend/src/styles/tokens/world-contract.css`, every --w-* value in
- *    it must equal its mobile twin in @/brand/world (the byte-for-byte
- *    mirror law). Until the file lands, this layer skips with a visible
- *    notice — the integrator un-skips it for free when the CSS appears.
- */
+/** Generated CSS/TS parity and native runtime world parity. The world sheet
+ * can alias generated roles; compare the resolved seats, not their spelling. */
 import { describe, expect, test } from "@jest/globals";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { dsEase, ds, motion, radius, sp } from "./tokens.generated";
+import { dsEase, ds, motion, operationalColors, radius, sp } from "./tokens.generated";
+import { ds as runtimePalette } from "./tokens";
+import { semanticColorsFor } from "./semantic";
 import {
   worldAmber,
   worldDanger,
   worldDark,
+  worldFocusRing,
   worldLight,
   worldOk,
   worldRoyal,
@@ -130,101 +118,98 @@ describe("web/mobile spacing and motion parity (the generated baseline)", () => 
   });
 });
 
-// ── layer 2: the world contract mirror ──────────────────────────────────────
+// ── layer 2: generated operational roles and runtime world aliases ──
 
-const worldCssPath = resolve(__dirname, "../../../../frontend/src/styles/tokens/world-contract.css");
-const worldCssExists = existsSync(worldCssPath);
+const worldCss = readFileSync(resolve(__dirname, "../../../../frontend/src/styles/tokens/world-contract.css"), "utf8");
+const worldLightVars = vars(worldCss.match(/^:root\s*\{([^}]+)\}/m)?.[1] ?? "");
+const worldDarkVars = vars(worldCss.match(/^:root\[data-theme="dark"\]\s*\{([^}]+)\}/m)?.[1] ?? "");
 
-/** The mobile mirror — built from @/brand/world itself (one source of truth):
- *  whatever the CSS says when it lands must equal THIS module's values. */
-const mirror: Record<string, string> = {
-  "--w-paper": worldLight.paper,
-  "--w-paper-2": worldLight.paper2,
-  "--w-paper-3": worldLight.paper3,
-  "--w-surface": worldLight.surface,
-  "--w-surface-2": worldLight.surface2,
-  "--w-ink": worldLight.ink,
-  "--w-ink-2": worldLight.ink2,
-  "--w-ink-3": worldLight.ink3,
-  "--w-amber": worldAmber.light,
-  "--w-amber-deep": worldAmber.deep,
-  "--w-amber-soft": worldAmber.soft,
-  "--w-amber-text": worldAmber.textLight,
-  "--w-amber-hover": worldAmber.hoverLight,
-  "--w-royal": worldRoyal.light,
-  "--w-royal-soft": worldRoyal.soft,
-  "--w-ok": worldOk.light,
-  "--w-ok-soft": worldOk.soft,
-  "--w-danger": worldDanger.light,
-  "--w-danger-soft": worldDanger.soft,
-  "--w-shape-peach": worldShapes.peach,
-  "--w-shape-mint": worldShapes.mint,
-  "--w-shape-lilac": worldShapes.lilac,
-  "--w-shape-sky": worldShapes.sky,
-  "--w-shape-sun": worldShapes.sun,
-  "--w-shape-ink": worldShapes.ink,
-};
+/** Resolve the complete alias chain, including generated vars; a missing
+ * reference or cycle must fail instead of dropping a seat from comparison. */
+function resolveWorldVar(name: string, scope: Record<string, string>, seen = new Set<string>()): string {
+  const raw = scope[name];
+  if (raw === undefined || seen.has(name)) throw new Error(`Missing or cyclic CSS color: ${[...seen, name].join(" -> ")}`);
+  seen.add(name);
+  const ref = /^var\((--[a-z0-9-]+)\)$/i.exec(raw);
+  return ref ? resolveWorldVar(ref[1], scope, seen) : raw;
+}
 
-const worldDarkMirror: Record<string, string> = {
-  "--w-paper": worldDark.paper,
-  "--w-paper-2": worldDark.paper2,
-  "--w-paper-3": worldDark.paper3,
-  "--w-surface": worldDark.surface,
-  "--w-surface-2": worldDark.surface2,
-  "--w-ink": worldDark.ink,
-  "--w-ink-2": worldDark.ink2,
-  "--w-ink-3": worldDark.ink3,
-  "--w-amber": worldAmber.dark,
-  "--w-amber-deep": worldAmber.deepDark,
-  "--w-amber-soft": worldAmber.softDark,
-  "--w-amber-text": worldAmber.textDark,
-  "--w-amber-hover": worldAmber.hoverDark,
-  "--w-royal": worldRoyal.dark,
-  "--w-royal-soft": worldRoyal.softDark,
-  "--w-ok": worldOk.dark,
-  "--w-ok-soft": worldOk.softDark,
-  "--w-danger": worldDanger.dark,
-  "--w-danger-soft": worldDanger.softDark,
-};
+function normalizeColor(value: string): string {
+  const legacy = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(value);
+  const modern = /^rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)$/.exec(value);
+  const rgba = legacy ?? modern;
+  return rgba ? rgba.slice(1).map(Number).join(",") : value.toUpperCase();
+}
 
-const worldSuite = worldCssExists ? describe : describe.skip;
-worldSuite("the world contract CSS matches the mobile mirror (un-skips when lanes 1-3 land it)", () => {
-  // Read lazily inside the tests: describe.skip still walks this callback
-  // to register the skipped tests, so a top-level read would crash on the
-  // not-yet-landed file — the exact state this guard exists for.
-  function readWorldCss(): string {
-    return readFileSync(worldCssPath, "utf8");
-  }
+describe.each(["light", "dark"] as const)("%s operational and world palette parity", (theme) => {
+  const dark = theme === "dark";
+  const generated = vars(block(`[data-theme="${theme}"]`));
+  const scope = { ...generated, ...worldLightVars, ...(dark ? worldDarkVars : {}) };
+  const world = dark ? worldDark : worldLight;
+  const expectedWorld = {
+    "--w-paper": world.paper,
+    "--w-paper-2": world.paper2,
+    "--w-paper-3": world.paper3,
+    "--w-surface": world.surface,
+    "--w-surface-2": world.surface2,
+    "--w-ink": world.ink,
+    "--w-ink-2": world.ink2,
+    "--w-ink-3": world.ink3,
+    "--w-line": world.line,
+    "--w-line-strong": world.lineStrong,
+    "--w-amber": dark ? worldAmber.dark : worldAmber.light,
+    "--w-amber-deep": dark ? worldAmber.deepDark : worldAmber.deep,
+    "--w-amber-soft": dark ? worldAmber.softDark : worldAmber.soft,
+    "--w-amber-text": dark ? worldAmber.textDark : worldAmber.textLight,
+    "--w-amber-hover": dark ? worldAmber.hoverDark : worldAmber.hoverLight,
+    "--w-ink-on-amber": worldAmber.onFill,
+    "--w-royal": dark ? worldRoyal.dark : worldRoyal.light,
+    "--w-royal-deep": dark ? worldRoyal.deepDark : worldRoyal.deep,
+    "--w-royal-soft": dark ? worldRoyal.softDark : worldRoyal.soft,
+    "--w-ink-on-royal": dark ? worldRoyal.onFillDark : worldRoyal.onFill,
+    "--w-ok": dark ? worldOk.dark : worldOk.light,
+    "--w-ok-soft": dark ? worldOk.softDark : worldOk.soft,
+    "--w-danger": dark ? worldDanger.dark : worldDanger.light,
+    "--w-danger-soft": dark ? worldDanger.softDark : worldDanger.soft,
+    ...Object.fromEntries(Object.entries(worldShapes).map(([key, value]) => [`--w-shape-${key}`, value])),
+  };
 
-  function cssVar(name: string, scopeText: string): string | undefined {
-    const re = new RegExp(`${name}:\\s*([^;]+);`, "i");
-    return re.exec(scopeText)?.[1]?.trim();
-  }
+  test("generated TS carries every generated --op-* color", () => {
+    const ops = Object.fromEntries(Object.entries(operationalColors[theme]).map(([key, value]) => [kebab(key), value.toUpperCase()]));
+    const webKeys = Object.keys(generated).filter((key) => key.startsWith("--op-"));
+    expect(webKeys.length).toBeGreaterThanOrEqual(14);
+    expect(Object.fromEntries(webKeys.map((key) => [key, resolveVar(key, generated)]))).toEqual(ops);
+  });
 
-  test("every --w-* seat in :root equals the mobile twin", () => {
-    const worldCss = readWorldCss();
-    const rootBlock = worldCss.slice(worldCss.indexOf(":root"), worldCss.indexOf(':root[data-theme="dark"]'));
-    const mismatches: string[] = [];
-    for (const [name, value] of Object.entries(mirror)) {
-      const css = cssVar(name, rootBlock);
-      if (css === undefined) mismatches.push(`${name}: missing in CSS`);
-      else if (css.toUpperCase() !== value.toUpperCase()) mismatches.push(`${name}: css ${css} vs mobile ${value}`);
-    }
+  test("resolved world colors match the mobile mirror, including inherited dark aliases", () => {
+    const mismatches = Object.entries(expectedWorld).flatMap(([key, native]) => {
+      const web = resolveWorldVar(key, scope);
+      return normalizeColor(web) === normalizeColor(native) ? [] : [`${key}: CSS ${web} vs native ${native}`];
+    });
     expect(mismatches).toEqual([]);
   });
 
-  test("every dark --w-* seat equals the mobile twin", () => {
-    const worldCss = readWorldCss();
-    /* anchor on the real selector — the file's header comment contains
-       the bare string [data-theme="dark"], which the old indexOf landed on */
-    const darkAt = worldCss.indexOf(':root[data-theme="dark"]');
-    const darkBlock = worldCss.slice(darkAt === -1 ? worldCss.indexOf('[data-theme="dark"]') : darkAt);
-    const mismatches: string[] = [];
-    for (const [name, value] of Object.entries(worldDarkMirror)) {
-      const css = cssVar(name, darkBlock);
-      if (css === undefined) mismatches.push(`${name}: missing in CSS`);
-      else if (css.toUpperCase() !== value.toUpperCase()) mismatches.push(`${name}: css ${css} vs mobile ${value}`);
-    }
-    expect(mismatches).toEqual([]);
+  test("runtime theme exposes the shared seats on the actual consumer paths", () => {
+    const p = runtimePalette[theme];
+    const c = semanticColorsFor(theme);
+    const actual = {
+      "--op-canvas": p.bg,
+      "--op-recess": p.surfaceHover,
+      "--op-panel": p.surface,
+      "--op-raised": p.overlay,
+      "--op-ink": p.text,
+      "--op-secondary": p.textSecondary,
+      "--op-muted": p.textMuted,
+      "--op-action": c.action.fill,
+      "--op-action-hover": c.action.hover,
+      "--op-on-action": c.action.onFill,
+      "--op-selected": c.selected,
+      "--op-warning-ink": c.warning.ink,
+      "--op-warning-fill": c.warning.soft,
+    };
+    const expected = Object.fromEntries(Object.keys(actual).map((key) => [key, resolveWorldVar(key, scope)]));
+    expect(actual).toEqual(expected);
+    expect(p.royal).toBe(expected["--op-action"]);
+    expect(dark ? worldFocusRing.royalDark : worldFocusRing.royal).toBe(expected["--op-action"]);
   });
 });

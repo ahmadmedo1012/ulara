@@ -34,7 +34,7 @@
   }
   .ul-chart .axis-line, .chart-axis { stroke: var(--w-line); }
   .ul-chart .grid-line, .chart-grid { stroke: var(--w-line); stroke-dasharray: none; }
-  .ul-chart .mark-primary { fill: var(--w-amber); stroke: var(--w-amber-deep); }
+  .ul-chart .mark-primary { fill: var(--w-royal); stroke: var(--w-royal-deep); }
   .ul-chart .mark-secondary { fill: var(--w-royal); }
   .ul-chart .mark-tertiary { fill: var(--w-ok); }
   .ul-chart .mark-quaternary { fill: var(--w-shape-lilac); }
@@ -97,7 +97,7 @@
     tbody tr:hover { background: var(--w-paper-2); }
   }
   tbody tr.selected, tbody tr[aria-selected='true'] {
-    background: var(--w-amber-soft);
+    background: var(--w-royal-soft);
   }
   /* sticky key column on desktop */
   @media (min-width: 1024px) {

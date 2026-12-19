@@ -2146,6 +2146,55 @@ export const OFFERING_GRADES = [
   { id: 'grd_e2e_2', offeringId: OFFERING_ID, studentId: 'usr_e2e_2', kind: 'MIDTERM' as const, score: '12', maxScore: 20, weight: 30, feedback: 'راجع الأشجار', recordedAt: iso(-24 * 10), student: { id: 'usr_e2e_2', firstName: 'مروة', lastName: 'البراني' } },
 ];
 
+/** GET /offerings/:id/attendance — AttendanceSession[] newest-first.
+ *  The server projects each session's records down to the CALLER'S own
+ *  row for STUDENT tokens (offerings.routes.ts), so every record here
+ *  is the seeded student's. Sessions span PRESENT / LATE / ABSENT /
+ *  EXCUSED plus one unmarked session (no own record) — the honest
+ *  register the course page's الحضور ledger renders. */
+export const OFFERING_ATTENDANCE = [
+  {
+    id: 'ats_e2e_1',
+    offeringId: OFFERING_ID,
+    date: iso(-24 * 2),
+    topic: 'مقدمة في الخوارزميات الجشعة',
+    createdAt: iso(-24 * 2),
+    records: [{ id: 'atr_e2e_1', sessionId: 'ats_e2e_1', studentId: 'usr_e2e_student', status: 'PRESENT' as const, notes: null }],
+  },
+  {
+    id: 'ats_e2e_2',
+    offeringId: OFFERING_ID,
+    date: iso(-24 * 5),
+    topic: 'تحليل التعقيد الزمني',
+    createdAt: iso(-24 * 5),
+    records: [{ id: 'atr_e2e_2', sessionId: 'ats_e2e_2', studentId: 'usr_e2e_student', status: 'LATE' as const, notes: null }],
+  },
+  {
+    id: 'ats_e2e_3',
+    offeringId: OFFERING_ID,
+    date: iso(-24 * 9),
+    topic: 'الفرق بين العَود والتكرار',
+    createdAt: iso(-24 * 9),
+    records: [{ id: 'atr_e2e_3', sessionId: 'ats_e2e_3', studentId: 'usr_e2e_student', status: 'ABSENT' as const, notes: null }],
+  },
+  {
+    id: 'ats_e2e_4',
+    offeringId: OFFERING_ID,
+    date: iso(-24 * 12),
+    topic: 'مراجعة الوحدة الأولى',
+    createdAt: iso(-24 * 12),
+    records: [{ id: 'atr_e2e_4', sessionId: 'ats_e2e_4', studentId: 'usr_e2e_student', status: 'EXCUSED' as const, notes: 'إجازة معتمدة من الكلية' }],
+  },
+  {
+    id: 'ats_e2e_5',
+    offeringId: OFFERING_ID,
+    date: iso(-24 * 14),
+    topic: 'جلسة تمارين — الأشجار الثنائية',
+    createdAt: iso(-24 * 14),
+    records: [],
+  },
+];
+
 /** GET /research/queue — ResearchPaper[] (2 rows awaiting action). */
 export const RESEARCH_QUEUE = [
   {

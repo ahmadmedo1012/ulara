@@ -50,18 +50,13 @@ const BASE_URL = process.env.ULARA_E2E_BASE_URL ?? 'http://localhost:5173';
 /* Evidence frames — the R319 board's owner-screenshot re-shoot mandate. */
 const EVIDENCE_DIR = path.resolve(process.cwd(), '..', 'audits', 'evidence', 'r319-shell');
 const THEMES = ['light', 'dark'] as const;
-/* r438 re-pin (wave 1's C2 re-key, completed here): the phone frame
-   ground is the r436 C2 rail — the drawer sheet AND the bottom dock
-   both paint --w-paper-2 (light #F4ECDC / dark #1B1733). The r404
-   theme-inverted ink frame (light #1E1A3C / dark #F5EFE2) retired with
-   the r436 C2 ruling (one warm paper family, both themes). Same
-   assertion strength — exact opaque rgb equality. (The ios suite's
-   contracts re-keyed the identical seats in 648f4a70 and pass 8/8;
-   measured exact at 390, both themes, drawer open + dock live.) */
+/* The phone drawer and dock paint the shared operational inset. */
 const INK: Record<(typeof THEMES)[number], string> = {
-  light: 'rgb(244, 236, 220)',
-  dark: 'rgb(27, 23, 51)',
+  light: 'rgb(238, 232, 219)',
+  dark: 'rgb(23, 30, 44)',
 };
+const ACTION = { light: 'rgb(37, 64, 217)', dark: 'rgb(138, 160, 255)' } as const;
+const SELECTED = { light: 'rgb(228, 233, 255)', dark: 'rgb(42, 54, 94)' } as const;
 
 /* ─── WCAG contrast math (real in-page functions, computed values) ─── */
 
@@ -469,7 +464,7 @@ for (const theme of THEMES) {
       // material, no stray tint — and the structural hairline moved to
       // the brand ROW's end seam (app-shell.css .sidebar-brand). The
       // invariant survives: ONE declared material, ONE hairline.
-      expect(sheet.brandBg, 'the brand mark is the peach medal').toBe(theme === 'light' ? 'color(srgb 0.456471 0.348235 0.392157)' : 'color(srgb 0.962353 0.849412 0.782745)');
+      expect(sheet.brandBg, 'the mark sits on the selected surface').toBe(SELECTED[theme]);
       expect(sheet.brandRowBorderBottom, 'the brand row keeps its structural hairline').toBe('1px');
 
       // close button: 44px square on the hairline
@@ -497,7 +492,7 @@ for (const theme of THEMES) {
         /* color-mix resolves --w-paper (#141126 dark) → the srgb form
            color(srgb 0.0784314 0.0666667 0.14902 / 0.78) — the dark
            ground at 78% (chromium prints color-mix in the srgb space). */
-        expect(sheet.scrimBg).toContain('color(srgb 0.0784314 0.0666667 0.14902');
+        expect(sheet.scrimBg).toContain('color(srgb 0.0745098 0.0901961 0.137255');
         expect(parseFloat(scrimAlpha!)).toBeCloseTo(0.78, 2);
       }
 
@@ -602,23 +597,11 @@ for (const theme of THEMES) {
       expect(R369_RADII).toContain(dock.itemRadius as (typeof R369_RADII)[number]);
       expect(dock.cellSep).toBe('1px');
 
-      // active = ink label + 2px accent TOP rule + filled ink icon.
-      // The accent is theme-keyed: the imperial crimson #C82924 on
-      // light, the luminous crimson #E54842 on dark (tokens.css
-      // --accent — r397 «القرمزي والحبر والورق»).
+      // Active navigation is identified by an action-colored 2px rule,
+      // the selected tile, and a strong label. Check all three separately.
       expect(dock.active.rule.h).toBe('2px');
-      /* r401 re-pin: the world contract re-keys the ONE signal to amber
-         (--accent → --w-amber: light #F29A1F / dark #F5A93A) — the
-         r397 crimson was the pre-world canon. Same invariant: the
-         theme-keyed 2px rule. */
-      const ACCENT = theme === 'light' ? 'rgb(242, 154, 31)' : 'rgb(245, 169, 58)'; /* world --w-amber */
-      expect(dock.active.rule.bg).toBe(ACCENT);
-      /* r401 re-pin: the world tab register paints the ACTIVE cell's
-         icon the amber-soft tile (the world's declared active dock
-         state — the old "no wash" grammar predates the re-skin). The
-         tile stays the declared soft seat, never a random pill: exact
-         amber-soft equality per theme. */
-      expect(dock.active.iconBg, 'the active icon is the declared amber-soft tile').toBe(theme === 'light' ? 'rgb(253, 232, 196)' : 'rgb(58, 42, 16)');
+      expect(dock.active.rule.bg).toBe(ACTION[theme]);
+      expect(dock.active.iconBg).toBe(SELECTED[theme]);
       expect(R369_RADII).toContain(dock.active.iconRadius as (typeof R369_RADII)[number]);
       const activeRatio = await contrast(page, dock.active.labelColor, dock.bg);
       expect(activeRatio, `active label ${dock.active.labelColor} on ${dock.bg}`).toBeGreaterThanOrEqual(4.5);

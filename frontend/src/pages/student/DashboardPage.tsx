@@ -17,7 +17,7 @@ import { KpiBand, type KpiItem } from '../../components/patterns';
  * re-export there would collide with the r319 student kit's semester
  * ruler (aliased `SemesterRuler` below). */
 import {
-  RulerGauge, SegmentedProgress, MasteryCells, StreakTicks,
+  RulerGauge, SegmentedProgress, MasteryCells,
   ScheduleStrip, GradeBars, groupSlotsByDay, watchState, gradeBands,
 } from '../../components/patterns/indicators';
 import { CountIn } from '../../components/motion/CountIn';
@@ -67,7 +67,7 @@ import '../../styles/student/ds-dashboard.css';
  * P2.5 by the R325 indicator language (patterns/indicators.tsx +
  * r325-indicators.css — the showpiece application: the hero's
  * RulerGauge + lecture SegmentedProgress, the ScheduleStrip week
- * timetable, MasteryCells on the gaps rows, GradeBars + StreakTicks in
+ * timetable, MasteryCells on the gaps rows, GradeBars in
  * the momentum band). */
 import {
   SectionBar, BarCount, RulerGauge as SemesterRuler, CourseBar, StatusChip,
@@ -1213,14 +1213,15 @@ export default function StudentDashboardPage() {
       </div>
 
       {/* الحالة — the momentum strip (r220 facts, r365 register): the
-          the reference labeled rule classifies the band as the page's metadata
+          reference-labeled rule classifies the band as the page's metadata
           register; the KpiBand below replaces the StatLine era. R319
           (c2-G1): the KPI block's summary instrument — the indicators
           under the band (P2.5): GradeBars (the graded works' real
-          distribution, the student's own band marked) and StreakTicks
-          (the weekly study log — NO daily datum exists in the API yet,
-          so the row renders its honest empty register: seven empty
-          ticks, today outlined). */}
+          distribution, the student's own band marked). The former
+          «أسبوع الدراسة» StreakTicks cell is retired with its component:
+          no daily-study datum exists in the API, so the row could only
+          ever print seven empty hairline boxes — a widget that reads
+          broken, not honest. */}
       <section aria-label="زخم الفصل" className="dash-momentum" ref={momentumLife} data-life-reveal="children">
         {/* r365 — the KPI-band register: huge numerals + flat delta flags
             in hairline cells (the reference's KPI grammar). The facts,
@@ -1280,11 +1281,18 @@ export default function StudentDashboardPage() {
           </div>
         </section>
         <details className="dash-disclosure" open>
-          <summary>توزيع الدرجات والنشاط</summary>
+          <summary>توزيع الدرجات</summary>
           {/* r351 A2 (Q3): the AVG CourseBar retired — it re-printed the
-              «إنجاز المقرّرات» KPI's exact datum one section earlier. */}
+              «إنجاز المقرّرات» KPI's exact datum one section earlier.
+              The student-experience pass retires the data-less StreakTicks
+              beside it: the disclosure now carries the ONE real instrument,
+              and the honest empty cell when nothing is graded yet. */}
           <div className="dash-indicators">
-            {gradeDist && (
+            {results.isPending ? (
+              <ListSkeleton rows={2} />
+            ) : results.isError ? (
+              <ErrorState error={results.error} onRetry={() => void results.refetch()} />
+            ) : gradeDist ? (
               <div className="dash-indicator">
                 <span className="ind-microlabel">توزيع درجاتك</span>
                 <GradeBars
@@ -1293,14 +1301,12 @@ export default function StudentDashboardPage() {
                   ariaLabel={`توزيع درجاتك على ${formatInt(gradedScores.length)} عمل مُقيَّم`}
                 />
               </div>
-            )}
-            <div className="dash-indicator">
-              <span className="ind-microlabel">أسبوع الدراسة</span>
-              <StreakTicks
-                todayIndex={tripoliWeekday(now)}
-                note=""
+            ) : (
+              <EmptyCell
+                label="لا درجات مُقيَّمة بعد"
+                note="يظهر توزيع درجاتك هنا بعد أول عمل يُقيّمه أستاذ المقرّر."
               />
-            </div>
+            )}
           </div>
         </details>
       </section>

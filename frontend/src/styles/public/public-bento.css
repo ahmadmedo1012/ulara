@@ -53,7 +53,7 @@
   inset: 0;
   background: radial-gradient(
     260px circle at var(--mx, 50%) var(--my, 50%),
-    var(--w-amber-soft),
+    var(--w-royal-soft),
     transparent 72%
   );
   opacity: 0;
@@ -72,7 +72,7 @@
 .r4-tile--pillar { gap: var(--w-s2); }
 .r4-tile--pillar .w2-pillar-question {
   margin: 0;
-  color: var(--w-amber-text);
+  color: var(--w-royal-deep);
   font-size: var(--w-fs-caption);
   font-weight: 700;
 }
@@ -105,7 +105,7 @@
   justify-self: start;
   padding: 1px var(--w-s2);
   border-radius: 0;
-  background: var(--w2-ground-2, var(--w-amber-soft));
+  background: var(--w2-ground-2, var(--w-royal-soft));
   color: var(--w2-ink-2, var(--w-ink));
   font-size: 0.75rem;
   font-weight: 700;
@@ -117,8 +117,8 @@
 .r4-tile--ring { align-content: center; justify-items: center; text-align: center; }
 .r4-tile--ring .r4-tile-tag { justify-self: center; }
 .r4-tile-ring { inline-size: 88px; block-size: 88px; }
-.r4-tile-ring-track { fill: none; stroke: var(--w-amber-soft); stroke-width: 7; }
-.r4-tile-ring-val { fill: none; stroke: var(--w-amber); stroke-width: 7; stroke-linecap: round; }
+.r4-tile-ring-track { fill: none; stroke: var(--w-royal-soft); stroke-width: 7; }
+.r4-tile-ring-val { fill: none; stroke: var(--w-royal); stroke-width: 7; stroke-linecap: round; }
 .r4-tile--ring b {
   font-family: var(--font-mono, inherit);
   font-variant-numeric: tabular-nums;
@@ -145,7 +145,7 @@
 .r4-tile-chip {
   padding: 3px var(--w-s3);
   border-radius: 0;
-  background: var(--w2-ground-2, var(--w-amber-soft));
+  background: var(--w2-ground-2, var(--w-royal-soft));
   color: var(--w2-ink-2, var(--w-ink));
   font-size: 0.8125rem;
   font-weight: 600;
@@ -190,7 +190,7 @@
   color: var(--w-ink);
 }
 /* r438 census: the wordmark dot rides the deep amber (3:1 glyph floor). */
-.r4-tile-word i { color: var(--w-amber-deep); font-style: normal; }
+.r4-tile-word i { color: var(--w-royal-deep); font-style: normal; }
 
 /* ── responsive ───────────────────────────────────────────────────── */
 @media (max-width: 960px) {

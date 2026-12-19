@@ -234,6 +234,18 @@ function buildTs() {
   T.push(' */');
   T.push('');
 
+  // Share role values, not the names or treatment of platform UI effects.
+  T.push('export const operationalColors = {');
+  for (const t of THEMES) {
+    T.push(`  ${t}: {`);
+    for (const key of seatsL.filter((key) => /^op[A-Z]/.test(key))) {
+      T.push(`    ${key}: "${resolveMobile(key, t)}",`);
+    }
+    T.push('  },');
+  }
+  T.push('} as const;');
+  T.push('');
+
   const palette = (theme) => {
     const s = data.color.semantic[theme];
     const m = (seat) => resolveMobile(s[seat], theme);

@@ -725,8 +725,8 @@ html.ula-scroll-locked { overflow: hidden; }
      forced-colors; the opaque --bg cover seat itself is untouched. */
   background-color: var(--bg);
   background-image:
-    radial-gradient(60vw 44vh at 86% -4%, color-mix(in oklch, var(--c-peach-bg) 30%, transparent), transparent 72%),
-    radial-gradient(48vw 38vh at 8% 106%, color-mix(in oklch, var(--c-lavender-bg) 22%, transparent), transparent 70%);
+    radial-gradient(60vw 44vh at 86% -4%, color-mix(in oklch, var(--w-royal) 14%, transparent), transparent 72%),
+    radial-gradient(48vw 38vh at 8% 106%, color-mix(in oklch, var(--w-shape-sky) 20%, transparent), transparent 70%);
   color: var(--text-strong);
   /* r390 (B1-3) — section-scoped beat compression (§6, no global token
      drift): the U-fill/star-pop beat lands at ~0.94s of a 2s loop (was
@@ -738,8 +738,8 @@ html.ula-scroll-locked { overflow: hidden; }
 [data-theme='dark'] .mdk-splash {
   /* dark is re-authored on the ink tints, not inverted (the r389 law). */
   background-image:
-    radial-gradient(60vw 44vh at 86% -4%, color-mix(in oklch, var(--c-peach-ink) 10%, transparent), transparent 72%),
-    radial-gradient(48vw 38vh at 8% 106%, color-mix(in oklch, var(--c-lavender-ink) 8%, transparent), transparent 70%);
+    radial-gradient(60vw 44vh at 86% -4%, color-mix(in oklch, var(--w-royal) 9%, transparent), transparent 72%),
+    radial-gradient(48vw 38vh at 8% 106%, color-mix(in oklch, var(--w-royal-soft) 7%, transparent), transparent 70%);
 }
 /* The ≤250 ms exit: the component flips data-exiting, plays the fade,
    unmounts itself, then calls splashExited() to free the seat. */

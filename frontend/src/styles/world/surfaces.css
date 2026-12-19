@@ -42,7 +42,7 @@
     line-height: var(--w-lh-h4);
     color: var(--w-ink);
   }
-  .card-title-icon { color: var(--w-amber-deep); }
+  .card-title-icon { color: var(--w-royal-deep); }
   .card-subtitle {
     margin-block-start: var(--w-s1);
     font-size: var(--w-fs-caption);
@@ -108,8 +108,8 @@
     display: grid;
     place-items: center;
     border-radius: var(--w-r-sm);
-    background: var(--w-amber-soft);
-    color: var(--w-amber-deep);
+    background: var(--w-royal-soft);
+    color: var(--w-royal-deep);
     flex-shrink: 0;
   }
   .metric.green .metric-icon { background: var(--w-ok-soft); color: var(--w-ok); }
@@ -155,10 +155,11 @@
     color: var(--w-ink-2);
     white-space: nowrap;
   }
-  .badge.amber, .badge.gold, .badge.brand { background: var(--w-amber-soft); color: var(--w-amber-deep); }
+  .badge.amber, .badge.gold { background: var(--w-amber-soft); color: var(--w-amber-deep); }
+  /* v2: the brand badge rides the royal wash */
   .badge.red { background: var(--w-danger-soft); color: var(--w-danger); }
   .badge.green { background: var(--w-ok-soft); color: var(--w-ok); }
-  .badge.purple, .badge.blue, .badge.sky, .badge.royal { background: var(--w-royal-soft); color: var(--w-royal); }
+  .badge.purple, .badge.blue, .badge.sky, .badge.royal, .badge.brand { background: var(--w-royal-soft); color: var(--w-royal); }
 
   /* ═══ AVATARS ══════════════════════════════════════════════════ */
 
@@ -168,8 +169,8 @@
     display: grid;
     place-items: center;
     border-radius: var(--w-r-pill);
-    background: var(--w-amber-soft);
-    color: var(--w-amber-deep);
+    background: var(--w-royal-soft);
+    color: var(--w-royal-deep);
     font-size: var(--w-fs-caption);
     font-weight: 700;
     overflow: hidden;
@@ -352,7 +353,7 @@
     transform: scaleX(var(--fill-scale, 0));
     transform-origin: inline-start;
     border-radius: inherit;
-    background: var(--w-amber);
+    background: var(--w-royal);
     transition: transform var(--w-dur-slow) var(--w-ease-out);
   }
 

@@ -25,8 +25,9 @@ import { Modal } from '../../components/overlays/Modal';
 import {
   useTeacherOfferings,
   useTeacherStudents,
-  useOfferingAnalytics,
   useRecordAttendance,
+  useOfferingAttendance,
+  type OfferingAttendanceSession,
   useTeacherMaterials,
   useTeacherAssignments,
   usePendingSubmissions,
@@ -213,7 +214,7 @@ export function TeacherSchedulePage() {
 
   // Group all schedule slots by dayOfWeek across the teacher's offerings.
   const offerings = offsQ.data ?? [];
-  type Slot = { startTime: string; endTime: string; courseName: string; courseCode: string; room: string | null; enrolled: number };
+  type Slot = { startTime: string; endTime: string; courseName: string; courseCode: string; room: string | null; enrolled: number; offeringId: string };
   const byDay: Record<number, Slot[]> = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
   for (const o of offerings) {
     for (const slot of o.schedule) {
@@ -224,6 +225,7 @@ export function TeacherSchedulePage() {
         courseCode: o.course.code,
         room: slot.room ?? o.room ?? null,
         enrolled: o._count.enrollments,
+        offeringId: o.id,
       });
     }
   }
@@ -233,6 +235,11 @@ export function TeacherSchedulePage() {
   // Date#getDay() (0=Sunday), so a teacher scanning for today's
   // lectures stops at the marked header instead of reading them all.
   const todayDow = tripoliWeekday(new Date());
+  /* r451 — the roll-call CTA carries the offering: today's first
+   * lecture's course lands pre-picked on the attendance sheet (the
+   * ?offering= deep link), instead of silently defaulting to the
+   * first offering in the list. No slots today → the plain link. */
+  const todayFirstOfferingId = byDay[todayDow]?.[0]?.offeringId ?? null;
 
   return (
     /* R305 DS: .hr-scope (display:contents) declares the ember tokens
@@ -248,7 +255,7 @@ export function TeacherSchedulePage() {
            * still names its ONE honest next action on the accent
            * register — today's lectures are exactly what the roll call
            * records, and the link is in the first fold at every width. */
-          <Link to="/teacher/attendance" className="btn accent sm">تسجيل حضور اليوم</Link>
+          <Link to={todayFirstOfferingId ? `/teacher/attendance?offering=${todayFirstOfferingId}` : '/teacher/attendance'} className="btn accent sm">تسجيل حضور اليوم</Link>
         )}
       />
       {days.length === 0 ? (
@@ -433,34 +440,55 @@ function RosterSortControl({ sort, onCycle }: {
 }
 
 export function AttendancePage() {
-  const offsQ = useTeacherOfferings();
-  const offerings = offsQ.data ?? [];
-  const [offeringId, setOfferingId] = useState<string>('');
-  const effectiveOfferingId = offeringId || offerings[0]?.id || '';
+  /* r451 — the roll-call sheet joins the picker family: the
+   * ?offering= deep link (the schedule's «تسجيل حضور اليوم» CTA and the
+   * dashboard's attendance rows land on the NAMED offering, not the
+   * first one) and the same select the three analytical pages mount. */
+  const { offsQ, offerings, effectiveOfferingId, setOfferingId, offering } = useOfferingPicker();
   const stuQ = useTeacherStudents(effectiveOfferingId || undefined);
   const record = useRecordAttendance();
+  /* r451 — the sheet reads the sessions it writes (the read endpoint
+   * always existed; the page never consumed it, so re-opening a date
+   * silently all-PRESENT-ed over the recorded session). */
+  const attQ = useOfferingAttendance(effectiveOfferingId || undefined, 'teacher');
 
   // 15-h P1-6: default = the client-local day (never the UTC slice —
   // between 00:00 and ~02:00 Libya time that is yesterday's date).
   const [date, setDate] = useState<string>(() => localDayKey(new Date()));
   const [dateError, setDateError] = useState<string | null>(null);
-  const [topic, setTopic] = useState<string>('');
-  const [statusByStudent, setStatusByStudent] = useState<Record<string, AttStatus>>({});
+
+  /* Only explicit edits belong to the draft. The saved record stays
+   * the source for untouched fields, including after a same-ID refetch. */
+  const sessionKey = `${effectiveOfferingId}:${date}`;
+  const [draft, setDraft] = useState<{ key: string; topic?: string; marks: Record<string, AttStatus> } | null>(null);
+  const activeDraft = draft?.key === sessionKey ? draft : null;
+  const [attemptedKey, setAttemptedKey] = useState<string | null>(null);
+
+  /* r451 — the recorded session for the picked (offering, date), if
+   * any. The wire stores UTC-midnight ISO day keys (the write side's
+   * utcDayStart pairing), so the day-key slice is the join. */
+  const existingSession: OfferingAttendanceSession | null = useMemo(() => {
+    if (!date || !attQ.data) return null;
+    return attQ.data.find((s) => s.date.slice(0, 10) === date) ?? null;
+  }, [attQ.data, date]);
 
   const students = useMemo(() => stuQ.data ?? [], [stuQ.data]);
-  const offering = offerings.find((o) => o.id === effectiveOfferingId) ?? null;
+
+  const savedMarks = useMemo(() => new Map(existingSession?.records.map((r) => [r.studentId, r])), [existingSession]);
+  const topic = activeDraft?.topic ?? existingSession?.topic ?? '';
+  const attendanceReady = !attQ.isPending && !attQ.isError;
 
   const counts = useMemo(() => {
     let p = 0, l = 0, a = 0, e = 0;
     for (const s of students) {
-      const st = statusByStudent[s.studentId] ?? 'PRESENT';
+      const st = activeDraft?.marks[s.studentId] ?? savedMarks.get(s.studentId)?.status ?? 'PRESENT';
       if (st === 'PRESENT') p++;
       else if (st === 'LATE') l++;
       else if (st === 'ABSENT') a++;
       else if (st === 'EXCUSED') e++;
     }
     return { p, l, a, e, total: students.length };
-  }, [students, statusByStudent]);
+  }, [students, activeDraft, savedMarks]);
 
   /* 5-C3 (A9 P1-3): the offerings query was never gated — while it
      loaded (and when it failed) the select said «— لا توجد مقرّرات —»
@@ -496,7 +524,7 @@ export function AttendancePage() {
   }
 
   const onSave = () => {
-    if (!effectiveOfferingId || students.length === 0) return;
+    if (!effectiveOfferingId || students.length === 0 || !attendanceReady || record.isPending) return;
     // 15-h P1-6: a cleared <input type="date"> yields '' — new Date('')
     // is an Invalid Date whose toISOString() would throw inside this
     // handler (the save silently did nothing). Block with an inline
@@ -506,14 +534,24 @@ export function AttendancePage() {
       return;
     }
     setDateError(null);
+    /* r451 — the attempted session key tracks the save: both banners
+     * speak only while THEIR session is on the sheet (the old
+     * «لهذا التاريخ» lines outlived their own save across switches).
+     * Returning to a session that did land still shows its success —
+     * the record did land. */
+    setAttemptedKey(sessionKey);
     record.mutate({
       offeringId: effectiveOfferingId,
       date: new Date(date).toISOString(),
       topic: topic || undefined,
-      records: students.map((s) => ({
-        studentId: s.studentId,
-        status: statusByStudent[s.studentId] ?? 'PRESENT',
-      })),
+      records: students.map((s) => {
+        const saved = savedMarks.get(s.studentId);
+        return {
+          studentId: s.studentId,
+          status: activeDraft?.marks[s.studentId] ?? saved?.status ?? 'PRESENT',
+          ...(saved?.notes ? { notes: saved.notes } : {}),
+        };
+      }),
     });
   };
 
@@ -533,11 +571,13 @@ export function AttendancePage() {
              * R341 D8 — re-keyed to the accent register (.btn.accent,
              * the pattern-library primary voice the rebuilt pages
              * speak; the hr-cta ember ring stays). */
-            className="btn accent hr-cta"
+            className="btn primary hr-cta"
             onClick={onSave}
-            disabled={!effectiveOfferingId || students.length === 0 || record.isPending}
+            disabled={!effectiveOfferingId || students.length === 0 || !attendanceReady || record.isPending}
           >
-            {record.isPending ? 'جارٍ الحفظ…' : 'حفظ السجلّ'}
+            {record.isPending
+              ? 'جارٍ الحفظ…'
+              : existingSession ? 'تحديث السجلّ' : 'حفظ السجلّ'}
           </button>
         }
       />
@@ -547,27 +587,19 @@ export function AttendancePage() {
           the 7:5 split as [02]/[03]. */}
       <SheetSection title="الجلسة" className="tpg-session">
         <div className="form-row-3">
-          <FormField label="المقرّر">
-            {/* r416: the attendance sheet is one record per (offering,
-                date) — the backend's `@@unique([offeringId, date])` upsert
-                replaces the whole session. Marks picked for another
-                offering (or another day) used to leak into the new
-                session's payload and silently pre-decide students' status
-                — the roster resets on both switches now. */}
-            <select
-              className="input"
-              value={effectiveOfferingId}
-              onChange={(e) => {
-                setOfferingId(e.target.value);
-                setStatusByStudent({});
-              }}
-            >
-              {offerings.length === 0 && <option value="">— لا توجد مقرّرات —</option>}
-              {offerings.map((o) => (
-                <option key={o.id} value={o.id}>{o.course.name} ({o.course.code} · {o.term})</option>
-              ))}
-            </select>
-          </FormField>
+          {/* r451 — the picker family's select (the ?offering= deep link
+              rides the same hook); the r416 per-session contract stays:
+              switching the offering clears the picked marks AND the
+              topic — a new session sheet, never an inherited one. */}
+          <OfferingPickerSelect
+            offerings={offerings}
+            effectiveOfferingId={effectiveOfferingId}
+            label="المقرّر"
+            onChange={(id) => {
+              setOfferingId(id);
+              setDraft(null);
+            }}
+          />
           {/* The hint sits OUTSIDE the label — a wrapping label would
               fold the hint into the input's accessible name (the
               15-h test suite pins the name to «تاريخ الجلسة»). */}
@@ -593,18 +625,38 @@ export function AttendancePage() {
                 setDateError(null);
                 /* r416: same per-session contract as the offering switch —
                    marks belong to (offering, date). */
-                setStatusByStudent({});
+                setDraft(null);
               }}
             />
           </FormField>
           <FormField label="الموضوع (اختياريّ)">
-            <input type="text" className="input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="مثال: مقدّمة في UML" />
+            <input
+              type="text" className="input" value={topic}
+              disabled={!effectiveOfferingId || !attendanceReady || record.isPending}
+              onChange={(e) => setDraft({ key: sessionKey, marks: activeDraft?.marks ?? {}, topic: e.target.value })}
+              placeholder="مثال: مقدّمة في UML"
+            />
           </FormField>
         </div>
         {dateError && (
           <div id="att-date-error" className="form-feedback fail tpg-feedback" role="alert">
             <Icon icon={AlertTriangle} size={16} />
             <span className="flex-1">{dateError}</span>
+          </div>
+        )}
+        {/* r451 — the session truth: this date already carries a saved
+            record. The sheet seeded itself from it (the roster shows the
+            recorded marks); the save replaces the whole session — the
+            teacher reads that BEFORE pressing, not after. */}
+        {existingSession && (
+          <div className="hr-note tpg-session-recorded" role="status">
+            <Icon icon={ClipboardCheck} size={16} aria-hidden="true" />
+            <span className="flex-1">
+              هذا التاريخ له سجلّ محفوظ ({countAr(existingSession.records.length, ['علامة واحدة', 'علامتان', 'علامات', 'علامة'])}
+              {existingSession.topic ? <> · الموضوع: <bdi>{existingSession.topic}</bdi></> : null}).
+              تحديث السجلّ سيستبدل علامات الجلسة كلّها.
+            </span>
+            <span className="hr-chip" data-tone="warn">مسجَّل سابقًا</span>
           </div>
         )}
       </SheetSection>
@@ -616,7 +668,9 @@ export function AttendancePage() {
         >
           {!effectiveOfferingId ? (
             <EmptyState title="لا توجد مقرّرات" description="" illustration="empty-courses" />
-          ) : stuQ.isPending ? (
+          ) : attQ.isError ? (
+            <ErrorState error={attQ.error} onRetry={() => void attQ.refetch()} />
+          ) : stuQ.isPending || attQ.isPending ? (
             <ListSkeleton rows={5} />
           ) : stuQ.isError ? (
             <ErrorState error={stuQ.error} onRetry={() => stuQ.refetch()} />
@@ -651,7 +705,7 @@ export function AttendancePage() {
                 </span>
               </div>
               {students.map((s) => {
-                const status = statusByStudent[s.studentId] ?? 'PRESENT';
+                const status = activeDraft?.marks[s.studentId] ?? savedMarks.get(s.studentId)?.status ?? 'PRESENT';
                 return (
                   <div key={s.studentId} className="list-row tpg-att-row">
                     <UserAvatar
@@ -673,7 +727,16 @@ export function AttendancePage() {
                             className={`att-toggle${on ? ' on' : ''}`}
                             data-tone={opt.tone}
                             aria-pressed={on}
-                            onClick={() => setStatusByStudent({ ...statusByStudent, [s.studentId]: opt.v })}
+                            /* r451 — the roster locks while the save is in
+                             * flight: mid-flight edits used to desync the
+                             * visible marks from the payload the retry
+                             * would send. */
+                            disabled={record.isPending}
+                            onClick={() => setDraft({
+                              ...activeDraft,
+                              key: sessionKey,
+                              marks: { ...activeDraft?.marks, [s.studentId]: opt.v },
+                            })}
                           >
                             {opt.label}
                           </button>
@@ -697,7 +760,9 @@ export function AttendancePage() {
             /* R305 DS: the honest hint rides the structured .hr-note
              * (was an inline-styled paragraph — r186 hygiene). */
             <p className="hr-note">اختر مقرّراً لعرض إحصائيّات جلساته.</p>
-          ) : stuQ.isPending ? (
+          ) : attQ.isError ? (
+            <p className="hr-note">تظهر إحصائيّات الجلسة بعد تحميل سجلّ الحضور.</p>
+          ) : stuQ.isPending || attQ.isPending ? (
             <div className="flex-col gap-4" aria-busy="true" aria-live="polite">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} aria-hidden>
@@ -709,6 +774,11 @@ export function AttendancePage() {
                 </div>
               ))}
             </div>
+          ) : stuQ.isError ? (
+            /* r451 — the stats card follows the roster's story: a dead
+             * roster request used to leave the stats card narrating
+             * «لا طلاب في هذا المقرّر بعد» beside the roster's error. */
+            <ErrorState error={stuQ.error} onRetry={() => stuQ.refetch()} />
           ) : students.length === 0 ? (
             /* r351 A2 (Q3): empty-state prose retired — the title speaks. */
             <EmptyState icon={ClipboardCheck} title="لا طلاب في هذا المقرّر بعد" description="" illustration="empty-list" />
@@ -735,15 +805,19 @@ export function AttendancePage() {
               </div>
             </div>
           )}
-          {record.isError && (
+          {/* r451 — the banners follow their session: a save attempted
+              for (offering, date) speaks only while THAT session is on
+              the sheet (the old «لهذا التاريخ» line outlived its own
+              save across offering/date switches). */}
+          {record.isError && attemptedKey === sessionKey && (
             <div className="form-feedback fail tpg-feedback" role="alert">
               <Icon icon={AlertTriangle} size={16} />
               <span className="flex-1">
-                {apiErrorMessage(record.error, 'تعذَّر حفظ سجلّ الحضور.')} أعد المحاولة بالضغط على «حفظ السجلّ».
+                {apiErrorMessage(record.error, 'تعذَّر حفظ سجلّ الحضور.')} أعد المحاولة بالضغط على «{existingSession ? 'تحديث السجلّ' : 'حفظ السجلّ'}».
               </span>
             </div>
           )}
-          {record.isSuccess && (
+          {record.isSuccess && attemptedKey === sessionKey && (
             <div className="form-feedback ok tpg-feedback" role="status">
               <Icon icon={CheckCircle2} size={16} />
               <span>تمّ حفظ سجلّ الحضور لهذا التاريخ.</span>
@@ -1008,6 +1082,23 @@ function SemesterGradeEntry({
      save («تراجع» restores the exact drafts and re-sends nothing). */
   const inputRefs = useRef<Map<string, HTMLInputElement>>(new Map());
 
+  /* r451 — the draft leak closed (the r416 attendance contract, write
+   * side): drafts/rowErrors/cursor are keyed by studentId and kind, so
+   * a student enrolled in two offerings used to inherit the OTHER
+   * course's unsaved edits and scale, and dirty rows silently saved
+   * into the newly picked offering. Everything resets when the
+   * offering changes — the kind selection deliberately survives (the
+   * same assessment kind across sections is the common sweep). */
+  useEffect(() => {
+    setDrafts({});
+    setRowErrors({});
+    setFormError(null);
+    setCursor([0, 0]);
+    setMaxScore('100');
+    setWeight('10');
+    setScaleTouched(false);
+  }, [offeringId]);
+
   const students = useMemo(() => studentsQ.data ?? [], [studentsQ.data]);
   const pending = upsert.isPending;
 
@@ -1124,7 +1215,14 @@ function SemesterGradeEntry({
   const weightInvalid = weight.trim() === '' || Number.isNaN(weightVal)
     || !Number.isInteger(weightVal) || weightVal < 0 || weightVal > 100;
 
+  /* A result from a previous offering must never change the current draft. */
+  const currentOffering = useRef(offeringId);
+  useEffect(() => {
+    currentOffering.current = offeringId;
+  }, [offeringId]);
+
   const onSave = async () => {
+    if (!offeringId || pending || gradesQ.isPending || gradesQ.isError) return;
     if (maxInvalid) {
       /* r395 round-0c #42 — the range operands ride the bidi isolation
          (the waṣl + digits reorder across the RTL boundary: «100g 1 و…»). */
@@ -1174,6 +1272,7 @@ function SemesterGradeEntry({
     const savedDrafts = { ...drafts };
     try {
       await upsert.mutateAsync({ grades: savedPayload });
+      if (currentOffering.current !== offeringId) return;
       /* Landed: the drafts clear (the prefills now come from the
        * invalidated grades read) and the scale adoption re-arms — the
        * stored rows are the truth again. */
@@ -1188,6 +1287,7 @@ function SemesterGradeEntry({
         action: {
           label: 'تراجع',
           onClick: () => {
+            if (currentOffering.current !== offeringId) return;
             setDrafts(savedDrafts);
             toast.info('استُعيدت مسودّة ما قبل الحفظ — لم تُرسَل أيّ تعديلات.', { title: 'تراجع' });
           },
@@ -1210,6 +1310,15 @@ function SemesterGradeEntry({
        * sent; the prefill sentence retired (the table shows it). */
       aside={(
         <>
+          {/* r451 — the column's saved truth on the head rule: the
+              teacher discovers stored rows without scanning prefills
+              row by row. The dirty line beside it stays the save's
+              honest scope. */}
+          {(existingByKind.get(kind)?.length ?? 0) > 0 && (
+            <span className="sg-label">
+              {countAr(existingByKind.get(kind)!.length, ['درجة محفوظة واحدة لهذا النوع', 'درجتان محفوظتان لهذا النوع', 'درجات محفوظة لهذا النوع', 'درجة محفوظة لهذا النوع'])}
+            </span>
+          )}
           <span className="sg-label">
             {dirtyRows.length > 0
               ? countAr(dirtyRows.length, ['صف واحد غير محفوظ', 'صفان غير محفوظان', 'صفوف غير محفوظة', 'صفاً غير محفوظاً'])
@@ -1219,9 +1328,9 @@ function SemesterGradeEntry({
             type="button"
             /* R305 DS: the section's ONE ember-flavored primary.
              * R341 D8 — accent register (the pattern-library primary). */
-            className="btn accent hr-cta"
+            className="btn primary hr-cta"
             onClick={() => void onSave()}
-            disabled={pending || !offeringId || students.length === 0}
+            disabled={pending || !offeringId || students.length === 0 || gradesQ.isPending || gradesQ.isError}
           >
             {pending ? 'جارٍ الحفظ…' : 'حفظ الدرجات'}
           </button>
@@ -2085,26 +2194,9 @@ export function StudentsListPage() {
  * strip (mono label + metric value + trend note) — the icon-card tile
  * grid was the template pattern the transformation retires. Skeleton
  * mirrors the strip's anatomy so the data-land swap doesn't move. */
-function StatStripSkeleton({ cells = 3 }: { cells?: number }) {
-  return (
-    <div className="stat-strip" aria-busy="true" aria-live="polite">
-      {Array.from({ length: cells }, (_, i) => (
-        <div key={i} className="stat-cell" aria-hidden>
-          <Skeleton width={70} height={11} />
-          <div style={{ marginBlock: 'var(--sp-1)' }}>
-            <Skeleton width={90} height={28} />
-          </div>
-          <Skeleton width={110} height={11} />
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function PerformancePage() {
   const { offsQ, offerings, effectiveOfferingId, setOfferingId, offering } = useOfferingPicker();
   const stuQ = useTeacherStudents(effectiveOfferingId || undefined);
-  const analytics = useOfferingAnalytics(effectiveOfferingId || undefined);
   const students = useMemo(() => stuQ.data ?? [], [stuQ.data]);
 
   // Derive the grade distribution from the SAME gradeBand the grades
@@ -2135,7 +2227,7 @@ export function PerformancePage() {
       <div className="page">
         {/* r351 A2 (Q3): header subtitle retired — the KPI band explains itself. */}
         <PageHeader icon={LineChart} title="الأداء والتحليل" />
-        <StatStripSkeleton />
+        <KpiBandSkeleton cells={3} />
         <CardSkeleton lines={5} />
       </div>
     );
@@ -2188,19 +2280,20 @@ export function PerformancePage() {
         /* r351 A2 (Q3): empty-state prose retired — the picker sits
          * directly above. */
         <EmptyState title="اختر مقرّراً" description="" illustration="empty-courses" />
-      ) : stuQ.isPending || analytics.isPending ? (
+      ) : stuQ.isPending ? (
         /* 5-C3 (A9 P2-2): bare spinner → the shapes that land — the
-           stat strip + the distribution card — so the data-land swap
+           KPI band + the distribution card — so the data-land swap
            doesn't move the page (A9 V1 measured the spinner→content
-           jump on this family). */
+           jump on this family). r451: the skeleton is the KpiBand's own
+           anatomy (the legacy .stat-strip mirror disagreed with what
+           resolves below), and the dead analytics gate is gone — its
+           data was never rendered, yet its failure blocked the page. */
         <>
-          <StatStripSkeleton />
+          <KpiBandSkeleton cells={3} />
           <CardSkeleton lines={5} />
         </>
       ) : stuQ.isError ? (
         <ErrorState error={stuQ.error} onRetry={() => stuQ.refetch()} />
-      ) : analytics.isError ? (
-        <ErrorState message="تعذَّر تحميل مؤشّرات المقرّر" error={analytics.error} onRetry={() => analytics.refetch()} />
       ) : (
         <>
           {/* R359 (A3 · W2-c) — the ONE KpiBand: roster-derived pass
@@ -2344,13 +2437,19 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
   const effectiveOfferingId = offeringId || list[0]?.id || '';
 
   const onSubmit = async () => {
+    /* r451 — NaN closes the gate: `Number('abc') < 0` is false and
+     * `<= 0` is false, so a non-numeric weight/maxScore used to sail
+     * through and serialize as null. Same guard shape the semester
+     * grid's own scale validation speaks (Number.isNaN first). */
+    const weightVal = Number(weight);
+    const maxScoreVal = Number(maxScore);
     const err =
       !effectiveOfferingId ? 'اختر المقرّر أولاً.' :
       title.trim().length < 2 ? 'العنوان حرفان على الأقل.' :
       !dueAt ? 'حدّد الموعد النهائي للتسليم.' :
       Number.isNaN(Date.parse(dueAt)) ? 'قيمة الموعد النهائي غير صالحة.' :
-      Number(weight) < 0 || Number(weight) > 100 ? 'الوزن بين 0 و100.' :
-      Number(maxScore) <= 0 ? 'الدرجة العظمى أكبر من صفر.' :
+      Number.isNaN(weightVal) || weightVal < 0 || weightVal > 100 ? 'الوزن بين 0 و100.' :
+      Number.isNaN(maxScoreVal) || maxScoreVal <= 0 ? 'الدرجة العظمى أكبر من صفر.' :
       null;
     setValidationError(err);
     if (err) return;
@@ -2361,8 +2460,8 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
         description: description.trim() || undefined,
         type,
         dueAt: new Date(dueAt).toISOString(),
-        weight: Number(weight),
-        maxScore: Number(maxScore),
+        weight: weightVal,
+        maxScore: maxScoreVal,
       });
       toast.success('أُنشئ الواجب وسيظهر لطلاب المقرّر فوراً.', { title: 'تمّ الإنشاء' });
       onClose();
@@ -2514,16 +2613,9 @@ export function AssignmentsPage() {
   const [gradeTarget, setGradeTarget] = useState<GradeTarget | null>(null);
   const [creating, setCreating] = useState(false);
 
-  /* The queue group header carries the assignment's due date (VLM
-   * residue, re-measured valid): urgency context per group, from the
-   * same assignment rows the fallback ceiling lookup uses. */
-  const dueFor = useCallback((title: string, courseCode?: string) => {
-    const match = (q.data ?? []).find(
-      (a) => a.title === title && (!courseCode || a.course.code === courseCode),
-    );
-    return match?.dueAt;
-  }, [q.data]);
-
+  /* r451 — the queue group header carries the assignment's due date
+   * (urgency context per group) — now from the queue row itself (the
+   * backend projects assignment.dueAt), never a ledger title-match. */
   const pending = useMemo(
     () => queueToPending(pendingQ.data ?? []),
     [pendingQ.data],
@@ -2663,7 +2755,6 @@ export function AssignmentsPage() {
         isError={pendingQ.isError}
         error={pendingQ.error}
         onRetry={() => pendingQ.refetch()}
-        dueFor={dueFor}
         onGrade={(target) => setGradeTarget(target)}
       />
 
@@ -2717,6 +2808,10 @@ interface GradeTarget {
   courseCode?: string;
   maxScore?: number;
   submittedAt: string;
+  /* r451 — the queue row's own assignment deadline: the group header
+   * no longer guesses it by title-matching the ledger (two same-titled
+   * assignments across terms used to inherit the first match's date). */
+  dueAt?: string;
   /** LATE submissions (the queue row's status) — drives the «متأخر» chip
    *  on the row. Never folded into assignmentTitle: groupPending keys
    *  by title. */
@@ -2743,6 +2838,7 @@ function queueToPending(rows: PendingSubmissionRow[]): GradeTarget[] {
     courseCode: r.assignment.offering.course.code,
     maxScore: r.assignment.maxScore,
     submittedAt: r.submittedAt,
+    dueAt: r.assignment.dueAt,
     late: r.status === 'LATE',
     textAnswer: r.textAnswer,
     fileUrl: r.fileUrl,
@@ -2765,10 +2861,15 @@ interface QueueGroup {
   rows: GradeTarget[];
 }
 
-function groupPending(pending: GradeTarget[], dueFor: (title: string, courseCode?: string) => string | undefined): QueueGroup[] {
+/* r451 — the group key is the assignment's identity, not its display
+   name: title + code + the row's own dueAt. Two same-titled
+   assignments in different terms (or with different ceilings) stay
+   separate groups with their own dates, and the header date is the
+   rows' real deadline — no ledger title-match guesswork. */
+function groupPending(pending: GradeTarget[]): QueueGroup[] {
   const groups: QueueGroup[] = [];
   for (const p of pending) {
-    const key = `${p.assignmentTitle}·${p.courseCode ?? ''}`;
+    const key = `${p.assignmentTitle}·${p.courseCode ?? ''}·${p.dueAt ?? ''}`;
     const existing = groups.find((g) => g.key === key);
     if (existing) {
       existing.rows.push(p);
@@ -2779,7 +2880,7 @@ function groupPending(pending: GradeTarget[], dueFor: (title: string, courseCode
         assignmentTitle: p.assignmentTitle,
         courseCode: p.courseCode,
         maxScore: p.maxScore,
-        dueAt: dueFor(p.assignmentTitle, p.courseCode),
+        dueAt: p.dueAt,
         rows: [p],
       });
     }
@@ -2793,7 +2894,6 @@ function NeedsReviewCard({
   isError,
   error,
   onRetry,
-  dueFor,
   onGrade,
 }: {
   pending: GradeTarget[];
@@ -2801,10 +2901,9 @@ function NeedsReviewCard({
   isError: boolean;
   error: unknown;
   onRetry: () => void;
-  dueFor: (title: string, courseCode?: string) => string | undefined;
   onGrade: (target: GradeTarget) => void;
 }) {
-  const groups = useMemo(() => groupPending(pending, dueFor), [pending, dueFor]);
+  const groups = useMemo(() => groupPending(pending), [pending]);
 
   /* R359 (A3 · W2-c) — the queue LEDGER columns. The old card was "a
    * half-built table" (the VLM verdict): orphaned تصحيح buttons,
@@ -2866,6 +2965,10 @@ function NeedsReviewCard({
           {pending.length === 0
             ? 'لا تسليمات بانتظار درجتك'
             : countAr(pending.length, ['تسليم واحد بانتظار درجتك', 'تسليمان بانتظار درجتك', 'تسليمات بانتظار درجتك', 'تسليماً بانتظار درجتك'])}
+          {/* r451 — the queue's ceiling is named when it binds: the
+              endpoint ships the oldest 100 (PENDING_QUEUE_TAKE on the
+              backend); a queue that long used to read as complete. */}
+          {pending.length >= 100 ? ' · يُعرَض أول 100 بالترتيب' : ''}
         </span>
       }
       pad="none"

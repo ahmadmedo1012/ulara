@@ -40,7 +40,7 @@
     line-height: var(--w-lh-h2);
     color: var(--w-ink);
     padding-block-end: var(--w-s2);
-    border-block-end: 2px solid var(--w-amber);
+    border-block-end: 2px solid var(--w-royal);
     display: inline-block;
   }
   .wsg-grid {
@@ -96,8 +96,8 @@
     inline-size: 72px;
     block-size: 48px;
     border-radius: var(--w-r-sm);
-    background: var(--w-amber);
-    border: 1px solid var(--w-amber-deep);
+    background: var(--w-royal);
+    border: 1px solid var(--w-royal-deep);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
     transition: transform var(--w-dur-base) var(--w-ease-spring), box-shadow var(--w-dur-base) var(--w-ease-spring);
   }
@@ -166,13 +166,13 @@
     gap: var(--w-s3);
     flex-wrap: wrap;
     padding-block-end: var(--w-s3);
-    border-block-end: 2px solid var(--w-amber);
+    border-block-end: 2px solid var(--w-royal);
   }
   .r323d-idx {
     font-family: var(--font-mono);
     font-size: var(--w-fs-caption);
     font-weight: 700;
-    color: var(--w-amber-deep);
+    color: var(--w-royal-deep);
   }
   .r323d-title {
     font-size: var(--w-fs-h3);
@@ -224,7 +224,7 @@
   .r323d-chip-dot { inline-size: 8px; block-size: 8px; border-radius: var(--w-r-pill); }
   .r323d-chip-dot--hollow { box-shadow: inset 0 0 0 2px var(--w-ink-3); background: transparent; }
   .r323d-chip-dot--ink { background: var(--w-ink); }
-  .r323d-chip-dot--signal { background: var(--w-amber); }
+  .r323d-chip-dot--signal { background: var(--w-royal); }
 
   .r323d-axis {
     display: flex;
@@ -238,8 +238,8 @@
   .r323d-marker {
     inline-size: 10px;
     block-size: 10px;
-    background: var(--w-amber);
-    border: 2px solid var(--w-amber-deep);
+    background: var(--w-royal);
+    border: 2px solid var(--w-royal-deep);
     border-radius: 2px;
   }
 
@@ -272,7 +272,7 @@
     display: grid;
     place-items: center;
     border-radius: var(--w-r-pill);
-    background: var(--w-amber);
+    background: var(--w-royal);
     color: var(--w-ink);
     border: none;
     cursor: pointer;

@@ -1,121 +1,129 @@
-/* ULARA WORLD CONTRACT v1
+/* ULARA WORLD CONTRACT v2 — the blue-led redesign canon
    Path: frontend/src/styles/tokens/world-contract.css
-   IDENTICAL, byte for byte, in all four lanes (git merges identical additions cleanly).
-   Only lane 1 may extend it later (additive). Dark selector: if the repo uses a different
-   dark-theme hook than [data-theme="dark"], change ONLY the selector, never a name. */
+   ────────────────────────────────────────────────────────────────────
+   v2 (the shared-foundation redesign): the contract KEEPS every name
+   of v1 (the name is the API — consumers never break) and re-keys the
+   values to the new art direction:
+
+   · TWO THEATRES. Warm paper and deep brown ink in light mode. Dark
+     mode uses a blue-black ground with stepped navy surfaces. Their
+     operational colors come from the generated --op-* palette.
+   · ONE ROYAL SIGNAL. --w-royal (#2540D9 light · #8AA0FF dark) is the
+     single brand accent: primary actions, active navigation, links,
+     focus, chart-1. The v1 orange (--w-amber) is DEMOTED to the
+     warning/status family — its values are preserved verbatim (they
+     are measured and pinned; only its brand seats were retired).
+   · NEW v2 names (additive; v1 names untouched):
+     --w-royal-deep is the hover/text rung; --w-ink-on-royal is the
+     theme-specific label on a royal fill.
+   · SOFT-PRECISE RADII. The v1 zero ladder re-keys to 4/6/8/12/16 +
+     the pill: chrome stays architectural, controls get their corner.
+   · COOL ELEVATION. The hairline-first law stays; the shadow ladder
+     returns as a restrained cool-blue lift (surface → floating).
+   · Press recipes re-keyed to the royal fill; the ink button keeps
+     the v1 recipe shape. Motion tokens untouched (LIFE v1 canon).
+
+   Identity law unchanged: Arabic-first, Lucide via Icon.tsx, zero
+   letter-spacing on Arabic, Western digits, logical properties.
+   Dark selector: [data-theme="dark"]; change ONLY the selector, never
+   a name.
+   ══════════════════════════════════════════════════════════════════ */
 :root {
-  /* paper and ink */
-  --w-paper: #f5f5ed;   --w-paper-2: #e2e2d9;   --w-paper-3: #dddddd;
-  /* r410: the surface reseat moves HOME (was re-forced in world/fixes.css
-     §8): #ffffff is the shipped paper-adjacent card ground — the pure
-     #FFFFFF never survived the fix round, so the contract carries the
-     measured truth. Dark keeps #282828 (identical to the old reseat). */
-  --w-surface: #ffffff; --w-surface-2: #ffffff;
-  --w-ink: #282828;     --w-ink-2: #414140;     --w-ink-3: #626260;
-  /* r401 integrator: --w-ink-3 was re-keyed #76728F → #6F6B8A (4.70:1) on
-     paper in the r401 notes, but the SHIPPED value is #626260 (5.39:1 on
-     paper, measured — one step darker, still the AA body/meta text seat;
-     --neutral-500/--text-muted alias to it). Dark keeps #72726f (6.38:1). */
-  --w-line: rgb(30 26 60 / 0.10);  --w-line-strong: rgb(30 26 60 / 0.18);
-  /* signals */
+  /* Operational canvas and ink. Generated variables flip with data-theme;
+     these aliases retain the existing component API in both themes. */
+  --w-paper: var(--op-canvas); --w-paper-2: var(--op-inset); --w-paper-3: var(--op-recess);
+  --w-surface: var(--op-panel); --w-surface-2: var(--op-raised);
+  --w-ink: var(--op-ink); --w-ink-2: var(--op-secondary); --w-ink-3: var(--op-muted);
+  --w-line: rgb(23 42 84 / 0.10);  --w-line-strong: rgb(23 42 84 / 0.17);
+  /* signals — the amber family: WARNING/STATUS only since v2 (its
+     v1 values are preserved verbatim; the brand seats moved to royal).
+     Amber TEXT ≥4.5:1 measured: light #a32400 = 6.14:1, dark #fa3600 = 8.28:1. */
   --w-amber: #fa3600;   --w-amber-deep: #a32400; --w-amber-soft: #fde0d6;
-  /* r401 integrator: the AA amber TEXT seats (the signal amber #fa3600 is 2.2:1 on paper —
-     never for text). TEXT ≥4.5:1 measured: light #c43e16 = 6.14:1, dark #fa3600 = 8.28:1.
-     HOVER = the amber text/link hover rung (light darkens, dark brightens). */
   --w-amber-text: #a32400;  --w-amber-hover: #a32400;
-  /* r401 integrator: the theme-stable READABLE ink ON the amber fill
-     (--accent-fg / --text-on-accent ride this). --w-ink flips per theme,
-     so in dark it resolves #f5f5ed on amber ≈ 1.74:1 — invisible. The
-     amber fill is near-identical in both themes, so its text ink is one
-     constant: light ink #282828 on light amber = 7.57:1, on dark amber
-     #f15534 = 8.35:1. */
+  /* the theme-stable READABLE ink ON the amber fill (warning fills
+     keep the v1 law — one constant, both themes, ≥7.5:1). */
   --w-ink-on-amber: #121212;
-  /* r427 (GLM): the deep-band stage register — the r422→r424 landing
-     story's dark theatre (pillars deep bands, their cream type, glass
-     hairlines and glow shadows). The values are the shipped literals,
-     now named so every consumer flows through the token system; the
-     alpha variants ride color-mix(in srgb, var(--x) N%, transparent)
-     at the consumer, which computes to the exact shipped color. */
-  --w-deep-1: #211a45;  --w-deep-2: #171233;  --w-deep-3: #120e29;
-  --w-deep-4: #262052;  --w-deep-5: #1b1538;
+  /* the deep-band stage register (the landing's dark theatre),
+     re-keyed to the blue-navy family so the public stage and the app
+     speak one hue. Alpha variants ride color-mix(in srgb, var(--x) N%,
+     transparent) at the consumer. */
+  --w-deep-1: #1A2440;  --w-deep-2: #121A30;  --w-deep-3: #0C1222;
+  --w-deep-4: #202C4F;  --w-deep-5: #161F3A;
   --w-cream: #f7f0e1;   --w-cream-soft: #f3ecdd;
   --w-amber-bright: #ffc65c;
   --w-white: #ffffff;   /* the glass overlays' pure white (the press rungs carry the same literal) */
-  --w-void: #050218;    /* the deep-band glow/elevation shadow tone */
-  --w-royal: #2540D9;   --w-royal-soft: #E4E9FF;          /* links and info only */
+  --w-void: #050B1A;    /* the deep-band glow/elevation shadow tone */
+  /* Royal links, actions and selected surfaces share the generated
+     palette. The luminous band accent stays light in both themes. */
+  --w-royal: var(--op-action); --w-royal-deep: var(--op-action-hover); --w-royal-soft: var(--op-selected);
+  --w-royal-lum: #A7B7FF;
+  --w-ink-on-royal: var(--op-on-action);
   --w-ok: #1F8F5F;      --w-ok-soft: #DDF3E8;
   --w-ok-text: #14684A;
   --w-danger: #C23A3A;  --w-danger-soft: #FBE3E1;
-  /* r410: the AA danger TEXT twin — completes the signal-tier pattern the
-     contract already set for amber/ok (--w-amber-text / --w-ok-text): the
-     raw --w-danger #C23A3A measures 4.34:1 on the danger-soft chip ground
-     (sub-AA for the 11–13px badge labels); the text twin clears AA on
-     both grounds in both themes, measured:
-     light #9E2F2F = 6.72:1 on paper / 5.9:1 on danger-soft;
-     dark  #F0807F = 6.39:1 on surface / 5.82:1 on danger-soft. */
   --w-danger-text: #9E2F2F;
-  /* decorative shape palette (never for text) */
-  --w-shape-peach: #fde0d6; --w-shape-mint: #e2e2d9; --w-shape-lilac: #fde0d6;
-  --w-shape-sky: #E4E9FF;   --w-shape-sun: #FDE8C4;  --w-shape-ink: #282828;
-  /* radii */
-  --w-r-xs: 4px; --w-r-sm: 0px; --w-r-md: 0px; --w-r-lg: 0px; --w-r-xl: 0px; --w-r-pill: 9999px;
+  /* decorative shape palette (never for text) — v2: the warm peach pole
+     re-keys to the cool periwinkle wash so the landing cards, the hero
+     stage wash and the illustration seats speak the one blue family;
+     --w-amber-soft (the WARNING chip ground) keeps its v1 value. */
+  --w-shape-peach: #DFE7FF; --w-shape-mint: #e2e2d9; --w-shape-lilac: #DFE7FF;
+  --w-shape-sky: #E4E9FF;   --w-shape-sun: #FDE8C4;  --w-shape-ink: #10192B;
+  /* radii — v2 soft-precise ladder (v1 was the zero ladder) */
+  --w-r-xs: 4px; --w-r-sm: 6px; --w-r-md: 8px; --w-r-lg: 12px; --w-r-xl: 16px; --w-r-pill: 9999px;
   /* spacing, 4 px base */
   --w-s1: 4px; --w-s2: 8px; --w-s3: 12px; --w-s4: 16px; --w-s5: 24px; --w-s6: 32px;
   --w-s7: 48px; --w-s8: 64px; --w-s9: 96px; --w-s10: 128px;
   /* type scale (Arabic leading is generous on purpose).
-     r401 integrator — ONE ROOT ANCHOR: the rungs move from rem to px/floor
-     (the repo's own convention) with IDENTICAL computed values to the old
-     16px-root reading (1rem → 16px …), so the world contract holds ONE size
-     truth on every page regardless of the app fluid root (tokens.css §R313).
-     The vw clamps keep the same midpoint ratios as before. */
+     ONE ROOT ANCHOR: the rungs are px/floor with the same computed
+     values the v1 contract carried; the vw clamps keep their midpoint
+     ratios. */
   --w-fs-caption: 13px; --w-lh-caption: 1.7;
   --w-fs-body: 16px;    --w-lh-body: 1.8;
   --w-fs-lead: 19px;    --w-lh-lead: 1.7;
   --w-fs-h4: 22px;      --w-lh-h4: 1.45;
   --w-fs-h3: 28px;      --w-lh-h3: 1.4;
-  /* the app-frame masthead rung (lane-3 request): between h3 and h2 */
+  /* the app-frame masthead rung: between h3 and h2 */
   --w-fs-masthead: clamp(28px, 2.4vw, 34px); --w-lh-masthead: 1.35;
   --w-fs-h2: clamp(28px, 3.4vw, 40px);  --w-lh-h2: 1.35;
   --w-fs-h1: clamp(34px, 5vw, 56px);    --w-lh-h1: 1.3;
   --w-fs-display: clamp(44px, 7.5vw, 88px); --w-lh-display: 1.3;
-  /* elevation */
-  --w-shadow-1: 0 1px 0 rgb(30 26 60 / 0.04), 0 6px 18px -10px rgb(30 26 60 / 0.18);
-  --w-shadow-2: 0 2px 0 rgb(30 26 60 / 0.04), 0 18px 36px -18px rgb(30 26 60 / 0.28);
-  --w-shadow-3: 0 30px 60px -24px rgb(30 26 60 / 0.34);
-  /* motion: ONE family */
+  /* elevation — the v2 cool lift. Hairlines still carry the flat
+     rhythm; these rungs add the surface→floating depth cue. */
+  --w-shadow-1: 0 1px 2px rgb(16 25 43 / 0.05), 0 4px 14px -6px rgb(16 25 43 / 0.10);
+  --w-shadow-2: 0 1px 2px rgb(16 25 43 / 0.06), 0 12px 32px -12px rgb(16 25 43 / 0.16);
+  --w-shadow-3: 0 2px 6px rgb(16 25 43 / 0.07), 0 28px 64px -24px rgb(16 25 43 / 0.24);
+  /* motion: ONE family (LIFE v1 canon — unchanged) */
   --w-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --w-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --w-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);   /* press release only */
   --w-dur-instant: 90ms; --w-dur-fast: 160ms; --w-dur-base: 260ms; --w-dur-slow: 420ms; --w-dur-scene: 700ms;
-  /* tactile press recipe (primary = ink button, accent = amber button, quiet = white button) */
-  --w-press-primary: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -3px 0 rgb(0 0 0 / 0.45), 0 0 0 1px var(--w-ink), 0 14px 24px -14px rgb(30 26 60 / 0.5);
-  --w-press-accent:  inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -3px 0 var(--w-amber-deep), 0 0 0 1px var(--w-amber-deep), 0 14px 24px -14px rgb(184 104 10 / 0.5);
-  --w-press-quiet:   inset 0 -4px 0 rgb(30 26 60 / 0.07), 0 0 0 1px var(--w-line-strong), 0 12px 22px -14px rgb(30 26 60 / 0.3);
-  --w-press-down:    inset 0 -1px 0 rgb(0 0 0 / 0.35), 0 0 0 1px var(--w-ink), 0 4px 8px -6px rgb(30 26 60 / 0.4);
+  /* tactile press recipe (primary = ink button, accent = royal button, quiet = surface button) */
+  --w-press-primary: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -3px 0 rgb(0 0 0 / 0.45), 0 0 0 1px var(--w-ink), 0 14px 24px -14px rgb(16 25 43 / 0.5);
+  --w-press-accent:  inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -3px 0 var(--w-royal-deep), 0 0 0 1px var(--w-royal-deep), 0 14px 24px -14px rgb(37 64 217 / 0.55);
+  --w-press-quiet:   inset 0 -4px 0 rgb(23 42 84 / 0.07), 0 0 0 1px var(--w-line-strong), 0 12px 22px -14px rgb(16 25 43 / 0.3);
+  --w-press-down:    inset 0 -1px 0 rgb(0 0 0 / 0.35), 0 0 0 1px var(--w-ink), 0 4px 8px -6px rgb(16 25 43 / 0.4);
   --w-press-travel: 2px;
   --w-ring: 0 0 0 3px var(--w-paper), 0 0 0 5px var(--w-royal);
   --w-touch: 44px; --w-control-h: 48px;
 }
 :root[data-theme="dark"] {
-  --w-paper: #1a1a1a;   --w-paper-2: #1f1f1f;   --w-paper-3: #2a2a2a;
-  --w-surface: #282828; --w-surface-2: #2a2a2a;
-  --w-ink: #f5f5ed;     --w-ink-2: #b3b3af;     --w-ink-3: #9a9a96;  /* mobile round7 AA fix */
-  --w-line: rgb(245 239 226 / 0.12); --w-line-strong: rgb(245 239 226 / 0.22);
+  /* Only non-operational palette exceptions need a second declaration. */
+  --w-line: rgb(214 226 255 / 0.11); --w-line-strong: rgb(214 226 255 / 0.19);
   --w-amber: #f15534;   --w-amber-deep: #fa3600; --w-amber-soft: #2a1510;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
   --w-amber-text: #ff8a5c;  --w-amber-hover: #ff9e78;
-  /* r401 integrator: the theme-stable readable ink on the amber fill
-     (see the light block — one constant, both themes, ≥7.5:1). */
   --w-ink-on-amber: #121212;
-  --w-royal: #8AA0FF;   --w-royal-soft: #232A5C;
+  --w-deep-1: #141B31;  --w-deep-2: #0E1425;  --w-deep-3: #0A0F1C;
+  --w-deep-4: #1A2340;  --w-deep-5: #111830;
   --w-ok: #5CCB98;      --w-ok-soft: #123626;
   --w-ok-text: #7FE0B4;
   --w-danger: #F0807F;  --w-danger-soft: #3D1D1D;
-  --w-danger-text: #F0807F;  /* r410: the dark danger TEXT twin (6.39:1 on surface, 5.82:1 on soft — measured; the signal itself is already AA-capable here, mirroring how dark --w-amber-text reuses the light signal) */
-  --w-shadow-1: 0 1px 0 rgb(0 0 0 / 0.3), 0 6px 18px -10px rgb(0 0 0 / 0.6);
-  --w-shadow-2: 0 2px 0 rgb(0 0 0 / 0.3), 0 18px 36px -18px rgb(0 0 0 / 0.7);
-  --w-shadow-3: 0 30px 60px -24px rgb(0 0 0 / 0.8);
-  --w-press-primary: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -3px 0 rgb(30 26 60 / 0.25), 0 0 0 1px var(--w-ink), 0 14px 24px -14px rgb(0 0 0 / 0.7);
+  --w-danger-text: #F0807F;
+  --w-shadow-1: 0 1px 2px rgb(2 6 16 / 0.5), 0 4px 14px -6px rgb(2 6 16 / 0.5);
+  --w-shadow-2: 0 1px 2px rgb(2 6 16 / 0.55), 0 12px 32px -12px rgb(2 6 16 / 0.6);
+  --w-shadow-3: 0 2px 6px rgb(2 6 16 / 0.6), 0 28px 64px -24px rgb(2 6 16 / 0.7);
+  --w-press-primary: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -3px 0 rgb(23 42 84 / 0.25), 0 0 0 1px var(--w-ink), 0 14px 24px -14px rgb(0 0 0 / 0.7);
   --w-press-quiet: inset 0 -4px 0 rgb(0 0 0 / 0.35), 0 0 0 1px var(--w-line-strong), 0 12px 22px -14px rgb(0 0 0 / 0.6);
+  --w-press-accent: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -3px 0 rgb(11 16 27 / 0.5), 0 0 0 1px rgb(11 16 27 / 0.4), 0 14px 24px -14px rgb(0 0 0 / 0.7);
   --w-ring: 0 0 0 3px var(--w-paper), 0 0 0 5px var(--w-royal);
 }
 @media (prefers-reduced-motion: reduce) {

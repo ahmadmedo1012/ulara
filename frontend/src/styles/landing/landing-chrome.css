@@ -25,7 +25,7 @@
   inset-block-end: 2px;
   block-size: 2px;
   border-radius: 0;
-  background: var(--w-amber);
+  background: var(--w-royal);
   transform: scaleX(1);
   transform-origin: inline-start;
 }
@@ -38,7 +38,7 @@
     inset-block-end: 2px;
     block-size: 2px;
     border-radius: 0;
-    background: var(--w-amber);
+    background: var(--w-royal);
     transform: scaleX(0);
     transform-origin: inline-start;
     /* r415: the token finally exists — --life-dur-3 was never defined

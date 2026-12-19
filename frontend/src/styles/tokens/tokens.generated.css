@@ -98,6 +98,20 @@
 
     /* Role tokens — components consume these */
     --bg: var(--paper-2);
+    --op-canvas: #F5F1E8;
+    --op-inset: #EEE8DB;
+    --op-recess: #E8E0D1;
+    --op-panel: #FFFFFF;
+    --op-raised: #FBF8F1;
+    --op-ink: #262019;
+    --op-secondary: #50473B;
+    --op-muted: #655D51;
+    --op-action: #2540D9;
+    --op-action-hover: #1B30B0;
+    --op-on-action: #FFFFFF;
+    --op-selected: #E4E9FF;
+    --op-warning-ink: #8A4E05;
+    --op-warning-fill: #FDE8C4;
     --surface: var(--paper-0);
     --surface-1: var(--paper-0);
     --surface-2: var(--paper-2);
@@ -185,6 +199,20 @@
 
     /* Role tokens — components consume these */
     --bg: var(--paper-2);
+    --op-canvas: #131723;
+    --op-inset: #171E2C;
+    --op-recess: #222D41;
+    --op-panel: #1B2232;
+    --op-raised: #222D41;
+    --op-ink: #F5F1E8;
+    --op-secondary: #D4DAE6;
+    --op-muted: #ADB8CC;
+    --op-action: #8AA0FF;
+    --op-action-hover: #A7B7FF;
+    --op-on-action: #131723;
+    --op-selected: #2A365E;
+    --op-warning-ink: #FFB55C;
+    --op-warning-fill: #3A2A10;
     --surface: var(--paper-0);
     --surface-1: var(--paper-0);
     --surface-2: var(--paper-1);

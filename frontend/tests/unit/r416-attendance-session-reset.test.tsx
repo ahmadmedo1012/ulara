@@ -31,6 +31,11 @@ const mocks = vi.hoisted(() => ({
     },
   ],
   record: { mutate: vi.fn(), isPending: false, isError: false },
+  /* r451 — the session READ the sheet now consumes (GET /offerings/:id/
+   * attendance). Empty by default: the leak suites run against an
+   * unrecorded date, exactly the pre-read behavior. The seeding suite
+   * below repoints this object per test. */
+  sessions: { data: [] as unknown[], isPending: false, isError: false, error: null, refetch: vi.fn() },
 }));
 
 vi.mock('../../src/hooks/useResources', () => ({
@@ -54,9 +59,11 @@ vi.mock('../../src/hooks/useResources', () => ({
     refetch: vi.fn(),
   }),
   useRecordAttendance: () => mocks.record,
+  useOfferingAttendance: () => mocks.sessions,
 }));
 
 import { AttendancePage } from '../../src/pages/teacher/TeacherPages';
+import { tripoliDayKey } from '../../src/lib/calendar';
 
 function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -77,6 +84,7 @@ const summaryValue = (label: string) => {
 
 beforeEach(() => {
   mocks.record = { mutate: vi.fn(), isPending: false, isError: false };
+  mocks.sessions = { data: [], isPending: false, isError: false, error: null, refetch: vi.fn() };
 });
 
 describe('r416 — attendance marks reset on the session switches (T-D3)', () => {
@@ -135,5 +143,117 @@ describe('r416 — attendance marks reset on the session switches (T-D3)', () =>
       expect(summaryValue('حاضر')).toBe('2');
       expect(summaryValue('متأخّر')).toBe('0');
     });
+  });
+});
+
+/* r451 — the sheet reads the sessions it writes. A recorded session for
+ * the picked (offering, date) seeds the roster from the recorded marks
+ * (editing yesterday's session starts from the truth, not an implicit
+ * all-PRESENT) and names the overwrite BEFORE the save, since the
+ * backend's @@unique([offeringId, date]) upsert replaces the session. */
+describe('r451 — a recorded session seeds its sheet and names the overwrite', () => {
+  const todayKey = () => tripoliDayKey(new Date());
+
+  it('blocks editing and saving until the recorded attendance request completes', () => {
+    mocks.sessions.isPending = true;
+    renderPage();
+    expect(screen.queryByRole('group', { name: 'حضور آمنة العبيدي' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'حفظ السجلّ' })).toBeDisabled();
+    expect(screen.getByLabelText('الموضوع (اختياريّ)')).toBeDisabled();
+    expect(mocks.record.mutate).not.toHaveBeenCalled();
+  });
+
+  it('keeps existing attendance notes when changing a mark', () => {
+    mocks.sessions.data = [{
+      id: 'sess-notes', date: `${todayKey()}T00:00:00.000Z`, topic: null,
+      records: [{ studentId: 's1', status: 'ABSENT', notes: 'بعذر طبي' }],
+    }];
+    renderPage();
+    const group = screen.getByRole('group', { name: 'حضور آمنة العبيدي' });
+    fireEvent.click(within(group).getByRole('button', { name: 'بعذر' }));
+    fireEvent.click(screen.getByRole('button', { name: 'تحديث السجلّ' }));
+    expect(mocks.record.mutate).toHaveBeenCalledWith(expect.objectContaining({
+      records: [
+        { studentId: 's1', status: 'EXCUSED', notes: 'بعذر طبي' },
+        { studentId: 's2', status: 'PRESENT' },
+      ],
+    }));
+  });
+
+  it('seeds the recorded marks, shows the recorded note, and the save button reads «تحديث السجلّ»', async () => {
+    mocks.sessions = {
+      data: [
+        {
+          id: 'sess-1',
+          date: `${todayKey()}T00:00:00.000Z`,
+          topic: 'مراجعة الفصل الثالث',
+          records: [
+            { studentId: 's1', status: 'ABSENT' },
+            { studentId: 's2', status: 'LATE' },
+          ],
+        },
+      ],
+      isPending: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    };
+    renderPage();
+
+    // The recorded marks ARE the sheet's starting truth — آمنة غائب،
+    // سالم متأخّر (not the implicit all-PRESENT the old sheet painted).
+    await waitFor(() => {
+      expect(summaryValue('غائب')).toBe('1');
+      expect(summaryValue('متأخّر')).toBe('1');
+    });
+
+    // The overwrite is named before the save, with the recorded count.
+    const note = screen.getByText(/سجلّ محفوظ/).closest('.hr-note') as HTMLElement;
+    expect(note).toHaveTextContent('علامتان');
+
+    expect(screen.getByRole('button', { name: 'تحديث السجلّ' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'حفظ السجلّ' })).toBeNull();
+  });
+
+  it('switching to an unrecorded date releases the seed — a fresh all-PRESENT sheet with a plain save', async () => {
+    mocks.sessions = {
+      data: [
+        {
+          id: 'sess-1',
+          date: `${todayKey()}T00:00:00.000Z`,
+          topic: null,
+          records: [{ studentId: 's1', status: 'ABSENT' }, { studentId: 's2', status: 'ABSENT' }],
+        },
+      ],
+      isPending: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    };
+    renderPage();
+
+    await waitFor(() => {
+      expect(summaryValue('غائب')).toBe('2');
+    });
+
+    fireEvent.change(screen.getByLabelText('تاريخ الجلسة'), { target: { value: '2030-01-01' } });
+
+    await waitFor(() => {
+      expect(summaryValue('حاضر')).toBe('2');
+      expect(summaryValue('غائب')).toBe('0');
+    });
+    expect(screen.queryByText('مسجَّل سابقًا')).toBeNull();
+    expect(screen.getByRole('button', { name: 'حفظ السجلّ' })).toBeInTheDocument();
+
+    // And the fresh sheet saves as a fresh session — no inherited mark.
+    fireEvent.click(screen.getByRole('button', { name: 'حفظ السجلّ' }));
+    await waitFor(() => {
+      expect(mocks.record.mutate).toHaveBeenCalledTimes(1);
+    });
+    const payload = mocks.record.mutate.mock.calls[0]![0];
+    expect(payload.records).toEqual([
+      { studentId: 's1', status: 'PRESENT' },
+      { studentId: 's2', status: 'PRESENT' },
+    ]);
   });
 });

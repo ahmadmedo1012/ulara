@@ -49,27 +49,32 @@
    construction: two repeated tiles, one element, no blend of flowing
    content (the film sits UNDER it — §3's z-lift). */
 :root {
+  /* v2: the light grain re-authored COOL — the v1 tile maxed the red
+     channel (warm paper cast); the v2 matrix is a near-white noise with
+     a faint blue bias (R −0.18·noise, G −0.10·noise, B constant) so the
+     multiply film cools rather than warms the precision paper. */
   --ula-grain-image-light:
-    url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22256%22%20height%3D%22256%22%20filterUnits%3D%22userSpaceOnUse%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.4%22%20numOctaves%3D%221%22%20seed%3D%2211%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220%200%200%200%201.0988%20-0.2600%200%200%200%201.0988%200%20-0.2600%200%200%201.0988%200%200%200%200%201%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20filter%3D%22url%28%23f%29%22%2F%3E%3C%2Fsvg%3E'),
+    url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22256%22%20height%3D%22256%22%20filterUnits%3D%22userSpaceOnUse%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.4%22%20numOctaves%3D%221%22%20seed%3D%2211%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%22-0.18%200%200%200%201%200%20-0.10%200%200%201%200%200%200%200%201%200%200%200%200%201%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20filter%3D%22url%28%23f%29%22%2F%3E%3C%2Fsvg%3E'),
     url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%2212%22%20y%3D%2212%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23B3B3AF%22%20fill-opacity%3D%220.4%22%2F%3E%3C%2Fsvg%3E');
   --ula-grain-image-dark:
     url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22256%22%20height%3D%22256%22%20filterUnits%3D%22userSpaceOnUse%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.4%22%20numOctaves%3D%221%22%20seed%3D%2211%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220.0180%200%200%200%200.0100%200%200.0180%200%200%200.0100%200%200%200.0180%200%200.0100%200%200%200%200%201%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20filter%3D%22url%28%23f%29%22%2F%3E%3C%2Fsvg%3E'),
     url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%2212%22%20y%3D%2212%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23B3B3AF%22%20fill-opacity%3D%220.4%22%2F%3E%3C%2Fsvg%3E');
   --ula-grain-tile: 256px, 24px;
-  /* r392 (T4) — the shell atmosphere: one fixed warm wash riding the
+  /* r392 (T4) — the shell atmosphere: one fixed wash riding the
      grain film as the FIRST layer of the same background stack, so the
      r387 cached-raster lesson still holds (one element, one raster).
-     Light: a peach glow from the top-inline-start — the ONE light
-     direction — with a faint violet counterweight at the opposite foot.
-     Dark re-authors on the ink tints (designed, not inverted). The
-     alphas stay at/below the pattern-opacity seat so every AA pair on
-     the film keeps its measured ratio. */
+     v2 re-key: the atmosphere reads the ROYAL/SKY family (the one
+     accent hue) — a royal glow from the top-inline-start — the ONE
+     light direction — with a soft sky counterweight at the opposite
+     foot. Dark re-authors on the royal tints (designed, not inverted).
+     The alphas stay at/below the pattern-opacity seat so every AA pair
+     on the film keeps its measured ratio. */
   --ula-shell-atmo-light:
-    radial-gradient(52vw 44vh at 86% -6%, color-mix(in oklch, var(--c-peach-bg) 30%, transparent), transparent 72%),
-    radial-gradient(44vw 36vh at 8% 104%, color-mix(in oklch, var(--c-lavender-bg) 22%, transparent), transparent 70%);
+    radial-gradient(52vw 44vh at 86% -6%, color-mix(in oklch, var(--w-royal) 14%, transparent), transparent 72%),
+    radial-gradient(44vw 36vh at 8% 104%, color-mix(in oklch, var(--w-shape-sky) 20%, transparent), transparent 70%);
   --ula-shell-atmo-dark:
-    radial-gradient(52vw 44vh at 86% -6%, color-mix(in oklch, var(--c-peach-ink) 10%, transparent), transparent 72%),
-    radial-gradient(44vw 36vh at 8% 104%, color-mix(in oklch, var(--c-lavender-ink) 8%, transparent), transparent 70%);
+    radial-gradient(52vw 44vh at 86% -6%, color-mix(in oklch, var(--w-royal) 9%, transparent), transparent 72%),
+    radial-gradient(44vw 36vh at 8% 104%, color-mix(in oklch, var(--w-royal-soft) 7%, transparent), transparent 70%);
 }
 
 .sheet-grain {
@@ -205,5 +210,5 @@ html[data-theme='dark'] .sheet-grain {
    (only the corner changes). */
 .topbar-notif,
 .topbar-search-toggle {
-  border-radius: 0; /* raw-css: permitted zero — the radius-0 chrome ladder */
+  border-radius: var(--r-md); /* raw-css: permitted zero — the radius-0 chrome ladder */
 }

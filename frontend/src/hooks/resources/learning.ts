@@ -374,6 +374,42 @@ export function useOfferingFull(offeringId: string | undefined) {
   });
 }
 
+// ── Course offering attendance (the student's own roll-call ledger) ──
+/* GET /offerings/:id/attendance — the roll-call READ the course page
+ * never surfaced: AttendanceSession rows newest-first, each carrying
+ * the CALLER'S own record only (the server projects `records` down to
+ * the student's row for STUDENT tokens — offerings.routes.ts). The
+ * shape mirrors the Prisma model (schema.prisma AttendanceSession /
+ * AttendanceRecord); the status enum + Arabic labels live in
+ * lib/institutional/labels.ts (ATTENDANCE_LABELS) so the course page
+ * speaks the same words the institutional council sheets do. */
+export interface OfferingAttendanceRecord {
+  id: string;
+  sessionId: string;
+  studentId: string;
+  status: 'PRESENT' | 'LATE' | 'ABSENT' | 'EXCUSED';
+  notes?: string | null;
+  recordedAt?: string;
+  student?: { id: string; firstName: string; lastName: string };
+}
+export interface OfferingAttendanceSession {
+  id: string;
+  offeringId: string;
+  date: string;
+  topic?: string | null;
+  createdAt?: string;
+  records: OfferingAttendanceRecord[];
+}
+export function useOfferingAttendance(offeringId: string | undefined, view: 'student' | 'teacher' = 'student') {
+  const inst = useInstitutionScope();
+  return useQuery({
+    // The same endpoint projects different record sets for each role.
+    queryKey: withInstitutionScope(['offerings', offeringId, 'attendance', view], inst),
+    queryFn: ({ signal }) => unwrap<OfferingAttendanceSession[]>(api.get(`/offerings/${offeringId}/attendance`, { signal })),
+    enabled: Boolean(offeringId),
+  });
+}
+
 /* ── r164d (course flow): next-step selection (pure) ────────────────
  * The Coursera/edX "course home must point at one unmistakable next
  * action" rule. A lecture is FINISHED only when BOTH loops are closed:

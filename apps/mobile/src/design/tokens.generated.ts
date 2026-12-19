@@ -8,6 +8,41 @@
  * which re-exports this data — every existing import keeps working.
  */
 
+export const operationalColors = {
+  light: {
+    opCanvas: "#F5F1E8",
+    opInset: "#EEE8DB",
+    opRecess: "#E8E0D1",
+    opPanel: "#FFFFFF",
+    opRaised: "#FBF8F1",
+    opInk: "#262019",
+    opSecondary: "#50473B",
+    opMuted: "#655D51",
+    opAction: "#2540D9",
+    opActionHover: "#1B30B0",
+    opOnAction: "#FFFFFF",
+    opSelected: "#E4E9FF",
+    opWarningInk: "#8A4E05",
+    opWarningFill: "#FDE8C4",
+  },
+  dark: {
+    opCanvas: "#131723",
+    opInset: "#171E2C",
+    opRecess: "#222D41",
+    opPanel: "#1B2232",
+    opRaised: "#222D41",
+    opInk: "#F5F1E8",
+    opSecondary: "#D4DAE6",
+    opMuted: "#ADB8CC",
+    opAction: "#8AA0FF",
+    opActionHover: "#A7B7FF",
+    opOnAction: "#131723",
+    opSelected: "#2A365E",
+    opWarningInk: "#FFB55C",
+    opWarningFill: "#3A2A10",
+  },
+} as const;
+
 export const ds = {
   light: {
     bg: "#f5f5ed",

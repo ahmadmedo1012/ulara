@@ -19,7 +19,7 @@
 .ll-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--w-s3, 12px); margin-block-start: var(--w-s5, 24px); }
 .ll-eyebrow {
   font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
-  color: var(--w-amber-text); text-transform: uppercase;
+  color: var(--w-royal-deep); text-transform: uppercase;
 }
 .ll-title {
   font-size: var(--w-fs-masthead, 2.5rem); line-height: var(--w-lh-masthead, 1.15);
@@ -42,12 +42,12 @@
   .ll-control:hover { transform: translateY(-1px); }
 }
 
-.ll-control[aria-pressed='true'] { background: var(--w-amber-soft); border-color: var(--w-amber); }
+.ll-control[aria-pressed='true'] { background: var(--w-royal-soft); border-color: var(--w-royal); }
 
 /* scroll progress (transform-only, RTL-safe origin) */
 .ll-progress {
   position: fixed; inset-block-start: 0; inset-inline: 0; height: 3px;
-  background: var(--w-amber); transform: scaleX(0);
+  background: var(--w-royal); transform: scaleX(0);
   transform-origin: 50% 50%; z-index: var(--z-dropdown); pointer-events: none;
 }
 
@@ -70,7 +70,7 @@
 .ll-ball {
   position: absolute; inset-block-start: 8px; inset-inline-start: 8px;
   inline-size: 28px; block-size: 28px; border-radius: 50%;
-  background: var(--w-amber);
+  background: var(--w-royal);
   will-change: transform;
 }
 .ll-meta { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--w-ink-2); margin-block-start: 6px; font-variant-numeric: tabular-nums; }

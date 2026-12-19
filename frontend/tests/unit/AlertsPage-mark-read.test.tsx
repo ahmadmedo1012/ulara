@@ -58,6 +58,16 @@ vi.mock('../../src/hooks/useResources', async (importOriginal) => {
   return {
     ...actual,
     useNotificationsFeed: () => mocks.feed,
+    /* the mailbox's إعلانات section rides its own query (the
+       student-experience pass) — pinned quiet-empty here; the section's
+       own contract lives in the transport-level envelope suite. */
+    useAnnouncements: () => ({
+      data: [] as unknown[],
+      isPending: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    }),
     useMarkNotifRead: () => mocks.markRead,
     useMarkAllNotifsRead: () => mocks.markAllRead,
   };

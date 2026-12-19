@@ -37,7 +37,7 @@
 .w2-object-meta b {
   font-size: clamp(28px, 2.6vw, 40px);
   font-weight: 500;
-  color: var(--w-amber-deep);
+  color: var(--w-royal-deep);
   font-variant-numeric: tabular-nums;
 }
 .w2-object-meta span {
@@ -137,7 +137,7 @@
    keyboard focus was indistinguishable (measured outline:none).
    Amber outline seats outside the fill in both states. */
 .w2-object-chapter .w2-window-tab:focus-visible {
-  outline: 2px solid var(--w-amber);
+  outline: 2px solid var(--w-royal);
   outline-offset: 2px;
 }
 .w2-object-chapter .w2-window-tab[aria-selected='true'] .w2-window-tab-tone {
@@ -248,7 +248,7 @@
   background: var(--w-ink);
   color: var(--w-paper);
 }
-:root[data-theme='dark'] .w2-object-chapter .w2-object-meta b { color: var(--w-amber); }
+:root[data-theme='dark'] .w2-object-chapter .w2-object-meta b { color: var(--w-royal); }
 :root[data-theme='dark'] .w2-object-chapter .w2-object-meta span { color: color-mix(in srgb, var(--w-ink) 55%, transparent); }
 
 /* ── 7 · phones: the object stays monumental but fits the thumb ──── */
@@ -325,7 +325,7 @@
 }
 .w2-object-chapter .w2-exam-seg[data-state='done'] { background: var(--w-ok); }
 .w2-object-chapter .w2-exam-seg[data-state='current'] {
-  background: var(--w-amber);
+  background: var(--w-royal);
   block-size: 8px;
 }
 .w2-object-chapter .w2-exam-nav {

@@ -1676,7 +1676,7 @@ a.pf-row-link {
     margin-block: calc(-1 * var(--sp-3));
   }
   @media (hover: hover) and (pointer: fine) {
-    .auth-register-prompt a:hover { color: var(--w-amber-hover); text-decoration: underline; text-underline-offset: 3px; }
+    .auth-register-prompt a:hover { color: var(--w-royal-deep); text-decoration: underline; text-underline-offset: 3px; }
   }
 
   /* R341/D1 — the hover-alive door seat (r329: no unguarded hovers):
@@ -5521,7 +5521,7 @@ a.list-row:active {
 .r321x-page .oex-qmap-dot,
 .r321x-page .oex-review-q,
 .r321x-page .oex-timer,
-.r321x-page .oex-save-warn { border-radius: 0; }
+.r321x-page .oex-save-warn { border-radius: var(--r-md); }
 
 /* r421f (F4) — the moderation queue's StatStrip seats 2 + 1-half on
    phone widths: the shared auto-fit grid repeats tracks, so the

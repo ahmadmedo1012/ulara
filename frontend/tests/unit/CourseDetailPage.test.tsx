@@ -19,6 +19,8 @@ import CourseDetailPage from '../../src/pages/student/CourseDetailPage';
 
 const mocks = vi.hoisted(() => ({
   offering: null as Record<string, unknown> | null,
+  attendance: null as Array<Record<string, unknown>> | null,
+  attendanceError: false,
 }));
 
 vi.mock('../../src/hooks/useResources', async (importOriginal) => {
@@ -30,6 +32,15 @@ vi.mock('../../src/hooks/useResources', async (importOriginal) => {
       isPending: !mocks.offering,
       isError: false,
       error: null,
+      refetch: vi.fn(),
+    }),
+    /* the الحضور ledger rides its own real hook — mocked at the same
+       boundary (the contract suite below pins the section itself). */
+    useOfferingAttendance: () => ({
+      data: mocks.attendance,
+      isPending: !mocks.attendance && !mocks.attendanceError,
+      isError: mocks.attendanceError,
+      error: mocks.attendanceError ? new Error('boom') : null,
       refetch: vi.fn(),
     }),
   };
@@ -88,6 +99,8 @@ function renderCourse() {
 describe('CourseDetailPage — hero progress + «التالي» CTA (r164d)', () => {
   beforeEach(() => {
     mocks.offering = null;
+    mocks.attendance = null;
+    mocks.attendanceError = false;
   });
 
   it('CTA jumps to the FIRST unfinished lecture; overall progress + completed count read honestly', () => {
@@ -169,6 +182,8 @@ describe('CourseDetailPage — hero progress + «التالي» CTA (r164d)', ()
 describe('CourseDetailPage — per-lecture checkpoint-pending badge (r164d)', () => {
   beforeEach(() => {
     mocks.offering = null;
+    mocks.attendance = null;
+    mocks.attendanceError = false;
   });
 
   it('a completed-watch lecture with open checkpoints wears the amber badge; closed ones do not', () => {
@@ -225,6 +240,8 @@ describe('CourseDetailPage — per-lecture checkpoint-pending badge (r164d)', ()
 describe('CourseDetailPage — honest material targets (materialHref, r164d)', () => {
   beforeEach(() => {
     mocks.offering = null;
+    mocks.attendance = null;
+    mocks.attendanceError = false;
   });
 
   it('internal materials-namespace PDF → in-app document viewer; real https → new tab; reserved host → no link', () => {
@@ -263,5 +280,84 @@ describe('CourseDetailPage — honest material targets (materialHref, r164d)', (
     expect(screen.queryByRole('link', { name: /عرض قديم/ })).toBeNull();
     expect(screen.getByText('عرض قديم')).toBeInTheDocument();
     expect(screen.getByText('غير متوفر بعد')).toBeInTheDocument();
+  });
+});
+
+describe('CourseDetailPage — الحضور ledger (student-experience pass)', () => {
+  beforeEach(() => {
+    mocks.offering = null;
+    mocks.attendance = null;
+    mocks.attendanceError = false;
+  });
+
+  const session = (id: string, date: string, topic: string, status: string | null, notes?: string | null) => ({
+    id,
+    offeringId: 'off1',
+    date,
+    topic,
+    records: status
+      ? [{ id: `r-${id}`, sessionId: id, studentId: 'u', status, notes: notes ?? null }]
+      : [],
+  });
+
+  it('renders the roll-call ledger: the canonical ratio summary + the shared status words on every session', () => {
+    mocks.offering = baseOffering();
+    mocks.attendance = [
+      session('s1', '2026-03-13T09:00:00.000Z', 'مقدمة في الخوارزميات الجشعة', 'PRESENT'),
+      session('s2', '2026-03-10T09:00:00.000Z', 'تحليل التعقيد الزمني', 'LATE'),
+      session('s3', '2026-03-06T09:00:00.000Z', 'الفرق بين العَود والتكرار', 'ABSENT'),
+      session('s4', '2026-03-03T09:00:00.000Z', 'مراجعة الوحدة الأولى', 'EXCUSED', 'إجازة معتمدة من الكلية'),
+    ];
+    renderCourse();
+
+    // The summary strip: (PRESENT 1 + 0.5·LATE 1) / (1+1+1) = 50٪ — the
+    // SAME formula lib/risk.ts rides (EXCUSED stays out of the denominator).
+    const summary = screen.getByRole('group', { name: 'ملخص حضورك في هذا المقرر' });
+    expect(summary).toHaveTextContent('50٪');
+    // the four shared ATTENDANCE_LABELS words ride the counts
+    expect(summary).toHaveTextContent('حاضر 1');
+    expect(summary).toHaveTextContent('متأخر 1');
+    expect(summary).toHaveTextContent('غائب 1');
+    expect(summary).toHaveTextContent('بعذر 1');
+    // the section head carries the session count
+    expect(screen.getByRole('heading', { name: /الحضور/ })).toBeInTheDocument();
+  });
+
+  it('a session the server marked for the caller wears its status word; an unmarked session stays honest (no flag)', () => {
+    mocks.offering = baseOffering();
+    mocks.attendance = [
+      session('s1', '2026-03-13T09:00:00.000Z', 'جلسة تمارين — الأشجار الثنائية', null),
+      session('s2', '2026-03-10T09:00:00.000Z', 'مقدمة في الخوارزميات الجشعة', 'PRESENT'),
+    ];
+    renderCourse();
+
+    const unmarked = screen.getByText('جلسة تمارين — الأشجار الثنائية').closest('.list-row') as HTMLElement;
+    expect(unmarked.querySelector('.sg-flag[data-tone]')).toBeNull();
+    const marked = screen.getByText('مقدمة في الخوارزميات الجشعة').closest('.list-row') as HTMLElement;
+    expect(marked.querySelector('.sg-flag')).toHaveTextContent('حاضر');
+    // the excused note rides the session's sub line when present
+    expect(screen.queryByText(/إجازة معتمدة/)).toBeNull();
+  });
+
+  it('no sessions yet → the hatched empty cell, never a fabricated 100%', () => {
+    mocks.offering = baseOffering();
+    mocks.attendance = [];
+    renderCourse();
+
+    expect(screen.getByText('لا جلسات حضور بعد')).toBeInTheDocument();
+    expect(screen.queryByText('نسبة الحضور')).toBeNull();
+  });
+
+  it('a failed attendance query keeps the page alive: the quiet alert row carries the retry', () => {
+    mocks.offering = baseOffering();
+    mocks.attendance = [];
+    mocks.attendanceError = true;
+    renderCourse();
+
+    const alert = screen.getByRole('alert');
+    // the retry affordance rides the alert row (diacritic-free substring —
+    // the source's shadda/fatha order must not matter to the contract)
+    expect(alert.textContent).toContain('تحميل سجلّ الحضور');
+    expect(within(alert).getByRole('button', { name: 'إعادة المحاولة' })).toBeInTheDocument();
   });
 });

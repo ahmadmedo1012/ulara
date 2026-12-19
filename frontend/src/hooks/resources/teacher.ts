@@ -140,6 +140,7 @@ interface RecordAttendanceInput {
     notes?: string;
   }>;
 }
+
 export function useRecordAttendance() {
   const qc = useQueryClient();
   return useMutation({
@@ -154,6 +155,10 @@ export function useRecordAttendance() {
     onSuccess: (_, vars) => {
       qc.invalidateQueries({ queryKey: ['teacher', 'offering', vars.offeringId, 'students'] });
       qc.invalidateQueries({ queryKey: ['teacher', 'offering', vars.offeringId, 'analytics'] });
+      // r451 — the session read joins the invalidation family: the
+      // saved (or replaced) session re-reads, so the sheet's «سجلّ
+      // محفوظ» state and seeded marks follow the server truth.
+      qc.invalidateQueries({ queryKey: ['offerings', vars.offeringId, 'attendance'] });
       qc.invalidateQueries({ queryKey: ['teacher', 'risks'] });
       qc.invalidateQueries({ queryKey: ['teacher', 'dashboard'] });
     },
