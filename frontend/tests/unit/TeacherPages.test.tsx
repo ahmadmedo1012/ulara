@@ -157,6 +157,16 @@ vi.mock('../../src/hooks/useResources', () => ({
     refetch: vi.fn(),
   }),
   useRecordAttendance: () => mocks.record,
+  /* r451 — the roll-call sheet's session read (GET /offerings/:id/
+   * attendance). The attendance tests below run with no recorded
+   * session: the sheet behaves exactly as before the read joined. */
+  useOfferingAttendance: () => ({
+    data: [] as unknown[],
+    isPending: false,
+    isError: false,
+    error: null,
+    refetch: vi.fn(),
+  }),
   useTeacherDashboard: () => mocks.dashboard,
   usePendingSubmissions: () => mocks.pending,
   useMarkAllMessagesRead: () => mocks.markAll,
