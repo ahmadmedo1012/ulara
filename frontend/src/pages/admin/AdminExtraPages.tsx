@@ -382,8 +382,14 @@ function EnrollmentModal({ student, onClose }: { student: AdminStudentRow; onClo
     setError(null);
     try {
       await enroll.mutateAsync({ studentId: student.id, offeringId: selectedOffering });
-      toast.success('تمّ التسجيل في المقرّر');
+      /* r451 — the toast names the act, and the offerings ledger
+       * re-reads at once: the capacity snapshot (staleTime 60s) used to
+       * keep a just-filled course selectable, deferring the 409 to the
+       * next click. */
+      const enrolled = offerings.data?.find((o) => o.id === selectedOffering);
+      toast.success(`تمّ تسجيل ${student.firstName} ${student.lastName} في «${enrolled?.course.name ?? 'المقرّر'}»`);
       setSelectedOffering('');
+      void offerings.refetch();
     } catch (e) {
       setError(apiErrorMessage(e, 'تعذَّر التسجيل. حاول مرة أخرى.'));
     }
@@ -515,7 +521,7 @@ function EnrollmentModal({ student, onClose }: { student: AdminStudentRow; onClo
           setError(null);
           try {
             await drop.mutateAsync({ enrollmentId: target.enrollmentId, studentId: student.id });
-            toast.success('تمّ إلغاء التسجيل');
+            toast.success(`أُلغي تسجيل ${student.firstName} ${student.lastName} في «${confirmingDrop?.courseName ?? 'المقرّر'}»`);
           } catch (e) {
             setError(apiErrorMessage(e, 'تعذَّر إلغاء التسجيل. حاول مرة أخرى.'));
           }
