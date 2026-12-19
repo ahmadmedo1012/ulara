@@ -48,16 +48,16 @@ export const IPHONE_PROJECTS: ReadonlySet<string> = new Set(['webkit-iphone', 'c
 /** The owner's exact ghost row («مقرّراتي الدراسية») from the B1 screenshot. */
 export const GHOST_ROW_TEXT = 'مقرّراتي الدراسية';
 
-/** The shell ground (r436 C2 — the ONE warm paper family, both themes):
- *  the phone drawer AND the dock both paint --w-paper-2 (light #F4ECDC =
- *  rgb(244,236,220) / dark #1B1733 = rgb(27,23,51) — world-contract.css),
- *  the r436 rail-step the ≤920 chrome joined. The r404 ink-frame seats
- *  (INK light #1E1A3C / dark #F5EFE2) retired with the C2 ruling; the
- *  drawer- and dock-assertions read this ground (measured exact at 390,
- *  both themes, drawer open + dock live). */
+/** The shell ground (r451b re-key — the v2 blue canon's cool paper):
+ *  the phone drawer AND the dock both paint --w-paper-2 (light #E7EBF3 =
+ *  rgb(231,235,243) / dark #101724 = rgb(16,23,36) — world-contract.css;
+ *  the r436/r436-C2 warm values #F4ECDC/#1B1733 retired with the v2
+ *  re-key). The r404 ink-frame seats stayed retired; the drawer- and
+ *  dock-assertions read this ground (measured exact at 390, both
+ *  themes, drawer open + dock live). */
 export const INK: Record<'light' | 'dark', string> = {
-  light: 'rgb(244, 236, 220)',
-  dark: 'rgb(27, 23, 51)',
+  light: 'rgb(231, 235, 243)',
+  dark: 'rgb(16, 23, 36)',
 };
 
 /** Runtime artifacts (gitignored) — plain screenshots, never pinned. */

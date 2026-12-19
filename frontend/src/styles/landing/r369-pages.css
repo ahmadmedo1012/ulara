@@ -823,7 +823,7 @@
   font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
-.p369-status-tag[data-live] { color: var(--w-amber-text); font-weight: var(--fw-semibold); }
+.p369-status-tag[data-live] { color: var(--w-royal-deep); font-weight: var(--fw-semibold); }
 
 /* ── the reveal states for the kit's armed blocks ─────────────────────
    The r369 hook arms [data-reveal='pending'|'in']; the global

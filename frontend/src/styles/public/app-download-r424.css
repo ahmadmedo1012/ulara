@@ -46,8 +46,8 @@
   inline-size: var(--w-s6);
   block-size: var(--w-s6);
   border-radius: 0;
-  background: var(--w-amber-soft);
-  color: var(--w-amber-text);
+  background: var(--w-royal-soft);
+  color: var(--w-royal-deep);
   font-weight: 700;
 }
 .r424-plate-title {

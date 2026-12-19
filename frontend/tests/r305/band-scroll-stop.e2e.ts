@@ -47,6 +47,14 @@ for (const vp of [{ name: '1440x900', width: 1440, height: 900 }, { name: '390x8
       test(`#${id} section is present and lays out a real band`, async ({ page }) => {
         await page.goto('/');
         await page.waitForSelector('h1.w2-hero-title');
+        /* r451b: the WorldLanding sections mount lazily (the r447 split
+           resolved them through Suspense AFTER the hero paints) — under
+           runner load the section can trail the hero wait, and the
+           immediate getElementById raced it to null (CI reds with
+           different victims per run: #product on main, #journey /
+           #institutions here). Wait for the anchor to ATTACH, then
+           measure — the assertion strength is unchanged. */
+        await page.waitForSelector(`#${id}`, { state: 'attached', timeout: 15_000 });
         const box = await page.evaluate((sid) => {
           const el = document.getElementById(sid);
           if (!el) return null;
@@ -97,8 +105,15 @@ for (const vp of [{ name: '1440x900', width: 1440, height: 900 }, { name: '390x8
       expect(snap[1]).toBe('none');
       if (vp.width >= 1024) {
         /* the splash layer owns the viewport for a moment — a wheel sent
-         * under it is (correctly) not a page scroll */
-        await page.locator('[data-fullscreen-layer="splash"]').waitFor({ state: 'detached', timeout: 8_000 });
+         * under it is (correctly) not a page scroll. r451b re-key to the
+         * LIVE lifecycle: since r447 W7 the exited splash keeps a
+         * zero-impact seat in the DOM (CLS) — it turns aria-hidden with
+         * opacity 0 + pointer-events none and NEVER detaches, so the old
+         * detached wait could only expire (main's and this branch's CI
+         * both red). The aria-hidden seat IS the post-exit state. */
+        await page
+          .locator('[data-fullscreen-layer="splash"][aria-hidden="true"]')
+          .waitFor({ state: 'attached', timeout: 15_000 });
         await page.waitForTimeout(400);
         await page.mouse.move(vp.width / 2, vp.height / 2);
         const y0 = await page.evaluate(() => scrollY);

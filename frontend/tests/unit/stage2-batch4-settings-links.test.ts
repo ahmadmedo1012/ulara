@@ -27,10 +27,10 @@ describe('stage2 batch-4 · settings-links contrast', () => {
     expect(block).not.toMatch(/--accent-ink/);
   });
 
-  it('the AA seat resolves to --w-amber-text in the alias sheet', () => {
+  it('the AA seat resolves to --w-royal-deep in the alias sheet (v2 canon)', () => {
     const aliases = stripComments(
       readFileSync(path.join(root, 'src/styles/tokens/world-aliases.css'), 'utf8'),
     );
-    expect(aliases).toMatch(/--accent-strong:\s*var\(--w-amber-text\)/);
+    expect(aliases).toMatch(/--accent-strong:\s*var\(--w-royal-deep\)/);
   });
 });

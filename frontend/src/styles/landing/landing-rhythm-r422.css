@@ -15,7 +15,7 @@
   font-size: clamp(72px, 11vw, 168px);
   font-weight: 500;
   line-height: 0.9;
-  color: var(--w-amber);
+  color: var(--w-royal-lum);
   opacity: 0.92;
   min-inline-size: auto;
   font-variant-numeric: tabular-nums;
@@ -27,7 +27,7 @@
 .w2-inkstage .ink-role {
   font-size: clamp(30px, 3.6vw, 46px);
 }
-:root[data-theme='dark'] .w2-inkstage .ink-idx { color: var(--w-amber); }
+:root[data-theme='dark'] .w2-inkstage .ink-idx { color: var(--w-royal-lum); }
 
 /* ── 2 · scale moment B — the gallery's closing type strip: the word
    «أُلارا.» at poster scale, rising as the band settles ──────────── */
@@ -45,7 +45,7 @@
   color: var(--w-ink);
 }
 /* r438 census: the wordmark dot rides the deep amber (3:1 glyph floor). */
-.r5-type-word i { color: var(--w-amber-bright); font-style: normal; }
+.r5-type-word i { color: var(--w-royal); font-style: normal; }
 .r5-type-cap {
   color: var(--w2-ink-2, var(--w-ink));
   font-size: clamp(15px, 1.3vw, 19px);
@@ -144,7 +144,7 @@
   block-size: 44px;
   margin-block-start: calc(-1 * var(--w-s4));
   border-radius: 0;
-  background: var(--w-amber);
+  background: var(--w-royal);
   opacity: 0.25;
 }
 :root[data-theme='dark'] .r4-close-window-bar { background: var(--w-paper); color: var(--w-ink); }

@@ -35,7 +35,7 @@
   /* r422 axe: --w-amber-deep at 500-weight 22px is not "large text"
      (needs 4.5:1); deepened toward ink so light theme clears AA
      (dark pole re-derives from the flipped tokens). */
-  color: color-mix(in srgb, var(--w-amber-deep) 82%, var(--w-ink));
+  color: color-mix(in srgb, var(--w-royal-deep) 82%, var(--w-ink));
   font-variant-numeric: tabular-nums;
   min-inline-size: 2ch;
 }
@@ -58,7 +58,7 @@
   display: block;
   block-size: 100%;
   inline-size: 100%;
-  background: linear-gradient(to left, var(--w-amber), var(--w-shape-sun));
+  background: linear-gradient(to left, var(--w-royal), var(--w-shape-sun));
   transform: scaleX(0);
   transform-origin: right center; /* RTL: the fill travels with the content */
 }
@@ -103,7 +103,7 @@
   align-content: center;
   background:
     radial-gradient(60% 46% at 50% 0%,
-      color-mix(in srgb, var(--w-amber) 7%, transparent) 0%,
+      color-mix(in srgb, var(--w-royal) 7%, transparent) 0%,
       transparent 70%),
     var(--w-surface);
 }
@@ -189,7 +189,7 @@
   inline-size: calc(90 * 1%);
 }
 .r5-docs-line--hl {
-  background: color-mix(in srgb, var(--w-amber) 55%, transparent);
+  background: color-mix(in srgb, var(--w-royal) 55%, transparent);
 }
 .r5-docs-side {
   display: grid;
@@ -197,8 +197,8 @@
   align-content: start;
   padding: var(--w-s4);
   border-radius: 0;
-  background: color-mix(in srgb, var(--w-amber) 10%, var(--w-surface));
-  border: 1px dashed color-mix(in srgb, var(--w-amber-deep) 40%, transparent);
+  background: color-mix(in srgb, var(--w-royal) 10%, var(--w-surface));
+  border: 1px dashed color-mix(in srgb, var(--w-royal-deep) 40%, transparent);
 }
 .r5-docs-side b { font-size: var(--w-fs-caption); }
 .r5-docs-side span {
@@ -220,8 +220,8 @@
   flex: none;
   font-size: var(--w-fs-caption);
   font-weight: 700;
-  color: var(--w-amber-deep);
-  background: color-mix(in srgb, var(--w-amber) 16%, transparent);
+  color: var(--w-royal-deep);
+  background: color-mix(in srgb, var(--w-royal) 16%, transparent);
   border-radius: 0;
   padding: 4px var(--w-s3);
   font-variant-numeric: tabular-nums;
@@ -240,7 +240,7 @@
 .r5-exam-nav i[data-state='done'] { background: color-mix(in srgb, var(--w-ok) 38%, transparent); }
 .r5-exam-nav i[data-state='now'] {
   background: var(--w-ink);
-  outline: 2px solid color-mix(in srgb, var(--w-amber) 60%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--w-royal) 60%, transparent);
   outline-offset: 1px;
 }
 .r5-exam-q {
@@ -261,8 +261,8 @@
   background: var(--w-surface);
 }
 .r5-exam-opts span[data-state='picked'] {
-  border-color: var(--w-amber-deep);
-  outline: 1.5px solid var(--w-amber);
+  border-color: var(--w-royal-deep);
+  outline: 1.5px solid var(--w-royal);
   outline-offset: -1.5px;
   font-weight: 600;
 }

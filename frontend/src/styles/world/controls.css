@@ -41,7 +41,9 @@
     color: var(--_w-btn-fg);
     background: var(--_w-btn-bg);
     border: 1px solid transparent;
-    border-radius: var(--w-r-pill);
+    /* v2: the soft-precise control corner (the v1 warm-pill era ends;
+       chips/switches/segmented tracks keep the pill idiom) */
+    border-radius: var(--w-r-md);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
     cursor: pointer;
     user-select: none;
@@ -134,7 +136,7 @@
   .btn.accent,
   .btn.gold {
     --_w-btn-bg: var(--w-amber);
-    --_w-btn-fg: var(--w-ink-on-amber);
+    --_w-btn-fg: var(--w-ink-on-royal);
     --_w-btn-press: var(--w-press-accent);
   }
   /* outline = ink ring, transparent body */
@@ -171,7 +173,7 @@
     min-block-size: 40px;
     min-inline-size: 40px;
     padding: 0;
-    border-radius: var(--w-r-pill);
+    border-radius: var(--w-r-md);
     background: transparent;
     color: var(--w-ink-2);
     box-shadow: 0 0 0 1px var(--w-line);
@@ -326,7 +328,7 @@
   .tabs > *[aria-selected='true'],
   .tabs > .on {
     color: var(--w-ink);
-    border-block-end-color: var(--w-amber);
+    border-block-end-color: var(--w-royal);
   }
 
   /* chips — pill, quiet press, selected = ink fill */
@@ -389,8 +391,8 @@
   .toggle[aria-checked='true'],
   .toggle-switch[aria-checked='true'],
   [role='switch'][aria-checked='true'] {
-    background: var(--w-amber);
-    box-shadow: inset 0 0 0 1px var(--w-amber-deep);
+    background: var(--w-royal);
+    box-shadow: inset 0 0 0 1px var(--w-royal-deep);
   }
   .toggle[aria-checked='true']::after,
   .toggle-switch[aria-checked='true']::after,

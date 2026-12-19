@@ -54,7 +54,7 @@
 
   /* selection carries the amber signal with ink text (AA both themes) */
   ::selection {
-    background: var(--w-amber-soft);
+    background: var(--w-royal-soft);
     color: var(--w-ink);
   }
 

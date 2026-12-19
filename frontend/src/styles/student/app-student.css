@@ -51,7 +51,7 @@
 .r404-map-head-tier {
   font-size: var(--w-fs-caption);
   font-weight: 700;
-  color: var(--w-amber-text);
+  color: var(--w-royal-deep);
 }
 .r404-map-board {
   position: relative;
@@ -81,11 +81,11 @@
    computed fraction) */
 .r404-map-progress {
   fill: none;
-  stroke: var(--w-amber);
+  stroke: var(--w-royal);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--w-amber) 45%, transparent));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--w-royal) 45%, transparent));
   animation: r404-map-draw var(--r404-dur-map) var(--life-spring-gentle) both;
 }
 @keyframes r404-map-draw {
@@ -151,8 +151,8 @@
   animation: r404-current-glow var(--life-ambient-breathe) var(--w-ease-in-out) infinite;
 }
 @keyframes r404-current-glow {
-  0%, 100% { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--w-amber) 40%, transparent)); }
-  50% { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--w-amber) 75%, transparent)); }
+  0%, 100% { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--w-royal) 40%, transparent)); }
+  50% { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--w-royal) 75%, transparent)); }
 }
 /* the phase rail — the four academic phase labels at the edge, each
    on its own tinted band */
@@ -172,13 +172,13 @@
   place-items: center;
   block-size: 100%;
   border-radius: var(--w-r-sm);
-  background: color-mix(in srgb, var(--w-amber) 7%, transparent);
+  background: color-mix(in srgb, var(--w-royal) 7%, transparent);
   font-size: var(--w-fs-caption);
   font-weight: 700;
   color: var(--w-ink-2);
   writing-mode: vertical-rl;
   letter-spacing: 0;
-  border-inline-start: 3px solid color-mix(in srgb, var(--w-amber) 55%, transparent);
+  border-inline-start: 3px solid color-mix(in srgb, var(--w-royal) 55%, transparent);
   padding-inline: var(--w-s1);
 }
 @media (max-width: 920px) {
@@ -247,7 +247,7 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: color-mix(in srgb, var(--w-amber) calc(var(--r404-heat, 0) * 22%), transparent);
+  background: color-mix(in srgb, var(--w-royal) calc(var(--r404-heat, 0) * 22%), transparent);
   transform-origin: var(--r404-heat-origin, 100%) 50%;
   animation: r404-heat-in var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
   animation-delay: calc(var(--r404-heat-i, 0) * var(--life-stagger));
@@ -259,7 +259,7 @@
   inset-block-end: 0;
   block-size: 7px;
   border-radius: 0;
-  background: color-mix(in srgb, var(--w-amber) 72%, var(--w-surface));
+  background: color-mix(in srgb, var(--w-royal) 72%, var(--w-surface));
   transform: scaleX(var(--r404-heat, 0));
   transform-origin: var(--r404-heat-origin, 100%) 50%;
   animation: r404-heatbar-in var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
@@ -328,7 +328,7 @@
 .r404-cell-pop-cta {
   font-size: var(--w-fs-caption);
   font-weight: 700;
-  color: var(--w-amber-text);
+  color: var(--w-royal-deep);
 }
 /* stage2-product: the duplicate heat legend (.r404-matrix-legend)
    is retired with its markup — the page-top status key is the ONE
@@ -363,7 +363,7 @@
 }
 .r404-ring-fill {
   fill: none;
-  stroke: var(--w-amber);
+  stroke: var(--w-royal);
   stroke-width: 6;
   stroke-linecap: round;
 }
@@ -414,7 +414,7 @@
   animation: r404-tick-in var(--life-spring-lively-dur) var(--life-spring-lively) both;
   animation-delay: calc(var(--r404-tick-i, 0) * var(--life-stagger));
 }
-.r404-tick[data-on='true'] { background: var(--w-amber); }
+.r404-tick[data-on='true'] { background: var(--w-royal); }
 @keyframes r404-tick-in {
   from { transform: scaleX(0); }
 }
@@ -557,7 +557,7 @@
   .r404-map-station[data-current='true'] > svg,
   .r404-map-station[data-current='true'] > .level-badge {
     animation: none;
-    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--w-amber) 45%, transparent));
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--w-royal) 45%, transparent));
   }
   .r404-cell-pop { transition: none; }
 }

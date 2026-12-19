@@ -30,19 +30,19 @@
   /* r410 (round-2): the AA amber TEXT twin — one rule serves both themes
      (light #8A4E05 6.14:1 / dark #F29A1F 8.28:1). The standalone round-2
      duplicate folded here (r437 single-sheet). */
-  color: var(--w-amber-text) !important;
+  color: var(--w-royal-deep) !important;
 }
 /* r410: the base w369 link-button text rides the AA amber twin — the old
    amber-deep seat measured 3.88:1 on paper (sub-AA); amber-text = 6.14:1. */
 a.w369-btn, .w369-btn {
-  color: var(--w-amber-text) !important;
+  color: var(--w-royal-deep) !important;
   text-decoration-color: currentColor;
 }
 /* r410: the dark .btn.accent/.gold re-keys RETIRE — they forced the
    flipping var(--w-ink) (cream in dark = a measured 1.73:1 on the amber
    fill). controls.css now carries the theme-stable --w-ink-on-amber pair
    (8.37:1 dark), so no dark twin is needed for the fill grammar. */
-:root[data-theme='dark'] .btn.accent:active { color: var(--w-ink-on-amber); }
+:root[data-theme='dark'] .btn.accent:active { color: var(--w-ink-on-royal); }
 
 /* 3 — sidebar labels: ink-2 at rest; the ACTIVE row is owned by the live
    .nav-item.on / [aria-current] seats (r397/r404) — the legacy
@@ -74,7 +74,7 @@ dd.stat-trend, .pf-page-meta:not(.r404-dash .pf-page-meta), .card-subtitle, .w-l
 :root[data-theme='dark'] .sg-flag.ok { color: var(--w-ok-text) !important; }
 .badge.amber, .nav-badge, .sg-kpi-delta.up { color: var(--w-amber-text); }  /* r410: amber-deep (3.88:1 on paper) → the AA text twin (6.14:1) */
 :root[data-theme='dark'] .badge.amber,
-:root[data-theme='dark'] .nav-badge { color: var(--w-amber-text); }
+:root[data-theme='dark'] .nav-badge { color: var(--w-royal-deep); }
 
 /* 7 — the debug coordinate readout never ships on product surfaces. */
 @media (min-width: 1024px) {
@@ -135,7 +135,7 @@ dd.stat-trend, .pf-page-meta:not(.r404-dash .pf-page-meta), .card-subtitle, .w-l
 /* skip link: paper-safe on the amber signal */
 .skip-link, .w369-skip {
   color: var(--w-ink) !important;
-  background: var(--w-amber-soft) !important;
+  background: var(--w-royal-soft) !important;
 }
 .skip-link:focus { color: var(--w-ink); }
 
@@ -196,12 +196,12 @@ span.nav-label { color: var(--w-ink-2); }
    rides the theme-stable --w-ink-on-amber (the old flipping --w-ink
    measured 1.73:1 on the amber fill in dark; the stable rung = 7.43/8.37) */
 .w369-btn-primary {
-  color: var(--w-ink-on-amber) !important;
-  background: var(--w-amber) !important;
-  border-color: var(--w-amber-deep) !important;
+  color: var(--w-ink-on-royal) !important;
+  background: var(--w-royal) !important;
+  border-color: var(--w-royal-deep) !important;
 }
 .w369-btn-ghost { color: var(--w-ink) !important; }
-.w369-band-num { color: var(--w-amber-text) !important; }  /* r410: amber-deep 3.88:1 → the AA twin 6.14:1 */
+.w369-band-num { color: var(--w-royal-deep) !important; }  
 
 /* KPI tiles sitting ON amber fills: ink text */
 .sg-kpi, .kpi-tile, [class*='kpi'] .font-mono,
@@ -212,8 +212,10 @@ span.font-mono.text-xs {
 /* badges to full AA — r410: the probe literals tokenise to the contract
    twins (identical values in-tree, both flip per theme):
    #7A4304 ≈ --w-amber-text light (6.14:1 paper) / #9E2424+#F5A5A4 → the
-   new --w-danger-text rung (6.72:1 light on soft / 5.82:1 dark). */
-.badge.amber, .badge.brand, .badge.gold { color: var(--w-amber-text) !important; }
+   new --w-danger-text rung (6.72:1 light on soft / 5.82:1 dark).
+   v2: .badge.brand left this amber seat — it rides the world surfaces
+   royal-wash group (.badge.brand in surfaces.css, AA both themes). */
+.badge.amber, .badge.gold { color: var(--w-amber-text) !important; }
 .badge.red { color: var(--w-danger-text) !important; }
 
 /* r410: the deepened button-fill literals RETIRE — they pinned LIGHT-only
@@ -237,7 +239,7 @@ span.font-mono.text-xs {
 /* progress tiles: ink-2 on amber fails → the theme-stable on-amber ink
    (r410: 7.43:1 light / 8.37:1 dark — the old flipping --w-ink read
    1.73:1 in dark) */
-.progress-tile span, .sg-progress span { color: var(--w-ink-on-amber); }
+.progress-tile span, .sg-progress span { color: var(--w-ink-on-royal); }
 
 /* loader count + KPI deltas — r410: the loader-count force retires (the
    owner seat in illustrations.css now rides --accent-strong = the AA
@@ -296,13 +298,13 @@ span.font-mono.text-xs {
    label rides the theme-stable on-amber ink (the old flipping --w-ink
    read 1.73:1 in dark), and the identical dark re-assertions retire. */
 .w-progress-tile, .progress-tile, [class*='progress-tile'] {
-  background: var(--w-amber) !important;
+  background: var(--w-royal) !important;
 }
 .w-progress-tile span, .progress-tile span,
 [class*='progress-tile'] span,
 .w-progress-tile .font-mono, .progress-tile .font-mono,
 [class*='progress-tile'] .font-mono {
-  color: var(--w-ink-on-amber) !important;
+  color: var(--w-ink-on-royal) !important;
 }
 
 /* r410: the mk-loader-count literal + dark twin retire — the owner seat
@@ -323,8 +325,8 @@ span.font-mono.text-xs {
    on the amber fill in dark) */
 a.w369-btn.w369-btn-primary,
 button.w369-btn.w369-btn-primary {
-  color: var(--w-ink-on-amber) !important;
-  background: var(--w-amber) !important;
+  color: var(--w-ink-on-royal) !important;
+  background: var(--w-royal) !important;
 }
 a.w369-btn.w369-btn-ghost,
 button.w369-btn.w369-btn-ghost {
@@ -399,10 +401,10 @@ button.w369-btn.w369-btn-ghost {
 
 .nav-badge.brand, .nav-badge.gold { color: #7A4304 !important; }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
 :root[data-theme='dark'] .nav-badge.brand,
-:root[data-theme='dark'] .nav-badge.gold { color: var(--w-amber-text) !important; }
+:root[data-theme='dark'] .nav-badge.gold { color: var(--w-royal-deep) !important; }
 
-.status-text { color: var(--w-amber-text) !important; }
-:root[data-theme='dark'] .status-text { color: var(--w-amber-text) !important; }
+.status-text { color: var(--w-royal-deep) !important; }
+:root[data-theme='dark'] .status-text { color: var(--w-royal-deep) !important; }
 
 .owner-live-meta-cell,
 .owner-live-meta-cell .font-mono,
@@ -466,7 +468,7 @@ button.w369-btn.w369-btn-ghost {
    r410: the dark twin retires — --w-amber-text flips per theme by
    design (6.14:1 light / 8.28:1 dark), so ONE rule serves both. */
 .status-text, .pf-eyebrow, .eyebrow, .w-eyebrow, .eyebrow-text,
-.section-eyebrow, .w369-band-num, .metric-change { color: var(--w-amber-text) !important; }
+.section-eyebrow, .w369-band-num, .metric-change { color: var(--w-royal-deep) !important; }
 
 /* 3 — status green text seats to AA (r437: folded into §6 above — the
    badge-green family rides one rule; .sg-kpi-delta already carries the

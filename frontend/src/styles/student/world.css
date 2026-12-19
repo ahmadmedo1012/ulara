@@ -80,23 +80,21 @@ body {
   --surface-border: var(--w-line);
   --surface-divider: var(--w-line);
   --grid-line: var(--w-line);
-  /* THE signal: crimson retires; amber carries every accent seat.
-     r401/r410 re-key — the on-amber INK is the theme-stable rung
-     --w-ink-on-amber (#1E1A3C): the old var(--w-ink) flipped per theme
-     and stranded cream-on-amber in dark at a measured 1.73:1; the stable
-     rung measures 7.43:1 light / 8.37:1 dark. accent-strong = the AA
-     amber TEXT twin --w-amber-text: the old --w-amber-deep seat measured
-     3.88:1 on paper / 3.49:1 on amber-soft (sub-AA); the twin measures
-     6.14:1 / 5.52:1 — identical to the r401 :root re-key in
-     world-aliases.css, so shell and public now converge on ONE truth. */
-  --accent: var(--w-amber);
-  --accent-hover: var(--w-amber-deep);
-  --accent-hover-fg: var(--w-ink-on-amber);
-  --accent-soft: var(--w-amber-soft);
-  --accent-strong: var(--w-amber-text);
-  --accent-fg: var(--w-ink-on-amber);
-  --accent-ink: var(--w-amber-deep);
-  --text-on-accent: var(--w-ink-on-amber);
+  /* THE signal: v2 — ROYAL carries every accent seat. The v1 amber
+     canon demoted to the warning family (the warning and gold seats
+     ride the amber rungs below); the brand seats read the royal rungs —
+     the same one-signal law, one hue family everywhere (measured: royal
+     text ≥5:1 on the wash, on-royal ink ≥7.4:1, royal-deep text twin
+     9.62:1 light / 8.81:1 dark — the contract header carries the
+     full table). */
+  --accent: var(--w-royal);
+  --accent-hover: var(--w-royal-deep);
+  --accent-hover-fg: var(--w-ink-on-royal);
+  --accent-soft: var(--w-royal-soft);
+  --accent-strong: var(--w-royal-deep);
+  --accent-fg: var(--w-ink-on-royal);
+  --accent-ink: var(--w-royal-deep);
+  --text-on-accent: var(--w-ink-on-royal);
   /* semantic seats flow to the contract signals */
   --success: var(--w-ok);
   --success-soft: var(--w-ok-soft);
@@ -108,7 +106,7 @@ body {
   --info: var(--w-royal);
   --info-soft: var(--w-royal-soft);
   --info-ink: var(--w-royal);
-  --gold: var(--w-amber-deep);
+  --gold: var(--w-royal-deep);
   /* THE CHART SERIES — the learning world's data voices ride the
      contract ramp (the legacy mint/sky/rose inks read green/olive in
      light and neon in dark against the contract paper; the reviewer
@@ -117,12 +115,12 @@ body {
      both theme poles. Dark re-lifts via the tokens' own rungs. */
   --chart-text: var(--w-ink-2);
   --chart-grid: var(--w-line);
-  --chart-1: var(--w-amber-deep);
+  --chart-1: var(--w-royal-deep);
   --chart-2: var(--w-royal);
   --chart-3: var(--w-ok);
   --chart-4: var(--w-danger);
   --chart-5: var(--w-ink-3);
-  --chart-6: var(--w-amber-deep);  /* r410: amber-deep keeps ≥3:1 non-text on the plot cards both poles (4.11:1 light / 5.20:1 dark, measured); the raw amber read 2.23:1. gold ≡ warning ≡ series-6 (documented equivalence, tokens.css 5-D1) */
+  --chart-6: var(--w-royal-deep);  
   --chart-7: var(--w-ink);  /* r410: was --w-royal ≡ chart-2 (identical series 2/7); the ink rung is distinct from ink-3/ink-2 and clears 15:1 on paper both poles */
   --chart-8: var(--w-ink-2);
   /* ONE global focus ring — the contract ring (royal = info accent) */
@@ -158,7 +156,7 @@ body {
    Same mechanism as the 0a token bridge; GATE-NOTES documents the seat. */
 :root[data-theme='dark'] {
   --ula-shell-atmo-dark:
-    radial-gradient(52vw 44vh at 86% -6%, color-mix(in oklch, var(--w-amber) 9%, transparent), transparent 72%),
+    radial-gradient(52vw 44vh at 86% -6%, color-mix(in oklch, var(--w-royal) 9%, transparent), transparent 72%),
     radial-gradient(44vw 36vh at 8% 104%, color-mix(in oklch, var(--w-royal) 11%, transparent), transparent 70%);
   --ula-grain-image-dark:
     url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22256%22%20height%3D%22256%22%20filterUnits%3D%22userSpaceOnUse%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.4%22%20numOctaves%3D%221%22%20seed%3D%2211%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220.0140%200%200%200%200.0080%200%200.0140%200%200%200.0080%200%200%200.0200%200%200.0160%200%200%200%200%200.9%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20filter%3D%22url%28%23f%29%22%2F%3E%3C%2Fsvg%3E'),
@@ -225,12 +223,12 @@ body {
 /* The amber button (accent): the ONE signal action on a screen. Amber
    is a fill — ink text on it, per contract. */
 .content-inner .btn.accent {
-  background: var(--w-amber);
-  color: var(--w-ink-on-amber);
+  background: var(--w-royal);
+  color: var(--w-ink-on-royal);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 :root[data-theme='dark'] .content-inner .btn.accent {
-  color: var(--w-ink-on-amber);
+  color: var(--w-ink-on-royal);
 }
 /* Quiet seats (ghost / outline / default): the white tactile button. */
 .content-inner .btn.ghost,
@@ -248,7 +246,7 @@ body {
    emphasized edge, no wash, the radius on the contract ladder. */
 .content-inner .r305s-next {
   background: var(--w-surface);
-  border-inline-start: 3px solid var(--w-amber);
+  border-inline-start: 3px solid var(--w-royal);
   border-radius: var(--w-r-md);
 }
 /* the loan due meter — quiet tactile pill, capped to its column (the
@@ -263,14 +261,14 @@ body {
 .content-inner .r305c-continue.r305s-next {
   background: var(--w-surface);
   border-color: var(--w-line) var(--w-line) var(--w-line) transparent;
-  border-inline-start-color: var(--w-amber);
+  border-inline-start-color: var(--w-royal);
   border-radius: var(--w-r-md);
 }
 :root[data-theme='dark'] .content-inner .r305s-next,
 :root[data-theme='dark'] .content-inner .r305c-continue.r305s-next {
   background: var(--w-surface);
   border-color: var(--w-line) var(--w-line) var(--w-line) transparent;
-  border-inline-start-color: var(--w-amber);
+  border-inline-start-color: var(--w-royal);
 }
 .content-inner .btn.danger {
   background: var(--w-danger);
@@ -296,7 +294,7 @@ body {
     box-shadow: var(--w-press-primary), 0 18px 30px -14px color-mix(in srgb, var(--w-ink) 55%, transparent);
   }
   .content-inner .btn.accent:hover:not(:disabled):not([data-loading='true']) {
-    box-shadow: var(--w-press-accent), 0 18px 30px -14px color-mix(in srgb, var(--w-amber-deep) 55%, transparent);
+    box-shadow: var(--w-press-accent), 0 18px 30px -14px color-mix(in srgb, var(--w-royal-deep) 55%, transparent);
   }
   .content-inner .btn.ghost:hover:not(:disabled):not([data-loading='true']),
   .content-inner .btn.outline:hover:not(:disabled):not([data-loading='true']) {
@@ -458,7 +456,7 @@ body {
   transform: scaleX(var(--fill-scale, 0));
   transform-origin: right center;
   border-radius: var(--w-r-pill);
-  background: linear-gradient(90deg, var(--w-amber-deep), var(--w-amber));
+  background: linear-gradient(90deg, var(--w-royal-deep), var(--w-royal));
   box-shadow: inset 0 -2px 0 color-mix(in srgb, black 12%, transparent);
   transition: transform var(--w-dur-slow) var(--w-ease-out);
 }
@@ -473,7 +471,7 @@ body {
   padding: var(--w-s1) var(--w-s2);
   font-size: var(--w-fs-caption);
   font-weight: 700;
-  color: var(--w-amber-text);
+  color: var(--w-royal-deep);
   box-shadow: 0 0 0 1px var(--w-line-strong), var(--w-shadow-1);
   white-space: nowrap;
   z-index: 1;
@@ -494,7 +492,7 @@ body {
   transform: scaleX(var(--fill-scale, 0));
   transform-origin: right center;
   border-radius: var(--w-r-pill);
-  background: linear-gradient(90deg, var(--w-amber-deep), var(--w-amber));
+  background: linear-gradient(90deg, var(--w-royal-deep), var(--w-royal));
   box-shadow: inset 0 -1px 0 color-mix(in srgb, black 12%, transparent);
   transition: transform var(--w-dur-slow) var(--w-ease-out);
 }
@@ -515,11 +513,11 @@ body {
   line-height: var(--w-lh-caption);
 }
 .r319s-chip--live {
-  background: var(--w-amber-soft);
-  color: var(--w-amber-deep);
+  background: var(--w-royal-soft);
+  color: var(--w-royal-deep);
 }
 /* r438 census: amber-deep on amber-soft 3.49:1 — the text rung (5.52:1). */
-.r319s-chip--due { background: var(--w-amber-soft); color: var(--w-amber-text); }
+.r319s-chip--due { background: var(--w-royal-soft); color: var(--w-royal-deep); }
 .r319s-chip--new { background: var(--w-royal-soft); color: var(--w-royal); }
 .r319s-chip--done { background: var(--w-ok-soft); color: var(--w-ok); }
 .r319s-chip--quiet { background: var(--w-paper-3); /* r416 a11y: --w-ink-3 measured 4.43:1 on paper-3 (sub-AA at 9.8pt) — the deeper ink-2 rung reads 6.69:1 light / 10.77:1 dark */ color: var(--w-ink-2); }
@@ -539,9 +537,9 @@ body {
 .r319s-weekcell + .r319s-weekcell { border-inline-start: 1px solid var(--w-line); }
 .r319s-weekcell-name { font-size: var(--w-fs-caption); color: var(--w-ink-2); }
 .r319s-weekcell-date { font-variant-numeric: tabular-nums; color: var(--w-ink-3); font-size: var(--w-fs-caption); }
-.r319s-weekcell--today { background: var(--w-amber-soft); }
-.r319s-weekcell--today .r319s-weekcell-name { color: var(--w-amber-text); font-weight: 700; }
-.r319s-weekcell--today .r319s-weekcell-date { color: var(--w-amber-text); font-weight: 600; }
+.r319s-weekcell--today { background: var(--w-royal-soft); }
+.r319s-weekcell--today .r319s-weekcell-name { color: var(--w-royal-deep); font-weight: 700; }
+.r319s-weekcell--today .r319s-weekcell-date { color: var(--w-royal-deep); font-weight: 600; }
 
 /* EmptyCell — the warm reserved seat: dashed hairline, paper-2 panel,
    a quiet shape-palette mark instead of the old hatch. */
@@ -609,7 +607,7 @@ body {
      dark surface is 6.38:1 there). */
   color: color-mix(in srgb, var(--w-paper) 72%, var(--w-ink));
 }
-.r305s-eyebrow::before { background: var(--w-amber); }
+.r305s-eyebrow::before { background: var(--w-royal); }
 
 /* KPI band — huge quiet numerals on hairline cells */
 .content-inner .pf-kpi,
@@ -670,7 +668,7 @@ body {
   .dash-resume-card,
   .dash-hero-deep { padding: var(--w-s5); border-radius: var(--w-r-lg); }
 }
-.dash-resume-eyebrow { color: var(--w-amber-text); font-size: var(--w-fs-caption); font-weight: 700; }
+.dash-resume-eyebrow { color: var(--w-royal-deep); font-size: var(--w-fs-caption); font-weight: 700; }
 .dash-resume-course-name { color: inherit; font-weight: 600; }
 /* The Continue card stays on a dark surface in both themes, but the
    paper and ink ramps flip. Derive quiet copy from the card's own text
@@ -699,7 +697,7 @@ body {
 }
 .dash-resume-progress .r319s-coursebar-track,
 .dash-resume-progress .r319s-ruler-track { background: color-mix(in srgb, white 18%, transparent); }
-.dash-resume-progress .r319s-coursebar-fill { background: var(--w-amber); }
+.dash-resume-progress .r319s-coursebar-fill { background: var(--w-royal); }
 :root[data-theme='dark'] .r305s-band--deep.dash-hero-deep .dash-resume-progress .r319s-coursebar-track,
 :root[data-theme='dark'] .dash-hero-deep .dash-resume-progress .r319s-coursebar-track { background: var(--w-paper-3); }
 
@@ -723,12 +721,12 @@ body {
   inline-size: 52px;
   block-size: 52px;
   border-radius: var(--w-r-md);
-  background: var(--w-amber-soft);
-  color: var(--w-amber-deep);
-  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--w-amber-deep) 14%, transparent);
+  background: var(--w-royal-soft);
+  color: var(--w-royal-deep);
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--w-royal-deep) 14%, transparent);
 }
 .content-inner .page-glyph svg { inline-size: 26px; block-size: 26px; }
-.content-inner .pf-eyebrow { color: var(--w-amber-deep); font-weight: 700; font-size: var(--w-fs-caption); }
+.content-inner .pf-eyebrow { color: var(--w-royal-deep); font-weight: 700; font-size: var(--w-fs-caption); }
 
 /* KPI band — even cells, tabular numerals, hairline separators, quiet
    deltas. The Latin mono captions/indexes are retired from the DOM. */
@@ -787,7 +785,7 @@ body {
 }
 .content-inner .sg-kpi-delta[data-tone='up'] { background: var(--w-ok-soft); color: var(--w-ok); }
 .content-inner .sg-kpi-delta[data-tone='down'] { background: var(--w-danger-soft); color: var(--w-danger); }
-.content-inner .sg-kpi-delta[data-tone='signal'] { background: var(--w-amber-soft); color: var(--w-amber-deep); }
+.content-inner .sg-kpi-delta[data-tone='signal'] { background: var(--w-royal-soft); color: var(--w-royal-deep); }
 .content-inner .sg-kpi-top { display: none; } /* retired seats (no page passes them now) */
 
 /* Sheet sections — the drafting crosses retire; the section becomes a
@@ -850,8 +848,8 @@ body {
   border-radius: var(--w-r-pill);
   flex: none;
 }
-.content-inner .pf-today-urgency.now { background: var(--w-amber); box-shadow: 0 0 0 4px var(--w-amber-soft); }
-.content-inner .pf-today-urgency.soon { background: var(--w-amber-deep); box-shadow: 0 0 0 4px var(--w-amber-soft); }
+.content-inner .pf-today-urgency.now { background: var(--w-royal); box-shadow: 0 0 0 4px var(--w-royal-soft); }
+.content-inner .pf-today-urgency.soon { background: var(--w-royal-deep); box-shadow: 0 0 0 4px var(--w-royal-soft); }
 .content-inner .pf-today-link {
   font-weight: 600;
   color: var(--w-ink);
@@ -958,7 +956,7 @@ body {
 :root[data-theme='dark'] .dash-hero-deep .ind-ruler-track { background: color-mix(in srgb, var(--w-ink) 14%, transparent); }
 .content-inner .ind-ruler-fill {
   border-radius: var(--w-r-pill);
-  background: var(--w-amber);
+  background: var(--w-royal);
   box-shadow: inset 0 -2px 0 color-mix(in srgb, black 12%, transparent);
 }
 .content-inner .ind-ruler-tick { display: none; }
@@ -992,16 +990,16 @@ body {
   border: 0;
 }
 :root[data-theme='dark'] .r305s-band--deep .ind-segment { background: color-mix(in srgb, var(--w-ink) 16%, transparent); }
-.content-inner .ind-segment--full { background: var(--w-amber); }
-.content-inner .ind-segment--partial { background: var(--w-amber-soft); }
+.content-inner .ind-segment--full { background: var(--w-royal); }
+.content-inner .ind-segment--partial { background: var(--w-royal-soft); }
 
 /* Keep the Continue instrument's watched and partial states distinct
    from the dark band's neutral empty pill. */
 :root[data-theme='dark'] .dash-resume-card.dash-hero-deep .ind-segment--full {
-  background: var(--w-amber);
+  background: var(--w-royal);
 }
 :root[data-theme='dark'] .dash-resume-card.dash-hero-deep .ind-segment--partial {
-  background: color-mix(in srgb, var(--w-amber) 60%, var(--dash-resume-ground));
+  background: color-mix(in srgb, var(--w-royal) 60%, var(--dash-resume-ground));
 }
 
 /* Schedule strip — the week at a glance, warm cells, today amber-soft */
@@ -1016,9 +1014,9 @@ body {
 .content-inner .ind-sched-head { padding: var(--w-s2) var(--w-s1); gap: 2px; }
 .content-inner .ind-sched-dayname { color: var(--w-ink-2); font-size: var(--w-fs-caption); }
 .content-inner .ind-sched-date { color: var(--w-ink-3); font-variant-numeric: tabular-nums; }
-.content-inner .ind-sched-day--today .ind-sched-head { background: var(--w-amber-soft); }
-.content-inner .ind-sched-day--today .ind-sched-dayname { color: var(--w-amber-text); font-weight: 700; }
-.content-inner .ind-sched-day--today .ind-sched-date { color: var(--w-amber-text); font-weight: 600; }
+.content-inner .ind-sched-day--today .ind-sched-head { background: var(--w-royal-soft); }
+.content-inner .ind-sched-day--today .ind-sched-dayname { color: var(--w-royal-deep); font-weight: 700; }
+.content-inner .ind-sched-day--today .ind-sched-date { color: var(--w-royal-deep); font-weight: 600; }
 .content-inner .ind-sched-slots { padding: var(--w-s1) var(--w-s2) var(--w-s2); gap: var(--w-s1); }
 .content-inner .ind-sched-slot {
   border-block-start: 1px solid var(--w-line);
@@ -1047,8 +1045,8 @@ body {
   background: var(--w-surface);
 }
 .content-inner .ind-mastery-cell--filled {
-  background: var(--w-amber);
-  border-color: var(--w-amber-deep);
+  background: var(--w-royal);
+  border-color: var(--w-royal-deep);
   box-shadow: inset 0 -2px 0 color-mix(in srgb, black 15%, transparent);
 }
 
@@ -1058,7 +1056,7 @@ body {
 .content-inner .ind-att--empty { border: 1.5px dashed var(--w-line-strong); border-radius: var(--w-r-sm); }
 .content-inner .ind-att-tick { border-radius: 5px; border: 1px solid var(--w-line-strong); }
 .content-inner .ind-att-tick--present { background: var(--w-ok); border-color: var(--w-ok); }
-.content-inner .ind-att-tick--late { border-color: var(--w-amber-deep); background: var(--w-amber-soft); }
+.content-inner .ind-att-tick--late { border-color: var(--w-royal-deep); background: var(--w-royal-soft); }
 .content-inner .ind-att-tick--absent { background: var(--w-danger-soft); border-color: var(--w-danger); }
 
 /* Grade bars — amber own band, ink others, rounded tops */
@@ -1066,7 +1064,7 @@ body {
 /* stage2-product: the empty-band track recedes (26% read as dead gray
    blocks at phone scale); the own band keeps its amber ground. */
 .content-inner .ind-grade-col { border-radius: var(--w-r-xs) var(--w-r-xs) 2px 2px; background: color-mix(in srgb, var(--w-ink) 12%, var(--w-paper-2)); }
-.content-inner .ind-grade--own .ind-grade-col { background: var(--w-amber); box-shadow: inset 0 -3px 0 var(--w-amber-deep); }
+.content-inner .ind-grade--own .ind-grade-col { background: var(--w-royal); box-shadow: inset 0 -3px 0 var(--w-royal-deep); }
 .content-inner .ind-grade-count { color: var(--w-ink-2); font-variant-numeric: tabular-nums; }
 .content-inner .ind-grade-label { color: var(--w-ink-3); font-family: inherit; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) {
@@ -1126,8 +1124,8 @@ body {
   inline-size: 44px;
   block-size: 44px;
   border-radius: var(--w-r-sm);
-  background: var(--w-amber-soft);
-  color: var(--w-amber-deep);
+  background: var(--w-royal-soft);
+  color: var(--w-royal-deep);
 }
 .content-inner .oex-row-title { color: var(--w-ink); font-weight: 700; font-size: var(--w-fs-body); }
 .content-inner .oex-row-kicker { color: var(--w-ink-3); font-size: var(--w-fs-caption); }
@@ -1286,7 +1284,7 @@ body {
 @media (hover: hover) and (pointer: fine) {
   .content-inner .msg-row:hover { box-shadow: var(--w-shadow-1); border-color: var(--w-line-strong); }
 }
-.content-inner .msg-row--unread { background: var(--w-amber-soft); border-color: var(--w-amber); }
+.content-inner .msg-row--unread { background: var(--w-royal-soft); border-color: var(--w-royal); }
 
 /* ════════════════════════════════════════════════════════════════════
    10 · STATES — skeletons, empty, error (designed, never jarring)
@@ -1400,8 +1398,8 @@ body > .modal-overlay .btn.primary:active {
   /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 body > .modal-overlay .btn.accent {
-  background: var(--w-amber);
-  color: var(--w-ink-on-amber);
+  background: var(--w-royal);
+  color: var(--w-ink-on-royal);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 body > .modal-overlay .btn.ghost,
@@ -1488,7 +1486,7 @@ body > .notification-panel .notif-row {
 }
 body > .notification-panel .notif-item.unread,
 body > .notification-panel .notif-row.unread {
-  background: var(--w-amber-soft);
+  background: var(--w-royal-soft);
 }
 @media (hover: hover) and (pointer: fine) {
   body > .notification-panel .notif-item:hover,
@@ -1529,7 +1527,7 @@ body > [class*='toast'] {
 /* unread rows: the amber-soft seat, not a lavender wash */
 .content-inner .list-row:has(.r319s-chip--new) {
   background: var(--w-surface-2);
-  border-color: color-mix(in srgb, var(--w-amber) 35%, transparent);
+  border-color: color-mix(in srgb, var(--w-royal) 35%, transparent);
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -1632,8 +1630,8 @@ body > [class*='toast'] {
 }
 .content-inner .badge.amber,
 .content-inner .badge.gold {
-  background: var(--w-amber-soft);
-  color: var(--w-amber-deep);
+  background: var(--w-royal-soft);
+  color: var(--w-royal-deep);
 }
 .content-inner .badge.green,
 .content-inner .badge.ok {
@@ -1732,8 +1730,8 @@ body > .modal-overlay .comp-icon-picker {
   block-size: 56px;
   display: grid;
   place-items: center;
-  background: var(--w-amber-soft);
-  color: var(--w-amber-deep);
+  background: var(--w-royal-soft);
+  color: var(--w-royal-deep);
 }
 .content-inner .badge-tile.locked .badge-tile-icon {
   background: var(--w-paper-3);
@@ -1754,9 +1752,9 @@ body > .modal-overlay .comp-icon-picker {
   min-block-size: 26px;
   display: inline-flex;
   align-items: center;
-  background: var(--w-amber-soft);
+  background: var(--w-royal-soft);
   /* r438 census: amber-deep on amber-soft 3.49:1 — the text rung (5.52:1). */
-  color: var(--w-amber-text);
+  color: var(--w-royal-deep);
 }
 .content-inner .badge-tile.locked .badge-tile-rarity {
   background: var(--w-paper-3);
@@ -1780,13 +1778,13 @@ body > .modal-overlay .comp-icon-picker {
 .content-inner .xp-fill,
 .content-inner .xp-bar .xp-fill,
 .content-inner [class*='xp'] .fill {
-  background: var(--w-amber);
+  background: var(--w-royal);
 }
 /* +XP chips become «نقاط إتقان» quiet pills */
 .content-inner .xp-chip,
 .content-inner .xp-delta {
-  background: var(--w-amber-soft);
-  color: var(--w-amber-deep);
+  background: var(--w-royal-soft);
+  color: var(--w-royal-deep);
   border-radius: var(--w-r-pill);
 }
 
@@ -1794,8 +1792,8 @@ body > .modal-overlay .comp-icon-picker {
    already; its inner gold orb retires to the amber-soft well */
 .content-inner .r305a-strip .orb,
 .content-inner .r305a-strip [class*='orb'] {
-  background: var(--w-amber-soft);
-  color: var(--w-amber-deep);
+  background: var(--w-royal-soft);
+  color: var(--w-royal-deep);
 }
 
 /* Certificates — the paper documents (P6 preview): the card seat */

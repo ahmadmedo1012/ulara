@@ -50,17 +50,17 @@ const BASE_URL = process.env.ULARA_E2E_BASE_URL ?? 'http://localhost:5173';
 /* Evidence frames — the R319 board's owner-screenshot re-shoot mandate. */
 const EVIDENCE_DIR = path.resolve(process.cwd(), '..', 'audits', 'evidence', 'r319-shell');
 const THEMES = ['light', 'dark'] as const;
-/* r438 re-pin (wave 1's C2 re-key, completed here): the phone frame
+/* r451b re-pin (the v2 blue canon's cool paper): the phone frame
    ground is the r436 C2 rail — the drawer sheet AND the bottom dock
-   both paint --w-paper-2 (light #F4ECDC / dark #1B1733). The r404
-   theme-inverted ink frame (light #1E1A3C / dark #F5EFE2) retired with
-   the r436 C2 ruling (one warm paper family, both themes). Same
-   assertion strength — exact opaque rgb equality. (The ios suite's
-   contracts re-keyed the identical seats in 648f4a70 and pass 8/8;
-   measured exact at 390, both themes, drawer open + dock live.) */
+   both paint --w-paper-2 (light #E7EBF3 / dark #101724). The r436
+   warm values (#F4ECDC / #1B1733) and the r404 theme-inverted ink
+   frame retired with the v2 re-key (one cool paper family, both
+   themes). Same assertion strength — exact opaque rgb equality. (The
+   ios suite's contracts re-key the identical seats; measured exact
+   at 390, both themes, drawer open + dock live.) */
 const INK: Record<(typeof THEMES)[number], string> = {
-  light: 'rgb(244, 236, 220)',
-  dark: 'rgb(27, 23, 51)',
+  light: 'rgb(231, 235, 243)',
+  dark: 'rgb(16, 23, 36)',
 };
 
 /* ─── WCAG contrast math (real in-page functions, computed values) ─── */

@@ -34,12 +34,12 @@
 }
 .w2-faq .w2-faq-icon i { display: block; font-style: normal; line-height: 1; }
 .w2-faq .w2-faq-item[data-open='true'] .w2-faq-icon {
-  border-color: var(--w-amber);
-  background: var(--w-amber);
-  color: var(--w-ink-on-amber);
+  border-color: var(--w-royal);
+  background: var(--w-royal);
+  color: var(--w-ink-on-royal);
 }
 .w2-faq .w2-faq-item[data-open='true'] {
-  border-color: color-mix(in srgb, var(--w-amber) 45%, transparent);
+  border-color: color-mix(in srgb, var(--w-royal) 45%, transparent);
 }
 .w2-faq .w2-faq-a-inner p {
   font-size: 1rem;

@@ -95,6 +95,27 @@ export default defineConfig(({ command }) => ({
         target: process.env.VITE_API_TARGET || 'http://localhost:4000',
         changeOrigin: true,
         secure: false,
+        // r451: a REMOTE target sets its refresh cookie with `Secure`
+        // (and SameSite=Strict). The proxied browser context is plain
+        // http on localhost, where that cookie is refused after the
+        // first rotation — the second /auth/refresh ships the dead
+        // token and the session dies mid-boot. The dev proxy strips
+        // the cookie's Secure/SameSite/Partitioned attributes on the
+        // way through: same value, same httpOnly, localhost-only
+        // storage. Production serves https directly and never sees
+        // this path, so the hardening contract is untouched.
+        configure: (proxy) => {
+          proxy.on('proxyRes', (proxyRes) => {
+            const raw = proxyRes.headers['set-cookie'];
+            if (!raw) return;
+            const stripped = (Array.isArray(raw) ? raw : [raw]).map((c) =>
+              c.replace(/;\s*secure/gi, '')
+                .replace(/;\s*samesite=[^;]+/gi, '; SameSite=Lax')
+                .replace(/;\s*partitioned/gi, ''),
+            );
+            proxyRes.headers['set-cookie'] = stripped;
+          });
+        },
       },
     },
   },
@@ -112,6 +133,18 @@ export default defineConfig(({ command }) => ({
         target: process.env.VITE_API_TARGET || 'http://localhost:4000',
         changeOrigin: true,
         secure: false,
+        // same remote-target cookie contract as server.proxy above
+        configure: (proxy) => {
+          proxy.on('proxyRes', (proxyRes) => {
+            const raw = proxyRes.headers['set-cookie'];
+            if (!raw) return;
+            proxyRes.headers['set-cookie'] = (Array.isArray(raw) ? raw : [raw]).map((c) =>
+              c.replace(/;\s*secure/gi, '')
+                .replace(/;\s*samesite=[^;]+/gi, '; SameSite=Lax')
+                .replace(/;\s*partitioned/gi, ''),
+            );
+          });
+        },
       },
     },
   },
