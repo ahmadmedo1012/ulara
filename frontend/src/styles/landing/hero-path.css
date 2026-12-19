@@ -21,7 +21,7 @@
   background: var(--w-surface);
   border: 1px solid var(--w-line);
   border-radius: 0;
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   rotate: -1.1deg;
 }
 /* the paper pin, exactly like its neighbours */

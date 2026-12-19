@@ -101,14 +101,14 @@
 /* depth layers: far recedes (lighter, softer), near advances (deeper
    shadow, stronger ink) — static treatment, never animated */
 .w2-story-mess[data-depth='0'] {
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   color: color-mix(in srgb, var(--w2-ink-2, var(--w-ink)) 82%, transparent);
 }
 .w2-story-mess[data-depth='1'] {
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w2-story-mess[data-depth='2'] {
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   z-index: var(--r422-z-near, 2);
 }
 
@@ -151,7 +151,7 @@
   .w2-story-skin {
     opacity: 1;
     transform: none;
-    box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
   .w2-story-grain { opacity: 0.04; }
 }

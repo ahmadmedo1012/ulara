@@ -74,7 +74,7 @@
   overflow: clip;
   background: var(--w-surface);
   border-radius: 0;
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .r5-scr-bar {
   display: flex;
@@ -179,7 +179,7 @@
   border: 1px solid color-mix(in srgb, var(--w-ink) 12%, transparent);
   border-radius: 0;
   background: var(--w-surface);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .r5-docs-line {
   display: block;

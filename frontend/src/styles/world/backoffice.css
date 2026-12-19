@@ -59,7 +59,7 @@
     border: 1px solid var(--w-line);
     border-radius: var(--w-r-md);
     background: var(--w-surface);
-    box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     overflow: hidden;
   }
   .w-list > * {
@@ -96,7 +96,7 @@
     background: var(--w-ink);
     color: var(--w-paper);
     border-radius: var(--w-r-pill);
-    box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     animation: w-bulk-in var(--w-dur-base) var(--w-ease-out);
   }
   @keyframes w-bulk-in {

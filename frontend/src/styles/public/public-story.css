@@ -44,7 +44,7 @@
   background: color-mix(in srgb, var(--w-surface) 86%, transparent);
   border: 1px solid var(--w-line);
   border-radius: 0;
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   backdrop-filter: blur(12px) saturate(1.1);
   -webkit-backdrop-filter: blur(12px) saturate(1.1);
 }
@@ -176,7 +176,7 @@
   border-radius: 0;
   background: var(--w-surface);
   border: 1px solid color-mix(in srgb, var(--w-ink) 16%, var(--w-line));
-  box-shadow: var(--w-shadow-3);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   view-transition-name: w2-story-stage;
 }
 .w2-story-clutter {
@@ -199,7 +199,7 @@
   background: var(--w-surface);
   border: 1px solid var(--w-line);
   border-radius: 0;
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   color: var(--w2-ink-2, var(--w-ink));
   font-size: 0.8125rem;
   font-weight: 600;

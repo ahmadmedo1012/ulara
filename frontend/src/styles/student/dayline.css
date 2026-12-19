@@ -25,7 +25,7 @@
   border: 1px solid var(--w-line);
   border-radius: var(--w-r-lg);
   background: var(--w-surface);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   overflow: hidden;
 }
 /* the decorative shape accent — a short tint rule at the sheet's edge */

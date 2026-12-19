@@ -252,7 +252,7 @@ html:has(.w2-root) { font-size: 16px; }
   background: color-mix(in srgb, var(--w-paper) 94%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   border-block-end: 1px solid var(--w-line-strong);
 }
 /* r442 — the bar colour-adapts to the dark chapter beneath it: ink glass
@@ -412,7 +412,7 @@ html:has(.w2-root) { font-size: 16px; }
   block-size: 100%;
   inline-size: min(88vw, 380px);
   padding: var(--w-s6) var(--w-s5);
-  box-shadow: var(--w-shadow-3);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   display: flex;
   flex-direction: column;
   gap: var(--w-s6);
@@ -680,7 +680,7 @@ html:has(.w2-root) { font-size: 16px; }
   padding: var(--w-s3) var(--w-s4);
   background: var(--w-surface);
   border-radius: 0 0 0;
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w2-window-dots { display: inline-flex; gap: 6px; }
 .w2-window-dots i {
@@ -754,7 +754,7 @@ html:has(.w2-root) { font-size: 16px; }
 .w2-window-body {
   background: var(--w-surface-2);
   border-radius: 0;
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--w-s5);
   min-block-size: 380px;
   display: flex;
@@ -798,7 +798,7 @@ html:has(.w2-root) { font-size: 16px; }
   gap: var(--w-s1);
   align-content: start;
   align-items: start;
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w2-kpi b { font-family: var(--w2-display); font-size: var(--w-fs-h3, 1.75rem); line-height: 1.2; }
 .w2-kpi span { color: var(--w2-ink-2); font-size: var(--w-fs-caption, 0.8125rem); line-height: 1.5; }
@@ -812,7 +812,7 @@ html:has(.w2-root) { font-size: 16px; }
   background: var(--w-surface);
   border-radius: 0;
   padding: var(--w-s3) var(--w-s4);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   transition: transform var(--w-dur-fast) var(--w-ease-out), box-shadow var(--w-dur-fast) var(--w-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -885,7 +885,7 @@ html:has(.w2-root) { font-size: 16px; }
   background: var(--w-surface);
   border-radius: 0;
   padding: var(--w-s3) var(--w-s4);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w2-option[data-state='picked'] { outline: 2px solid var(--w-royal); outline-offset: -2px; }
 .w2-option[data-state='answer'] { outline: 2px solid var(--w-ok); outline-offset: -2px; }
@@ -939,7 +939,7 @@ html:has(.w2-root) { font-size: 16px; }
   display: flex;
   flex-direction: column;
   gap: var(--w-s3);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   transition: transform var(--w-dur-base) var(--w-ease-out), box-shadow var(--w-dur-base) var(--w-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -990,7 +990,7 @@ html:has(.w2-root) { font-size: 16px; }
   display: flex;
   flex-direction: column;
   gap: var(--w-s3);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   transition: transform var(--w-dur-base) var(--w-ease-out), box-shadow var(--w-dur-base) var(--w-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -1061,7 +1061,7 @@ html:has(.w2-root) { font-size: 16px; }
   background: var(--w-surface);
   border-radius: 0;
   padding: var(--w-s5);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 @media (max-width: 900px) {
   .w2-principles { grid-template-columns: 1fr; }
@@ -1081,7 +1081,7 @@ html:has(.w2-root) { font-size: 16px; }
 .w2-faq-item {
   background: var(--w-surface);
   border-radius: 0;
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   overflow: hidden;
   transition: box-shadow var(--w-dur-base) var(--w-ease-out);
 }

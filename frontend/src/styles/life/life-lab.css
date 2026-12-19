@@ -59,7 +59,7 @@
 .ll-card {
   background: var(--w-paper-2); border: 1px solid var(--w-line);
   border-radius: var(--w-r-lg, 16px); padding: var(--w-s4, 16px);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .ll-card h3 { font-size: var(--w-fs-h4, 1.0625rem); font-weight: 600; margin: 0 0 6px; }
 .ll-chip { display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--w-ink-2); border: 1px solid var(--w-line); border-radius: var(--w-r-pill, 999px); padding: 3px 10px; margin-block-end: 8px; }
@@ -125,7 +125,7 @@
 .ll-overlay-card {
   inline-size: min(560px, 100%); background: var(--w-paper-2);
   border-radius: var(--w-r-xl, 22px); padding: var(--w-s5, 24px);
-  box-shadow: var(--w-shadow-3);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 /* ── tokens table ───────────────────────────────────────────────── */

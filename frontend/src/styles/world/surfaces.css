@@ -15,7 +15,7 @@
     background: var(--w-surface);
     border: 1px solid var(--w-line);
     border-radius: var(--w-r-lg);
-    box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     padding: var(--w-s5);
     transition:
       box-shadow var(--w-dur-base) var(--w-ease-out),
@@ -54,7 +54,7 @@
     .card.card-link:hover,
     a.card:hover,
     .card[data-hoverable='true']:hover {
-      box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
       transform: translateY(-1px);
       border-color: var(--w-line-strong);
     }
@@ -72,19 +72,19 @@
     background: var(--w-surface);
     border: 1px solid var(--w-line);
     border-radius: var(--w-r-md);
-    box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     text-decoration: none;
     transition:
       box-shadow var(--w-dur-base) var(--w-ease-out),
       transform var(--w-dur-base) var(--w-ease-out);
   }
   .metric:focus-visible {
-    box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     transform: translateY(-1px);
   }
   @media (hover: hover) and (pointer: fine) {
     .metric:hover {
-      box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
       transform: translateY(-1px);
     }
   }
@@ -187,7 +187,7 @@
     color: var(--w-paper);
     background: var(--w-ink);
     border-radius: var(--w-r-sm);
-    box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
 
   /* ═══ SKELETONS ════════════════════════════════════════════════ */
@@ -231,7 +231,7 @@
     background: var(--w-surface);
     border: 1px solid var(--w-line-strong);
     border-radius: var(--w-r-md);
-    box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     animation: w-toast-in var(--w-dur-base) var(--w-ease-out);
   }
   @keyframes w-toast-in {
@@ -269,7 +269,7 @@
     background: var(--w-surface);
     border: 1px solid var(--w-line);
     border-radius: var(--w-r-xl);
-    box-shadow: var(--w-shadow-3);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     animation: w-modal-in var(--w-dur-slow) var(--w-ease-out);
   }
   @keyframes w-modal-in {

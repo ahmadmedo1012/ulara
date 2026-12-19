@@ -388,7 +388,7 @@ body {
   .content-inner a.list-row:hover {
     transform: translateY(-1px);
     border-color: var(--w-line-strong);
-    box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
 }
 .content-inner a.list-row:active { transform: translateY(0); box-shadow: none; }
@@ -399,7 +399,7 @@ body {
   border-radius: var(--w-r-lg);
   border: 1px solid var(--w-line);
   background: var(--w-surface);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -626,7 +626,7 @@ body {
   border-radius: var(--w-r-xl);
   border: 0;
   color: var(--w-paper);
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 :root[data-theme='dark'] .r305s-band--deep {
   background: var(--w-surface-2);
@@ -748,7 +748,7 @@ body {
   background: var(--w-surface);
   border: 1px solid var(--w-line);
   border-radius: var(--w-r-md);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   transition: transform var(--w-dur-fast) var(--w-ease-out),
     box-shadow var(--w-dur-fast) var(--w-ease-out);
 }
@@ -756,7 +756,7 @@ body {
   a.content-inner .sg-kpi:hover,
   .content-inner a.sg-kpi:hover {
     transform: translateY(-1px);
-    box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
 }
 .content-inner a.sg-kpi:focus-visible { outline: none; box-shadow: var(--w-ring); }
@@ -795,7 +795,7 @@ body {
   border: 1px solid var(--w-line);
   border-radius: var(--w-r-lg);
   background: var(--w-surface);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   overflow: clip;
 }
 .content-inner .sg-section--pad-none .sg-body { padding: 0; }
@@ -876,7 +876,7 @@ body {
 @media (hover: hover) and (pointer: fine) {
   .content-inner .pf-row-link:hover {
     border-color: var(--w-line-strong);
-    box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     transform: translateY(-1px);
   }
 }
@@ -1106,7 +1106,7 @@ body {
   border: 1px solid var(--w-line);
   border-radius: var(--w-r-md);
   background: var(--w-surface);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   border-block-end: 1px solid var(--w-line);
   transition: transform var(--w-dur-fast) var(--w-ease-out), box-shadow var(--w-dur-fast) var(--w-ease-out), border-color var(--w-dur-fast) var(--w-ease-out);
 }
@@ -1116,7 +1116,7 @@ body {
   .content-inner a.oex-row:hover,
   .content-inner .oex-row-slot:hover .oex-row {
     transform: translateY(-1px);
-    box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     border-color: var(--w-line-strong);
   }
 }
@@ -1148,7 +1148,7 @@ body {
   border-radius: var(--w-r-lg);
   background: var(--w-surface);
   padding: var(--w-s5);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 @media (max-width: 640px) {
   .content-inner .oex-q { padding: var(--w-s4); border-radius: var(--w-r-md); }
@@ -1159,7 +1159,7 @@ body {
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   border-radius: var(--w-r-lg);
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .content-inner .oex-mod { border: 1px solid var(--w-line); border-radius: var(--w-r-md); background: var(--w-surface-2); }
 .content-inner .oex-cover { border-radius: var(--w-r-xl); }
@@ -1224,7 +1224,7 @@ body {
 .content-inner .lecture-video-wrap {
   border: 1px solid var(--w-line-strong);
   border-radius: var(--w-r-lg);
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   background: var(--w-shape-ink);
 }
 .content-inner .lecture-meta-title { color: var(--w-ink); font-size: var(--w-fs-h3); line-height: var(--w-lh-h3); font-weight: 600; }
@@ -1266,7 +1266,7 @@ body {
   border: 1px solid var(--w-line);
   border-radius: var(--w-r-lg);
   background: var(--w-surface);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -1349,7 +1349,7 @@ body > .modal-overlay .modal-card {
   color: var(--w-ink);
   border: 1px solid var(--w-line);
   border-radius: var(--w-r-xl);
-  box-shadow: var(--w-shadow-3);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 body > .modal-overlay .modal-header {
   border-block-end: 1px solid var(--w-line);
@@ -1463,7 +1463,7 @@ body > .notification-panel {
   color: var(--w-ink);
   border: 1px solid var(--w-line);
   border-radius: var(--w-r-lg);
-  box-shadow: var(--w-shadow-3);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   overflow: hidden;
 }
 body > .notification-panel .notif-panel-head {
@@ -1663,7 +1663,7 @@ body > [class*='toast'] {
   border-radius: var(--w-r-lg);
   border: 1px solid var(--w-line);
   background: var(--w-surface);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--w-s3) var(--w-s4);
 }
 .content-inner .pf-filterbar.sticky:sticky { box-shadow: var(--w-shadow-2); }
@@ -1673,7 +1673,7 @@ body > [class*='toast'] {
   border-radius: var(--w-r-lg);
   background: var(--w-surface);
   border: 1px solid var(--w-line);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--w-s5);
 }
 @media (max-width: 767px) {
@@ -1711,7 +1711,7 @@ body > .modal-overlay .comp-icon-picker {
   border-radius: var(--w-r-lg);
   border: 1px solid var(--w-line);
   background: var(--w-surface);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--w-s5) var(--w-s4);
   display: flex;
   flex-direction: column;
@@ -1801,7 +1801,7 @@ body > .modal-overlay .comp-icon-picker {
   border-radius: var(--w-r-lg);
   border: 1px solid var(--w-line);
   background: var(--w-surface);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 /* The celebrate overlay (gamification/Celebrate) — portal: paper
@@ -1901,7 +1901,7 @@ body > [class*='celebrate'] {
   border-radius: var(--w-r-pill);
   border: 1px solid var(--w-line);
   background: var(--w-surface);
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 /* The reader page skeleton rides the §10 shimmer */
 .content-inner .pdf-page-skeleton {

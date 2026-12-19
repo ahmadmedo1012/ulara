@@ -57,7 +57,7 @@
     background: var(--w-surface);
     border: 1px solid var(--w-line);
     border-radius: var(--w-r-lg);
-    box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
   .wsg-label {
     font-size: var(--w-fs-caption);
@@ -79,7 +79,7 @@
     block-size: 64px;
     border-radius: var(--w-r-sm);
     border: 1px solid var(--w-line-strong);
-    box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
   .wsg-swatch-name { font-size: var(--w-fs-caption); font-weight: 700; color: var(--w-ink); }
   .wsg-swatch-value { font-size: var(--w-fs-caption); color: var(--w-ink-3); font-family: var(--font-mono); }
@@ -158,7 +158,7 @@
     background: var(--w-surface);
     border: 1px solid var(--w-line);
     border-radius: var(--w-r-lg);
-    box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
   .r323d-idx-row {
     display: flex;

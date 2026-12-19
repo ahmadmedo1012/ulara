@@ -229,7 +229,7 @@
   border: 1px solid var(--w-line-strong);
   border-radius: 0;
   padding: var(--w-s2) var(--w-s3);
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   color: var(--w2-ink);
   font-size: var(--w-fs-caption, 0.8125rem);
   font-weight: 600;
@@ -308,7 +308,7 @@
   position: relative;
   background: var(--w-surface);
   border-radius: 0;
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   padding: var(--w-s5);
   overflow: hidden;
   display: grid;
@@ -388,7 +388,7 @@
   border-radius: 0;
   background: var(--w-paper);
   overflow: hidden;
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w2-flow-screen {
   position: absolute;
@@ -421,7 +421,7 @@
   background: var(--w-surface);
   border-radius: 0;
   padding: var(--w-s2);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   /* r410: px floors — the flow demo also mounts on /app OUTSIDE the
      16px .w2-root, where rem rides the fluid app root (0.6875rem read
      5.73px @1440); 13px is the Arabic caption floor (tokens.css --fs-xxs). */
@@ -436,7 +436,7 @@
   background: var(--w-surface);
   border-radius: 0;
   padding: var(--w-s2) var(--w-s3);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w2-flow-row[data-current='true'] { outline: 2px solid var(--w-amber); outline-offset: -2px; }
 .w2-flow-row i {
@@ -487,7 +487,7 @@
   border: 1px solid var(--w-line-strong);
   border-radius: 0;
   padding: var(--w-s2) var(--w-s3);
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   font-size: 0.75rem;
   font-weight: 600;
   opacity: 0;
@@ -537,7 +537,7 @@
   margin: 0;
   background: var(--w-surface);
   border-radius: 0;
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   overflow: hidden;
   display: flex;
   flex-direction: column;

@@ -12,7 +12,7 @@
   position: relative;
   border: 1px solid var(--w-line-strong);
   border-radius: var(--w-r-md);
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 /* ── the form head: tick, then meta, then the h2-rung title ──────── */

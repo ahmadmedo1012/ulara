@@ -222,7 +222,7 @@
   @media (hover: hover) and (pointer: fine) {
   .w2-page .w2-principles-list li:hover {
     transform: translateY(-3px);
-    box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   }
 }
 

@@ -137,7 +137,7 @@
 
 .w369 :is(.p369-card, .cs-card, .lg-card) {
   border-radius: 0;
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   background: var(--w-surface);
   border: 1px solid var(--w-line);
 }
@@ -195,14 +195,14 @@
 .w369 :is(.spine-chip, .w369-chip) {
   border-radius: 0;
   background: var(--w-surface);
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
   color: var(--w-ink-2);
 }
 
 /* ── the mobile menu sheet — the world sheet grammar ───────────── */
 .w369 .w369-mobile-menu {
   background: var(--w-paper);
-  box-shadow: var(--w-shadow-3);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .w369 .w369-mobile-link { color: var(--w-ink); }
 .w369 .w369-mobile-link[aria-current='page'] { background: var(--w-amber-soft); }
@@ -348,7 +348,7 @@
     background: var(--w-surface);
     border: 1px solid var(--w-line);
     border-radius: 0;
-    box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
     padding: var(--w-s4) var(--w-s5);
   }
   /* r442 — real tokens (the old --fs-caption fallback was 6.8px under

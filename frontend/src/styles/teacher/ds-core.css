@@ -1755,7 +1755,7 @@
   background: transparent;
 }
 .tpg-att-toggles .att-toggle[aria-pressed='true'] {
-  box-shadow: var(--w-shadow-1);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
 /* The selected state keeps its tone INSIDE the group (the base pill's
