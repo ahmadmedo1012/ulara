@@ -267,7 +267,7 @@ export default function StudentCoursesPage() {
       {(data?.length ?? 0) > 1 && (
         <FilterBar
           filters={
-            <div className="courses-filter" role="group" aria-label="تصفية المقرّرات حسب الحالة">
+            <div className="courses-filter courses-filter--enrollments" role="group" aria-label="تصفية المقرّرات حسب الحالة">
               {FILTERS.map((f) => (
                 <button
                   key={f.key}
@@ -276,7 +276,7 @@ export default function StudentCoursesPage() {
                   aria-pressed={filter === f.key}
                   onClick={() => setFilter(f.key)}
                 >
-                  {f.label}
+                  <span className="courses-filter-label">{f.label}</span>
                   <span className="courses-filter-count" aria-hidden>{counts[f.key]}</span>
                 </button>
               ))}

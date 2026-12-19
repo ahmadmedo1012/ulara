@@ -111,9 +111,30 @@
      breaks to its own line instead of squeezing the hairline away
      (zero horizontal overflow at 320px). */
 
-  /* ── 4 · Lecture player (/student/lectures/:lectureId) ────────────
-     4a · The now-playing block — the page's ONE --deep band (the reference's
-     dark/light section contrast): the meta under the video reads as the
+  /* Filenames can be one long run with no spaces. Break that run rather
+     than letting it paint past the material row on narrow screens. */
+  .course-material-name {
+    overflow-wrap: anywhere;
+    unicode-bidi: isolate;
+    text-align: match-parent;
+  }
+
+  /* ── 4 · Lecture player (/student/lectures/:lectureId) ──────────── */
+  .lecture-video-wrap .vpc-controls { flex-wrap: wrap; }
+
+  /* Fit seven 44px controls, including optional PiP, on a 360px phone
+     without moving the toolbar over the poster's play button. Keep the
+     scrubber full bleed with the reduced inline padding. */
+  @media (max-width: 374px) {
+    .lecture-video-wrap .vpc-bar { padding-inline: var(--sp-1); }
+    .lecture-video-wrap .vpc-controls { column-gap: 0; }
+    .lecture-video-wrap .vpc-track {
+      inline-size: calc(100% + var(--sp-2));
+      margin-inline: calc(-1 * var(--sp-1));
+    }
+  }
+
+  /* 4a · The now-playing block is the page's ONE --deep band: the
      player chrome world (ink ground in light, paper ground in dark —
      the foundation band flips with the theme). The h1 re-derives from
      the band's own ink (student.css pins the page-ground --text, which
@@ -177,25 +198,36 @@
   line-height: var(--w-lh-h4);
 }
 
-/* r421f F7 — the filter pills read as one row at 390. The base
-   .courses-filter wraps (student.css), and four pills with a live
-   count each did not fit one phone line: the fourth («تحتاج متابعة»)
-   dropped alone to a second line (dark sweep 390). The pills now
-   share the row equally and their labels may ellipsize instead of
-   wrapping; the count keeps its own seat. Scoped to the courses
-   page root only — the touch target stays ≥44px by the existing
-   ≤920px floor. */
-@media (max-width: 640px) {
-  .r319s-page .courses-filter { flex-wrap: nowrap; }
-  .r319s-page .courses-filter .pill {
-    flex: 1 1 0;
-    min-inline-size: 0;
-    justify-content: center;
+/* The active filter's inset shadow must not replace its keyboard ring. */
+.content-inner .courses-filter--enrollments > .pill:focus-visible {
+  outline: var(--state-focus-ring-width) solid var(--state-focus-ring-color);
+  outline-offset: var(--state-focus-ring-offset);
+  box-shadow: none;
+}
+
+/* Four course filters cannot share one row on narrow phones without
+   clipping the RTL end. Fill the filter slot with a two-column grid;
+   the label may wrap without truncating the text or shrinking the count.
+   Other consumers, including the lecture filters, keep the base wrap. */
+@media (max-width: 430px) {
+  .pf-filterbar-filters:has(> .courses-filter--enrollments) {
+    flex: 1 1 100%;
   }
-  .r319s-page .courses-filter .pill > span:first-child {
+  .courses-filter--enrollments {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    inline-size: 100%;
+  }
+  .courses-filter--enrollments > .pill {
+    justify-content: center;
+    padding-inline: var(--sp-2);
+  }
+  .courses-filter-label {
     min-inline-size: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+  }
+  .courses-filter--enrollments .courses-filter-count {
+    flex-shrink: 0;
   }
 }

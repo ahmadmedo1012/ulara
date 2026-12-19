@@ -623,7 +623,7 @@ export default function CourseDetailPage() {
                   <>
                     <Icon icon={MATERIAL_TYPE_ICON[m.type as MaterialType] ?? FileText} size={16} className="text-muted" />
                     <div className="list-row-body">
-                      <div className="list-row-title" title={m.name}>{m.name}</div>
+                      <div className="list-row-title course-material-name" dir="auto" title={m.name}>{m.name}</div>
                       <div className="list-row-sub"><bdi>{label}</bdi> · {formatDateAr(m.createdAt)}</div>
                     </div>
                     {/* r157 (W2-F7): the trailing type Badge is deleted — the
