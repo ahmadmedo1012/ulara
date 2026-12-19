@@ -95,7 +95,7 @@
   background: var(--w-surface);
   border: 1px solid var(--w-line);
   border-radius: 0;
-  box-shadow: var(--w-shadow-2);
+  /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 .r4-card-body {
   display: grid;
