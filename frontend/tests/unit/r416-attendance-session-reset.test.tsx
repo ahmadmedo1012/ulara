@@ -63,6 +63,7 @@ vi.mock('../../src/hooks/useResources', () => ({
 }));
 
 import { AttendancePage } from '../../src/pages/teacher/TeacherPages';
+import { tripoliDayKey } from '../../src/lib/calendar';
 
 function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -151,7 +152,33 @@ describe('r416 — attendance marks reset on the session switches (T-D3)', () =>
  * all-PRESENT) and names the overwrite BEFORE the save, since the
  * backend's @@unique([offeringId, date]) upsert replaces the session. */
 describe('r451 — a recorded session seeds its sheet and names the overwrite', () => {
-  const todayKey = () => new Date().toISOString().slice(0, 10);
+  const todayKey = () => tripoliDayKey(new Date());
+
+  it('blocks editing and saving until the recorded attendance request completes', () => {
+    mocks.sessions.isPending = true;
+    renderPage();
+    expect(screen.queryByRole('group', { name: 'حضور آمنة العبيدي' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'حفظ السجلّ' })).toBeDisabled();
+    expect(screen.getByLabelText('الموضوع (اختياريّ)')).toBeDisabled();
+    expect(mocks.record.mutate).not.toHaveBeenCalled();
+  });
+
+  it('keeps existing attendance notes when changing a mark', () => {
+    mocks.sessions.data = [{
+      id: 'sess-notes', date: `${todayKey()}T00:00:00.000Z`, topic: null,
+      records: [{ studentId: 's1', status: 'ABSENT', notes: 'بعذر طبي' }],
+    }];
+    renderPage();
+    const group = screen.getByRole('group', { name: 'حضور آمنة العبيدي' });
+    fireEvent.click(within(group).getByRole('button', { name: 'بعذر' }));
+    fireEvent.click(screen.getByRole('button', { name: 'تحديث السجلّ' }));
+    expect(mocks.record.mutate).toHaveBeenCalledWith(expect.objectContaining({
+      records: [
+        { studentId: 's1', status: 'EXCUSED', notes: 'بعذر طبي' },
+        { studentId: 's2', status: 'PRESENT' },
+      ],
+    }));
+  });
 
   it('seeds the recorded marks, shows the recorded note, and the save button reads «تحديث السجلّ»', async () => {
     mocks.sessions = {

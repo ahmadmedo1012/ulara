@@ -121,23 +121,23 @@
     .btn.sm { min-block-size: 44px; }
   }
 
-  /* variants — primary is the INK slab */
+  /* Opt operational commits into the action token. Leave legacy
+     accent and gold callers on the amber pair until they are audited. */
   .btn.primary {
-    --_w-btn-bg: var(--w-ink);
-    --_w-btn-fg: var(--w-paper);
-    --_w-btn-press: var(--w-press-primary);
+    --_w-btn-bg: var(--primary);
+    --_w-btn-fg: var(--primary-fg);
+    --_w-btn-press: var(--w-press-accent);
   }
-  /* accent = the amber signal; the on-amber ink is the THEME-STABLE
-     rung --w-ink-on-amber (r410: var(--w-ink) flipped per theme and
-     measured 1.73:1 in dark; the stable rung: 7.43:1 light / 8.37:1
-     dark). gold rides the SAME amber recipe — the ONE-amber law
-     (world-aliases --gold: var(--w-amber)); the old deep-gold split
-     is retired. */
+  @media (hover: hover) and (pointer: fine) {
+    .btn.primary:not(:disabled, [data-loading='true'], [aria-disabled='true']):hover {
+      --_w-btn-bg: var(--w-royal-deep);
+    }
+  }
   .btn.accent,
   .btn.gold {
     --_w-btn-bg: var(--w-amber);
-    --_w-btn-fg: var(--w-ink-on-royal);
-    --_w-btn-press: var(--w-press-accent);
+    --_w-btn-fg: var(--w-ink-on-amber);
+    --_w-btn-press: var(--w-press-primary);
   }
   /* outline = ink ring, transparent body */
   .btn.outline {

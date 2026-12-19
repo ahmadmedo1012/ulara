@@ -28,6 +28,7 @@ import { useOfferingFull, useOfferingAttendance, selectNextLecture, pendingCheck
 import { useEntityPageTitle } from '../../components/layout/AppShell';
 import { materialHref } from '../../lib/materialHref';
 import { countAr, formatDateAr, WEEKDAY_NAMES_AR } from '../../lib/format';
+import { tripoliWeekday } from '../../lib/calendar';
 import { ATTENDANCE_LABELS } from '../../lib/institutional/labels';
 import { formatInt, formatPctValue } from '../../utils/numbers';
 import { courseTint, ASSIGNMENT_KIND_LABEL, MATERIAL_TYPE_LABEL, type AssignmentKind, type MaterialType } from '../../lib/courseMeta';
@@ -359,9 +360,9 @@ export default function CourseDetailPage() {
     : Math.round(((attendanceCounts.present + 0.5 * attendanceCounts.late) / attendanceDenominator) * 100);
   const attendancePctTone = attendancePct === null
     ? 'quiet'
-    : attendancePct >= 80 ? 'positive' : attendancePct >= 60 ? 'signal' : 'danger';
+    : attendancePct >= 80 ? 'positive' : attendancePct >= 60 ? 'warning' : 'danger';
   const attendanceStatusTone: Record<'PRESENT' | 'LATE' | 'ABSENT' | 'EXCUSED', string> = {
-    PRESENT: 'positive', LATE: 'signal', ABSENT: 'danger', EXCUSED: 'quiet',
+    PRESENT: 'positive', LATE: 'warning', ABSENT: 'danger', EXCUSED: 'quiet',
   };
 
   return (
@@ -755,7 +756,7 @@ export default function CourseDetailPage() {
                 <span className="sg-flag" data-tone="positive">{ATTENDANCE_LABELS.PRESENT} <bdi className="font-mono">{formatInt(attendanceCounts.present)}</bdi></span>
               )}
               {attendanceCounts.late > 0 && (
-                <span className="sg-flag" data-tone="signal">{ATTENDANCE_LABELS.LATE} <bdi className="font-mono">{formatInt(attendanceCounts.late)}</bdi></span>
+                <span className="sg-flag" data-tone="warning">{ATTENDANCE_LABELS.LATE} <bdi className="font-mono">{formatInt(attendanceCounts.late)}</bdi></span>
               )}
               {attendanceCounts.absent > 0 && (
                 <span className="sg-flag" data-tone="danger">{ATTENDANCE_LABELS.ABSENT} <bdi className="font-mono">{formatInt(attendanceCounts.absent)}</bdi></span>
@@ -777,7 +778,7 @@ export default function CourseDetailPage() {
                     <div className="list-row-body">
                       <div className="list-row-title">{s.topic?.trim() ? s.topic : 'جلسة حضور'}</div>
                       <div className="list-row-sub">
-                        {WEEKDAY_NAMES_AR[new Date(s.date).getDay()] ?? null}
+                        {WEEKDAY_NAMES_AR[tripoliWeekday(new Date(s.date))]}
                         {own?.notes ? <> · {own.notes}</> : null}
                       </div>
                     </div>

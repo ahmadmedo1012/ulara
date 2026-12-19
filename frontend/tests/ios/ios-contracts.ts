@@ -48,16 +48,10 @@ export const IPHONE_PROJECTS: ReadonlySet<string> = new Set(['webkit-iphone', 'c
 /** The owner's exact ghost row («مقرّراتي الدراسية») from the B1 screenshot. */
 export const GHOST_ROW_TEXT = 'مقرّراتي الدراسية';
 
-/** The shell ground (r451b re-key — the v2 blue canon's cool paper):
- *  the phone drawer AND the dock both paint --w-paper-2 (light #E7EBF3 =
- *  rgb(231,235,243) / dark #101724 = rgb(16,23,36) — world-contract.css;
- *  the r436/r436-C2 warm values #F4ECDC/#1B1733 retired with the v2
- *  re-key). The r404 ink-frame seats stayed retired; the drawer- and
- *  dock-assertions read this ground (measured exact at 390, both
- *  themes, drawer open + dock live). */
+/** The phone drawer and dock paint the shared operational inset. */
 export const INK: Record<'light' | 'dark', string> = {
-  light: 'rgb(231, 235, 243)',
-  dark: 'rgb(16, 23, 36)',
+  light: 'rgb(238, 232, 219)',
+  dark: 'rgb(23, 30, 44)',
 };
 
 /** Runtime artifacts (gitignored) — plain screenshots, never pinned. */

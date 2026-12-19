@@ -120,7 +120,7 @@ body {
   --chart-3: var(--w-ok);
   --chart-4: var(--w-danger);
   --chart-5: var(--w-ink-3);
-  --chart-6: var(--w-royal-deep);  
+  --chart-6: var(--w-royal-deep);
   --chart-7: var(--w-ink);  /* r410: was --w-royal ≡ chart-2 (identical series 2/7); the ink rung is distinct from ink-3/ink-2 and clears 15:1 on paper both poles */
   --chart-8: var(--w-ink-2);
   /* ONE global focus ring — the contract ring (royal = info accent) */

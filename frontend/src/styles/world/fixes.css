@@ -201,7 +201,7 @@ span.nav-label { color: var(--w-ink-2); }
   border-color: var(--w-royal-deep) !important;
 }
 .w369-btn-ghost { color: var(--w-ink) !important; }
-.w369-band-num { color: var(--w-royal-deep) !important; }  
+.w369-band-num { color: var(--w-royal-deep) !important; }
 
 /* KPI tiles sitting ON amber fills: ink text */
 .sg-kpi, .kpi-tile, [class*='kpi'] .font-mono,

@@ -141,34 +141,6 @@ interface RecordAttendanceInput {
   }>;
 }
 
-/* r451 — the roll-call sheet can finally READ the sessions it writes:
- * GET /offerings/:id/attendance (sessions newest-first, records bounded
- * per session) — the page uses it to show «سجلّ محفوظ سابقًا» for the
- * picked date, seed the roster from the recorded marks (editing an
- * old session instead of silently all-PRESENT-ing over it), and warn
- * before the upsert replaces the session. */
-export interface OfferingAttendanceSession {
-  id: string;
-  date: string; // UTC-midnight ISO — the wire day key
-  topic: string | null;
-  records: Array<{
-    studentId: string;
-    status: 'PRESENT' | 'LATE' | 'ABSENT' | 'EXCUSED';
-    notes?: string | null;
-  }>;
-}
-export function useOfferingAttendance(offeringId: string | undefined) {
-  const inst = useInstitutionScope();
-  return useQuery({
-    queryKey: withInstitutionScope(['teacher', 'offering', offeringId, 'attendance'], inst),
-    enabled: !!offeringId,
-    queryFn: ({ signal }) =>
-      unwrap<OfferingAttendanceSession[]>(
-        api.get(`/offerings/${offeringId}/attendance`, { signal }),
-      ),
-  });
-}
-
 export function useRecordAttendance() {
   const qc = useQueryClient();
   return useMutation({
@@ -186,7 +158,7 @@ export function useRecordAttendance() {
       // r451 — the session read joins the invalidation family: the
       // saved (or replaced) session re-reads, so the sheet's «سجلّ
       // محفوظ» state and seeded marks follow the server truth.
-      qc.invalidateQueries({ queryKey: ['teacher', 'offering', vars.offeringId, 'attendance'] });
+      qc.invalidateQueries({ queryKey: ['offerings', vars.offeringId, 'attendance'] });
       qc.invalidateQueries({ queryKey: ['teacher', 'risks'] });
       qc.invalidateQueries({ queryKey: ['teacher', 'dashboard'] });
     },

@@ -1288,7 +1288,11 @@ export default function StudentDashboardPage() {
               beside it: the disclosure now carries the ONE real instrument,
               and the honest empty cell when nothing is graded yet. */}
           <div className="dash-indicators">
-            {gradeDist ? (
+            {results.isPending ? (
+              <ListSkeleton rows={2} />
+            ) : results.isError ? (
+              <ErrorState error={results.error} onRetry={() => void results.refetch()} />
+            ) : gradeDist ? (
               <div className="dash-indicator">
                 <span className="ind-microlabel">توزيع درجاتك</span>
                 <GradeBars

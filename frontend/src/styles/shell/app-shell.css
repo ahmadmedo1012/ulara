@@ -120,7 +120,7 @@
   border: 1px solid var(--w-line);
 }
 
-/* ── §2 · BRAND MEDALLION — the mark inside an amber orbit ─────── */
+/* ── §2 · BRAND MEDALLION ──────────────────────────────────── */
 .has-shell .sidebar-brand {
   min-block-size: 84px;
   padding-block: var(--w-s3);
@@ -133,11 +133,10 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--w-shape-peach) 40%, var(--w-ink));
+  background: var(--w-royal-soft);
   box-shadow: none;
-
 }
-/* the rotating dashed amber arc — ambient, transform-only, RM-still */
+/* Accent tick ring. */
 .has-shell .sb-medal-ring {
   position: absolute;
   inset: -4px;

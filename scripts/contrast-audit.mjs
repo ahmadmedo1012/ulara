@@ -15,6 +15,7 @@ import { dirname, join } from 'node:path';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTRACT = join(ROOT, 'frontend/src/styles/tokens/world-contract.css');
 const css = readFileSync(CONTRACT, 'utf8');
+const sourceColors = JSON.parse(readFileSync(join(ROOT, 'shared/design-tokens.json'), 'utf8')).color.semantic;
 
 function hexOf(name, themeBlock) {
   // pull the value straight out of the shipped canon — never a copy.
@@ -24,10 +25,16 @@ function hexOf(name, themeBlock) {
   const block = themeBlock === 'dark'
     ? css.slice(darkIdx)
     : css.slice(css.indexOf(':root {'), darkIdx);
-  const m = block.match(new RegExp(`${name}:\\s*(#[0-9A-Fa-f]{6})`))
-    ?? css.slice(css.indexOf(':root {'), darkIdx).match(new RegExp(`${name}:\\s*(#[0-9A-Fa-f]{6})`));
-  if (!m) throw new Error(`token ${name} (${themeBlock}) not found in world-contract.css`);
-  return m[1];
+  const declaration = new RegExp(`${name}:\\s*(#[0-9A-Fa-f]{6}|var\\(--op-[a-z-]+\\))`);
+  const match = block.match(declaration) ?? css.slice(css.indexOf(':root {'), darkIdx).match(declaration);
+  const value = match?.[1];
+  if (value?.startsWith('#')) return value;
+  if (value?.startsWith('var(')) {
+    const seat = value.slice(6, -1).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+    const resolved = sourceColors[themeBlock]?.[seat];
+    if (/^#[0-9A-Fa-f]{6}$/.test(resolved)) return resolved;
+  }
+  throw new Error(`token ${name} (${themeBlock}) not found in world-contract.css or shared source`);
 }
 
 const L = {}, D = {};

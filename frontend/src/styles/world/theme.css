@@ -35,22 +35,17 @@
   /* Arabic-first: no letter-spacing on the document; captions may use
      a hair of tracking ONLY for Latin runs (handled per-component). */
 
-  /* ── ONE global focus ring ───────────────────────────────────────
-     Every interactive surface shares this recipe: a paper gap then a
-     royal ring (the contract's --w-ring). Drawn on :focus-visible so
-     pointer users never see it; keyboard users always do. Nothing
-     else may redefine focus outlines (legacy sheets' rings are
-     overridden here — the world layer is the capstone). */
+  /* Keep the keyboard indicator independent of elevation and press
+     shadows. An outline also survives forced color mode. */
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: none;
-  /* flat-surface canon: hairline carries the rhythm, no shadow */
-    /* r394: no geometry mutation inside :focus-visible — the ring
-       follows the element's OWN border-radius (box-shadow does this
-       natively), so no border-radius override here. */
-    /* the ring must not clip inside overflow:hidden parents */
-    z-index: 1;
+    outline: 2px solid var(--w-royal);
+    outline-offset: 2px;
   }
-  /* inputs already draw a border ring — the halo doubles cleanly */
+  @media (forced-colors: active) {
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline-color: Highlight;
+    }
+  }
 
   /* selection carries the amber signal with ink text (AA both themes) */
   ::selection {

@@ -908,7 +908,7 @@ export function AlertsPage() {
                   <div className="list-row-title">
                     {a.title}
                     {a.pinned && (
-                      <span className="sg-flag" data-tone="signal" style={{ marginInlineStart: 'var(--sp-2)' }}>مُثبّت</span>
+                      <span className="sg-flag" data-tone="info" style={{ marginInlineStart: 'var(--sp-2)' }}>مُثبّت</span>
                     )}
                   </div>
                   {a.body && <div className="list-row-sub">{a.body}</div>}

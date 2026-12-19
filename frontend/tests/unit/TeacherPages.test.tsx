@@ -1295,6 +1295,22 @@ describe('r180-F2 — GradesPage semester-grade entry', () => {
     unmount();
   });
 
+  it('resets the draft and grading scale when switching between offerings', () => {
+    mocks.offerings = [OFFERING, { ...OFFERING, id: 'off2', course: { ...OFFERING.course, name: 'قواعد البيانات' } }];
+    const { unmount } = render(<MemoryRouter><GradesPage /></MemoryRouter>);
+    fireEvent.change(screen.getByRole('combobox', { name: 'نوع التقييم' }), { target: { value: 'MIDTERM' } });
+    fireEvent.change(screen.getByLabelText('الدرجة العظمى'), { target: { value: '50' } });
+    fireEvent.change(screen.getByLabelText('الوزن (% من الدرجات)'), { target: { value: '25' } });
+    fireEvent.change(screen.getAllByPlaceholderText('0 – 50')[0]!, { target: { value: '40' } });
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'المقرّر' }), { target: { value: 'off2' } });
+    expect(screen.getByRole('combobox', { name: 'نوع التقييم' })).toHaveValue('MIDTERM');
+    expect(screen.getByLabelText('الدرجة العظمى')).toHaveValue(100);
+    expect(screen.getByLabelText('الوزن (% من الدرجات)')).toHaveValue(10);
+    expect(screen.getAllByPlaceholderText('0 – 100')[0]).toHaveValue(null);
+    unmount();
+  });
+
   it('prefills a stored grade for the picked kind (an upsert overwrites it)', () => {
     mocks.offeringGrades.data = [{
       id: 'g1',

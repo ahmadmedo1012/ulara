@@ -400,10 +400,11 @@ export interface OfferingAttendanceSession {
   createdAt?: string;
   records: OfferingAttendanceRecord[];
 }
-export function useOfferingAttendance(offeringId: string | undefined) {
+export function useOfferingAttendance(offeringId: string | undefined, view: 'student' | 'teacher' = 'student') {
   const inst = useInstitutionScope();
   return useQuery({
-    queryKey: withInstitutionScope(['offerings', offeringId, 'attendance'], inst),
+    // The same endpoint projects different record sets for each role.
+    queryKey: withInstitutionScope(['offerings', offeringId, 'attendance', view], inst),
     queryFn: ({ signal }) => unwrap<OfferingAttendanceSession[]>(api.get(`/offerings/${offeringId}/attendance`, { signal })),
     enabled: Boolean(offeringId),
   });
