@@ -13,7 +13,7 @@ import {
   CheckCircle2, Search, Eye,
   type LucideIcon, BookCheck, Bell
 } from 'lucide-react';
-import { useInstitutionScope } from '../../stores/auth.store';
+import { useAuthStore, useInstitutionScope } from '../../stores/auth.store';
 import { withInstitutionScope } from '../../lib/queryClient';
 import { Card, Badge, AlertRow, ProgressBar, UserAvatar } from '../../components/primitives';
 /* R341 t06 (INV-2 D3): the sector's nine hand-rolled .page-header seats
@@ -42,6 +42,7 @@ import { bidiProse, formatDate, formatNum, formatPctValue } from '../../utils/nu
 // quality-boards overlay. Imported AFTER the R304 family sheet so the
 // equal-specificity the reference rules land last.
 import '../../styles/teacher/ds-core.css';
+import '../../styles/quality/dashboard.css';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, ArcElement, Filler, Tooltip, Legend);
 
@@ -331,6 +332,7 @@ function StatStripSkeleton({ cells = 3 }: { cells?: number }) {
    Quality Dashboard
    ════════════════════════════════════════════════════════════════ */
 export function QualityDashboardPage() {
+  const facultyScoped = useAuthStore((state) => Boolean(state.user?.scopeFacultyId));
   const ov = useOverview();
   const eg = useEngagement();
   const al = useQualityAlerts();
@@ -352,11 +354,10 @@ export function QualityDashboardPage() {
       eyebrow="قطاع ضمان الجودة"
       title="لوحة الجودة"
       icon={BadgeCheck}
-            meta={
-        <>
-          {formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}
-        </>
-      }
+      meta={<>
+        {facultyScoped && <span>نطاق الكلّيّة المعيّن · </span>}
+        {formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}
+      </>}
       /* r299 (E item 1): the sector's own read-only cue — the former
          gold ShieldCheck «وصول قراءة فقط» badge retired (gold is
          achievements-only per the token discipline). R341 D10: the
@@ -367,8 +368,7 @@ export function QualityDashboardPage() {
       actions={(
         <>
           <ReadOnlyBadge />
-          <Link to="/quality/reports" className="btn accent sm">تقارير الجودة</Link>
-          <Link to="/quality/alerts" className="btn ghost sm">تنبيهات الجودة</Link>
+          <Link to="/quality/reports" className="btn primary sm">تقارير الجودة</Link>
         </>
       )}
     />
@@ -376,11 +376,14 @@ export function QualityDashboardPage() {
 
   if (ov.isPending || eg.isPending) {
     return (
-      <div className="page">
+      <div className="page qlt-dashboard">
         <div className="hr-scope">
         {pageHeader}
         {/* r299 (E item 7a): the file's own StatStripSkeleton (five
             cells — the resolved strip's shape), not the inline twin. */}
+        <SheetSection title="تنبيهات الجودة" className="qlt-sec">
+          <ListSkeleton rows={3} />
+        </SheetSection>
         <StatStripSkeleton cells={5} />
         {/* 4C-b: the pending skeleton mirrors the resolved board shape
             (main: chart + KPI ledger · side: attendance + alerts) so the
@@ -392,7 +395,6 @@ export function QualityDashboardPage() {
           </div>
           <div className="qlt-board-side">
             <Card><ChartSkeleton height={180} /></Card>
-            <Card><ListSkeleton rows={3} /></Card>
           </div>
         </div>
         </div>
@@ -410,7 +412,7 @@ export function QualityDashboardPage() {
     // bare under the header at page level, inside the section card
     // when the section owns the header chrome).
     return (
-      <div className="page">
+      <div className="page qlt-dashboard">
         <div className="hr-scope">
         {pageHeader}
         <ErrorState
@@ -467,16 +469,53 @@ export function QualityDashboardPage() {
   );
 
   return (
-    <div className="page">
+    <div className="page qlt-dashboard">
       <div className="hr-scope">
       {pageHeader}
+
+      {/* The alert queue leads. Analytical summaries follow. */}
+      <SheetSection
+        index="01"
+        caption="المتابعة"
+        title="تنبيهات الجودة"
+        className="qlt-sec"
+        aside={<Link to="/quality/alerts" className="btn ghost sm">عرض كل التنبيهات</Link>}
+      >
+      {al.isPending ? (
+        <ListSkeleton rows={3} />
+      ) : al.isError ? (
+        <ErrorState
+          message="تعذّر تحميل التنبيهات"
+          error={al.error}
+          onRetry={() => void al.refetch()}
+        />
+      ) : !al.data || al.data.alerts.length === 0 ? (
+        <EmptyState illustration="empty-notifications"
+          icon={CheckCircle2}
+          title="لا توجد تنبيهات"
+          description="كل المؤشرات ضمن النطاق الطبيعي حالياً."
+        />
+      ) : (
+        <>
+          <div className="qlt-alert-list">
+            {visibleAlerts.map(renderAlert)}
+            {otherAlerts.length > 0 && (
+              <details className="dash-disclosure">
+                <summary>تنبيهات أخرى ({formatNum(otherAlerts.length)})</summary>
+                {otherAlerts.map(renderAlert)}
+              </details>
+            )}
+          </div>
+        </>
+      )}
+      </SheetSection>
 
       {/* R359 (A3): the KPI BAND — the reference's dimension-string
           register (hairline-divided strip of huge mono numerals)
           replaces the narrow stacked strip. Values/payloads identical
           to the r189 StatStrip cells; every number still derives from
           a real payload field. */}
-      <SheetSection index="01" caption="QUALITY / KPI" title="المؤشرات الأساسية" pad="none">
+      <SheetSection index="02" caption="نظرة عامة" title="المؤشرات الأساسية" pad="none">
         <KpiBand className="quality-summary-band"
           items={[
             {
@@ -523,50 +562,7 @@ export function QualityDashboardPage() {
         />
       </SheetSection>
 
-      {/* Urgent work leads in reading order; secondary charts share the other column. */}
-      <div className="sg-split">
-        <div>
-          <SheetSection
-            index="05"
-            caption="ALERTS"
-            title="تنبيهات الجودة"
-            className="qlt-sec"
-            aside={<Link to="/quality/alerts" className="btn ghost sm">عرض الكل</Link>}
-          >
-          {al.isPending ? (
-            <ListSkeleton rows={3} />
-          ) : al.isError ? (
-            <ErrorState
-              message="تعذّر تحميل التنبيهات"
-              error={al.error}
-              onRetry={() => void al.refetch()}
-            />
-          ) : !al.data || al.data.alerts.length === 0 ? (
-            <EmptyState illustration="empty-notifications"
-              icon={CheckCircle2}
-              title="لا توجد تنبيهات"
-              description="كل المؤشرات ضمن النطاق الطبيعي حالياً."
-            />
-          ) : (
-            <>
-              <div className="qlt-alert-list">
-                {visibleAlerts.map(renderAlert)}
-                {otherAlerts.length > 0 && (
-                  <details className="dash-disclosure">
-                    <summary>تنبيهات أخرى ({formatNum(otherAlerts.length)})</summary>
-                    {otherAlerts.map(renderAlert)}
-                  </details>
-                )}
-              </div>
-              <Link to="/quality/alerts" className="btn ghost sm hr-cta" style={{ marginTop: 'var(--sp-3)' }}>
-                <Icon icon={ArrowLeft} size={16} />
-                عرض كل التنبيهات
-              </Link>
-            </>
-          )}
-          </SheetSection>
-        </div>
-        <div>
+      <div className="qlt-analysis">
           {/* r405 W5 opened these by default, but r416 measured the
               r351 word budget at 212 words @1440 (limit 180): the open
               disclosures render their section titles + the charts'
@@ -576,7 +572,7 @@ export function QualityDashboardPage() {
               disclosure still opens in place from its summary. */}
           <details className="dash-disclosure">
             <summary>النشاط الأسبوعي</summary>
-            <SheetSection index="02" caption="WEEKLY ACTIVITY" title="النشاط الأسبوعي" className="qlt-sec">
+            <SheetSection index="03" caption="النشاط" title="النشاط الأسبوعي" className="qlt-sec">
               <ChartFrame
                 ariaLabel={`مخطط خطّي للنشاط الأسبوعي. جلسات نشطة يومياً${e.weeklyActiveEstimated ? ' (منحنى تقديري)' : ''}`}
                 summary={
@@ -622,18 +618,18 @@ export function QualityDashboardPage() {
               (WS-F6 pins the four progressbar names). */}
           <details className="dash-disclosure">
             <summary>تفصيل المؤشرات</summary>
-            <SheetSection index="03" caption="KPI LEDGER" title="مؤشرات الجودة الأساسية" className="qlt-sec">
+            <SheetSection index="04" caption="القياس" title="مؤشرات الجودة الأساسية" className="qlt-sec">
               <div className="qlt-kpi-ledger">
                 <ProgressBar value={attendance.presentRate} label="معدل الحضور التراكمي" ariaLabel="معدل الحضور التراكمي" color="var(--success)" />
-                <ProgressBar value={e.videos?.completionRate ?? 0} label="معدل إكمال المحاضرات" ariaLabel="معدل إكمال المحاضرات" color="var(--accent)" />
-                <ProgressBar value={enrollmentRate} label="معدل تسجيل الطلاب في المقرّرات" ariaLabel="معدل تسجيل الطلاب في المقرّرات" color="var(--brand-purple)" />
-                <ProgressBar value={paperProgress} label="نسبة البحوث المكتملة التقييم" ariaLabel="نسبة البحوث المكتملة التقييم" color="var(--gold)" />
+                <ProgressBar value={e.videos?.completionRate ?? 0} label="معدل إكمال المحاضرات" ariaLabel="معدل إكمال المحاضرات" color="var(--terminal-focus)" />
+                <ProgressBar value={enrollmentRate} label="معدل تسجيل الطلاب في المقرّرات" ariaLabel="معدل تسجيل الطلاب في المقرّرات" color="var(--terminal-focus)" />
+                <ProgressBar value={paperProgress} label="نسبة البحوث المكتملة التقييم" ariaLabel="نسبة البحوث المكتملة التقييم" color="var(--terminal-focus)" />
               </div>
             </SheetSection>
           </details>
           <details className="dash-disclosure">
             <summary>توزيع الحضور</summary>
-            <SheetSection index="04" caption="ATTENDANCE MIX" title="توزيع الحضور" className="qlt-sec">
+            <SheetSection index="05" caption="الحضور" title="توزيع الحضور" className="qlt-sec">
             {/* Degenerate distribution (5-A8 P2-4): one ProgressBar + the
                 honest note beats a solid ring that carries no signal. */}
             {attendanceDominant ? (
@@ -682,7 +678,6 @@ export function QualityDashboardPage() {
             )}
             </SheetSection>
           </details>
-        </div>
       </div>
       </div>
     </div>

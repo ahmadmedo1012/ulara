@@ -1,0 +1,22 @@
+/* Quality starts with exceptions. Detail stays expandable and read-only. */
+.qlt-dashboard .pf-page-header {
+  padding-block: var(--w-s4);
+  border-block-end: 1px solid var(--terminal-hairline-strong);
+}
+
+.qlt-dashboard .pf-page-header .pf-eyebrow { color: var(--terminal-secondary); }
+.qlt-dashboard .quality-summary-band { background: var(--terminal-panel); }
+
+.qlt-analysis {
+  display: grid;
+  align-items: start;
+  gap: var(--w-s3);
+}
+
+.qlt-dashboard .pf-page-header .page-glyph {
+  color: var(--terminal-ink);
+  background: var(--terminal-raised);
+  border-color: var(--terminal-hairline);
+}
+
+.qlt-dashboard .pf-page-header .page-glyph::before { content: none; }

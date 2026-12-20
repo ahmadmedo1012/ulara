@@ -1,5 +1,5 @@
 import {
-  Users, GraduationCap, ShieldCheck, FileWarning,
+  Users, GraduationCap, FileWarning,
   Clock, Radio, AlertTriangle, Settings, RefreshCw, Landmark,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -18,6 +18,7 @@ import { PageFrame, PageHeader as PatternsPageHeader, StatLine, TodayList, RowLi
  * r319 student sheet's SectionBar register, self-contained because this
  * page never loads that sheet. */
 import '../../styles/landing/inner.css';
+import '../../styles/owner/dashboard.css';
 
 import { useReducedMotion } from '../../components/motion';
 import { EmptyState, ErrorState, PageSkeleton, ListSkeleton, CardSkeleton, StripSkeleton, Skeleton } from '../../components/primitives/States';
@@ -26,6 +27,7 @@ import { Icon } from '../../components/Icon';
 import { radialOptions, chartColors, useChartThemeKey } from '../../lib/chartTheme';
 import { useOwnerStats, useOwnerRealtime, useOwnerAlerts, useOwnerActivity, useOwnerEducation, type OperationalAlert } from '../../hooks/useOwner';
 import { countAr, formatRelativeAr } from '../../lib/format';
+import { ROUTES } from '../../lib/routes';
 import { isCriticalAlert } from '../../lib/ownerLabels';
 import { formatDate, formatNum } from '../../utils/numbers';
 
@@ -233,9 +235,32 @@ function OwnerActionStrip({ alerts }: { alerts: OperationalAlert[] }) {
  * page) mounts through it, so the scoped sheet reaches all of them. */
 function OwnerFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="r305ao">
+    <div className="r305ao owner-work-home">
       <PageFrame width="default">{children}</PageFrame>
     </div>
+  );
+}
+
+function OwnerWorkLinks() {
+  return (
+    <nav className="owner-work-tools" aria-label="عمليات المنصّة">
+        <Link to={ROUTES.ownerRealtime} className="btn primary">
+          <Icon icon={Radio} size={16} />
+          المراقبة الحيّة
+        </Link>
+        <Link to={ROUTES.ownerUsers} className="btn ghost">
+          <Icon icon={Users} size={16} />
+          إدارة المستخدمين
+        </Link>
+        <Link to={ROUTES.ownerAlerts} className="btn ghost">
+          <Icon icon={AlertTriangle} size={16} />
+          التنبيهات التشغيليّة
+        </Link>
+        <Link to={ROUTES.ownerSystem} className="btn ghost">
+          <Icon icon={Settings} size={16} />
+          المزامنة وإعدادات النظام
+        </Link>
+    </nav>
   );
 }
 
@@ -326,6 +351,7 @@ export function OwnerDashboardPage() {
           <div className="owner-live-pulse" />
           <span className="status-text ulara-break">جارٍ جلب حالة التنبيهات…</span>
         </div>
+        <OwnerWorkLinks />
         <StripSkeleton title="يحتاج انتباهك" subtitle="جارٍ التحقق من حالات تحتاج انتباهك…" />
         {/* r253: the KPI placeholder is the StatLine shape (4 flat
             .pf-stat cells) so the pending → resolved handoff moves
@@ -341,11 +367,11 @@ export function OwnerDashboardPage() {
             </div>
           ))}
         </div>
-        <div className="grid-2-1">
-          <Card title={<>توزيع المستخدمين</>}>
+        <div className="grid-2-1 owner-operations-grid">
+          <Card title={<>الحالة التشغيليّة</>}>
             <Skeleton width="100%" height={348} rounded="var(--r-lg)" />
           </Card>
-          <Card title={<>الحالة التشغيليّة</>}>
+          <Card title={<>توزيع المستخدمين</>}>
             <Skeleton width="100%" height={348} rounded="var(--r-lg)" />
           </Card>
         </div>
@@ -459,10 +485,6 @@ export function OwnerDashboardPage() {
          * المستخدمين below is a different register (card order) and
          * stays. */
         meta={formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}
-        /* r351 A2 (Q3): the header action pair retired — both routes
-           ride the sidebar (first group) + the quick-actions card; the
-           first viewport keeps its primary action (the live monitor is
-           the nav's second item). */
       />
 
       {/* Live Status — never claims "normal" unless the alerts query
@@ -472,7 +494,10 @@ export function OwnerDashboardPage() {
       {/* 5-D3: the attention list rides directly under the status band —
           the dashboard answers "what needs me" before "how big are
           we". r253: it is the patterns TodayList now. */}
+      <OwnerWorkLinks />
       <OwnerActionStrip alerts={alerts} />
+
+
 
       {/* r253 — the four platform facts ride the patterns StatLine. */}
       <StatLine
@@ -500,22 +525,8 @@ export function OwnerDashboardPage() {
         ]}
       />
 
-      {/* Chart + Operational status */}
-      <div className="grid-2-1">
-        <Card title={<>توزيع المستخدمين</>}>
-          <ChartFrame
-            className="owner-chart-container"
-            ariaLabel="مخطط دائري يوزّع مستخدمي المنصّة على الأدوار: طلاب وأساتذة وإداريّون وفريق جودة"
-            summary={chartSummary}
-            /* r351 A2 (Q3): the sr-only distribution table retired —
-               the chart keeps role=img + aria-label + the summary (the
-               top-two counts stay in the KPI hint); a data alternative
-               was judged duplicative for the budget. */
-          >
-            <Doughnut key={themeKey} data={chartData} options={chartOptions} />
-          </ChartFrame>
-        </Card>
-
+      {/* The health register precedes analytical demographics on narrow screens. */}
+      <div className="grid-2-1 owner-operations-grid">
         <Card title={<>الحالة التشغيليّة</>}>
           <div className="owner-health-list">
             {/* r299: the «حالة المنصة» row died — the live-status band
@@ -578,6 +589,20 @@ export function OwnerDashboardPage() {
             </div>
           </div>
         </Card>
+        <Card title={<>توزيع المستخدمين</>}>
+          <ChartFrame
+            className="owner-chart-container"
+            ariaLabel="مخطط دائري يوزّع مستخدمي المنصّة على الأدوار: طلاب وأساتذة وإداريّون وفريق جودة"
+            summary={chartSummary}
+            /* r351 A2 (Q3): the sr-only distribution table retired —
+               the chart keeps role=img + aria-label + the summary (the
+               top-two counts stay in the KPI hint); a data alternative
+               was judged duplicative for the budget. */
+          >
+            <Doughnut key={themeKey} data={chartData} options={chartOptions} />
+          </ChartFrame>
+        </Card>
+
       </div>
 
       {/* Recent Events — real audit log; every state is honest
@@ -621,28 +646,6 @@ export function OwnerDashboardPage() {
         </Card>
       </details>
 
-      {/* Quick Actions — WS-F6: wired to real /owner/* routes (the old
-          four buttons had no onClick and no destination). */}
-      <Card title={<>إجراءات سريعة</>} icon={ShieldCheck}>
-        <div className="owner-action-bar">
-          <Link to="/owner/realtime" className="btn primary">
-            <Icon icon={Radio} size={16} />
-            المراقبة الحيّة
-          </Link>
-          <Link to="/owner/users" className="btn ghost">
-            <Icon icon={Users} size={16} />
-            إدارة المستخدمين
-          </Link>
-          <Link to="/owner/alerts" className="btn ghost">
-            <Icon icon={AlertTriangle} size={16} />
-            التنبيهات التشغيليّة
-          </Link>
-          <Link to="/owner/system" className="btn ghost">
-            <Icon icon={Settings} size={16} />
-            المزامنة وإعدادات النظام
-          </Link>
-        </div>
-      </Card>
     </OwnerFrame>
   );
 }

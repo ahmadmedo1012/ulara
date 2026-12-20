@@ -1,0 +1,29 @@
+/* The platform home puts status and operating routes ahead of analytics. */
+.owner-work-home .pf-page-header {
+  padding-block: var(--w-s4);
+  border-block-end: 1px solid var(--terminal-hairline-strong);
+}
+
+.owner-work-home .pf-page-header .pf-eyebrow { color: var(--terminal-secondary); }
+
+.owner-work-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--w-s2);
+}
+
+.owner-work-tools .btn { min-block-size: var(--w-touch); }
+.owner-work-tools .btn.ghost { border: 1px solid var(--terminal-hairline-strong); }
+.owner-operations-grid > * { min-inline-size: 0; }
+
+@media (min-width: 1024px) {
+  .owner-operations-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+}
+
+.owner-work-home .pf-page-header .page-glyph {
+  color: var(--terminal-ink);
+  background: var(--terminal-raised);
+  border-color: var(--terminal-hairline);
+}
+
+.owner-work-home .pf-page-header .page-glyph::before { content: none; }
