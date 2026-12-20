@@ -1,0 +1,32 @@
+/* Treat each scheduled lecture as a record: scan the time and the code on
+   the top line, then read its full name and room across the card. This
+   applies to narrow cards even when an expanded desktop rail creates them. */
+.teacher-timetable .tpg-day-head,
+.teacher-timetable .tpg-day-aux { flex-wrap: wrap; }
+
+.teacher-timetable .tpg-lecture {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-2);
+}
+
+.teacher-timetable .tpg-lecture-time {
+  justify-self: start;
+  font-weight: var(--fw-medium);
+}
+.teacher-timetable .tpg-lecture-code { justify-self: end; }
+.teacher-timetable .tpg-lecture-body { grid-column: 1 / -1; }
+
+.teacher-timetable .tpg-lecture-name {
+  display: block;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  font-size: var(--w-fs-body);
+  line-height: var(--w-lh-h4);
+}
+
+.teacher-timetable .tpg-lecture-context {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

@@ -70,6 +70,7 @@ import '../../styles/training.css'; // shared .filter-pill family (RosterSortCon
 import '../../styles/landing/inner.css';
 import '../../styles/teacher/grades-workspace.css';
 import '../../styles/teacher/roster-workspace.css';
+import '../../styles/teacher/schedule-workspace.css';
 
 /* The teacher dashboard now lives in TeacherDashboardPage.tsx
  * (social-media feed style). The previous KPI-grid version was
@@ -262,18 +263,9 @@ export function TeacherSchedulePage() {
           description=""
         />
       ) : (
-        /* 4C-c Superlist recomposition: calm day sections in a grid —
-            each day a header (الاسم + «اليوم» marker) over its lecture
-            rows; ≤920px the grid folds into the day-by-day vertical
-            list (same DOM, source order = day order). P-G3b: auto-fit
-            (was auto-fill) so a short week's sections expand to the
-            full content measure instead of hugging one 240px track at
-            the inline-start edge; day heads carry the [nn] weekday
-            index + the lecture count, and the Latin course code demotes
-            from the chip voice to the row's mono meta line. */
-        <div className="tpg-sched">
+        <div className="tpg-sched teacher-timetable">
           {days.map((d) => (
-            <section key={d.dow} className="tpg-day" data-today={d.dow === todayDow ? 'true' : undefined} aria-label={WEEKDAY_NAMES_AR[d.dow]}>
+            <section key={d.dow} className="tpg-day" data-today={d.dow === todayDow ? 'true' : undefined} aria-label={WEEKDAY_NAMES_AR[d.dow]} aria-current={d.dow === todayDow ? 'date' : undefined}>
               <div className="tpg-day-head">
                 {/* D08 (r379): the day name is the section's heading (h2) —
                     it was a span, so the page settled at h1 only. The
@@ -292,35 +284,25 @@ export function TeacherSchedulePage() {
                       the marker chip rides the ember tone. */}
                   {d.dow === todayDow && <span className="hr-chip" data-tone="signal">اليوم</span>}
                   <span className="tpg-day-count">
-                    {/* 22-c counted nouns. */}
-                    <bdi>{d.items.length}</bdi> {countAr(d.items.length, ['محاضرة واحدة', 'محاضرتان', 'محاضرات', 'محاضرة'])}
+                    {countAr(d.items.length, ['محاضرة واحدة', 'محاضرتان', 'محاضرات', 'محاضرة'])}
                   </span>
                 </span>
               </div>
               {d.items.map((it, i) => (
                 <div key={i} className="tpg-lecture">
-                  {/* Latin time range inside an RTL line — bdi keeps
-                      the dash order stable (audit 0-e P2-47); mono
-                      tabular so the ranges scan as one block. */}
-                  <bdi className="tpg-lecture-time">{it.startTime} — {it.endTime}</bdi>
+                  <bdi className="tpg-lecture-time" dir="ltr">
+                    <time dateTime={it.startTime}>{it.startTime}</time>
+                    {' — '}
+                    <time dateTime={it.endTime}>{it.endTime}</time>
+                  </bdi>
+                  <bdi className="tpg-lecture-code" dir="ltr">{it.courseCode}</bdi>
                   <div className="tpg-lecture-body">
-                    {/* P-G3b — truncate-with-affordance: two lines max,
-                        the full name rides the title attribute (A4 P3-8:
-                        no truncation without a tooltip). */}
-                    <div className="tpg-lecture-name" title={it.courseName}>{it.courseName}</div>
-                    <div className="list-row-sub">
-                      {it.room ? `${it.room} · ` : ''}
-                      {/* P2-1 (5-A7): a scheduled slot with no enrollments
-                          names the reality — countAr(0) renders the
-                          broken «0 طالباً». */}
-                      {it.enrolled === 0 ? 'لا طلاب مسجَّلين' : countAr(it.enrolled, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}
+                    <div className="tpg-lecture-name">{it.courseName}</div>
+                    <div className="list-row-sub tpg-lecture-context">
+                      {it.room && <><bdi>{it.room}</bdi>{' · '}</>}
+                      <span>{it.enrolled === 0 ? 'لا طلاب مسجَّلين' : countAr(it.enrolled, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}</span>
                     </div>
                   </div>
-                  {/* P-G3b-r — Arabic-first codes: the course's Arabic name
-                      leads the row; the Latin code demotes from the chip
-                      voice to the row's mono meta tail (.tpg-lecture-code,
-                      bdi-isolated inside the RTL flex line — 5-B6). */}
-                  <bdi className="tpg-lecture-code">{it.courseCode}</bdi>
                 </div>
               ))}
             </section>
