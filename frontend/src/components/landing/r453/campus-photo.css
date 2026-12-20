@@ -1,5 +1,5 @@
 .terminal-campus-photo {
-  background: var(--terminal-petrol, #052424);
+  background: var(--terminal-petrol);
   inset: 0;
   overflow: clip;
   pointer-events: none;
@@ -21,15 +21,15 @@
 /* The unanimated scrim stays put as the optional motion lane moves the picture. */
 .terminal-campus-photo::after {
   background:
-    radial-gradient(ellipse at 50% 52%, rgb(5 36 36 / 58%), rgb(5 36 36 / 24%) 69%),
-    linear-gradient(0deg, rgb(5 36 36 / 86%), transparent 35%, transparent 67%, rgb(5 36 36 / 30%));
+    radial-gradient(ellipse at 50% 52%, color-mix(in srgb, var(--terminal-petrol) 58%, transparent), color-mix(in srgb, var(--terminal-petrol) 24%, transparent) 69%),
+    linear-gradient(0deg, color-mix(in srgb, var(--terminal-petrol) 86%, transparent), transparent 35%, transparent 67%, color-mix(in srgb, var(--terminal-petrol) 30%, transparent));
   content: '';
   inset: 0;
   position: absolute;
 }
 
 .terminal-campus-photo-credit {
-  color: var(--terminal-white, #fff);
+  color: var(--terminal-white);
   font-family: var(--terminal-font-sans, inherit);
   font-size: .75rem;
   line-height: 1.6;
@@ -48,6 +48,6 @@
 }
 
 .terminal-campus-photo-credit a:focus-visible {
-  outline: 2px solid var(--terminal-lime, #abff02);
+  outline: 2px solid var(--terminal-lime);
   outline-offset: 2px;
 }

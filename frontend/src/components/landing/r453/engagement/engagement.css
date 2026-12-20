@@ -1,9 +1,9 @@
 .r453-engagement {
-  --engagement-petrol: var(--terminal-petrol, var(--r453-petrol, #052424));
-  --engagement-lime: var(--terminal-lime, var(--r453-lime, #abff02));
-  --engagement-paper: var(--terminal-white, var(--r453-white, #fff));
-  --engagement-dirty: var(--terminal-dirty-white, var(--r453-dirty-white, #f0f0f0));
-  --engagement-gray: var(--terminal-gray, var(--r453-gray, #c2c2c2));
+  --engagement-petrol: var(--terminal-petrol);
+  --engagement-lime: var(--terminal-lime);
+  --engagement-paper: var(--terminal-white);
+  --engagement-dirty: var(--terminal-dirty);
+  --engagement-gray: var(--terminal-gray);
   --engagement-ink-soft: color-mix(in srgb, var(--engagement-petrol) 74%, var(--engagement-paper));
   --engagement-hairline: color-mix(in srgb, var(--engagement-petrol) 16%, transparent);
   --engagement-margin: min(3.646vw, 5.833rem);

@@ -1,10 +1,10 @@
 .terminal-interactive {
-  --ix-ink: var(--terminal-petrol, #052424);
-  --ix-lime: var(--terminal-lime, #abff02);
-  --ix-paper: var(--terminal-white, #fff);
-  --ix-dirty: var(--terminal-dirty, #f0f0f0);
-  --ix-rule: var(--terminal-hairline, rgb(5 36 36 / .20));
-  --ix-muted: #454742;
+  --ix-ink: var(--terminal-petrol);
+  --ix-lime: var(--terminal-lime);
+  --ix-paper: var(--terminal-white);
+  --ix-dirty: var(--terminal-dirty);
+  --ix-rule: var(--terminal-hairline);
+  --ix-muted: var(--terminal-deep-gray);
   --ix-in: cubic-bezier(.19,1,.22,1);
   --ix-swap: cubic-bezier(.39,.575,.565,1);
   position: relative;
@@ -41,39 +41,39 @@
 .terminal-interactive .terminal-action:disabled { cursor: not-allowed; opacity: .55; }
 .terminal-interactive .terminal-action svg { flex: none; }
 
-.terminal-interactive.terminal-calculator { --ix-rule: rgb(255 255 255 / .38); background: var(--ix-ink); color: var(--ix-paper); }
+.terminal-interactive.terminal-calculator { --ix-rule: color-mix(in srgb, var(--terminal-white) 38%, transparent); background: var(--ix-ink); color: var(--ix-paper); }
 .terminal-calculator :is(button,input,summary):focus-visible, .terminal-contact-form :is(button,input,textarea,select):focus-visible { outline-color: var(--ix-lime); }
 .terminal-calculator-heading { margin-block-end: clamp(2.8rem, 7.4vw, 6rem); }
 .terminal-calculator-heading .terminal-interactive-index, .terminal-estimate-rate strong { color: var(--ix-lime); }
 .terminal-calculator-controls { grid-column: span 6; min-inline-size: 0; padding-inline-end: clamp(0px, 2.5vw, 2.2rem); }
 .terminal-calculator-controls h3 { display: flex; align-items: center; gap: .6rem; font-size: clamp(1.35rem, 2.55vw, 2.15rem); margin-block-end: 1.5rem; }
 .terminal-calculator-controls h3 svg { color: var(--ix-lime); }
-.terminal-calculator .terminal-interactive-field > span { color: rgb(255 255 255 / .83); }
+.terminal-calculator .terminal-interactive-field > span { color: color-mix(in srgb, var(--terminal-white) 83%, transparent); }
 .terminal-range-field { grid-column: 1 / -1; margin-block-start: .45rem; }
 .terminal-range-field > span { display: flex; justify-content: space-between; gap: .75rem; }
 .terminal-range-field b { color: var(--ix-lime); font-weight: 600; }
 .terminal-range-field input { inline-size: 100%; block-size: 2rem; margin: 0; accent-color: var(--ix-lime); cursor: pointer; }
 .terminal-range-field .terminal-range-ends { opacity: .75; font-size: .82rem; }
-.terminal-interactive-error { color: var(--terminal-warning, #fb6b3c); }
+.terminal-interactive-error { color: var(--terminal-orange); }
 .terminal-estimate-method { border-block-start: 1px solid var(--ix-rule); margin-block-start: 1.35rem; padding-block-start: .7rem; }
 .terminal-estimate-method summary { cursor: pointer; color: var(--ix-paper); inline-size: fit-content; }
-.terminal-estimate-method p { max-inline-size: 64ch; font-size: .9rem; padding-block-start: .7rem; color: rgb(255 255 255 / .76); }
+.terminal-estimate-method p { max-inline-size: 64ch; font-size: .9rem; padding-block-start: .7rem; color: color-mix(in srgb, var(--terminal-white) 76%, transparent); }
 .terminal-interactive .terminal-estimate-card { grid-column: span 6; min-inline-size: 0; position: relative; isolation: isolate; overflow: hidden; background: color-mix(in srgb, var(--ix-ink) 88%, var(--ix-paper)); color: var(--ix-paper); padding: clamp(1.4rem, 3.1vw, 2.65rem); border-radius: 24px; clip-path: polygon(0 0, 48% 0, 52% 12px, 100% 12px, 100% 100%, 0 100%); border: 0; box-shadow: none; }
 .terminal-estimate-card h3 { font-size: clamp(1.2rem, 2vw, 1.7rem); }
 .terminal-estimate-diagram { position: absolute; z-index: -1; inset-block-start: 2rem; inset-inline-start: 0; inline-size: min(100%, 31rem); color: var(--ix-lime); opacity: .14; pointer-events: none; }
 .terminal-estimate-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1rem; margin-block: .15rem; }
-.terminal-estimate-total > span:last-child { color: rgb(255 255 255 / .73); }
+.terminal-estimate-total > span:last-child { color: color-mix(in srgb, var(--terminal-white) 73%, transparent); }
 .terminal-estimate-number { position: relative; display: inline-flex; font: 400 clamp(2.5rem, 5.2vw, 5rem)/1 var(--terminal-font-mono, monospace); font-variant-numeric: tabular-nums; color: var(--ix-paper); }
 .terminal-calculator .terminal-input[dir=ltr]:not([type=email]) { text-align: right; }
-.terminal-estimate-rate { color: rgb(255 255 255 / .8); }
+.terminal-estimate-rate { color: color-mix(in srgb, var(--terminal-white) 80%, transparent); }
 .terminal-estimate-rate strong { padding-inline-start: .55rem; font: 600 1.15em var(--terminal-font-mono, monospace); }
 .terminal-estimate-breakdown { margin-block: 1.7rem; }
-.terminal-estimate-breakdown > div { display: flex; justify-content: space-between; align-items: baseline; gap: .65rem; padding-block: .52rem; border-block-start: 1px solid rgb(255 255 255 / .22); }
+.terminal-estimate-breakdown > div { display: flex; justify-content: space-between; align-items: baseline; gap: .65rem; padding-block: .52rem; border-block-start: 1px solid color-mix(in srgb, var(--terminal-white) 22%, transparent); }
 .terminal-estimate-breakdown dt { font-size: .96rem; }
 .terminal-estimate-breakdown dd { white-space: nowrap; }
 .terminal-estimate-breakdown dd bdi { font-family: var(--terminal-font-mono, monospace); }
-.terminal-estimate-email { display: grid; gap: .8rem; padding: .95rem; background: rgb(255 255 255 / .06); border-radius: 12px; }
-.terminal-estimate-email small { color: rgb(255 255 255 / .78); }
+.terminal-estimate-email { display: grid; gap: .8rem; padding: .95rem; background: color-mix(in srgb, var(--terminal-white) 6%, transparent); border-radius: 12px; }
+.terminal-estimate-email small { color: color-mix(in srgb, var(--terminal-white) 78%, transparent); }
 .terminal-estimate-invalid { margin-block-end: 1rem; }
 
 .terminal-contact-notch { position: absolute; inset-inline: 0; inset-block-start: -29px; width: 100%; height: 30px; fill: var(--ix-paper); pointer-events: none; }
@@ -88,15 +88,15 @@
 .terminal-contact-chip { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.7rem; color: var(--ix-ink); border: 0; border-radius: 8px; padding: .25rem .65rem; background: transparent; text-align: start; cursor: pointer; transition: background-color .18s var(--ix-in); }
 .terminal-contact-chip:is(:hover,[aria-pressed=true]) { background: var(--ix-dirty); }
 .terminal-contact-about { display: inline-flex; align-items: center; gap: .35rem; color: inherit; text-decoration: underline; text-underline-offset: .22em; }
-.terminal-interactive .terminal-contact-form { --ix-rule: rgb(255 255 255 / .38); grid-column: 7 / -1; min-inline-size: 0; background: var(--ix-ink); color: var(--ix-paper); border-radius: 24px; padding: clamp(1.25rem, 3.75vw, 3.25rem); box-shadow: none; border: 0; }
+.terminal-interactive .terminal-contact-form { --ix-rule: color-mix(in srgb, var(--terminal-white) 38%, transparent); grid-column: 7 / -1; min-inline-size: 0; background: var(--ix-ink); color: var(--ix-paper); border-radius: 24px; padding: clamp(1.25rem, 3.75vw, 3.25rem); box-shadow: none; border: 0; }
 .terminal-contact-form select.terminal-input { appearance: auto; color-scheme: dark; }
 .terminal-contact-form .terminal-input option { background: var(--ix-ink); color: var(--ix-paper); }
 .terminal-contact-form textarea.terminal-input { resize: vertical; }
 .terminal-contact-form .terminal-interactive-field small { float: inline-end; }
-.terminal-contact-form p { color: rgb(255 255 255 / .78); margin-block-start: .8rem; font-size: .9rem; }
+.terminal-contact-form p { color: color-mix(in srgb, var(--terminal-white) 78%, transparent); margin-block-start: .8rem; font-size: .9rem; }
 .terminal-contact-actions { display: grid; gap: .7rem; margin-block-start: 1.2rem; }
-.terminal-contact-actions .terminal-contact-copy { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding-inline: .8rem; min-block-size: 2.9rem; border: 1px solid rgb(255 255 255 / .35); border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
-.terminal-contact-actions .terminal-contact-copy:hover { background: rgb(255 255 255 / .12); }
+.terminal-contact-actions .terminal-contact-copy { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding-inline: .8rem; min-block-size: 2.9rem; border: 1px solid color-mix(in srgb, var(--terminal-white) 35%, transparent); border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+.terminal-contact-actions .terminal-contact-copy:hover { background: color-mix(in srgb, var(--terminal-white) 12%, transparent); }
 .terminal-contact-form p:empty { display: none; }
 
 .terminal-interactive.terminal-faq { border-block-start: 1px solid var(--ix-rule); }
