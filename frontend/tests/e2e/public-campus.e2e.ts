@@ -26,6 +26,18 @@ test.describe('public campus product preview', () => {
     await expect(page).toHaveURL(/\/campus$/);
   });
 
+  test('the widescreen contents rail stays outside the product and heading column', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto('/campus');
+    const rail = page.getByRole('navigation', { name: 'محتويات الصفحة' });
+    const column = page.locator('.p369-t4');
+    await expect(rail.getByRole('link', { name: 'لوحة الطالب' })).toBeVisible();
+    await expect.poll(async () => {
+      const [nav, content] = await Promise.all([rail.boundingBox(), column.boundingBox()]);
+      return nav && content ? content.x - (nav.x + nav.width) : -1;
+    }).toBeGreaterThan(0);
+  });
+
   test.describe('dark phone', () => {
     test.use({ colorScheme: 'dark', themeSeed: 'dark' });
     test('the dark reduced-motion phone view keeps the title and preview visible', async ({ page }) => {

@@ -144,6 +144,24 @@
   outline: 2px solid var(--campus-ink);
   outline-offset: 3px;
 }
+/* The legacy contents rail was positioned relative to an 1180px column,
+   which could put it on top of the headline. Seat it outside the 1240px
+   showcase column; the compact scroll spine still serves smaller screens. */
+@media (min-width: 1280px) and (max-width: 1759px) {
+  [data-public-presentation='terminal-showcase'] .r405-toc {
+    display: none;
+  }
+}
+@media (min-width: 1760px) {
+  [data-public-presentation='terminal-showcase'] .p369-t4 {
+    max-inline-size: calc(var(--w369-max) + 2 * var(--sp-4));
+    margin-inline: auto;
+  }
+  [data-public-presentation='terminal-showcase'] .r405-toc {
+    inset-inline-end: 24px;
+  }
+}
+
 @media (max-width: 560px) {
   [data-public-presentation='terminal-showcase'] .p369-head-actions {
     display: grid;
