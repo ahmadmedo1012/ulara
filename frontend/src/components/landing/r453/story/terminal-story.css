@@ -2,7 +2,7 @@
   --story-petrol: var(--terminal-petrol);
   --story-lime: var(--terminal-lime);
   --story-paper: var(--terminal-white);
-  --story-ease: var(--motion-ease-terminal-expand);
+  --story-ease: var(--terminal-ease-expand);
   --story-edge: clamp(1.25rem, 4vw, 4.5rem);
   --story-mono: var(--terminal-font-mono, monospace);
   position: relative;
@@ -14,8 +14,8 @@
 .terminal-lifecycle {
   --story-bg: var(--story-petrol);
   --story-fg: var(--story-paper);
-  --story-muted: color-mix(in srgb, var(--story-petrol) 22%, var(--story-paper));
-  --story-line: color-mix(in srgb, var(--story-petrol) 72%, var(--story-paper));
+  --story-muted: color-mix(in srgb, var(--story-paper) 79%, var(--story-petrol));
+  --story-line: color-mix(in srgb, var(--story-petrol) 73%, var(--story-paper));
   --story-focus: var(--story-lime);
   --story-stage-top: 8.5rem;
   padding-block: clamp(4.5rem, 9vw, 9rem) clamp(5rem, 7vw, 7.5rem);
@@ -23,8 +23,8 @@
 .terminal-story-roles {
   --story-bg: var(--story-paper);
   --story-fg: var(--story-petrol);
-  --story-muted: color-mix(in srgb, var(--story-petrol) 76%, var(--story-paper));
-  --story-line: color-mix(in srgb, var(--story-petrol) 23%, var(--story-paper));
+  --story-muted: color-mix(in srgb, var(--story-petrol) 74%, var(--story-paper));
+  --story-line: color-mix(in srgb, var(--story-paper) 78%, var(--story-petrol));
   --story-focus: var(--story-petrol);
   padding-block: clamp(4.5rem, 9vw, 9rem) clamp(5rem, 8vw, 8rem);
 }
@@ -64,35 +64,35 @@
 .terminal-story-context svg { color: var(--story-lime); flex: none; }
 .terminal-story-copy-in h3, .terminal-role-copy h3 { margin-block: .45rem .55rem; color: var(--story-fg); font-size: clamp(1.7rem, 3vw, 3.35rem); font-weight: 400; line-height: 1.24; text-wrap: balance; }
 .terminal-story-copy-in > p:not(.terminal-story-context), .terminal-role-copy > p:not(.terminal-story-context) { max-inline-size: 48ch; color: var(--story-muted); font-size: clamp(.95rem, 1.2vw, 1.16rem); line-height: 1.68; }
-.terminal-story-copy-in { animation: terminal-story-reveal .42s var(--story-ease) both; }
+.terminal-story-copy-in { animation: terminal-story-reveal var(--motion-duration-terminal-media, var(--t-slow)) var(--story-ease) both; }
 @keyframes terminal-story-reveal { from { opacity: .2; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
 .terminal-story-flow { display: flex; align-items: center; gap: .6rem; padding-block: .65rem; margin-block-start: .8rem; border-block: 1px solid var(--story-line); color: var(--story-fg); font-size: .81rem; }
 .terminal-story-flow svg { color: var(--story-lime); flex: none; }
 .terminal-story-arrows { display: flex; gap: .45rem; }
 .terminal-story-arrows button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-color: var(--story-line); }
-.terminal-story-arrows button:disabled { color: color-mix(in srgb, var(--story-petrol) 42%, var(--story-paper)); cursor: default; opacity: .65; }
+.terminal-story-arrows button:disabled { color: color-mix(in srgb, var(--story-petrol) 47%, var(--story-paper)); cursor: default; opacity: .65; }
 .terminal-story-figure, .terminal-role-figure { min-width: 0; margin: 0; }
 .terminal-story-window { min-width: 0; padding: .75rem; background: color-mix(in srgb, var(--story-petrol) 92%, var(--story-paper)); clip-path: polygon(0 0, 48% 0, calc(48% + 18px) 12px, 100% 12px, 100% 100%, calc(52% - 18px) 100%, calc(52% - 36px) calc(100% - 12px), 0 calc(100% - 12px)); border-radius: 14px; }
 .terminal-story-window-top { display: flex; justify-content: space-between; align-items: center; padding: .15rem .25rem .5rem; color: var(--story-muted); font: .72rem var(--story-mono); }
 .terminal-story-window-top > span { display: flex; gap: .25rem; }
-.terminal-story-window-top i { width: 5px; height: 5px; border: 1px solid color-mix(in srgb, var(--story-petrol) 28%, var(--story-paper)); border-radius: 50%; }
+.terminal-story-window-top i { width: 5px; height: 5px; border: 1px solid color-mix(in srgb, var(--story-paper) 71%, var(--story-petrol)); border-radius: 50%; }
 .terminal-story-window-top i:first-child { border-color: var(--story-lime); background: var(--story-lime); }
-.terminal-story-window-screen { position: relative; overflow: hidden; height: clamp(285px, 33vw, 520px); margin-block-end: .5rem; border-radius: 5px; background: color-mix(in srgb, var(--story-petrol) 6%, var(--story-paper)); }
-.terminal-story-frame { display: grid; place-items: center; position: absolute; inset: 0; padding: .35rem; opacity: 0; visibility: hidden; transform: translateY(7px); transition: opacity var(--motion-duration-terminal-story) var(--story-ease), transform var(--motion-duration-terminal-story) var(--story-ease), visibility 0s var(--ease-linear) var(--motion-duration-terminal-story); }
+.terminal-story-window-screen { position: relative; overflow: hidden; height: clamp(285px, 33vw, 520px); margin-block-end: .5rem; border-radius: 5px; background: color-mix(in srgb, var(--story-paper) 94%, var(--story-petrol)); }
+.terminal-story-frame { display: grid; place-items: center; position: absolute; inset: 0; padding: .35rem; opacity: 0; visibility: hidden; transform: translateY(7px); transition: opacity var(--motion-duration-terminal-media, var(--t-slow)) var(--story-ease), transform var(--motion-duration-terminal-media, var(--t-slow)) var(--story-ease), visibility 0s var(--ease-linear) var(--motion-duration-terminal-media, var(--t-slow)); }
 .terminal-story-frame[data-current=true] { z-index: 1; opacity: 1; visibility: visible; transform: translateY(0); transition-delay: 0s; }
 .terminal-story-capture, .terminal-story :is(.terminal-product-media, .terminal-product-media img), .terminal-story-capture img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: center; }
 .terminal-story figure figcaption { display: flex; flex-wrap: wrap; gap: .15rem .6rem; align-items: baseline; justify-content: space-between; padding: .55rem .1rem; color: var(--story-muted); font-size: .83rem; line-height: 1.5; }
 .terminal-story figure figcaption > span:first-child::before { content: '+'; margin-inline-end: .55rem; font-family: var(--story-mono); }
 .terminal-lifecycle figure figcaption > span:first-child::before { color: var(--story-lime); }
 
-.terminal-role-board { position: relative; padding: clamp(.7rem, 2.3vw, 2rem); border: 1px solid var(--story-line); border-radius: 18px; background: color-mix(in srgb, var(--story-petrol) 4%, var(--story-paper)); }
+.terminal-role-board { position: relative; padding: clamp(.7rem, 2.3vw, 2rem); border: 1px solid var(--story-line); border-radius: 18px; background: color-mix(in srgb, var(--story-paper) 96%, var(--story-petrol)); }
 .terminal-story-key[data-roles=true] { width: max-content; max-width: 100%; margin: 0 auto; background: var(--story-petrol); border-color: var(--story-petrol); color: var(--story-paper); }
-.terminal-story-key[data-roles=true] .terminal-story-key-term { color: color-mix(in srgb, var(--story-petrol) 23%, var(--story-paper)); }
+.terminal-story-key[data-roles=true] .terminal-story-key-term { color: color-mix(in srgb, var(--story-paper) 78%, var(--story-petrol)); }
 .terminal-role-connect { width: 100%; height: clamp(2rem, 5vw, 5rem); margin: 0 auto; pointer-events: none; }
 .terminal-role-connect svg:first-child { width: 100%; height: 100%; overflow: visible; }
 .terminal-role-connect svg:last-child { display: none; }
-.terminal-role-connect path { stroke: color-mix(in srgb, var(--story-petrol) 48%, var(--story-paper)); stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; }
-.terminal-role-board[data-role-focus=student] [data-line=student], .terminal-role-board[data-role-focus=teacher] [data-line=teacher], .terminal-role-board[data-role-focus=admin] [data-line=admin] { stroke: color-mix(in srgb, var(--story-petrol) 69%, var(--story-lime)); stroke-width: 2; animation: terminal-role-path .55s var(--story-ease) both; }
+.terminal-role-connect path { stroke: color-mix(in srgb, var(--story-petrol) 55%, var(--story-paper)); stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; }
+.terminal-role-board[data-role-focus=student] [data-line=student], .terminal-role-board[data-role-focus=teacher] [data-line=teacher], .terminal-role-board[data-role-focus=admin] [data-line=admin] { stroke: color-mix(in srgb, var(--story-petrol) 71%, var(--story-lime)); stroke-width: 2; animation: terminal-role-path var(--motion-duration-terminal-panel, var(--t-slower)) var(--story-ease) both; }
 @keyframes terminal-role-path { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
 .terminal-role-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
 .terminal-role-tabs > button { position: relative; display: flex; min-width: 0; min-height: 4.35rem; align-items: center; gap: clamp(.3rem, 1.3vw, .95rem); padding: .55rem clamp(.3rem, 1.25vw, 1rem); background: var(--story-paper); color: var(--story-petrol); border: 1px solid var(--story-line); text-align: start; cursor: pointer; }
@@ -104,16 +104,16 @@
 .terminal-role-tabs strong { color: inherit; font-weight: 600; }
 .terminal-role-tabs small { color: var(--story-muted) !important; font-size: .78rem; }
 .terminal-role-tabs > button[aria-selected=true] { z-index: 1; color: var(--story-paper); background: var(--story-petrol); border-color: var(--story-petrol); box-shadow: inset 0 -3px var(--story-lime); }
-.terminal-role-tabs > button[aria-selected=true] small { color: color-mix(in srgb, var(--story-petrol) 22%, var(--story-paper)) !important; }
-.terminal-role-node { margin-inline-start: auto; border: 1px solid color-mix(in srgb, var(--story-petrol) 63%, var(--story-paper)); border-radius: 50%; width: 9px; height: 9px; flex: 0 0 9px; }
+.terminal-role-tabs > button[aria-selected=true] small { color: color-mix(in srgb, var(--story-paper) 79%, var(--story-petrol)) !important; }
+.terminal-role-node { margin-inline-start: auto; border: 1px solid color-mix(in srgb, var(--story-petrol) 67%, var(--story-paper)); border-radius: 50%; width: 9px; height: 9px; flex: 0 0 9px; }
 .terminal-role-tabs > button[aria-selected=true] .terminal-role-node { border-color: var(--story-lime); background: var(--story-lime); }
-@media (hover:hover) { .terminal-role-tabs > button[aria-selected=false]:hover { background: color-mix(in srgb, var(--story-lime) 14%, var(--story-paper)); } }
+@media (hover:hover) { .terminal-role-tabs > button[aria-selected=false]:hover { background: color-mix(in srgb, var(--story-paper) 88%, var(--story-lime)); } }
 .terminal-role-panel { display: grid; grid-template-columns: minmax(0,4fr) minmax(0,8fr); align-items: center; min-width: 0; gap: clamp(1.15rem, 3.5vw, 4rem); padding: clamp(.75rem, 2vw, 2rem); border: 1px solid var(--story-line); border-block-start: 0; border-end-start-radius: 8px; border-end-end-radius: 8px; background: var(--story-paper); }
 .terminal-role-panel[hidden] { display: none; }
-.terminal-role-copy, .terminal-role-figure { animation: terminal-story-reveal .45s var(--story-ease) both; }
+.terminal-role-copy, .terminal-role-figure { animation: terminal-story-reveal var(--motion-duration-terminal-media, var(--t-slow)) var(--story-ease) both; }
 .terminal-role-copy ul { list-style: none; padding: 0; margin: 1.15rem 0 0; color: var(--story-petrol); font-size: .87rem; }
 .terminal-role-copy li { display: flex; align-items: center; gap: .6rem; padding-block: .48rem; border-block-start: 1px solid var(--story-line); }
-.terminal-role-figure > div { height: clamp(255px, 32vw, 440px); padding: .4rem; background: color-mix(in srgb, var(--story-petrol) 6%, var(--story-paper)); border: 1px solid color-mix(in srgb, var(--story-petrol) 15%, var(--story-paper)); border-radius: 8px; overflow: hidden; }
+.terminal-role-figure > div { height: clamp(255px, 32vw, 440px); padding: .4rem; background: color-mix(in srgb, var(--story-paper) 94%, var(--story-petrol)); border: 1px solid color-mix(in srgb, var(--story-paper) 86%, var(--story-petrol)); border-radius: 8px; overflow: hidden; }
 
 @media (min-width: 900px) and (min-height: 650px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .terminal-story-track { min-height: calc(285svh + 27rem); }
@@ -154,7 +154,7 @@
 }
 
 .terminal-story-view-toggle { display: flex; align-items: center; gap: .25rem; margin-block: -.3rem; }
-.terminal-story-view-toggle button { min-height: 44px; padding: .12rem .46rem; border: 1px solid color-mix(in srgb, var(--story-petrol) 51%, var(--story-paper)); border-radius: 5px; color: var(--story-paper); background: color-mix(in srgb, var(--story-petrol) 84%, var(--story-paper)); cursor: pointer; font: 600 .75rem var(--terminal-font-sans, sans-serif); }
+.terminal-story-view-toggle button { min-height: 44px; padding: .12rem .46rem; border: 1px solid color-mix(in srgb, var(--story-petrol) 53%, var(--story-paper)); border-radius: 5px; color: var(--story-paper); background: color-mix(in srgb, var(--story-petrol) 85%, var(--story-paper)); cursor: pointer; font: 600 .75rem var(--terminal-font-sans, sans-serif); }
 .terminal-story-view-toggle button[aria-pressed=true] { border-color: var(--story-lime); color: var(--story-petrol); background: var(--story-lime); }
 @media (max-width: 420px) { .terminal-story-key-term { margin-inline-start: 0; } }
 
