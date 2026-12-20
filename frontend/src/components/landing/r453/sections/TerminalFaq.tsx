@@ -48,7 +48,7 @@ export default function TerminalFaq() {
 
   return <section id="faq" className="terminal-interactive terminal-faq" dir="rtl" aria-labelledby={`${id}-title`}>
     <div className="terminal-shell terminal-grid terminal-faq-grid">
-      <header className="terminal-faq-heading">
+      <header className="terminal-faq-heading" data-terminal-arrival="rule">
         <div className="terminal-interactive-index"><span aria-hidden="true">S10</span> دليل المنصّة</div>
         <h2 id={`${id}-title`} data-terminal-reveal>الأسئلة الشائعة</h2>
         <p>ما تحتاج إلى معرفته قبل أن تبدأ.</p>

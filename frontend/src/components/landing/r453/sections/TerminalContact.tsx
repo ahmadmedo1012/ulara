@@ -41,7 +41,7 @@ export default function TerminalContact() {
   return <section className="terminal-interactive terminal-contact" id="contact" dir="rtl" aria-labelledby={`${uid}-title`}>
     <svg viewBox="0 0 1200 30" preserveAspectRatio="none" className="terminal-contact-notch" aria-hidden="true"><path d="M0 30h172C202 30 210 9 242 9h716c32 0 40 21 70 21h172v1H0z" /></svg>
     <div className="terminal-shell">
-      <header className="terminal-interactive-heading terminal-contact-heading">
+      <header className="terminal-interactive-heading terminal-contact-heading" data-terminal-arrival="rule">
         <div className="terminal-interactive-index"><span aria-hidden="true">S09</span> التواصل والتسجيل المبكر</div>
         <h2 id={`${uid}-title`} data-terminal-reveal>تواصل معنا</h2>
         <p>حضّر طلبك، ثم افتح التسجيل المبكر. لا يُرسل هذا القسم رسالةً.</p>

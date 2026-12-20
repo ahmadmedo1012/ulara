@@ -95,6 +95,20 @@ export function useTerminalMotion(rootRef: RefObject<HTMLElement>): void {
       const frame = requestAnimationFrame(() => { offLenis = syncStageScroll(); });
       void document.fonts?.ready.then(() => { if (live) ScrollTrigger.refresh(); });
 
+      // One-shot entrances only. Before the observer runs, or if it is
+      // unavailable, the final layout and every control remain visible.
+      const arrivals = getNodes(root, '[data-terminal-arrival]');
+      const arrivalObserver = typeof IntersectionObserver === 'function'
+        ? new IntersectionObserver((entries, observer) => {
+            for (const entry of entries) {
+              if (!live || entry.intersectionRatio < .12) continue;
+              entry.target.setAttribute('data-terminal-arrived', '');
+              observer.unobserve(entry.target);
+            }
+          }, { threshold: .12 })
+        : undefined;
+      arrivals.forEach((node) => arrivalObserver?.observe(node));
+
       const splits = getNodes(root, '[data-terminal-reveal]').map((title) => {
         const split = splitStageWords(title);
         const ink = getComputedStyle(title).color;
@@ -159,6 +173,8 @@ export function useTerminalMotion(rootRef: RefObject<HTMLElement>): void {
         live = false;
         cancelAnimationFrame(frame);
         offLenis?.();
+        arrivalObserver?.disconnect();
+        arrivals.forEach((node) => node.removeAttribute('data-terminal-arrived'));
         splits.forEach((split) => split.revert());
         pinCleanups.forEach((cleanup) => cleanup());
       };

@@ -120,7 +120,7 @@ export function TerminalLifecycleStory() {
   return <section id="university-lifecycle" className="terminal-story terminal-lifecycle" dir="rtl" data-terminal-section="S7A" data-terminal-surface="dark" aria-labelledby={heading}>
     <Notch />
     <div className="terminal-shell">
-      <header className="terminal-story-heading">
+      <header className="terminal-story-heading" data-terminal-arrival="rule">
         <p className="terminal-story-kicker"><span className="terminal-story-cross" aria-hidden="true" /> رحلة المقرّر <bdi>S7A</bdi></p>
         <h2 id={heading}>من بداية الفصل إلى إعلان النتيجة</h2>
         <p>نتتبّع مقرّرًا واحدًا عبر ست محطّات: من مكانه في هيكل الجامعة إلى نتائج طلابه.</p>
@@ -196,7 +196,7 @@ export function TerminalConnectedRoles() {
   return <section id="connected-roles" className="terminal-story terminal-story-roles" dir="rtl" data-terminal-section="S7B" data-terminal-surface="light" aria-labelledby={heading}>
     <Notch />
     <div className="terminal-shell">
-      <header className="terminal-story-heading">
+      <header className="terminal-story-heading" data-terminal-arrival="rule">
         <p className="terminal-story-kicker"><span className="terminal-story-cross" aria-hidden="true" /> الأدوار المتّصلة <bdi>S7B</bdi></p>
         <h2 id={heading}>كلّ دور يرى ما يحتاجه</h2>
         <p>شُعبة واحدة من المقرّر نفسه: الطالب يتعلّم، والمدرّس يدير التدريس، والإدارة تنظّم تقديمه. لكلّ دور واجهته وصلاحياته.</p>

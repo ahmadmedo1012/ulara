@@ -166,7 +166,7 @@ export function TerminalFooter() {
         {Array.from({ length: 11 }, (_, i) => <path key={i} d={`M-40 ${245 + i * 12}C170 ${230 - i * 7} 164 ${26 + i * 11} 414 ${58 + i * 13}S750 ${252 - i * 5} 1000 ${14 + i * 12}`} />)}
       </g>
     </svg>
-    <div className="tl-footer-cta tl-frame">
+    <div className="tl-footer-cta tl-frame" data-terminal-arrival="copy">
       <p className="tl-mono tl-kicker">الحياة الجامعية في مكان واحد</p>
       <h2 data-terminal-reveal="dark">لنبنِ جامعة المستقبل.</h2>
       <Link data-terminal-fill className="terminal-button tl-button tl-button--glass" to={ROUTES.authRegister}>ابدأ الآن <Icon icon={ArrowUpLeft} size={19} /></Link>

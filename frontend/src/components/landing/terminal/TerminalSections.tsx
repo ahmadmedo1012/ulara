@@ -15,7 +15,7 @@ const ROLES = [
   { id: 'admin', action: 'تواصل بشأن جامعتك', title: 'إدارة الجامعة', view: 'مساحة العمل المؤسسية', line: 'رؤية واحدة لأعمال الجامعة', body: 'اربط المقرّرات والطلاب وأعضاء هيئة التدريس، وتابع عمليات التسجيل والتقارير المؤسسية في نفس المكان.' },
 ] as const;
 function SectionHead({ id, label, children }: { id: string; label?: string; children: ReactNode }) {
-  return <div className="tl-section-head">
+  return <div className="tl-section-head" data-terminal-arrival="rule">
     {label && <p className="tl-kicker tl-mono">{label}</p>}
     <h2 id={id} data-terminal-reveal>{children}</h2>
   </div>;
@@ -26,7 +26,7 @@ export function EntryPaths() {
     <div className="tl-frame">
       <SectionHead id="tl-entry-title">ابدأ بمشكلة واحدة اليوم. وتوسّع بحسب جدولك.</SectionHead>
       <div className="tl-entry-grid">
-        {ROLES.map((role, i) => <article id={role.id === 'admin' ? 'institutions' : `entry-${role.id}`} key={role.id} className="terminal-card tl-entry">
+        {ROLES.map((role, i) => <article id={role.id === 'admin' ? 'institutions' : `entry-${role.id}`} key={role.id} className="terminal-card tl-entry" data-terminal-arrival="card">
           <p className="tl-kicker tl-mono"><bdi>0{i + 1}</bdi><span>{role.title}</span><span className="tl-entry-cross" aria-hidden="true">+</span></p>
           <div className="tl-entry-copy"><h3 data-terminal-reveal>{role.line}</h3><p>{role.body}</p></div>
           <figure className="tl-entry-demo">
@@ -48,7 +48,7 @@ export function Introduction() {
   return <section id="intro" className="tl-band tl-intro" data-terminal-section="S5" data-terminal-surface="light" aria-labelledby="tl-intro-title">
     <Notch />
     <div className="tl-frame"><SectionHead id="tl-intro-title" label="لماذا أُلارا">نقدّم منظومة أُلارا الجامعية المتكاملة</SectionHead>
-      <p className="tl-intro-copy"><span className="tl-visually-hidden">{introCopy}</span><span aria-hidden="true" data-terminal-reveal>{introCopy}</span></p>
+      <p className="tl-intro-copy" data-terminal-arrival="copy"><span className="tl-visually-hidden">{introCopy}</span><span aria-hidden="true" data-terminal-reveal>{introCopy}</span></p>
     </div>
   </section>;
 }
@@ -113,7 +113,7 @@ export function FeatureSteps() {
 export function Statement() {
   return <section className="tl-statement" data-terminal-section="S8" data-terminal-surface="dark" aria-labelledby="tl-statement-title">
     <div className="tl-statement-media" aria-hidden="true"><div className="tl-statement-parallax" data-terminal-parallax><CampusPhoto /></div></div>
-    <div className="tl-frame tl-statement-copy"><p className="tl-kicker tl-mono">ما نعمل من أجله</p><h2 id="tl-statement-title" data-terminal-reveal="dark">عمل جامعي أقل تشتّتًا، من موعد المحاضرة إلى تسجيل الدرجة.</h2><p className="tl-mono tl-statement-author"><span aria-hidden="true">+</span> فريق أُلارا</p></div>
+    <div className="tl-frame tl-statement-copy" data-terminal-arrival="copy"><p className="tl-kicker tl-mono">ما نعمل من أجله</p><h2 id="tl-statement-title" data-terminal-reveal="dark">عمل جامعي أقل تشتّتًا، من موعد المحاضرة إلى تسجيل الدرجة.</h2><p className="tl-mono tl-statement-author"><span aria-hidden="true">+</span> فريق أُلارا</p></div>
     <div className="tl-statement-credit"><CampusPhotoCredit /></div>
   </section>;
 }

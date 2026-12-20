@@ -36,6 +36,24 @@ test.describe('الصفحة العامة للزوار', () => {
     await expect(hero.getByRole('link', { name: 'مرّر للاستكشاف' })).toHaveAttribute('href', '#product');
   });
 
+  test('تظهر الأقسام أثناء التمرير دون حجب روابطها', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    const entry = page.locator('#entry-student');
+    await expect(entry).not.toHaveAttribute('data-terminal-arrived');
+    await entry.getByRole('heading').scrollIntoViewIfNeeded();
+    await expect(entry).toHaveAttribute('data-terminal-arrived', '');
+    await expect(entry).toHaveCSS('opacity', '1');
+    const action = entry.getByRole('link', { name: 'سجّل كطالب' });
+    await action.focus();
+    await expect(action).toBeFocused();
+    await expect(entry).toHaveCSS('animation-name', 'none');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(entry).not.toHaveAttribute('data-terminal-arrived');
+    await expect(action).toBeVisible();
+  });
+
   test('دعوة البدء إلى التسجيل، ومن التسجيل إلى الدخول', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('banner').getByRole('link', { name: 'ابدأ الآن' }).click();

@@ -24,7 +24,7 @@ export default function TerminalCalculator() {
 
   return <section id="calculator" className="terminal-interactive terminal-calculator" dir="rtl" aria-labelledby={`${uid}-title`}>
     <div className="terminal-shell">
-      <header className="terminal-interactive-heading terminal-calculator-heading">
+      <header className="terminal-interactive-heading terminal-calculator-heading" data-terminal-arrival="rule">
         <div className="terminal-interactive-index"><span aria-hidden="true">S04</span> حاسبة الأثر</div>
         <h2 id={`${uid}-title`} data-terminal-reveal="dark">كم تكلّف الفوضى جامعتك؟</h2>
       </header>

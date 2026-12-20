@@ -56,7 +56,7 @@ export function R453CapabilityWall({ icons }: R453CapabilityWallProps) {
         <path fill="currentColor" d="M151 0 C168 0 174 5 184 19 C195 34 201 40 218 40 H782 C799 40 805 34 816 19 C826 5 832 0 849 0 Z" />
       </svg>
       <div className="r453-capabilities__inner">
-        <p className="r453-capabilities__atlas-label"><span dir="ltr">ULARA / ATLAS</span><span aria-hidden="true">+</span></p>
+        <p className="r453-capabilities__atlas-label" data-terminal-arrival="copy"><span dir="ltr">ULARA / ATLAS</span><span aria-hidden="true">+</span></p>
         <h2 id="r453-capabilities-title" data-terminal-reveal>تعمل خلف كل ما تحتاجه الجامعة</h2>
         <p className="r453-capabilities__intro">من هيكل الجامعة إلى تفاصيل المقرّر، لكل خطوة مكانها في أُلارا.</p>
         <ul className="r453-capabilities__grid" ref={wall}>
@@ -276,7 +276,7 @@ export function R453ExpandableCarousel({ media, moreHref, onActiveChange }: R453
 
   return (
     <section className="r453-features r453-engagement" id="r453-features" dir="rtl" aria-labelledby="r453-features-title">
-      <div className="r453-features__intro">
+      <div className="r453-features__intro" data-terminal-arrival="rule">
         <h2 id="r453-features-title" data-terminal-reveal>منصّة واحدة، وتجربة لكل دور</h2>
         <p>استعرض ما يراه الطالب والمدرّس والإدارة، وكيف تتصل أعمالهم داخل الجامعة.</p>
       </div>

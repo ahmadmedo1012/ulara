@@ -156,6 +156,40 @@ html:has(.terminal-home) { font-size: 100%; }
 }
 .tl-intro-copy { max-inline-size: 48rem; margin: 2rem auto 0; color: var(--tl-copy); font-size: clamp(1.17rem, 2.45vw, 1.9rem); line-height: 1.65; text-align: center; text-wrap: pretty; }
 
+/* Guide the eye between paper bands without masking their text or controls. */
+.terminal-home :is(.tl-entries, .tl-intro, .terminal-contact, .terminal-faq) {
+  --tl-grid-ink: color-mix(in srgb, var(--terminal-petrol) 9%, transparent);
+  background-image: linear-gradient(90deg, transparent calc(100% - 1px), var(--tl-grid-ink) calc(100% - 1px));
+  background-size: 25% 100%;
+}
+.terminal-home .tl-intro { background-color: var(--terminal-dirty); }
+.terminal-home [data-terminal-arrival='rule']::after {
+  content: '';
+  display: block;
+  inline-size: clamp(2.5rem, 8vw, 7rem);
+  block-size: 2px;
+  margin-block-start: 1rem;
+  background: color-mix(in srgb, var(--terminal-lime) 70%, var(--terminal-petrol));
+  transform-origin: right;
+  pointer-events: none;
+}
+.terminal-home .tl-section-head[data-terminal-arrival='rule']::after { margin-inline: auto; }
+.terminal-home [data-terminal-surface='dark'] [data-terminal-arrival='rule']::after { background: var(--terminal-lime); }
+@media (prefers-reduced-motion: no-preference) {
+  .terminal-home [data-terminal-arrived]:not(:focus-within) {
+    animation: tl-section-arrival var(--motion-duration-terminal-media) var(--motion-ease-terminal-enter) backwards;
+  }
+  .terminal-home [data-terminal-arrived][data-terminal-arrival='rule']::after {
+    animation: tl-section-rule var(--motion-duration-terminal-panel) var(--motion-ease-terminal-enter);
+  }
+  @media (min-width: 1024px) {
+    .terminal-home .tl-entry:nth-child(2)[data-terminal-arrived]:not(:focus-within) { animation-delay: calc(var(--motion-duration-terminal-control) / 4); }
+    .terminal-home .tl-entry:nth-child(3)[data-terminal-arrived]:not(:focus-within) { animation-delay: calc(var(--motion-duration-terminal-control) / 2); }
+  }
+  @keyframes tl-section-arrival { from { translate: 0 .85rem; } to { translate: none; } }
+  @keyframes tl-section-rule { from { transform: scaleX(.15); } to { transform: scaleX(1); } }
+}
+
 /* Feature cards paint from one scroll-synced step index. */
 .terminal-home .tl-feature-copy article .tl-kicker { color: var(--terminal-petrol); }
 .tl-feature-band { padding-block: 3.75rem clamp(4rem, 9vw, 10rem); }
