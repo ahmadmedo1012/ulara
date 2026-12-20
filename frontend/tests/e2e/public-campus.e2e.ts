@@ -55,7 +55,7 @@ test.describe('public campus product preview', () => {
       await page.getByRole('button', { name: 'فتح القائمة' }).click();
       await page.locator('#p369-mobile-menu').getByRole('link', { name: 'القدرات' }).click();
       await expect(page).toHaveURL(/\/capabilities$/);
-      await expect(page.locator('[data-public-presentation]')).toHaveCount(0);
+      await expect(page.locator('[data-public-presentation="terminal-ledger"]')).toBeVisible();
     });
   });
 });

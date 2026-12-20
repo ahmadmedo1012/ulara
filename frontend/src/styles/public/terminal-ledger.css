@@ -1,0 +1,113 @@
+/* The capability ledger keeps the same sources, counts and status language.
+   Only the public layout changes: the real list replaces opening dead space. */
+.w369[data-public-presentation='terminal-ledger'] .p369-t1 {
+  inline-size: min(100% - 2 * var(--sp-4), var(--w369-reading));
+  padding-inline: 0;
+}
+[data-public-presentation='terminal-ledger'] .p369-t1::after {
+  background: none;
+}
+.w369[data-public-presentation='terminal-ledger'] .p369-t1 > .p369-facts {
+  /* The numbers explain the two ledgers; do not wait for scroll to show them. */
+  opacity: 1;
+  transform: none;
+  margin-block-end: var(--sp-3);
+}
+[data-public-presentation='terminal-ledger'] .p369-article-sec {
+  padding-block: var(--sp-6) var(--sp-8);
+  border-block-start: 1px solid var(--rule);
+}
+[data-public-presentation='terminal-ledger'] .p369-article-head {
+  gap: var(--sp-3);
+  font-size: var(--w-fs-h3);
+  line-height: var(--w-lh-h3);
+  color: var(--entry-ink);
+  margin-block-end: var(--sp-4);
+}
+[data-public-presentation='terminal-ledger'] .p369-article-head .kh-word {
+  /* The section already has a scroll-driven entrance. Keep its words intact. */
+  animation: none;
+  opacity: 1;
+  top: 0;
+  white-space: normal;
+}
+.w369[data-public-presentation='terminal-ledger'] .p369-article-head .w369-em {
+  color: inherit;
+}
+[data-public-presentation='terminal-ledger'] .p369-article-head .w369-underline {
+  display: none;
+}
+[data-public-presentation='terminal-ledger'] .p369-article-num {
+  color: var(--entry-ink);
+  background: var(--entry-tint);
+  border-color: var(--rule);
+  border-radius: var(--terminal-radius-control);
+}
+[data-public-presentation='terminal-ledger'] .p369-article-body {
+  max-inline-size: none;
+}
+[data-public-presentation='terminal-ledger'] :is(.p369-cap-list, .p369-status) {
+  padding-inline: 0;
+  margin: 0 0 var(--sp-3);
+  gap: var(--sp-3);
+}
+[data-public-presentation='terminal-ledger'] :is(.p369-cap-row, .p369-status-row) {
+  margin: 0;
+  border-color: var(--rule);
+  border-radius: var(--terminal-radius-media);
+  background: var(--surface);
+  font-size: var(--fs-body);
+}
+[data-public-presentation='terminal-ledger'] .p369-cap-row {
+  min-block-size: 64px;
+  color: var(--entry-ink);
+}
+.w369[data-public-presentation='terminal-ledger'] .p369-cap-lead {
+  background: var(--entry-tint);
+  border-color: var(--rule);
+  color: var(--entry-ink);
+  border-radius: var(--terminal-radius-control);
+}
+[data-public-presentation='terminal-ledger'] .p369-cap-check {
+  color: var(--entry-ink);
+}
+[data-public-presentation='terminal-ledger'] .p369-status-row {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--sp-4);
+  gap: var(--sp-2);
+}
+[data-public-presentation='terminal-ledger'] .p369-status-k {
+  color: var(--entry-ink);
+}
+[data-public-presentation='terminal-ledger'] .p369-status-tag {
+  justify-self: start;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--terminal-radius-control);
+}
+[data-public-presentation='terminal-ledger'] .p369-status-tag[data-live] {
+  color: var(--entry-ink);
+  background: var(--entry-tint);
+}
+[data-public-presentation='terminal-ledger'] :is(.r405-toc, .p369-article-body) a:focus-visible {
+  outline: 2px solid var(--entry-ink);
+  outline-offset: 3px;
+}
+@media (max-width: 560px) {
+  .w369[data-public-presentation='terminal-ledger'] .p369-head-actions > .w369-btn:first-child {
+    grid-column: auto;
+  }
+}
+@media (min-width: 680px) {
+  [data-public-presentation='terminal-ledger'] .p369-status {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) and (max-width: 1359px) {
+  [data-public-presentation='terminal-ledger'] .r405-toc { display: none; }
+}
+@media (min-width: 1360px) {
+  [data-public-presentation='terminal-ledger'] .r405-toc { inset-inline-end: 24px; }
+}

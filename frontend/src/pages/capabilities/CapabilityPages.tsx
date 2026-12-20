@@ -8,6 +8,8 @@ import { Callout, FactRow, StickyToc } from '../public-kit/kit';
 import '../../styles/public/public-editorial.css';
 /* r424-a · A9 — world h1 rung on this sheet's own chunk (see sheet). */
 import '../../styles/public/public-sheets-r424.css';
+import '../../styles/public/terminal-public-entry.css';
+import '../../styles/public/terminal-ledger.css';
 /* r424-a · A9 — the Em heads rise word-by-word (rich kinetic contract);
    string heads ride ArticleSection's string case. */
 import { KineticHeading } from '../../components/kinetic/KineticHeading';
@@ -48,7 +50,7 @@ export function CapabilitiesPage() {
      section renders — no invented numbers */
   const notLive = VISION_STATUS.filter((s) => !s.live).length;
   return (
-    <PublicShell>
+    <PublicShell presentation="terminal-ledger">
       <StickyToc
         label="محتويات الصفحة"
         items={[

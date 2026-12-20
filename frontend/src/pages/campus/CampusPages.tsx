@@ -8,7 +8,7 @@ import '../../styles/public/public-editorial.css';
 /* r424-a · A9 — world h1 rung (85px → 56px measured) + the rail
    retires below 1600px on this wide sheet (see sheet). */
 import '../../styles/public/public-sheets-r424.css';
-import '../../styles/public/terminal-campus.css';
+import '../../styles/public/terminal-public-entry.css';
 /* r424-a · A9 — the Em h1 rises word-by-word (rich kinetic contract). */
 import { KineticHeading } from '../../components/kinetic/KineticHeading';
 

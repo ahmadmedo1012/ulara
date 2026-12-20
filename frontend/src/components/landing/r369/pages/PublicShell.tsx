@@ -114,7 +114,7 @@ function PublicNav() {
   );
 }
 
-export function PublicShell({ children, presentation }: { children: React.ReactNode; presentation?: 'terminal-showcase' }) {
+export function PublicShell({ children, presentation }: { children: React.ReactNode; presentation?: 'terminal-showcase' | 'terminal-ledger' }) {
   useThemeSync();
   const mainRef = useRef<HTMLElement>(null);
   /* the warm ground is the page's own; make sure no retired landing
