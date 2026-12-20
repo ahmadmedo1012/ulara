@@ -114,7 +114,7 @@ function PublicNav() {
   );
 }
 
-export function PublicShell({ children }: { children: React.ReactNode }) {
+export function PublicShell({ children, presentation }: { children: React.ReactNode; presentation?: 'terminal-showcase' }) {
   useThemeSync();
   const mainRef = useRef<HTMLElement>(null);
   /* the warm ground is the page's own; make sure no retired landing
@@ -151,7 +151,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   }, [pathname]);
   const year = Number(tripoliDayKey(new Date()).slice(0, 4));
   return (
-    <div className="w369 p369">
+    <div className="w369 p369" data-public-presentation={presentation}>
       <a href="#main" className="skip-link w369-skip">تخطَّ إلى المحتوى</a>
       <PublicNav />
       {/* r378 WP1 (D04): the shared scroll spine — the landing's

@@ -8,6 +8,7 @@ import '../../styles/public/public-editorial.css';
 /* r424-a · A9 — world h1 rung (85px → 56px measured) + the rail
    retires below 1600px on this wide sheet (see sheet). */
 import '../../styles/public/public-sheets-r424.css';
+import '../../styles/public/terminal-campus.css';
 /* r424-a · A9 — the Em h1 rises word-by-word (rich kinetic contract). */
 import { KineticHeading } from '../../components/kinetic/KineticHeading';
 
@@ -40,7 +41,7 @@ export function CampusLifePage() {
       'واجهات المنصّة نفسها مرسومة حيّة من مكوّناتها، وبيئة كل مؤسسة تُبنى من بياناتها بعد انضمامها.',
   });
   return (
-    <PublicShell>
+    <PublicShell presentation="terminal-showcase">
       <StickyToc
         label="محتويات الصفحة"
         items={[
@@ -58,7 +59,8 @@ export function CampusLifePage() {
           lead="استكشف واجهات أُلارا ببيانات تجريبية. بعد انضمام مؤسستك، تُبنى مساحة عملها من بياناتها."
           actions={(
             <>
-              <Link to="/colleges" className="w369-btn w369-btn-primary">كيف تُبنى الكليات</Link>
+              <a href="#campus-life" className="w369-btn w369-btn-primary">شاهد نموذج لوحة الطالب</a>
+              <Link to="/colleges" className="w369-btn w369-btn-ghost">كيف تُبنى الكليات</Link>
               <Link to="/capabilities" className="w369-btn w369-btn-ghost">ما يعمل اليوم</Link>
             </>
           )}
@@ -70,8 +72,9 @@ export function CampusLifePage() {
           ]}
         />
 
-        <section id="campus-life" aria-label="لوحة الطالب من واجهات المنصّة">
+        <section id="campus-life" tabIndex={-1} aria-label="لوحة الطالب من واجهات المنصّة">
           <div className="cs-lead">
+            <p className="campus-preview-caption">مساحة عمل أُلارا · بيانات تجريبية</p>
             <DashboardSeat />
           </div>
         </section>
