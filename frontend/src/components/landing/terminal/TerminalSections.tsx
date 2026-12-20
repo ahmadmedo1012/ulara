@@ -1,0 +1,113 @@
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, ArrowUpLeft } from 'lucide-react';
+import { Icon } from '../../Icon';
+import { ROUTES } from '../../../lib/routes';
+import { Notch } from './TerminalChrome';
+import { CampusPhoto, CampusPhotoCredit } from '../r453/CampusPhoto';
+import { R453ProductMedia } from '../r453/ProductMedia';
+import { TerminalOdometer } from '../r453/motion';
+import { getLenis } from '../../../lib/motion/sheetLenis';
+
+const ROLES = [
+  { id: 'student', action: 'سجّل كطالب', title: 'الطالب', line: 'يومك الجامعي في صفحة واحدة', body: 'اعرف موعد محاضرتك التالية، افتح مواد المقرّر، سلّم واجباتك، وتابع نتائجك من حسابٍ واحد.' },
+  { id: 'teacher', action: 'سجّل كمدرّس', title: 'المدرّس', line: 'أدوات التدريس من دون تنقّل بين الأنظمة', body: 'أدر شُعبك، سجّل الحضور، وانشر مواد المقرّر والواجبات، ثم صحّح الإرسالات وسجّل النتائج.' },
+  { id: 'admin', action: 'تواصل بشأن جامعتك', title: 'إدارة الجامعة', line: 'رؤية واحدة لأعمال الجامعة', body: 'اربط المقرّرات والطلاب وأعضاء هيئة التدريس، وتابع عمليات التسجيل والتقارير المؤسسية في نفس المكان.' },
+] as const;
+function SectionHead({ id, label, children }: { id: string; label?: string; children: ReactNode }) {
+  return <div className="tl-section-head">
+    {label && <p className="tl-kicker tl-mono">{label}</p>}
+    <h2 id={id} data-terminal-reveal>{children}</h2>
+  </div>;
+}
+
+export function EntryPaths() {
+  return <section id="pillars" className="tl-band tl-entries" data-terminal-section="S3" data-terminal-surface="light" aria-labelledby="tl-entry-title">
+    <div className="tl-frame">
+      <SectionHead id="tl-entry-title">ابدأ بمشكلة واحدة اليوم. وتوسّع بحسب جدولك.</SectionHead>
+      <div className="tl-entry-grid">
+        {ROLES.map((role, i) => <article id={`entry-${role.id}`} key={role.id} className="terminal-card tl-entry">
+          {role.id === 'admin' && <span className="tl-anchor-alias" id="institutions" aria-hidden="true" />}
+          <p className="tl-kicker tl-mono"><bdi>0{i + 1}</bdi> / {role.title}</p>
+          <h3 data-terminal-reveal>{role.line}</h3><p>{role.body}</p>
+          <div className="tl-entry-screen"><R453ProductMedia seat={role.id} /></div>
+          {role.id === 'admin'
+            ? <a data-terminal-fill="lime" className="terminal-button tl-button tl-button--outline" href="#contact">{role.action} <Icon icon={ArrowUpLeft} size={16} /></a>
+            : <Link data-terminal-fill="lime" className="terminal-button tl-button tl-button--outline" to={ROUTES.authRegister}>{role.action} <Icon icon={ArrowUpLeft} size={16} /></Link>}
+        </article>)}
+      </div>
+    </div>
+  </section>;
+}
+
+export function Introduction() {
+  return <section id="intro" className="tl-band tl-intro" data-terminal-section="S5" data-terminal-surface="light" aria-labelledby="tl-intro-title">
+    <Notch />
+    <div className="tl-frame"><SectionHead id="tl-intro-title" label="لماذا أُلارا">نقدّم منظومة أُلارا الجامعية المتكاملة</SectionHead>
+      <p className="tl-intro-copy" data-terminal-reveal>حين تكون المحاضرة والجدول والحضور والدرجة في أماكن متفرّقة، يضيع وقتٌ كان الأولى أن يُصرف على التعلّم. تجمع أُلارا العمل الجامعي في منظومة واحدة، ولكل دور أدواته وصلاحياته.</p>
+    </div>
+  </section>;
+}
+
+const STEPS = [
+  { title: 'نسّق الحضور والجداول', note: 'يرى الطالب جدوله، ويفتح المدرّس سجل الحضور في شعبته، وتعمل الإدارة من نفس بيانات المقرّر.', key: 'attendance', seat: 'student' },
+  { title: 'سلّم المحاضرات والمواد', note: 'انشر المحاضرات وملفات المقرّر في مكانها، لكي يصل الطالب إلى المادة من داخل المقرّر نفسه.', key: 'materials', seat: 'teacher' },
+  { title: 'أدِر الاختبارات والواجبات', note: 'حدّد المهلة، وانشر المطلوب واستقبل الإرسالات. تبقى حالة التسليم واضحة للطالب والمدرّس.', key: 'assignments', seat: 'student' },
+  { title: 'حلّل الدرجات والتقارير', note: 'تابع النتائج في سياق الشُّعبة والمقرّر، واعرض مؤشرات واضحة للفرق الجامعية المصرَّح لها.', key: 'grades', seat: 'admin' },
+] as const;
+
+export function FeatureSteps() {
+  const [active, setActive] = useState(0);
+  const band = useRef<HTMLElement>(null);
+  const mask = `tl-feature-mask-${useId()}`;
+  useEffect(() => {
+    const track = band.current;
+    if (!track) return;
+    const sync = () => {
+      if (!window.matchMedia('(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+      const highlighted = track.querySelector<HTMLElement>('[data-terminal-step][data-terminal-active]');
+      if (highlighted) setActive(Number(highlighted.dataset.terminalStep));
+    };
+    const observer = new MutationObserver(sync);
+    observer.observe(track, { attributes: true, subtree: true, attributeFilter: ['data-terminal-active'] });
+    sync();
+    return () => observer.disconnect();
+  }, []);
+  const choose = (next: number) => {
+    setActive(next);
+    if (!band.current || !matchMedia('(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+    const box = band.current.getBoundingClientRect();
+    const y = window.scrollY + box.top + Math.max(0, box.height - innerHeight) * (next + .2) / STEPS.length;
+    const engine = getLenis();
+    if (engine) engine.scrollTo(y, { immediate: true });
+    else window.scrollTo({ top: y, behavior: 'instant' });
+  };
+  const step = STEPS[active]!;
+  return <section ref={band} id="features" className="tl-band tl-feature-band" data-terminal-section="S6" data-terminal-surface="light" data-terminal-pins aria-labelledby="tl-feature-title">
+    <span className="tl-anchor-alias" id="journey" aria-hidden="true" />
+    <div className="tl-frame tl-feature-layout">
+      <h2 className="tl-visually-hidden" id="tl-feature-title">خطوات العمل على أُلارا</h2>
+      <div className="tl-feature-visual" aria-hidden="true">
+        <svg className="tl-feature-mask-def" width="0" height="0" aria-hidden="true"><defs><clipPath id={mask} clipPathUnits="objectBoundingBox"><path d="M0 .06Q0 0 .05 0H.93Q1 0 1 .09V.86Q1 .91 .95 .91H.75Q.71 .91 .68 .95L.66 .98Q.64 1 .60 1H.05Q0 1 0 .94Z" /></clipPath></defs></svg>
+        <div className="tl-feature-frames" style={{ clipPath: `url("#${mask}")` }}>
+          {STEPS.map((item, i) => <div className="tl-feature-frame" key={item.key} data-current={active === i}><R453ProductMedia seat={item.seat} /></div>)}
+        </div>
+        <div className="tl-feature-index" dir="ltr"><span>0</span><TerminalOdometer value={active + 1} /></div>
+      </div>
+      <div className="tl-feature-copy">
+        <div className="tl-step-track" role="group" aria-label="الخطوات">{STEPS.map((item, i) => <button key={item.title} type="button" data-terminal-step={i} aria-label={item.title} aria-pressed={active === i} onClick={() => choose(i)}><bdi>0{i + 1}</bdi></button>)}</div>
+        <div className="tl-feature-progress" aria-hidden="true" style={{ '--tl-step-progress': (active + 1) / STEPS.length } as CSSProperties} />
+        <article><p className="tl-kicker tl-mono"><bdi>0{active + 1} / 04</bdi></p><h3>{step.title}</h3><p>{step.note}</p></article>
+        <div className="tl-feature-actions"><div><button type="button" aria-label="الخطوة السابقة" disabled={active === 0} onClick={() => choose(active - 1)}><Icon icon={ArrowRight} size={20} /></button><button type="button" aria-label="الخطوة التالية" disabled={active === STEPS.length - 1} onClick={() => choose(active + 1)}><Icon icon={ArrowLeft} size={20} /></button></div><Link data-terminal-fill="lime" className="terminal-button tl-button tl-button--outline" to={ROUTES.authRegister}>ابنِ المنظومة التي تحتاجها</Link></div>
+      </div>
+    </div>
+  </section>;
+}
+
+export function Statement() {
+  return <section className="tl-statement" data-terminal-section="S8" data-terminal-surface="dark" aria-labelledby="tl-statement-title">
+    <div className="tl-statement-media" aria-hidden="true"><div className="tl-statement-parallax" data-terminal-parallax><CampusPhoto /></div></div>
+    <div className="tl-statement-credit"><CampusPhotoCredit /></div>
+    <div className="tl-frame"><h2 id="tl-statement-title" data-terminal-reveal="dark">جامعة بلا ورق ضائع، ولا جدول تائه، ولا درجة مفقودة.</h2><p className="tl-mono tl-statement-author">فريق أُلارا</p></div>
+  </section>;
+}
