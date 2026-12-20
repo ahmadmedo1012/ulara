@@ -1082,12 +1082,14 @@
   }
   .search-row::before {
     content: '';
-    /* R313 (WP-F · D16): the selected row's signal is the square 2px
-       accent rule — same grammar as the sidebar's active marker. */
-    inset-block: 10px;
+    /* One visible marker at inline-start, never an empty flex child.
+       Use the contrast ink on the selected surface, not lime on pale lime. */
+    position: absolute;
+    inset-block: var(--sp-2-5);
     inset-inline-start: 0;
-    inline-size: 2px;
-    background: var(--accent);
+    inline-size: var(--sp-0-5);
+    background: var(--terminal-focus);
+    pointer-events: none;
     transform: scaleY(0);
     transform-origin: center;
     transition: transform var(--motion-duration-short) var(--ease-spring-soft);
@@ -1132,6 +1134,15 @@
   .search-row.active::before,
   .search-row[aria-selected="true"]::before {
     transform: scaleY(1);
+  }
+  @media (forced-colors: active) {
+    .search-row::before {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .search-row::before { transition: none; }
   }
 
   .search-row-icon {
