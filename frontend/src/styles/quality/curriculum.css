@@ -1,0 +1,12 @@
+/* The completion tier is a reading aid, distinct from the severity rail.
+   Keep text and figures fully opaque on every row. */
+.qlt-curriculum .qlt-course-row { padding-inline: var(--sp-2); }
+
+.qlt-curriculum .qlt-course-row[data-match='true'] {
+  background: var(--terminal-raised);
+  box-shadow: inset 0 0 0 1px var(--terminal-hairline-strong);
+}
+
+.qlt-curriculum .qlt-curriculum-status {
+  margin-block: var(--sp-3) 0;
+}

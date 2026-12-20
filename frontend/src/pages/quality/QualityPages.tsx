@@ -43,6 +43,7 @@ import { bidiProse, formatDate, formatNum, formatPctValue } from '../../utils/nu
 // equal-specificity the reference rules land last.
 import '../../styles/teacher/ds-core.css';
 import '../../styles/quality/dashboard.css';
+import '../../styles/quality/curriculum.css';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, ArcElement, Filler, Tooltip, Legend);
 
@@ -1487,7 +1488,7 @@ const LEVEL_LEGEND: Record<CurriculumLevel, string> = {
 
 export function QualityCurriculumPage() {
   const c = useCurriculum();
-  // Level filter — declared BEFORE the early returns so the hook order
+  // Level highlight — declared BEFORE the early returns so the hook order
   // is stable across the pending → data transition.
   const [level, setLevel] = useState<CurriculumLevel | 'all'>('all');
   // Page chrome stays up in every state (audit 0-e P2-39).
@@ -1560,13 +1561,13 @@ export function QualityCurriculumPage() {
   const total = levelCounts.strong + levelCounts.weak + levelCounts.poor;
 
   return (
-    <div className="page">
+    <div className="page qlt-curriculum">
       <div className="hr-scope">
       {pageHeader}
 
       {/* R359 final — the KPI band: the tree's own real per-level
           counts (the same numbers the pills below carry — the band is
-          the at-a-glance register, the pills are the filter verb). */}
+          the at-a-glance register, the pills highlight a level). */}
       <KpiBand
         items={[
           { index: '01', caption: 'COURSES', label: 'إجمالي المقرّرات', value: total },
@@ -1576,15 +1577,10 @@ export function QualityCurriculumPage() {
         ]}
       />
 
-      {/* Filter + legend — the pills reuse the shared .filter-pill
-          segmented-control family; rows dim (not disappear) so the
-          roster stays whole while filtering (4C-b keeps the matrix
-          page's dim-in-place contract on the row list). R305 DS
-          (§D): .hr-toolbar joins for the one placement grammar, and a
-          pressed pill reads the ember. R359 (A3): the rail sits
-          framed, its own [01] region of the sheet. */}
+      {/* The whole tree stays readable so staff can compare completion
+          levels in context. A pressed pill highlights just its matches. */}
       <SheetSection index="01" caption="COMPLETION LEVELS" title="مستويات اكتمال المحتوى" className="qlt-sec">
-        <div className="filter-pill-row hr-toolbar" role="group" aria-label="تصفية المقرّرات بحسب نسبة اكتمال المحتوى">
+        <div className="filter-pill-row hr-toolbar" role="group" aria-label="تمييز المقرّرات بحسب اكتمال المحتوى">
           <button
             type="button"
             className="filter-pill"
@@ -1608,6 +1604,11 @@ export function QualityCurriculumPage() {
             </button>
           ))}
         </div>
+        <p className="qlt-curriculum-status text-sm text-muted" role="status">
+          {level === 'all'
+            ? 'اختر مستوىً لتمييز مقرّراته مع إبقاء الشجرة كاملة.'
+            : `المقرّرات المميّزة: ${formatNum(levelCounts[level])} من ${formatNum(total)}. تبقى كلّ المقرّرات ظاهرة.`}
+        </p>
         <div className="heat-legend">
           {(['strong', 'weak', 'poor'] as const).map((key) => (
             <span key={key} className="heat-legend-key">
@@ -1654,7 +1655,7 @@ export function QualityCurriculumPage() {
                             content detail as visible text (was a title-only
                             tooltip), mono tabular percentage + level chip
                             trailing, and a thin completion rail under each
-                            row. Filtered-out rows dim via .is-dim. R305
+                            row. Matches get a quiet surface, never dimmed text. R305
                             the reference (§D): the row wears the §0 severity edge
                             (poor→overdue danger, weak→soon warning, strong
                             rides transparent) and the level chip rides
@@ -1668,7 +1669,8 @@ export function QualityCurriculumPage() {
                             return (
                               <div
                                 key={co.id}
-                                className={`qlt-course-row hr-edge${level !== 'all' && lvl !== level ? ' is-dim' : ''}`}
+                                className="qlt-course-row hr-edge"
+                                data-match={level === lvl ? 'true' : undefined}
                                 data-severity={lvl === 'poor' ? 'overdue' : lvl === 'weak' ? 'soon' : undefined}
                               >
                                 <div className="qlt-course-main">
