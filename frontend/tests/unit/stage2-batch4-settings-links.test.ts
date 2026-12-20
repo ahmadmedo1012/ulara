@@ -5,9 +5,8 @@
  * `/admin/settings` (768, light) — the linked-resources anchor
  * painted `#B8680A` (4.11:1 on `#FFFDF8`, needs 4.5:1 at 13px).
  * `.settings-links a` rode `--accent-ink`, which resolves to the
- * SIGNAL amber-deep; text seats ride the AA twin `--accent-strong`
- * (= `--w-amber-text`, 6.51:1 light). Pin: the recipe must never ride
- * the signal seat again.
+ * signal; text seats ride `--accent-strong`, now the Terminal focus ink.
+ * Keep the link off the decorative accent seat.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -20,17 +19,17 @@ const stripComments = (src: string) =>
   src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\*[\s\S]*?$/, '');
 
 describe('stage2 batch-4 · settings-links contrast', () => {
-  it('the anchor rides the AA amber text seat, not --accent-ink', () => {
+  it('the anchor rides the text contrast seat, not --accent-ink', () => {
     const clean = stripComments(adminCss);
     const block = clean.match(/\.settings-links a\s*\{([^}]*)\}/)?.[1] ?? '';
     expect(block).toMatch(/color:\s*var\(--accent-strong/);
     expect(block).not.toMatch(/--accent-ink/);
   });
 
-  it('the AA seat resolves to --w-amber-text in the alias sheet', () => {
+  it('the text contrast seat maps to the Terminal on-surface foreground', () => {
     const aliases = stripComments(
       readFileSync(path.join(root, 'src/styles/tokens/world-aliases.css'), 'utf8'),
     );
-    expect(aliases).toMatch(/--accent-strong:\s*var\(--w-amber-text\)/);
+    expect(aliases).toMatch(/--accent-strong:\s*var\(--terminal-focus\)/);
   });
 });

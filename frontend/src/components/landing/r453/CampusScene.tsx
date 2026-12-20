@@ -48,12 +48,14 @@ export function CampusScene({ progress = 0, className }: CampusSceneProps) {
     redraw.current = schedule;
     resize();
     if (frame) { window.cancelAnimationFrame(frame); draw(); }
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+    if (observer) observer.observe(canvas);
+    else window.addEventListener('resize', resize, { passive: true });
     reduced.addEventListener('change', fullRedraw);
     document.fonts?.addEventListener('loadingdone', fullRedraw);
     return () => {
-      observer.disconnect();
+      if (observer) observer.disconnect();
+      else window.removeEventListener('resize', resize);
       reduced.removeEventListener('change', fullRedraw);
       document.fonts?.removeEventListener('loadingdone', fullRedraw);
       if (frame) window.cancelAnimationFrame(frame);

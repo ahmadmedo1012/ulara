@@ -63,12 +63,12 @@ export function TerminalHeader() {
       onScroll();
     };
     measure();
-    const resize = new ResizeObserver(measure);
-    sections.forEach((section) => resize.observe(section));
+    const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    sections.forEach((section) => resize?.observe(section));
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', measure);
     return () => {
-      resize.disconnect();
+      resize?.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', measure);

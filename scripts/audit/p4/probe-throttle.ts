@@ -8,9 +8,9 @@
  * so the document fetch itself rides the throttled pipe — then, per
  * route, the probe asserts:
  *
- *   · CORE CONTENT PAINTS within 12 s — the route's title (the landing
- *     hero h1 / the auth form h1 / the shell's PageHeader h1) becomes
- *     VISIBLE (bounding box + not hidden) within the budget; the
+ *   · CORE CONTENT PAINTS within 12 s — the route's visible Terminal
+ *     hero beat, auth form h1, or shell PageHeader h1 becomes visible
+ *     (nonzero box, legible opacity, outside the splash) within the budget; the
  *     measured paint time is recorded per route in the catalog.
  *   · 0 console ERRORS / pageerrors (the sweep's CONSOLE_ERRORS
  *     detector; fixture 501s elevate to MISSING_FIXTURE exactly like
@@ -101,13 +101,9 @@ interface ThrottleRoute {
 }
 
 const PLAN: ThrottleRoute[] = [
-  /* stage2 batch-5: the world rebuild retired h1.w369-h1 — the live
-     landing hero is h1.w2-hero-title (components/landing/world/
-     sections/Hero.tsx). The stale selector waited the full budget for
-     an element that no longer exists and reported the expiry as a
-     paint time. The 12,000ms gate is UNCHANGED; the selector now names
-     the real h1. */
-  { route: '/', role: 'PUBLIC', titleSel: 'h1.w2-hero-title', what: 'hero title' },
+  /* The Terminal hero's semantic h1 is screen-reader only. Time the
+     actual first visible title beat, not the landmark-only heading. */
+  { route: '/', role: 'PUBLIC', titleSel: '[data-terminal-hero-title][data-active="true"]', what: 'visible hero title' },
   { route: '/auth', role: 'PUBLIC', titleSel: 'h1.auth-form-title', what: 'auth form title' },
   { route: '/student/courses', role: 'STUDENT', titleSel: 'h1.pf-page-title', what: 'page title' },
 ];
@@ -174,37 +170,22 @@ async function runRoute(browser: Browser, def: ThrottleRoute, args: Args): Promi
 
     const t0 = Date.now();
     await page.goto(BASE + def.route, { waitUntil: 'commit', timeout: 60000 });
-    const painted = await page
-      .waitForSelector(def.titleSel, { state: 'visible', timeout: args.paintBudgetMs })
+    const remaining = args.paintBudgetMs - (Date.now() - t0);
+    const painted = remaining > 0 && await page
+      .waitForFunction((selector) => {
+        const title = document.querySelector(selector);
+        if (!title) return false;
+        const style = getComputedStyle(title);
+        const { left, top, width, height } = title.getBoundingClientRect();
+        if (width <= 0 || height <= 0 || style.visibility === 'hidden' || Number(style.opacity) < .8) return false;
+        const point = document.elementFromPoint(left + width / 2, top + height / 2);
+        return !!point && !point.closest('.ula-boot-plate:not(.is-done), .mdk-splash, [data-fullscreen-layer="splash"]');
+      }, def.titleSel, { timeout: remaining })
       .then(() => true)
       .catch(() => false);
     rec.paintMs = Date.now() - t0;
     rec.painted = painted;
     rec.navOk = true;
-    if (!painted) {
-      /* r382 A1 hardening: a title selector that matches ZERO elements
-         in the DOM is a stale probe selector (infra, exit 2) — never
-         report the budget expiry as a paint measurement. */
-      const domCount = await page.locator(def.titleSel).count().catch(() => 1);
-      if (domCount === 0) {
-        rec.noMatch = true;
-        rec.findings.push({
-          route: def.route, detector: 'STALE_SELECTOR', severity: 'P0', gate: true,
-          detail: `the ${def.what} selector (${def.titleSel}) matched 0 elements in the DOM — stale probe selector (infra), not a paint defect`,
-        });
-      } else {
-        rec.findings.push({
-          route: def.route, detector: 'PAINT_TIMEOUT', severity: 'P0', gate: true,
-          detail: `the ${def.what} (${def.titleSel}) did not paint within ${args.paintBudgetMs}ms under slow-3G + CPU ${args.cpu}× (measured ${rec.paintMs}ms)`,
-        });
-      }
-    } else if (rec.paintMs > args.paintBudgetMs) {
-      rec.findings.push({
-        route: def.route, detector: 'PAINT_TIMEOUT', severity: 'P0', gate: true,
-        detail: `paint measured ${rec.paintMs}ms > budget ${args.paintBudgetMs}ms`,
-      });
-    }
-
     // Bounded settle (preloader/entrance out) — NOT part of the paint
     // budget; only the blank/banner detectors read after this.
     await page.waitForFunction(
@@ -218,6 +199,26 @@ async function runRoute(browser: Browser, def: ThrottleRoute, args: Args): Promi
       { timeout: 8000 },
     ).catch(() => { /* bounded — proceed */ });
     await page.waitForTimeout(500);
+
+    if (!painted || rec.paintMs > args.paintBudgetMs) {
+      // Route hydration can legitimately outlast the paint budget. A title
+      // that arrives during diagnostic settle is late, not a stale selector.
+      const title = page.locator(def.titleSel).first();
+      const lateTitle = await title.waitFor({ state: 'attached', timeout: 8000 }).then(() => true).catch(() => false);
+      const attachedAtMs = Date.now() - t0;
+      if (!lateTitle) {
+        rec.noMatch = true;
+        rec.findings.push({
+          route: def.route, detector: 'STALE_SELECTOR', severity: 'P0', gate: true,
+          detail: `the ${def.what} selector (${def.titleSel}) matched 0 elements even after bounded settle at ${page.url()}`,
+        });
+      } else {
+        rec.findings.push({
+          route: def.route, detector: 'PAINT_TIMEOUT', severity: 'P0', gate: true,
+          detail: `the ${def.what} (${def.titleSel}) did not paint within ${args.paintBudgetMs}ms under slow-3G + CPU ${args.cpu}× (budget check ${rec.paintMs}ms; title found at ${attachedAtMs}ms)`,
+        });
+      }
+    }
 
     const sanity = await page.evaluate(`(() => {
       const root = document.getElementById('root');

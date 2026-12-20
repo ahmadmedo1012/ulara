@@ -84,17 +84,17 @@ export function TerminalLifecycleStory() {
       if (media.matches) invalidate();
       else { cancelAnimationFrame(frame); frame = 0; progressRail.current?.style.removeProperty('--story-progress'); setActive(manual.current); }
     };
-    const resize = new ResizeObserver(invalidate);
-    if (track.current) resize.observe(track.current);
-    if (stage.current) resize.observe(stage.current);
-    if (header) resize.observe(header);
+    const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(invalidate) : null;
+    if (track.current) resize?.observe(track.current);
+    if (stage.current) resize?.observe(stage.current);
+    if (header) resize?.observe(header);
     window.addEventListener('scroll', invalidate, { passive: true });
     window.addEventListener('resize', invalidate, { passive: true });
     media.addEventListener('change', syncMode);
     syncMode();
     return () => {
       window.removeEventListener('scroll', invalidate); window.removeEventListener('resize', invalidate);
-      media.removeEventListener('change', syncMode); resize.disconnect(); cancelAnimationFrame(frame);
+      media.removeEventListener('change', syncMode); resize?.disconnect(); cancelAnimationFrame(frame);
     };
   }, []);
 
