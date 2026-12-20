@@ -1,0 +1,23 @@
+.terminal-product-media {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  overflow: clip;
+  border-radius: var(--terminal-radius-media, 12px);
+  background: var(--terminal-dirty, #f0f0f0);
+}
+
+.terminal-product-media img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: top right;
+}
+
+@media (width < 768px) {
+  .terminal-product-media img { object-position: center var(--terminal-product-y, 0%); }
+  .terminal-product-media:is([data-seat='student'], [data-seat='teacher']) { --terminal-product-y: 23%; }
+  .terminal-product-media[data-seat='admin'] { --terminal-product-y: 49%; }
+}
