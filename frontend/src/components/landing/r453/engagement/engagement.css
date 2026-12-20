@@ -61,6 +61,43 @@
 .r453-capabilities__atlas-label { display: flex; justify-content: center; align-items: center; gap: .65rem; margin: 0 0 1.45rem; color: var(--engagement-petrol); font: 600 .75rem/1.4 var(--terminal-font-mono); }
 .r453-capabilities__intro { max-inline-size: 32rem; margin: 1.4rem auto 0; color: var(--engagement-ink-soft); font-size: clamp(1rem, 1.6vw, 1.25rem); text-align: center; }
 
+.r453-capabilities__map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: clamp(.75rem, 3vw, 2.5rem);
+  inline-size: min(100%, 70rem);
+  margin: 0 auto clamp(1.5rem, 4vw, 3rem);
+  padding: clamp(.75rem, 2.5vw, 2rem);
+  border: 1px solid var(--terminal-hairline);
+  border-radius: var(--engagement-radius-card);
+  color: var(--engagement-petrol);
+  background: var(--engagement-paper);
+  text-align: start;
+}
+.r453-capabilities__map-kicker { display: flex; align-items: baseline; gap: .5rem; margin-block-end: .6rem; font-weight: 600; color: inherit; }
+.r453-capabilities__map-kicker span { font-family: var(--terminal-font-mono); }
+.r453-capabilities__map-views { display: flex; flex-wrap: wrap; gap: .25rem; }
+.r453-capabilities__map-views button {
+  min-block-size: 44px;
+  padding-inline: .65rem;
+  border: 1px solid var(--terminal-hairline);
+  border-radius: var(--engagement-radius-control);
+  color: inherit;
+  background: var(--engagement-paper);
+  cursor: pointer;
+}
+.r453-capabilities__map-views button[aria-pressed='true'] { background: var(--engagement-lime); border-color: transparent; }
+.r453-capabilities__map-views button[aria-pressed='false']:hover { background: var(--engagement-dirty); }
+.r453-capabilities__map-views button:focus-visible { outline: 2px solid var(--engagement-petrol); outline-offset: 2px; }
+.r453-capabilities__map-note { margin-block-start: .65rem; min-block-size: 3.4em; color: var(--engagement-ink-soft); }
+.r453-capabilities__map-drawing { inline-size: 100%; aspect-ratio: 480 / 254; }
+@media (width < 768px) {
+  .r453-capabilities__map { grid-template-columns: minmax(0, 1fr); }
+  .r453-capabilities__map-views { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .r453-capabilities__map-views button { padding-inline: .16rem; font-size: clamp(.74rem, 3.5vw, .9rem); }
+}
+
 .r453-capabilities__grid {
   max-inline-size: 65rem;
   display: grid;
@@ -279,34 +316,20 @@
   clip-path: var(--r453-card-clip, none);
 }
 
-.r453-features__card[data-media='true']:is(:hover, [data-active='true']) .r453-features__card-surface {
-  color: var(--engagement-paper);
-  background: var(--engagement-petrol);
-}
-.r453-features__media, .r453-features__motif { position: absolute; inset: 0; pointer-events: none; }
-
+.r453-features__motif { position: absolute; inset: 0; pointer-events: none; }
 .r453-features__media {
-  opacity: 0;
-  transform: scale(1.02);
-  transition: opacity .38s var(--engagement-ease-state), transform .6s var(--engagement-ease-expand), filter .6s var(--engagement-ease-expand);
+  inline-size: min(100%, 36rem);
+  block-size: min(27vw, 17rem);
+  min-block-size: 0;
+  flex: none;
+  align-self: center;
+  margin-block: auto;
+  pointer-events: none;
 }
-
-.r453-features__media > :where(img, video, picture), .r453-features__media picture img {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-}
-
-.r453-features__media::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--engagement-petrol) 92%, transparent), color-mix(in srgb, var(--engagement-petrol) 68%, transparent));
-}
-
-.r453-features__card:is(:hover, [data-active='true']) .r453-features__media { opacity: 1; }
-.r453-features__card[data-active='true'] .r453-features__media { transform: scale(1.12); filter: blur(1.6rem); }
+.r453-features__card:not([data-active='true']) .r453-features__media { opacity: .72; }
+.r453-features__card:not([data-active='true']) .r453-features__card-body { padding-block-end: clamp(5.5rem, 8vw, 7rem); }
+.r453-features__card[data-media='true'] .r453-features__card-surface { color: var(--engagement-paper); background: var(--engagement-petrol); }
+.r453-features__card:not([data-active='true']):is(:hover, :focus-within) .r453-features__media { opacity: 1; }
 
 .r453-features__motif > svg { position: absolute; inset-inline-end: 10%; inset-block-end: 9%; inline-size: 44%; block-size: auto; opacity: .13; }
 .r453-features__motif > span { position: absolute; inset-inline-end: 13%; inset-block-end: 8%; display: flex; align-items: center; gap: .45rem; opacity: .39; }
@@ -322,8 +345,7 @@
   pointer-events: none;
 }
 
-/* Base typography assigns paint directly to h3 and p, so a media
-   surface's foreground must be explicitly inherited by its copy. */
+/* The shared type rules set color on h3 and p. Keep the card foreground. */
 .r453-features__card-body :is(h3, .r453-features__tag, .r453-features__description) { color: inherit; }
 
 .r453-features__tag { margin: 0 0 .85rem; font-size: var(--engagement-control-text); font-weight: 600; opacity: .83; }
@@ -385,7 +407,9 @@
   .r453-features__card, .r453-features__card[data-active='true'] { inline-size: min(100%, calc(100vw - var(--engagement-margin) * 2)); block-size: 27.375rem; }
   .r453-features__card-body { padding: 2rem 1.5rem 1.5rem; }
   .r453-features__card h3 { font-size: var(--engagement-card-title); }
-  .r453-features__description { margin-block: 1rem; }
+  .r453-features__description { margin-block: .8rem; }
+  .r453-features__media { block-size: auto; aspect-ratio: 480 / 254; }
+  .r453-features__card[data-media='true'] { block-size: 31rem; }
   .r453-features__card-body .r453-features__more { min-inline-size: 7.5rem; }
 }
 

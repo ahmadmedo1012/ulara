@@ -1,39 +1,14 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, Building2, CalendarCheck2, ChartNoAxesColumn, ClipboardList, FolderOpen, GraduationCap, Layers3, Network, Presentation, ScanLine } from 'lucide-react';
 import { getLenis } from '../../../../lib/motion/sheetLenis';
-import { chapterAt, chapterPosition, chapterCaptures, chapters, demoCourse, perspectives, resultPerspectives, type StorySeat } from './story-data';
+import { AcademicDiagram } from '../AcademicDiagram';
+import { chapterAt, chapterPosition, chapterDiagrams, chapters, demoCourse, perspectives, resultPerspectives } from './story-data';
 import './terminal-story.css';
 
 const PINNED = '(min-width: 900px) and (min-height: 650px) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 const icons = { structure: Network, course: Layers3, attendance: CalendarCheck2, materials: FolderOpen, assessment: ClipboardList, results: ChartNoAxesColumn };
 const roleIcons = { student: GraduationCap, teacher: Presentation, admin: Building2 };
 const indexLabel = (index: number) => String(index + 1).padStart(2, '0');
-const captureSizes = {
-  structure: [[800, 203], [350, 190]],
-  'admin-course': [[1044, 191], [350, 382]],
-  'admin-offering': [[560, 594], [358, 594]],
-  'student-course': [[884, 391], [350, 557]],
-  'student-lectures': [[884, 234], [350, 435]],
-  'student-materials': [[574, 248], [350, 159]],
-  'teacher-attendance': [[574, 410], [350, 583]],
-  'student-schedule': [[884, 181], [350, 205]],
-  'student-exams': [[884, 120], [350, 258]],
-  'student-results': [[884, 154], [350, 126]],
-  'teacher-grades': [[884, 274], [350, 771]],
-  'teacher-assignments': [[884, 174], [350, 322]],
-  'admin-reports': [[1044, 152], [350, 233]],
-} as const;
-
-function ProductCapture({ seat, label }: { seat: StorySeat; label: string }) {
-  const base = `${import.meta.env.BASE_URL}media/r453/story/${seat}`;
-  const [[width, height], [phoneWidth, phoneHeight]] = captureSizes[seat];
-  return <picture className="terminal-story-capture" data-story-capture={seat}>
-    <source media="(width < 700px)" type="image/avif" srcSet={`${base}-phone.avif`} width={phoneWidth} height={phoneHeight} />
-    <source media="(width < 700px)" type="image/webp" srcSet={`${base}-phone.webp`} width={phoneWidth} height={phoneHeight} />
-    <source type="image/avif" srcSet={`${base}-wide.avif`} />
-    <img src={`${base}-wide.webp`} width={width} height={height} loading="lazy" decoding="async" alt={`${label} في أُلارا، ببيانات تجريبية`} />
-  </picture>;
-}
 
 function Notch() {
   return <svg className="terminal-story-notch" viewBox="0 0 1440 36" preserveAspectRatio="none" aria-hidden="true">
@@ -56,7 +31,7 @@ export function TerminalLifecycleStory() {
   const stage = useRef<HTMLDivElement>(null);
   const progressRail = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const [selectedCapture, setSelectedCapture] = useState<Partial<Record<(typeof chapters)[number]['id'], number>>>({});
+  const [selectedView, setSelectedView] = useState<Partial<Record<(typeof chapters)[number]['id'], number>>>({});
   const manual = useRef(0);
 
   function bounds() {
@@ -113,10 +88,11 @@ export function TerminalLifecycleStory() {
 
   const chapter = chapters[active]!;
   const ChapterIcon = icons[chapter.icon];
-  const captures = chapterCaptures[chapter.id];
-  const captureIndex = selectedCapture[chapter.id] ?? 0;
-  const capture = captures?.[captureIndex];
-  const mediaLabel = capture?.mediaLabel ?? chapter.mediaLabel;
+  const views = chapterDiagrams[chapter.id];
+  const viewIndex = selectedView[chapter.id] ?? 0;
+  const view = views?.[viewIndex];
+  const seat = view?.seat ?? chapter.seat;
+  const mediaLabel = view?.mediaLabel ?? chapter.mediaLabel;
   return <section id="university-lifecycle" className="terminal-story terminal-lifecycle" dir="rtl" data-terminal-section="S7A" data-terminal-surface="dark" aria-labelledby={heading}>
     <Notch />
     <div className="terminal-shell">
@@ -151,20 +127,19 @@ export function TerminalLifecycleStory() {
               </div>
             </article>
             <figure className="terminal-story-figure">
-              <div className="terminal-story-window">
-                <div className="terminal-story-window-top"><span aria-hidden="true"><i /><i /><i /></span>
-                  {captures && <div className="terminal-story-view-toggle" role="group" aria-label="الواجهات في هذه المحطّة">
-                    {captures.map((item, i) => <button type="button" key={item.seat} aria-pressed={captureIndex === i} onClick={() => setSelectedCapture(previous => ({ ...previous, [chapter.id]: i }))}>{item.name}</button>)}
+              <div className="terminal-story-board">
+                <div className="terminal-story-board-top">
+                  <span className="terminal-story-cross" aria-hidden="true" />
+                  {views && <div className="terminal-story-view-toggle" role="group" aria-label="مناظير هذه المحطّة">
+                    {views.map((item, i) => <button type="button" key={item.seat} aria-pressed={viewIndex === i} onClick={() => setSelectedView(previous => ({ ...previous, [chapter.id]: i }))}>{item.name}</button>)}
                   </div>}
                   <bdi>{demoCourse.code} / {indexLabel(active)}</bdi>
                 </div>
-                <div className="terminal-story-window-screen">
-                  {chapters.map((item, i) => <div className="terminal-story-frame" key={item.id} data-current={i === active} aria-hidden={i !== active}>
-                    {Math.abs(i - active) <= 1 && <ProductCapture seat={i === active && capture ? capture.seat : item.seat} label={i === active ? mediaLabel : item.mediaLabel} />}
-                  </div>)}
+                <div className="terminal-story-board-plate">
+                  <AcademicDiagram key={seat} seat={seat} />
                 </div>
               </div>
-              <figcaption><span>{mediaLabel}</span><span>بيانات تجريبية</span></figcaption>
+              <figcaption>{mediaLabel}</figcaption>
             </figure>
           </div>
         </div>
@@ -230,12 +205,12 @@ export function TerminalConnectedRoles() {
             {i === active && <>
               <div className="terminal-role-copy" key={`copy-${view.seat}`}>
                 <p className="terminal-story-context"><bdi>{indexLabel(i)} / 03</bdi> {item.title}</p>
-                <h3>{view.heading}</h3><p>{view.text.split(/([0-9]+%)/).map((part, index) => index % 2 ? <bdi dir="ltr" key={index}>{part}</bdi> : part)}</p>
+                <h3>{view.heading}</h3><p>{view.text}</p>
                 <ul>{view.facts.map(fact => <li key={fact}><span className="terminal-story-cross" aria-hidden="true" />{fact}</li>)}</ul>
               </div>
               <figure className="terminal-role-figure" key={`media-${view.seat}`}>
-                <div><ProductCapture seat={view.seat} label={view.mediaLabel} /></div>
-                <figcaption><span>{view.mediaLabel}</span><span>بيانات تجريبية</span></figcaption>
+                <div><AcademicDiagram seat={view.seat} tone="light" /></div>
+                <figcaption>{view.mediaLabel}</figcaption>
               </figure>
             </>}
           </div>;

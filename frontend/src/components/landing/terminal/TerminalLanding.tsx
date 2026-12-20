@@ -3,7 +3,7 @@ import { R453CapabilityWall, R453ExpandableCarousel } from '../r453/engagement';
 import TerminalCalculator from '../r453/sections/TerminalCalculator';
 import TerminalContact from '../r453/sections/TerminalContact';
 import TerminalFaq from '../r453/sections/TerminalFaq';
-import { R453ProductMedia } from '../r453/ProductMedia';
+import { AcademicDiagram } from '../r453/AcademicDiagram';
 import { TerminalConnectedRoles, TerminalLifecycleStory } from '../r453/story';
 import { terminalCapabilityIcons } from '../r453/CapabilityIcons';
 import { TerminalScrollChrome, useTerminalMotion } from '../r453/motion';
@@ -28,7 +28,12 @@ export default function TerminalLanding() {
       <FeatureSteps />
       <div id="stage">
         <div id="possibilities" data-terminal-section="S7" data-terminal-surface="light">
-          <R453ExpandableCarousel media={{ student: <R453ProductMedia seat="student" />, teacher: <R453ProductMedia seat="teacher" />, admin: <R453ProductMedia seat="admin" /> }} />
+          <R453ExpandableCarousel media={{
+            student: <AcademicDiagram seat="module-student" decorative />,
+            teacher: <AcademicDiagram seat="module-teacher" decorative />,
+            admin: <AcademicDiagram seat="module-admin" decorative />,
+            campus: <AcademicDiagram seat="module-campus" decorative />,
+          }} />
         </div>
       </div>
       <TerminalLifecycleStory />

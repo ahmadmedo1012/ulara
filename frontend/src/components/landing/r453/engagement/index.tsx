@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { ArrowDownLeft, BookOpen, CalendarDays, ChartColumn, ClipboardCheck, FileText, FolderArchive, GraduationCap, LayoutGrid, MessageSquare, Plus, School, Send, UserCheck, Bell, ChevronLeft, ChevronRight, NotebookPen, Network, LibraryBig, Layers3, IdCard, UserRoundPlus } from 'lucide-react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { ROUTES } from '../../../../lib/routes';
+import { AcademicDiagram, type AcademicDiagramSeat } from '../AcademicDiagram';
 import './engagement.css';
 
 // Atlas order: academic structure, daily teaching, then records and communication.
@@ -34,6 +35,29 @@ export type R453CapabilityWallProps = {
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
+const atlasViews = [
+  { title: 'الهيكل', seat: 'atlas-organization', note: 'تتدرّج الوحدات من الكلية إلى القسم. وتربط الخطّة الأكاديمية بين البرنامج ومقرّراته.' },
+  { title: 'التعلّم', seat: 'module-student', note: 'يصل الطالب من جدوله إلى محاضرات شُعبته وموادّها وواجباته ونتائجه.' },
+  { title: 'التقييم', seat: 'teacher-assignments', note: 'يبقى الواجب وتسليمه وتصحيحه مرتبطًا بالشُّعبة التي يديرها المدرّس.' },
+  { title: 'التواصل', seat: 'atlas-communication', note: 'تظهر تنبيهات الجامعة ومحادثات المستخدم في حسابه، ولا تصبح متاحة لحسابات الآخرين.' },
+  { title: 'التقارير', seat: 'admin-reports', note: 'يُراجِع المخوّلون مؤشّرات المقرّر والتسجيل في المؤسّسة دون إظهار كشف درجات الشُّعبة في التقرير التجميعي.' },
+] as const satisfies readonly { title: string; seat: AcademicDiagramSeat; note: string }[];
+
+function CapabilityMap() {
+  const [active, setActive] = useState(0);
+  const view = atlasViews[active]!;
+  return <div className="r453-capabilities__map" data-terminal-arrival="rule">
+    <div className="r453-capabilities__map-copy">
+      <p className="r453-capabilities__map-kicker"><span aria-hidden="true">+</span> روابط المنظومة</p>
+      <div className="r453-capabilities__map-views" role="group" aria-label="خرائط الإمكانات">
+        {atlasViews.map((item, index) => <button type="button" key={item.seat} aria-pressed={index === active} onClick={() => setActive(index)}>{item.title}</button>)}
+      </div>
+      <p className="r453-capabilities__map-note">{view.note}</p>
+    </div>
+    <div className="r453-capabilities__map-drawing"><AcademicDiagram key={view.seat} seat={view.seat} tone="light" /></div>
+  </div>;
+}
+
 export function R453CapabilityWall({ icons }: R453CapabilityWallProps) {
   const wall = useRef<HTMLUListElement>(null);
   useEffect(() => {
@@ -59,6 +83,7 @@ export function R453CapabilityWall({ icons }: R453CapabilityWallProps) {
         <p className="r453-capabilities__atlas-label" data-terminal-arrival="copy"><span dir="ltr">ULARA / ATLAS</span><span aria-hidden="true">+</span></p>
         <h2 id="r453-capabilities-title" data-terminal-reveal>تعمل خلف كل ما تحتاجه الجامعة</h2>
         <p className="r453-capabilities__intro">من هيكل الجامعة إلى تفاصيل المقرّر، لكل خطوة مكانها في أُلارا.</p>
+        <CapabilityMap />
         <ul className="r453-capabilities__grid" ref={wall}>
           {capabilities.map(({ id, name, detail, Icon }) => (
             <li key={id} className="r453-capabilities__cell">
@@ -165,18 +190,13 @@ function FeatureCard({ item, active, media, href, select }: {
       onPointerMove={follow} onPointerLeave={follow}
     >
       <div className="r453-features__card-surface">
-        {media ? <div className="r453-features__media" aria-hidden="true">{media}</div> : (
-          <div className="r453-features__motif" aria-hidden="true"><item.Icon strokeWidth={1} /><span><FileText strokeWidth={1} /><Send strokeWidth={1} /></span></div>
-        )}
+        {!media && <div className="r453-features__motif" aria-hidden="true"><item.Icon strokeWidth={1} /><span><FileText strokeWidth={1} /><Send strokeWidth={1} /></span></div>}
         <div className="r453-features__card-body" data-terminal-expand-content={active ? '' : undefined}>
           <p className="r453-features__tag">{item.label}</p>
           <h3>{item.title}</h3>
-          {active && (
-            <>
-              <p className="r453-features__description">{item.description}</p>
-              <a className="r453-features__more" href={href} data-terminal-fill="lime" data-terminal-underline>المزيد <span className="r453-engagement__sr">عن تجربة {item.label}</span><ArrowDownLeft aria-hidden="true" size={19} /></a>
-            </>
-          )}
+          {active && <p className="r453-features__description">{item.description}</p>}
+          {media && <div className="r453-features__media" aria-hidden="true">{media}</div>}
+          {active && <a className="r453-features__more" href={href} data-terminal-fill="lime" data-terminal-underline>المزيد <span className="r453-engagement__sr">عن تجربة {item.label}</span><ArrowDownLeft aria-hidden="true" size={19} /></a>}
         </div>
       </div>
       {!active && <button className="r453-features__open" type="button" onClick={select} aria-label={`${expandLabel} ${item.label}`}><span><Plus aria-hidden="true" size={20} /> {expandLabel}</span></button>}

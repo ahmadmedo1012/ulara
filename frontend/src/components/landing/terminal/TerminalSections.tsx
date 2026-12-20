@@ -5,15 +5,15 @@ import { Icon } from '../../Icon';
 import { ROUTES } from '../../../lib/routes';
 import { Notch } from './TerminalChrome';
 import { CampusPhoto, CampusPhotoCredit } from '../r453/CampusPhoto';
-import { R453ProductMedia } from '../r453/ProductMedia';
+import { AcademicDiagram } from '../r453/AcademicDiagram';
 import { TerminalOdometer } from '../r453/motion';
 import { TERMINAL_FEATURE_STAGE_MEDIA } from '../r453/motion/timing';
 import { getLenis } from '../../../lib/motion/sheetLenis';
 
 const ROLES = [
-  { id: 'student', action: 'سجّل كطالب', title: 'الطالب', view: 'لوحة الطالب', line: 'يومك الجامعي في صفحة واحدة', body: 'اعرف موعد محاضرتك التالية، افتح مواد المقرّر، سلّم واجباتك، وتابع نتائجك من حسابٍ واحد.' },
-  { id: 'teacher', action: 'سجّل كمدرّس', title: 'المدرّس', view: 'لوحة المدرّس', line: 'أدِر التدريس من الشُّعبة نفسها', body: 'أدر شُعبك، سجّل الحضور، وانشر مواد المقرّر والواجبات، ثم صحّح الإرسالات وسجّل النتائج.' },
-  { id: 'admin', action: 'تواصل بشأن جامعتك', title: 'إدارة الجامعة', view: 'مساحة العمل المؤسسية', line: 'رؤية واحدة لأعمال الجامعة', body: 'اربط المقرّرات والطلاب وأعضاء هيئة التدريس، وتابع عمليات التسجيل والتقارير المؤسسية في نفس المكان.' },
+  { id: 'student', action: 'سجّل كطالب', title: 'الطالب', view: 'الشُّعبة وما يتاح للطالب', diagram: 'student-course', line: 'يومك الجامعي في صفحة واحدة', body: 'اعرف موعد محاضرتك التالية، افتح مواد المقرّر، سلّم واجباتك، وتابع نتائجك من حسابٍ واحد.' },
+  { id: 'teacher', action: 'سجّل كمدرّس', title: 'المدرّس', view: 'من الجلسة إلى تسجيل الحضور', diagram: 'teacher-attendance', line: 'أدِر التدريس من الشُّعبة نفسها', body: 'أدر شُعبك، سجّل الحضور، وانشر مواد المقرّر والواجبات، ثم صحّح الإرسالات وسجّل النتائج.' },
+  { id: 'admin', action: 'تواصل بشأن جامعتك', title: 'إدارة الجامعة', view: 'سجلّ المقرّرات في سياق المؤسّسة', diagram: 'admin-course', line: 'رؤية واحدة لأعمال الجامعة', body: 'اربط المقرّرات والطلاب وأعضاء هيئة التدريس، وتابع عمليات التسجيل والتقارير المؤسسية في نفس المكان.' },
 ] as const;
 function SectionHead({ id, label, children }: { id: string; label?: string; children: ReactNode }) {
   return <div className="tl-section-head" data-terminal-arrival="rule">
@@ -31,8 +31,8 @@ export function EntryPaths() {
           <p className="tl-kicker tl-mono"><bdi>0{i + 1}</bdi><span>{role.title}</span><span className="tl-entry-cross" aria-hidden="true">+</span></p>
           <div className="tl-entry-copy"><h3 data-terminal-reveal>{role.line}</h3><p>{role.body}</p></div>
           <figure className="tl-entry-demo">
-            <div className="tl-entry-screen"><R453ProductMedia seat={role.id} /></div>
-            <figcaption><span>{role.view}</span><span>بيانات تجريبية</span></figcaption>
+            <div className="tl-entry-diagram"><AcademicDiagram seat={role.diagram} tone="light" /></div>
+            <figcaption>{role.view}</figcaption>
           </figure>
           {role.id === 'admin'
             ? <a data-terminal-fill="lime" className="terminal-button tl-button tl-button--outline" href="#contact">{role.action} <Icon icon={ArrowUpLeft} size={16} /></a>
@@ -55,10 +55,10 @@ export function Introduction() {
 }
 
 const STEPS = [
-  { title: 'نسّق الحضور والجداول', note: 'يرى الطالب جدوله، ويفتح المدرّس سجل الحضور في شعبته، وتعمل الإدارة من نفس بيانات المقرّر.', key: 'attendance', view: 'سجلّ الحضور لدى المدرّس' },
-  { title: 'سلّم المحاضرات والمواد', note: 'انشر المحاضرات وملفات المقرّر في مكانها، لكي يصل الطالب إلى المادة من داخل المقرّر نفسه.', key: 'materials', view: 'ملفّات المحاضرات والمواد' },
-  { title: 'أدِر الاختبارات والواجبات', note: 'حدّد المهلة، وانشر المطلوب واستقبل الإرسالات. تبقى حالة التسليم واضحة للطالب والمدرّس.', key: 'assignments', view: 'تسليمات الواجبات لدى المدرّس' },
-  { title: 'حلّل الدرجات والتقارير', note: 'تابع النتائج في سياق الشُّعبة والمقرّر، واعرض مؤشرات واضحة للفرق الجامعية المصرَّح لها.', key: 'grades', view: 'متوسّط الدرجات والحضور' },
+  { title: 'نسّق الحضور والجداول', note: 'يرى الطالب جدوله، ويفتح المدرّس سجل الحضور في شعبته، وتعمل الإدارة من نفس بيانات المقرّر.', key: 'teacher-attendance', view: 'من جلسة الشُّعبة إلى إثبات الحضور' },
+  { title: 'سلّم المحاضرات والمواد', note: 'انشر المحاضرات وملفات المقرّر في مكانها، لكي يصل الطالب إلى المادة من داخل المقرّر نفسه.', key: 'student-materials', view: 'من الشُّعبة إلى الملفات المنشورة' },
+  { title: 'أدِر الاختبارات والواجبات', note: 'حدّد المهلة، وانشر المطلوب واستقبل الإرسالات. تبقى حالة التسليم واضحة للطالب والمدرّس.', key: 'teacher-assignments', view: 'من الواجب المنشور إلى تصحيح التسليم' },
+  { title: 'حلّل الدرجات والتقارير', note: 'تابع النتائج في سياق الشُّعبة والمقرّر، واعرض مؤشرات واضحة للفرق الجامعية المصرَّح لها.', key: 'teacher-grades', view: 'الدرجات والحضور في نطاق الشُّعبة' },
 ] as const;
 
 export function FeatureSteps() {
@@ -96,14 +96,14 @@ export function FeatureSteps() {
       <div className="tl-feature-visual" aria-hidden="true">
         <svg className="tl-feature-mask-def" width="0" height="0" aria-hidden="true"><defs><clipPath id={mask} clipPathUnits="objectBoundingBox"><path d="M0 .06Q0 0 .05 0H.93Q1 0 1 .09V.86Q1 .91 .95 .91H.75Q.71 .91 .68 .95L.66 .98Q.64 1 .60 1H.05Q0 1 0 .94Z" /></clipPath></defs></svg>
         <div className="tl-feature-frames" style={{ clipPath: `url("#${mask}")` }}>
-          {STEPS.map((item, i) => <div className="tl-feature-frame" key={item.key} data-current={active === i}><R453ProductMedia seat={item.key} /></div>)}
+          {STEPS.map((item, i) => <div className="tl-feature-frame" key={item.key} data-current={active === i}><AcademicDiagram seat={item.key} decorative /></div>)}
         </div>
         <div className="tl-feature-index" dir="ltr"><span>0</span><TerminalOdometer value={active + 1} /></div>
       </div>
       <div className="tl-feature-copy">
         <div className="tl-step-track" role="group" aria-label="الخطوات">{STEPS.map((item, i) => <button key={item.title} type="button" data-terminal-step={i} aria-label={`0${i + 1}، ${item.title}`} aria-pressed={active === i} onClick={() => choose(i)}><bdi>0{i + 1}</bdi></button>)}</div>
         <div className="tl-feature-progress" aria-hidden="true" style={{ '--tl-step-progress': (active + 1) / STEPS.length } as CSSProperties} />
-        <article><div className="tl-feature-copy-step" key={step.key}><p className="tl-kicker tl-mono"><bdi>0{active + 1} / 04</bdi></p><h3>{step.title}</h3><p className="tl-feature-description">{step.note}</p><p className="tl-feature-evidence"><span aria-hidden="true">+</span><span>{step.view}<br />عرض ببيانات تجريبية</span></p></div></article>
+        <article><div className="tl-feature-copy-step" key={step.key}><p className="tl-kicker tl-mono"><bdi>0{active + 1} / 04</bdi></p><h3>{step.title}</h3><p className="tl-feature-description">{step.note}</p><p className="tl-feature-evidence"><span aria-hidden="true">+</span><span>{step.view}</span></p></div></article>
         <p className="tl-visually-hidden" role="status">{manualStatus}</p>
         <div className="tl-feature-actions"><div><button type="button" aria-label="الخطوة السابقة" disabled={active === 0} onClick={() => choose(active - 1)}><Icon icon={ArrowRight} size={20} /></button><button type="button" aria-label="الخطوة التالية" disabled={active === STEPS.length - 1} onClick={() => choose(active + 1)}><Icon icon={ArrowLeft} size={20} /></button></div><Link data-terminal-fill="lime" className="terminal-button tl-button tl-button--outline" to={ROUTES.authRegister}>ابنِ المنظومة التي تحتاجها</Link></div>
       </div>

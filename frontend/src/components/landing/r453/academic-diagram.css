@@ -1,0 +1,35 @@
+.terminal-academic-diagram {
+  --diagram-ink: var(--terminal-white);
+  --diagram-paper: var(--terminal-petrol);
+  --diagram-bright: var(--terminal-lime);
+  --diagram-line: color-mix(in srgb, var(--diagram-ink) 36%, var(--diagram-paper));
+  --diagram-grid: color-mix(in srgb, var(--diagram-ink) 12%, var(--diagram-paper));
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--diagram-ink);
+}
+.terminal-academic-diagram[data-tone='light'] {
+  --diagram-ink: var(--terminal-petrol);
+  --diagram-paper: var(--terminal-white);
+  --diagram-bright: var(--terminal-petrol);
+}
+.terminal-academic-diagram__edge { fill: var(--diagram-paper); stroke: var(--diagram-line); }
+.terminal-academic-diagram__guides { fill: none; stroke: var(--diagram-grid); stroke-dasharray: 2 4; }
+.terminal-academic-diagram__marks { fill: none; stroke: var(--diagram-bright); }
+.terminal-academic-diagram__code { fill: var(--diagram-ink); font: .75rem var(--terminal-font-mono); }
+.terminal-academic-diagram__label { fill: var(--diagram-ink); font: 500 1.18rem var(--terminal-font-sans); }
+.terminal-academic-diagram__signal > path { fill: none; stroke: var(--diagram-bright); opacity: .68; }
+.terminal-academic-diagram__seat { fill: var(--diagram-paper); stroke: var(--diagram-line); }
+.terminal-academic-diagram [data-destination='true'] .terminal-academic-diagram__seat { fill: var(--terminal-lime); stroke: var(--terminal-lime); }
+.terminal-academic-diagram [data-destination='true'] > svg { color: var(--terminal-petrol); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.r453-capabilities__map-drawing, .terminal-story-board-plate, .terminal-role-figure, .r453-features__card[data-active='true']) .terminal-academic-diagram__signal {
+    animation: terminal-academic-signal-in var(--motion-duration-terminal-media, var(--t-slow)) var(--terminal-ease) both;
+  }
+}
+@keyframes terminal-academic-signal-in {
+  from { opacity: 0; transform: translateX(.5rem); }
+  to { opacity: 1; transform: translateX(0); }
+}
