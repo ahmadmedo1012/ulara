@@ -10,6 +10,8 @@ const formLabels = { name: 'الاسم', role: 'الدور', phone: 'الهات�
 export default function TerminalContact() {
   const uid = useId();
   const form = useRef<HTMLFormElement>(null);
+  const nameInput = useRef<HTMLInputElement>(null);
+  const [nameError, setNameError] = useState(false);
   const [topic, setTopic] = useState('');
   const [copyState, setCopyState] = useState('');
   const navigate = useNavigate();
@@ -17,8 +19,14 @@ export default function TerminalContact() {
   function openRegistration(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    const fullName = String(data.get('name') ?? '').trim();
+    if (!fullName) {
+      setNameError(true);
+      nameInput.current?.focus();
+      return;
+    }
     navigate(ROUTES.authRegister, {
-      state: { terminalRegistration: { fullName: String(data.get('name') ?? '').trim(), email: String(data.get('email') ?? '').trim() } },
+      state: { terminalRegistration: { fullName, email: String(data.get('email') ?? '').trim() } },
     });
   }
 
@@ -62,7 +70,13 @@ export default function TerminalContact() {
         <form className="terminal-card terminal-contact-form" data-terminal-arrival="panel" ref={form} aria-labelledby={`${uid}-draft`} aria-describedby={`${uid}-handoff`} onSubmit={openRegistration}>
           <h3 className="terminal-contact-draft" id={`${uid}-draft`}>مسوّدة طلب التواصل</h3>
           <div className="terminal-interactive-fields">
-            <label className="terminal-interactive-field"><span>الاسم الكامل</span><input name="name" type="text" className="terminal-input" autoComplete="name" maxLength={120} required /></label>
+            <label className="terminal-interactive-field">
+              <span id={`${uid}-name-label`}>الاسم الكامل</span>
+              <input ref={nameInput} name="name" type="text" className="terminal-input" autoComplete="name" maxLength={120} required
+                aria-labelledby={`${uid}-name-label`} aria-invalid={nameError || undefined} aria-describedby={nameError ? `${uid}-name-error` : undefined}
+                onChange={() => setNameError(false)} />
+              {nameError && <small id={`${uid}-name-error`} className="terminal-interactive-error" role="alert">أدخل اسمك الكامل؛ المسافات وحدها لا تكفي.</small>}
+            </label>
             <label className="terminal-interactive-field"><span>الدور</span><select name="role" className="terminal-input" defaultValue=""><option value="">اختر دورك</option><option>طالب</option><option>مدرّس</option><option>إدارة الجامعة</option><option>أخرى</option></select></label>
             <label className="terminal-interactive-field"><span>الهاتف <small>اختياري</small></span><input name="phone" className="terminal-input" autoComplete="tel" type="tel" dir="ltr" maxLength={30} /></label>
             <label className="terminal-interactive-field"><span>البريد الجامعي</span><input name="email" className="terminal-input" autoComplete="email" type="email" dir="ltr" maxLength={254} required /></label>
