@@ -630,4 +630,15 @@ html[data-density='compact'] .has-shell .card {
     outline-offset: -1px;
   }
   .has-shell .sidebar :is(a, button):focus-visible { outline-color: Highlight; }
+  /* The system palette flattens the active radio's surface to Canvas.
+     Keep selection visible with a marker independent of the focus ring. */
+  .has-shell .theme-toggle-option[aria-checked='true'] { position: relative; }
+  .has-shell .theme-toggle-option[aria-checked='true']::after {
+    content: '';
+    position: absolute;
+    inset-inline: var(--w-s2);
+    inset-block-end: var(--w-s1);
+    border-block-end: 2px solid Highlight;
+    pointer-events: none;
+  }
 }
