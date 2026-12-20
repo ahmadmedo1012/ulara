@@ -20,8 +20,8 @@
  *      navigates with the chunk warm. UNCHANGED by r172a — still
  *      pinned.
  *
- * R3 (r162) — content-mount fade: the page-enter animation targets
- *      `.content-inner > *` (the content child). UNCHANGED — pinned.
+ * R3 (r162) — content-mount fade: the public directory keeps its
+ *      child entrance; the authenticated shell keys one CSS entry.
  *
  * r172a pins (the two-theme landing):
  *   §1 token theme-flip resolution (tokens.css on disk, both blocks)
@@ -407,24 +407,26 @@ describe('r172a §7 — the html[data-landing-boot] machinery is retired end-to-
   });
 });
 
-/* ── r162 R3 — content-mount fade (UNCHANGED by r172a) ───────────── */
+/* ── R3 — independent guest entry, one keyed shell entry ─────────── */
 
 describe('r162 R3 — content-mount fade (CSS)', () => {
   const polish = stripComments(read('src/styles/polish.css'));
+  const shell = stripComments(read('src/styles/shell/app-shell.css'));
+  const app = stripComments(read('src/App.tsx'));
 
-  it('page-enter targets the content CHILD — every content mount fades', () => {
+  it('keeps the guest content fade but excludes Suspense children of the keyed shell', () => {
     expect(polish).toMatch(
-      /\.content-inner > \*\s*\{\s*animation:\s*page-enter var\(--motion-duration-short\) var\(--ease-out\) both;/,
+      /\.content-inner:not\(\.page-transition-inner \.content-inner\) > \*\s*\{\s*animation:\s*page-enter var\(--motion-duration-short\) var\(--ease-out\) both;/,
     );
+    expect(polish).not.toMatch(/\.content-inner(?: > \*)?\s*\{[^}]*animation:/);
+    expect(shell).toMatch(/\.page-transition-inner\s*\{[^}]*animation:\s*r404-route-in var\(--w-dur-base\) var\(--w-ease-out\) both;/);
+    expect(app).not.toContain('WorldRouteTransitions');
   });
 
-  it('the old container-level page-enter rule is gone (no double fade)', () => {
-    expect(polish).not.toMatch(/\.content-inner\s*\{[^}]*animation:/);
-  });
-
-  it('reduced-motion kills the child-level entrance too', () => {
+  it('reduced-motion kills the guest fade and the keyed shell entry', () => {
     expect(polish).toMatch(
-      /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.content-inner > \* \{ animation: none; \}/,
+      /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.content-inner:not\(\.page-transition-inner \.content-inner\) > \* \{ animation: none; \}/,
     );
+    expect(shell).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.page-transition-inner,[^}]*animation:\s*none;/);
   });
 });

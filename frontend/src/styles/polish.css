@@ -2974,24 +2974,12 @@
      index.html bootstrap heuristic + the App.tsx React owner
      (useLandingBootGround) were deleted end-to-end with it.) */
 
-  /* r162 (R3): ONE entrance language for every content mount. The
-     page-enter fade used to animate `.content-inner` — the keyed
-     remount — so the PageSkeleton fallback entered faded but the
-     resolved page that replaced it (first-visit Suspense resolve)
-     mounted with NO transition: first visits to a route lost the
-     entrance language repeat visits had. The fade now targets the
-     content child (`.content-inner > *` — exactly one element: the
-     fallback's `.page` or the resolved page root), so it plays on
-     route changes (child remounts with the keyed wrapper) AND on
-     suspense resolution (a fresh child mounts). `both` keeps the
-     from-state pinned before the first frame; the skeleton shimmer
-     lives on descendants, untouched. Guest CollegesLayout's
-     `.content-inner` (the back link + Outlet) fades as one on first
-     mount, per-route children fade per route — same contract. */
-  .content-inner > * {
+  /* The guest directory can use its standalone fade. The shell's keyed
+     PageTransition already owns entry; a Suspense child must not replay it. */
+  .content-inner:not(.page-transition-inner .content-inner) > * {
     animation: page-enter var(--motion-duration-short) var(--ease-out) both;
   }
   @media (prefers-reduced-motion: reduce) {
-    .content-inner > * { animation: none; }
+    .content-inner:not(.page-transition-inner .content-inner) > * { animation: none; }
   }
 }

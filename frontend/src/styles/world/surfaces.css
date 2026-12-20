@@ -197,21 +197,10 @@
   .skeleton-bar,
   .skeleton-circle,
   .skeleton-block {
-    background: linear-gradient(
-      100deg,
-      var(--w-paper-2) 40%,
-      color-mix(in srgb, var(--w-surface) 70%, var(--w-paper-3)) 50%,
-      var(--w-paper-2) 60%
-    );
-    background-size: 200% 100%;
-    animation: w-shimmer var(--w-dur-slow) var(--w-ease-in-out) infinite;
+    background: var(--surface-3);
     border-radius: var(--w-r-xs);
   }
   .skeleton-circle, .avatar.skeleton { border-radius: var(--w-r-pill); }
-  @keyframes w-shimmer {
-    from { background-position: 200% 0; }
-    to { background-position: -200% 0; }
-  }
 
   /* ═══ TOASTS ═══════════════════════════════════════════════════ */
 

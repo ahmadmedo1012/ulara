@@ -96,10 +96,8 @@
   }
 }
 
-/* ═══ ROUTE TRANSITIONS (lane 1 · P2-S8) ═══════════════════════════
-   Two engines, one choreography (see lib/motion/worldTransitions.ts):
-   the View-Transition pseudos where supported, a class fallback
-   elsewhere. Transform/opacity only — never layout, never scroll. */
+/* Guest PublicShell entry and component-level View Transitions.
+   The authenticated shell owns its separate, pathname-keyed entry. */
 main.w-route-enter,
 #main.w-route-enter {
   animation: w-route-enter var(--w-dur-base) var(--w-ease-out);

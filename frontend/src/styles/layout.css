@@ -1207,23 +1207,12 @@
   .search-shimmer {
     block-size: 36px;
     border-radius: var(--r-md);
-    background: linear-gradient(
-      90deg,
-      var(--surface-3) 0%,
-      color-mix(in srgb, var(--surface-2) 80%, white 8%) 50%,
-      var(--surface-3) 100%
-    );
-    background-size: 200% 100%;
-    /* r150b: rides the canonical skeleton-shimmer pair (was its own
-       200%→-100% math — a fourth grammar). RTL-aware like every other
-       skeleton now; the stagger delays stay. */
-    animation: skeleton-shimmer-rtl var(--motion-duration-skeleton) var(--ease-linear) infinite;
+    background: var(--surface-3);
     display: block;
   }
-  [dir="ltr"] .search-shimmer { animation-name: skeleton-shimmer-ltr; }
   .search-shimmer:nth-child(1) { inline-size: 100%; }
-  .search-shimmer:nth-child(2) { inline-size: 80%; animation-delay: 120ms; }
-  .search-shimmer:nth-child(3) { inline-size: 60%; animation-delay: 240ms; }
+  .search-shimmer:nth-child(2) { inline-size: 80%; }
+  .search-shimmer:nth-child(3) { inline-size: 60%; }
 
 
   /* ╔═══════════════════════════════════════════════════════════════╗

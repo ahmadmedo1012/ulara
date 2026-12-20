@@ -12,8 +12,8 @@
  *  3. zero raw motion durations in transition/animation values and no
  *     named easings / cubic-bezier literals (mirrors
  *     check-motion-tokens.sh)
- *  4. the one authored animation (pat-hatch-sweep) has its
- *     same-sheet prefers-reduced-motion kill
+ *  4. placeholders are static locally and share the central
+ *     outermost-busy pulse only under no-preference
  *  5. no physical directional spacing — logical properties only
  *  6. the §R325 pins themselves: the shell trio (264/72/56), the
  *     ladder-riding gutters, the form error pair, the seven role
@@ -115,22 +115,11 @@ describe('r325 app grammar CSS contract — motion gates', () => {
     expect(findings, findings.join('\n')).toEqual([]);
   });
 
-  it('the authored sweep has its same-sheet prefers-reduced-motion kill', () => {
-    expect(stripped).toMatch(/animation:\s*pat-hatch-sweep\s+var\(--motion-duration-skeleton\)/);
-    const rm = /@media[^{]*prefers-reduced-motion\s*:\s*reduce[^{]*\{/;
-    const at = rm.exec(stripped);
-    expect(at, 'RM block present').toBeTruthy();
-    const start = at!.index + at![0].length;
-    let depth = 1;
-    let j = start;
-    while (j < stripped.length && depth > 0) {
-      if (stripped[j] === '{') depth += 1;
-      else if (stripped[j] === '}') depth -= 1;
-      j += 1;
-    }
-    const body = stripped.slice(start, j - 1);
-    expect(body).toMatch(/\.pat-skeleton::after\s*\{/);
-    expect(body).toMatch(/animation:\s*none/);
+  it('pattern placeholders are static; only a shared loading region may pulse', () => {
+    expect(stripped).toMatch(/\.pat-skeleton\s*\{\s*background-color: var\(--surface-3\);\s*\}/);
+    expect(stripped).not.toMatch(/\.pat-skeleton::after|pat-hatch-sweep|animation\s*:/);
+    const motion = readFileSync(path.resolve(path.dirname(SHEET), '../motion.css'), 'utf8');
+    expect(motion).toMatch(/@media \(prefers-reduced-motion: no-preference\)[\s\S]*\[aria-busy='true'\][^\n]*\.pat-skeleton[^\n]*:not\(\[aria-busy='true'\] \[aria-busy='true'\]\)[\s\S]*animation: loading-region-pulse/);
   });
 });
 

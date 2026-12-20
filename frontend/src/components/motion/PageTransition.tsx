@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigationType } from 'react-router-dom';
 
 type PageTransitionProps = {
   children: ReactNode;
@@ -7,57 +7,17 @@ type PageTransitionProps = {
   className?: string;
 };
 
-/**
- * PageTransition — the shell's single, deliberate route transition.
- *
- * Wave 7-b consolidation (audit 0-c P2-2/P2-3): route changes used to
- * run THREE compounding animations — (1) the keyed `.content-inner`
- * remount playing the polish `page-enter` fade, (2) an
- * `.is-route-transitioning` class-toggle fallback, and (3) a root
- * View Transition captured AFTER React had already committed (so the
- * old snapshot was the new DOM — a silent no-op that still froze the
- * page for its duration; the `::view-transition-*(route)` rules never
- * matched anything because no element ever set
- * `view-transition-name: route`).
- *
- * The TWO mechanisms that survive:
- *
- *  1. the keyed remount — this component keys its inner wrapper on
- *     the pathname, so `.content-inner` (and the page tree under it)
- *     remounts on every route change. Since r162 (R3) the
- *     `page-enter` fade targets `.content-inner > *` (polish.css) —
- *     the content child — so it fires on every content MOUNT: the
- *     keyed route remount AND the first-visit Suspense resolve.
- *
- *  2. the r351 paper strips (r353 repair) — motion.css's
- *     `.page-transition-inner::before/::after` fixed, transform-only,
- *     pointer-transparent strips fly apart from the centreline
- *     (0.7s power2.out) on EVERY remount of this keyed node. r351
- *     had them on the persistent outer wrapper, so they ran once and
- *     then — `fill-mode: backwards` holding no end state — sat
- *     covering the viewport forever: the app rendered blank behind an
- *     opaque layer while staying DOM-clickable. They now live ON the
- *     keyed node (re-created per route change) with `fill-mode: both`
- *     (off-screen at rest) — see the r353 block in motion.css.
- *
- * Purely declarative: no JS timing, no effect races, interruptible by
- * nature, and scroll restoration (which scrolls the persistent
- * `.content` container, not this subtree) is unaffected.
- *
- * The wrapper div stays mounted across routes (stable data-route-key
- * contract) — only the inner node remounts.
- *
- * See specs/001-premium-motion-system/contracts/motion-primitives.tsx.md
- * (the contract's startViewTransition/class-toggle clauses are retired
- * by this wave — docs update flagged in the worklog).
- */
+/** The pathname-keyed content owns one CSS entry, even when its lazy child
+ * resolves later. The outer wrapper and scroll container stay mounted. */
 export function PageTransition({ children, className }: PageTransitionProps): JSX.Element {
   const location = useLocation();
+  const action = useNavigationType();
 
   return (
     <div
       className={`page-transition${className ? ` ${className}` : ''}`}
       data-route-key={location.key}
+      data-route-action={action}
     >
       <div className="page-transition-inner" key={location.pathname}>
         {children}

@@ -132,49 +132,30 @@
     }
   }
 
-  /* ───────────────────────────────────────────────────────────────────
-     Skeleton shimmer — used by <Skeleton> primitive.
-     Subtle linear-gradient sweep, low contrast. Loops at the skeleton
-     duration token. Static under reduced motion.
-     ─────────────────────────────────────────────────────────────────── */
-  /* r150b — ONE skeleton grammar (the six-shimmer unification).
-     The tuned recipe the overrides layer had been winning the cascade
-     with — surface-3 ground, 8% white highlight stop, RTL-aware sweep —
-     is promoted here VERBATIM; the two rival `.skeleton` definitions
-     (components.css + polish.css) and their keyframes are deleted, and
-     .search-shimmer rides the same pair. Keyframes carry the
-     `skeleton-shimmer-*` names the motion contract always implied.
-     (--skeleton-base/--skeleton-highlight retired with the dead
-     foundation recipe: the canonical paints surfaces directly, and the
-     parity export defines its own pair internally.) */
-  @keyframes skeleton-shimmer-rtl {
-    0%   { background-position: -200% 0; }
-    100% { background-position: 0% 0; }
-  }
-  @keyframes skeleton-shimmer-ltr {
-    0%   { background-position: 0% 0; }
-    100% { background-position: -200% 0; }
+  /* One low-amplitude opacity pulse for a loading region. Keep the
+     placeholder geometry and avoid per-bar paints. */
+  @keyframes loading-region-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.88; }
   }
 
   .skeleton {
-    display: inline-block;               /* span primitives take dimension */
-    min-height: 1em;                     /* variants override */
-    max-width: 100%;                     /* R341: a fixed-width bar never pokes past its card — the 320-floor KpiSkeleton case (r305 no-overflow belt) */
+    display: inline-block;
+    min-height: 1em;
+    max-width: 100%; /* Fixed-width placeholders must fit their cards. */
     border-radius: var(--r-sm);
-    background-color: var(--surface-3);  /* static/RM ground */
-    background-image: linear-gradient(
-      90deg,
-      var(--surface-3) 0%,
-      color-mix(in srgb, var(--surface-2) 80%, var(--white) 8%) 50%,
-      var(--surface-3) 100%
-    );
-    background-size: 200% 100%;
-    background-repeat: no-repeat;
-    animation: skeleton-shimmer-rtl var(--motion-duration-skeleton) var(--ease-linear) infinite;
+    background-color: var(--surface-3);
   }
-  [dir="ltr"] .skeleton {
-    animation-name: skeleton-shimmer-ltr;
+
+  /* Animate the outermost loading region, not each bar or nested skeleton
+     group. Standalone decorative bars without a loading region stay still. */
+  @media (prefers-reduced-motion: no-preference) {
+    [aria-busy='true']:is(.skeleton, :has(:is(.skeleton, .skel, .pat-skeleton, .skeleton-bar, .skeleton-circle, .skeleton-block))):not([aria-busy='true'] [aria-busy='true']),
+    .search-loading:not([aria-busy='true'] .search-loading) {
+      animation: loading-region-pulse var(--life-shimmer) var(--w-ease-in-out) infinite;
+    }
   }
+
   /* R341 (r305 no-overflow belt, the 320 floor): KpiSkeleton mirrors the
      MetricCard anatomy with FIXED-width bars (80/70/120). After D6's
      phone-band gutter re-key (.content-inner gives 8px back to .main) the
@@ -188,14 +169,6 @@
   .metric .metric-head {
     min-width: 0;
     max-width: 100%;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .skeleton {
-      animation: none;
-      background-position: 0% 0;
-      opacity: 0.6;  /* the contract's "static muted block" */
-    }
   }
 
   /* Variant shapes — match the rough silhouette of final content. */

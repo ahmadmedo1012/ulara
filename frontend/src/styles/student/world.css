@@ -1280,24 +1280,7 @@ body {
 .content-inner .skel,
 .content-inner [class*='skeleton'] {
   border-radius: var(--w-r-sm);
-  background: linear-gradient(
-    100deg,
-    var(--w-paper-2) 40%,
-    var(--w-paper-3) 50%,
-    var(--w-paper-2) 60%
-  );
-  background-size: 200% 100%;
-  /* token-routed duration (r394 W2): 2× the scene rung = 1.4s */
-  animation: w-shimmer calc(var(--w-dur-scene) * 2) var(--w-ease-in-out) infinite;
-}
-@keyframes w-shimmer {
-  from { background-position: 200% 0; }
-  to { background-position: -200% 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .content-inner .skeleton,
-  .content-inner .skel,
-  .content-inner [class*='skeleton'] { animation: none; }
+  background: var(--surface-3);
 }
 
 /* quiet error/empty seats */
@@ -1889,7 +1872,7 @@ body > [class*='celebrate'] {
   background: var(--w-surface);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
-/* The reader page skeleton rides the §10 shimmer */
+/* Reader page placeholder geometry */
 .content-inner .pdf-page-skeleton {
   border-radius: var(--w-r-sm);
 }

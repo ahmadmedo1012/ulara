@@ -23,9 +23,6 @@
   --sidebar-w: 300px;
   --sidebar-w-collapsed: 78px;
   --app-topbar-h: 64px;
-  --r404-t-seat: 160ms;
-  --r404-t-fast: 140ms;
-  --r404-t-pill: 200ms;
   --r404-dur-orbit: 26s;
   --r404-dur-bell: 620ms;
   --r404-dur-theme: 560ms;
@@ -224,8 +221,9 @@
   font-weight: 500;
   color: color-mix(in srgb, var(--w-ink) 78%, var(--w-paper));
   transition:
-    background-color var(--r404-t-seat) var(--w-ease-out),
-    color var(--r404-t-seat) var(--w-ease-out);
+    background-color var(--w-dur-fast) var(--w-ease-out),
+    color var(--w-dur-fast) var(--w-ease-out),
+    transform var(--w-dur-instant) var(--w-ease-out);
 }
 .has-shell .nav-item .nav-icon {
   color: color-mix(in srgb, var(--w-ink) 78%, var(--w-paper));
@@ -299,9 +297,9 @@
   opacity: 0;
   pointer-events: none;
   transition:
-    transform var(--life-spring-snappy-dur) var(--life-spring-snappy),
-    height var(--r404-t-seat) var(--w-ease-out),
-    opacity var(--r404-t-pill) var(--w-ease-out);
+    transform var(--w-dur-fast) var(--w-ease-in-out),
+    height var(--w-dur-fast) var(--w-ease-out),
+    opacity var(--w-dur-fast) var(--w-ease-out);
 }
 .has-shell .sb-pill[data-state='ready'] { opacity: 1; }
 .has-shell .nav-item.on,
@@ -397,7 +395,7 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   flex: none;
   border-radius: var(--r-md);
   color: var(--w-ink-2);
-  transition: background-color var(--r404-t-fast) var(--w-ease-out), color var(--r404-t-fast) var(--w-ease-out);
+  transition: background-color var(--w-dur-fast) var(--w-ease-out), color var(--w-dur-fast) var(--w-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   /* r410: fine-pointer-only (R319) — the wash stuck on touch after tap */
@@ -481,9 +479,9 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   background: transparent;
   color: var(--w-ink-2);
   transition:
-    background-color var(--r404-t-fast) var(--w-ease-out),
-    color var(--r404-t-fast) var(--w-ease-out),
-    transform var(--r404-t-fast) var(--life-spring-snappy);
+    background-color var(--w-dur-fast) var(--w-ease-out),
+    color var(--w-dur-fast) var(--w-ease-out),
+    transform var(--w-dur-instant) var(--w-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   /* r410: fine-pointer-only (R319) — the wash stuck on touch after tap */
@@ -579,22 +577,19 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   to { clip-path: circle(142% at var(--vt-x, 50%) var(--vt-y, 50%)); }
 }
 
-/* ── §9 · ROUTE TRANSITIONS — LIFE springs, directional, RTL-aware ── */
-/* The theme.css VT choreography stays the engine; this seat retimes
-   the content-level twin (the r351 paper strips retire — one
-   choreography, not two) and lets the keyed remount travel on the
-   same spring, in the same direction, at the same instant. */
+/* ── §9 · ROUTE ENTRY ────────────────────────────────────────────── */
 .page-transition-inner::before,
 .page-transition-inner::after { content: none; }
 .page-transition-inner {
-  animation: r404-route-in var(--life-spring-gentle-dur)
-    var(--life-spring-gentle) both;
+  --shell-route-shift: calc(var(--w-route-sign, 1) * var(--w-s1));
+  animation: r404-route-in var(--w-dur-base) var(--w-ease-out) both;
 }
+.page-transition[data-route-action='POP'] > .page-transition-inner {
+  --shell-route-shift: calc(var(--w-route-sign, 1) * var(--w-s1) * -1);
+}
+.page-transition[data-route-action='REPLACE'] > .page-transition-inner { --shell-route-shift: 0px; }
 @keyframes r404-route-in {
-  from {
-    opacity: 0;
-    transform: translateX(calc(var(--w-route-sign, 1) * var(--life-rise, 14px)));
-  }
+  from { opacity: 0; transform: translateX(var(--shell-route-shift)); }
 }
 
 /* r416 — the route-in slide must not widen the shell's scroll area on
@@ -607,17 +602,10 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   .page-transition { overflow-x: clip; }
 }
 
-/* ── §10 · SKELETONS — shaped like the page, shimmering on the clock ─ */
+/* ── §10 · SKELETONS ──────────────────────────────────────────────── */
 .has-shell .skeleton {
   border-radius: var(--r-md);
   background: color-mix(in srgb, var(--w-ink) 7%, transparent);
-  animation: r404-skel-shimmer var(--life-shimmer) var(--w-ease-in-out) infinite;
-}
-.has-shell .page > *:nth-child(2) .skeleton { animation-delay: 80ms; }
-.has-shell .page > *:nth-child(3) .skeleton { animation-delay: 160ms; }
-@keyframes r404-skel-shimmer {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
 }
 
 /* ── §11 · PHONE DOCK — blur ground + travelling pill + icon lift ─── */
@@ -638,8 +626,8 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   transform: translateX(var(--r404-dock-x, 0px));
   opacity: 0;
   transition:
-    transform var(--life-spring-snappy-dur) var(--life-spring-snappy),
-    opacity var(--r404-t-fast) var(--w-ease-out);
+    transform var(--w-dur-fast) var(--w-ease-in-out),
+    opacity var(--w-dur-fast) var(--w-ease-out);
   pointer-events: none;
 }
 .has-shell .r404-dock-pill[data-state='ready'] { opacity: 1; }
@@ -651,13 +639,10 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
 .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
 .has-shell .bottom-nav-item.active .bottom-nav-icon {
   color: var(--w-royal-deep);
-  animation: r404-dock-lift var(--life-spring-lively-dur)
-    var(--life-spring-lively);
+  animation: r404-dock-lift var(--w-dur-fast) var(--w-ease-out);
 }
 @keyframes r404-dock-lift {
-  0% { transform: translateY(0); }
-  45% { transform: translateY(-3px); }
-  100% { transform: translateY(-1px); }
+  50% { transform: translateY(calc(-1 * var(--w-press-travel))); }
 }
 
 /* ── §11b · THE RAIL DOCK (the phone band's half, r436 C2) ────── */
@@ -715,47 +700,24 @@ html[data-density='compact'] .has-shell .card {
   padding: var(--w-s2);
 }
 
-/* ── §14 · THE ⌘K PALETTE — alive: the panel springs in, the rows
-   stagger behind it (the LIFE entrance ladder, capped at 8 rows so a
-   long result list never waits). Scoped AND bare: the panel is
-   portaled to document.body by the anchored primitive. */
+/* ── §14 · THE ⌘K PALETTE ─────────────────────────────────────────
+   Animate the panel once. Results and its loading region do not replay
+   the entrance whenever the query replaces their rows. */
 .search-dropdown {
-  animation: r404-palette-in var(--life-spring-snappy-dur)
-    var(--life-spring-snappy) both;
+  animation: r404-palette-in var(--w-dur-base) var(--w-ease-out) both;
 }
 @keyframes r404-palette-in {
-  from {
-    opacity: 0;
-    transform: translateY(calc(var(--w-route-sign, 1) * -10px))
-      scale(var(--life-scale-from));
-  }
-}
-.search-row {
-  animation: r404-palette-row var(--life-spring-gentle-dur)
-    var(--life-spring-gentle) both;
-}
-.search-row:nth-child(1) { animation-delay: calc(var(--life-stagger) * 0); }
-.search-row:nth-child(2) { animation-delay: var(--life-stagger); }
-.search-row:nth-child(3) { animation-delay: calc(var(--life-stagger) * 2); }
-.search-row:nth-child(4) { animation-delay: calc(var(--life-stagger) * 3); }
-.search-row:nth-child(5) { animation-delay: calc(var(--life-stagger) * 4); }
-.search-row:nth-child(6) { animation-delay: calc(var(--life-stagger) * 5); }
-.search-row:nth-child(7) { animation-delay: calc(var(--life-stagger) * 6); }
-.search-row:nth-child(8) { animation-delay: calc(var(--life-stagger) * 7); }
-@keyframes r404-palette-row {
-  from { opacity: 0; transform: translateY(var(--life-rise-sm)); }
+  from { opacity: 0; transform: translateY(calc(-1 * var(--w-s1))); }
 }
 
 /* ── §13 · REDUCED MOTION — every move above has its still twin ──── */
 @media (prefers-reduced-motion: reduce) {
   /* (the sidebar seat is instant by law above — no transition to kill) */
   .search-dropdown,
-  .search-row,
   .has-shell .sb-medal-ring,
   .has-shell .nav-badge,
   .has-shell .topbar-notif[aria-expanded='true'] svg,
   .page-transition-inner,
-  .has-shell .skeleton,
   .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
   .has-shell .bottom-nav-item.active .bottom-nav-icon {
     /* plain `none` suffices: this sheet is unlayered and the block

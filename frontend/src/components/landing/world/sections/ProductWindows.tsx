@@ -191,13 +191,13 @@ export default function ProductWindows() {
     if (rail && chip) {
       const right = chip.offsetLeft + chip.offsetWidth;
       if (right > rail.scrollLeft + rail.clientWidth || chip.offsetLeft < rail.scrollLeft) {
-        chip.scrollIntoView({ block: 'nearest', inline: 'center' });
+        chip.scrollIntoView({ behavior: stageReducedMotion() ? 'instant' : 'auto', block: 'nearest', inline: 'center' });
       }
     }
     const body = bodyRef.current;
     if (body && body.scrollWidth > body.clientWidth + 2) {
       const panel = body.querySelectorAll<HTMLElement>('.w2-win-panel')[morphIdxRef.current];
-      panel?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      panel?.scrollIntoView({ behavior: stageReducedMotion() ? 'instant' : 'smooth', block: 'nearest', inline: 'center' });
     }
   };
 

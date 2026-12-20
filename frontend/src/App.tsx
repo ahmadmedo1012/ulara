@@ -28,7 +28,6 @@ import { RouteProgress } from './components/overlays/RouteProgress';
 import { RouteMark } from './components/overlays/RouteMark';
 // WORLD LANE 1 · P2-S8 — the contract route-transition choreography
 // (View Transitions where supported, class fallback elsewhere).
-import { WorldRouteTransitions } from './lib/motion/worldTransitions';
 import { SlowServerCard } from './components/overlays/SlowServerCard';
 import { loaderOrchestrator, useLoaderState } from './lib/loaderOrchestrator';
 import { subscribeServerWake } from './lib/serverWake';
@@ -45,7 +44,7 @@ import { CursorManager } from './components/motion/CursorManager';
 /* R313 (4-b · D6): the guest smooth-scroll engine — Lenis 1.1.5 on the
  * window, driven by the shared motion conductor, live ONLY on the
  * public window-scrolled surfaces. See the GuestLenisMount block below. */
-import { destroyGuestLenis, getLenis, initGuestLenis } from './lib/motion/sheetLenis';
+import { getLenis, mountGuestLenis } from './lib/motion/sheetLenis';
 
 /* ───────────────────────────────────────────────────────────
    Lazy-load every route component. Each `lazy(...)` boundary
@@ -1055,10 +1054,7 @@ function GuestLenisMount() {
   const user = useAuthStore((s) => s.user);
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const active = isHydrated && isGuestWindowSurface(pathname, Boolean(user));
-  useEffect(() => {
-    if (active) initGuestLenis();
-    else destroyGuestLenis();
-  }, [active]);
+  useEffect(() => active ? mountGuestLenis() : undefined, [active]);
   return null;
 }
 
@@ -1081,9 +1077,6 @@ export default function App() {
           <RouteErrorBoundary>
             <AppRoutes />
           </RouteErrorBoundary>
-          {/* WORLD LANE 1 · P2-S8 — contract route transitions mounted
-              once inside the router, beside the progress strip. */}
-          <WorldRouteTransitions />
         {/* R323 §A2 overlays — permanently mounted, each NULL unless its
          * orchestrator seat is active (splash > sheet loader > slow-server;
          * never two full-screen layers on screen). */}
