@@ -1,0 +1,120 @@
+# QA-only companion to the Mobile full lane. No publishing or production credentials.
+name: Android native type QA
+
+on:
+  pull_request:
+    branches: [instinct/ulara-redesign-integration]
+    types: [opened, synchronize, reopened]
+    paths: ['.github/workflows/native-type-qa-android.yml']
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: Exact 40-character baseline commit SHA
+        required: true
+        type: string
+      candidate:
+        description: Exact 40-character candidate commit SHA (same repository)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-native-type-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: 'true'
+  EXPO_NO_TELEMETRY: '1'
+  EXPO_PUBLIC_API_BASE_URL: 'http://127.0.0.1:9/api/v1'
+  ULARA_BUILD_CHANNEL: 'qa'
+  ULARA_VERSION_CODE: ${{ github.run_number }}
+
+jobs:
+  capture:
+    if: >-
+      github.repository == 'ahmadmedo1012/ulara' &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event.pull_request.draft &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.head.ref == 'instinct/c1-mobile-plex-qa'))
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, candidate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      BASELINE_SHA: ${{ github.event.pull_request.base.sha || inputs.baseline }}
+      CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || inputs.candidate }}
+    steps:
+      - name: Validate exact commit inputs
+        shell: bash
+        run: |
+          [[ "$BASELINE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$BASELINE_SHA" != "$CANDIDATE_SHA"
+      - name: Check out the QA scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: rig
+          persist-credentials: false
+      - name: Check out selected application revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.variant == 'baseline' && env.BASELINE_SHA || env.CANDIDATE_SHA }}
+          path: src
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/apps/mobile/package-lock.json
+      - name: Materialize identical, offline-only specimens on both revisions
+        shell: bash
+        run: |
+          mkdir -p evidence
+          git -C src rev-parse HEAD | tee evidence/app-commit.txt
+          git -C rig rev-parse HEAD | tee evidence/rig-commit.txt
+          printf '%s\n' "$EXPO_PUBLIC_API_BASE_URL" > evidence/qa-api-target.txt
+          bash rig/scripts/native-type-qa/materialize.sh "$GITHUB_WORKSPACE/src"
+          npm --prefix src/apps/mobile ci --no-audit --no-fund
+          npm --prefix src/apps/mobile run typecheck
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Mobile lane Android SDK components
+        shell: bash
+        run: |
+          sdkmanager --install 'platform-tools' 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;27.1.12297006'
+          if [ ! -d "$ANDROID_HOME/platforms/android-37" ]; then
+            ln -s "$ANDROID_HOME/platforms/android-37.0" "$ANDROID_HOME/platforms/android-37"
+          fi
+      - name: Build release APK with the Mobile lane recipe
+        working-directory: src
+        env:
+          ALLOW_DEBUG_KEYSTORE: '1'
+        run: bash scripts/build-android-local.sh
+      - name: Enable KVM on the isolated runner
+        run: sudo chmod 666 /dev/kvm
+      - name: Capture offline RTL, large text, image and PDF evidence
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save -memory 4096 -cores 2
+          emulator-boot-timeout: 720
+          script: bash rig/scripts/native-type-qa/android.sh src/apps/mobile/android/app/build/outputs/apk/release/app-release.apk evidence
+      - name: Upload device evidence, not an installable artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-type-android-${{ matrix.variant }}
+          path: evidence/
+          retention-days: 3
+          if-no-files-found: warn

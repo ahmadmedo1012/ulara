@@ -1,0 +1,120 @@
+# QA-only simulator build. The device IPA and SideStore release workflow are separate.
+name: iOS native type QA
+
+on:
+  pull_request:
+    branches: [instinct/ulara-redesign-integration]
+    types: [opened, synchronize, reopened]
+    paths: ['.github/workflows/native-type-qa-ios.yml']
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: Exact 40-character baseline commit SHA
+        required: true
+        type: string
+      candidate:
+        description: Exact 40-character candidate commit SHA (same repository)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-native-type-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: 'true'
+  EXPO_NO_TELEMETRY: '1'
+  EXPO_PUBLIC_API_BASE_URL: 'http://127.0.0.1:9/api/v1'
+  ULARA_BUILD_CHANNEL: 'qa'
+  ULARA_VERSION_CODE: ${{ github.run_number }}
+
+jobs:
+  capture:
+    if: >-
+      github.repository == 'ahmadmedo1012/ulara' &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event.pull_request.draft &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.head.ref == 'instinct/c1-mobile-plex-qa'))
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, candidate]
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      BASELINE_SHA: ${{ github.event.pull_request.base.sha || inputs.baseline }}
+      CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || inputs.candidate }}
+    steps:
+      - name: Validate exact commit inputs
+        shell: bash
+        run: |
+          [[ "$BASELINE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$BASELINE_SHA" != "$CANDIDATE_SHA"
+      - name: Check out the QA scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: rig
+          persist-credentials: false
+      - name: Check out selected application revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.variant == 'baseline' && env.BASELINE_SHA || env.CANDIDATE_SHA }}
+          path: src
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/apps/mobile/package-lock.json
+      - name: Materialize identical, offline-only specimens on both revisions
+        shell: bash
+        run: |
+          mkdir -p evidence
+          git -C src rev-parse HEAD | tee evidence/app-commit.txt
+          git -C rig rev-parse HEAD | tee evidence/rig-commit.txt
+          printf '%s\n' "$EXPO_PUBLIC_API_BASE_URL" > evidence/qa-api-target.txt
+          bash rig/scripts/native-type-qa/materialize.sh "$GITHUB_WORKSPACE/src"
+          npm --prefix src/apps/mobile ci --no-audit --no-fund
+          npm --prefix src/apps/mobile run typecheck
+      - name: Generate unsigned iOS simulator project
+        working-directory: src/apps/mobile
+        env:
+          COCOAPODS_DISABLE_STATS: 'true'
+        run: |
+          npx expo prebuild --platform ios --no-install
+          pod install --project-directory=ios
+      - name: Build an embedded Release bundle for simulator, not iPhoneOS
+        working-directory: src/apps/mobile
+        shell: bash
+        run: |
+          shopt -s nullglob
+          workspaces=(ios/*.xcworkspace)
+          test "${#workspaces[@]}" -eq 1
+          workspace=${workspaces[0]}
+          scheme=$(basename "$workspace" .xcworkspace)
+          xcodebuild -workspace "$workspace" -scheme "$scheme" \
+            -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ulara-derived" \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build
+      - name: Boot, install, cold launch and capture native evidence
+        shell: bash
+        run: |
+          shopt -s nullglob
+          apps=("$RUNNER_TEMP"/ulara-derived/Build/Products/Release-iphonesimulator/*.app)
+          test "${#apps[@]}" -eq 1
+          bash rig/scripts/native-type-qa/ios.sh "${apps[0]}" "$GITHUB_WORKSPACE/evidence"
+      - name: Upload simulator evidence only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-type-ios-${{ matrix.variant }}
+          path: evidence/
+          retention-days: 3
+          if-no-files-found: warn
