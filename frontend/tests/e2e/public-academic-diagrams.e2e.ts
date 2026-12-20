@@ -54,7 +54,7 @@ for (const [width, height] of viewports) {
     }
     await lifecycle.getByRole('button', { name: 'التقرير', exact: true }).click();
     await expect(lifecycle.getByRole('img', { name: /لا يعرض كشف درجات الطلاب/ })).toBeVisible();
-    if (motion === 'reduce') await expect(lifecycle.locator('.terminal-academic-diagram__signal')).toHaveCSS('animation-name', 'none');
+    if (motion === 'reduce') await expect(lifecycle.locator('.story-draft-figure')).toHaveCSS('animation-name', 'none');
 
     const roles = page.locator('#connected-roles');
     const tabs = roles.getByRole('tab');

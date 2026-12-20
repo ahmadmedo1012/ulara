@@ -49,7 +49,7 @@
 .terminal-story-progress::after { content: ''; position: absolute; inset: 0; transform-origin: right; transform: scaleX(var(--story-progress, var(--story-step))); background: var(--story-lime); }
 .terminal-story-chapters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .2rem; }
 .terminal-story-chapters button, .terminal-story-arrows button { color: var(--story-fg); border: 1px solid transparent; background: transparent; border-radius: 8px; cursor: pointer; }
-.terminal-story-chapters button { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: .1rem .5rem; min-height: 46px; padding: .3rem .55rem; text-align: start; }
+.terminal-story-chapters button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .1rem .4rem; min-height: 46px; padding: .3rem .55rem; text-align: start; }
 .terminal-story-chapters button bdi { font: .79rem var(--story-mono); color: var(--story-muted); }
 .terminal-story-chapters button span { font-size: .78rem; }
 .terminal-story-chapters button[aria-pressed=true] { color: var(--story-lime); border-color: var(--story-line); background: color-mix(in srgb, var(--story-petrol) 92%, var(--story-paper)); }
@@ -68,8 +68,8 @@
 @keyframes terminal-story-reveal { from { transform: translateY(9px); } to { transform: translateY(0); } }
 .terminal-story-flow { display: flex; align-items: center; gap: .6rem; padding-block: .65rem; margin-block-start: .8rem; border-block: 1px solid var(--story-line); color: var(--story-fg); font-size: .81rem; }
 .terminal-story-flow svg { color: var(--story-lime); flex: none; }
-.terminal-story-arrows { display: flex; gap: .45rem; }
-.terminal-story-arrows button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-color: var(--story-line); }
+.terminal-story-arrows { display: flex; flex-wrap: wrap; gap: .45rem; }
+.terminal-story-arrows button { display: flex; align-items: center; justify-content: center; gap: .4rem; min-width: 44px; min-height: 44px; padding-inline: .6rem; border-color: var(--story-line); font-size: .82rem; }
 .terminal-story-arrows button:disabled { color: color-mix(in srgb, var(--story-petrol) 47%, var(--story-paper)); cursor: default; opacity: .65; }
 .terminal-story-figure, .terminal-role-figure { min-width: 0; margin: 0; }
 .terminal-story-board { min-inline-size: 0; padding: .6rem; border: 1px solid var(--story-line); border-radius: var(--terminal-radius-media); }
@@ -84,8 +84,6 @@
 .terminal-story-key[data-roles=true] { width: max-content; max-width: 100%; margin: 0 auto; background: var(--story-petrol); border-color: var(--story-petrol); color: var(--story-paper); }
 .terminal-story-key[data-roles=true] .terminal-story-key-term { color: color-mix(in srgb, var(--story-paper) 78%, var(--story-petrol)); }
 .terminal-role-connect { width: 100%; height: clamp(2rem, 5vw, 5rem); margin: 0 auto; pointer-events: none; }
-.terminal-role-connect svg:first-child { width: 100%; height: 100%; overflow: visible; }
-.terminal-role-connect svg:last-child { display: none; }
 .terminal-role-connect path { stroke: color-mix(in srgb, var(--story-petrol) 55%, var(--story-paper)); stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; }
 .terminal-role-board[data-role-focus=student] [data-line=student], .terminal-role-board[data-role-focus=teacher] [data-line=teacher], .terminal-role-board[data-role-focus=admin] [data-line=admin] { stroke: color-mix(in srgb, var(--story-petrol) 71%, var(--story-lime)); stroke-width: 2; animation: terminal-role-path var(--motion-duration-terminal-panel, var(--t-slower)) var(--story-ease) both; }
 @keyframes terminal-role-path { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
@@ -113,7 +111,7 @@
 @media (min-width: 900px) and (min-height: 650px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .terminal-story-track { min-height: calc(285svh + 27rem); }
   .terminal-story-stage { position: sticky; inset-block-start: var(--story-stage-top); }
-  .terminal-story-board-plate { height: clamp(265px, calc(100svh - var(--story-stage-top) - 15rem), 465px); }
+  .terminal-story-board-plate { height: clamp(265px, calc(100svh - var(--story-stage-top) - 17rem), 465px); }
 }
 @media (max-width: 899px) {
   .terminal-story-layout { grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); gap: 1.4rem; }
@@ -125,10 +123,10 @@
   .terminal-story-layout, .terminal-role-panel { grid-template-columns: 1fr; }
   .terminal-story-copy { gap: .55rem; }
   .terminal-story-chapters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .18rem; }
-  .terminal-story-chapters button { flex-direction: column; justify-content: center; min-block-size: 48px; padding: .2rem; text-align: center; }
+  .terminal-story-chapters button { display: flex; flex-direction: column; justify-content: center; min-block-size: 48px; padding: .2rem; text-align: center; }
   .terminal-story-chapters button span { font-size: .74rem; line-height: 1.35; }
   .terminal-story-timeline { margin-block: .6rem 1.4rem; }
-  .terminal-story-counter > bdi { font-size: 3rem; }
+  .terminal-story-counter { display: none; }
   .terminal-story-board-plate, .terminal-role-figure > div { height: auto; aspect-ratio: 480 / 254; }
   .terminal-story-key[data-roles=true] { justify-content: center; }
   .terminal-role-tabs > button { min-height: 3.9rem; flex-direction: column; justify-content: center; text-align: center; }
@@ -142,9 +140,9 @@
   .terminal-story *, .terminal-story *::before, .terminal-story *::after { animation: none !important; transition: none !important; }
 }
 
-@media (min-width: 900px) and (min-height: 650px) and (max-height: 760px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 900px) and (min-height: 650px) and (max-height: 800px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .terminal-story-timeline { margin-block: .55rem .7rem; }
-  .terminal-story-board-plate { height: clamp(215px, calc(100svh - var(--story-stage-top) - 18rem), 360px); }
+  .terminal-story-board-plate { height: clamp(215px, calc(100svh - var(--story-stage-top) - 19rem), 360px); }
   .terminal-story-counter > bdi { font-size: clamp(3rem, 5.1vw, 5rem); }
   .terminal-story-copy-in h3 { font-size: clamp(1.55rem, 2.5vw, 2.45rem); }
 }
@@ -159,3 +157,44 @@
 .terminal-role-modes button[aria-pressed=true] { background: var(--story-lime); border-color: var(--story-petrol); font-weight: 600; }
 .terminal-story-view-toggle { flex-wrap: wrap; justify-content: center; }
 @media (max-width: 420px) { .terminal-story-view-toggle button { padding-inline: .25rem; font-size: .68rem; } }
+
+/* Story-local drafting plates. Drawings use decorative geometry, not application UI. */
+.story-draft { display: block; width: 100%; height: 100%; direction: ltr; }
+.terminal-lifecycle .story-draft {
+  --draft-base: color-mix(in srgb, var(--story-petrol) 96%, var(--story-paper));
+  --draft-stroke: color-mix(in srgb, var(--story-paper) 74%, var(--story-petrol));
+  --draft-highlight: var(--story-lime);
+  --draft-wash: color-mix(in srgb, var(--story-petrol) 86%, var(--story-lime));
+}
+.terminal-story-roles .story-draft {
+  --draft-base: color-mix(in srgb, var(--story-paper) 97%, var(--story-petrol));
+  --draft-stroke: color-mix(in srgb, var(--story-petrol) 79%, var(--story-paper));
+  --draft-highlight: var(--story-petrol);
+  --draft-wash: color-mix(in srgb, var(--story-paper) 44%, var(--story-lime));
+  background: var(--draft-base);
+  border: 1px solid var(--story-line);
+  border-radius: 7px;
+}
+.story-draft-edge { stroke: var(--story-line); }
+.story-draft-grid { stroke: var(--story-line); stroke-width: .7; fill: none; }
+.story-draft-cross { stroke: var(--draft-highlight); stroke-width: 1.35; }
+.story-draft-caption { fill: var(--story-muted); font: 500 15px var(--terminal-font-sans, sans-serif); }
+.story-draft-figure { stroke: var(--draft-stroke); fill: none; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round; animation: terminal-story-reveal var(--motion-duration-terminal-media, var(--t-slow)) var(--story-ease) both; }
+.story-draft-fill { fill: var(--draft-base); }
+.story-draft-hatch { fill: var(--story-draft-pattern); }
+.story-draft-line { stroke-dasharray: 4 4; }
+.story-draft-boundary { stroke: var(--draft-highlight); stroke-width: 1.75; stroke-dasharray: 1 5; }
+.story-draft-hit { fill: var(--draft-wash); stroke: var(--draft-highlight); stroke-width: 2; }
+.terminal-story-chapters button i { margin-inline-start: auto; align-self: center; width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; border: 1px solid currentColor; color: var(--story-muted); }
+.terminal-story-chapters button[data-step=passed] i { color: var(--story-lime); }
+.terminal-story-chapters button[data-step=current] i { background: var(--story-lime); color: var(--story-lime); }
+.terminal-story-chapters button[data-step=current] { box-shadow: inset 0 -2px var(--story-lime); }
+.terminal-role-shared { margin-block: 0 .55rem; color: var(--story-muted); text-align: center; font-size: .84rem; }
+.terminal-role-connect svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.terminal-role-copy > .terminal-role-scope { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; padding: .52rem .65rem; margin-block-start: .8rem; border: 1px solid var(--story-line); border-radius: 5px; font-size: .83rem !important; }
+.terminal-role-scope svg { flex: none; }
+.terminal-role-scope span { font-weight: 600; }
+@media (max-width: 699px) {
+  .terminal-story-chapters button { min-block-size: 49px; }
+  .terminal-story-chapters button i { display: none; }
+}

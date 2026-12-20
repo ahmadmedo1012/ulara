@@ -1,4 +1,4 @@
-import type { AcademicDiagramSeat } from '../AcademicDiagram';
+import type { StoryDrawingSeat } from './StoryDrawing';
 
 export const demoCourse = {
   code: 'CS-201',
@@ -40,16 +40,16 @@ export const chapters = [
     mediaLabel: 'من الواجب المنشور إلى تصحيح التسليم', context: 'متابعة التسليمات',
   },
   {
-    id: 'results', icon: 'results', short: 'الدرجات والتقارير', title: 'النتيجة للطالب، ومؤشرات الشُّعبة للمخوّلين',
+    id: 'results', icon: 'results', short: 'الدرجات والتقارير', title: 'نتائج مختلفة بحسب الصلاحية',
     text: 'لا يرى الطالب سوى نتائجه. ويراجع المدرّس درجات شُعبته وحضورها، وتطّلع فرق الجودة المخوّلة على مؤشرات المقرّرات في مؤسستها.',
-    from: 'نتائج الطالب', to: 'مؤشرات الشُّعبة', seat: 'student-results',
+    from: 'المقرّر المشترك', to: 'نتائج بحسب الصلاحية', seat: 'student-results',
     mediaLabel: 'النتيجة الشخصية في المقرّر المسجّل', context: 'قراءة النتائج في سياق الشُّعبة',
   },
 ] as const;
 
 type ChapterId = (typeof chapters)[number]['id'];
 
-type DiagramChoice = { name: string; seat: AcademicDiagramSeat; mediaLabel: string };
+type DiagramChoice = { name: string; seat: StoryDrawingSeat; mediaLabel: string };
 export const chapterDiagrams: Partial<Record<ChapterId, readonly DiagramChoice[]>> = {
   attendance: [
     { name: 'الحضور', seat: 'teacher-attendance', mediaLabel: 'من جلسة الشُّعبة إلى إثبات الحضور' },

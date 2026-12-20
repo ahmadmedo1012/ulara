@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, Building2, CalendarCheck2, ChartNoAxesColumn, ClipboardList, FolderOpen, GraduationCap, Layers3, Network, Presentation, ScanLine } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, CalendarCheck2, ChartNoAxesColumn, ClipboardList, FolderOpen, GraduationCap, Layers3, LockKeyhole, Network, Presentation, ScanLine } from 'lucide-react';
 import { getLenis } from '../../../../lib/motion/sheetLenis';
-import { AcademicDiagram } from '../AcademicDiagram';
+import { StoryDrawing } from './StoryDrawing';
 import { chapterAt, chapterPosition, chapterDiagrams, chapters, demoCourse, perspectives, resultPerspectives } from './story-data';
 import './terminal-story.css';
 
 const PINNED = '(min-width: 900px) and (min-height: 650px) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 const icons = { structure: Network, course: Layers3, attendance: CalendarCheck2, materials: FolderOpen, assessment: ClipboardList, results: ChartNoAxesColumn };
+const roleScopes = { student: 'حساب الطالب وحده', teacher: 'الشُّعبة المكلّف بتدريسها', admin: 'المؤسّسة، وفق الصلاحيات' } as const;
 const roleIcons = { student: GraduationCap, teacher: Presentation, admin: Building2 };
 const indexLabel = (index: number) => String(index + 1).padStart(2, '0');
 
@@ -107,8 +108,8 @@ export function TerminalLifecycleStory() {
           <div className="terminal-story-timeline" ref={progressRail} style={{ '--story-step': (active + 1) / chapters.length } as CSSProperties}>
             <span className="terminal-story-progress" aria-hidden="true" />
             <div className="terminal-story-chapters" role="group" aria-label="محطّات رحلة المقرّر">
-              {chapters.map((item, i) => <button type="button" key={item.id} aria-label={`${indexLabel(i)} ${item.short}`} aria-pressed={i === active} onClick={() => choose(i)}>
-                <bdi>{indexLabel(i)}</bdi><span>{item.short}</span>
+              {chapters.map((item, i) => <button type="button" key={item.id} data-step={i < active ? 'passed' : i === active ? 'current' : 'next'} aria-label={`${indexLabel(i)} ${item.short}`} aria-pressed={i === active} onClick={() => choose(i)}>
+                <bdi>{indexLabel(i)}</bdi><span>{item.short}</span><i aria-hidden="true" />
               </button>)}
             </div>
           </div>
@@ -122,8 +123,8 @@ export function TerminalLifecycleStory() {
                 <div className="terminal-story-flow"><span>{chapter.from}</span><ArrowLeft size={15} aria-hidden="true" /><span>{chapter.to}</span></div>
               </div>
               <div className="terminal-story-arrows" role="group" aria-label="التنقّل بين المحطّات">
-                <button type="button" aria-label="المحطّة السابقة" disabled={active === 0} onClick={() => choose(active - 1)}><ArrowRight size={20} aria-hidden="true" /></button>
-                <button type="button" aria-label="المحطّة التالية" disabled={active === chapters.length - 1} onClick={() => choose(active + 1)}><ArrowLeft size={20} aria-hidden="true" /></button>
+                <button type="button" aria-label="المحطّة السابقة" disabled={active === 0} onClick={() => choose(active - 1)}><ArrowRight size={17} aria-hidden="true" /><span>السّابقة</span></button>
+                <button type="button" aria-label="المحطّة التالية" disabled={active === chapters.length - 1} onClick={() => choose(active + 1)}><span>التّالية</span><ArrowLeft size={17} aria-hidden="true" /></button>
               </div>
             </article>
             <figure className="terminal-story-figure">
@@ -136,7 +137,7 @@ export function TerminalLifecycleStory() {
                   <bdi>{demoCourse.code} / {indexLabel(active)}</bdi>
                 </div>
                 <div className="terminal-story-board-plate">
-                  <AcademicDiagram key={seat} seat={seat} />
+                  <StoryDrawing key={seat} seat={seat} />
                 </div>
               </div>
               <figcaption>{mediaLabel}</figcaption>
@@ -181,6 +182,7 @@ export function TerminalConnectedRoles() {
         <button type="button" aria-pressed={showResults} onClick={() => setShowResults(true)}>النتائج والتقارير</button>
       </div>
       <div className="terminal-role-board" data-role-focus={role.id}>
+        <p className="terminal-role-shared">السياق الأكاديمي المشترك</p>
         <CourseKey role />
         <div className="terminal-role-connect" aria-hidden="true">
           <svg viewBox="0 0 900 84" preserveAspectRatio="none">
@@ -188,7 +190,6 @@ export function TerminalConnectedRoles() {
             <path data-line="teacher" pathLength="1" d="M450 0V84" />
             <path data-line="admin" pathLength="1" d="M450 0V18L423 43H171L150 64V84" />
           </svg>
-          <ArrowDown size={18} />
         </div>
         <div className="terminal-role-tabs" role="tablist" aria-label="وجهات النظر حول المقرّر">
           {perspectives.map((item, i) => {
@@ -206,10 +207,11 @@ export function TerminalConnectedRoles() {
               <div className="terminal-role-copy" key={`copy-${view.seat}`}>
                 <p className="terminal-story-context"><bdi>{indexLabel(i)} / 03</bdi> {item.title}</p>
                 <h3>{view.heading}</h3><p>{view.text}</p>
+                <p className="terminal-role-scope"><LockKeyhole size={16} aria-hidden="true" /><span>نطاق الوصول:</span> {roleScopes[item.id]}</p>
                 <ul>{view.facts.map(fact => <li key={fact}><span className="terminal-story-cross" aria-hidden="true" />{fact}</li>)}</ul>
               </div>
               <figure className="terminal-role-figure" key={`media-${view.seat}`}>
-                <div><AcademicDiagram seat={view.seat} tone="light" /></div>
+                <div><StoryDrawing seat={view.seat} role /></div>
                 <figcaption>{view.mediaLabel}</figcaption>
               </figure>
             </>}
