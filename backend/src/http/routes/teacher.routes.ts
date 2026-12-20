@@ -24,6 +24,8 @@ import {
   gradePct,
   gradePctsByStudent,
   meanPct,
+  teacherMetricEvidence,
+  type TeacherMetricEvidence,
   type RiskLevel,
 } from '../../lib/risk.js';
 import { utcDayStart } from '../../lib/dates.js';
@@ -82,6 +84,7 @@ interface StudentRow {
   absences: number;
   lateCount: number;
   avgGrade: number;
+  metricEvidence: TeacherMetricEvidence;
   watchPct: number;
   riskScore: number;
   riskLevel: RiskLevel;
@@ -209,7 +212,8 @@ router.get('/teacher/offerings/:id/students', requireRole(Role.TEACHER, Role.ADM
       const myAttendance = attendanceByStudent.get(stu.id) ?? [];
       const absences = myAttendance.filter((r) => r.status === AttendanceStatus.ABSENT).length;
       const lateCount = myAttendance.filter((r) => r.status === AttendanceStatus.LATE).length;
-      const attPct = attendancePct(myAttendance.map((r) => r.status), totalSessions);
+      const attendanceStatuses = myAttendance.map((r) => r.status);
+      const attPct = attendancePct(attendanceStatuses, totalSessions);
 
       // Displayed average over every graded artifact; 0 when nothing
       // is graded yet (the risk model stays neutral — see below).
@@ -244,6 +248,7 @@ router.get('/teacher/offerings/:id/students', requireRole(Role.TEACHER, Role.ADM
         absences,
         lateCount,
         avgGrade,
+        metricEvidence: teacherMetricEvidence(attendanceStatuses, myGradePcts),
         watchPct: risk.watchPct,
         riskScore: risk.riskScore,
         riskLevel: risk.riskLevel,
@@ -326,16 +331,18 @@ router.get('/teacher/offerings/:id/analytics', requireRole(Role.TEACHER, Role.AD
     // Same unified formula as the roster (late = half credit, excused
     // excluded, empty course = neutral 100) — previously this surface
     // used a different formula (late = zero credit) than the roster.
-    const overallAttendance = attendancePct(allRecords.map((r) => r.status), allRecords.length);
+    const attendanceStatuses = allRecords.map((r) => r.status);
+    const overallAttendance = attendancePct(attendanceStatuses, allRecords.length);
 
     // Course grade stats over every graded artifact: Grade-table rows
     // AND teacher-graded submissions (audit 11-d P1-6). Signal-less
     // artifacts (gradePct → null) are filtered inside courseGradeStats.
-    const { avg: avgGrade, passRate } = courseGradeStats([
+    const gradePcts = [
       ...offering.grades.map((g) => gradePct(Number(g.score), g.maxScore)),
       ...offering.assignments.flatMap((a) =>
         a.submissions.map((s) => gradePct(s.grade === null ? null : Number(s.grade), a.maxScore))),
-    ]);
+    ];
+    const { avg: avgGrade, passRate } = courseGradeStats(gradePcts);
 
     res.json({
       data: {
@@ -344,6 +351,7 @@ router.get('/teacher/offerings/:id/analytics', requireRole(Role.TEACHER, Role.AD
         overallAttendance,
         avgGrade,
         passRate,
+        metricEvidence: teacherMetricEvidence(attendanceStatuses, gradePcts),
         assignmentCount: offering.assignments.length,
         examCount: offering.examTemplates.length,
       },

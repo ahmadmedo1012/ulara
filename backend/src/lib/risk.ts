@@ -100,6 +100,26 @@ export function attendancePctFromStatusCounts(
   return attendanceRatio(present, late, denominator);
 }
 
+export interface TeacherMetricEvidence {
+  gradedArtifactCount: number;
+  countableAttendanceRecordCount: number;
+  observedAttendancePct: number | null;
+}
+
+/** Display provenance from recorded marks, independent of the roster's
+ * opportunity-based risk denominator and the legacy empty-state values. */
+export function teacherMetricEvidence(
+  statuses: ReadonlyArray<AttendanceStatus>,
+  gradePcts: ReadonlyArray<number | null>,
+): TeacherMetricEvidence {
+  const countableAttendanceRecordCount = statuses.filter((status) => status !== AttendanceStatus.EXCUSED).length;
+  return {
+    gradedArtifactCount: gradePcts.filter((pct) => pct !== null).length,
+    countableAttendanceRecordCount,
+    observedAttendancePct: countableAttendanceRecordCount === 0 ? null : attendancePct(statuses, statuses.length),
+  };
+}
+
 // ── Watch-through ──────────────────────────────────────────────────
 
 /**

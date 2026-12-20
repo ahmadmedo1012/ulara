@@ -26,6 +26,7 @@
 import { describe, expect, it } from 'vitest';
 import { AttendanceStatus, Prisma, Role } from '@prisma/client';
 import { AppError } from '../../src/lib/errors';
+import { teacherMetricEvidence } from '../../src/lib/risk';
 import {
   assessStudentRisk,
   assertCanAssignScope,
@@ -42,6 +43,36 @@ import {
 } from '../../src/http/routes/teacher.routes';
 
 const { PRESENT, LATE, ABSENT, EXCUSED } = AttendanceStatus;
+
+describe('teacherMetricEvidence', () => {
+  it('marks empty or excused-only attendance and ungraded artifacts as unavailable', () => {
+    for (const statuses of [[], [EXCUSED]]) {
+      expect(teacherMetricEvidence(statuses, [gradePct(null, 100), gradePct(5, 0)])).toEqual({
+        gradedArtifactCount: 0,
+        countableAttendanceRecordCount: 0,
+        observedAttendancePct: null,
+      });
+    }
+  });
+
+  it('keeps actual zero grades and an observed zero percent attendance', () => {
+    expect(teacherMetricEvidence([ABSENT, EXCUSED], [gradePct(0, 100), null])).toEqual({
+      gradedArtifactCount: 1,
+      countableAttendanceRecordCount: 1,
+      observedAttendancePct: 0,
+    });
+  });
+
+  it('uses only recorded countable marks without changing the roster opportunity ratio', () => {
+    const statuses = [PRESENT, LATE, ABSENT, EXCUSED];
+    expect(teacherMetricEvidence(statuses, [50, 80, null])).toEqual({
+      gradedArtifactCount: 2,
+      countableAttendanceRecordCount: 3,
+      observedAttendancePct: 50,
+    });
+    expect(attendancePct(statuses, 6)).toBe(30);
+  });
+});
 
 describe('classifyRisk', () => {
   it('maps the score bands', () => {

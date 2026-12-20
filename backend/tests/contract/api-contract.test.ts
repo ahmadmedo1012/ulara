@@ -329,6 +329,54 @@ d('API contract (additive-only, mobile client)', () => {
     });
   }
 
+  it('reports grade and observed attendance evidence beside the legacy Teacher fields', async () => {
+    const offerings = await call('GET', '/api/v1/teacher/me/offerings', { actor: 'teacher' });
+    expect(offerings.status).toBe(200);
+    const { data: available } = (await offerings.json()) as {
+      data: Array<{ id: string; _count: { enrollments: number } }>;
+    };
+    const offering = available.find((row) => row._count.enrollments > 0);
+    expect(offering, 'the seeded Teacher needs an offering with enrolled students').toBeDefined();
+    const path = `/api/v1/teacher/offerings/${encodeURIComponent(offering!.id)}`;
+    const [roster, analytics] = await Promise.all([
+      call('GET', `${path}/students`, { actor: 'teacher' }),
+      call('GET', `${path}/analytics`, { actor: 'teacher' }),
+    ]);
+    expect(roster.status).toBe(200);
+    expect(analytics.status).toBe(200);
+    type Evidence = {
+      gradedArtifactCount: number;
+      countableAttendanceRecordCount: number;
+      observedAttendancePct: number | null;
+    };
+    const { data: rows } = (await roster.json()) as {
+      data: Array<{ avgGrade: number; attendancePct: number; metricEvidence: Evidence }>;
+    };
+    const { data: course } = (await analytics.json()) as {
+      data: { avgGrade: number; overallAttendance: number; passRate: number; metricEvidence: Evidence };
+    };
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of [...rows, course]) {
+      const { gradedArtifactCount, countableAttendanceRecordCount, observedAttendancePct } = row.metricEvidence;
+      for (const count of [gradedArtifactCount, countableAttendanceRecordCount]) {
+        expect(Number.isInteger(count)).toBe(true);
+        expect(count).toBeGreaterThanOrEqual(0);
+      }
+      if (countableAttendanceRecordCount === 0) {
+        expect(observedAttendancePct).toBeNull();
+      } else {
+        expect(Number.isInteger(observedAttendancePct)).toBe(true);
+        expect(observedAttendancePct).toBeGreaterThanOrEqual(0);
+        expect(observedAttendancePct).toBeLessThanOrEqual(100);
+      }
+      expect(typeof row.avgGrade).toBe('number');
+      if (gradedArtifactCount === 0) expect(row.avgGrade).toBe(0);
+    }
+    for (const row of rows) expect(typeof row.attendancePct).toBe('number');
+    expect(typeof course.passRate).toBe('number');
+    expect(course.overallAttendance).toBe(course.metricEvidence.observedAttendancePct ?? 100);
+  });
+
   it('UPDATE_SNAPSHOT run persisted the re-recorded snapshot', () => {
     if (!UPDATE) return; // no-op in verify mode
     snapshot ??= {};

@@ -87,6 +87,12 @@ export function useTeacherOfferings() {
 
 export type RiskLevel = 'OK' | 'WATCH' | 'AT_RISK' | 'CRITICAL';
 
+export interface TeacherMetricEvidence {
+  gradedArtifactCount: number;
+  countableAttendanceRecordCount: number;
+  observedAttendancePct: number | null;
+}
+
 export interface TeacherStudentRow {
   studentId: string;
   name: string;
@@ -97,6 +103,7 @@ export interface TeacherStudentRow {
   absences: number;
   lateCount: number;
   avgGrade: number;
+  metricEvidence?: TeacherMetricEvidence;
   watchPct: number;
   riskScore: number;
   riskLevel: RiskLevel;
@@ -118,6 +125,7 @@ interface OfferingAnalytics {
   overallAttendance: number;
   avgGrade: number;
   passRate: number;
+  metricEvidence?: TeacherMetricEvidence;
   assignmentCount: number;
   examCount: number;
 }
