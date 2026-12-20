@@ -1,0 +1,160 @@
+route	component	kind	source_guard	status	evidence	next_check	source	App.tsx line
+*	NotFoundPage	page	PUBLIC	captured-partial	p7g-live-public-wildcard-1280x800-dark-initial,p7g-live-public-wildcard-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	INVENTORY + App.tsx	888
+/	HomeRedirect	page	PUBLIC	captured-partial	p7g-live-public-home-*	See public-baseline.md; remaining interactions listed there	INVENTORY + App.tsx	502
+/__brand	BrandPage	page	PUBLIC	captured-partial	p7g-live-public-__brand-1280x800-dark-initial,p7g-live-public-__brand-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	INVENTORY + App.tsx	496
+/__design	DesignPage	page	PUBLIC	captured-partial	p7g-live-public-__design-1280x800-dark-initial,p7g-live-public-__design-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	INVENTORY + App.tsx	499
+/__design/life	LifeLabPage	page	PUBLIC	captured-partial	p7g-live-public-__design-life-1280x800-dark-initial,p7g-live-public-__design-life-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	INVENTORY + App.tsx	500
+/__plates	PlatesPage	page	PUBLIC	captured-partial	p7g-live-public-__plates-1280x800-dark-initial,p7g-live-public-__plates-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	INVENTORY + App.tsx	501
+/403	Error403Page	page	PUBLIC	captured-partial	p7g-live-public-403-1280x800-dark-initial,p7g-live-public-403-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	INVENTORY + App.tsx	882
+/404	NotFoundPage	page	PUBLIC	captured-partial	p7g-live-public-404-1280x800-dark-initial,p7g-live-public-404-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	INVENTORY + App.tsx	877
+/500	Error500Page	page	PUBLIC	captured-partial	p7g-live-public-500-1280x800-dark-initial,p7g-live-public-500-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	INVENTORY + App.tsx	881
+/about	AboutPage	page	PUBLIC	captured-partial	p7g-live-public-about-1280x800-dark-initial,p7g-live-public-about-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	App.tsx supplement	822
+/achievements	AchievementsPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	581
+/admin/alerts	AlertsPage	page	ADMIN / registrar	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	633
+/admin/analysis	AdminAnalysisPage	page	ADMIN / registrar	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	629
+/admin/community	CommunityPage	page	ADMIN / registrar	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	622
+/admin/courses	AdminCoursesPage	page	ADMIN / registrar	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	624
+/admin/dashboard	AdminDashboardPage	page	ADMIN / registrar	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	618
+/admin/digital	AdminDigitalPage	page	ADMIN / registrar	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	630
+/admin/faculties	AdminFacultiesPage	page	ADMIN / registrar	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	623
+/admin/permissions/:id	AdminPermissionsPage	page	ADMIN / registrar	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	621
+/admin/reports	AdminReportsPage	page	ADMIN / registrar	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	631
+/admin/settings	AdminSettingsPage	page	ADMIN / registrar	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	632
+/admin/students	AdminStudentsPage	page	ADMIN / registrar	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	619
+/admin/teachers	AdminTeachersPage	page	ADMIN / registrar	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	620
+/app	AppDownloadPage	page	PUBLIC	captured-partial	p7g-live-public-app-1280x800-dark-initial,p7g-live-public-app-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	App.tsx supplement	846
+/auth	AuthPage	page	GUEST	captured-partial	p7g-live-public-auth-1280x800-dark-initial,p7g-live-public-auth-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	INVENTORY + App.tsx	476
+/auth/forgot-password	ForgotPasswordPage	page	GUEST	captured-partial	p7g-live-public-auth-forgot-password-1280x800-dark-initial,p7g-live-public-auth-forgot-password-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	INVENTORY + App.tsx	480
+/auth/register	RegisterPage	page	GUEST	captured-partial	p7g-live-public-auth-register-1280x800-dark-initial,p7g-live-public-auth-register-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	INVENTORY + App.tsx	477
+/auth/reset-password	ResetPasswordPage	page	GUEST	captured-partial	p7g-live-public-auth-reset-password-1280x800-dark-initial,p7g-live-public-auth-reset-password-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	INVENTORY + App.tsx	481
+/campus	CampusLifePage	page	PUBLIC	captured-partial	p7g-live-public-campus-1280x800-dark-initial,p7g-live-public-campus-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	App.tsx supplement	751
+/capabilities	CapabilitiesPage	page	PUBLIC	captured-partial	p7g-live-public-capabilities-1280x800-dark-initial,p7g-live-public-capabilities-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	App.tsx supplement	759
+/colleges	CollegesIndexPage	page	PUBLIC	captured-partial	p7g-live-public-colleges-1280x800-dark-initial,p7g-live-public-colleges-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	INVENTORY + App.tsx	738
+/colleges/:id	CollegeDetailPage	page	PUBLIC	pending-public	-	Resolve a known public record before capture	INVENTORY + App.tsx	740
+/colleges/leaderboard	CollegesLeaderboardPage	page	PUBLIC	captured-partial	p7g-live-public-colleges-leaderboard-1280x800-dark-initial,p7g-live-public-colleges-leaderboard-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	INVENTORY + App.tsx	739
+/community	CommunityPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	584
+/competitions	CompetitionsIndexPage	page	ALL_AUTH	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	872
+/competitions/:id	CompetitionDetailPage	page	ALL_AUTH	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	873
+/contact	ContactPage	page	PUBLIC	captured-partial	p7g-live-public-contact-1280x800-dark-initial,p7g-live-public-contact-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	App.tsx supplement	838
+/document/:filename	DocumentViewerPage	page	ALL_AUTH	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	871
+/features	Navigate	redirect	PUBLIC	captured-alias-partial	p7g-live-public-features-1280x800-dark-initial,p7g-live-public-features-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	App.tsx (alias)	494
+/help	HelpPage	page	PUBLIC	captured-partial	p7g-live-public-help-1280x800-dark-initial,p7g-live-public-help-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	App.tsx supplement	830
+/institution	InstitutionOverviewPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	706
+/institution/access	InstitutionAccessPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	712
+/institution/appointments/:id	InstitutionAppointmentDetailPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	711
+/institution/audit	InstitutionAuditLogPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	726
+/institution/councils	InstitutionCouncilsPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	713
+/institution/councils/:id	InstitutionCouncilDetailPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	714
+/institution/councils/:id/meetings/:meetingId	InstitutionMeetingDetailPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	715
+/institution/facilities	InstitutionFacilitiesPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	722
+/institution/facilities/:id	InstitutionFacilityDetailPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	723
+/institution/licenses	InstitutionLicensesPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	721
+/institution/organization	InstitutionOrganizationPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	707
+/institution/people	InstitutionPeoplePage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	708
+/institution/people/:id	InstitutionPersonDetailPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	709
+/institution/positions	InstitutionPositionsPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	710
+/institution/programs	InstitutionProgramsPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	716
+/institution/programs/:id	InstitutionProgramDetailPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	717
+/institution/quality	InstitutionQualityPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	720
+/institution/research	InstitutionResearchPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	724
+/institution/research/:id	InstitutionResearchDetailPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	725
+/institution/students	InstitutionStudentsPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	719
+/institution/training	InstitutionTrainingPage	page	ADMIN / registrar / OWNER / QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	718
+/legal/accessibility	AccessibilityPage	page	PUBLIC	captured-partial	p7g-live-public-legal-accessibility-1280x800-dark-initial,p7g-live-public-legal-accessibility-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	App.tsx supplement	798
+/legal/cookies	CookiesPage	page	PUBLIC	captured-partial	p7g-live-public-legal-cookies-1280x800-dark-initial,p7g-live-public-legal-cookies-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	App.tsx supplement	790
+/legal/data	DataPage	page	PUBLIC	captured-partial	p7g-live-public-legal-data-1280x800-dark-initial,p7g-live-public-legal-data-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	App.tsx supplement	814
+/legal/privacy	PrivacyPage	page	PUBLIC	captured-partial	p7g-live-public-legal-privacy-1280x800-dark-initial,p7g-live-public-legal-privacy-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	App.tsx supplement	774
+/legal/security	SecurityPage	page	PUBLIC	captured-partial	p7g-live-public-legal-security-1280x800-dark-initial,p7g-live-public-legal-security-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	App.tsx supplement	806
+/legal/terms	TermsPage	page	PUBLIC	captured-partial	p7g-live-public-legal-terms-1280x800-dark-initial,p7g-live-public-legal-terms-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	App.tsx supplement	782
+/login	Navigate	redirect	PUBLIC	captured-alias-partial	p7g-live-public-login-1280x800-dark-initial,p7g-live-public-login-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	App.tsx (alias)	484
+/maintenance	MaintenancePage	page	PUBLIC	captured-partial	p7g-live-public-maintenance-1280x800-dark-initial,p7g-live-public-maintenance-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	INVENTORY + App.tsx	883
+/owner/activity	OwnerActivityPage	page	OWNER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	679
+/owner/ai	OwnerAiPage	page	OWNER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	684
+/owner/alerts	OwnerAlertsPage	page	OWNER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	691
+/owner/content	OwnerContentPage	page	OWNER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	680
+/owner/dashboard	OwnerDashboardPage	page	OWNER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	670
+/owner/education	OwnerEducationPage	page	OWNER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	682
+/owner/feedback	FeedbackInboxPage	page	OWNER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	694
+/owner/governance	OwnerGovernancePage	page	OWNER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	692
+/owner/institutions	OwnerInstitutionsPage	page	OWNER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	673
+/owner/institutions/:slug	OwnerInstitutionDetailPage	page	OWNER	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	678
+/owner/notifications	AlertsPage	page	OWNER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	690
+/owner/realtime	OwnerRealtimePage	page	OWNER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	683
+/owner/system	OwnerSystemPage	page	OWNER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	681
+/owner/users	OwnerUsersPage	page	OWNER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	671
+/quality/alerts	QualityAlertsPage	page	QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	661
+/quality/community	CommunityPage	page	QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	663
+/quality/courses	QualityCoursesPage	page	QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	649
+/quality/curriculum	QualityCurriculumPage	page	QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	653
+/quality/dashboard	QualityDashboardPage	page	QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	648
+/quality/engagement	QualityEngagementPage	page	QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	651
+/quality/exam-moderation	ExamModerationPage	page	QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	662
+/quality/notifications	AlertsPage	page	QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	660
+/quality/professors	QualityProfessorsPage	page	QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	650
+/quality/reports	QualityReportsPage	page	QUALITY	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	652
+/register	Navigate	redirect	PUBLIC	captured-alias-partial	p7g-live-public-register-1280x800-dark-initial,p7g-live-public-register-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	App.tsx (alias)	492
+/settings	SettingsPage	page	ALL_AUTH	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	869
+/student/achievements	Navigate	redirect	STUDENT	pending-redirect	-	Verify canonical target and preserved parameters	App.tsx (alias)	575
+/student/ai	AiAssistantPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	543
+/student/alerts	AlertsPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	546
+/student/ar	ArVrPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	551
+/student/calendar	StudentCalendarPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	533
+/student/catalog	CatalogPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	537
+/student/colleges	Navigate	redirect	STUDENT	pending-redirect	-	Verify canonical target and preserved parameters	App.tsx (alias)	577
+/student/community	Navigate	redirect	STUDENT	pending-redirect	-	Verify canonical target and preserved parameters	App.tsx (alias)	576
+/student/courses	StudentCoursesPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	534
+/student/courses/:offeringId	CourseDetailPage	page	STUDENT	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	558
+/student/dashboard	StudentDashboardPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	532
+/student/downloads	DownloadsPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	553
+/student/exams	Navigate	redirect	STUDENT	pending-redirect	-	Verify canonical target and preserved parameters	App.tsx (alias)	564
+/student/gamification	GamificationPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	544
+/student/jobs	JobsPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	542
+/student/labs	LabsPage	page	STUDENT / TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	525
+/student/lectures/:lectureId	LecturePlayerPage	page	STUDENT	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	559
+/student/library	LibraryPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	540
+/student/live	LivePage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	555
+/student/map	CampusMapPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	557
+/student/matrix	MatrixPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	560
+/student/messages	StudentMessagesPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	550
+/student/mooc	MoocPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	541
+/student/online-exams	OnlineExamsPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	582
+/student/online-exams/:id	ExamTakerPage	page	STUDENT	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	583
+/student/payment	PaymentPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	556
+/student/profile	ProfilePage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	562
+/student/research	StudentResearchPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	561
+/student/results	ResultsPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	539
+/student/schedule	SchedulePage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	538
+/student/skills	SkillsPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	545
+/student/social	SocialPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	552
+/student/training	Navigate	redirect	STUDENT	pending-redirect	-	Verify canonical target and preserved parameters	App.tsx (alias)	572
+/student/training/:slug	ParamRedirect	redirect	STUDENT	pending-redirect	-	Verify canonical target and preserved parameters	INVENTORY + App.tsx	573
+/student/training/:slug/lesson/:lessonId	ParamRedirect	redirect	STUDENT	pending-redirect	-	Verify canonical target and preserved parameters	INVENTORY + App.tsx	574
+/student/university	UniversityInfoPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	554
+/student/webinars	WebinarsPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	563
+/teacher/ai	AiAssistantPage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	603
+/teacher/alerts	AlertsPage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	605
+/teacher/assignments	AssignmentsPage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	599
+/teacher/attendance	AttendancePage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	593
+/teacher/community	CommunityPage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	611
+/teacher/dashboard	TeacherDashboardPage	page	TEACHER	fixture-partial	p7g-hosted-fixture-teacher-drawer-*	Real seeded full workflow; separate keyboard controls in wave-0-keyboard.md	INVENTORY + App.tsx	591
+/teacher/exams	ExamAuthoringPage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	600
+/teacher/exams/:templateId	ExamTemplateDetailPage	page	TEACHER	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	601
+/teacher/grades	GradesPage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	594
+/teacher/intelligence	TeacherIntelligencePage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	606
+/teacher/intelligence/:offeringId	TeacherOfferingDetailPage	page	TEACHER	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	607
+/teacher/labs	TeacherLabsPage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	610
+/teacher/library	LibraryPage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	604
+/teacher/live	TeacherLivePage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	609
+/teacher/materials	MaterialsPage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	595
+/teacher/messages	MessagesPage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	602
+/teacher/performance	PerformancePage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	598
+/teacher/profile	TeacherProfilePage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	608
+/teacher/research	ResearchPage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	596
+/teacher/schedule	TeacherSchedulePage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	592
+/teacher/students	StudentsListPage	page	TEACHER	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	597
+/training	TrainingCatalogPage	page	STUDENT	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	578
+/training/:slug	TrainingTrackPage	page	STUDENT	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	579
+/training/:slug/lesson/:lessonId	TrainingLessonPage	page	STUDENT	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	580
+/universities	Navigate	redirect	PUBLIC	captured-alias-partial	p7g-live-public-universities-1280x800-dark-initial,p7g-live-public-universities-390x844-light-initial	Observe remaining viewport/theme/states; recorded HTTP 200 is app shell, not workflow completion	App.tsx (alias)	493
+/vision	VisionGalleryPage	page	ALL_AUTH	gated-pending	-	Disposable real seeded stack; use source role	INVENTORY + App.tsx	866
+/vision/:slug	VisionDetailPage	page	ALL_AUTH	gated-pending	-	Resolve legal scoped seed ID; fixture-only fallback labeled separately	INVENTORY + App.tsx	870

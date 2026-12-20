@@ -1,0 +1,63 @@
+route	actual_path	evidence_id	theme	rtl	http	horizontal_overflow_css_px	first_heading	api_readiness
+/403	/403	p7g-live-public-403-1280x800-dark-initial	dark	rtl	200	0	هذه الصفحة خارج نطاق صلاحياتك	observed 0 API responses; initial route only
+/403	/403	p7g-live-public-403-390x844-light-initial	light	rtl	200	0	هذه الصفحة خارج نطاق صلاحياتك	observed 0 API responses; initial route only
+/404	/404	p7g-live-public-404-1280x800-dark-initial	dark	rtl	200	0	هذه الصفحة تغيّبت عن الحضور	observed 0 API responses; initial route only
+/404	/404	p7g-live-public-404-390x844-light-initial	light	rtl	200	0	هذه الصفحة تغيّبت عن الحضور	observed 0 API responses; initial route only
+/500	/500	p7g-live-public-500-1280x800-dark-initial	dark	rtl	200	0	خللٌ من جانبنا، لا من جانبك	observed 0 API responses; initial route only
+/500	/500	p7g-live-public-500-390x844-light-initial	light	rtl	200	0	خللٌ من جانبنا، لا من جانبك	observed 0 API responses; initial route only
+/__brand	/__brand	p7g-live-public-__brand-1280x800-dark-initial	dark	rtl	200	0	نظام العلامة	observed 0 API responses; initial route only
+/__brand	/__brand	p7g-live-public-__brand-390x844-light-initial	light	rtl	200	0	نظام العلامة	observed 0 API responses; initial route only
+/__design	/__design	p7g-live-public-__design-1280x800-dark-initial	dark	rtl	200	0	نظام مكونات أُلارا	observed 0 API responses; initial route only
+/__design	/__design	p7g-live-public-__design-390x844-light-initial	light	rtl	200	0	نظام مكونات أُلارا	observed 0 API responses; initial route only
+/__design/life	/__design/life	p7g-live-public-__design-life-1280x800-dark-initial	dark	rtl	200	0	مختبر الحياة	observed 0 API responses; initial route only
+/__design/life	/__design/life	p7g-live-public-__design-life-390x844-light-initial	light	rtl	200	0	مختبر الحياة	observed 0 API responses; initial route only
+/__plates	/__plates	p7g-live-public-__plates-1280x800-dark-initial	dark	rtl	200	0	لوحات المنتج ومكتبة الرسوم	observed 0 API responses; initial route only
+/__plates	/__plates	p7g-live-public-__plates-390x844-light-initial	light	rtl	200	0	لوحات المنتج ومكتبة الرسوم	observed 0 API responses; initial route only
+/about	/about	p7g-live-public-about-1280x800-dark-initial	dark	rtl	200	0	عن أُلارا	observed 0 API responses; initial route only
+/about	/about	p7g-live-public-about-390x844-light-initial	light	rtl	200	0	عن أُلارا	observed 0 API responses; initial route only
+/app	/app	p7g-live-public-app-1280x800-dark-initial	dark	rtl	200	0	تطبيق أُلارا: التنزيل والتحديث	observed 0 API responses; initial route only
+/app	/app	p7g-live-public-app-390x844-light-initial	light	rtl	200	0	تطبيق أُلارا: التنزيل والتحديث	observed 0 API responses; initial route only
+/auth	/auth	p7g-live-public-auth-1280x800-dark-initial	dark	rtl	200	0	مرحبا بعودتك	observed 0 API responses; initial route only
+/auth	/auth	p7g-live-public-auth-390x844-light-initial	light	rtl	200	0	مرحبا بعودتك	observed 0 API responses; initial route only
+/auth/forgot-password	/auth/forgot-password	p7g-live-public-auth-forgot-password-1280x800-dark-initial	dark	rtl	200	0	استعادة كلمة المرور	observed 0 API responses; initial route only
+/auth/forgot-password	/auth/forgot-password	p7g-live-public-auth-forgot-password-390x844-light-initial	light	rtl	200	0	استعادة كلمة المرور	observed 0 API responses; initial route only
+/auth/register	/auth/register	p7g-live-public-auth-register-1280x800-dark-initial	dark	rtl	200	0	من أنت؟	observed 0 API responses; initial route only
+/auth/register	/auth/register	p7g-live-public-auth-register-390x844-light-initial	light	rtl	200	0	من أنت؟	observed 0 API responses; initial route only
+/auth/reset-password	/auth/reset-password	p7g-live-public-auth-reset-password-1280x800-dark-initial	dark	rtl	200	0	الرابط غير صالح أو انتهت صلاحيته	observed 0 API responses; initial route only
+/auth/reset-password	/auth/reset-password	p7g-live-public-auth-reset-password-390x844-light-initial	light	rtl	200	0	الرابط غير صالح أو انتهت صلاحيته	observed 0 API responses; initial route only
+/campus	/campus	p7g-live-public-campus-1280x800-dark-initial	dark	rtl	200	0	بيئة جامعية رقمية من بيانات مؤسستك	observed 0 API responses; initial route only
+/campus	/campus	p7g-live-public-campus-390x844-light-initial	light	rtl	200	0	بيئة جامعية رقمية من بيانات مؤسستك	observed 0 API responses; initial route only
+/capabilities	/capabilities	p7g-live-public-capabilities-1280x800-dark-initial	dark	rtl	200	0	ما يعمل اليوم، وما هو تجريبي	observed 0 API responses; initial route only
+/capabilities	/capabilities	p7g-live-public-capabilities-390x844-light-initial	light	rtl	200	0	ما يعمل اليوم، وما هو تجريبي	observed 0 API responses; initial route only
+/colleges	/colleges	p7g-live-public-colleges-1280x800-dark-initial	dark	rtl	200	0	كلياتك تُبنى على أُلارا	observed 1 API responses; initial route only
+/colleges	/colleges	p7g-live-public-colleges-390x844-light-initial	light	rtl	200	0	كلياتك تُبنى على أُلارا	observed 0 API responses; initial route only
+/colleges/leaderboard	/colleges/leaderboard	p7g-live-public-colleges-leaderboard-1280x800-dark-initial	dark	rtl	200	0	منافسة الكلّيّات	observed 0 API responses; initial route only
+/colleges/leaderboard	/colleges/leaderboard	p7g-live-public-colleges-leaderboard-390x844-light-initial	light	rtl	200	0	منافسة الكلّيّات	observed 0 API responses; initial route only
+/contact	/contact	p7g-live-public-contact-1280x800-dark-initial	dark	rtl	200	0	التواصل والتسجيل المبكر	observed 0 API responses; initial route only
+/contact	/contact	p7g-live-public-contact-390x844-light-initial	light	rtl	200	0	التواصل والتسجيل المبكر	observed 0 API responses; initial route only
+/features	/capabilities	p7g-live-public-features-1280x800-dark-initial	dark	rtl	200	0	ما يعمل اليوم، وما هو تجريبي	observed 0 API responses; initial route only
+/features	/capabilities	p7g-live-public-features-390x844-light-initial	light	rtl	200	0	ما يعمل اليوم، وما هو تجريبي	observed 0 API responses; initial route only
+/help	/help	p7g-live-public-help-1280x800-dark-initial	dark	rtl	200	0	المساعدة والأسئلة الشائعة	observed 0 API responses; initial route only
+/help	/help	p7g-live-public-help-390x844-light-initial	light	rtl	200	0	المساعدة والأسئلة الشائعة	observed 0 API responses; initial route only
+/legal/accessibility	/legal/accessibility	p7g-live-public-legal-accessibility-1280x800-dark-initial	dark	rtl	200	0	بيان إمكانية الوصول	observed 0 API responses; initial route only
+/legal/accessibility	/legal/accessibility	p7g-live-public-legal-accessibility-390x844-light-initial	light	rtl	200	0	بيان إمكانية الوصول	observed 0 API responses; initial route only
+/legal/cookies	/legal/cookies	p7g-live-public-legal-cookies-1280x800-dark-initial	dark	rtl	200	0	ملفات تعريف الارتباط والتخزين المحلي	observed 0 API responses; initial route only
+/legal/cookies	/legal/cookies	p7g-live-public-legal-cookies-390x844-light-initial	light	rtl	200	0	ملفات تعريف الارتباط والتخزين المحلي	observed 0 API responses; initial route only
+/legal/data	/legal/data	p7g-live-public-legal-data-1280x800-dark-initial	dark	rtl	200	0	البيانات وبيانات العرض	observed 0 API responses; initial route only
+/legal/data	/legal/data	p7g-live-public-legal-data-390x844-light-initial	light	rtl	200	0	البيانات وبيانات العرض	observed 0 API responses; initial route only
+/legal/privacy	/legal/privacy	p7g-live-public-legal-privacy-1280x800-dark-initial	dark	rtl	200	0	سياسة الخصوصية	observed 0 API responses; initial route only
+/legal/privacy	/legal/privacy	p7g-live-public-legal-privacy-390x844-light-initial	light	rtl	200	0	سياسة الخصوصية	observed 0 API responses; initial route only
+/legal/security	/legal/security	p7g-live-public-legal-security-1280x800-dark-initial	dark	rtl	200	0	الأمن والإفصاح المسؤول	observed 0 API responses; initial route only
+/legal/security	/legal/security	p7g-live-public-legal-security-390x844-light-initial	light	rtl	200	0	الأمن والإفصاح المسؤول	observed 0 API responses; initial route only
+/legal/terms	/legal/terms	p7g-live-public-legal-terms-1280x800-dark-initial	dark	rtl	200	0	شروط الاستخدام	observed 0 API responses; initial route only
+/legal/terms	/legal/terms	p7g-live-public-legal-terms-390x844-light-initial	light	rtl	200	0	شروط الاستخدام	observed 0 API responses; initial route only
+/login	/auth	p7g-live-public-login-1280x800-dark-initial	dark	rtl	200	0	مرحبا بعودتك	observed 0 API responses; initial route only
+/login	/auth	p7g-live-public-login-390x844-light-initial	light	rtl	200	0	مرحبا بعودتك	observed 0 API responses; initial route only
+/maintenance	/maintenance	p7g-live-public-maintenance-1280x800-dark-initial	dark	rtl	200	0	أُلارا في صيانة قصيرة	observed 0 API responses; initial route only
+/maintenance	/maintenance	p7g-live-public-maintenance-390x844-light-initial	light	rtl	200	0	أُلارا في صيانة قصيرة	observed 0 API responses; initial route only
+/register	/auth/register	p7g-live-public-register-1280x800-dark-initial	dark	rtl	200	0	من أنت؟	observed 1 API responses; initial route only
+/register	/auth/register	p7g-live-public-register-390x844-light-initial	light	rtl	200	0	من أنت؟	observed 0 API responses; initial route only
+/universities	/colleges	p7g-live-public-universities-1280x800-dark-initial	dark	rtl	200	0	كلياتك تُبنى على أُلارا	observed 0 API responses; initial route only
+/universities	/colleges	p7g-live-public-universities-390x844-light-initial	light	rtl	200	0	كلياتك تُبنى على أُلارا	observed 0 API responses; initial route only
+*	/phase-seven-audit-missing-route	p7g-live-public-wildcard-1280x800-dark-initial	dark	rtl	200	0	هذه الصفحة تغيّبت عن الحضور	observed 0 API responses; initial route only
+*	/phase-seven-audit-missing-route	p7g-live-public-wildcard-390x844-light-initial	light	rtl	200	0	هذه الصفحة تغيّبت عن الحضور	observed 0 API responses; initial route only

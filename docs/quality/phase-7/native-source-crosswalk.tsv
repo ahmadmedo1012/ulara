@@ -1,0 +1,135 @@
+scope	expo_path	expo_module	path_kind	web_declared_path_matches_not_feature_equivalence	historical_capture_route_lists_only	android_exact_sha	ios_exact_sha
+COMMON	/report	app/(modals)/report.tsx	STATIC	no same-path JSX declaration; review counterpart	not on historical capture list	not measured for current SHA	not measured for current SHA
+COMMON	/+not-found	app/+not-found.tsx	STATIC	no same-path JSX declaration; review counterpart	not on historical capture list	not measured for current SHA	not measured for current SHA
+COMMON	/about	app/about.tsx	STATIC	/about (no explicit wrapper found; screen)	PUBLIC	not measured for current SHA	not measured for current SHA
+COMMON	/achievements	app/achievements.tsx	STATIC	/achievements (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+ADMIN	/admin/dashboard	app/admin/(tabs)/dashboard.tsx	STATIC	/admin/dashboard (ADMIN; screen)	ADMIN	not measured for current SHA	not measured for current SHA
+ADMIN	/admin/faculties	app/admin/(tabs)/faculties.tsx	STATIC	/admin/faculties (ADMIN; screen)	ADMIN	not measured for current SHA	not measured for current SHA
+ADMIN	/admin/reports	app/admin/(tabs)/reports.tsx	STATIC	/admin/reports (ADMIN; screen)	ADMIN	not measured for current SHA	not measured for current SHA
+ADMIN	/admin/students	app/admin/(tabs)/students.tsx	STATIC	/admin/students (ADMIN; screen)	ADMIN	not measured for current SHA	not measured for current SHA
+ADMIN	/admin/teachers	app/admin/(tabs)/teachers.tsx	STATIC	/admin/teachers (ADMIN; screen)	ADMIN	not measured for current SHA	not measured for current SHA
+ADMIN	/admin/alerts	app/admin/alerts.tsx	STATIC	/admin/alerts (ADMIN; screen)	ADMIN	not measured for current SHA	not measured for current SHA
+ADMIN	/admin/bulk-import	app/admin/bulk-import.tsx	STATIC	no same-path JSX declaration; review counterpart	ADMIN	not measured for current SHA	not measured for current SHA
+ADMIN	/admin/courses	app/admin/courses.tsx	STATIC	/admin/courses (ADMIN; screen)	ADMIN	not measured for current SHA	not measured for current SHA
+ADMIN	/admin/digital	app/admin/digital.tsx	STATIC	/admin/digital (ADMIN; screen)	ADMIN	not measured for current SHA	not measured for current SHA
+ADMIN	/admin/feedback	app/admin/feedback.tsx	STATIC	no same-path JSX declaration; review counterpart	ADMIN	not measured for current SHA	not measured for current SHA
+ADMIN	/admin/invites	app/admin/invites.tsx	STATIC	no same-path JSX declaration; review counterpart	ADMIN	not measured for current SHA	not measured for current SHA
+ADMIN	/admin/permissions/[id]	app/admin/permissions/[id].tsx	DYNAMIC	/admin/permissions/:id (ADMIN; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+COMMON	/auth/forgot-password	app/auth/forgot-password.tsx	STATIC	/auth/forgot-password (GUEST; screen)	PUBLIC	not measured for current SHA	not measured for current SHA
+COMMON	/auth	app/auth/index.tsx	STATIC	/auth (GUEST; screen)	PUBLIC	not measured for current SHA	not measured for current SHA
+COMMON	/auth/login	app/auth/login.tsx	STATIC	no same-path JSX declaration; review counterpart	PUBLIC	not measured for current SHA	not measured for current SHA
+COMMON	/auth/register	app/auth/register.tsx	STATIC	/auth/register (GUEST; screen)	PUBLIC	not measured for current SHA	not measured for current SHA
+COMMON	/auth/reset-password	app/auth/reset-password.tsx	STATIC	/auth/reset-password (GUEST; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+COMMON	/campus	app/campus.tsx	STATIC	/campus (no explicit wrapper found; screen)	PUBLIC	not measured for current SHA	not measured for current SHA
+COMMON	/colleges/[id]	app/colleges/[id].tsx	DYNAMIC	/colleges/:id (no explicit wrapper found; screen)	PUBLIC	not measured for current SHA	not measured for current SHA
+COMMON	/colleges	app/colleges/index.tsx	STATIC	/colleges (no explicit wrapper found; screen)	PUBLIC	not measured for current SHA	not measured for current SHA
+COMMON	/colleges/leaderboard	app/colleges/leaderboard.tsx	STATIC	/colleges/leaderboard (no explicit wrapper found; screen)	PUBLIC	not measured for current SHA	not measured for current SHA
+COMMON	/community	app/community.tsx	STATIC	/community (STUDENT; screen)	PUBLIC	not measured for current SHA	not measured for current SHA
+COMMON	/competitions/[id]	app/competitions/[id].tsx	DYNAMIC	/competitions/:id (AUTH/SEE SOURCE; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+COMMON	/competitions	app/competitions/index.tsx	STATIC	/competitions (AUTH/SEE SOURCE; screen)	PUBLIC	not measured for current SHA	not measured for current SHA
+COMMON	/contact	app/contact.tsx	STATIC	/contact (no explicit wrapper found; screen)	PUBLIC	not measured for current SHA	not measured for current SHA
+COMMON	/dev-gallery	app/dev-gallery.tsx	STATIC	no same-path JSX declaration; review counterpart	not on historical capture list	not measured for current SHA	not measured for current SHA
+COMMON	/document/[filename]	app/document/[filename].tsx	DYNAMIC	/document/:filename (AUTH/SEE SOURCE; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+COMMON	/help	app/help.tsx	STATIC	/help (no explicit wrapper found; screen)	PUBLIC	not measured for current SHA	not measured for current SHA
+COMMON	/	app/index.tsx	STATIC	/ (no explicit wrapper found; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/access	app/institution/access.tsx	STATIC	/institution/access (ADMIN,OWNER,QUALITY; screen)	OWNER	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/appointments/[id]	app/institution/appointments/[id].tsx	DYNAMIC	/institution/appointments/:id (ADMIN,OWNER,QUALITY; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/councils/[id]/meetings/[meetingId]	app/institution/councils/[id]/meetings/[meetingId].tsx	DYNAMIC	/institution/councils/:id/meetings/:meetingId (ADMIN,OWNER,QUALITY; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/councils/[id]	app/institution/councils/[id].tsx	DYNAMIC	/institution/councils/:id (ADMIN,OWNER,QUALITY; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/councils	app/institution/councils.tsx	STATIC	/institution/councils (ADMIN,OWNER,QUALITY; screen)	OWNER	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/facilities/[id]	app/institution/facilities/[id].tsx	DYNAMIC	/institution/facilities/:id (ADMIN,OWNER,QUALITY; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/facilities	app/institution/facilities.tsx	STATIC	/institution/facilities (ADMIN,OWNER,QUALITY; screen)	OWNER	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution	app/institution/index.tsx	STATIC	/institution (ADMIN,OWNER,QUALITY; screen)	OWNER	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/licenses	app/institution/licenses.tsx	STATIC	/institution/licenses (ADMIN,OWNER,QUALITY; screen)	OWNER	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/organization	app/institution/organization.tsx	STATIC	/institution/organization (ADMIN,OWNER,QUALITY; screen)	OWNER	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/people/[id]	app/institution/people/[id].tsx	DYNAMIC	/institution/people/:id (ADMIN,OWNER,QUALITY; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/people	app/institution/people.tsx	STATIC	/institution/people (ADMIN,OWNER,QUALITY; screen)	OWNER	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/positions	app/institution/positions.tsx	STATIC	/institution/positions (ADMIN,OWNER,QUALITY; screen)	OWNER	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/programs/[id]	app/institution/programs/[id].tsx	DYNAMIC	/institution/programs/:id (ADMIN,OWNER,QUALITY; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/programs	app/institution/programs.tsx	STATIC	/institution/programs (ADMIN,OWNER,QUALITY; screen)	OWNER	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/quality	app/institution/quality.tsx	STATIC	/institution/quality (ADMIN,OWNER,QUALITY; screen)	OWNER	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/research/[id]	app/institution/research/[id].tsx	DYNAMIC	/institution/research/:id (ADMIN,OWNER,QUALITY; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/research	app/institution/research.tsx	STATIC	/institution/research (ADMIN,OWNER,QUALITY; screen)	OWNER	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/students	app/institution/students.tsx	STATIC	/institution/students (ADMIN,OWNER,QUALITY; screen)	OWNER	not measured for current SHA	not measured for current SHA
+INSTITUTION (ADMIN/QUALITY/OWNER)	/institution/training	app/institution/training.tsx	STATIC	/institution/training (ADMIN,OWNER,QUALITY; screen)	OWNER	not measured for current SHA	not measured for current SHA
+COMMON	/legal/[doc]	app/legal/[doc].tsx	DYNAMIC	/legal/accessibility (no explicit wrapper found; screen); /legal/cookies (no explicit wrapper found; screen); /legal/data (no explicit wrapper found; screen); /legal/privacy (no explicit wrapper found; screen); /legal/security (no explicit wrapper found; screen); /legal/terms (no explicit wrapper found; screen)	PUBLIC	not measured for current SHA	not measured for current SHA
+COMMON	/onboarding	app/onboarding.tsx	STATIC	no same-path JSX declaration; review counterpart	not on historical capture list	not measured for current SHA	not measured for current SHA
+OWNER	/owner/dashboard	app/owner/(tabs)/dashboard.tsx	STATIC	/owner/dashboard (OWNER; screen)	OWNER	not measured for current SHA	not measured for current SHA
+OWNER	/owner/governance	app/owner/(tabs)/governance.tsx	STATIC	/owner/governance (OWNER; screen)	OWNER	not measured for current SHA	not measured for current SHA
+OWNER	/owner/notifications	app/owner/(tabs)/notifications.tsx	STATIC	/owner/notifications (OWNER; screen)	OWNER	not measured for current SHA	not measured for current SHA
+OWNER	/owner/realtime	app/owner/(tabs)/realtime.tsx	STATIC	/owner/realtime (OWNER; screen)	OWNER	not measured for current SHA	not measured for current SHA
+OWNER	/owner/users	app/owner/(tabs)/users.tsx	STATIC	/owner/users (OWNER; screen)	OWNER	not measured for current SHA	not measured for current SHA
+OWNER	/owner/activity	app/owner/activity.tsx	STATIC	/owner/activity (OWNER; screen)	OWNER	not measured for current SHA	not measured for current SHA
+OWNER	/owner/ai	app/owner/ai.tsx	STATIC	/owner/ai (OWNER; screen)	OWNER	not measured for current SHA	not measured for current SHA
+OWNER	/owner/alerts	app/owner/alerts.tsx	STATIC	/owner/alerts (OWNER; screen)	OWNER	not measured for current SHA	not measured for current SHA
+OWNER	/owner/content	app/owner/content.tsx	STATIC	/owner/content (OWNER; screen)	OWNER	not measured for current SHA	not measured for current SHA
+OWNER	/owner/education	app/owner/education.tsx	STATIC	/owner/education (OWNER; screen)	OWNER	not measured for current SHA	not measured for current SHA
+OWNER	/owner/feedback	app/owner/feedback.tsx	STATIC	/owner/feedback (OWNER; screen)	OWNER	not measured for current SHA	not measured for current SHA
+OWNER	/owner/institutions/[slug]	app/owner/institutions/[slug].tsx	DYNAMIC	/owner/institutions/:slug (OWNER; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+OWNER	/owner/institutions	app/owner/institutions.tsx	STATIC	/owner/institutions (OWNER; screen)	OWNER	not measured for current SHA	not measured for current SHA
+OWNER	/owner/system	app/owner/system.tsx	STATIC	/owner/system (OWNER; screen)	OWNER	not measured for current SHA	not measured for current SHA
+QUALITY	/quality/courses	app/quality/(tabs)/courses.tsx	STATIC	/quality/courses (QUALITY; screen)	QUALITY	not measured for current SHA	not measured for current SHA
+QUALITY	/quality/curriculum	app/quality/(tabs)/curriculum.tsx	STATIC	/quality/curriculum (QUALITY; screen)	QUALITY	not measured for current SHA	not measured for current SHA
+QUALITY	/quality/dashboard	app/quality/(tabs)/dashboard.tsx	STATIC	/quality/dashboard (QUALITY; screen)	QUALITY	not measured for current SHA	not measured for current SHA
+QUALITY	/quality/engagement	app/quality/(tabs)/engagement.tsx	STATIC	/quality/engagement (QUALITY; screen)	QUALITY	not measured for current SHA	not measured for current SHA
+QUALITY	/quality/reports	app/quality/(tabs)/reports.tsx	STATIC	/quality/reports (QUALITY; screen)	QUALITY	not measured for current SHA	not measured for current SHA
+QUALITY	/quality/alerts	app/quality/alerts.tsx	STATIC	/quality/alerts (QUALITY; screen)	QUALITY	not measured for current SHA	not measured for current SHA
+QUALITY	/quality/exam-moderation	app/quality/exam-moderation.tsx	STATIC	/quality/exam-moderation (QUALITY; screen)	QUALITY	not measured for current SHA	not measured for current SHA
+QUALITY	/quality/professors	app/quality/professors.tsx	STATIC	/quality/professors (QUALITY; screen)	QUALITY	not measured for current SHA	not measured for current SHA
+COMMON	/search	app/search.tsx	STATIC	no same-path JSX declaration; review counterpart	PUBLIC	not measured for current SHA	not measured for current SHA
+COMMON	/select-institution	app/select-institution.tsx	STATIC	no same-path JSX declaration; review counterpart	not on historical capture list	not measured for current SHA	not measured for current SHA
+COMMON	/settings	app/settings.tsx	STATIC	/settings (AUTH/SEE SOURCE; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/ai	app/student/(tabs)/ai.tsx	STATIC	/student/ai (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/alerts	app/student/(tabs)/alerts.tsx	STATIC	/student/alerts (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/courses	app/student/(tabs)/courses.tsx	STATIC	/student/courses (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/dashboard	app/student/(tabs)/dashboard.tsx	STATIC	/student/dashboard (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/profile	app/student/(tabs)/profile.tsx	STATIC	/student/profile (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/ar	app/student/ar.tsx	STATIC	/student/ar (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/assignments	app/student/assignments.tsx	STATIC	no same-path JSX declaration; review counterpart	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/calendar	app/student/calendar.tsx	STATIC	/student/calendar (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/catalog	app/student/catalog.tsx	STATIC	/student/catalog (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/courses/[offeringId]	app/student/courses/[offeringId].tsx	DYNAMIC	/student/courses/:offeringId (STUDENT; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+STUDENT	/student/gamification	app/student/gamification.tsx	STATIC	/student/gamification (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/jobs	app/student/jobs.tsx	STATIC	/student/jobs (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/labs	app/student/labs.tsx	STATIC	/student/labs (STUDENT,TEACHER; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/lectures/[lectureId]	app/student/lectures/[lectureId].tsx	DYNAMIC	/student/lectures/:lectureId (STUDENT; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+STUDENT	/student/library	app/student/library.tsx	STATIC	/student/library (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/live	app/student/live.tsx	STATIC	/student/live (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/map	app/student/map.tsx	STATIC	/student/map (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/materials	app/student/materials.tsx	STATIC	no same-path JSX declaration; review counterpart	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/matrix	app/student/matrix.tsx	STATIC	/student/matrix (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/messages	app/student/messages.tsx	STATIC	/student/messages (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/mooc	app/student/mooc.tsx	STATIC	/student/mooc (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/online-exams/[templateId]	app/student/online-exams/[templateId].tsx	DYNAMIC	/student/online-exams/:id (STUDENT; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+STUDENT	/student/online-exams	app/student/online-exams.tsx	STATIC	/student/online-exams (STUDENT; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+STUDENT	/student/payment	app/student/payment.tsx	STATIC	/student/payment (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/research	app/student/research.tsx	STATIC	/student/research (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/results	app/student/results.tsx	STATIC	/student/results (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/schedule	app/student/schedule.tsx	STATIC	/student/schedule (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/skills	app/student/skills.tsx	STATIC	/student/skills (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/social	app/student/social.tsx	STATIC	/student/social (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+STUDENT	/student/webinars	app/student/webinars.tsx	STATIC	/student/webinars (STUDENT; screen)	STUDENT	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/dashboard	app/teacher/(tabs)/dashboard.tsx	STATIC	/teacher/dashboard (TEACHER; screen)	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/intelligence	app/teacher/(tabs)/intelligence.tsx	STATIC	/teacher/intelligence (TEACHER; screen)	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/profile	app/teacher/(tabs)/profile.tsx	STATIC	/teacher/profile (TEACHER; screen)	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/schedule	app/teacher/(tabs)/schedule.tsx	STATIC	/teacher/schedule (TEACHER; screen)	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/students	app/teacher/(tabs)/students.tsx	STATIC	/teacher/students (TEACHER; screen)	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/ai	app/teacher/ai.tsx	STATIC	/teacher/ai (TEACHER; screen)	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/alerts	app/teacher/alerts.tsx	STATIC	/teacher/alerts (TEACHER; screen)	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/assignments	app/teacher/assignments.tsx	STATIC	/teacher/assignments (TEACHER; screen)	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/attendance	app/teacher/attendance.tsx	STATIC	/teacher/attendance (TEACHER; screen)	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/curriculum	app/teacher/curriculum.tsx	STATIC	no same-path JSX declaration; review counterpart	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/exams/[templateId]	app/teacher/exams/[templateId].tsx	DYNAMIC	/teacher/exams/:templateId (TEACHER; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/exams	app/teacher/exams.tsx	STATIC	/teacher/exams (TEACHER; screen)	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/grades	app/teacher/grades.tsx	STATIC	/teacher/grades (TEACHER; screen)	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/labs	app/teacher/labs.tsx	STATIC	/teacher/labs (TEACHER; screen)	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/live	app/teacher/live.tsx	STATIC	/teacher/live (TEACHER; screen)	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/materials	app/teacher/materials.tsx	STATIC	/teacher/materials (TEACHER; screen)	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/messages	app/teacher/messages.tsx	STATIC	/teacher/messages (TEACHER; screen)	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/research-review	app/teacher/research-review.tsx	STATIC	no same-path JSX declaration; review counterpart	TEACHER	not measured for current SHA	not measured for current SHA
+TEACHER	/teacher/students/[offeringId]	app/teacher/students/[offeringId].tsx	DYNAMIC	no same-path JSX declaration; review counterpart	not on historical capture list	not measured for current SHA	not measured for current SHA
+COMMON	/training/[slug]/lesson/[lessonId]	app/training/[slug]/lesson/[lessonId].tsx	DYNAMIC	/training/:slug/lesson/:lessonId (STUDENT; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+COMMON	/training/[slug]	app/training/[slug].tsx	DYNAMIC	/training/:slug (STUDENT; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+COMMON	/training	app/training/index.tsx	STATIC	/training (STUDENT; screen)	PUBLIC	not measured for current SHA	not measured for current SHA
+COMMON	/vision/[slug]	app/vision/[slug].tsx	DYNAMIC	/vision/:slug (AUTH/SEE SOURCE; screen)	not on historical capture list	not measured for current SHA	not measured for current SHA
+COMMON	/vision	app/vision/index.tsx	STATIC	/vision (AUTH/SEE SOURCE; screen)	PUBLIC	not measured for current SHA	not measured for current SHA
