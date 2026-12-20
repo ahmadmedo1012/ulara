@@ -41,10 +41,31 @@
   margin: 0;
 }
 .college-city-count {
+  flex: none;
+  white-space: nowrap;
   font-size: var(--type-label-size-sm);
   font-weight: var(--type-label-weight);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* The directory has one link per row. Keep the whole panel clickable
+   and reserve the same inline-end slot for its arrow at every width. */
+.college-city-section .pf-row:has(> .pf-row-link) {
+  display: block;
+  padding: 0;
+}
+.college-city-section .pf-row-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.college-city-section .pf-row-main {
+  overflow-wrap: anywhere;
+}
+.college-city-section .cp-meta-stats .college-stat-chip {
+  gap: var(--sp-1);
+  padding: 0;
+  border: none;
 }
 
 /* (G dead-code sweep): the .college-card family retired with the r264
