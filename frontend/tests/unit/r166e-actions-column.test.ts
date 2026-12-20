@@ -15,9 +15,9 @@
  *
  * 1. No stylesheet defines the r166b class/rule — it must
  *    not resurrect (it would oppose the start-packed cluster again).
- * 2. The /admin/courses actions th/td are plain and the cluster is
- *    `flex items-center gap-2` — no dead justify-end class left in
- *    the markup for the next source reading to trust.
+ * 2. In the DataSheet register, /admin/courses actions stay in a
+ *    noLabel column. Its scoped cluster packs at the start and can
+ *    reflow at the registrar ledger's mobile/tablet breakpoints.
  * 3. (r167 amendment) The utility set now DEFINES .justify-end — the
  *    r166e "never define" pin guarded a markup shape that no longer
  *    exists: AdminPages has carried NO justify-end since r166e, so the
@@ -53,18 +53,17 @@ describe('r166e — /admin/courses actions column follows the family pattern', (
     }
   });
 
-  /* R359 re-pin — the courses roster is the DataSheet register: the
-   * actions ride the noLabel actions COLUMN (verb buttons in a plain
-   * flex cluster), not the old th/td pair. */
-  it('the actions column is the noLabel DataSheet cell and the cluster carries no dead justify-end', () => {
+  /* The registrar ledger moved the action group from inline utilities
+   * into its scoped stylesheet to keep the same alignment while making
+   * the actions reachable at tablet widths. Pin that actual contract. */
+  it('keeps the noLabel DataSheet action cluster scoped and start-packed', () => {
     const page = stripComments(read('src/pages/admin/AdminPages.tsx'));
-    expect(page).toContain("key: 'actions'");
-    expect(page).toContain('noLabel: true');
+    expect(page).toMatch(/key: 'actions',\s+label: '',\s+noLabel: true,\s+render: \(c\) => \(\s+<div className="admin-course-actions">/);
     expect(page).not.toContain(deadClass);
-    // The cluster is flex items-center gap-2 ONLY: justify-end has no rule
-    // (pinned below), so carrying it would be a dead-class trap again.
-    expect(page).toContain('<div className="flex items-center gap-2">');
     expect(page).not.toContain('justify-end');
+    const ledger = stripComments(read('src/styles/admin/course-ledger.css'));
+    expect(ledger).toMatch(/\.admin-course-ledger \.admin-course-actions\s*\{\s*display:\s*flex;\s*align-items:\s*center;/);
+    expect(ledger).not.toMatch(/justify-content:\s*(?:end|flex-end)\b/);
   });
 
   it('the utility set defines .justify-between and .justify-end, but /admin/courses never re-adopts the latter', () => {
