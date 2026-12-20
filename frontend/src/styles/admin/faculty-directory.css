@@ -1,0 +1,19 @@
+/* Academic directory first; institutional totals are a separate register. */
+.faculty-directory .pf-page-header {
+  padding-block: var(--w-s4);
+  border-block-end: 1px solid var(--terminal-hairline-strong);
+}
+
+.faculty-directory .admin-faculty-card {
+  background: var(--terminal-panel);
+  border-color: var(--terminal-hairline-strong);
+}
+
+.faculty-directory .admin-faculty-head { min-block-size: var(--w-touch); }
+.faculty-directory .admin-faculty-body { min-inline-size: 0; }
+.faculty-directory .admin-faculty-name { overflow-wrap: anywhere; }
+
+.faculty-directory .admin-faculty-depts {
+  border-inline-start: 1px solid var(--terminal-hairline-strong);
+  padding-inline-start: var(--w-s3);
+}

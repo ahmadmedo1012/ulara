@@ -74,6 +74,7 @@ import '../../styles/shared/ds-admin-owner.css';
  * the .w11-quick metric lift on the «مؤشرات سريعة» stat rows — marker-
  * scoped, so the other admin pages in this file render untouched. */
 import '../../styles/landing/inner.css';
+import '../../styles/admin/faculty-directory.css';
 import { formatDate } from '../../utils/numbers';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Filler, Tooltip);
@@ -782,29 +783,29 @@ export function AdminFacultiesPage() {
 
   if (isPending) {
     return (
-      <div className="page r305ao">
+      <div className="page r305ao faculty-directory">
         <PatternsPageHeader icon={Building2}
           eyebrow="إدارة المؤسسة"
           title="الكلّيّات والأقسام"
           /* r351 A2 (Q3): header description retired — the roster explains itself. */
           breadcrumbs={[{ label: 'لوحة إدارة المؤسسة', to: '/admin/dashboard' }, { label: 'الكلّيّات والأقسام' }]}
         />
-        <StatStripSkeleton />
         {/* 5-b (loading mirror §3): the pending directory rides the real
          * framed section (the FacultyRow handoff keeps its frame); the
          * generic CardSkeleton flashed a retired card anatomy. The head
          * stays untitled while pending — the h1 is the branch's one
          * heading (the resolved section's counted title lands at the
          * handoff, and the pending h2 must not clone the page h1). */}
-        <SheetSection index="01" caption="FACULTY DIRECTORY">
+        <SheetSection index="01" caption="الدليل الأكاديمي">
           <ListSkeleton rows={5} />
         </SheetSection>
+        <StatStripSkeleton />
       </div>
     );
   }
   if (isError || !data) {
     return (
-      <div className="page r305ao">
+      <div className="page r305ao faculty-directory">
         <PatternsPageHeader icon={Building2}
           eyebrow="إدارة المؤسسة"
           title="الكلّيّات والأقسام"
@@ -813,7 +814,7 @@ export function AdminFacultiesPage() {
         />
         {/* 5-b: the error register rides the hairline section frame (§2) —
          * the off-grammar Card wrapper retired. */}
-        <SheetSection index="01" caption="FACULTY DIRECTORY" title="الكلّيّات والأقسام">
+        <SheetSection index="01" caption="الدليل الأكاديمي" title="الكلّيّات والأقسام">
           <ErrorState error={error} onRetry={() => refetch()} />
         </SheetSection>
       </div>
@@ -845,7 +846,7 @@ export function AdminFacultiesPage() {
   };
 
   return (
-    <div className="page r305ao">
+    <div className="page r305ao faculty-directory">
       <PatternsPageHeader icon={Building2}
         eyebrow="إدارة المؤسسة"
         title="الكلّيّات والأقسام"
@@ -859,7 +860,7 @@ export function AdminFacultiesPage() {
                    * FilterBar trailing seat returns to filters-only. */
                   <button
             type="button"
-            className="btn accent sm"
+            className="btn primary sm"
             onClick={openFacultyForm}
             aria-label="إضافة كلّيّة جديدة"
           >
@@ -869,35 +870,9 @@ export function AdminFacultiesPage() {
         )}
       />
 
-      {/* R359 final — the KPI band: every numeral derives from the live
-          faculties payload (the directory's own sums). The r189 StatStrip
-          cells re-key onto the band register verbatim. */}
-      <KpiBand
-        items={[
-          { index: '01', caption: 'FACULTIES', label: 'الكلّيّات', value: data.length },
-          { index: '02', caption: 'DEPARTMENTS', label: 'الأقسام', value: totalDepts },
-          {
-            index: '03', caption: 'STUDENTS', label: 'إجمالي الطلاب', value: totalStudents,
-            /* r424-F3 — the per-faculty student counts (the directory's
-               own numbers) as the cell's sparkline ramp. */
-            spark: data.slice(0, 10).map((f) => f.studentCount),
-          },
-          {
-            index: '04', caption: 'STAFF', label: 'هيئة التدريس', value: totalTeachers,
-            spark: data.slice(0, 10).map((f) => f.teacherCount),
-          },
-        ]}
-      />
-
-      {/* 5-A8 §6 step 6 (rhythm): the directory is the page's primary
-          section — it breathes after the KPI band. R359 (A3): the
-          collapsible faculty tree keeps its custom rows (the
-          aria-expanded head contract is the directory's own grammar —
-          DataSheet has no tree rows) but sits FRAMED, with the count
-          line on the head rule. */}
       <SheetSection
         index="01"
-        caption="FACULTY DIRECTORY"
+        caption="الدليل الأكاديمي"
         title={`الكلّيّات (${visible.length})`}
         aside={(
           <span className="text-sm text-muted">
@@ -953,7 +928,7 @@ export function AdminFacultiesPage() {
             <EmptyState
               illustration="empty-search"
               icon={Building2}
-              title="لا توجد نتائج مطابقة"
+              title={hasFilters ? 'لا توجد نتائج مطابقة' : 'لم تُضَف كلّيّات بعد'}
               description=""
               action={hasFilters ? (
                 <button
@@ -975,6 +950,25 @@ export function AdminFacultiesPage() {
           the settle-time AlertRow). city is REQUIRED here: the backend's
           uniqueness key is (institution, name, city), so the hint names
           it — the 409 copy the server answers with does too. */}
+      <section aria-label="ملخّص الهيكل الأكاديمي">
+        <KpiBand
+          items={[
+            { index: '01', caption: 'الهيكل', label: 'الكلّيّات', value: data.length },
+            { index: '02', caption: 'الهيكل', label: 'الأقسام', value: totalDepts },
+            {
+              index: '03', caption: 'السجل الأكاديمي', label: 'إجمالي الطلاب', value: totalStudents,
+              /* r424-F3 — the per-faculty student counts (the directory's
+                 own numbers) as the cell's sparkline ramp. */
+              spark: data.slice(0, 10).map((f) => f.studentCount),
+            },
+            {
+              index: '04', caption: 'السجل الأكاديمي', label: 'هيئة التدريس', value: totalTeachers,
+              spark: data.slice(0, 10).map((f) => f.teacherCount),
+            },
+          ]}
+        />
+      </section>
+
       <Modal
         open={facultyFormOpen}
         onClose={closeFacultyForm}

@@ -22,6 +22,7 @@ import {
   InstSection, InstSelect, InstStates, InstTable, StatusFlag, type InstColumn, type InstField, type InstFormValues,
 } from '../../components/institutional/kit';
 import { Icon } from '../../components/Icon';
+import '../../styles/institutional/organization.css';
 import {
   useAppointments, useMyCapabilities, useOrgUnit, useOrgUnitTree,
   useOrgUnits, usePeople, usePrograms, useInstActions} from '../../hooks/institutional/queries';
@@ -62,7 +63,7 @@ function TreeNode({
   const hasChildren = node.children.length > 0;
   return (
     <li>
-      <div className="inst-tree-row" style={{ paddingInlineStart: `calc(var(--sp-2-5) + ${depth} * var(--sp-2))` }}>
+      <div className="inst-tree-row">
         {hasChildren ? (
           <button
             type="button"
@@ -88,14 +89,14 @@ function TreeNode({
           <EnumChip value={node.status} labels={ORG_UNIT_STATUS_LABELS} />
         </button>
         {canManage && (
-          <>
+          <div className="inst-tree-actions">
             <button type="button" className="btn ghost sm" aria-label={`تعديل ${node.nameAr}`} onClick={() => onEdit(node)}>
               <Icon icon={Pencil} size={16} />
             </button>
             <button type="button" className="btn ghost sm" aria-label={`إضافة وحدة تحت ${node.nameAr}`} onClick={() => onAddChild(node.id)}>
               <Icon icon={Plus} size={16} />
             </button>
-          </>
+          </div>
         )}
       </div>
       {open && hasChildren && (
@@ -290,13 +291,14 @@ export function InstitutionOrganizationPage() {
   ];
 
   return (
+    <div className="inst-organization">
     <PageFrame width="wide">
       <PageHeader icon={Network}
         title="الهيكل التنظيمي"
         eyebrow="مساحة العمل المؤسسية"
-        description="الهرم الفعلي لمؤسستك. كليات وأقسام علمية ومعاهد ومراكز بحثية وإدارات عامة ومكاتب وفروع ووحدات تدريب ومعامل وورش."
+        description="تصفّح وحدات المؤسسة، واعرض تبعيّة كل وحدة وملفّها."
         meta={
-          <span className="inst-actions">
+          <div className="inst-actions">
             <div
               className="inst-tabs"
               role="tablist"
@@ -346,37 +348,11 @@ export function InstitutionOrganizationPage() {
                 <Icon icon={Plus} size={16} /> وحدة جديدة
               </button>
             )}
-          </span>
+          </div>
         }
       />
 
-      {/* R359 final · W3 — the structure facts ride the KPI band
-          (honest-empty «—» while the registers load). */}
-      <KpiBand
-        items={[
-          {
-            index: '01',
-            caption: 'ORG UNITS',
-            label: 'الوحدات التنظيمية (الاستعلام الحالي)',
-            value: listQuery.data?.meta.total ?? 0,
-            empty: listQuery.data == null,
-          },
-          {
-            index: '02',
-            caption: 'UNIT KINDS',
-            label: 'أنواع الوحدات المتاحة',
-            value: Object.keys(ORG_UNIT_TYPE_LABELS).length,
-          },
-          {
-            index: '03',
-            caption: 'ACTIVE',
-            label: 'وحدات نشطة في الشجرة',
-            value: treeQuery.data ? flatten(tree).filter((u) => u.status === 'ACTIVE').length : 0,
-            empty: treeQuery.data == null,
-          },
-        ]}
-      />
-
+      <div className="inst-org-browser" data-split={Boolean(activeId && detailQuery.data) || undefined}>
       <div
         id="org-view-panel"
         role="tabpanel"
@@ -384,7 +360,7 @@ export function InstitutionOrganizationPage() {
         tabIndex={0}
       >
       {view === 'tree' ? (
-        <InstSection index="01" caption="UNIT TREE" title="شجرة الهيكل" pad="none">
+        <InstSection index="01" caption="العلاقات التنظيمية" title="شجرة الهيكل" pad="none">
         <InstStates
           isLoading={treeQuery.isLoading}
           error={treeQuery.error}
@@ -424,7 +400,7 @@ export function InstitutionOrganizationPage() {
               options={Object.entries(ORG_UNIT_STATUS_LABELS).map(([value, label]) => ({ value, label }))}
             />
           </InstFilters>
-          <InstSection index="01" caption="UNIT REGISTER" title="قائمة الوحدات" pad="none">
+          <InstSection index="01" caption="دليل الوحدات" title="قائمة الوحدات" pad="none">
           <InstPagedTable
             query={listQuery}
             columns={listColumns}
@@ -446,7 +422,7 @@ export function InstitutionOrganizationPage() {
         (() => { const detail = detailQuery.data; return (
         <InstSection
           index="02"
-          caption="UNIT FILE"
+          caption="ملف الوحدة"
           title={detail.unit.nameAr}
           description={ORG_UNIT_TYPE_LABELS[detail.unit.type]}
           actions={canManage ? (
@@ -481,9 +457,11 @@ export function InstitutionOrganizationPage() {
         })()
       ) : null}
 
+      </div>
+
       {activeId && detailQuery.data ? (
         <>
-          <InstSection index="03" caption="STAFF" title="أفراد الوحدة" pad="none">
+          <InstSection index="03" caption="دليل الأفراد" title="أفراد الوحدة" pad="none">
             <InstStates
               isLoading={peopleQuery.isLoading}
               error={peopleQuery.error}
@@ -502,7 +480,7 @@ export function InstitutionOrganizationPage() {
               />
             </InstStates>
           </InstSection>
-          <InstSection index="04" caption="APPOINTMENTS" title="تعيينات قيادية في الوحدة" pad="none">
+          <InstSection index="04" caption="التعيينات" title="تعيينات قيادية في الوحدة" pad="none">
             <InstStates
               isLoading={appointmentsQuery.isLoading}
               error={appointmentsQuery.error}
@@ -521,7 +499,7 @@ export function InstitutionOrganizationPage() {
               />
             </InstStates>
           </InstSection>
-          <InstSection index="05" caption="PROGRAMS" title="برامج الوحدة" pad="none">
+          <InstSection index="05" caption="البرامج" title="برامج الوحدة" pad="none">
             <InstStates
               isLoading={programsQuery.isLoading}
               error={programsQuery.error}
@@ -542,6 +520,31 @@ export function InstitutionOrganizationPage() {
           </InstSection>
         </>
       ) : null}
+
+      <KpiBand
+        items={[
+          {
+            index: '01',
+            caption: 'الهيكل',
+            label: 'الوحدات التنظيمية (الاستعلام الحالي)',
+            value: listQuery.data?.meta.total ?? 0,
+            empty: listQuery.data == null,
+          },
+          {
+            index: '02',
+            caption: 'التصنيف',
+            label: 'أنواع الوحدات المتاحة',
+            value: Object.keys(ORG_UNIT_TYPE_LABELS).length,
+          },
+          {
+            index: '03',
+            caption: 'الحالة',
+            label: 'وحدات نشطة في الشجرة',
+            value: treeQuery.data ? flatten(tree).filter((u) => u.status === 'ACTIVE').length : 0,
+            empty: treeQuery.data == null,
+          },
+        ]}
+      />
 
       <InstFormDialog
         open={formOpen}
@@ -611,5 +614,6 @@ export function InstitutionOrganizationPage() {
         }}
       />
     </PageFrame>
+    </div>
   );
 }

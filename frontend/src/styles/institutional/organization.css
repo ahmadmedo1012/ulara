@@ -1,0 +1,56 @@
+/* The tree is a reading tool; only its real branches get academic linework. */
+.inst-organization { container-type: inline-size; }
+
+.inst-org-browser {
+  display: grid;
+  align-items: start;
+  gap: var(--w-s4);
+}
+
+.inst-org-browser > * { min-inline-size: 0; }
+.inst-organization .inst-tree-row { padding-inline: var(--w-s2); }
+.inst-organization .inst-tree .inst-tree {
+  margin-inline-start: var(--w-s4);
+  padding-inline-start: var(--w-s1);
+  border-inline-start-color: var(--terminal-hairline-strong);
+}
+
+.inst-organization .inst-tree-node[aria-pressed='true'] {
+  color: var(--terminal-ink);
+  background: var(--terminal-selected);
+  border-color: var(--terminal-hairline-strong);
+}
+
+.inst-organization .inst-tree-node[aria-pressed='true']::before { background: var(--terminal-focus); }
+
+.inst-tree-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s1);
+}
+
+.inst-tree-actions .btn {
+  min-inline-size: var(--w-touch);
+  min-block-size: var(--w-touch);
+}
+
+@container (min-width: 850px) {
+  .inst-org-browser[data-split='true'] { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+}
+
+@container (max-width: 620px) {
+  .inst-organization .inst-tree .inst-tree { margin-inline-start: var(--w-s2); }
+
+  .inst-organization .inst-tree-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .inst-organization .inst-tree-node {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .inst-organization .inst-tree-node > .inst-tree-kind { grid-column: 1 / -1; }
+  .inst-organization .inst-tree-actions { grid-column: 2; }
+}
