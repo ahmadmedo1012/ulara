@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpLeft, ChevronDown, Menu, X } from 'lucide-react';
+import { ArrowUp, ArrowUpLeft, ChevronDown, Menu, X } from 'lucide-react';
 import { Icon } from '../../Icon';
 import { ROUTES } from '../../../lib/routes';
 import { acquireScrollLock, releaseScrollLock } from '../../../lib/scrollLock';
@@ -177,6 +177,9 @@ export function TerminalFooter() {
         {group.links.map((door) => <DoorLink key={door.to} {...door} />)}
       </nav>)}
     </div>
-    <div className="tl-footer-fine tl-frame"><span>© <bdi>{new Date().getFullYear()}</bdi> أُلارا. جميع الحقوق محفوظة.</span><Link to="/legal/security">الأمان</Link></div>
+    <div className="tl-footer-fine tl-frame">
+      <span>© <bdi>{new Date().getFullYear()}</bdi> أُلارا. جميع الحقوق محفوظة.</span>
+      <div className="tl-footer-fine-links"><Link to="/legal/security">الأمان</Link><a href="#top">إلى الأعلى <Icon icon={ArrowUp} size={14} /></a></div>
+    </div>
   </footer>;
 }

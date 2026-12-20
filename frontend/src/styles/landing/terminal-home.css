@@ -32,6 +32,8 @@ html:has(.terminal-home) { font-size: 100%; }
 .terminal-home [hidden] { display: none !important; }
 .terminal-home [id] { scroll-margin-block-start: 8.25rem; }
 .terminal-home .terminal-contact-form { --tl-focus: var(--terminal-lime); }
+/* Fixed paper bands must not inherit the app theme's heading ink. GSAP samples this color. */
+.terminal-home [data-terminal-surface='light'] :is(h2, h3)[data-terminal-reveal] { color: var(--terminal-petrol); }
 .terminal-home [data-terminal-surface='dark'] { --tl-focus: var(--terminal-lime); color: var(--terminal-white); background: var(--terminal-petrol); }
 .tl-frame { inline-size: calc(100% - 2 * var(--tl-edge)); max-inline-size: 112rem; margin-inline: auto; }
 .tl-mono { font-family: var(--terminal-font-mono); font-size: .75rem; font-weight: 600; line-height: 1.55; }
@@ -186,6 +188,9 @@ html:has(.terminal-home) { font-size: 100%; }
 .tl-footer-grid nav a { font-size: clamp(1rem, 1.5vw, 1.25rem); }
 .tl-footer-grid a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .tl-footer-fine { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .7rem; color: color-mix(in srgb, var(--terminal-white) 73.33%, transparent); font-size: .78rem; border-block-start: 1px solid color-mix(in srgb, var(--terminal-white) 20%, transparent); padding-block-start: 1.25rem; }
+.tl-footer-fine-links { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.tl-footer-fine-links a[href='#top'] { display: inline-flex; align-items: center; gap: .35rem; min-block-size: 44px; }
+.tl-footer-fine-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 1023px) {
   .tl-header { inset-block-start: 33px; min-block-size: 64px; padding: 9px 16px; max-inline-size: 39rem; }

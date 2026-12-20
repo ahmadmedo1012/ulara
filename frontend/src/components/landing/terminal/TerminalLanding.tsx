@@ -15,7 +15,7 @@ import '../../../styles/landing/terminal-home.css';
 export default function TerminalLanding() {
   const root = useRef<HTMLDivElement>(null);
   useTerminalMotion(root);
-  return <div ref={root} className="terminal-shell terminal-surface-light terminal-home" dir="rtl">
+  return <div ref={root} id="top" className="terminal-shell terminal-surface-light terminal-home" dir="rtl">
     <TerminalHeader />
     <TerminalScrollChrome rootRef={root} />
     <main id="main" tabIndex={-1}>
@@ -25,7 +25,11 @@ export default function TerminalLanding() {
       <div className="tl-slot" data-terminal-section="S4" data-terminal-surface="dark"><Notch tone="petrol" /><TerminalCalculator /></div>
       <Introduction />
       <FeatureSteps />
-      <div id="possibilities" data-terminal-section="S7" data-terminal-surface="light"><R453ExpandableCarousel media={{ student: <R453ProductMedia seat="student" />, teacher: <R453ProductMedia seat="teacher" />, admin: <R453ProductMedia seat="admin" /> }} /></div>
+      <div id="stage">
+        <div id="possibilities" data-terminal-section="S7" data-terminal-surface="light">
+          <R453ExpandableCarousel media={{ student: <R453ProductMedia seat="student" />, teacher: <R453ProductMedia seat="teacher" />, admin: <R453ProductMedia seat="admin" /> }} />
+        </div>
+      </div>
       <Statement />
       <div data-terminal-section="S9" data-terminal-surface="light"><TerminalContact /></div>
       <div data-terminal-section="S10" data-terminal-surface="light"><TerminalFaq /></div>
