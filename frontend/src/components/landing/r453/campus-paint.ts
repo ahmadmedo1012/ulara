@@ -1,7 +1,7 @@
-import { CAMPUS_FACES, CAMPUS_PARCELS, CAMPUS_PATHS, CAMPUS_TAGS } from './campus-geometry';
+import { CAMPUS_ARCHITECTURE, CAMPUS_FACES, CAMPUS_PARCELS, CAMPUS_PATHS, CAMPUS_TAGS } from './campus-geometry';
 import type { Face, Point } from './campus-geometry';
-
-type XY = readonly [number, number];
+import { campusFrame, createCampusRoute, lerp, paintCampusInterfaces, ramp, saturate } from './campus-choreography';
+import type { XY } from './campus-choreography';
 type RGB = readonly [number, number, number];
 const PETROL: RGB = [5, 36, 36];
 const LIME: RGB = [171, 255, 2];
@@ -27,14 +27,12 @@ const sortedFaces = CAMPUS_FACES.map((face, index) => {
   ] as const;
   return { face, depthAnchor, index, depth: 0 };
 });
-const saturate = (n: number) => Math.max(0, Math.min(1, n));
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const ramp = (n: number, a: number, b: number) => {
-  const t = saturate((n - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
 const mix = (a: RGB, b: RGB, t: number): RGB => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 const rgba = ([r,g,b]: RGB, a = 1) => `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${a})`;
+
+const routes = CAMPUS_PATHS.map(createCampusRoute);
+const pathX = new Float64Array(maxFacePoints);
+const pathY = new Float64Array(maxFacePoints);
 
 // Repeatable survey dust. It never animates on a timer: progress advances the particles.
 const dust = Array.from({ length: 238 }, (_, i) => {
@@ -42,23 +40,16 @@ const dust = Array.from({ length: 238 }, (_, i) => {
   return { x: rand(i * 4 + 1) * 111 - 56, y: rand(i * 4 + 2) * 14 + .1, z: rand(i * 4 + 3) * 76 - 37, phase: rand(i * 4 + 4) };
 });
 
-export function paintCampus(ctx: CanvasRenderingContext2D, w: number, h: number, input: number, mono: string) {
+export function paintCampus(ctx: CanvasRenderingContext2D, w: number, h: number, input: number, mono: string, sans: string) {
   if (w < 1 || h < 1) return;
   const p = saturate(Number.isFinite(input) ? input : 0);
-  const lift = ramp(p, .075, .62);
-  const scan = ramp(p, .16, .49);
-  const dusk = ramp(p, .12, .44);
-  const wide = ramp(p, .47, .94);
   const portrait = w / h < 1;
-  const yaw = lerp(portrait ? .15 : .12, portrait ? .68 : .51, lift);
-  const pitch = lerp(.104, .89, lift);
+  const { tilt: lift, scan, dusk, network, yaw, pitch, framing, camX: reframeX, camY: reframeY } = campusFrame(p, portrait);
   const sin = Math.sin(yaw), cos = Math.cos(yaw), vertical = Math.sin(pitch), rise = Math.cos(pitch);
-  const scale = portrait
-    ? Math.min(w / lerp(43, 86, wide), h / 74)
-    : Math.min(w / lerp(105, 115, wide), h / lerp(57, 62, wide));
-  const camX = w * (portrait ? lerp(.15, .51, lift) : lerp(.50, .52, lift));
-  const camY = h * lerp(.55, .469, lift);
-  const perspective = lerp(.004, .002, lift);
+  const scale = Math.min(w / framing, h / (portrait ? 74 : lerp(57, 62, network)));
+  const camX = w * reframeX;
+  const camY = h * reframeY;
+  const perspective = lerp(.004, .002, lift) - network * .0012;
   const depthOf = (point: Point) => point[0] * sin + point[2] * cos;
   const project = (point: Point): XY => {
     const u = point[0] * cos - point[2] * sin;
@@ -106,23 +97,26 @@ export function paintCampus(ctx: CanvasRenderingContext2D, w: number, h: number,
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const [i, points] of CAMPUS_PATHS.entries()) {
       trace(points);
-      ctx.strokeStyle = rgba(LIME, .083 * scan); ctx.lineWidth = 6; ctx.stroke();
+      ctx.strokeStyle = rgba(LIME, (.083 + network * .085) * scan); ctx.lineWidth = 6; ctx.stroke();
+      ctx.strokeStyle = rgba(LIME, .52 * network * scan); ctx.lineWidth = 1; ctx.stroke();
       ctx.setLineDash([5, 5]); ctx.lineDashOffset = -p * 85 - i * 7;
-      ctx.strokeStyle = rgba(LIME, .65 * scan); ctx.lineWidth = 1; ctx.stroke();
+      ctx.strokeStyle = rgba(LIME, .68 * scan * (1 - network * .56)); ctx.lineWidth = 1; ctx.stroke();
       ctx.setLineDash([]);
-      for (let n = 0; n < points.length - 1; n++) {
-        const a = points[n]!, b = points[n+1]!;
-        const t = (p * (1.8 + .12*n) + n * .173 + i * .237) % 1;
-        const [x,y] = project([lerp(a[0],b[0],t), .15, lerp(a[2],b[2],t)]);
-        ctx.beginPath(); ctx.arc(x,y, 3 + scan, 0, Math.PI * 2); ctx.fillStyle = rgba(LIME,.1 * scan); ctx.fill();
-        ctx.beginPath(); ctx.arc(x,y, 1.4, 0, Math.PI * 2); ctx.fillStyle = rgba(LIME,.91 * scan); ctx.fill();
+      const route = routes[i];
+      if (!route) continue;
+      for (let n = 0; n < (portrait ? 2 : 3); n++) {
+        const t = (p * (1.8 + .14 * i) + n * .29 + i * .19) % 1;
+        const visibility = ramp(t, 0, .12) * (1 - ramp(t, .84, 1)) * scan;
+        const [x,y] = project(route(t));
+        ctx.beginPath(); ctx.arc(x,y, 3.6, 0, Math.PI * 2); ctx.fillStyle = rgba(LIME,.17 * visibility); ctx.fill();
+        ctx.beginPath(); ctx.arc(x,y, 1.4, 0, Math.PI * 2); ctx.fillStyle = rgba(LIME,.94 * visibility); ctx.fill();
       }
     }
   }
 
   // Long ground shadows make the first frame a low-camera silhouette.
-  if (lift < .94) {
-    const shade = lerp(.13, .03, lift);
+  if (lift < 1) {
+    const shade = .13 * (1 - ramp(lift, .15, 1));
     for (const [x,z,d,b] of [[-24,-18,22,14],[23,-18,19,18],[-39,12,12,11],[40,17,14,11]] as const) {
       trace([[x-d,0,z],[x+d,0,z],[x+d-18,0,z+b+16],[x-d-18,0,z+b+16]],true);
       ctx.fillStyle = rgba(INK,shade); ctx.fill();
@@ -136,8 +130,6 @@ export function paintCampus(ctx: CanvasRenderingContext2D, w: number, h: number,
     const [nearColor, mapColor] = colors[material];
     fillByMaterial[material] = rgba(mix(nearColor, mapColor, lift), material === 'window' ? .87 : 1);
   }
-  const pathX = new Float64Array(maxFacePoints);
-  const pathY = new Float64Array(maxFacePoints);
   const traceFace = (length: number) => {
     ctx.beginPath();
     ctx.moveTo(pathX[0]!, pathY[0]!);
@@ -147,7 +139,10 @@ export function paintCampus(ctx: CanvasRenderingContext2D, w: number, h: number,
   for (const {face, depthAnchor, index} of sortedFaces) {
     const { points, material } = face;
     const activeWindow = material === 'window';
-    if (activeWindow && ((index % 19) / 18) > .82 + Math.sin(p * 25 + index) * .14) continue;
+    // Stable occupied windows keep the architecture still. A few brighten smoothly as the routes come online.
+    const wasLitAtOpening = (index % 19) / 18 <= .82 + Math.sin(index) * .14;
+    const glow = !activeWindow || wasLitAtOpening ? 1 : ramp(p, .18 + (index % 7) * .022, .50 + (index % 7) * .022);
+    if (!glow) continue;
     let sharedOutside = 15;
     for (let i = 0; i < points.length; i++) {
       const [x,y] = project(points[i]!);
@@ -158,7 +153,9 @@ export function paintCampus(ctx: CanvasRenderingContext2D, w: number, h: number,
     }
     if (sharedOutside) continue;
     traceFace(points.length);
-    ctx.fillStyle = fillByMaterial[material]; ctx.fill();
+    ctx.fillStyle = fillByMaterial[material];
+    if (activeWindow) ctx.globalAlpha = glow;
+    ctx.fill();
     if (material === 'rib') continue;
     if (activeWindow) {
       const [a,b,c,d] = points;
@@ -173,10 +170,16 @@ export function paintCampus(ctx: CanvasRenderingContext2D, w: number, h: number,
     ctx.lineWidth = material === 'glass' ? .5 : .77;
     const edgeAlpha = material === 'garden' ? .03 + wire * .18 : .12 + wire * .66;
     ctx.strokeStyle = rgba(mix([119, 157, 137], [209, 246, 221], wire), edgeAlpha); ctx.stroke();
+    if (activeWindow) ctx.globalAlpha = 1;
   }
 
   if (scan > .01) {
-    for (const d of dust) {
+    // Architectural lighting emerges with the survey, well after the opening silhouette.
+    ctx.strokeStyle = rgba([197, 241, 213], ramp(p, .19, .67) * (.30 + network * .17));
+    ctx.lineWidth = .7;
+    for (const detail of CAMPUS_ARCHITECTURE) { trace(detail); ctx.stroke(); }
+    for (const [i, d] of dust.entries()) {
+      if (portrait && i % 2) continue;
       const alpha = (.35 + .65 * Math.sin((p + d.phase) * Math.PI) ** 2) * scan;
       const [x,y] = project([d.x, d.y + Math.sin(p*9+d.phase*5)*.8, d.z]);
       ctx.fillStyle = rgba(d.phase > .86 ? LIME : PAPER, alpha * .66);
@@ -194,10 +197,12 @@ export function paintCampus(ctx: CanvasRenderingContext2D, w: number, h: number,
   ctx.font = `500 ${portrait ? 9 : 11}px ${mono}`;
   ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.direction = 'ltr';
   for (const tag of CAMPUS_TAGS) {
-    const alpha = ramp(p, tag.from, tag.from + .12);
+    const alpha = ramp(p, tag.from, tag.from + .12) * (1 - ramp(p, .64, .77));
     if (alpha < .01) continue;
     const [sx, sy] = project(tag.point);
-    if (sx < 2 || sx > w - 2 || sy < h * .09 || sy > h * .66) continue;
+    const onStage = ramp(sx, 0, 22) * (1 - ramp(sx, w - 22, w)) * ramp(sy, h * .09, h * .16) * (1 - ramp(sy, h * .58, h * .67));
+    if (onStage < .01) continue;
+    ctx.globalAlpha = onStage;
     const width = Math.ceil(ctx.measureText(tag.label).width) + 16;
     const textX = Math.max(12, Math.min(w - width - 12, sx + tag.dx * (portrait ? .54 : 1)));
     const textY = Math.max(h * .175, sy + tag.dy * (portrait ? 1.17 : 1));
@@ -208,4 +213,6 @@ export function paintCampus(ctx: CanvasRenderingContext2D, w: number, h: number,
     ctx.strokeStyle = rgba(LIME,.42 * alpha); ctx.strokeRect(textX+.5,textY-9.5,width-1,19);
     ctx.fillStyle = rgba(PAPER,alpha); ctx.fillText(tag.label,textX+8,textY+.5);
   }
+  ctx.globalAlpha = 1;
+  paintCampusInterfaces(ctx, w, h, p, project, sans);
 }

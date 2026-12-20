@@ -113,3 +113,21 @@ export const CAMPUS_TAGS = [
   { point: [23, 12, -12], label: 'QUIZ 04', from: .39, dx: 41, dy: -28 },
   { point: [1, .2, 8], label: 'GRADE POSTED', from: .59, dx: 46, dy: 16 },
 ] satisfies readonly { point: Point; label: string; from: number; dx: number; dy: number }[];
+
+// Survey lines sit on existing roofs and courtyards, so they stay seated as
+// the camera moves rather than floating in screen space.
+const architecture: Point[][] = [
+  [[-37.5, 10.49, -23], [-37.5, 10.49, -12], [-11, 10.49, -12], [-11, 10.49, -23]],
+  [[-34.65, 14.19, -25.5], [-34.65, 14.19, -16.5], [-21.35, 14.19, -16.5], [-21.35, 14.19, -25.5], [-34.65, 14.19, -25.5]],
+  [[12, 10.19, -13], [28.5, 10.19, -13], [28.5, 10.19, -23]],
+  [[10, 6.83, -9], [33.5, 6.83, -9], [33.5, 6.83, -24]],
+  [[-30.25, 6.28, 12], [-15.75, 6.28, 12], [-15.75, 6.28, 28], [-30.25, 6.28, 28], [-30.25, 6.28, 12]],
+  [[35, 6.08, 8], [45, 6.08, 8], [45, 6.08, 26], [35, 6.08, 26], [35, 6.08, 8]],
+  [[-9, .06, 5], [-9, .06, 22]],
+  [[9, .06, 5], [9, .06, 22]],
+];
+for (let x = -5; x <= 5; x += 2) {
+  architecture.push([[x, .07, 27.7], [x, .07, 30.8]]);
+  architecture.push([[x, .07, 31.5], [x, .07, 33.1]]);
+}
+export const CAMPUS_ARCHITECTURE: readonly (readonly Point[])[] = architecture;
