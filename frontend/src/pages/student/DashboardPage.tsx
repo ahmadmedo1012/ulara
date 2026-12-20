@@ -1280,7 +1280,7 @@ export default function StudentDashboardPage() {
             </div>
           </div>
         </section>
-        <details className="dash-disclosure" open>
+        <details className="dash-disclosure dash-disclosure--grade" open>
           <summary>توزيع الدرجات</summary>
           {/* r351 A2 (Q3): the AVG CourseBar retired — it re-printed the
               «إنجاز المقرّرات» KPI's exact datum one section earlier.

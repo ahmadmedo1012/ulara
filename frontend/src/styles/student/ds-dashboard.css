@@ -173,3 +173,11 @@
     }
   }
 }
+
+/* This summary fills a clipped card. Keep keyboard focus inside the
+   control so the outline survives on all four sides. */
+.content-inner .dash-disclosure--grade > summary:focus-visible {
+  outline: var(--state-focus-ring-width) solid var(--state-focus-ring-color);
+  outline-offset: calc(-1 * (var(--state-focus-ring-width) + var(--state-focus-ring-offset)));
+  box-shadow: none;
+}
