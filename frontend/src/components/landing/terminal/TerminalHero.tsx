@@ -6,16 +6,19 @@ import { ArrowDown } from 'lucide-react';
 
 const ACTS = [
   {
-    label: 'البنية الأكاديمية', title: 'هكذا تُبنى الجامعة', still: .20,
+    label: 'البنية الأكاديمية', title: 'هكذا تُبنى الجامعة', still: .245,
     detail: 'من الجامعة إلى الكلّية والقسم، ومن البرنامج إلى المقرّر الذي يدرسه الطالب.',
+    drawing: 'تنتقل الرسمة من مباني الحرم إلى مخطّط قاعة تدريس مرتبطة بالمقرّر.',
   },
   {
     label: 'تشغيل المقرّر', title: 'هنا يبدأ عمل المقرّر', still: .56,
     detail: 'في كل شُعبة يلتقي المدرّس والطلبة. فيها الجدول والمحاضرات والحضور والمواد والواجبات والامتحانات.',
+    drawing: 'ثلاث رسومات توضّح كيف تربط الشُعبة قاعة التدريس بمواعيد المحاضرات ومواد المقرّر وتسليم الواجبات وتقييمها.',
   },
   {
     label: 'الأدوار والصلاحيات', title: 'أُلارا، نظام تشغيل الجامعة', still: .92,
     detail: 'للطالب نشاطه ونتائجه، وللمدرّس شُعبه، وللإدارة العمليات والتقارير وفق صلاحياتها.',
+    drawing: 'تُظهر الرسمة مسار عمل طالب واحد، وحضور شُعبة مكلّف بها المدرّس، ومؤشّرات مجمّعة للإدارة في نطاقها.',
   },
 ] as const;
 
@@ -31,7 +34,7 @@ export function TerminalHero() {
       <div className="tl-hero-titles tl-frame">
         <h1 id="tl-hero-title" className="tl-visually-hidden">{ACTS[2].title}</h1>
         <div id="tl-hero-description" className="tl-visually-hidden">
-          <ol>{ACTS.map(({ label, detail }) => <li key={label}>{label}: {detail}</li>)}</ol>
+          <ol>{ACTS.map(({ label, detail, drawing }) => <li key={label}>{label}: {detail} {drawing}</li>)}</ol>
         </div>
         {ACTS.map(({ title, label, detail, still }, i) => <div key={title} data-terminal-hero-card className="tl-hero-card" aria-hidden="true">
           <div className="tl-hero-still"><CampusScene progress={still} still /></div>

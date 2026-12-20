@@ -9,12 +9,19 @@
   background: var(--terminal-petrol);
 }
 
+/* More runway per act, without timing scroll or changing the skip link. */
+.tl-hero[data-terminal-hero] { min-block-size: 495svh; }
 .tl-hero-still { display: none; }
+
+@media (max-width: 767px) {
+  .tl-hero[data-terminal-hero] { min-block-size: 450svh; }
+}
 
 /* The campus needs a legibility fade. The later drawings already sit on petrol. */
 .tl-hero .tl-hero-shade { opacity: clamp(0, calc(2 - 4 * var(--terminal-progress)), 1); }
 
 @media (prefers-reduced-motion: reduce) {
+  .tl-hero[data-terminal-hero] { min-block-size: 0; }
   .tl-hero .tl-hero-art, .tl-hero .tl-hero-shade { display: none; }
   .tl-hero .tl-hero-stage { background: var(--terminal-petrol); padding-block-start: clamp(8rem, 17svh, 11rem); }
   .tl-hero .tl-hero-coordinate { display: none; }
@@ -24,7 +31,7 @@
     display: block;
     position: relative;
     inline-size: 100%;
-    block-size: clamp(12rem, 29svh, 19rem);
+    block-size: clamp(15rem, 33svh, 21rem);
     overflow: clip;
   }
 }

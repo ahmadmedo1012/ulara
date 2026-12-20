@@ -1,4 +1,5 @@
 import { lerp, ramp, type XY } from './campus-choreography';
+import { paintStoryStudy } from './campus-story-insets';
 
 // The three drawings use one registration mark (the lime course diamond) and
 // one section bus. The latter is shared context, not a route between accounts.
@@ -31,17 +32,17 @@ const LEVELS = [
   { text: 'المقرّر', code: '05 · CRS', glyph: 'course' },
 ] as const;
 const ENGINE = [
-  { text: 'التدريس', rows: ['المدرّسون', 'الطلبة'], glyph: 'people', code: 'PEOPLE' },
-  { text: 'اللقاءات', rows: ['الجدول والمحاضرات', 'الحضور'], glyph: 'clock', code: 'SESSIONS' },
-  { text: 'التعلّم والتقييم', rows: ['المواد والواجبات', 'الامتحانات'], glyph: 'work', code: 'COURSEWORK' },
+  { text: 'التدريس', rows: ['المدرّسون', 'الطلبة'], glyph: 'people', code: 'PEOPLE', study: 'section' },
+  { text: 'اللقاءات', rows: ['الجدول والمحاضرات', 'الحضور'], glyph: 'clock', code: 'SESSIONS', study: 'schedule' },
+  { text: 'التعلّم والتقييم', rows: ['المواد والواجبات', 'الامتحانات'], glyph: 'work', code: 'COURSEWORK', study: 'coursework' },
 ] as const;
 const ROLES = [
-  { text: 'الطالب', rows: ['نشاطه الدراسي', 'نتائجه الشخصية'], glyph: 'student', code: 'SELF' },
-  { text: 'عضو هيئة التدريس', rows: ['شُعبه المكلّف بها', 'الحضور والتقييم'], glyph: 'teacher', code: 'ASSIGNED' },
-  { text: 'الإدارة', rows: ['عمليات المؤسسة', 'تقارير ضمن الصلاحية'], glyph: 'admin', code: 'INSTITUTION' },
+  { text: 'الطالب', rows: ['نشاطه الدراسي', 'نتائجه الشخصية'], glyph: 'student', code: 'SELF', study: 'personal' },
+  { text: 'عضو هيئة التدريس', rows: ['شُعبه المكلّف بها', 'الحضور والتقييم'], glyph: 'teacher', code: 'ASSIGNED', study: 'assigned' },
+  { text: 'الإدارة', rows: ['عمليات المؤسسة', 'تقارير ضمن الصلاحية'], glyph: 'admin', code: 'INSTITUTION', study: 'institution' },
 ] as const;
 
-export function paintUniversityStory(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, mono: string, sans: string, still: boolean) {
+export function paintUniversityStory(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, mono: string, sans: string, still: boolean, hall?: readonly XY[]) {
   const narrow = w < 570;
   const short = !still && h < 625;
   const kind = p >= 2 / 3 ? 2 : p >= 1 / 3 ? 1 : 0;
@@ -53,7 +54,7 @@ export function paintUniversityStory(ctx: CanvasRenderingContext2D, w: number, h
     ? [36, 94, h - 78]
     : [h * (short ? .24 : narrow ? .235 : .29), h * (short ? .385 : .416) - phase * 8, h * (short ? .535 : .54)];
   const [coreY, busY, leafY] = heights as [number, number, number];
-  const hierarchyY = still ? h * .43 : h * (short ? .265 : narrow ? .266 : .275);
+  const hierarchyY = still ? h * .285 : h * (short ? .265 : narrow ? .266 : .275);
 
   const line = (points: readonly XY[], color = GUIDE, stroke = 1) => {
     ctx.beginPath();
@@ -118,6 +119,27 @@ export function paintUniversityStory(ctx: CanvasRenderingContext2D, w: number, h
   }
 
   const hierarchyAlpha = still ? Number(kind === 0) : 1 - ramp(p, .275, .393);
+  const hallReveal = still ? .97 : ramp(p, .14, .232) * (1 - ramp(p, .275, .364));
+  if (hall?.length === 4 && hallReveal > .01) {
+    ctx.save(); ctx.globalAlpha = hallReveal;
+    const hallCentre = hall.reduce(([ax, ay], [px, py]): XY => [ax + px / 4, ay + py / 4], [0, 0]);
+    const roofX = Math.min(w - 18, Math.max(18, hallCentre[0]));
+    const roofY = Math.min(h * .51, Math.max(hierarchyY + 49, hallCentre[1]));
+    const plateX = centre - (narrow ? span * .21 : span * .26);
+    const plateY = still ? h * .72 : h * (short ? .51 : .534);
+    const studyScale = Math.min(narrow ? .87 : 1.26, still ? .85 : h * .0019);
+    const branchX = centre - 2 * span / LEVELS.length;
+    ctx.setLineDash([3, 4]);
+    line([[branchX, hierarchyY + 42], [branchX, plateY - 8], [plateX - 47 * studyScale, plateY - 8]], MUTED);
+    ctx.setLineDash([]);
+    const closed = [...hall, hall[0]!];
+    trace(closed, still ? 1 : ramp(p, .14, .245), true);
+    trace([[roofX, roofY], [roofX, plateY], [plateX + 48 * studyScale, plateY]], hallReveal, true);
+    cross(roofX, roofY, LIME, 5);
+    paintStoryStudy(ctx, 'section', plateX, plateY, studyScale, 1, still ? 1 : ramp(p, .16, .26));
+    label('قاعة تدريس', plateX, plateY + 26 * studyScale + (narrow ? 10 : 13), narrow ? 11 : 14, false, PAPER);
+    ctx.restore();
+  }
   if (hierarchyAlpha > 0) {
     ctx.globalAlpha = hierarchyAlpha;
     const spacing = span / LEVELS.length;
@@ -160,7 +182,7 @@ export function paintUniversityStory(ctx: CanvasRenderingContext2D, w: number, h
     const network = still ? 1 : ramp(p, .35, .57);
     const heads = [centre + span / 3, centre, centre - span / 3];
     trace([[x, y + (narrow ? 29 : 36)], [centre, busY - 15]], network, true);
-    const transferY = lerp(busY + 20, leafY - 35, phase);
+    const transferY = lerp(busY + 20, Math.min(busY + 31, leafY - 52), phase);
     // The same section branches into academic work or three scoped views.
     trace([[centre, busY + 13], [centre, transferY]], network, true);
     heads.forEach((head, i) => {
@@ -176,10 +198,19 @@ export function paintUniversityStory(ctx: CanvasRenderingContext2D, w: number, h
     const render = (entries: typeof ENGINE | typeof ROLES, role: boolean, opacity: number) => {
       if (opacity < .01) return;
       ctx.globalAlpha = planAlpha * opacity;
-      entries.forEach(({ text, rows, glyph: mark, code }, i) => {
+      entries.forEach(({ text, rows, glyph: mark, code, study }, i) => {
         const cx = heads[i]!;
         const offset = role ? 0 : -6 * phase;
         const ly = leafY + offset;
+        const reveal = still ? 1 : role
+          ? ramp(p, .72 + .022 * i, .88 + .021 * i)
+          : ramp(p, .405 + .027 * i, .551 + .022 * i);
+        // More than a callout: each terminal shows its own process or scoped view.
+        // Fit in the leader's vertical space, keeping the original text below it.
+        const studyTop = transferY + (role ? narrow ? 13 : 17 : 5);
+        const studyBottom = ly - 16;
+        const studyScale = Math.min(narrow ? .87 : 1.24, (width - 9) / 96, (studyBottom - studyTop) / 52);
+        paintStoryStudy(ctx, study, cx, (studyTop + studyBottom) / 2, studyScale, reveal, reveal);
         const small = narrow && w < 350;
         const top = ly - 12, bottom = ly + (still ? 69 : 80);
         const l = cx - width / 2, r = cx + width / 2;

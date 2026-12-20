@@ -25,6 +25,9 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await page.evaluate(() => document.fonts.ready.then(() => true));
     await expect(hero.getByRole('heading', { level: 1 })).toHaveText(titles[2]);
     await expect(hero.locator('#tl-hero-description li')).toHaveCount(3);
+    // The extra visual beats have a longer sticky runway, not a timer.
+    const runway = await hero.evaluate((element) => (element.clientHeight - innerHeight) / innerHeight);
+    expect(runway).toBeGreaterThanOrEqual(viewport.width < 768 ? 3.49 : 3.94);
     const mobile = viewport.width < 640;
     const canvas = hero.locator('[data-terminal-campus-scene="scroll"]');
     expect(await canvas.evaluate((element: HTMLCanvasElement) => element.width / element.clientWidth))
@@ -61,6 +64,7 @@ test('reduced motion exposes a different static picture and readable copy for ev
   await page.goto('/');
   const hero = page.locator('[data-terminal-hero]');
   await expect(hero.locator('.tl-hero-stage')).toHaveCSS('position', 'relative');
+  expect(await hero.evaluate((element) => element.clientHeight / innerHeight)).toBeLessThan(2.5);
   await expect(hero.locator('[data-terminal-campus-scene="scroll"]')).toBeHidden();
   await page.evaluate(() => document.fonts.ready.then(() => true));
   const cards = hero.locator('[data-terminal-hero-card]');
@@ -77,4 +81,41 @@ test('reduced motion exposes a different static picture and readable copy for ev
   }
   expect(new Set(hashes).size).toBe(3);
   await expect(hero).not.toHaveAttribute('data-terminal-hero-ready');
+  await expect(hero.locator('#tl-hero-description li')).toHaveText([/مخطّط قاعة تدريس/, /مواعيد المحاضرات/, /مؤشّرات مجمّعة/]);
+});
+
+
+test('the three course studies and each role lens become visible during the same mobile chapter', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const hero = page.locator('[data-terminal-hero]');
+  await expect(hero).toHaveAttribute('data-terminal-hero-ready', '');
+  const canvas = hero.locator('[data-terminal-campus-scene="scroll"]');
+  const active = hero.locator('[data-terminal-hero-title][data-active="true"]');
+  const ink = async (fraction: number, chapter: string, row: number) => {
+    await hero.evaluate((element, to) => window.scrollTo({
+      top: scrollY + element.getBoundingClientRect().top + (element.clientHeight - innerHeight) * to,
+      behavior: 'instant',
+    }), fraction);
+    await expect(active).toHaveText(chapter);
+    return async () => canvas.evaluate((el: HTMLCanvasElement, y) => {
+      const ctx = el.getContext('2d')!;
+      const ratio = el.width / el.clientWidth;
+      // Samples sit inside the studies, clear of the guide-line intersections.
+      return [74, 195, 316].map((cx) => {
+        const pixels = ctx.getImageData(Math.round((cx - 31) * ratio), Math.round(y * ratio), Math.round(62 * ratio), Math.round(19 * ratio)).data;
+        let lime = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (pixels[i]! > 90 && pixels[i + 1]! > 140 && pixels[i + 2]! < 85) lime++;
+        }
+        return lime;
+      });
+    }, row);
+  };
+  for (const [start, end, chapter, row] of [[.39, .59, titles[1], 400], [.717, .94, titles[2], 401]] as const) {
+    await expect.poll(await ink(start, chapter, row)).toEqual([0, 0, 0]);
+    const revealed = await ink(end, chapter, row);
+    await expect.poll(async () => (await revealed()).every((n) => n >= 3)).toBe(true);
+  }
 });
