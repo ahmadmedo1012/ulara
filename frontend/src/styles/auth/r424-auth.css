@@ -149,17 +149,17 @@
   flex: none;
 }
 .p369 .p369-t5 .auth-step[data-state='current'] .auth-step-dot {
-  border-color: var(--w-amber-deep);
-  color: var(--w-amber-deep);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-amber-soft) 62%, transparent);
+  border-color: var(--terminal-focus);
+  color: var(--terminal-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--terminal-selected) 62%, transparent);
 }
 .p369 .p369-t5 .auth-step[data-state='done'] .auth-step-dot {
-  background: var(--w-amber-deep);
-  border-color: var(--w-amber-deep);
-  color: var(--w-surface);
+  background: var(--terminal-action);
+  border-color: var(--terminal-focus);
+  color: var(--terminal-action-ink);
 }
 .p369 .p369-t5 .auth-step[data-state='current'] {
-  color: var(--w-amber-text);
+  color: var(--terminal-focus);
   font-weight: var(--fw-semibold);
 }
 /* the connector between the seats — fills amber once step 2 opens */
@@ -173,7 +173,7 @@
   transition: background-color var(--w-dur-base) var(--w-ease-out);
 }
 .p369 .p369-t5 .auth-steps[data-step='2'] .auth-step + .auth-step::before {
-  background: var(--w-amber-deep);
+  background: var(--terminal-focus);
 }
 
 /* ── 2 · masked slide between steps + the field cascade ──
@@ -263,7 +263,7 @@
 .fp-sent-message .auth-success-check {
   vertical-align: -5px;
   margin-inline-end: var(--sp-2);
-  color: var(--w-amber-deep);
+  color: var(--terminal-focus);
 }
 .auth-success-seal {
   display: grid;
@@ -271,9 +271,9 @@
   inline-size: 56px;
   block-size: 56px;
   border-radius: 50%;
-  border: 1.5px solid var(--w-amber-deep);
-  background: color-mix(in srgb, var(--w-amber-soft) 45%, transparent);
-  color: var(--w-amber-deep);
+  border: 1.5px solid var(--terminal-focus);
+  background: color-mix(in srgb, var(--terminal-selected) 45%, transparent);
+  color: var(--terminal-focus);
   margin-block-end: var(--sp-3);
   animation: r424-auth-msg-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
 }

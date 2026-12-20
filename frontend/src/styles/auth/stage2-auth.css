@@ -11,7 +11,7 @@
 .p369 .auth-card {
   position: relative;
   border: 1px solid var(--w-line-strong);
-  border-radius: var(--w-r-md);
+  border-radius: var(--terminal-radius-card);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
@@ -22,11 +22,11 @@
   inline-size: var(--w-s8);
   block-size: var(--w-s1);
   margin-block-end: var(--w-s2);
-  background: var(--w-amber);
+  background: var(--terminal-action);
   border-radius: var(--w-r-pill);
 }
 .p369 .auth-meta {
-  color: var(--w-amber-text);
+  color: var(--terminal-focus);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0; /* Arabic meta — never tracked */
 }
@@ -40,11 +40,11 @@
 
 /* ── fields: instrument seats (focus/error states untouched) ─────── */
 .p369 .auth-input {
-  border-color: var(--w-line-strong);
-  border-radius: var(--w-r-sm);
+  border-color: var(--terminal-control-border);
+  border-radius: var(--terminal-radius-control);
 }
 .p369 .auth-submit {
-  border-radius: var(--w-r-md);
+  border-radius: var(--terminal-radius-control);
 }
 
 /* ── role choices + step dots: squared, tabular indices ──────────── */
@@ -59,7 +59,7 @@
 }
 
 .p369 .role-card-index {
-  color: var(--w-amber-text);
+  color: var(--terminal-focus);
   font-variant-numeric: tabular-nums;
 }
 .p369 .auth-step-dot {
