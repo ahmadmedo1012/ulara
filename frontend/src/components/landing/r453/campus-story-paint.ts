@@ -114,8 +114,11 @@ export function paintUniversityStory(ctx: CanvasRenderingContext2D, w: number, h
     ctx.globalAlpha = open;
     const step = narrow || compact ? 17 : 30;
     // Orthogonal section register. Side notches indicate its drafting bounds.
-    ctx.fillStyle = 'rgba(5,36,36,.77)';
+    ctx.save();
+    ctx.globalAlpha *= .77;
+    ctx.fillStyle = PETROL;
     ctx.fillRect(left, top, planWidth, depth);
+    ctx.restore();
     ctx.save();
     ctx.beginPath(); ctx.rect(left, top, planWidth, depth); ctx.clip();
     for (let y = top; y <= bottom; y += step) line([[left, y], [right, y]], 'rgba(240,240,240,.075)');
