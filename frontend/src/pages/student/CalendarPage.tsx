@@ -407,7 +407,7 @@ export default function StudentCalendarPage() {
   // ── Loading / error shells (the shared States grammar) ──────────
   if (enrollments.isPending || dash.isPending || exams.isPending) {
     return (
-      <div className="r319s-page">
+      <div className="r319s-page student-calendar-page">
       <PageFrame width="default">
         <PageHeader icon={CalendarDays} eyebrow="طلاب الجامعة" title="التقويم الأكاديمي" description="جارٍ جمع مواعيدك…" />
         {/* R359 — the pending mirror holds the SAME framed month sheet
@@ -430,7 +430,7 @@ export default function StudentCalendarPage() {
   if (enrollments.isError || dash.isError || exams.isError) {
     const failed = enrollments.isError ? enrollments : dash.isError ? dash : exams;
     return (
-      <div className="r319s-page">
+      <div className="r319s-page student-calendar-page">
       <PageFrame width="default">
         <PageHeader icon={CalendarDays} eyebrow="طلاب الجامعة" title="التقويم الأكاديمي" />
         <SheetSection title="مواعيد الشهر">
@@ -459,8 +459,7 @@ export default function StudentCalendarPage() {
   const nextEvent = nextUpcomingEvent(events, todayKey);
 
   /* r405 W1 — the mode switcher row: the tablist (three views) + the
-   * mode's own honest totals, sitting between the KPI band and the
-   * sheet (a metadata row, not a card). */
+   * view controls docked directly onto the calendar sheet. */
   const modeTabs = (
     <div className="cal-mode-row">
       <div className="tabs cal-mode-tabs" role="tablist" aria-label="أوضاع التقويم" onKeyDown={onModeTabsKeyDown}>
@@ -513,7 +512,7 @@ export default function StudentCalendarPage() {
   );
 
   return (
-    <div className="r319s-page">
+    <div className="r319s-page student-calendar-page">
     <PageFrame width="default">
       <PageHeader icon={CalendarDays}
         eyebrow="طلاب الجامعة"
@@ -530,38 +529,6 @@ export default function StudentCalendarPage() {
             التزامات اليوم
           </Link>
         }
-      />
-
-      {/* R359 — the KPI band: every numeral derives from the live
-          payloads (enrollments · in-month events · exam windows · the
-          agenda's assignments). The days-with-events count survives as
-          the EVENTS cell's delta (countAr for assistive tech). */}
-      <KpiBand
-        items={[
-          {
-            label: 'مقرّرات مسجّلة هذا الفصل',
-            value: enrollments.data?.length ?? 0,
-          },
-          {
-            label: mode === 'month'
-              ? 'مواعيد في الشهر المعروض'
-              : mode === 'week'
-                ? 'مواعيد في الأسبوع المعروض'
-                : 'مواعيد في الأجندة',
-            value: mode === 'month' ? monthEventTotal : mode === 'week' ? weekEventTotal : agendaEventTotal,
-            delta: mode === 'month' && monthEventCount > 0
-              ? countAr(monthEventCount, ['يوم واحد له مواعيد', 'يومان لهما مواعيد', 'أيام لها مواعيد', 'يوماً له مواعيد'])
-              : undefined,
-          },
-          {
-            label: 'نوافذ اختبارات مفتوحة',
-            value: exams.data?.length ?? 0,
-          },
-          {
-            label: 'واجبات في أجندة الأسبوع',
-            value: dash.data?.agenda?.assignments.length ?? 0,
-          },
-        ]}
       />
 
       {/* r425 FS5 — «التالي»: the nearest upcoming commitment as one
@@ -865,6 +832,37 @@ export default function StudentCalendarPage() {
           </div>
         )}
       </SheetSection>
+
+      {/* The figures describe the calendar above. Keep them out of the
+          way of the next commitment and the calendar controls. */}
+      <KpiBand
+        label="ملخّص التقويم"
+        items={[
+          {
+            label: 'مقرّرات مسجّلة هذا الفصل',
+            value: enrollments.data?.length ?? 0,
+          },
+          {
+            label: mode === 'month'
+              ? 'مواعيد في الشهر المعروض'
+              : mode === 'week'
+                ? 'مواعيد في الأسبوع المعروض'
+                : 'مواعيد في الأجندة',
+            value: mode === 'month' ? monthEventTotal : mode === 'week' ? weekEventTotal : agendaEventTotal,
+            delta: mode === 'month' && monthEventCount > 0
+              ? countAr(monthEventCount, ['يوم واحد له مواعيد', 'يومان لهما مواعيد', 'أيام لها مواعيد', 'يوماً له مواعيد'])
+              : undefined,
+          },
+          {
+            label: 'نوافذ اختبارات مفتوحة',
+            value: exams.data?.length ?? 0,
+          },
+          {
+            label: 'واجبات في أجندة الأسبوع',
+            value: dash.data?.agenda?.assignments.length ?? 0,
+          },
+        ]}
+      />
     </PageFrame>
     </div>
   );

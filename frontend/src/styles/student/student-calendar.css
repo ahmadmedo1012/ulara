@@ -236,8 +236,8 @@
 }
 
 /* ── r425 FS5 — next-event strip + legend filters + day kind-mix ───
-   The nearest upcoming commitment as one calm link row under the
-   KPI band (Google Calendar's next read); the legend chips become
+   The nearest upcoming commitment as one calm link row before the
+   calendar controls; the legend chips become
    toggle filters for the day detail; multi-kind days spell their
    mix in words under the detail head. Token ink only; the amber
    stays the ONE header CTA. */
@@ -294,6 +294,45 @@
   color: var(--text-secondary);
   white-space: nowrap;
 }
+@media (max-width: 600px) {
+  .student-calendar-page .pf-page-header-main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--sp-3);
+  }
+
+  .student-calendar-page .pf-page-desc {
+    font-size: var(--w-fs-body);
+    line-height: var(--lh-base);
+  }
+
+  .student-calendar-page .pf-page-actions { grid-column: 1 / -1; }
+
+  .cal-next-strip {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: var(--sp-1) var(--sp-2);
+    margin-block-end: 0;
+  }
+
+  .cal-next-strip .cal-next-title {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-inline-size: 0;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font-weight: var(--fw-semibold);
+    color: var(--text);
+  }
+
+  .cal-next-strip .cal-next-when {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 .cal-legend-btn {
   cursor: pointer;
   font: inherit;
