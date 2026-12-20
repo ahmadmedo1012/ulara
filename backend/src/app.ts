@@ -134,7 +134,7 @@ const FRONTEND_DIST = path.resolve(__dirname, '..', '..', 'frontend', 'dist');
  * (dark #282828 / light #F6F6EE — the warm vintage paper, owner
  * decision; audits/evidence/r313/reference/digest.json); the metas and
  * the boot plate moved with it. */
-const THEME_BOOTSTRAP_SHA256 = '4Om1I3BlS9UUQJIITI1NzjnQfgLVkWv9R524O/ZlMK8='; /* r397 — the boot plate and the theme-color metas re-keyed to the engraved paper ground (#FBF6EC light · #141126 dark) — r401 world re-key; the gate logic is unchanged */
+const THEME_BOOTSTRAP_SHA256 = 'R2hVHzJqBGC8pGg9wV2cEqk5ksJFPyAIS9IQpPDqVkA='; /* r397 — the boot plate and the theme-color metas re-keyed to the engraved paper ground (#FBF6EC light · #141126 dark) — r401 world re-key; the gate logic is unchanged */
 /* r188: pin refreshed — the JSON-LD block now describes the INDEPENDENT
  * platform alone (WebSite node; the retired pre-ULARA university
  * `about` node is gone — the only demo-data story is the labeled neutral

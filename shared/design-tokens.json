@@ -1,277 +1,327 @@
 {
   "name": "ulara-ds",
   "version": 5,
-  "$doc": "R450 measured: paper #f5f5ed, ink #282828, ONE orange accent #fa3600, sharp corners, flat, Lenis/GSAP motion.",
+  "$doc": "ULARA Terminal identity: petrol #052424, lime #ABFF02, white and neutral gray. Orange is reserved for warnings.",
   "color": {
     "brand": {
-      "$doc": "R450 measured: paper #f5f5ed, ink #282828, ONE orange accent #fa3600.",
-      "paper": "#f5f5ed",
-      "ink": "#282828",
-      "warmInk": "#282828",
-      "primary": "#fa3600",
-      "primaryDark": "#c43e16",
-      "white": "#ffffff",
-      "warmAccent": "#c43e16"
+      "$doc": "ULARA Terminal identity: petrol #052424, lime #ABFF02, white and neutral gray. Orange is reserved for warnings.",
+      "paper": "#FFFFFF",
+      "ink": "#052424",
+      "warmInk": "#052424",
+      "primary": "#ABFF02",
+      "primaryDark": "#052424",
+      "white": "#FFFFFF",
+      "warmAccent": "#ABFF02"
     },
     "neutral": {
-      "$doc": "world canon poles re-derived (r401): light = paper family #FFFFFF/#FBF6EC/#F4ECDC/#EBE0CB + sRGB-linear ink mixes; dark = #141126 ground, surfaces #1F1A3A→#252045, paper ink #F5EFE2 (12.4:1 criterion), muted #9A94B3 (6.38:1).",
+      "$doc": "ULARA Terminal identity: petrol #052424, lime #ABFF02, white and neutral gray. Orange is reserved for warnings.",
       "light": {
-        "0": "#ffffff",
-        "50": "#f5f5ed",
-        "100": "#e2e2d9",
-        "150": "#e2e2d9",
-        "200": "#dddddd",
-        "300": "#d4d4cc",
-        "400": "#b3b3af",
-        "500": "#72726f",
-        "700": "#626260",
-        "800": "#414140",
-        "900": "#282828"
+        "0": "#FFFFFF",
+        "50": "#F0F0F0",
+        "100": "#DDDDDD",
+        "150": "#DDDDDD",
+        "200": "#C2C2C2",
+        "300": "#C2C2C2",
+        "400": "#7F7F7F",
+        "500": "#62655E",
+        "700": "#454742",
+        "800": "#052424",
+        "900": "#000000"
       },
       "dark": {
-        "0": "#282828",
-        "50": "#1a1a1a",
-        "100": "#1f1f1f",
-        "150": "#1f1f1f",
-        "200": "#2a2a2a",
-        "300": "#414140",
-        "400": "#626260",
-        "500": "#9a9a96",
-        "700": "#b3b3af",
-        "800": "#d4d4cc",
-        "900": "#f5f5ed"
+        "0": "#102F2F",
+        "50": "#052424",
+        "100": "#102F2F",
+        "150": "#102F2F",
+        "200": "#193535",
+        "300": "#454742",
+        "400": "#7F7F7F",
+        "500": "#C2C2C2",
+        "700": "#DDDDDD",
+        "800": "#F0F0F0",
+        "900": "#FFFFFF"
       }
     },
     "triad": {
       "lavender": {
         "light": {
-          "bg": "#EDE7F7",
-          "ink": "#6B4FA8",
-          "deep": "#412F6E"
+          "bg": "#F0F0F0",
+          "ink": "#454742",
+          "deep": "#052424"
         },
         "dark": {
-          "bg": "#2A2350",
-          "ink": "#B49BF5",
-          "deep": "#DED2FF"
+          "bg": "#0B2929",
+          "ink": "#DDDDDD",
+          "deep": "#FFFFFF"
         }
       },
       "mint": {
         "light": {
-          "bg": "#DDF3E8",
-          "ink": "#1F8F5F",
-          "deep": "#14684A"
+          "bg": "#EBF9D3",
+          "ink": "#052424",
+          "deep": "#052424"
         },
         "dark": {
-          "bg": "#123626",
-          "ink": "#5CCB98",
-          "deep": "#7FE0B4"
+          "bg": "#193C2A",
+          "ink": "#ABFF02",
+          "deep": "#ABFF02"
         }
       },
       "sky": {
         "light": {
-          "bg": "#E4E9FF",
-          "ink": "#2540D9",
-          "deep": "#1B2FA8"
+          "bg": "#EBF9D3",
+          "ink": "#052424",
+          "deep": "#052424"
         },
         "dark": {
-          "bg": "#232A5C",
-          "ink": "#8AA0FF",
-          "deep": "#B9C4FF"
+          "bg": "#193C2A",
+          "ink": "#ABFF02",
+          "deep": "#ABFF02"
         }
       },
       "peach": {
         "light": {
-          "bg": "#FAE5DC",
-          "ink": "#A8522F",
-          "deep": "#6F2F17"
+          "bg": "#F9EDE7",
+          "ink": "#722C15",
+          "deep": "#722C15"
         },
         "dark": {
-          "bg": "#3E2320",
-          "ink": "#FF9B7C",
-          "deep": "#FFC8B8"
+          "bg": "#402B24",
+          "ink": "#FFAE93",
+          "deep": "#FFAE93"
         }
       },
       "copper": {
         "light": {
-          "bg": "#FDE8C4",
-          "ink": "#B8680A",
-          "deep": "#7E4704"
+          "bg": "#F9EDE7",
+          "ink": "#722C15",
+          "deep": "#722C15"
         },
         "dark": {
-          "bg": "#3A2A10",
-          "ink": "#F5A93A",
-          "deep": "#FFB55C"
+          "bg": "#402B24",
+          "ink": "#FFAE93",
+          "deep": "#FFAE93"
         }
       },
       "yellow": {
         "light": {
-          "bg": "#FDE8C4",
-          "ink": "#8A4E05",
-          "deep": "#7E4704"
+          "bg": "#F9EDE7",
+          "ink": "#722C15",
+          "deep": "#722C15"
         },
         "dark": {
-          "bg": "#3A2A10",
-          "ink": "#F29A1F",
-          "deep": "#F29A1F"
+          "bg": "#402B24",
+          "ink": "#FFAE93",
+          "deep": "#FFAE93"
         }
       },
       "rose": {
         "light": {
-          "bg": "#FBE3E1",
-          "ink": "#C23A3A",
-          "deep": "#9E2F2F"
+          "bg": "#F9EDE7",
+          "ink": "#722C15",
+          "deep": "#722C15"
         },
         "dark": {
-          "bg": "#3D1D1D",
-          "ink": "#F0807F",
-          "deep": "#FFB3B2"
+          "bg": "#402B24",
+          "ink": "#FFAE93",
+          "deep": "#FFAE93"
         }
       },
       "sand": {
         "light": {
-          "bg": "#E9F1D8",
-          "ink": "#5D7C33",
-          "deep": "#36521C"
+          "bg": "#EBF9D3",
+          "ink": "#052424",
+          "deep": "#052424"
         },
         "dark": {
-          "bg": "#26301C",
-          "ink": "#B7D77E",
-          "deep": "#DCEEBB"
+          "bg": "#193C2A",
+          "ink": "#ABFF02",
+          "deep": "#ABFF02"
         }
       },
       "grey": {
         "light": {
-          "bg": "#F4ECDC",
-          "ink": "#4B4768",
-          "deep": "#1E1A3C"
+          "bg": "#F0F0F0",
+          "ink": "#454742",
+          "deep": "#052424"
         },
         "dark": {
-          "bg": "#252045",
-          "ink": "#CFC8D8",
-          "deep": "#F5EFE2"
+          "bg": "#0B2929",
+          "ink": "#DDDDDD",
+          "deep": "#FFFFFF"
         }
       },
       "royal": {
         "light": {
-          "bg": "#E4E9FF",
-          "ink": "#2540D9",
-          "deep": "#1B2FA8"
+          "bg": "#EBF9D3",
+          "ink": "#052424",
+          "deep": "#052424"
         },
         "dark": {
-          "bg": "#232A5C",
-          "ink": "#8AA0FF",
-          "deep": "#B9C4FF"
+          "bg": "#193C2A",
+          "ink": "#ABFF02",
+          "deep": "#ABFF02"
         }
       },
-      "$doc": "world canon (r401 re-key): sky/royal = the royal link family (#2540D9 light 7.6:1 on paper / #8AA0FF dark 8.4:1), mint = the ok success family (#1F8F5F 5.0:1), yellow = the amber text family (#8A4E05 6.1:1), rose = danger (#C23A3A), grey/sand/lavender/peach stay the calm/decorative register re-seated on the paper+ink poles. Every ink-on-paper and deep-on-bg pair carries the canon AA."
+      "$doc": "Compatibility family names; colors derive from petrol, lime, neutral and alert orange."
     },
     "semantic": {
       "light": {
         "bg": "paper.2",
         "surface": "paper.0",
         "surface1": "paper.0",
-        "surface2": "paper.2",
+        "surface2": "paper.1",
         "surface3": "paper.3",
         "bgSoft": "surface2",
         "surfaceElevated": "paper.0",
-        "text": "#282828",
-        "textStrong": "#282828",
-        "textSecondary": "#414140",
-        "textMuted": "#626260",
-        "textFaint": "#72726f",
-        "textOnAccent": "#ffffff",
-        "textOnDark": "#f5f5ed",
-        "border": "#b3b3af",
-        "borderStrong": "#a0a09a",
-        "rule": "#b3b3af",
-        "ruleStrong": "#a0a09a",
-        "accent": "#fa3600",
-        "accentHover": "#f15534",
-        "accentHoverFg": "#ffffff",
-        "accentSoft": "#fde0d6",
-        "accentStrong": "#a32400",
-        "accentFg": "#ffffff",
-        "accentInk": "#c43e16",
-        "success": "#1F8F5F",
-        "successSoft": "#DDF3E8",
-        "successInk": "#14684A",
-        "warning": "#F29A1F",
-        "warningSoft": "#FDE8C4",
-        "warningInk": "#8A4E05",
-        "danger": "#C23A3A",
-        "dangerSoft": "#FBE3E1",
-        "dangerInk": "#9E2F2F",
+        "text": "#052424",
+        "textStrong": "#052424",
+        "textSecondary": "#454742",
+        "textMuted": "#62655E",
+        "textFaint": "#62655E",
+        "textOnAccent": "#052424",
+        "textOnDark": "#FFFFFF",
+        "border": "#7F7F7F",
+        "borderStrong": "#7F7F7F",
+        "rule": "#C2C2C2",
+        "ruleStrong": "#7F7F7F",
+        "accent": "#ABFF02",
+        "accentHover": "#9AE500",
+        "accentHoverFg": "#052424",
+        "accentSoft": "#EBF9D3",
+        "accentStrong": "#052424",
+        "accentFg": "#052424",
+        "accentInk": "#052424",
+        "success": "#052424",
+        "successSoft": "#EBF9D3",
+        "successInk": "#052424",
+        "warning": "#FB6B3C",
+        "warningSoft": "#F9EDE7",
+        "warningInk": "#722C15",
+        "danger": "#722C15",
+        "dangerSoft": "#F9EDE7",
+        "dangerInk": "#722C15",
         "dangerFg": "#FFFFFF",
-        "info": "#2540D9",
-        "infoSoft": "#E4E9FF",
-        "infoInk": "#2540D9",
+        "info": "#052424",
+        "infoSoft": "#EBF9D3",
+        "infoInk": "#052424",
         "brand": "accent",
-        "gold": "#B8680A",
-        "goldInk": "#8A4E05",
+        "gold": "#ABFF02",
+        "goldInk": "#052424",
         "primary": "accent",
         "primaryFg": "accentFg",
-        "inkStroke": "#282828",
-        "hullInk": "#282828",
-        "frameBase": "#282828"
+        "inkStroke": "#052424",
+        "hullInk": "#052424",
+        "frameBase": "#FFFFFF",
+        "terminalWhite": "#FFFFFF",
+        "terminalDirty": "#F0F0F0",
+        "terminalLightGray": "#DDDDDD",
+        "terminalGray": "#C2C2C2",
+        "terminalDarkGray": "#7F7F7F",
+        "terminalDeepGray": "#454742",
+        "terminalBlack": "#000000",
+        "terminalPetrol": "#052424",
+        "terminalLime": "#ABFF02",
+        "terminalOrange": "#FB6B3C",
+        "terminalCanvas": "#FFFFFF",
+        "terminalPanel": "#FFFFFF",
+        "terminalRaised": "#F0F0F0",
+        "terminalInset": "#F0F0F0",
+        "terminalInk": "#052424",
+        "terminalSecondary": "#454742",
+        "terminalMuted": "#62655E",
+        "terminalControlBorder": "#7F7F7F",
+        "terminalAction": "#ABFF02",
+        "terminalActionHover": "#9AE500",
+        "terminalActionInk": "#052424",
+        "terminalFocus": "#052424",
+        "terminalSelected": "#EBF9D3",
+        "terminalWarningFill": "#F9EDE7",
+        "terminalWarningInk": "#722C15"
       },
       "dark": {
         "bg": "paper.2",
         "surface": "paper.0",
         "surface1": "paper.0",
         "surface2": "paper.1",
-        "surface3": "paper.4",
+        "surface3": "paper.3",
         "bgSoft": "surface2",
-        "surfaceElevated": "surface2",
-        "text": "#f5f5ed",
-        "textStrong": "#f5f5ed",
-        "textSecondary": "#b3b3af",
-        "textMuted": "#9a9a96",
-        "textFaint": "#9a9a96",
-        "textOnAccent": "#ffffff",
-        "textOnDark": "#f5f5ed",
-        "border": "#414140",
-        "borderStrong": "#626260",
-        "rule": "#414140",
-        "ruleStrong": "#626260",
-        "accent": "#f15534",
-        "accentHover": "#fa3600",
-        "accentHoverFg": "#ffffff",
-        "accentSoft": "#2a1510",
-        "accentStrong": "#fa3600",
-        "accentFg": "#ffffff",
-        "accentInk": "#f15534",
-        "success": "#5CCB98",
-        "successSoft": "#123626",
-        "successInk": "#7FE0B4",
-        "warning": "#F5A93A",
-        "warningSoft": "#3A2A10",
-        "warningInk": "#F29A1F",
-        "danger": "#F0807F",
-        "dangerSoft": "#3D1D1D",
-        "dangerInk": "#FFB3B2",
-        "dangerFg": "#141126",
-        "info": "#8AA0FF",
-        "infoSoft": "#232A5C",
-        "infoInk": "#8AA0FF",
+        "surfaceElevated": "paper.0",
+        "text": "#FFFFFF",
+        "textStrong": "#FFFFFF",
+        "textSecondary": "#DDDDDD",
+        "textMuted": "#C2C2C2",
+        "textFaint": "#C2C2C2",
+        "textOnAccent": "#052424",
+        "textOnDark": "#FFFFFF",
+        "border": "#C2C2C2",
+        "borderStrong": "#C2C2C2",
+        "rule": "#454742",
+        "ruleStrong": "#C2C2C2",
+        "accent": "#ABFF02",
+        "accentHover": "#9AE500",
+        "accentHoverFg": "#052424",
+        "accentSoft": "#193C2A",
+        "accentStrong": "#ABFF02",
+        "accentFg": "#052424",
+        "accentInk": "#ABFF02",
+        "success": "#ABFF02",
+        "successSoft": "#193C2A",
+        "successInk": "#ABFF02",
+        "warning": "#FB6B3C",
+        "warningSoft": "#402B24",
+        "warningInk": "#FFAE93",
+        "danger": "#FFAE93",
+        "dangerSoft": "#402B24",
+        "dangerInk": "#FFAE93",
+        "dangerFg": "#052424",
+        "info": "#ABFF02",
+        "infoSoft": "#193C2A",
+        "infoInk": "#ABFF02",
         "brand": "accent",
-        "gold": "#EDB74C",
-        "goldInk": "#FCD34D",
+        "gold": "#ABFF02",
+        "goldInk": "#ABFF02",
         "primary": "accent",
         "primaryFg": "accentFg",
-        "inkStroke": "#f5f5ed",
-        "hullInk": "#f5f5ed",
-        "frameBase": "#1a1a1a"
+        "inkStroke": "#FFFFFF",
+        "hullInk": "#FFFFFF",
+        "frameBase": "#052424",
+        "terminalWhite": "#FFFFFF",
+        "terminalDirty": "#F0F0F0",
+        "terminalLightGray": "#DDDDDD",
+        "terminalGray": "#C2C2C2",
+        "terminalDarkGray": "#7F7F7F",
+        "terminalDeepGray": "#454742",
+        "terminalBlack": "#000000",
+        "terminalPetrol": "#052424",
+        "terminalLime": "#ABFF02",
+        "terminalOrange": "#FB6B3C",
+        "terminalCanvas": "#052424",
+        "terminalPanel": "#102F2F",
+        "terminalRaised": "#193535",
+        "terminalInset": "#0B2929",
+        "terminalInk": "#FFFFFF",
+        "terminalSecondary": "#DDDDDD",
+        "terminalMuted": "#C2C2C2",
+        "terminalControlBorder": "#C2C2C2",
+        "terminalAction": "#ABFF02",
+        "terminalActionHover": "#9AE500",
+        "terminalActionInk": "#052424",
+        "terminalFocus": "#ABFF02",
+        "terminalSelected": "#193C2A",
+        "terminalWarningFill": "#402B24",
+        "terminalWarningInk": "#FFAE93"
       },
-      "$doc": "world canon (r401 re-key): ACCENT = the ONE amber signal — light #F29A1F carries the theme-stable on-amber ink #1E1A3C (--w-ink-on-amber; the canon fill law), #B8680A the pressed/hover deep; dark #F5A93A / #C9801A. accentInk = accentStrong = --w-amber-text (#8A4E05 light / #F29A1F dark — the AA text register r183 pins) (#8A4E05 light 6.1:1 / #F29A1F dark 8.28:1). success = --w-ok family + --w-ok-text; warning rides the amber text seats; danger #C23A3A white-labelled light / #F0807F ink-labelled dark; info/link = royal #2540D9/#8AA0FF (links+info only). Muted/faint = --w-ink-3 (#66627F light 5.4:1, #9A94B3 dark 6.38:1). borders = the ink hairlines as sRGB-linear mixes of the poles."
+      "$doc": "ULARA Terminal identity: petrol #052424, lime #ABFF02, white and neutral gray. Orange is reserved for warnings."
     },
     "mobile": {
       "surfaceHover": {
-        "light": "neutral.150",
-        "dark": "neutral.100"
+        "light": "paper.3",
+        "dark": "paper.3"
       },
       "overlay": {
-        "light": "neutral.0",
-        "dark": "neutral.0"
+        "light": "paper.1",
+        "dark": "paper.1"
       }
     },
     "tones": {
@@ -286,34 +336,34 @@
       ]
     },
     "tiers": {
-      "BRONZE": "#72726f",
-      "SILVER": "#b3b3af",
-      "GOLD": "#B8680A",
-      "PLATINUM": "#fa3600",
-      "$doc": "R450 neutral + orange"
+      "BRONZE": "#62655E",
+      "SILVER": "#7F7F7F",
+      "GOLD": "#052424",
+      "PLATINUM": "#ABFF02",
+      "$doc": "Achievement uses intensity, shape and text, not extra accent families."
     },
     "webAliases": {
       "c-coral-bg": "var(--c-peach-bg)",
       "c-coral-ink": "var(--c-peach-ink)",
       "c-coral-deep": "var(--c-peach-deep)"
     },
-    "$doc": "world canon «الورق والحبر والكهرمان» (r401 re-key of the r397 crimson era): warm paper #FBF6EC ground, ink #1E1A3C text, ONE amber signal #F29A1F whose fills always carry ink text, amber-deep #B8680A for glyph/hover AA, royal #2540D9 for links/info only, ok #1F8F5F / danger #C23A3A. Night: #141126 ground with the cream-paper ink #F5EFE2. Source of truth for web + mobile; the runtime web sheets ride world-contract.css + world-aliases.css on top.",
+    "$doc": "ULARA Terminal identity: petrol #052424, lime #ABFF02, white and neutral gray. Orange is reserved for warnings.",
     "paper": {
       "light": {
-        "0": "#ffffff",
-        "1": "#f5f5ed",
-        "2": "#f5f5ed",
-        "3": "#e2e2d9",
-        "4": "#dddddd"
+        "0": "#FFFFFF",
+        "1": "#F0F0F0",
+        "2": "#FFFFFF",
+        "3": "#F0F0F0",
+        "4": "#F0F0F0"
       },
       "dark": {
-        "0": "#282828",
-        "1": "#1a1a1a",
-        "2": "#1a1a1a",
-        "3": "#414140",
-        "4": "#141414"
+        "0": "#102F2F",
+        "1": "#193535",
+        "2": "#052424",
+        "3": "#0B2929",
+        "4": "#193535"
       },
-      "$doc": "world-contract.css poles verbatim (r405 parity fix): --w-surface/-2 and the paper family the contract defines; the semantic surface seats re-point here so the mobile twin equals the css contract (web-parity test)."
+      "$doc": "Theme-aware operational surfaces."
     }
   },
   "spacing": {
@@ -361,14 +411,14 @@
     }
   },
   "radius": {
-    "$doc": "R450: sharp panels, 4px focus rings, pills 9999",
+    "$doc": "Terminal control 8, media 12, expandable 20, card 24; use full only for circular marks.",
     "xs": 4,
-    "sm": 0,
-    "md": 0,
-    "lg": 0,
-    "xl": 0,
-    "2xl": 0,
-    "3xl": 0,
+    "sm": 8,
+    "md": 12,
+    "lg": 24,
+    "xl": 24,
+    "2xl": 24,
+    "3xl": 24,
     "full": 9999
   },
   "motion": {

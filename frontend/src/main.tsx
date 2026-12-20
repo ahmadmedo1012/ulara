@@ -40,6 +40,7 @@ import './styles/fonts.css';
 // lands FIRST, inside the same @layer tokens; tokens.css's hand-written
 // seats compose on top and its reduced-motion kill wins by import order.
 import './styles/tokens/tokens.generated.css';
+import './styles/tokens/terminal.css';
 import './styles/tokens/tokens.css';
 // WORLD LANE 1 · P1-a — the world contract + the alias re-key. The
 // contract is the canon (all four lanes ship it byte-identical);

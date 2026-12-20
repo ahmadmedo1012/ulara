@@ -5,60 +5,41 @@
    dark-theme hook than [data-theme="dark"], change ONLY the selector, never a name. */
 :root {
   /* paper and ink */
-  --w-paper: #f5f5ed;   --w-paper-2: #e2e2d9;   --w-paper-3: #dddddd;
-  /* r410: the surface reseat moves HOME (was re-forced in world/fixes.css
-     §8): #ffffff is the shipped paper-adjacent card ground — the pure
-     #FFFFFF never survived the fix round, so the contract carries the
-     measured truth. Dark keeps #282828 (identical to the old reseat). */
-  --w-surface: #ffffff; --w-surface-2: #ffffff;
-  --w-ink: #282828;     --w-ink-2: #414140;     --w-ink-3: #626260;
-  /* r401 integrator: --w-ink-3 was re-keyed #76728F → #6F6B8A (4.70:1) on
-     paper in the r401 notes, but the SHIPPED value is #626260 (5.39:1 on
-     paper, measured — one step darker, still the AA body/meta text seat;
-     --neutral-500/--text-muted alias to it). Dark keeps #72726f (6.38:1). */
-  --w-line: rgb(30 26 60 / 0.10);  --w-line-strong: rgb(30 26 60 / 0.18);
+  --w-paper: var(--terminal-canvas);   --w-paper-2: var(--terminal-inset);   --w-paper-3: var(--terminal-raised);
+  /* Compatibility role; see shared/design-tokens.json. */
+  --w-surface: var(--terminal-panel); --w-surface-2: var(--terminal-raised);
+  --w-ink: var(--terminal-ink);     --w-ink-2: var(--terminal-secondary);     --w-ink-3: var(--terminal-muted);
+  /* Compatibility role; see shared/design-tokens.json. */
+  --w-line: var(--terminal-hairline);  --w-line-strong: var(--terminal-hairline-strong);
   /* signals */
-  --w-amber: #fa3600;   --w-amber-deep: #a32400; --w-amber-soft: #fde0d6;
-  /* r401 integrator: the AA amber TEXT seats (the signal amber #fa3600 is 2.2:1 on paper —
-     never for text). TEXT ≥4.5:1 measured: light #c43e16 = 6.14:1, dark #fa3600 = 8.28:1.
-     HOVER = the amber text/link hover rung (light darkens, dark brightens). */
-  --w-amber-text: #a32400;  --w-amber-hover: #a32400;
-  /* r401 integrator: the theme-stable READABLE ink ON the amber fill
-     (--accent-fg / --text-on-accent ride this). --w-ink flips per theme,
-     so in dark it resolves #f5f5ed on amber ≈ 1.74:1 — invisible. The
-     amber fill is near-identical in both themes, so its text ink is one
-     constant: light ink #282828 on light amber = 7.57:1, on dark amber
-     #f15534 = 8.35:1. */
-  --w-ink-on-amber: #121212;
+  --w-amber: var(--terminal-orange);   --w-amber-deep: var(--terminal-warning-ink); --w-amber-soft: var(--terminal-warning-fill);
+  /* Compatibility role; see shared/design-tokens.json. */
+  --w-amber-text: var(--terminal-warning-ink);  --w-amber-hover: var(--terminal-warning-ink);
+  /* Compatibility role; see shared/design-tokens.json. */
+  --w-ink-on-amber: var(--terminal-petrol);
   /* r427 (GLM): the deep-band stage register — the r422→r424 landing
      story's dark theatre (pillars deep bands, their cream type, glass
      hairlines and glow shadows). The values are the shipped literals,
      now named so every consumer flows through the token system; the
      alpha variants ride color-mix(in srgb, var(--x) N%, transparent)
      at the consumer, which computes to the exact shipped color. */
-  --w-deep-1: #211a45;  --w-deep-2: #171233;  --w-deep-3: #120e29;
-  --w-deep-4: #262052;  --w-deep-5: #1b1538;
-  --w-cream: #f7f0e1;   --w-cream-soft: #f3ecdd;
-  --w-amber-bright: #ffc65c;
-  --w-white: #ffffff;   /* the glass overlays' pure white (the press rungs carry the same literal) */
-  --w-void: #050218;    /* the deep-band glow/elevation shadow tone */
-  --w-royal: #2540D9;   --w-royal-soft: #E4E9FF;          /* links and info only */
-  --w-ok: #1F8F5F;      --w-ok-soft: #DDF3E8;
-  --w-ok-text: #14684A;
-  --w-danger: #C23A3A;  --w-danger-soft: #FBE3E1;
-  /* r410: the AA danger TEXT twin — completes the signal-tier pattern the
-     contract already set for amber/ok (--w-amber-text / --w-ok-text): the
-     raw --w-danger #C23A3A measures 4.34:1 on the danger-soft chip ground
-     (sub-AA for the 11–13px badge labels); the text twin clears AA on
-     both grounds in both themes, measured:
-     light #9E2F2F = 6.72:1 on paper / 5.9:1 on danger-soft;
-     dark  #F0807F = 6.39:1 on surface / 5.82:1 on danger-soft. */
-  --w-danger-text: #9E2F2F;
+  --w-deep-1: var(--terminal-petrol);  --w-deep-2: var(--terminal-petrol);  --w-deep-3: var(--terminal-black);
+  --w-deep-4: var(--terminal-petrol);  --w-deep-5: var(--terminal-petrol);
+  --w-cream: var(--terminal-white);   --w-cream-soft: var(--terminal-dirty);
+  --w-amber-bright: var(--terminal-orange);
+  --w-white: var(--terminal-white);   /* the glass overlays' pure white (the press rungs carry the same literal) */
+  --w-void: var(--terminal-black);    /* the deep-band glow/elevation shadow tone */
+  --w-royal: var(--terminal-focus);   --w-royal-soft: var(--terminal-selected);          /* links and info only */
+  --w-ok: var(--terminal-focus);      --w-ok-soft: var(--terminal-selected);
+  --w-ok-text: var(--terminal-focus);
+  --w-danger: var(--terminal-warning-ink);  --w-danger-soft: var(--terminal-warning-fill);
+  /* Compatibility role; see shared/design-tokens.json. */
+  --w-danger-text: var(--terminal-warning-ink);
   /* decorative shape palette (never for text) */
-  --w-shape-peach: #fde0d6; --w-shape-mint: #e2e2d9; --w-shape-lilac: #fde0d6;
-  --w-shape-sky: #E4E9FF;   --w-shape-sun: #FDE8C4;  --w-shape-ink: #282828;
+  --w-shape-peach: var(--terminal-raised); --w-shape-mint: var(--terminal-selected); --w-shape-lilac: var(--terminal-raised);
+  --w-shape-sky: var(--terminal-raised);   --w-shape-sun: var(--terminal-selected);  --w-shape-ink: var(--terminal-ink);
   /* radii */
-  --w-r-xs: 4px; --w-r-sm: 0px; --w-r-md: 0px; --w-r-lg: 0px; --w-r-xl: 0px; --w-r-pill: 9999px;
+  --w-r-xs: 4px; --w-r-sm: 8px; --w-r-md: 12px; --w-r-lg: 24px; --w-r-xl: 24px; --w-r-pill: 9999px;
   /* spacing, 4 px base */
   --w-s1: 4px; --w-s2: 8px; --w-s3: 12px; --w-s4: 16px; --w-s5: 24px; --w-s6: 32px;
   --w-s7: 48px; --w-s8: 64px; --w-s9: 96px; --w-s10: 128px;
@@ -79,43 +60,43 @@
   --w-fs-h1: clamp(34px, 5vw, 56px);    --w-lh-h1: 1.3;
   --w-fs-display: clamp(44px, 7.5vw, 88px); --w-lh-display: 1.3;
   /* elevation */
-  --w-shadow-1: 0 1px 0 rgb(30 26 60 / 0.04), 0 6px 18px -10px rgb(30 26 60 / 0.18);
-  --w-shadow-2: 0 2px 0 rgb(30 26 60 / 0.04), 0 18px 36px -18px rgb(30 26 60 / 0.28);
-  --w-shadow-3: 0 30px 60px -24px rgb(30 26 60 / 0.34);
+  --w-shadow-1: 0 0 0 0 transparent;
+  --w-shadow-2: 0 0 0 0 transparent;
+  --w-shadow-3: 0 0 0 0 transparent;
   /* motion: ONE family */
-  --w-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --w-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --w-ease-out: cubic-bezier(.16,1,.3,1);
+  --w-ease-in-out: cubic-bezier(.19,1,.22,1);
   --w-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);   /* press release only */
   --w-dur-instant: 90ms; --w-dur-fast: 160ms; --w-dur-base: 260ms; --w-dur-slow: 420ms; --w-dur-scene: 700ms;
   /* tactile press recipe (primary = ink button, accent = amber button, quiet = white button) */
-  --w-press-primary: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -3px 0 rgb(0 0 0 / 0.45), 0 0 0 1px var(--w-ink), 0 14px 24px -14px rgb(30 26 60 / 0.5);
-  --w-press-accent:  inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -3px 0 var(--w-amber-deep), 0 0 0 1px var(--w-amber-deep), 0 14px 24px -14px rgb(184 104 10 / 0.5);
-  --w-press-quiet:   inset 0 -4px 0 rgb(30 26 60 / 0.07), 0 0 0 1px var(--w-line-strong), 0 12px 22px -14px rgb(30 26 60 / 0.3);
-  --w-press-down:    inset 0 -1px 0 rgb(0 0 0 / 0.35), 0 0 0 1px var(--w-ink), 0 4px 8px -6px rgb(30 26 60 / 0.4);
+  --w-press-primary: 0 0 0 0 transparent;
+  --w-press-accent: 0 0 0 0 transparent;
+  --w-press-quiet: 0 0 0 0 transparent;
+  --w-press-down: 0 0 0 0 transparent;
   --w-press-travel: 2px;
   --w-ring: 0 0 0 3px var(--w-paper), 0 0 0 5px var(--w-royal);
   --w-touch: 44px; --w-control-h: 48px;
 }
 :root[data-theme="dark"] {
-  --w-paper: #1a1a1a;   --w-paper-2: #1f1f1f;   --w-paper-3: #2a2a2a;
-  --w-surface: #282828; --w-surface-2: #2a2a2a;
-  --w-ink: #f5f5ed;     --w-ink-2: #b3b3af;     --w-ink-3: #9a9a96;  /* mobile round7 AA fix */
-  --w-line: rgb(245 239 226 / 0.12); --w-line-strong: rgb(245 239 226 / 0.22);
-  --w-amber: #f15534;   --w-amber-deep: #fa3600; --w-amber-soft: #2a1510;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
-  --w-amber-text: #ff8a5c;  --w-amber-hover: #ff9e78;
+  --w-paper: var(--terminal-canvas);   --w-paper-2: var(--terminal-inset);   --w-paper-3: var(--terminal-raised);
+  --w-surface: var(--terminal-panel); --w-surface-2: var(--terminal-raised);
+  --w-ink: var(--terminal-ink);     --w-ink-2: var(--terminal-secondary);     --w-ink-3: var(--terminal-muted);  /* mobile round7 AA fix */
+  --w-line: var(--terminal-hairline); --w-line-strong: var(--terminal-hairline-strong);
+  --w-amber: var(--terminal-orange);   --w-amber-deep: var(--terminal-warning-ink); --w-amber-soft: var(--terminal-warning-fill);  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+  --w-amber-text: var(--terminal-warning-ink);  --w-amber-hover: var(--terminal-warning-ink);
   /* r401 integrator: the theme-stable readable ink on the amber fill
      (see the light block — one constant, both themes, ≥7.5:1). */
-  --w-ink-on-amber: #121212;
-  --w-royal: #8AA0FF;   --w-royal-soft: #232A5C;
-  --w-ok: #5CCB98;      --w-ok-soft: #123626;
-  --w-ok-text: #7FE0B4;
-  --w-danger: #F0807F;  --w-danger-soft: #3D1D1D;
-  --w-danger-text: #F0807F;  /* r410: the dark danger TEXT twin (6.39:1 on surface, 5.82:1 on soft — measured; the signal itself is already AA-capable here, mirroring how dark --w-amber-text reuses the light signal) */
-  --w-shadow-1: 0 1px 0 rgb(0 0 0 / 0.3), 0 6px 18px -10px rgb(0 0 0 / 0.6);
-  --w-shadow-2: 0 2px 0 rgb(0 0 0 / 0.3), 0 18px 36px -18px rgb(0 0 0 / 0.7);
-  --w-shadow-3: 0 30px 60px -24px rgb(0 0 0 / 0.8);
-  --w-press-primary: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -3px 0 rgb(30 26 60 / 0.25), 0 0 0 1px var(--w-ink), 0 14px 24px -14px rgb(0 0 0 / 0.7);
-  --w-press-quiet: inset 0 -4px 0 rgb(0 0 0 / 0.35), 0 0 0 1px var(--w-line-strong), 0 12px 22px -14px rgb(0 0 0 / 0.6);
+  --w-ink-on-amber: var(--terminal-petrol);
+  --w-royal: var(--terminal-focus);   --w-royal-soft: var(--terminal-selected);
+  --w-ok: var(--terminal-focus);      --w-ok-soft: var(--terminal-selected);
+  --w-ok-text: var(--terminal-focus);
+  --w-danger: var(--terminal-warning-ink);  --w-danger-soft: var(--terminal-warning-fill);
+  --w-danger-text: var(--terminal-warning-ink);  /* r410: the dark danger TEXT twin (6.39:1 on surface, 5.82:1 on soft — measured; the signal itself is already AA-capable here, mirroring how dark --w-amber-text reuses the light signal) */
+  --w-shadow-1: 0 0 0 0 transparent;
+  --w-shadow-2: 0 0 0 0 transparent;
+  --w-shadow-3: 0 0 0 0 transparent;
+  --w-press-primary: 0 0 0 0 transparent;
+  --w-press-quiet: 0 0 0 0 transparent;
   --w-ring: 0 0 0 3px var(--w-paper), 0 0 0 5px var(--w-royal);
 }
 @media (prefers-reduced-motion: reduce) {

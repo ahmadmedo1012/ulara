@@ -49,7 +49,7 @@
   --text-secondary: var(--w-ink-2);
   --text-muted: var(--w-ink-3);
   --text-faint: var(--w-ink-3);
-  --text-on-accent: var(--w-ink-on-amber); /* amber fill = ink text — r401: the THEME-STABLE ink seat (--w-ink flips per theme; in dark it resolves #F5EFE2 on amber ≈ 1.74:1) */
+  --text-on-accent: var(--terminal-action-ink); /* amber fill = ink text — r401: the THEME-STABLE ink seat (--w-ink flips per theme; in dark it resolves #F5EFE2 on amber ≈ 1.74:1) */
   --text-on-dark: var(--w-paper);
   --border: var(--w-line);
   --border-strong: var(--w-line-strong);
@@ -61,27 +61,27 @@
   --r359-ink: var(--w-ink);
   --r359-ink-2: var(--w-ink-2);
   --r359-paper: var(--w-paper);
-  --r359-sig: var(--w-amber-deep);
+  --r359-sig: var(--terminal-focus);
 
   /* ── signals — amber is THE accent; royal = links/info only ── */
-  --accent: var(--w-amber);
-  --accent-hover: var(--w-amber-deep);
-  --accent-hover-fg: var(--w-ink-on-amber);
-  --accent-soft: var(--w-amber-soft);
+  --accent: var(--terminal-action);
+  --accent-hover: var(--terminal-action-hover);
+  --accent-hover-fg: var(--terminal-action-ink);
+  --accent-soft: var(--terminal-selected);
   /* accent-strong = the AA amber TEXT seat (--w-amber-text #8A4E05/#F29A1F,
      5.52/7.91:1 on the soft) — 11 of its 13 consumers are text/border seats
      (r183 pins the chapter-row title at ≥4.5). The two FILL consumers were
      reconciled to the canon register: the pdf annotation-jump pressed state
      rides --accent (amber fill + ink text, the fill law) and the campus
      city-fill meter is a decorative bar (no text inside). */
-  --accent-strong: var(--w-amber-text);
-  --accent-fg: var(--w-ink-on-amber); /* r401: theme-stable on-amber ink — same seat as --text-on-accent */
-  --accent-ink: var(--w-amber-deep);
-  --accent-border: var(--w-amber-deep);
-  --brand: var(--w-amber-deep);
+  --accent-strong: var(--terminal-focus);
+  --accent-fg: var(--terminal-action-ink); /* r401: theme-stable on-amber ink — same seat as --text-on-accent */
+  --accent-ink: var(--terminal-focus);
+  --accent-border: var(--terminal-focus);
+  --brand: var(--terminal-action);
   --brand-purple: var(--w-royal);
-  --primary: var(--w-ink);                  /* primary action = ink button */
-  --primary-fg: var(--w-paper);
+  --primary: var(--terminal-action);                  /* primary action = ink button */
+  --primary-fg: var(--terminal-action-ink);
   --success: var(--w-ok);
   --success-soft: var(--w-ok-soft);
   /* the semantic text tier rides the AA twins (the tokens.css law: "light
@@ -101,14 +101,14 @@
   --warning-ink: var(--w-amber-text);
   --danger: var(--w-danger);
   --danger-soft: var(--w-danger-soft);
-  --danger-ink: var(--w-danger);
+  --danger-ink: var(--w-danger-text);
   --danger-fg: var(--w-paper);
   --info: var(--w-royal);
   --info-soft: var(--w-royal-soft);
   --info-ink: var(--w-royal);
-  --gold: var(--w-amber);
-  --gold-soft: var(--w-amber-soft);
-  --gold-ink: var(--w-amber-text);
+  --gold: var(--terminal-action);
+  --gold-soft: var(--terminal-selected);
+  --gold-ink: var(--terminal-focus);
   --gold-hairline: color-mix(in srgb, var(--w-amber-deep) 35%, var(--w-line));
   --cinnabar-seal: var(--w-danger);
   --warm-ink: var(--w-ink-2);
@@ -116,8 +116,8 @@
   --lapis-field: var(--w-royal-soft);
   --college-accent: var(--w-royal);
   --college-accent-soft: var(--w-royal-soft);
-  --role-accent: var(--w-amber);
-  --content--brand: var(--w-amber-deep);
+  --role-accent: var(--terminal-action);
+  --content--brand: var(--terminal-action);
 
   /* ── the 9 section families → contract shape/soft pairs ─────── */
   --c-lavender-bg: color-mix(in srgb, var(--w-shape-lilac) 26%, var(--w-surface));
@@ -294,14 +294,14 @@
   --ill-hue-4: var(--w-shape-sky);
   --ill-hue-5: var(--w-shape-sun);
   --ill-hue-6: var(--w-ink-2);
-  --chart-1: var(--w-amber);
-  --chart-2: var(--w-royal);
-  --chart-3: var(--w-ok);
-  --chart-4: var(--w-shape-lilac);
-  --chart-5: var(--w-shape-peach);
-  --chart-6: var(--w-shape-mint);
-  --chart-7: var(--w-ink-2);
-  --chart-8: var(--w-shape-sky);
+  --chart-1: var(--terminal-focus);
+  --chart-2: var(--terminal-secondary);
+  --chart-3: var(--terminal-muted);
+  --chart-4: var(--terminal-control-border);
+  --chart-5: var(--terminal-ink);
+  --chart-6: var(--terminal-secondary);
+  --chart-7: var(--terminal-muted);
+  --chart-8: var(--terminal-focus);
   --chart-grid: var(--w-line);
   --chart-text: var(--w-ink-3);
   --paper-ink: var(--w-ink);
@@ -309,7 +309,7 @@
   --stop-runway: var(--w-dur-slow);
   --stop-runway-arrive: var(--w-dur-scene);
   --stop-runway-phone: var(--w-dur-base);
-  --mark-star: var(--w-amber);
+  --mark-star: var(--terminal-action);
   --ink: var(--w-ink);
   --paper: var(--w-paper);
   --border-strong: var(--w-line-strong);

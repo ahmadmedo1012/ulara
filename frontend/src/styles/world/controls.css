@@ -8,8 +8,8 @@
      release springs with --w-ease-spring
    · loading / disabled / success states animate; focus uses --w-ring
    Variant map (frozen classnames):
-     .btn (quiet/white) · .btn.primary (INK slab) · .btn.accent (amber)
-     .btn.gold (achievement amber-deep) · .btn.ghost (quiet, no ring)
+     .btn (quiet/white) · .btn.primary (lime) · .btn.accent (lime)
+     .btn.gold (achievement lime) · .btn.ghost (quiet, no ring)
      .btn.outline (ink slab outline) · .btn.danger (danger fill)
      .btn.success (ok fill) · .icon-btn · .chip[.on] · .segmented
      .tabs · .input · textarea · select · checkbox · radio · .toggle
@@ -41,7 +41,7 @@
     color: var(--_w-btn-fg);
     background: var(--_w-btn-bg);
     border: 1px solid transparent;
-    border-radius: var(--w-r-pill);
+    border-radius: var(--terminal-radius-control);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
     cursor: pointer;
     user-select: none;
@@ -121,8 +121,8 @@
 
   /* variants — primary is the INK slab */
   .btn.primary {
-    --_w-btn-bg: var(--w-ink);
-    --_w-btn-fg: var(--w-paper);
+    --_w-btn-bg: var(--terminal-action);
+    --_w-btn-fg: var(--terminal-action-ink);
     --_w-btn-press: var(--w-press-primary);
   }
   /* accent = the amber signal; the on-amber ink is the THEME-STABLE
@@ -133,8 +133,8 @@
      is retired. */
   .btn.accent,
   .btn.gold {
-    --_w-btn-bg: var(--w-amber);
-    --_w-btn-fg: var(--w-ink-on-amber);
+    --_w-btn-bg: var(--terminal-action);
+    --_w-btn-fg: var(--terminal-action-ink);
     --_w-btn-press: var(--w-press-accent);
   }
   /* outline = ink ring, transparent body */
@@ -219,8 +219,8 @@
     line-height: var(--w-lh-body);
     color: var(--w-ink);
     background: var(--w-surface);
-    border: 1px solid var(--w-line-strong);
-    border-radius: var(--w-r-md);
+    border: 1px solid var(--terminal-control-border);
+    border-radius: var(--terminal-radius-control);
     box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--w-ink) 5%, transparent);
     transition:
       border-color var(--w-dur-fast) var(--w-ease-out),
@@ -232,11 +232,16 @@
   @media (hover: hover) and (pointer: fine) {
     .input:hover:not(:disabled):not(:focus) { border-color: var(--w-ink-3); }
   }
-  .input:focus,
-  .input:focus-visible {
-    outline: none;
+  .input:focus {
     border-color: var(--w-royal);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-royal) 22%, transparent);
+  }
+  .input:focus-visible {
+    outline: 2px solid var(--terminal-focus);
+    outline-offset: 2px;
+  }
+  @media (forced-colors: active) {
+    .input:focus-visible { outline-color: Highlight; }
   }
   .input:disabled { opacity: 0.55; cursor: not-allowed; background: var(--w-paper-2); }
   .input[aria-invalid='true'] { border-color: var(--w-danger); }
@@ -272,14 +277,14 @@
     gap: var(--w-s1);
     padding: var(--w-s1);
     background: var(--w-paper-2);
-    border-radius: var(--w-r-pill);
+    border-radius: var(--terminal-radius-control);
     box-shadow: inset 0 0 0 1px var(--w-line);
   }
   .segmented > * {
     min-block-size: 36px;
     padding-inline: var(--w-s4);
     border: none;
-    border-radius: var(--w-r-pill);
+    border-radius: var(--terminal-radius-control);
     background: transparent;
     color: var(--w-ink-2);
     font-size: var(--w-fs-caption);
@@ -293,9 +298,9 @@
   .segmented > *[aria-selected='true'],
   .segmented > .on,
   .segmented > [data-active='true'] {
-    background: var(--w-surface);
-    color: var(--w-ink);
-    box-shadow: 0 0 0 1px var(--w-line); /* flat-surface canon: ring only, no shadow */
+    background: var(--terminal-selected);
+    color: var(--terminal-ink);
+    box-shadow: inset 0 0 0 1px var(--terminal-focus); /* flat-surface canon: ring only, no shadow */
   }
   .segmented > *:active:not(:disabled) { transform: translateY(1px); }
 
@@ -326,7 +331,7 @@
   .tabs > *[aria-selected='true'],
   .tabs > .on {
     color: var(--w-ink);
-    border-block-end-color: var(--w-amber);
+    border-block-end-color: var(--terminal-focus);
   }
 
   /* chips — pill, quiet press, selected = ink fill */
@@ -341,7 +346,7 @@
     color: var(--w-ink-2);
     background: var(--w-surface);
     border: none;
-    border-radius: var(--w-r-pill);
+    border-radius: var(--terminal-radius-control);
     box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--w-ink) 6%, transparent), 0 0 0 1px var(--w-line-strong);
     cursor: pointer;
     transition:
@@ -353,9 +358,9 @@
   .chip:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 color-mix(in srgb, black 20%, transparent), 0 0 0 1px var(--w-line-strong); }
   .chip.on,
   .chip[aria-pressed='true'] {
-    background: var(--w-ink);
-    color: var(--w-paper);
-    box-shadow: inset 0 1px 0 color-mix(in srgb, white 12%, transparent), inset 0 -2px 0 color-mix(in srgb, black 40%, transparent), 0 0 0 1px var(--w-ink);
+    background: var(--terminal-action);
+    color: var(--terminal-action-ink);
+    box-shadow: inset 0 0 0 1px var(--terminal-focus);
   }
   .chip:disabled { opacity: 0.45; cursor: not-allowed; }
 

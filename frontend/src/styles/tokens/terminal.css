@@ -1,0 +1,142 @@
+/* r453: shared Terminal foundation. Palette values are generated from shared/design-tokens.json. */
+:root {
+  --terminal-font-sans: 'Geist', 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', system-ui, sans-serif;
+  --terminal-font-mono: 'Terminal Geist Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
+  --terminal-hairline: color-mix(in srgb, var(--terminal-petrol) 15%, transparent);
+  --terminal-hairline-strong: color-mix(in srgb, var(--terminal-petrol) 24%, transparent);
+  --terminal-radius-control: 8px;
+  --terminal-radius-card: 24px;
+  --terminal-radius-media: 12px;
+  --terminal-radius-expandable: 20px;
+  --terminal-margin: min(3.646vw, 93.33px);
+  --terminal-gutter: min(1.042vw, 26.67px);
+  --terminal-columns: 12;
+  --terminal-content-pad: 20px;
+  --terminal-space-sm: 40px;
+  --terminal-space-md: 60px;
+  --terminal-space-lg: 90px;
+  --terminal-space-xl: 100px;
+  --terminal-ease: cubic-bezier(.16, 1, .3, 1);
+  --terminal-ease-expand: cubic-bezier(.19, 1, .22, 1);
+}
+
+:root[data-theme='dark'], .terminal-surface-dark {
+  --terminal-hairline: color-mix(in srgb, var(--terminal-white) 16%, transparent);
+  --terminal-hairline-strong: color-mix(in srgb, var(--terminal-white) 26%, transparent);
+}
+.terminal-surface-dark {
+  --terminal-canvas: var(--terminal-petrol);
+  --terminal-panel: color-mix(in srgb, var(--terminal-petrol), var(--terminal-white) 5%);
+  --terminal-raised: color-mix(in srgb, var(--terminal-petrol), var(--terminal-white) 8%);
+  --terminal-ink: var(--terminal-white);
+  --terminal-secondary: var(--terminal-light-gray);
+  --terminal-muted: var(--terminal-gray);
+  --terminal-focus: var(--terminal-lime);
+  --terminal-control-border: var(--terminal-gray);
+  background: var(--terminal-canvas);
+  color: var(--terminal-ink);
+}
+.terminal-surface-light {
+  --terminal-canvas: var(--terminal-white);
+  --terminal-panel: var(--terminal-white);
+  --terminal-raised: var(--terminal-dirty);
+  --terminal-ink: var(--terminal-petrol);
+  --terminal-secondary: var(--terminal-deep-gray);
+  --terminal-muted: var(--terminal-deep-gray);
+  --terminal-focus: var(--terminal-petrol);
+  --terminal-control-border: var(--terminal-dark-gray);
+  --terminal-hairline: color-mix(in srgb, var(--terminal-petrol) 15%, transparent);
+  --terminal-hairline-strong: color-mix(in srgb, var(--terminal-petrol) 24%, transparent);
+  background: var(--terminal-canvas);
+  color: var(--terminal-ink);
+}
+@media (width < 768px) {
+  :root {
+    --terminal-margin: 5.128vw;
+    --terminal-gutter: 2.564vw;
+    --terminal-columns: 4;
+    --terminal-space-sm: 24px;
+    --terminal-space-md: 40px;
+    --terminal-space-lg: 60px;
+    --terminal-space-xl: 90px;
+  }
+}
+@media (768px <= width < 1024px) {
+  :root { --terminal-columns: 8; }
+}
+@media (width >= 1280px) {
+  :root { --terminal-space-xl: 120px; }
+}
+
+.terminal-shell { padding-inline: var(--terminal-margin); }
+.terminal-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--terminal-columns), minmax(0, 1fr));
+  gap: var(--terminal-gutter);
+}
+.terminal-grid > * { min-inline-size: 0; }
+.terminal-hairline { border-block-end: 1px solid var(--terminal-hairline); }
+.terminal-heading { font-family: var(--terminal-font-sans); font-weight: 400; line-height: 1.22; text-wrap: balance; letter-spacing: normal; }
+.terminal-meta { font: 600 12px/1.45 var(--terminal-font-mono); font-variant-numeric: tabular-nums; letter-spacing: normal; }
+.terminal-button {
+  --_terminal-button-bg: var(--terminal-action);
+  --_terminal-button-fg: var(--terminal-action-ink);
+  --_terminal-button-line: transparent;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 44px;
+  border: 1px solid var(--_terminal-button-line);
+  border-radius: var(--terminal-radius-control);
+  background: var(--_terminal-button-bg);
+  color: var(--_terminal-button-fg);
+  padding: 10px 18px;
+  font: 500 14px/1.45 var(--terminal-font-sans);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 240ms var(--terminal-ease), color 240ms var(--terminal-ease);
+}
+.terminal-button[data-variant='quiet'] {
+  --_terminal-button-bg: var(--terminal-raised);
+  --_terminal-button-fg: var(--terminal-ink);
+  --_terminal-button-line: var(--terminal-hairline);
+}
+@media (hover: hover) and (pointer: fine) {
+  .terminal-button:not(:disabled, [aria-disabled='true']):hover { background-color: var(--terminal-action-hover); color: var(--terminal-action-ink); }
+}
+.terminal-button:disabled, .terminal-button[aria-disabled='true'] { opacity: .56; cursor: not-allowed; }
+.terminal-input {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  border: 1px solid var(--terminal-control-border);
+  border-radius: var(--terminal-radius-control);
+  padding: 10px 14px;
+  background: var(--terminal-panel);
+  color: var(--terminal-ink);
+  font: 400 16px/1.55 var(--terminal-font-sans);
+}
+.terminal-input::placeholder { color: var(--terminal-muted); }
+.terminal-input[aria-invalid='true'] { border-color: var(--terminal-warning-ink); }
+.terminal-card {
+  border: 1px solid var(--terminal-hairline);
+  border-radius: var(--terminal-radius-card);
+  padding: clamp(20px, 2.53vw, 32px);
+  background: var(--terminal-raised);
+  color: var(--terminal-ink);
+}
+.terminal-card[data-expandable='true'] { border-radius: var(--terminal-radius-expandable); }
+.terminal-card-media { overflow: clip; border-radius: var(--terminal-radius-media); }
+:where(.terminal-button, .terminal-input, a.terminal-card, button.terminal-card):focus-visible {
+  outline: 2px solid var(--terminal-focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  :where(.terminal-button, .terminal-input, a.terminal-card, button.terminal-card):focus-visible { outline-color: Highlight; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .terminal-button { transition-duration: 0s; }
+}

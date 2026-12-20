@@ -86,8 +86,9 @@ dd.stat-trend, .pf-page-meta:not(.r404-dash .pf-page-meta), .card-subtitle, .w-l
    truth — both values were measured there once, not re-forced here). */
 
 /* 9 — pills everywhere: chrome buttons share the pill contract. */
-.icon-btn, .btn, .chip, .filter-pill, .segmented > * { border-radius: var(--w-r-pill); }
-.r8, .r12, .r14 { border-radius: var(--w-r-pill) !important; }
+.btn:not(.icon-btn), .chip, .filter-pill, .segmented > * { border-radius: var(--terminal-radius-control); }
+.r8 { border-radius: var(--terminal-radius-control) !important; }
+.r12, .r14 { border-radius: var(--terminal-radius-media) !important; }
 
 /* 10 — cards on one radius ladder: 22px feature cards. */
 .card { border-radius: var(--w-r-lg); }
@@ -213,7 +214,8 @@ span.font-mono.text-xs {
    twins (identical values in-tree, both flip per theme):
    #7A4304 ≈ --w-amber-text light (6.14:1 paper) / #9E2424+#F5A5A4 → the
    new --w-danger-text rung (6.72:1 light on soft / 5.82:1 dark). */
-.badge.amber, .badge.brand, .badge.gold { color: var(--w-amber-text) !important; }
+.badge.amber { color: var(--terminal-warning-ink) !important; }
+.badge.brand, .badge.gold { color: var(--terminal-focus) !important; }
 .badge.red { color: var(--w-danger-text) !important; }
 
 /* r410: the deepened button-fill literals RETIRE — they pinned LIGHT-only
@@ -397,9 +399,7 @@ button.w369-btn.w369-btn-ghost {
    · .owner-live-meta-cell + .font-mono bdi + .pf-stat-hint
      (ink-3 4.26 near-misses) → ink-2 mix 5.4                              */
 
-.nav-badge.brand, .nav-badge.gold { color: #7A4304 !important; }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
-:root[data-theme='dark'] .nav-badge.brand,
-:root[data-theme='dark'] .nav-badge.gold { color: var(--w-amber-text) !important; }
+.nav-badge.brand, .nav-badge.gold { color: var(--terminal-focus) !important; }
 
 .status-text { color: var(--w-amber-text) !important; }
 :root[data-theme='dark'] .status-text { color: var(--w-amber-text) !important; }

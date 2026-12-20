@@ -333,7 +333,6 @@
   .input.input-error:focus-visible {
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--state-input-error-border) 35%, transparent);
     border-color: var(--state-input-error-border);
-    outline: none;
   }
 
   /* ╔═══════════════════════════════════════════════════════════════╗

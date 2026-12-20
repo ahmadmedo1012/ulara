@@ -5,18 +5,16 @@
  * Audit A7 §5-1 measured the light-theme wells at 2.04–2.57:1
  * (success 2.53 · warning 2.04 · danger 2.57; .course-lec-well.done
  * 2.53). The fix (owner.css / student.css) chains the ICON colour to
- * the -ink tier — which in light IS the pastel -deep value
- * (--success-ink: var(--c-mint-deep)), while in dark -ink resolves to
- * the same bright family tone as the base token, so dark stays
- * pixel-identical. This suite pins all three legs:
+ * the -ink tier, which resolves to the legible family ink in both themes.
+ * This suite pins all three legs:
  *
  *   1. WIRING — the well rules actually consume var(--*-ink) for the
  *      icon colour (a revert to the base token fails here);
  *   2. CONTRAST — the resolved light pairs clear 3:1 (computed from
  *      live tokens.css values, so a future token drift re-evaluates
  *      instead of passing on stale hexes);
- *   3. DARK UNCHANGED — per family, dark --x-ink ≡ dark --x (the swap
- *      is a no-op in dark by construction, asserted forever).
+ *   3. DARK PALETTE — both the dark semantic ink and base tier keep their
+ *      declared values; the base can differ from the legible ink.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -89,17 +87,13 @@ const ratio = (name: string, themeMap: Map<string, string>, well: string, icon: 
 
 /**
  * The dark status rungs, pinned to exact canon hex.
- * r401 world re-key (shared/design-tokens.json → world canon): the dark
- * status rungs ride the canon --w-ok/--w-amber-text/--w-danger ink seats
- * (#7FE0B4 / #FFB55C / #FFB3B2) over the generated dark base rows
- * (#5CCB98 / #F29A1F / #F0807F). Pinned here to literal AND generated seat
- * (the tokens:check chain holds tokens.generated.css to
- * shared/design-tokens.json).
+ * r453: lime success and warm warning/error are distinct semantic seats.
+ * Both the exact values and the independent contrast minimum are pinned.
  */
 const FAMILIES = [
-  { key: 'success', family: 'mint', ink: '#7FE0B4', base: '#5CCB98', label: 'mint' },
-  { key: 'warning', family: 'yellow', ink: '#F29A1F', base: '#F5A93A', label: 'yellow' },
-  { key: 'danger', family: 'rose', ink: '#FFB3B2', base: '#F0807F', label: 'rose' },
+  { key: 'success', family: 'mint', ink: '#ABFF02', base: '#ABFF02', label: 'mint' },
+  { key: 'warning', family: 'yellow', ink: '#FFAE93', base: '#FB6B3C', label: 'yellow' },
+  { key: 'danger', family: 'rose', ink: '#FFAE93', base: '#FFAE93', label: 'rose' },
 ] as const;
 
 describe('status icon wells — WCAG 1.4.11 (R131-F12, audit A7 §5-1)', () => {
@@ -110,7 +104,7 @@ describe('status icon wells — WCAG 1.4.11 (R131-F12, audit A7 §5-1)', () => {
     expect(value, `${key} light -ink on -soft`).toBeGreaterThanOrEqual(3);
   });
 
-  it.each(FAMILIES)('%key: dark -ink-on-soft stays ≥3:1 (unchanged by the fix)', ({ key }) => {
+  it.each(FAMILIES)('%key: dark -ink-on-soft clears 3:1', ({ key }) => {
     const value = ratio(`${key} dark`, dark, `--${key}-soft`, `--${key}-ink`);
     expect(value, `${key} dark -ink on -soft`).toBeGreaterThanOrEqual(3);
   });

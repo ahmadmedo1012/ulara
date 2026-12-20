@@ -30,7 +30,7 @@
   transition: background-color var(--w-dur-base) var(--w-ease-out);
 }
 .auth-cell:focus-within {
-  background-color: color-mix(in srgb, var(--w-amber-soft) 42%, transparent);
+  background-color: color-mix(in srgb, var(--terminal-action) 7%, transparent);
 }
 .auth-cell .form-label {
   transition:
@@ -39,16 +39,16 @@
 }
 /* .p369 prefix: world-auth.css's focus rule (plain .auth-cell…)
    re-keys the label to ink — this sheet must outrank it by order
-   AND specificity or the warm-up never paints (measured live). */
+   AND specificity so the focus cue paints. */
 .p369 .auth-cell:focus-within .form-label {
-  color: var(--w-amber-text);
+  color: var(--terminal-focus);
   transform: translateX(var(--w-s1));
 }
 .auth-cell-index {
   transition: color var(--w-dur-fast) var(--w-ease-out);
 }
 .auth-cell:focus-within .auth-cell-index {
-  color: var(--w-amber-deep);
+  color: var(--terminal-focus);
 }
 
 /* ── validation seat: always mounted, reserved height, no shift ── */
@@ -111,15 +111,22 @@
        blue, computed live) that clashed with the amber cell wash.
    ════════════════════════════════════════════════════════════════════ */
 
-/* ── 3 · ONE amber focus ring (this sheet also rides /auth) ── */
+/* Keep authentication readable while the new public shell is shipped in stages. */
 .p369 .p369-t5 .auth-input:focus {
-  outline: none;
-  border-color: var(--w-amber-deep);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-amber-soft) 62%, transparent);
+  outline: 2px solid var(--terminal-focus);
+  outline-offset: var(--state-focus-ring-offset);
+  border-color: var(--terminal-focus);
+  box-shadow: none;
 }
 .p369 .p369-t5 .auth-input:focus[aria-invalid='true'] {
   border-color: var(--w-danger);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-danger) 20%, transparent);
+}
+.p369 .p369-t5 .auth-submit:not([data-success='true']) {
+  background-color: var(--terminal-action);
+  color: var(--terminal-action-ink);
+}
+@media (forced-colors: active) {
+  .p369 .p369-t5 .auth-input:focus { outline-color: Highlight; }
 }
 
 /* ── 1 · the progress seat: readable dots + a connector that

@@ -34,10 +34,10 @@
   }
   .ul-chart .axis-line, .chart-axis { stroke: var(--w-line); }
   .ul-chart .grid-line, .chart-grid { stroke: var(--w-line); stroke-dasharray: none; }
-  .ul-chart .mark-primary { fill: var(--w-amber); stroke: var(--w-amber-deep); }
-  .ul-chart .mark-secondary { fill: var(--w-royal); }
-  .ul-chart .mark-tertiary { fill: var(--w-ok); }
-  .ul-chart .mark-quaternary { fill: var(--w-shape-lilac); }
+  .ul-chart .mark-primary { fill: var(--terminal-action); stroke: var(--terminal-focus); }
+  .ul-chart .mark-secondary { fill: var(--terminal-ink); }
+  .ul-chart .mark-tertiary { fill: var(--terminal-muted); }
+  .ul-chart .mark-quaternary { fill: var(--terminal-raised); stroke: var(--terminal-muted); }
   .ul-chart .tooltip, .chart-tip {
     background: var(--w-ink);
     color: var(--w-paper);
@@ -97,7 +97,10 @@
     tbody tr:hover { background: var(--w-paper-2); }
   }
   tbody tr.selected, tbody tr[aria-selected='true'] {
-    background: var(--w-amber-soft);
+    background: var(--terminal-selected);
+  }
+  :is(.table-wrap, .table-scroll) :is(th, td) :focus-visible {
+    outline-offset: -2px;
   }
   /* sticky key column on desktop */
   @media (min-width: 1024px) {
@@ -112,6 +115,9 @@
       z-index: 1;
     }
     thead .col-key, th.sticky-col { background: var(--w-paper-2); z-index: 2; }
+    tbody tr:is(.selected, [aria-selected='true']) :is(.col-key, .sticky-col) {
+      background: var(--terminal-selected);
+    }
   }
 
   /* tables become labelled cards below 640px */
@@ -162,13 +168,13 @@
     padding: var(--w-s3);
     background: var(--w-paper-2);
     border: 1px solid var(--w-line);
-    border-radius: var(--w-r-pill);
+    border-radius: var(--terminal-radius-control);
   }
   .filter-bar .input { min-block-size: 40px; background: var(--w-surface); }
   .filter-pill {
     min-block-size: 36px;
     padding-inline: var(--w-s4);
-    border-radius: var(--w-r-pill);
+    border-radius: var(--terminal-radius-control);
     background: var(--w-surface);
     color: var(--w-ink-2);
     border: none;
@@ -182,9 +188,9 @@
       color var(--w-dur-fast) var(--w-ease-out);
   }
   .filter-pill.on, .filter-pill[aria-pressed='true'] {
-    background: var(--w-ink);
-    color: var(--w-paper);
-    box-shadow: inset 0 1px 0 color-mix(in srgb, white 12%, transparent), 0 0 0 1px var(--w-ink);
+    background: var(--terminal-action);
+    color: var(--terminal-action-ink);
+    box-shadow: inset 0 0 0 1px var(--terminal-focus);
   }
   .filter-pill:active { transform: translateY(1px); }
 

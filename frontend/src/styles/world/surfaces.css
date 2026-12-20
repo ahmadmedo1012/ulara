@@ -14,7 +14,7 @@
   .card {
     background: var(--w-surface);
     border: 1px solid var(--w-line);
-    border-radius: var(--w-r-lg);
+    border-radius: var(--terminal-radius-card);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
     padding: var(--w-s5);
     transition:
@@ -22,7 +22,7 @@
       transform var(--w-dur-base) var(--w-ease-out),
       border-color var(--w-dur-base) var(--w-ease-out);
   }
-  .card.flush { padding: 0; overflow: clip; border-radius: var(--w-r-lg); }
+  .card.flush { padding: 0; overflow: clip; border-radius: var(--terminal-radius-card); }
   .card.compact { padding: var(--w-s4); }
   .card.bordered { border-color: var(--w-line-strong); box-shadow: none; }
   .card-header {
@@ -155,7 +155,8 @@
     color: var(--w-ink-2);
     white-space: nowrap;
   }
-  .badge.amber, .badge.gold, .badge.brand { background: var(--w-amber-soft); color: var(--w-amber-deep); }
+  .badge.amber { background: var(--terminal-warning-fill); color: var(--terminal-warning-ink); }
+  .badge.gold, .badge.brand { background: var(--terminal-selected); color: var(--terminal-focus); }
   .badge.red { background: var(--w-danger-soft); color: var(--w-danger); }
   .badge.green { background: var(--w-ok-soft); color: var(--w-ok); }
   .badge.purple, .badge.blue, .badge.sky, .badge.royal { background: var(--w-royal-soft); color: var(--w-royal); }
@@ -168,8 +169,8 @@
     display: grid;
     place-items: center;
     border-radius: var(--w-r-pill);
-    background: var(--w-amber-soft);
-    color: var(--w-amber-deep);
+    background: var(--terminal-selected);
+    color: var(--terminal-focus);
     font-size: var(--w-fs-caption);
     font-weight: 700;
     overflow: hidden;
@@ -259,18 +260,15 @@
   /* ═══ MODAL / DIALOG / SHEET ═══════════════════════════════════ */
 
   .modal-overlay {
-    background: var(--overlay-veil);
-    -webkit-backdrop-filter: blur(var(--scrim-blur));
-    backdrop-filter: blur(var(--scrim-blur));
-    animation: w-fade var(--w-dur-base) var(--w-ease-out);
+    background: color-mix(in srgb, var(--terminal-petrol) 66%, transparent);
+    animation: w-fade 240ms var(--terminal-ease);
   }
   @keyframes w-fade { from { opacity: 0; } to { opacity: 1; } }
   .modal-card {
     background: var(--w-surface);
     border: 1px solid var(--w-line);
-    border-radius: var(--w-r-xl);
-  /* flat-surface canon: hairline carries the rhythm, no shadow */
-    animation: w-modal-in var(--w-dur-slow) var(--w-ease-out);
+    border-radius: var(--terminal-radius-card);
+    animation: w-modal-in 260ms var(--terminal-ease);
   }
   @keyframes w-modal-in {
     from { opacity: 0; transform: translateY(12px) scale(0.97); }
@@ -306,9 +304,8 @@
 
   details, .accordion {
     border: 1px solid var(--w-line);
-    border-radius: var(--w-r-md);
-    background: var(--w-surface);
-    overflow: clip;
+    border-radius: var(--terminal-radius-media);
+    background: var(--terminal-panel);
   }
   details + details, .accordion + .accordion { margin-block-start: var(--w-s2); }
   details > summary, .accordion > summary {
@@ -323,6 +320,19 @@
     transition: background-color var(--w-dur-fast) var(--w-ease-out);
   }
   details > summary::-webkit-details-marker { display: none; }
+  details.terminal-accordion > summary::after {
+    content: '';
+    margin-inline-start: auto;
+    flex: 0 0 8px;
+    block-size: 8px;
+    border: solid var(--terminal-focus);
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg);
+    transition: transform 240ms var(--terminal-ease);
+  }
+  details.terminal-accordion[open] > summary::after { transform: rotate(225deg); }
+  details.terminal-accordion > :not(summary) { margin-inline: var(--w-s4); }
+  details.terminal-accordion > summary:focus-visible { outline-offset: -3px; }
   @media (hover: hover) and (pointer: fine) {
   details > summary:hover { background: var(--w-paper-2); }
 }
@@ -334,8 +344,7 @@
   /* Standalone tracks only: the React wrapper and its named track
      already own their geometry, fill transform and zero marker. */
   .progress:not(:has(> .progress-track)),
-  .progress-bar,
-  [role='progressbar']:not(.progress-track) {
+  .progress-bar {
     inline-size: 100%;
     block-size: 8px;
     border-radius: var(--w-r-pill);
@@ -343,18 +352,24 @@
     overflow: hidden;
   }
   .progress:not(:has(> .progress-track)) > *,
-  .progress-bar > *,
-  [role='progressbar']:not(.progress-track) > * {
+  .progress-bar > * {
     display: block;
     block-size: 100%;
     inline-size: 100%;
     /* motion debt PAID: composited scaleX (pages set --fill-scale 0..1) */
     transform: scaleX(var(--fill-scale, 0));
-    transform-origin: inline-start;
+    transform-origin: left center;
     border-radius: inherit;
-    background: var(--w-amber);
+    background: var(--terminal-focus);
     transition: transform var(--w-dur-slow) var(--w-ease-out);
   }
+
+  [dir='rtl'] :is(.progress:not(:has(> .progress-track)), .progress-bar) > * {
+    transform-origin: right center;
+  }
+  .progress-track { background: var(--terminal-raised); }
+  .progress-fill { background: var(--terminal-focus); }
+  .progress-zero-mark { background: var(--terminal-focus); }
 
   /* ═══ PAGINATION ═══════════════════════════════════════════════ */
 
@@ -388,9 +403,9 @@
 
   .pagination > *[aria-current='page'],
   .pagination > .on {
-    background: var(--w-ink);
-    color: var(--w-paper);
-    border-radius: var(--w-r-sm);
+    background: var(--terminal-action);
+    color: var(--terminal-action-ink);
+    border-radius: var(--terminal-radius-control);
   }
   .pagination > *:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -408,13 +423,21 @@
     font-size: var(--w-fs-h4);
     color: var(--w-ink);
   }
-  .error-state {
-    border: 1px solid var(--w-danger);
-    background: var(--w-danger-soft);
-    color: var(--w-danger);
-    border-radius: var(--w-r-md);
-    padding: var(--w-s4);
+  .state .state-title { font-family: var(--terminal-font-sans); font-weight: 500; color: var(--terminal-ink); }
+  .state .state-desc { color: var(--terminal-muted); }
+  .state .state-icon {
+    border: 1px solid var(--terminal-hairline-strong);
+    border-radius: var(--terminal-radius-media);
+    background: var(--terminal-raised);
+    color: var(--terminal-focus);
   }
+  .state-error .state-icon, .error-state {
+    border: 1px solid var(--terminal-warning-ink);
+    background: var(--terminal-warning-fill);
+    color: var(--terminal-warning-ink);
+    border-radius: var(--terminal-radius-media);
+  }
+  .error-state { padding: var(--w-s4); }
 }
 
 /* reduced-motion twins: shimmer + entries collapse to static */
