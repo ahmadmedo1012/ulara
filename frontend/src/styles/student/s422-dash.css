@@ -50,11 +50,16 @@
   position: relative;
 }
 
-/* the icon chip rides the amber: the ONE accent moment of the band */
+/* Keep the glyph's ink paired with its own tile, not the masthead.
+   Lime on the light selected tile has too little contrast for linework.
+   The quiet tile follows the shared Terminal selected pair in both themes;
+   the masthead already has its own shoulder wash. */
 .r404-dash .pf-page-header .page-glyph {
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--terminal-focus);
+  background: var(--terminal-selected);
+  border-color: var(--terminal-hairline-strong);
 }
+.r404-dash .pf-page-header .page-glyph::before { content: none; }
 
 /* title + greeting + date re-derive from the band's own pair (the
    85/15 band-fg mix — 4.5:1+ on both poles, the dash-hero-deep recipe).
