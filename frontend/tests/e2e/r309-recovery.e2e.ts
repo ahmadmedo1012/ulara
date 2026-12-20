@@ -14,7 +14,7 @@ import { test, expect } from './fixtures/e2e';
  * de-tashkeeled the display line — «رحلةُ تعلُّمٍ واحدة» is gone too).
  * The brand «أُلارا» lives in the header/footer brand cells, not the H1;
  * this sentinel is the page-ready proof, not a copy pin. */
-const HERO_READY = 'جامعتك';
+const HERO_READY = 'أعدنا ابتكار الحياة الجامعية';
 
 const VW = { desktop: { width: 1440, height: 900 }, tablet: { width: 768, height: 1024 } };
 
@@ -85,8 +85,8 @@ test.describe('R309 menu — the scroll lock', () => {
   test('the page does not scroll behind the open menu; closing restores the position', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    await page.locator('.w2-menu-btn').click();
-    await expect(page.locator('.w2-menu')).toBeVisible({ timeout: 30_000 }); /* R312 (D4): mount-latency hardening */
+    await page.getByRole('button', { name: 'فتح القائمة' }).click();
+    await expect(page.getByRole('dialog', { name: 'أُلارا' })).toBeVisible({ timeout: 30_000 }); /* R312 (D4): mount-latency hardening */
 
     /* scroll position before the wheel attempts */
     const before = await page.evaluate(() => window.scrollY);
@@ -101,8 +101,8 @@ test.describe('R309 menu — the scroll lock', () => {
     await expect(page.locator('body')).toHaveClass(/ula-scroll-locked/);
 
     /* close → lock released, position preserved */
-    await page.locator('.w2-menu-btn').click();
-    await expect(page.locator('.w2-menu')).toHaveCount(0);
+    await page.getByRole('button', { name: 'إغلاق القائمة' }).click();
+    await expect(page.getByRole('dialog', { name: 'أُلارا' })).toBeHidden();
     await expect(page.locator('body')).not.toHaveClass(/ula-scroll-locked/);
     const after = await page.evaluate(() => window.scrollY);
     expect(after).toBe(before);
@@ -116,21 +116,23 @@ test.describe('R309 menu — the scroll lock', () => {
   test('Escape closes the menu and focus returns to the trigger', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    await page.locator('.w2-menu-btn').click();
-    await expect(page.locator('.w2-menu')).toBeVisible({ timeout: 30_000 }); /* R312 (D4): mount-latency hardening */
+    await page.getByRole('button', { name: 'فتح القائمة' }).click();
+    await expect(page.getByRole('dialog', { name: 'أُلارا' })).toBeVisible({ timeout: 30_000 }); /* R312 (D4): mount-latency hardening */
     await page.keyboard.press('Escape');
-    await expect(page.locator('.w2-menu')).toHaveCount(0);
-    await expect(page.locator('.w2-menu-btn')).toBeFocused();
-    await expect(page.locator('.w2-menu-btn')).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByRole('dialog', { name: 'أُلارا' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'فتح القائمة' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'فتح القائمة' })).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('a menu link navigates and closes the menu', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    await page.locator('.w2-menu-btn').click();
-    await expect(page.locator('.w2-menu')).toBeVisible({ timeout: 30_000 }); /* R312 (D4): mount-latency hardening */
-    await page.locator('.w2-menu a[href="#product"]').click();
-    await expect(page.locator('.w2-menu')).toHaveCount(0);
+    await page.getByRole('button', { name: 'فتح القائمة' }).click();
+    await expect(page.getByRole('dialog', { name: 'أُلارا' })).toBeVisible({ timeout: 30_000 }); /* R312 (D4): mount-latency hardening */
+    const dialog = page.getByRole('dialog', { name: 'أُلارا' });
+    await dialog.locator('summary').filter({ hasText: 'المنصّة' }).click();
+    await dialog.getByRole('link', { name: 'كيف تعمل أُلارا' }).click();
+    await expect(page.getByRole('dialog', { name: 'أُلارا' })).toHaveCount(0);
     await expect(page.locator('body')).not.toHaveClass(/ula-scroll-locked/);
     await expect(page.locator('#product')).toBeVisible();
   });
@@ -139,11 +141,11 @@ test.describe('R309 menu — the scroll lock', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     for (let i = 0; i < 3; i += 1) {
-      await page.locator('.w2-menu-btn').click();
-      await expect(page.locator('.w2-menu')).toBeVisible({ timeout: 30_000 }); /* R312 (D4): mount-latency hardening */
+      await page.getByRole('button', { name: 'فتح القائمة' }).click();
+      await expect(page.getByRole('dialog', { name: 'أُلارا' })).toBeVisible({ timeout: 30_000 }); /* R312 (D4): mount-latency hardening */
       await expect(page.locator('body')).toHaveClass(/ula-scroll-locked/);
-      await page.locator('.w2-menu-btn').click();
-      await expect(page.locator('.w2-menu')).toHaveCount(0);
+      await page.getByRole('button', { name: 'إغلاق القائمة' }).click();
+      await expect(page.getByRole('dialog', { name: 'أُلارا' })).toBeHidden();
     }
     /* after the cycles: unlocked and scrollable */
     await expect(page.locator('body')).not.toHaveClass(/ula-scroll-locked/);
@@ -181,6 +183,6 @@ test.describe('R309 non-regression — the scroll experience and routes', () => 
     await expect(page).toHaveURL(/\/colleges/);
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('h1.w2-hero-title')).toContainText(HERO_READY);
+    await expect(page.locator('#tl-hero-title')).toContainText(HERO_READY);
   });
 });

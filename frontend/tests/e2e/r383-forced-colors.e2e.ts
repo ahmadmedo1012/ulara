@@ -17,10 +17,9 @@ test.describe('forced-colors: حدود الأزرار وحلقة التركيز'
 
   test('أزرار الهبوط الأساسية والشبحية تستعيد حدودها', async ({ page }) => {
     await page.goto('/');
-    /* r402: `/` ships the world landing — the same two control systems the
-       r383 fix targets, under the world button names. */
-    const primary = page.locator('.w2-btn--primary').first();
-    const ghost = page.locator('.w2-btn--quiet').first();
+    const banner = page.getByRole('banner');
+    const primary = banner.getByRole('link', { name: 'ابدأ الآن' });
+    const ghost = banner.getByRole('link', { name: 'تسجيل الدخول' });
     await expect(primary).toBeVisible();
     await expect(ghost).toBeVisible();
     for (const el of [primary, ghost]) {
@@ -52,7 +51,7 @@ test.describe('forced-colors: حدود الأزرار وحلقة التركيز'
        (measured locally: deterministic fail at 8 workers, pass in
        CI's 2-worker shard). The ring assertion below is unchanged:
        the first real :focus-visible stop must measure 3px solid. */
-    await expect(page.locator('.w2-btn--primary').first()).toBeVisible();
+    await expect(page.getByRole('banner').getByRole('link', { name: 'ابدأ الآن' })).toBeVisible();
     // Tab ينقل التركيز بأسلوب لوحة المفاتيح فيطابق :focus-visible؛ أيًّا
     // كان العنصر الذي يستقرّ عليه التركيز، قاعدة forced-colors العالمية
     // تفرض outline بسماكة 3px مصمتة.
@@ -71,14 +70,14 @@ test.describe('forced-colors: حدود الأزرار وحلقة التركيز'
   });
 });
 
-test.describe('الوضع العادي: بلا إطار مُضاف على أزرار الهبوط', () => {
+test.describe('الوضع العادي: حدود أزرار الهبوط', () => {
   test.use({ e2eRole: 'guest' });
 
-  test('أزرار الهبوط تحتفظ بحدودها التصميمية الأصلية (صفر)', async ({ page }) => {
+  test('الزر الرئيسي له حد شفاف دون حلقة التباين القسري', async ({ page }) => {
     await page.goto('/');
-    const primary = page.locator('.w369-btn-primary').first();
+    const primary = page.getByRole('banner').getByRole('link', { name: 'ابدأ الآن' });
     await expect(primary).toBeVisible();
-    const width = await primary.evaluate((node) => getComputedStyle(node).borderTopWidth);
-    expect(width).toBe('0px');
+    const color = await primary.evaluate((node) => getComputedStyle(node).borderTopColor);
+    expect(color).toBe('rgba(0, 0, 0, 0)');
   });
 });

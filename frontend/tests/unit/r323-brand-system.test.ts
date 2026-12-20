@@ -232,16 +232,17 @@ describe('R323 gate (c) — favicon + brand twins are the ULARA system', () => {
     }
   });
 
-  it('favicon.svg: the kit icon: ink ground, paper U, one gold star', () => {
+  it('favicon.svg: the kit geometry in the current web identity palette', () => {
+    const { color: { brand } } = JSON.parse(repoRead('shared/design-tokens.json'));
     expect(favicon).toContain(`viewBox="${MARK_VIEWBOX}"`);
     expect(favicon).toContain(MARK_VESSEL_PATH);
     expect(favicon).toContain('stroke-linecap="round"');
     expect(favicon).toContain('stroke-linejoin="round"');
-    expect(favicon).toContain(`fill="${MARK_COLORS.ink}"`);
-    expect(favicon).toContain(`stroke="${MARK_COLORS.paper}"`);
+    expect(favicon).toContain(`fill="${brand.ink}"`);
+    expect(favicon).toContain(`stroke="${brand.white}"`);
     expect(favicon).toContain(MARK_STAR_PATH);
     expect(favicon).toContain(STAR_FRAGMENT);
-    expect(favicon).toContain(`fill="${MARK_COLORS.gold}"`);
+    expect(favicon).toContain(`fill="${brand.primary}"`);
     /* the vessel is ONE continuous stroke, never mitered */
     expect(favicon).not.toMatch(/stroke-linejoin="miter"/);
   });

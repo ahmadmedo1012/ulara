@@ -8,8 +8,8 @@ import { acquireScrollLock, releaseScrollLock } from '../../../lib/scrollLock';
 type Door = { label: string; to: string };
 const AREAS = [
   { label: 'المنصّة', links: [{ label: 'كيف تعمل أُلارا', to: '#product' }, { label: 'إمكانات المنصّة', to: '/capabilities' }] },
-  { label: 'الأدوار', links: [{ label: 'الطالب', to: '#entry-student' }, { label: 'المدرّس', to: '#entry-teacher' }, { label: 'إدارة الجامعة', to: '#entry-admin' }] },
-  { label: 'المزايا', links: [{ label: 'خطوات العمل', to: '#features' }, { label: 'حاسبة الوقت', to: '#calculator' }, { label: 'مسارات الاستخدام', to: '#possibilities' }] },
+  { label: 'الأدوار', links: [{ label: 'الطالب', to: '#entry-student' }, { label: 'المدرّس', to: '#entry-teacher' }, { label: 'إدارة الجامعة', to: '#institutions' }] },
+  { label: 'المزايا', links: [{ label: 'خطوات العمل', to: '#journey' }, { label: 'حاسبة الوقت', to: '#calculator' }, { label: 'مسارات الاستخدام', to: '#possibilities' }] },
   { label: 'الموارد', links: [{ label: 'الدليل', to: '/help' }, { label: 'تطبيق الجوال', to: '/app' }, { label: 'الأسئلة الشائعة', to: '#faq' }] },
 ] satisfies { label: string; links: Door[] }[];
 
@@ -129,6 +129,7 @@ export function TerminalHeader() {
         <Link data-terminal-fill className="terminal-button tl-button tl-button--white" to={ROUTES.auth}>تسجيل الدخول</Link>
         <a data-terminal-fill className="terminal-button tl-button tl-button--quiet" href="#contact">تواصل معنا</a>
       </div>
+      <Link data-terminal-fill className="terminal-button tl-button tl-button--lime tl-mobile-cta" to={ROUTES.authRegister}>ابدأ الآن</Link>
       <button ref={trigger} type="button" className="tl-menu-trigger" aria-label="فتح القائمة" aria-controls="tl-mobile-menu" aria-haspopup="dialog" aria-expanded={mobile} onClick={() => {
         if (!menu.current?.open) menu.current?.showModal();
         setMobile(Boolean(menu.current?.open));
@@ -151,7 +152,7 @@ export function TerminalHeader() {
 }
 
 const FOOTER = [
-  { name: 'المنصّة', links: [{ label: 'الإمكانات', to: '/capabilities' }, { label: 'خطوات العمل', to: '#features' }, { label: 'حاسبة الوقت', to: '#calculator' }] },
+  { name: 'المنصّة', links: [{ label: 'الإمكانات', to: '/capabilities' }, { label: 'الكلّيات', to: ROUTES.colleges }, { label: 'خطوات العمل', to: '#journey' }, { label: 'حاسبة الوقت', to: '#calculator' }] },
   { name: 'الأدوار', links: AREAS[1]!.links },
   { name: 'الموارد', links: AREAS[3]!.links },
   { name: 'الشركة', links: [{ label: 'من نحن', to: '/about' }, { label: 'تواصل معنا', to: '/contact' }, { label: 'الخصوصية', to: '/legal/privacy' }, { label: 'الشروط', to: '/legal/terms' }, { label: 'إمكانية الوصول', to: '/legal/accessibility' }] },
@@ -171,7 +172,7 @@ export function TerminalFooter() {
       <Link data-terminal-fill className="terminal-button tl-button tl-button--glass" to={ROUTES.authRegister}>ابدأ الآن <Icon icon={ArrowUpLeft} size={19} /></Link>
     </div>
     <div className="tl-footer-grid tl-frame">
-      <div className="tl-footer-brand"><Wordmark /><p>نظام تشغيل الجامعة. من بوابة الحرم إلى قاعة الدرس.</p></div>
+      <div className="tl-footer-brand"><Wordmark /><p>منصّة عربية للجامعات ومؤسسات التعليم العالي.</p><p>الأرقام والبيانات في العروض عيّنات توضيحية.</p></div>
       {FOOTER.map((group) => <nav key={group.name} aria-label={`تذييل ${group.name}`}><h3 className="tl-mono">{group.name}</h3>
         {group.links.map((door) => <DoorLink key={door.to} {...door} />)}
       </nav>)}

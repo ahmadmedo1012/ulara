@@ -3,11 +3,7 @@
  * transitions (not only first load), stays long enough to read, does not
  * block input, and is absent under reduced motion.
  *
- * r402 LIFE-merge re-pin: the route-change vehicle is the world header's
- * primary CTA (.w2-header-cta → /auth/register), not the retired r369
- * menu's login row — the world menu is sections-only by the funnel
- * contract (zero auth routes in the sheet), so it cannot be the vehicle.
- * Every assertion is unchanged.
+ * The fixed header offers the same real registration link on desktop and mobile.
  */
 import { test, expect } from './fixtures/qa';
 
@@ -26,7 +22,7 @@ test('the mark shows on a route change and then leaves', async ({ page }) => {
     const splash = document.querySelector('.mdk-splash');
     return splash ? getComputedStyle(splash).pointerEvents !== 'none' : false;
   }), { timeout: 8000, message: 'The initial splash does not intercept the route click' }).toBe(false);
-  await page.locator('.w2-header-cta').click();
+  await page.getByRole('banner').getByRole('link', { name: 'ابدأ الآن' }).click();
   const t0 = Date.now();
   const mark = page.locator('.mdk-route-mark');
   await expect(mark).toBeVisible();
@@ -39,8 +35,7 @@ test('reduced motion: no route mark', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await seed(page);
   await page.goto('/');
-  await page.waitForSelector('.w2-header-cta');
-  await page.locator('.w2-header-cta').click();
+  await page.getByRole('banner').getByRole('link', { name: 'ابدأ الآن' }).click();
   await page.waitForURL(/auth/);
   await expect(page.locator('.mdk-route-mark')).toHaveCount(0);
 });

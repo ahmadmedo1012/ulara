@@ -1,8 +1,7 @@
 /**
  * LandingPage — the public surface owner (r164b → r398 → world/2).
  *
- * world/2 rebuild: `/` mounts the WORLD surface (WorldLanding), the
- * andrew.grammar surface is retired from the public route. What this
+ * r453: `/` mounts the Terminal surface. What this
  * page still owns (unchanged contracts):
  * · the guest gate — authenticated visitors are redirected to their
  *   role's dashboard, never shown the landing;
@@ -15,7 +14,7 @@ import { Navigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useThemeSync } from '../components/layout/ThemeToggle';
 import { useAuthStore } from '../stores/auth.store';
-import WorldLanding from '../components/landing/world/WorldLanding';
+import TerminalLanding from '../components/landing/terminal/TerminalLanding';
 
 export default function LandingPage() {
   useThemeSync();
@@ -103,5 +102,5 @@ export default function LandingPage() {
 
   if (redirectHome) return <Navigate to={redirectHome} replace />;
 
-  return <WorldLanding />;
+  return <TerminalLanding />;
 }

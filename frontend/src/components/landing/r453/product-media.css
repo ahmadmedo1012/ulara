@@ -21,3 +21,10 @@
   .terminal-product-media:is([data-seat='student'], [data-seat='teacher']) { --terminal-product-y: 23%; }
   .terminal-product-media[data-seat='admin'] { --terminal-product-y: 49%; }
 }
+
+/* Feature crops are real screen regions: keep the full captured panel visible. */
+.terminal-product-media[data-view='region'] { background: transparent; }
+.terminal-product-media[data-view='region'] img {
+  object-fit: contain;
+  object-position: center;
+}

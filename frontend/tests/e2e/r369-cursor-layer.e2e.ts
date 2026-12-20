@@ -33,7 +33,7 @@ test.describe('r369 — the app cursor layer', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await page.mouse.move(400, 300);
-    await expect(page.locator('h1.w2-hero-title')).toBeVisible();
+    await expect(page.locator('[data-terminal-hero-title]').first()).toBeVisible();
     await expect(page.locator('.cursor-layer')).toHaveCount(0);
   });
 

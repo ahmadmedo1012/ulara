@@ -26,8 +26,7 @@ export function EntryPaths() {
     <div className="tl-frame">
       <SectionHead id="tl-entry-title">ابدأ بمشكلة واحدة اليوم. وتوسّع بحسب جدولك.</SectionHead>
       <div className="tl-entry-grid">
-        {ROLES.map((role, i) => <article id={`entry-${role.id}`} key={role.id} className="terminal-card tl-entry">
-          {role.id === 'admin' && <span className="tl-anchor-alias" id="institutions" aria-hidden="true" />}
+        {ROLES.map((role, i) => <article id={role.id === 'admin' ? 'institutions' : `entry-${role.id}`} key={role.id} className="terminal-card tl-entry">
           <p className="tl-kicker tl-mono"><bdi>0{i + 1}</bdi> / {role.title}</p>
           <h3 data-terminal-reveal>{role.line}</h3><p>{role.body}</p>
           <div className="tl-entry-screen"><R453ProductMedia seat={role.id} /></div>
@@ -50,10 +49,10 @@ export function Introduction() {
 }
 
 const STEPS = [
-  { title: 'نسّق الحضور والجداول', note: 'يرى الطالب جدوله، ويفتح المدرّس سجل الحضور في شعبته، وتعمل الإدارة من نفس بيانات المقرّر.', key: 'attendance', seat: 'student' },
-  { title: 'سلّم المحاضرات والمواد', note: 'انشر المحاضرات وملفات المقرّر في مكانها، لكي يصل الطالب إلى المادة من داخل المقرّر نفسه.', key: 'materials', seat: 'teacher' },
-  { title: 'أدِر الاختبارات والواجبات', note: 'حدّد المهلة، وانشر المطلوب واستقبل الإرسالات. تبقى حالة التسليم واضحة للطالب والمدرّس.', key: 'assignments', seat: 'student' },
-  { title: 'حلّل الدرجات والتقارير', note: 'تابع النتائج في سياق الشُّعبة والمقرّر، واعرض مؤشرات واضحة للفرق الجامعية المصرَّح لها.', key: 'grades', seat: 'admin' },
+  { title: 'نسّق الحضور والجداول', note: 'يرى الطالب جدوله، ويفتح المدرّس سجل الحضور في شعبته، وتعمل الإدارة من نفس بيانات المقرّر.', key: 'attendance' },
+  { title: 'سلّم المحاضرات والمواد', note: 'انشر المحاضرات وملفات المقرّر في مكانها، لكي يصل الطالب إلى المادة من داخل المقرّر نفسه.', key: 'materials' },
+  { title: 'أدِر الاختبارات والواجبات', note: 'حدّد المهلة، وانشر المطلوب واستقبل الإرسالات. تبقى حالة التسليم واضحة للطالب والمدرّس.', key: 'assignments' },
+  { title: 'حلّل الدرجات والتقارير', note: 'تابع النتائج في سياق الشُّعبة والمقرّر، واعرض مؤشرات واضحة للفرق الجامعية المصرَّح لها.', key: 'grades' },
 ] as const;
 
 export function FeatureSteps() {
@@ -83,14 +82,13 @@ export function FeatureSteps() {
     else window.scrollTo({ top: y, behavior: 'instant' });
   };
   const step = STEPS[active]!;
-  return <section ref={band} id="features" className="tl-band tl-feature-band" data-terminal-section="S6" data-terminal-surface="light" data-terminal-pins aria-labelledby="tl-feature-title">
-    <span className="tl-anchor-alias" id="journey" aria-hidden="true" />
+  return <section ref={band} id="journey" className="tl-band tl-feature-band" data-terminal-section="S6" data-terminal-surface="light" data-terminal-pins aria-labelledby="tl-feature-title">
     <div className="tl-frame tl-feature-layout">
       <h2 className="tl-visually-hidden" id="tl-feature-title">خطوات العمل على أُلارا</h2>
       <div className="tl-feature-visual" aria-hidden="true">
         <svg className="tl-feature-mask-def" width="0" height="0" aria-hidden="true"><defs><clipPath id={mask} clipPathUnits="objectBoundingBox"><path d="M0 .06Q0 0 .05 0H.93Q1 0 1 .09V.86Q1 .91 .95 .91H.75Q.71 .91 .68 .95L.66 .98Q.64 1 .60 1H.05Q0 1 0 .94Z" /></clipPath></defs></svg>
         <div className="tl-feature-frames" style={{ clipPath: `url("#${mask}")` }}>
-          {STEPS.map((item, i) => <div className="tl-feature-frame" key={item.key} data-current={active === i}><R453ProductMedia seat={item.seat} /></div>)}
+          {STEPS.map((item, i) => <div className="tl-feature-frame" key={item.key} data-current={active === i}><R453ProductMedia seat={item.key} /></div>)}
         </div>
         <div className="tl-feature-index" dir="ltr"><span>0</span><TerminalOdometer value={active + 1} /></div>
       </div>

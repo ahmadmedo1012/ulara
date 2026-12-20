@@ -31,13 +31,13 @@ test.describe('r403 W1 — the landing is non-blank and its doors work', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
 
-    const title = page.locator('h1.w2-hero-title');
-    await expect(title).toHaveAttribute('aria-label', /جامعتك/);
-    await expect(page.locator('.w2-header')).toBeVisible();
-    await expect(title).toHaveAttribute('aria-label', /حساب/);
+    const title = page.locator('#tl-hero-title');
+    await expect(title).toContainText('أعدنا ابتكار الحياة الجامعية');
+    await expect(page.getByRole('banner')).toBeVisible();
+    await expect(title).toContainText('منظومة واحدة');
 
-    const accent = page.locator('.w2-btn--accent').first();
-    const quiet = page.locator('.w2-btn--quiet').first();
+    const accent = page.getByRole('banner').getByRole('link', { name: 'ابدأ الآن' });
+    const quiet = page.getByRole('banner').getByRole('link', { name: 'تسجيل الدخول' });
     await expect(accent).toBeVisible();
     await expect(quiet).toBeVisible();
     // the entrance is a finite animation: the door must settle at full ink
@@ -48,7 +48,7 @@ test.describe('r403 W1 — the landing is non-blank and its doors work', () => {
       const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
       return !!top && (top === el || el.contains(top));
     });
-    expect(hit, 'the amber CTA is the topmost element at its own centre').toBe(true);
+    expect(hit, 'the primary CTA is the topmost element at its own centre').toBe(true);
 
     expect(errors, 'the landing logs no console errors').toEqual([]);
   });

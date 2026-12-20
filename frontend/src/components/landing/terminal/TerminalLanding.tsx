@@ -4,6 +4,7 @@ import TerminalCalculator from '../r453/sections/TerminalCalculator';
 import TerminalContact from '../r453/sections/TerminalContact';
 import TerminalFaq from '../r453/sections/TerminalFaq';
 import { R453ProductMedia } from '../r453/ProductMedia';
+import { terminalCapabilityIcons } from '../r453/CapabilityIcons';
 import { TerminalScrollChrome, useTerminalMotion } from '../r453/motion';
 import { Notch, TerminalFooter, TerminalHeader } from './TerminalChrome';
 import { TerminalHero } from './TerminalHero';
@@ -19,7 +20,7 @@ export default function TerminalLanding() {
     <TerminalScrollChrome rootRef={root} />
     <main id="main" tabIndex={-1}>
       <TerminalHero />
-      <div id="product" data-terminal-section="S2" data-terminal-surface="light"><R453CapabilityWall /></div>
+      <div id="product" data-terminal-section="S2" data-terminal-surface="light"><R453CapabilityWall icons={terminalCapabilityIcons} /></div>
       <EntryPaths />
       <div className="tl-slot" data-terminal-section="S4" data-terminal-surface="dark"><Notch tone="petrol" /><TerminalCalculator /></div>
       <Introduction />

@@ -103,8 +103,8 @@ function renderLanding() {
   );
 }
 
-/* world/2 re-pin: `/` now mounts the WORLD surface (w2-root), whose
- * header is the world wordmark + pills + MENU sheet — no ThemeToggle on
+/* r453: `/` mounts the Terminal surface, whose
+ * header is the product wordmark and responsive navigation — no ThemeToggle on
  * the public route. The theme story that REMAINS is the one this file
  * already pinned: ONE shared store, and useThemeSync still riding the
  * landing so <html data-theme> follows it. The rendered toggle pins
@@ -120,9 +120,9 @@ describe('r172a §8 — the theme story on the landing (r398 wave 4 re-pin)', ()
     document.documentElement.removeAttribute('data-theme');
   });
 
-  it('the world landing is ground-locked: no ThemeToggle mounts on /', () => {
+  it('the Terminal landing is ground-locked: no ThemeToggle mounts on /', () => {
     const { container } = renderLanding();
-    expect(container.querySelector('.w2-root')).not.toBeNull();
+    expect(container.querySelector('.terminal-home')).not.toBeNull();
     expect(container.querySelector('.theme-toggle')).toBeNull();
   });
 

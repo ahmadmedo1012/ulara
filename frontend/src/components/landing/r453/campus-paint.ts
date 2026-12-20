@@ -18,6 +18,7 @@ const colors: Record<Face['material'], [RGB, RGB]> = {
   rib: [[32, 54, 48], [95, 146, 125]],
 };
 
+const maxFacePoints = Math.max(...CAMPUS_FACES.map(({ points }) => points.length));
 const sortedFaces = CAMPUS_FACES.map((face, index) => {
   const depthAnchor = face.depthAnchor ?? [
     face.points.reduce((sum, point) => sum + point[0], 0) / face.points.length,
@@ -57,12 +58,13 @@ export function paintCampus(ctx: CanvasRenderingContext2D, w: number, h: number,
     : Math.min(w / lerp(105, 115, wide), h / lerp(57, 62, wide));
   const camX = w * (portrait ? lerp(.15, .51, lift) : lerp(.50, .52, lift));
   const camY = h * lerp(.55, .469, lift);
+  const perspective = lerp(.004, .002, lift);
   const depthOf = (point: Point) => point[0] * sin + point[2] * cos;
   const project = (point: Point): XY => {
     const u = point[0] * cos - point[2] * sin;
     const v = depthOf(point);
     // A restrained perspective lens, never near the plane singularity.
-    const lens = 1 + v * lerp(.004, .002, lift);
+    const lens = 1 + v * perspective;
     return [camX + u * scale * lens, camY + (v * vertical - point[1] * rise) * scale * lens];
   };
   const trace = (points: readonly Point[], closed = false) => {
@@ -126,27 +128,50 @@ export function paintCampus(ctx: CanvasRenderingContext2D, w: number, h: number,
       ctx.fillStyle = rgba(INK,shade); ctx.fill();
     }
   }
-  for (const item of sortedFaces) item.depth = depthOf(item.depthAnchor) + item.depthAnchor[1] * Math.tan(pitch) * .68;
+  const depthTilt = Math.tan(pitch);
+  for (const item of sortedFaces) item.depth = depthOf(item.depthAnchor) + item.depthAnchor[1] * depthTilt * .68;
   sortedFaces.sort((a,b) => (a.depth - b.depth) || (a.index - b.index));
+  const fillByMaterial = {} as Record<Face['material'], string>;
+  for (const material of Object.keys(colors) as Face['material'][]) {
+    const [nearColor, mapColor] = colors[material];
+    fillByMaterial[material] = rgba(mix(nearColor, mapColor, lift), material === 'window' ? .87 : 1);
+  }
+  const pathX = new Float64Array(maxFacePoints);
+  const pathY = new Float64Array(maxFacePoints);
+  const traceFace = (length: number) => {
+    ctx.beginPath();
+    ctx.moveTo(pathX[0]!, pathY[0]!);
+    for (let i = 1; i < length; i++) ctx.lineTo(pathX[i]!, pathY[i]!);
+    ctx.closePath();
+  };
   for (const {face, depthAnchor, index} of sortedFaces) {
-    const wire = scan * (.53 + .47 * ramp(p, .23 + depthAnchor[0]*.002, .63 + depthAnchor[0]*.002));
-    const [nearColor, mapColor] = colors[face.material];
-    const activeWindow = face.material === 'window';
+    const { points, material } = face;
+    const activeWindow = material === 'window';
     if (activeWindow && ((index % 19) / 18) > .82 + Math.sin(p * 25 + index) * .14) continue;
-    trace(face.points,true);
-    ctx.fillStyle = rgba(mix(nearColor, mapColor, lift), activeWindow ? .87 : 1); ctx.fill();
-    if (face.material === 'rib') continue;
+    let sharedOutside = 15;
+    for (let i = 0; i < points.length; i++) {
+      const [x,y] = project(points[i]!);
+      pathX[i] = x;
+      pathY[i] = y;
+      // Pad for the stroke. A face wholly past any one edge cannot paint a visible pixel.
+      sharedOutside &= (x < -4 ? 1 : 0) | (x > w + 4 ? 2 : 0) | (y < -4 ? 4 : 0) | (y > h + 4 ? 8 : 0);
+    }
+    if (sharedOutside) continue;
+    traceFace(points.length);
+    ctx.fillStyle = fillByMaterial[material]; ctx.fill();
+    if (material === 'rib') continue;
     if (activeWindow) {
-      const [a,b,c,d] = face.points;
+      const [a,b,c,d] = points;
       if (a && b && c && d) {
         const x = (a[0] + b[0]) / 2, z = (a[2] + b[2]) / 2;
         trace([[x, a[1], z], [x, c[1], z]]);
         ctx.strokeStyle = rgba(PETROL,.74); ctx.lineWidth = .75; ctx.stroke();
+        traceFace(points.length);
       }
     }
-    trace(face.points,true);
-    ctx.lineWidth = face.material === 'glass' ? .5 : .77;
-    const edgeAlpha = face.material === 'garden' ? .03 + wire * .18 : .12 + wire * .66;
+    const wire = scan * (.53 + .47 * ramp(p, .23 + depthAnchor[0]*.002, .63 + depthAnchor[0]*.002));
+    ctx.lineWidth = material === 'glass' ? .5 : .77;
+    const edgeAlpha = material === 'garden' ? .03 + wire * .18 : .12 + wire * .66;
     ctx.strokeStyle = rgba(mix([119, 157, 137], [209, 246, 221], wire), edgeAlpha); ctx.stroke();
   }
 

@@ -31,7 +31,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-import LandingPage from '../../src/pages/LandingPage';
+import WorldLanding from '../../src/components/landing/world/WorldLanding';
 import NotFoundPage from '../../src/pages/NotFoundPage';
 
 beforeAll(() => {
@@ -78,7 +78,7 @@ function renderLanding() {
   return render(
     <QueryClientProvider client={makeQueryClient()}>
       <MemoryRouter>
-        <LandingPage />
+        <WorldLanding />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -204,7 +204,7 @@ describe('landing funnel — source contract (r164b → world/2)', () => {
 
 /* ── rendered guest DOM ───────────────────────────────────────────── */
 
-describe('landing funnel — rendered guest DOM (r164b → world/2)', () => {
+describe('retained WorldLanding component — rendered guest DOM', () => {
   it('a guest sees the split immediately: header login → /auth, header «ابدأ» → /auth/register', async () => {
     const { container } = await renderLandingFull();
     const actions = container.querySelector('.w2-header-nav');

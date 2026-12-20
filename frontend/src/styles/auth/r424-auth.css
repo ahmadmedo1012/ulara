@@ -313,3 +313,16 @@
     animation: none;
   }
 }
+
+/* Indicate the specific focus target, even when the surrounding cell is active. */
+.p369 .p369-t5 .auth-forgot:focus-visible,
+.p369 .p369-t5 .auth-input-toggle:focus-visible {
+  outline: 2px solid var(--terminal-focus);
+  outline-offset: 2px;
+  border-radius: var(--terminal-radius-control);
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+}
+@media (forced-colors: active) {
+  .p369 .p369-t5 .auth-forgot:focus-visible,
+  .p369 .p369-t5 .auth-input-toggle:focus-visible { outline-color: Highlight; }
+}

@@ -175,7 +175,7 @@ const ZOD_PRESEED_SHA256 = 'Lg147uA4k+8xczO7T8+lSR4XCfnGx68rwvBDnA55vig=';
  * check-csp-hash.sh recomputes and verifies both style pins below
  * exactly like the script pins (edit a block → refresh the pin). */
 const STYLE_MIN_HEIGHT_SHA256 = 'm7XuwwyLQQDxRFWcI/oNLBvZg/d9X3SfwO6O3yp34Js=';
-const STYLE_BOOT_PLATE_SHA256 = '5nsqIffVaVPDPKRnhjei6ocUPQxQqGsGH9aAmPXkQIo=';
+const STYLE_BOOT_PLATE_SHA256 = 'pHnPz7gexOj1XWITx6caWKdm128oDhrLXjJB7oDbQg8=';
 /* The standalone offline plate (frontend/public/offline.html) ships its
  * own self-contained <style> (the sheet must survive when the app
  * stylesheet, JS and network are all gone) and its own retry <script>
