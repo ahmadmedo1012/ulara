@@ -51,11 +51,11 @@ function route([x, y]: Point, [u, v]: Point) {
 }
 
 /** Vector drawings describe relationships; they never reproduce a product screen. */
-export function AcademicDiagram({ seat, tone = 'dark', decorative = false }: { seat: AcademicDiagramSeat; tone?: 'dark' | 'light'; decorative?: boolean }) {
+export function AcademicDiagram({ seat, tone = 'dark', decorative = false, responsiveLegend = false }: { seat: AcademicDiagramSeat; tone?: 'dark' | 'light'; decorative?: boolean; responsiveLegend?: boolean }) {
   const id = useId();
   const { code, layout, nodes, description } = diagrams[seat];
   const { points, links } = arrangement(layout, nodes.length);
-  return <svg className="terminal-academic-diagram" data-academic-diagram={seat} data-tone={tone} viewBox="0 0 480 254"
+  const artwork = <svg className="terminal-academic-diagram" data-academic-diagram={seat} data-tone={tone} viewBox="0 0 480 254"
     role={decorative ? undefined : 'img'} aria-hidden={decorative || undefined} aria-labelledby={decorative ? undefined : id} focusable="false">
     {!decorative && <title id={id}>{description}</title>}
     <g aria-hidden="true">
@@ -72,9 +72,18 @@ export function AcademicDiagram({ seat, tone = 'dark', decorative = false }: { s
             <path className="terminal-academic-diagram__seat" d="M-14-24h28l10 10v28L14 24h-28l-10-10v-28Z" />
             <Icon x={-13} y={-13} size={26} strokeWidth={1.6} />
             <text className="terminal-academic-diagram__label" textAnchor="middle" direction="rtl" y={49}>{label}</text>
+            {responsiveLegend && <text className="terminal-academic-diagram__index" textAnchor="middle" y={49}>{index + 1}</text>}
           </g>;
         })}
       </g>
     </g>
   </svg>;
+  if (!responsiveLegend) return artwork;
+
+  return <>
+    <div className="terminal-academic-diagram__plate">{artwork}</div>
+    <ol className="terminal-academic-diagram__legend" aria-hidden="true">
+      {nodes.map(([label], index) => <li key={label}><bdi>{index + 1}</bdi>{label}</li>)}
+    </ol>
+  </>;
 }

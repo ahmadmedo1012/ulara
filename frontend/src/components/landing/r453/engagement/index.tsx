@@ -54,7 +54,7 @@ function CapabilityMap() {
       </div>
       <p className="r453-capabilities__map-note">{view.note}</p>
     </div>
-    <div className="r453-capabilities__map-drawing"><AcademicDiagram key={view.seat} seat={view.seat} tone="light" /></div>
+    <div className="r453-capabilities__map-drawing"><AcademicDiagram key={view.seat} seat={view.seat} tone="light" responsiveLegend /></div>
   </div>;
 }
 

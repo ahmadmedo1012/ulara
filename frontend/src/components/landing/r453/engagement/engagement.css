@@ -91,11 +91,21 @@
 .r453-capabilities__map-views button[aria-pressed='false']:hover { background: var(--engagement-dirty); }
 .r453-capabilities__map-views button:focus-visible { outline: 2px solid var(--engagement-petrol); outline-offset: 2px; }
 .r453-capabilities__map-note { margin-block-start: .65rem; min-block-size: 3.4em; color: var(--engagement-ink-soft); }
-.r453-capabilities__map-drawing { inline-size: 100%; aspect-ratio: 480 / 254; }
+.r453-capabilities__map-drawing { inline-size: 100%; container: capabilities-drawing / inline-size; }
+.r453-capabilities__map-drawing .terminal-academic-diagram__plate { aspect-ratio: 480 / 254; }
+.r453-capabilities__map-drawing :is(.terminal-academic-diagram__index, .terminal-academic-diagram__legend) { display: none; }
+/* Keep enlarging labels without forcing them into the fixed SVG drawing. */
+@container capabilities-drawing (width < 14rem) {
+  .r453-capabilities__map-drawing .terminal-academic-diagram__label { display: none; }
+  .r453-capabilities__map-drawing .terminal-academic-diagram__index { display: block; fill: currentColor; font: .85rem var(--terminal-font-mono); }
+  .r453-capabilities__map-drawing .terminal-academic-diagram__legend { display: flex; flex-wrap: wrap; gap: .2rem .65rem; padding: 0; margin: .35rem 0 0; list-style: none; }
+  .r453-capabilities__map-drawing .terminal-academic-diagram__legend li { display: inline-flex; gap: .35rem; align-items: baseline; }
+  .r453-capabilities__map-drawing .terminal-academic-diagram__legend bdi { font: .75em var(--terminal-font-mono); color: var(--engagement-ink-soft); }
+}
 @media (width < 768px) {
   .r453-capabilities__map { grid-template-columns: minmax(0, 1fr); }
-  .r453-capabilities__map-views { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .r453-capabilities__map-views button { padding-inline: .16rem; font-size: clamp(.74rem, 3.5vw, .9rem); }
+  /* Share the row when labels fit; wrap whole controls when text grows. */
+  .r453-capabilities__map-views button { flex: 1 1 0; min-inline-size: min-content; padding-inline: .16rem; font-size: clamp(.74rem, 3.5vw, .9rem); }
 }
 
 .r453-capabilities__grid {
