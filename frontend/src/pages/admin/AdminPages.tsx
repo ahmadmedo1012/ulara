@@ -75,6 +75,7 @@ import '../../styles/shared/ds-admin-owner.css';
  * scoped, so the other admin pages in this file render untouched. */
 import '../../styles/landing/inner.css';
 import '../../styles/admin/faculty-directory.css';
+import '../../styles/admin/course-ledger.css';
 import { formatDate } from '../../utils/numbers';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Filler, Tooltip);
@@ -1755,7 +1756,7 @@ export function AdminCoursesPage() {
       key: 'name',
       label: 'اسم المقرّر',
       render: (c) => (
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+        <span className="admin-course-identity">
           {c.themeColor && (
             <span className="admin-course-tint" style={{ background: c.themeColor }} aria-hidden />
           )}
@@ -1795,7 +1796,7 @@ export function AdminCoursesPage() {
       label: '',
       noLabel: true,
       render: (c) => (
-        <div className="flex items-center gap-2">
+        <div className="admin-course-actions">
           {/* r180: «فتح شعبة» leads the cluster — the section
               create is this round's headline action, and the
               ghost sm + Plus grammar matches the siblings
@@ -1920,7 +1921,7 @@ export function AdminCoursesPage() {
 
       {/* R359 final — the roster sheet: pad=none (the table IS the
           body); the pagination footer rides the padded inset below. */}
-      <SheetSection index="01" caption="COURSES CONSOLE" title="سجلّ المقرّرات" pad="none">
+      <SheetSection index="01" caption="COURSES CONSOLE" title="سجلّ المقرّرات" pad="none" className="admin-course-ledger">
         {coursesQ.isError ? (
           <div className="sg-pad-in">
             <ErrorState

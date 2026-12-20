@@ -1,0 +1,92 @@
+/* Registrar catalogue only. At tablet widths keep the actual table and let
+   the action cluster reflow before it forces the entire row offscreen. */
+.admin-course-identity {
+  display: inline-flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.admin-course-ledger .admin-course-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+@media (max-width: 1024px) {
+  .admin-course-ledger .sg-cell-stack {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-course-ledger .sg-cell-sub {
+    white-space: normal;
+    max-inline-size: none;
+  }
+
+  .admin-course-ledger .admin-course-actions {
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-2);
+  }
+
+  .admin-course-ledger .admin-course-actions .btn {
+    min-block-size: var(--w-touch);
+    min-inline-size: var(--w-touch);
+  }
+}
+
+@media (641px <= width <= 1024px) {
+  .admin-course-ledger .sg-sheet-wrap { container-type: inline-size; }
+  .admin-course-ledger .sg-table :is(th, td) { padding-inline: var(--sp-2); }
+  .admin-course-ledger .admin-course-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(var(--w-touch), 1fr));
+    inline-size: clamp(9rem, 23cqi, 11rem);
+    min-inline-size: calc(2 * var(--w-touch) + var(--sp-2));
+    gap: var(--sp-1) var(--sp-2);
+  }
+
+  .admin-course-ledger .admin-course-actions .btn { padding-inline: var(--sp-1); }
+
+  /* The secondary verbs already name their actions. Keep that text whole
+     rather than squeezing a redundant glyph into the tablet cells. */
+  .admin-course-ledger .admin-course-actions .btn:not(:first-child) svg { display: none; }
+
+  .admin-course-ledger .admin-course-actions .btn:first-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+/* Keep the name, faculty and department full-width. The two numeric facts
+   sit side by side and the record actions remain a distinct last row. */
+@media (max-width: 640px) {
+  .admin-course-ledger .sg-table tbody tr:has(.admin-course-actions) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--sp-2);
+    padding: var(--sp-3);
+  }
+
+  .admin-course-ledger tr:has(.admin-course-actions) :is(td:nth-child(-n + 4), td:last-child) {
+    grid-column: 1 / -1;
+  }
+
+  .admin-course-ledger tr:has(.admin-course-actions) td:first-child { display: none; }
+  .admin-course-ledger tr:has(.admin-course-actions) td:nth-child(2) { display: block; }
+  .admin-course-ledger tr:has(.admin-course-actions) :is(td:nth-child(2), td:nth-child(3))::before { content: none; }
+  .admin-course-ledger tr:has(.admin-course-actions) td:nth-child(3) { display: block; }
+  .admin-course-ledger tr:has(.admin-course-actions) .sg-num {
+    direction: inherit;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline: var(--sp-2);
+    background: var(--terminal-panel);
+    white-space: normal;
+  }
+
+  .admin-course-ledger tr:has(.admin-course-actions) td:last-child {
+    border-block-start: 1px solid var(--terminal-hairline-strong);
+    margin-block-start: var(--sp-2);
+    padding-block-start: var(--sp-2);
+  }
+}
