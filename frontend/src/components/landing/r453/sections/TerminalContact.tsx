@@ -59,7 +59,7 @@ export default function TerminalContact() {
           </div>
           <a className="terminal-contact-about" data-terminal-underline href="/contact">القنوات المتاحة حاليًا <ArrowLeft size={15} aria-hidden="true" /></a>
         </div>
-        <form className="terminal-card terminal-contact-form" ref={form} aria-labelledby={`${uid}-draft`} aria-describedby={`${uid}-handoff`} onSubmit={openRegistration}>
+        <form className="terminal-card terminal-contact-form" data-terminal-arrival="panel" ref={form} aria-labelledby={`${uid}-draft`} aria-describedby={`${uid}-handoff`} onSubmit={openRegistration}>
           <h3 className="terminal-contact-draft" id={`${uid}-draft`}>مسوّدة طلب التواصل</h3>
           <div className="terminal-interactive-fields">
             <label className="terminal-interactive-field"><span>الاسم الكامل</span><input name="name" type="text" className="terminal-input" autoComplete="name" maxLength={120} required /></label>

@@ -104,6 +104,39 @@ test.describe('الصفحة العامة للزوار', () => {
     await expect(journey.locator('.tl-feature-copy-step')).toHaveCSS('animation-name', 'none');
   });
 
+  test('تظهر مسوّدة التواصل دون حجب الحقول ويصل الاسم والبريد إلى التسجيل', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    const contact = page.getByRole('region', { name: 'تواصل معنا' });
+    const form = contact.getByRole('form', { name: 'مسوّدة طلب التواصل' });
+    await expect(form).not.toHaveAttribute('data-terminal-arrived');
+    await form.getByRole('heading').scrollIntoViewIfNeeded();
+    await expect(form).toHaveAttribute('data-terminal-arrived', '');
+    await expect(form).toHaveCSS('animation-name', 'tl-contact-panel-in');
+    await expect(form).toHaveCSS('opacity', '1');
+
+    const name = form.getByLabel('الاسم الكامل');
+    await name.focus();
+    await expect(name).toBeFocused();
+    await expect(form).toHaveCSS('--tl-contact-travel', '0px');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(form).not.toHaveAttribute('data-terminal-arrived');
+    await expect(form).toHaveCSS('animation-name', 'none');
+    await expect(name).toBeFocused();
+    await name.fill('سلمى نادر');
+    await form.getByLabel('البريد الجامعي').fill('student@example.test');
+    await form.getByLabel('ملاحظات').fill('اختبار مسوّدة محلية');
+    await contact.getByRole('button', { name: 'عرض المنصّة' }).click();
+    await expect(form.getByLabel('كيف نساعدك؟')).toHaveValue('عرض المنصة');
+    await form.getByRole('button', { name: 'تابع إلى التسجيل' }).click();
+    await expect(page).toHaveURL(/\/auth\/register$/);
+    await page.getByRole('button', { name: /^طالب/ }).click();
+    await expect(page.locator('input[name="firstName"]')).toHaveValue('سلمى');
+    await expect(page.locator('input[name="lastName"]')).toHaveValue('نادر');
+    await expect(page.locator('input[name="email"]')).toHaveValue('student@example.test');
+  });
+
   test('دعوة البدء إلى التسجيل، ومن التسجيل إلى الدخول', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('banner').getByRole('link', { name: 'ابدأ الآن' }).click();
