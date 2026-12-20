@@ -292,7 +292,7 @@ export function TeacherDashboardPage() {
     return (
       <div className="hr-scope td-dashboard">
         <PageFrame aria-busy="true" aria-live="polite">
-          <PageHeader title="لوحة الأستاذ" eyebrow="عمليات التدريس" icon={Presentation} description="جارٍ تحضير لوحتك…" />
+          <PageHeader title="لوحة الأستاذ" icon={Presentation} description="جارٍ تحضير لوحتك…" />
           <div className="grid-2-1 td-workboard">
             <RowList loading aria-label="طابور التصحيح" />
             <RowList loading aria-label="محاضرات اليوم" />
@@ -309,7 +309,7 @@ export function TeacherDashboardPage() {
     return (
       <div className="hr-scope td-dashboard">
         <PageFrame>
-          <PageHeader title="لوحة الأستاذ" eyebrow="عمليات التدريس" icon={Presentation} />
+          <PageHeader title="لوحة الأستاذ" icon={Presentation} />
           <ErrorState
             message="تعذَّر تحميل لوحة الأستاذ"
             error={dash.error}
@@ -343,7 +343,6 @@ export function TeacherDashboardPage() {
     <PageFrame>
       <PageHeader
         title={<KineticHeading text="لوحة الأستاذ" />}
-        eyebrow="عمليات التدريس"
         icon={Presentation}
         actions={<TeacherAttendanceRing attendancePct={d.kpi.attendancePct} />}
         meta={
@@ -373,8 +372,8 @@ export function TeacherDashboardPage() {
       />
 
       <nav className="td-work-links" aria-label="أدوات التدريس">
-        <Link to={ROUTES.teacherAttendance} className="btn ghost sm">
-          <Icon icon={ClipboardCheck} size={16} /> الحضور والغياب
+        <Link to={ROUTES.teacherAttendance} className="btn ghost sm" aria-label="الحضور والغياب">
+          <Icon icon={ClipboardCheck} size={16} /> الحضور
         </Link>
         <Link to={ROUTES.teacherMaterials} className="btn ghost sm">
           <Icon icon={Upload} size={16} /> الملفات التعليمية
