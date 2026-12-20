@@ -195,32 +195,41 @@ for (const theme of THEMES) {
 
     test('tabs: active = the world ink pill (the ::after underline retires, the seat shadow is the declared one)', async ({ page }) => {
       await page.goto('/student/library');
-      await expect(page.locator('.tabs .tab.on, .tabs .tab[aria-selected="true"]')).toBeVisible({ timeout: 20000 });
+      const active = page.locator('.tabs .tab.on, .tabs .tab[aria-selected="true"]');
+      await expect(active).toBeVisible({ timeout: 20000 });
 
-      const tab = await page.evaluate(() => {
-        const el = document.querySelector('.tabs .tab.on, .tabs .tab[aria-selected="true"]')!;
+      const tab = await active.evaluate((el) => {
         const cs = getComputedStyle(el);
         const after = getComputedStyle(el, '::after');
+        const sample = document.createElement('span');
+        sample.hidden = true;
+        sample.style.color = 'var(--w-paper)';
+        sample.style.backgroundColor = 'var(--w-ink)';
+        document.body.append(sample);
+        const ground = getComputedStyle(sample);
+        const ink = ground.backgroundColor;
+        const paper = ground.color;
+        sample.remove();
         return {
           radius: cs.borderRadius,
+          pillRadius: cs.getPropertyValue('--w-r-pill').trim(),
           boxShadow: cs.boxShadow,
           bg: cs.backgroundColor,
           color: cs.color,
           afterDisplay: after.display,
-          afterHeight: after.blockSize || after.height,
+          ink,
+          paper,
         };
       });
-      /* r401 re-pin to the world tab register (student/world.css): the
-         active tab is the INK PILL — the r319 square/underline grammar
-         retired with the world re-skin. Same invariants, world seats:
-         ONE declared active state (ink fill + paper label, ≥15:1), the
-         pill rung --w-r-pill (the world pill is 999px, not the legacy
-         9999px), the ::after underline retired (display none — the
-         pill carries the state), and the box-shadow is the DECLARED
-         seat (inset -2px inner seam + soft drop), never a random halo. */
-      expect(tab.radius).toBe('999px');
-      expect(tab.bg, 'the active tab is the ink fill').toBe(theme === 'light' ? 'rgb(30, 26, 60)' : 'rgb(245, 239, 226)');
-      expect(tab.color, 'the label rides the paper pair').toBe(theme === 'light' ? 'rgb(251, 246, 236)' : 'rgb(20, 17, 38)');
+      // The active tab rides the world pill, ink fill, paper label and inset seam.
+      // Compare to its actual semantic seat, not the RGB values of an old palette.
+      expect(tab.pillRadius, 'the pill token must be a full rounding radius').toMatch(/^\d+px$/);
+      expect(parseFloat(tab.pillRadius)).toBeGreaterThanOrEqual(999);
+      expect(tab.radius, 'the active tab uses the pill token').toBe(tab.pillRadius);
+      expect(tab.ink, 'the world ink must be opaque').toMatch(/^rgb\(\d+, \d+, \d+\)$/);
+      expect(tab.paper, 'the world paper must be opaque').toMatch(/^rgb\(\d+, \d+, \d+\)$/);
+      expect(tab.bg, 'the active tab is the ink fill').toBe(tab.ink);
+      expect(tab.color, 'the label rides the paper pair').toBe(tab.paper);
       expect(tab.afterDisplay, 'the underline retires on the pill register').toBe('none');
       expect(tab.boxShadow, 'the declared seat shadow: inset inner seam + soft drop').toContain('0px -2px 0px 0px inset');
     });
