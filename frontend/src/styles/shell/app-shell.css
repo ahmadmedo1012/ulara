@@ -693,7 +693,9 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   }
   .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
   .has-shell .bottom-nav-item.active .bottom-nav-icon {
-    color: var(--terminal-action);
+    color: var(--terminal-focus);
+    background: var(--terminal-selected);
+    border-radius: var(--terminal-radius-control);
   }
   .has-shell .r404-dock-pill {
     background: color-mix(in srgb, var(--terminal-action) 30%, transparent);

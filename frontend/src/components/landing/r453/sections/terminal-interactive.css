@@ -5,8 +5,8 @@
   --ix-dirty: var(--terminal-dirty);
   --ix-rule: var(--terminal-hairline);
   --ix-muted: var(--terminal-deep-gray);
-  --ix-in: cubic-bezier(.19,1,.22,1);
-  --ix-swap: cubic-bezier(.39,.575,.565,1);
+  --ix-in: var(--motion-ease-terminal-expand);
+  --ix-swap: var(--motion-ease-terminal-drift);
   position: relative;
   padding-block: clamp(3.75rem, 7.5vw, 6.75rem);
   color: var(--ix-ink);
@@ -154,7 +154,7 @@
 .terminal-faq-question { display: flex; justify-content: space-between; align-items: center; text-align: start; gap: .8rem; inline-size: 100%; min-height: 4rem; padding: clamp(1rem, 2.5vw, 2rem) .35rem; background: transparent; border: 0; cursor: pointer; color: inherit; }
 .terminal-faq-question svg { flex: none; opacity: .6; transition: transform .3s var(--ix-swap); }
 .terminal-faq-row[data-expanded=true] .terminal-faq-question svg { transform: rotate(45deg); }
-.terminal-faq-answer { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows .35s var(--ix-in), opacity .25s var(--ix-swap), visibility 0s linear .35s; }
+.terminal-faq-answer { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows .35s var(--ix-in), opacity .25s var(--ix-swap), visibility 0s var(--ease-linear) .35s; }
 .terminal-faq-answer > div { overflow: hidden; min-block-size: 0; padding-inline: clamp(.6rem, 2.5vw, 2rem); }
 .terminal-faq-answer p { color: var(--ix-muted); max-inline-size: 64ch; padding-block-end: 1rem; }
 .terminal-faq-answer a { margin-block-end: 1.2rem; }

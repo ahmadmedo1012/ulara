@@ -231,10 +231,25 @@ async function assertContentPainted(page: Page, label: string): Promise<void> {
   expect(clip.width, `${label}: the content region has a clip width`).toBeGreaterThan(200);
   expect(clip.height, `${label}: the content region has a clip height`).toBeGreaterThan(200);
 
+  // The new paper canvas leaves more intended whitespace between bands.
+  // Sample the actual routed heading's text bounds as well as the full
+  // content bytes, without lowering the per-pixel visibility threshold.
+  const heading = await page.locator('main h1').evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const box = range.getBoundingClientRect();
+    // The text range includes font vertical metrics outside the glyph run.
+    // Measure its center band, not font-dependent empty leading.
+    return { x: box.left, y: box.top + box.height * .1, width: box.width, height: box.height * .8 };
+  });
+  expect(heading.width).toBeGreaterThan(80);
+  expect(heading.height).toBeGreaterThan(20);
   const painted = await page.screenshot({ clip });
+  const paintedHeading = await page.screenshot({ clip: heading });
   const bg = await page.evaluate(() => {
     const v = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
-    const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(v);
+    const expanded = v.replace(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i, '#$1$1$2$2$3$3');
+    const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(expanded);
     if (!m || !m[1] || !m[2] || !m[3]) throw new Error(`r353: unparsable --bg token: ${v}`);
     const rgb: [number, number, number] = [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
     return rgb;
@@ -250,12 +265,11 @@ async function assertContentPainted(page: Page, label: string): Promise<void> {
     document.body.appendChild(d);
   });
   const blank = await page.screenshot({ clip });
+  const blankHeading = await page.screenshot({ clip: heading });
   await page.evaluate(() => document.getElementById('r353-blank-probe')?.remove());
 
-  const paintedImg = decodePng(painted);
-  const blankImg = decodePng(blank);
-  const paintedFraction = bgPixelFraction(paintedImg, bg);
-  const blankFraction = bgPixelFraction(blankImg, bg);
+  const paintedFraction = bgPixelFraction(decodePng(paintedHeading), bg);
+  const blankFraction = bgPixelFraction(decodePng(blankHeading), bg);
 
   // The probe really images the blank defect (a sanity gate on the
   // instrument itself: an opaque --bg cover must be ~100% --bg).

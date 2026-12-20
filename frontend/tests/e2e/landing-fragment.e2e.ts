@@ -21,6 +21,24 @@ test('a menu section link closes the dialog and reaches the visible target', asy
   await expect(page.locator('#journey')).toBeInViewport();
 });
 
+test('Escape returns keyboard focus from the native menu dialog', async ({ page }) => {
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'فتح القائمة' });
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  const menu = page.getByRole('dialog', { name: 'أُلارا' });
+  await expect(menu).toBeVisible();
+  await expect(menu.locator('nav details')).toHaveCount(4);
+  await expect(menu.getByRole('link', { name: 'ابدأ الآن' })).toHaveAttribute('href', '/auth/register');
+  await expect(menu.getByRole('link', { name: 'تسجيل الدخول' })).toHaveAttribute('href', '/auth');
+  await menu.getByRole('button', { name: 'إغلاق القائمة' }).focus();
+  await page.keyboard.press('Escape');
+  await expect(menu).not.toBeVisible();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toBeFocused();
+});
+
 test('the footer returns to the real #top target', async ({ page }) => {
   await page.goto('/#top');
   await expect(page.locator('#top #hero')).toBeInViewport();

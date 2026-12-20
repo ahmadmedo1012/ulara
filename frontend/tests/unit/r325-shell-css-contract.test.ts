@@ -89,7 +89,7 @@ describe('r325 shell CSS contract — the active nav (tick + the one travelling 
     // The one painted ground of the active row (app-shell.css §4).
     expect(appShell).toMatch(/\.has-shell \.sb-pill\s*\{[^}]*background:/);
     expect(appShell).toMatch(
-      /\.has-shell \.nav-item\.on \.nav-label[^{]*\{[^}]*color:\s*var\(--w-ink-on-amber\)/,
+      /\.has-shell \.nav-item\.on \.nav-label[^{]*\{[^}]*color:\s*var\(--terminal-action-ink\)/,
     );
   });
 

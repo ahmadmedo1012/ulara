@@ -10,8 +10,8 @@
   --engagement-notch-depth: 2.5rem;
   --engagement-radius-control: var(--terminal-radius-control, 0.5rem);
   --engagement-radius-card: var(--terminal-radius-expandable, 1.25rem);
-  --engagement-ease-expand: var(--terminal-ease-expand, cubic-bezier(.19, 1, .22, 1));
-  --engagement-ease-state: var(--terminal-ease-state, cubic-bezier(.39, .575, .565, 1));
+  --engagement-ease-expand: var(--terminal-ease-expand);
+  --engagement-ease-state: var(--motion-ease-terminal-drift);
   --engagement-heading: clamp(2rem, 5.45vw, 4.625rem);
   color: var(--engagement-petrol);
   background: var(--engagement-paper);
@@ -243,6 +243,7 @@
 .r453-features__arrows button:not(:disabled):hover { background: var(--engagement-lime); }
 
 .r453-features__rail {
+  position: relative;
   grid-area: rail;
   display: flex;
   gap: var(--engagement-card-gap);
@@ -261,7 +262,6 @@
   flex: none;
   inline-size: min(46vw, 36.25rem);
   block-size: clamp(35rem, 57.3vw, 45.3125rem);
-  transition: inline-size .6s var(--engagement-ease-expand), block-size .6s var(--engagement-ease-expand);
 }
 
 .r453-features__card[data-tone='gray'] { --engagement-card-bg: var(--engagement-gray); }

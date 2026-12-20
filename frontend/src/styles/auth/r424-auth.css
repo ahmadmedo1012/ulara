@@ -127,6 +127,7 @@
 }
 @media (forced-colors: active) {
   .p369 .p369-t5 .auth-input:focus { outline-color: Highlight; }
+  .p369 .p369-t5 .auth-submit { border: 1px solid ButtonText; }
 }
 
 /* ── 1 · the progress seat: readable dots + a connector that

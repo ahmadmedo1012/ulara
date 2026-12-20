@@ -78,32 +78,6 @@ async function frameGeometry(page: import('@playwright/test').Page): Promise<Fra
   });
 }
 
-interface GrainLayer {
-  cls: string;
-  position: string;
-  pointerEvents: string;
-  width: number;
-  height: number;
-  repeat: string;
-}
-
-/** The gate's §E-12 grain contract, resolved from the live DOM. */
-async function grainLayer(page: import('@playwright/test').Page): Promise<GrainLayer | null> {
-  return page.evaluate(() => {
-    const el = document.querySelector('body.ula-grain, [class*="grain"]');
-    if (!el) return null;
-    const cs = getComputedStyle(el);
-    return {
-      cls: String(el.className),
-      position: cs.position,
-      pointerEvents: cs.pointerEvents,
-      width: el.getBoundingClientRect().width,
-      height: el.getBoundingClientRect().height,
-      repeat: cs.backgroundRepeat,
-    };
-  });
-}
-
 for (const theme of THEMES) {
   test.describe(`shared shell sheet chrome — ${theme}`, () => {
     test.use({ themeSeed: theme });
@@ -128,7 +102,7 @@ for (const theme of THEMES) {
       expect(z).toBeLessThan(300);
       // the registration marks: four crosses ON the corner points.
       // P3/r363 (B1) re-pin — the ONE RegCross primitive: each mark
-      // draws TWO 1px bars (a 13px-wide horizontal + a 13px-tall
+      // draws TWO 1px bars (a 11px-wide horizontal + an 11px-tall
       // vertical), the pseudo-element content stays EMPTY (no glyph
       // text — the DOM text empty too, the §A6 innerText law).
       expect(frame.marks).toBeGreaterThanOrEqual(4);
@@ -136,24 +110,17 @@ for (const theme of THEMES) {
       for (const bar of frame.markBars.slice(0, 4)) {
         expect(bar.before).toBe('');
         expect(bar.after).toBe('');
-        expect(bar.h).toBe('13x1');
-        expect(bar.v).toBe('1x13');
+        expect(bar.h).toBe('11x1');
+        expect(bar.v).toBe('1x11');
       }
     });
 
-    test('the paper grain: the gate selector resolves to one fixed full-viewport film', async ({ page }) => {
+    test('the Terminal shell does not paint a full-viewport grain film', async ({ page }) => {
       await page.goto('/student/dashboard');
       await expect(page.locator('h1')).toBeVisible({ timeout: 20000 });
-
-      const grain = await grainLayer(page);
-      expect(grain, 'body.ula-grain / [class*="grain"] must resolve').not.toBeNull();
-      expect(grain!.cls).toContain('sheet-grain');
-      expect(grain!.position).toBe('fixed');
-      expect(grain!.pointerEvents).toBe('none');
-      // full-viewport coverage, tiled (raster-cheap repeat, not one giant raster)
-      expect(grain!.width).toBeGreaterThanOrEqual(page.viewportSize()?.width ?? 0);
-      expect(grain!.height).toBeGreaterThanOrEqual(page.viewportSize()?.height ?? 0);
-      expect(grain!.repeat).toContain('repeat');
+      const painted = await page.locator('body.ula-grain, .has-shell > .sheet-grain').evaluateAll((nodes) =>
+        nodes.filter((node) => getComputedStyle(node).display !== 'none' && node.getBoundingClientRect().width > 0).length);
+      expect(painted).toBe(0);
     });
 
     test("PageHeader carries no ambient sheet code — the retirement stands (r324 X10)", async ({ page }) => {

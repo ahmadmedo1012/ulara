@@ -1,10 +1,10 @@
 /* r453 stage accents sit on the shared Terminal palette and are opt-in. */
 :where(.terminal-shell, .terminal-motion-loader) {
-  --terminal-motion-enter: cubic-bezier(.16, 1, .3, 1);
-  --terminal-motion-expand: cubic-bezier(.19, 1, .22, 1);
-  --terminal-motion-drift: cubic-bezier(.39, .575, .565, 1);
-  --terminal-motion-settle: cubic-bezier(.075, .82, .165, 1);
-  --terminal-motion-fade: cubic-bezier(0, 0, .58, 1);
+  --terminal-motion-enter: var(--motion-ease-terminal-enter);
+  --terminal-motion-expand: var(--motion-ease-terminal-expand);
+  --terminal-motion-drift: var(--motion-ease-terminal-drift);
+  --terminal-motion-settle: var(--motion-ease-terminal-settle);
+  --terminal-motion-fade: var(--motion-ease-terminal-fade);
   --terminal-motion-muted-on-petrol: color-mix(in srgb, var(--terminal-white) 70%, var(--terminal-petrol));
   --terminal-motion-muted-on-white: color-mix(in srgb, var(--terminal-petrol) 68%, var(--terminal-white));
   --terminal-motion-muted: var(--terminal-motion-muted-on-white);
@@ -48,7 +48,7 @@
   display: flex;
   flex-direction: column;
   transform: translateY(calc(-1em * var(--terminal-digit)));
-  transition: transform .6s var(--terminal-motion-enter, cubic-bezier(.16, 1, .3, 1));
+  transition: transform .6s var(--terminal-motion-enter);
 }
 .terminal-odometer-tape > span { flex: 0 0 1em; }
 

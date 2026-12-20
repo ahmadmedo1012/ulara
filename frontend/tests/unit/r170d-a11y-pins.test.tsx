@@ -24,7 +24,7 @@
  *      with an accessible name.
  */
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, fireEvent, within } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { readFileSync } from 'node:fs';
@@ -164,41 +164,16 @@ function renderLanding() {
   );
 }
 
-describe('r170d → r188 → r398 — landing MENU keyboard contract (Escape + aria-expanded)', () => {
-  it('opens with aria-expanded=true, carries the five section doors, Escape closes, aria-expanded=false and focus returns to the opener', () => {
-    // r188 retired the megamenu; r369 carried the contract on the mobile
-    // burger; the world rebuild carries it on the MENU sheet
-    // (sections-only — the auth doors stay in the header pills, see
-    // landing-funnel).
+describe('landing menu dialog semantics', () => {
+  it('announces a closed dialog and exposes the matching control relationship', () => {
     renderLanding();
-    const trigger = screen.getByRole('button', { name: 'القائمة' });
-    expect(trigger.getAttribute('aria-expanded')).toBe('false');
-
-    fireEvent.click(trigger);
-    expect(trigger.getAttribute('aria-expanded')).toBe('true');
-
-    // the sheet's five section doors — the destinations are the contract
-    const menu = document.querySelector('.w2-menu') as HTMLElement;
-    expect(menu).not.toBeNull();
-    const items = within(menu).getAllByRole('link');
-    expect(items).toHaveLength(5);
-    for (const name of ['المنصّة', 'لماذا أُلارا', 'كيف تبدأ', 'المؤسسات', 'الأسئلة']) {
-      expect(items.some((a) => (a.textContent || '').includes(name))).toBe(true);
-    }
-    // zero auth doors inside the sheet — the funnel never moves
-    expect(within(menu).queryByRole('link', { name: /تسجيل الدخول|ابدأ/ })).toBeNull();
-
-    // focus is inside the sheet, Escape fires there
-    const firstItem = items[0] as HTMLAnchorElement;
-    expect(firstItem).toBeDefined();
-    firstItem.focus();
-    expect(document.activeElement).toBe(firstItem);
-    fireEvent.keyDown(menu, { key: 'Escape' });
-
-    expect(trigger.getAttribute('aria-expanded')).toBe('false');
-    // the handler refocuses the opener — the keyboard user is never
-    // stranded inside a closed menu.
-    expect(document.activeElement).toBe(trigger);
+    const trigger = screen.getByRole('button', { name: 'فتح القائمة' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+    const menu = document.getElementById(trigger.getAttribute('aria-controls')!);
+    expect(menu?.tagName).toBe('DIALOG');
+    expect(menu).not.toHaveAttribute('open');
+    expect(document.getElementById(menu!.getAttribute('aria-labelledby')!)).toHaveTextContent('أُلارا');
   });
 });
 

@@ -15,8 +15,7 @@
  *      too, but a 2 px strip coexisting with a fullscreen layer is
  *      EXPECTED, so the counter only fails on >1 FULLSCREEN-sized
  *      layers; the sampler measures areas, the strip is exempt);
- *   3. (phone viewport only) the consent banner intersects the hero
- *      H1/CTA bounding box.
+ *   3. (phone viewport only) a persistent layer covers the first hero title/CTA.
  *
  * HOW TO RUN
  * ──────────
@@ -42,7 +41,7 @@ const SAMPLE_MS = 100;
 const VIOLATIONS_KEY = 'r323-loader-violations';
 
 interface Violation {
-  kind: 'logo' | 'fullscreen-layer' | 'consent-overlap';
+  kind: 'logo' | 'fullscreen-layer';
   count?: number;
   path?: string;
   at?: number;
@@ -101,20 +100,6 @@ const SAMPLER = `
 `;
 
 /** Rect intersection with a 1 px forgiveness seam. */
-function overlaps(
-  a: { x: number; y: number; width: number; height: number },
-  b: { x: number; y: number; width: number; height: number },
-): boolean {
-  const seam = 1;
-  return (
-    a.x < b.x + b.width - seam &&
-    a.x + a.width > b.x + seam &&
-    a.y < b.y + b.height - seam &&
-    a.y + a.height > b.y + seam
-  );
-}
-
-/** Install the sampler + walk every route, dwelling on each. */
 async function sampleAllRoutes(page: Page): Promise<void> {
   await page.addInitScript(SAMPLER);
   for (const route of ROUTES) {
@@ -151,52 +136,20 @@ for (const viewport of [
     });
 
     if (viewport.width === 390) {
-      test('the consent banner never intersects the hero H1/CTA box (phone)', async ({ page }) => {
+      test('the first hero title and exploration link are not covered after boot', async ({ page }) => {
         await page.goto('/');
-        await page.waitForLoadState('load');
-
-        /* r363 — the gate seats INSIDE the footer's final row (the
-         * owner's ruling), and the footer is the lazy chunk behind
-         * MountOnVisible (.lz-mount[data-lz="footer"]): the band mounts
-         * when the colophon nears, not at page load. Scroll the
-         * placeholder in first, wait for the footer, then measure. */
-        /* the footer is a lazy seat: walk to the bottom until it mounts */
-        await expect.poll(async () => {
-          await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-          return page.locator('.w369-footer').count();
-        }, { timeout: 15_000 }).toBeGreaterThan(0);
-        await page.waitForTimeout(900); /* the lazy chunk + the cb-rise clip */
-
-        const banner = page.locator('.cb-banner');
-        const bannerBox = (await banner.count()) > 0
-          ? await banner.boundingBox({ timeout: 5_000 }).catch(() => null)
-          : null; /* absent banner: no 30s auto-wait */
-        if (!bannerBox) {
-          // unanswered consent is the ONLY state that shows the banner; a
-          // fresh guest context must show it — but never fail the world
-          // if the integration pass moved the gate (logged, not fatal).
-          test.info().annotations.push({ type: 'note', description: 'consent banner not visible' });
-          return;
-        }
-
-        const h1 = page.locator('main h1').first();
-        const h1Box = await h1.boundingBox();
-        expect(h1Box, 'the landing hero H1 must render').not.toBeNull();
-
-        const heroScope = h1.locator('xpath=ancestor::section[1] | xpath=ancestor::main[1]').first();
-        const cta = heroScope.locator('a[href], button').first();
-        const ctaBox = await cta.boundingBox().catch(() => null);
-
-        expect(
-          overlaps(bannerBox, h1Box!),
-          'the consent banner must never intersect the hero H1 box',
-        ).toBe(false);
-        if (ctaBox) {
-          expect(
-            overlaps(bannerBox, ctaBox),
-            'the consent banner must never intersect the hero CTA box',
-          ).toBe(false);
-        }
+        await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toContainText('بوابة الحرم');
+        const title = page.locator('.tl-hero-line[data-active="true"]');
+        await expect(title).toBeVisible();
+        await expect(title).toHaveCSS('opacity', '1');
+        await expect.poll(() => title.evaluate((node) => {
+          const box = node.getBoundingClientRect();
+          const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+          return top?.closest('#hero')?.id ?? null;
+        })).toBe('hero');
+        // The registered consent UI no longer renders on this route. The
+        // live CTA must still be reachable through a real hit test.
+        await page.getByRole('link', { name: 'مرّر للاستكشاف' }).click({ trial: true });
       });
     }
   });

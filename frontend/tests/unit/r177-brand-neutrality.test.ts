@@ -287,7 +287,7 @@ describe('r183 — brand-identity closure (the surfaces r177 missed)', () => {
     expect(admin).not.toContain(`${RETIRED_PLATFORM_AR} للتعليم الذكيّ`);
   });
 
-  it('the product chrome renders the Ulara mark; the favicon is the neutral mark', () => {
+  it('the product chrome renders the Ulara mark; the favicon uses the Terminal mark palette', () => {
     // R323 override (A1 integration): the BrandMark primitive is RETIRED
     // (deleted with StarMark.tsx) — the chrome now draws the ONE brand
     // system <Logo variant="mark"> from frontend/src/brand/. The chrome
@@ -299,10 +299,10 @@ describe('r183 — brand-identity closure (the surfaces r177 missed)', () => {
     expect(splash).toContain("import { Logo } from '../brand'");
     expect(splash).toContain('<Logo variant="mark"');
     const favicon = read('public/favicon.svg');
-    // r397 Ink & Lapis: the favicon is the kit icon (ink ground #0E1020,
-    // paper U, one gold star #C9A24B); retired crest/shield colours stay banned.
-    expect(favicon).toContain('#282828');
-    expect(favicon).toContain('#fa3600');
+    // The shipped SVG uses the canonical mark on petrol; retired crest colors stay banned.
+    expect(favicon).toContain('#052424');
+    expect(favicon).toContain('#FFFFFF');
+    expect(favicon).toContain('#ABFF02');
     expect(favicon).not.toContain('#B57438');
     expect(favicon).not.toContain('#E9B44C');
     expect(favicon).not.toContain('#0E3F6C');

@@ -93,7 +93,7 @@ export function FeatureSteps() {
         <div className="tl-feature-index" dir="ltr"><span>0</span><TerminalOdometer value={active + 1} /></div>
       </div>
       <div className="tl-feature-copy">
-        <div className="tl-step-track" role="group" aria-label="الخطوات">{STEPS.map((item, i) => <button key={item.title} type="button" data-terminal-step={i} aria-label={item.title} aria-pressed={active === i} onClick={() => choose(i)}><bdi>0{i + 1}</bdi></button>)}</div>
+        <div className="tl-step-track" role="group" aria-label="الخطوات">{STEPS.map((item, i) => <button key={item.title} type="button" data-terminal-step={i} aria-label={`0${i + 1}، ${item.title}`} aria-pressed={active === i} onClick={() => choose(i)}><bdi>0{i + 1}</bdi></button>)}</div>
         <div className="tl-feature-progress" aria-hidden="true" style={{ '--tl-step-progress': (active + 1) / STEPS.length } as CSSProperties} />
         <article><p className="tl-kicker tl-mono"><bdi>0{active + 1} / 04</bdi></p><h3>{step.title}</h3><p>{step.note}</p></article>
         <div className="tl-feature-actions"><div><button type="button" aria-label="الخطوة السابقة" disabled={active === 0} onClick={() => choose(active - 1)}><Icon icon={ArrowRight} size={20} /></button><button type="button" aria-label="الخطوة التالية" disabled={active === STEPS.length - 1} onClick={() => choose(active + 1)}><Icon icon={ArrowLeft} size={20} /></button></div><Link data-terminal-fill="lime" className="terminal-button tl-button tl-button--outline" to={ROUTES.authRegister}>ابنِ المنظومة التي تحتاجها</Link></div>

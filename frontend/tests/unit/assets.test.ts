@@ -27,21 +27,10 @@ describe('self-hosted fonts (perf fix: render-blocking Google Fonts)', () => {
     expect(html).not.toContain('fonts.gstatic.com');
   });
 
-  it('index.html preloads the critical arabic subsets (body + headings + monumental)', () => {
+  it('index.html preloads the critical Arabic body face without blocking on secondary fonts', () => {
     const html = read('index.html');
-    // r397 Ink & Lapis — IBM Plex Sans Arabic 400 (body) + Reem Kufi (headings).
-    // r410: the heading preload re-pins 700 → 600 — every h1–h6 renders at
-    // --fw-semibold 600 (base.css), so the preloaded face must be the one
-    // the LCP heading actually uses (the R322 §7-4 note documented the
-    // re-pin; the href never followed it until now).
-    expect(html).toContain('rel="preload" href="/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2"');
-    expect(html).toContain('rel="preload" href="/fonts/reem-kufi-arabic-600-normal.woff2"');
-    expect(html).not.toContain('rel="preload" href="/fonts/reem-kufi-arabic-700-normal.woff2"');
-    // r397 F-012: the brand plates' monumental face (CLS-critical display swap)
-    expect(html).toContain('rel="preload" href="/fonts/jomhuria-arabic-400-normal.woff2"');
-    expect(html).not.toContain('rel="preload" href="/fonts/readex-pro-arabic-700-normal.woff2"');
-    // both preloads must be CORS-mode font fetches
-    expect(html.match(/as="font" type="font\/woff2" crossorigin/g)?.length).toBeGreaterThanOrEqual(2);
+    const preloads = [...html.matchAll(/<link rel="preload" href="(\/fonts\/[^"]+)" as="font" type="font\/woff2" crossorigin\s*\/>/g)];
+    expect(preloads.map((match) => match[1])).toEqual(['/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2']);
   });
 
   it('every @font-face in fonts.css points to an existing woff2 file', () => {
@@ -50,7 +39,7 @@ describe('self-hosted fonts (perf fix: render-blocking Google Fonts)', () => {
     // r397 — 22 faces: Jomhuria 400 (2) + Reem Kufi 500/600/700 (6)
     // + Amiri 400/700 (4) + IBM Plex Sans Arabic 400-700 (8) + Geist Mono 400/500 (2)
     // r398 — +4: Aref Ruqaa 400/700 (4, the script voice — arabic + latin)
-    expect(urls.length).toBe(26);
+    expect(urls.length).toBe(28); // r453 adds the Geist and Terminal Geist Mono Latin faces
     for (const u of urls) {
       const file = path.join(root, 'public', u.replace(/^\//, ''));
       expect(existsSync(file), `${u} missing from public/fonts`).toBe(true);
@@ -66,7 +55,7 @@ describe('self-hosted fonts (perf fix: render-blocking Google Fonts)', () => {
     // + the F-012b-ext Amiri twins (4, local() only, per weight × range)
     // + the F-012b-ext2 Plex range split (1 more local() face).
     // r398 — +4 swap faces: Aref Ruqaa 400/700 arabic+latin (the script voice).
-    expect(faces).toBe(33);
+    expect(faces).toBe(35); // r453 adds two Terminal Latin faces
     // r397 F-012 (deliberate contract update, LEDGER): the CLS-critical
     // display families (Jomhuria + Reem Kufi — 8 subset blocks) ride
     // font-display: optional (guaranteed-no-shift; measured /help 0.117→0,
@@ -79,7 +68,7 @@ describe('self-hosted fonts (perf fix: render-blocking Google Fonts)', () => {
     // (local() only, per weight × range).
     expect(css.match(/font-display:\s*(?:swap|optional)/g)?.length).toBe(faces);
     expect(css.match(/font-display:\s*optional/g)?.length).toBe(8); // Jomhuria 2 + Reem Kufi 6
-    expect(css.match(/font-display:\s*swap/g)?.length).toBe(25);    // Amiri 4 + IBM Plex 8 + Geist 2 + F-012b fallbacks 3 + Amiri twins 4 + Aref Ruqaa 4
+    expect(css.match(/font-display:\s*swap/g)?.length).toBe(27);    // Includes the two r453 Terminal Latin faces
   });
 
   it('r420a9: the Geist Mono faces are latin-range only — Arabic joins fall through the stack whole-run', () => {
@@ -225,13 +214,15 @@ describe('theme-color metas match the real canvas tokens', () => {
     const html = read('index.html');
     const { color } = JSON.parse(read('../shared/design-tokens.json'));
     for (const mode of ['dark', 'light']) {
-      const paper = color.neutral[mode]['50'];
+      const paper = color.semantic[mode].terminalCanvas.toLowerCase();
       expect(html).toContain(`<meta name="theme-color" content="${paper}" media="(prefers-color-scheme: ${mode})"`);
       expect(html).toContain(`'${paper}'`);
       /* r441 (TD-12): the boot-plate block ships MINIFIED (the CSP
          style-src-elem pin hashes the build's served bytes) — the ground
          assertion matches the minified form, case-tolerant. */
-      expect(html.toLowerCase()).toContain(`background:${paper.toLowerCase()}`);
+      const compact = /^#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3$/.exec(paper);
+      const cssColor = compact ? `#${compact.slice(1).join('')}` : paper;
+      expect(html.toLowerCase()).toContain(`background:${cssColor}`);
     }
     expect(html.match(/#F6F8FA/g)?.length ?? 0).toBe(0);
     expect(html).not.toContain('#070B16');

@@ -66,10 +66,10 @@ async function shellSeats(page: Page, theme: 'light' | 'dark') {
       brand: resolve('color-mix(in srgb, var(--w-shape-peach) 40%, var(--w-ink))'),
       darkScrim: mode === 'dark' ? resolve('color-mix(in srgb, var(--w-paper) 78%, transparent)') : null,
       action: resolve('var(--accent)'),
-      selected: resolve('var(--accent-soft)'),
+      selected: resolve('var(--terminal-selected)'),
       pill: css.getPropertyValue('--w-r-pill').trim(),
       control: css.getPropertyValue('--r-md').trim(),
-      icon: css.getPropertyValue('--w-r-sm').trim(),
+      icon: css.getPropertyValue('--terminal-radius-control').trim(),
     };
     probe.remove();
     return expected;

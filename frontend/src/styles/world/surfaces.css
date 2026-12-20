@@ -261,14 +261,14 @@
 
   .modal-overlay {
     background: color-mix(in srgb, var(--terminal-petrol) 66%, transparent);
-    animation: w-fade 240ms var(--terminal-ease);
+    animation: w-fade var(--motion-duration-terminal-press) var(--terminal-ease);
   }
   @keyframes w-fade { from { opacity: 0; } to { opacity: 1; } }
   .modal-card {
     background: var(--w-surface);
     border: 1px solid var(--w-line);
     border-radius: var(--terminal-radius-card);
-    animation: w-modal-in 260ms var(--terminal-ease);
+    animation: w-modal-in var(--motion-duration-terminal-dialog) var(--terminal-ease);
   }
   @keyframes w-modal-in {
     from { opacity: 0; transform: translateY(12px) scale(0.97); }
@@ -328,7 +328,7 @@
     border: solid var(--terminal-focus);
     border-width: 0 1px 1px 0;
     transform: rotate(45deg);
-    transition: transform 240ms var(--terminal-ease);
+    transition: transform var(--motion-duration-terminal-press) var(--terminal-ease);
   }
   details.terminal-accordion[open] > summary::after { transform: rotate(225deg); }
   details.terminal-accordion > :not(summary) { margin-inline: var(--w-s4); }

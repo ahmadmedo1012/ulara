@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDownLeft, BookOpen, CalendarDays, ChartColumn, ClipboardCheck, FileText, FolderArchive, GraduationCap, LayoutGrid, MessageSquare, School, Send, UserCheck, Bell, ChevronLeft, ChevronRight, NotebookPen } from 'lucide-react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { ROUTES } from '../../../../lib/routes';
@@ -174,10 +174,44 @@ export function R453ExpandableCarousel({ media, moreHref, onActiveChange }: R453
   const rail = useRef<HTMLDivElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const moved = useRef(false);
+  const previousBoxes = useRef<DOMRect[]>([]);
+  const cardAnimations = useRef<Animation[]>([]);
+
+  // Commit the new layout once, then animate the visual difference on the
+  // compositor. Unlike a width transition this does not reflow every frame.
+  useLayoutEffect(() => {
+    const node = rail.current;
+    const before = previousBoxes.current;
+    previousBoxes.current = [];
+    if (!node || !before.length || reducedMotion()) return;
+    const duration = getComputedStyle(node).getPropertyValue('--motion-duration-terminal-panel').trim();
+    const easing = getComputedStyle(node).getPropertyValue('--motion-ease-terminal-expand').trim();
+    const milliseconds = Number.parseFloat(duration) * (duration.endsWith('ms') ? 1 : 1000);
+    if (!Number.isFinite(milliseconds) || !easing) return;
+    cardAnimations.current = Array.from(node.children).flatMap((element, index) => {
+      if (!(element instanceof HTMLElement) || typeof element.animate !== 'function') return [];
+      const from = before[index];
+      const to = element.getBoundingClientRect();
+      if (!from?.width || !from.height || !to.width || !to.height) return [];
+      const dx = from.left - to.left;
+      const dy = from.top - to.top;
+      const sx = from.width / to.width;
+      const sy = from.height / to.height;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(1 - sx) < .01 && Math.abs(1 - sy) < .01) return [];
+      return [element.animate([
+        { transformOrigin: 'top left', transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+        { transformOrigin: 'top left', transform: 'none' },
+      ], { duration: milliseconds, easing })];
+    });
+  }, [active]);
 
   function select(index: number, moveFocus = false) {
     const next = Math.max(0, Math.min(index, features.length - 1));
     if (next !== active) {
+      const node = rail.current;
+      previousBoxes.current = !node || reducedMotion() ? [] : Array.from(node.children, element => element.getBoundingClientRect());
+      for (const animation of cardAnimations.current) animation.cancel();
+      cardAnimations.current = [];
       moved.current = true;
       setActive(next);
       const selected = features[next];
@@ -202,7 +236,8 @@ export function R453ExpandableCarousel({ media, moreHref, onActiveChange }: R453
       if (!selected) return;
       const inset = parseFloat(getComputedStyle(node).paddingInlineStart) || 0;
       const desiredRight = node.getBoundingClientRect().right - inset;
-      const offset = selected.getBoundingClientRect().right - desiredRight;
+      // Use layout offsets, not transient FLIP transform boxes.
+      const offset = selected instanceof HTMLElement ? selected.offsetLeft + selected.offsetWidth - node.scrollLeft - (node.clientWidth - inset) : selected.getBoundingClientRect().right - desiredRight;
       node.scrollBy?.({ left: offset, behavior: smooth ? 'smooth' : 'auto' });
     };
     const reduce = reducedMotion();

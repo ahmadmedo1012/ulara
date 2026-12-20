@@ -132,15 +132,14 @@ test.describe('r415 — leading محسوب (vision)', () => {
   });
 });
 
-test.describe('r415 — floor 13px محسوب (the journey chip)', () => {
-  test.use({ e2eRole: 'guest' }); // the signed-in visitor bounces off / to their home
-  test('the landing journey chip «محاضرتك الآن» computes the 13px floor', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
-    const current = page.locator('.w2-skin-lects li[data-current] .w2-skin-lect-t').first();
-    await current.scrollIntoViewIfNeeded();
-    await expect(current).toBeVisible();
-    const px = await current.evaluate((el) => Number.parseFloat(getComputedStyle(el, '::after').fontSize));
+test.describe('r415 — 13px floor for the numbered journey control', () => {
+  test.use({ e2eRole: 'guest', viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  test('the active chapter number is legible and part of the accessible name', async ({ page }) => {
+    await page.goto('/#journey');
+    const active = page.getByRole('group', { name: 'الخطوات' }).getByRole('button', { name: /^01،/ });
+    await expect(active).toBeVisible();
+    await expect(active).toHaveAttribute('aria-pressed', 'true');
+    const px = await active.locator('bdi').evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
     expect(px).toBeGreaterThanOrEqual(13);
   });
 });
