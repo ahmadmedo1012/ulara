@@ -1,20 +1,30 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowDownLeft, BookOpen, CalendarDays, ChartColumn, ClipboardCheck, FileText, FolderArchive, GraduationCap, LayoutGrid, MessageSquare, School, Send, UserCheck, Bell, ChevronLeft, ChevronRight, NotebookPen } from 'lucide-react';
+import { ArrowDownLeft, BookOpen, CalendarDays, ChartColumn, ClipboardCheck, FileText, FolderArchive, GraduationCap, LayoutGrid, MessageSquare, School, Send, UserCheck, Bell, ChevronLeft, ChevronRight, NotebookPen, Network, LibraryBig, Layers3, IdCard, UserRoundPlus } from 'lucide-react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { ROUTES } from '../../../../lib/routes';
 import './engagement.css';
 
+// Atlas order: academic structure, daily teaching, then records and communication.
+// Route evidence lives in the corresponding App.tsx route and page, not in demo data.
 const capabilities = [
-  { id: 'schedule', name: 'الجداول', detail: 'نظّم يومك', Icon: CalendarDays },
-  { id: 'attendance', name: 'الحضور', detail: 'تابع المشاركة', Icon: UserCheck },
-  { id: 'lectures', name: 'المحاضرات', detail: 'افتح موادك', Icon: BookOpen },
-  { id: 'assignments', name: 'الواجبات', detail: 'سلّم واجباتك', Icon: NotebookPen },
-  { id: 'exams', name: 'الاختبارات', detail: 'استعد للتقييم', Icon: ClipboardCheck },
-  { id: 'grades', name: 'الدرجات', detail: 'راجع نتائجك', Icon: GraduationCap },
-  { id: 'notifications', name: 'الإشعارات', detail: 'لا يفوتك جديد', Icon: Bell },
-  { id: 'reports', name: 'التقارير', detail: 'اقرأ المؤشرات', Icon: ChartColumn },
-  { id: 'messages', name: 'المراسلة', detail: 'تواصل مباشرة', Icon: MessageSquare },
-  { id: 'archive', name: 'الأرشيف', detail: 'عد إلى سجلاتك', Icon: FolderArchive },
+  { id: 'organization', name: 'هيكل الجامعة', detail: 'شجرة الوحدات', Icon: Network }, // institutionOrganization
+  { id: 'faculties', name: 'الكليات والأقسام', detail: 'الأقسام حسب الكلية', Icon: School }, // adminFaculties
+  { id: 'programs', name: 'البرامج الأكاديمية', detail: 'إصدارات الخطط', Icon: LibraryBig }, // institutionPrograms / institutionProgramDetail
+  { id: 'courses', name: 'المقرّرات', detail: 'دليل المقرّرات', Icon: BookOpen }, // adminCourses / studentCourses
+  { id: 'sections', name: 'الشُّعب', detail: 'مدرّس وفصل دراسي', Icon: Layers3 }, // adminCourses offerings / teacherSchedule
+  { id: 'records', name: 'سجلّات الطلبة', detail: 'ملفّات وقيد دراسي', Icon: IdCard }, // institutionStudents
+  { id: 'schedule', name: 'الجداول', detail: 'مواعيد المحاضرات', Icon: CalendarDays },
+  { id: 'attendance', name: 'الحضور', detail: 'سجلّ الشُّعبة', Icon: UserCheck },
+  { id: 'lectures', name: 'المحاضرات', detail: 'مشغّل الدروس', Icon: BookOpen },
+  { id: 'materials', name: 'موادّ التعلّم', detail: 'ملفّات المقرّر', Icon: FileText }, // teacherMaterials / student course detail
+  { id: 'assignments', name: 'الواجبات', detail: 'المهام والتسليمات', Icon: NotebookPen },
+  { id: 'exams', name: 'الاختبارات', detail: 'إنشاء الاختبارات', Icon: ClipboardCheck },
+  { id: 'grades', name: 'الدرجات', detail: 'النتائج والتقديرات', Icon: GraduationCap },
+  { id: 'reports', name: 'التقارير', detail: 'المؤشّرات الأكاديمية', Icon: ChartColumn },
+  { id: 'enrollment', name: 'التسجيل بالبرامج', detail: 'متابعة حالة القيد', Icon: UserRoundPlus }, // institutionStudents enrollment rail
+  { id: 'notifications', name: 'الإشعارات', detail: 'تنبيهات الجامعة', Icon: Bell },
+  { id: 'messages', name: 'المراسلة', detail: 'محادثات الحساب', Icon: MessageSquare },
+  { id: 'archive', name: 'تنزيلات المقرّر', detail: 'تصفّح الملفات', Icon: FolderArchive }, // studentDownloads
 ] as const;
 
 export type R453CapabilityId = (typeof capabilities)[number]['id'];
@@ -29,12 +39,14 @@ export function R453CapabilityWall({ icons }: R453CapabilityWallProps) {
   useEffect(() => {
     const node = wall.current;
     if (!node || !('IntersectionObserver' in window) || reducedMotion()) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) return;
-      node.classList.add('r453-capabilities__grid--enter');
-      observer.disconnect();
-    }, { threshold: 0.16 });
-    observer.observe(node);
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('r453-capabilities__cell--enter');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: 0.18 });
+    Array.from(node.children).forEach((cell) => observer.observe(cell));
     return () => observer.disconnect();
   }, []);
 
@@ -44,7 +56,9 @@ export function R453CapabilityWall({ icons }: R453CapabilityWallProps) {
         <path fill="currentColor" d="M151 0 C168 0 174 5 184 19 C195 34 201 40 218 40 H782 C799 40 805 34 816 19 C826 5 832 0 849 0 Z" />
       </svg>
       <div className="r453-capabilities__inner">
+        <p className="r453-capabilities__atlas-label"><span dir="ltr">ULARA / ATLAS</span><span aria-hidden="true">+</span></p>
         <h2 id="r453-capabilities-title" data-terminal-reveal>تعمل خلف كل ما تحتاجه الجامعة</h2>
+        <p className="r453-capabilities__intro">من هيكل الجامعة إلى تفاصيل المقرّر، لكل خطوة مكانها في أُلارا.</p>
         <ul className="r453-capabilities__grid" ref={wall}>
           {capabilities.map(({ id, name, detail, Icon }) => (
             <li key={id} className="r453-capabilities__cell">
@@ -52,7 +66,7 @@ export function R453CapabilityWall({ icons }: R453CapabilityWallProps) {
               <span className="r453-capabilities__item">
                 <span className="r453-capabilities__icon" aria-hidden="true">{icons?.[id] ?? <Icon size={25} strokeWidth={1.45} />}</span>
                 <span className="r453-capabilities__reel">
-                  <span className="r453-capabilities__reel-inner"><span>{name}</span><span aria-hidden="true">{detail}</span></span>
+                  <span className="r453-capabilities__reel-inner"><span>{name}</span><span>{detail}</span></span>
                 </span>
               </span>
             </li>

@@ -5,12 +5,14 @@ import { R453CapabilityWall, R453ExpandableCarousel } from '../../src/components
 afterEach(cleanup);
 
 describe('r453 landing engagement sections', () => {
-  it('renders the ten named capability cells, with decorative asset slots outside the accessible text', () => {
+  it('renders the eighteen verified capability cells, with decorative asset slots outside the accessible text', () => {
     render(<R453CapabilityWall icons={{ schedule: <svg data-testid="custom-calendar" /> }} />);
     const wall = screen.getByRole('region', { name: 'تعمل خلف كل ما تحتاجه الجامعة' });
     expect(wall).toHaveAttribute('dir', 'rtl');
-    expect(within(wall).getAllByRole('listitem')).toHaveLength(10);
-    expect(within(wall).getByText('الأرشيف')).toBeInTheDocument();
+    expect(within(wall).getAllByRole('listitem')).toHaveLength(18);
+    for (const label of ['هيكل الجامعة', 'الكليات والأقسام', 'الشُّعب', 'التسجيل بالبرامج', 'تنزيلات المقرّر']) {
+      expect(within(wall).getByText(label)).toBeInTheDocument();
+    }
     expect(within(wall).getByTestId('custom-calendar').parentElement).toHaveAttribute('aria-hidden', 'true');
   });
 
