@@ -508,6 +508,44 @@
   font-weight: var(--fw-bold);
 }
 
+/* Authenticated actions: quiet controls keep their foreground over a neutral
+   seat. Only primary actions use a rising fill, with the same petrol ink over
+   both lime shades. No legacy inverse label without an inverse background. */
+.has-shell .btn:not(.icon-btn, .danger, .success, .r305ao-btn-danger, [data-success='true']):focus-visible {
+  color: var(--_w-btn-fg, var(--terminal-ink));
+  border-color: var(--terminal-hairline-strong);
+}
+.has-shell .btn:where(.primary, .accent, .gold):not(.danger, .success, [data-success='true'])::before {
+  content: '';
+  background: var(--terminal-action-hover);
+  transform: scaleY(0);
+  transform-origin: center bottom;
+  transition: transform var(--motion-duration-terminal-press) var(--terminal-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .has-shell .btn:not(.icon-btn, .danger, .success, .r305ao-btn-danger, [data-success='true'], :disabled, [aria-disabled='true'], [aria-busy='true'], [data-loading='true']):hover {
+    color: var(--_w-btn-fg, var(--terminal-ink));
+    border-color: var(--terminal-hairline-strong);
+    transform: none;
+  }
+  .has-shell .btn:where(.secondary, .ghost, .outline):not(.icon-btn, .danger, .success, .r305ao-btn-danger, [data-success='true'], :disabled, [aria-disabled='true'], [aria-busy='true'], [data-loading='true']):hover {
+    background-color: var(--terminal-raised);
+  }
+  .has-shell .btn:where(.primary, .accent, .gold):not(.danger, .success, [data-success='true'], :disabled, [aria-disabled='true'], [aria-busy='true'], [data-loading='true']):hover::before {
+    transform: scaleY(1);
+  }
+}
+.has-shell .btn:where(.primary, .accent, .gold):not(.danger, .success, [data-success='true'], :disabled, [aria-disabled='true'], [aria-busy='true'], [data-loading='true']):active::before {
+  transform: scaleY(1);
+}
+.has-shell .btn:not(.icon-btn, .danger, .success, .r305ao-btn-danger, [data-success='true'], :disabled, [aria-disabled='true'], [aria-busy='true'], [data-loading='true']):active {
+  transform: scale(var(--press-scale));
+}
+@media (prefers-reduced-motion: reduce) {
+  .has-shell .btn:where(.primary, .accent, .gold)::before { transition: none; }
+  .has-shell .btn:not(.icon-btn, .danger, .success, .r305ao-btn-danger, [data-success='true'], :disabled, [aria-disabled='true'], [aria-busy='true'], [data-loading='true']):active { transform: none; }
+}
+
 /* Data containers never lift or glow. Overlay depth stays component-owned. */
 .has-shell :is(.card, .stat-card, .metric-card, .tile, .sg-section, .table-wrap, .btn) { box-shadow: none; }
 .has-shell .card:not(.flush)::after { content: none; }

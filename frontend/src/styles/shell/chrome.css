@@ -27,8 +27,7 @@
          adopted scale), backdrop one rung under;
      §9  the phone sheet inset — 8px on the page root, inner gutters
          give it back (r341/D6, the /auth-proved mobile grammar);
-     §10 CTA hover — the two-channel pair (translateX + accent-strong
-         border) the landing grammar uses, shell-scoped (r341/D6).
+     Action states now live with the Terminal shell in app-shell.css.
 
    CASCADE CONTRACT — the r305/r319 house precedent: imported ONLY by
    AppShell.tsx (right after r325-app.css), deliberately UNLAYERED, no
@@ -274,45 +273,5 @@
   }
   .has-shell .content-inner {
     padding-inline: calc(var(--page-gutter-mobile) - var(--sp-2));
-  }
-}
-
-/* ═══ §10 — CTA HOVER: the two-channel contract (r341/D6) ═════════════
-   The interaction grammar the landing proved (cta.css T-13/T-18,
-   the reference ordinals 1/4/6/9): a primary CTA's hover changes ≥2 computed
-   channels — the translateX nudge + the accent-strong border. The
-   shared .btn recipe (components.css, frozen) delivers ONE: the
-   fill-wipe travels on ::before (invisible to the element's own
-   computed style) and --_btn-wipe-fg ≡ the resting label on the
-   accent/primary variants, so color/bg read unchanged (measured on
-   /student/dashboard: bd only). This re-keys the SAME pair the
-   landing grammar uses for the SAME class — shell-scoped (.has-shell
-   wraps every authed surface), so the topbar's «اسأل AI» quick action
-   and every page-level accent CTA inside the shell speak the one
-   hover language. RM: the nudge is motion — it dies with the belt. */
-@media (hover: hover) and (pointer: fine) {
-  .has-shell .btn.accent:hover,
-  .has-shell .btn.primary:hover {
-    /* r410: direction-aware — the raw -0.1875rem moved LEFT in both
-       directions (backward under [dir=ltr], a supported state); the
-       house form (layout.css's icon nudge) multiplies --motion-direction
-       (1 LTR / -1 RTL) so the nudge mirrors with the reading flow. */
-    transform: translateX(calc(var(--motion-direction) * -0.1875rem));
-    border-block-end-color: var(--accent-strong);
-  }
-  /* r369 slice 05 (evidence press-cdp): a held press is ALWAYS also a
-     hover on fine pointers, and this unlayered nudge beat the layered
-     R313 press register — the primary/accent spring never showed. The
-     press wins while pressed; the nudge resumes on release. Same
-     register, same token — only the winner changes. */
-  .has-shell .btn.accent:active:not(:disabled),
-  .has-shell .btn.primary:active:not(:disabled) {
-    transform: scale(var(--press-scale));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .has-shell .btn.accent:hover,
-  .has-shell .btn.primary:hover {
-    transform: none;
   }
 }
