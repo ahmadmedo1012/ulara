@@ -55,9 +55,47 @@
 .terminal-range-field input { inline-size: 100%; block-size: 2rem; margin: 0; accent-color: var(--ix-lime); cursor: pointer; }
 .terminal-range-field .terminal-range-ends { opacity: .75; font-size: .82rem; }
 .terminal-interactive-error { color: var(--terminal-orange); }
-.terminal-estimate-method { border-block-start: 1px solid var(--ix-rule); margin-block-start: 1.35rem; padding-block-start: .7rem; }
-.terminal-estimate-method summary { cursor: pointer; color: var(--ix-paper); inline-size: fit-content; }
-.terminal-estimate-method p { max-inline-size: 64ch; font-size: .9rem; padding-block-start: .7rem; color: color-mix(in srgb, var(--terminal-white) 76%, transparent); }
+.terminal-calculator .terminal-estimate-method {
+  margin-block-start: 1.35rem;
+  padding: 0;
+  border: 1px solid var(--ix-rule);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ix-ink) 94%, var(--ix-paper));
+  color: var(--ix-paper);
+}
+.terminal-estimate-method > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-block-size: 48px;
+  padding: .5rem .875rem;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ix-paper);
+  cursor: pointer;
+  list-style: none;
+}
+.terminal-estimate-method > summary::-webkit-details-marker { display: none; }
+.terminal-estimate-method > summary::after {
+  content: '';
+  flex: 0 0 8px;
+  block-size: 8px;
+  margin-inline-end: .2rem;
+  border: solid var(--ix-lime);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.terminal-estimate-method[open] > summary { border-block-end: 1px solid var(--ix-rule); }
+.terminal-estimate-method[open] > summary::after { transform: rotate(225deg); }
+.terminal-estimate-method > summary:hover { background: color-mix(in srgb, var(--ix-paper) 9%, var(--ix-ink)); }
+.terminal-estimate-method p {
+  max-inline-size: 64ch;
+  margin: 0;
+  padding: .7rem .875rem .9rem;
+  color: color-mix(in srgb, var(--ix-paper) 84%, var(--ix-ink));
+  font-size: .9rem;
+}
 .terminal-interactive .terminal-estimate-card { grid-column: span 6; min-inline-size: 0; position: relative; isolation: isolate; overflow: hidden; background: color-mix(in srgb, var(--ix-ink) 88%, var(--ix-paper)); color: var(--ix-paper); padding: clamp(1.4rem, 3.1vw, 2.65rem); border-radius: 24px; clip-path: polygon(0 0, 48% 0, 52% 12px, 100% 12px, 100% 100%, 0 100%); border: 0; box-shadow: none; }
 .terminal-estimate-card h3 { font-size: clamp(1.2rem, 2vw, 1.7rem); }
 .terminal-estimate-diagram { position: absolute; z-index: -1; inset-block-start: 2rem; inset-inline-start: 0; inline-size: min(100%, 31rem); color: var(--ix-lime); opacity: .14; pointer-events: none; }
@@ -73,7 +111,8 @@
 .terminal-estimate-breakdown dd { white-space: nowrap; }
 .terminal-estimate-breakdown dd bdi { font-family: var(--terminal-font-mono, monospace); }
 .terminal-estimate-email { display: grid; gap: .8rem; padding: .95rem; background: color-mix(in srgb, var(--terminal-white) 6%, transparent); border-radius: 12px; }
-.terminal-estimate-email small { color: color-mix(in srgb, var(--terminal-white) 78%, transparent); }
+/* This card stays petrol in both themes; the global small-text rule uses a paper palette. */
+.terminal-estimate-email > small { color: var(--ix-paper) !important; }
 .terminal-estimate-invalid { margin-block-end: 1rem; }
 
 .terminal-contact-notch { position: absolute; inset-inline: 0; inset-block-start: -29px; width: 100%; height: 30px; fill: var(--ix-paper); pointer-events: none; }
