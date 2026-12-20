@@ -3,8 +3,8 @@
  *
  * Three claims that a gate cannot make, measured on the real page:
  *
- *  1. `/` is NON-BLANK and its doors work: the hero h1 carries the full
- *     sentence in `aria-label`, the header is mounted, both hero CTAs
+ *  1. `/` is NON-BLANK and its doors work: the hero has the accessible product title
+ *     and all three story beats, the header is mounted, both hero CTAs
  *     paint at opacity 1 and the amber one is the topmost element at its
  *     own centre (hit-testable) — the r403 lesson from the round that
  *     shipped a blank landing while every gate was green.
@@ -32,9 +32,11 @@ test.describe('r403 W1 — the landing is non-blank and its doors work', () => {
     await page.goto('/');
 
     const title = page.locator('#tl-hero-title');
-    await expect(title).toContainText('أعدنا ابتكار الحياة الجامعية');
+    await expect(title).toHaveText('أُلارا، نظام تشغيل الجامعة');
     await expect(page.getByRole('banner')).toBeVisible();
-    await expect(title).toContainText('منظومة واحدة');
+    await expect(page.locator('#tl-hero-description li')).toHaveText([
+      /البنية الأكاديمية/, /تشغيل المقرّر/, /الأدوار والصلاحيات/,
+    ]);
 
     const accent = page.getByRole('banner').getByRole('link', { name: 'ابدأ الآن' });
     const quiet = page.getByRole('banner').getByRole('link', { name: 'تسجيل الدخول' });

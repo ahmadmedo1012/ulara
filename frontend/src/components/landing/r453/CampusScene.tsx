@@ -5,10 +5,11 @@ import './campus-scene.css';
 type CampusSceneProps = {
   /** Scroll position from the containing pinned scene, in [0, 1]. */
   progress?: number;
-  className?: string;
+  /** Static illustration for a single reduced-motion chapter. */
+  still?: boolean;
 };
 
-export function CampusScene({ progress = 0, className }: CampusSceneProps) {
+export function CampusScene({ progress = 0, still = false }: CampusSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const latest = useRef(progress);
   const redraw = useRef<(() => void) | null>(null);
@@ -19,16 +20,16 @@ export function CampusScene({ progress = 0, className }: CampusSceneProps) {
     if (!canvas || !ctx) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let width = 0, height = 0, ratio = 1, mono = 'monospace', sans = 'sans-serif';
-    let last = -1, frame = 0;
+    let last = -1, frame = 0, visible = true;
     const draw = () => {
       frame = 0;
-      if (!width || !height) return;
-      const p = reduced.matches ? .46 : Math.round(Math.max(0, Math.min(1, latest.current || 0)) * 460) / 460;
+      if (!width || !height || !visible || document.hidden) return;
+      const p = still ? latest.current : Math.round(Math.max(0, Math.min(1, latest.current || 0)) * 460) / 460;
       if (p === last) return;
       last = p;
-      paintCampus(ctx, width, height, p, mono, sans);
+      paintCampus(ctx, width, height, p, mono, sans, still);
     };
-    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(draw); };
+    const schedule = () => { if (!frame && visible && !document.hidden) frame = window.requestAnimationFrame(draw); };
     const fullRedraw = () => { last = -1; schedule(); };
     const resize = () => {
       const box = canvas.getBoundingClientRect();
@@ -51,17 +52,25 @@ export function CampusScene({ progress = 0, className }: CampusSceneProps) {
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
     if (observer) observer.observe(canvas);
     else window.addEventListener('resize', resize, { passive: true });
+    const visibility = typeof IntersectionObserver === 'function' ? new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? true;
+      if (visible) schedule();
+    }) : null;
+    visibility?.observe(canvas);
     reduced.addEventListener('change', fullRedraw);
+    document.addEventListener('visibilitychange', schedule);
     document.fonts?.addEventListener('loadingdone', fullRedraw);
     return () => {
       if (observer) observer.disconnect();
       else window.removeEventListener('resize', resize);
+      visibility?.disconnect();
       reduced.removeEventListener('change', fullRedraw);
+      document.removeEventListener('visibilitychange', schedule);
       document.fonts?.removeEventListener('loadingdone', fullRedraw);
       if (frame) window.cancelAnimationFrame(frame);
       redraw.current = null;
     };
-  }, []);
+  }, [still]);
 
   useLayoutEffect(() => {
     latest.current = progress;
@@ -71,9 +80,9 @@ export function CampusScene({ progress = 0, className }: CampusSceneProps) {
   return (
     <canvas
       ref={canvasRef}
-      className={className ? `terminal-campus-scene ${className}` : 'terminal-campus-scene'}
+      className="terminal-campus-scene"
       aria-hidden="true"
-      data-terminal-campus-scene=""
+      data-terminal-campus-scene={still ? 'still' : 'scroll'}
     />
   );
 }

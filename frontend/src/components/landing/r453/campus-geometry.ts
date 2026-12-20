@@ -108,12 +108,6 @@ for (const [x, z] of [[-44,-30],[-33,-31],[-19,-30],[-35,-4],[-11,-7],[-12,7],[-
 export const CAMPUS_FACES: readonly Face[] = faces;
 export const CAMPUS_PARCELS = ground;
 export const CAMPUS_PATHS: readonly (readonly Point[])[] = paths;
-export const CAMPUS_TAGS = [
-  { point: [-24, 14, -17], label: 'ROOM A-12 · 09:30', from: .23, dx: -74, dy: -31 },
-  { point: [23, 12, -12], label: 'QUIZ 04', from: .39, dx: 41, dy: -28 },
-  { point: [1, .2, 8], label: 'GRADE POSTED', from: .59, dx: 46, dy: 16 },
-] satisfies readonly { point: Point; label: string; from: number; dx: number; dy: number }[];
-
 // Survey lines sit on existing roofs and courtyards, so they stay seated as
 // the camera moves rather than floating in screen space.
 const architecture: Point[][] = [

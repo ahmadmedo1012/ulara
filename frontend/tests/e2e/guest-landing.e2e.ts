@@ -5,9 +5,9 @@ test.describe('الصفحة العامة للزوار', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     const hero = page.locator('[data-terminal-hero]');
-    await expect(hero.getByRole('heading', { level: 1 })).toContainText('أعدنا ابتكار الحياة الجامعية');
+    await expect(hero.getByRole('heading', { level: 1 })).toHaveText('أُلارا، نظام تشغيل الجامعة');
     await expect(hero.locator('[data-terminal-hero-title]')).toHaveCount(3);
-    await expect(hero.locator('canvas')).toBeVisible();
+    await expect(hero.locator('[data-terminal-campus-scene="scroll"]')).toBeVisible();
     const banner = page.getByRole('banner');
     await expect(banner.getByRole('link', { name: /أُلارا/ })).toBeVisible();
     await expect(banner.getByRole('link', { name: 'ابدأ الآن' })).toBeVisible();
@@ -26,7 +26,7 @@ test.describe('الصفحة العامة للزوار', () => {
     await page.goto('/');
     const hero = page.locator('[data-terminal-hero]');
     const heading = hero.getByRole('heading', { level: 1 });
-    await expect(heading).toHaveText('أعدنا ابتكار الحياة الجامعية، من بوابة الحرم إلى قاعة الدرس. منصة ذكية تحوّل المسافة بين الطالب ومحاضرته… إلى منظومة واحدة مترابطة، تعمل تلقائيًا.');
+    await expect(heading).toHaveText('أُلارا، نظام تشغيل الجامعة');
     await expect(hero).not.toHaveAttribute('data-terminal-hero-ready');
     await expect(hero.locator('.tl-hero-stage')).toHaveCSS('position', 'relative');
     const chapters = hero.locator('[data-terminal-hero-card]');

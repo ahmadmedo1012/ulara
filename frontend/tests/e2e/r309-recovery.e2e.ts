@@ -9,12 +9,8 @@
  */
 import { test, expect } from './fixtures/e2e';
 
-/* R315 (c4-E) re-pin: the landing H1 is «رحلة تعلم واحدة / من
- * المحاضرة إلى الإتقان» (cycle-1 V1 hero, then the cycle-3 copy pass
- * de-tashkeeled the display line — «رحلةُ تعلُّمٍ واحدة» is gone too).
- * The brand «أُلارا» lives in the header/footer brand cells, not the H1;
- * this sentinel is the page-ready proof, not a copy pin. */
-const HERO_READY = 'أعدنا ابتكار الحياة الجامعية';
+/* The accessible product title is the page-ready sentinel. */
+const HERO_READY = 'أُلارا، نظام تشغيل الجامعة';
 
 const VW = { desktop: { width: 1440, height: 900 }, tablet: { width: 768, height: 1024 } };
 

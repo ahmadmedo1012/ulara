@@ -4,16 +4,19 @@ import { useTerminalHeroProgress } from '../r453/motion';
 import { Icon } from '../../Icon';
 import { ArrowDown } from 'lucide-react';
 
-const STORY = [
-  'أعدنا ابتكار الحياة الجامعية، من بوابة الحرم إلى قاعة الدرس.',
-  'منصة ذكية تحوّل المسافة بين الطالب ومحاضرته…',
-  'إلى منظومة واحدة مترابطة، تعمل تلقائيًا.',
-] as const;
-
-const BEATS = [
-  { label: 'التعليم في مكان واحد', detail: 'أُلارا مساحة عمل للجامعات، تجمع الجداول والمحاضرات والمواد في الشُّعبة نفسها.' },
-  { label: 'الشُّعبة نفسها لكل دور', detail: 'يفتح الطالب المواد والواجبات، ويسجّل المدرّس الحضور ويتابع التسليم من نفس الشُّعبة.' },
-  { label: 'من التسجيل إلى النتائج', detail: 'يتابع الطالب نتيجته، وتتابع الإدارة أعمال التسجيل والتقارير وفق صلاحياتها.' },
+const ACTS = [
+  {
+    label: 'البنية الأكاديمية', title: 'هكذا تُبنى الجامعة', still: .20,
+    detail: 'من الجامعة إلى الكلّية والقسم، ومن البرنامج إلى المقرّر الذي يدرسه الطالب.',
+  },
+  {
+    label: 'تشغيل المقرّر', title: 'هنا يبدأ عمل المقرّر', still: .56,
+    detail: 'في كل شُعبة يلتقي المدرّس والطلبة. فيها الجدول والمحاضرات والحضور والمواد والواجبات والامتحانات.',
+  },
+  {
+    label: 'الأدوار والصلاحيات', title: 'أُلارا، نظام تشغيل الجامعة', still: .92,
+    detail: 'للطالب نشاطه ونتائجه، وللمدرّس شُعبه، وللإدارة العمليات والتقارير وفق صلاحياتها.',
+  },
 ] as const;
 
 /** Owns the CSS pin. The asset receives progress, not DOM/timeline access. */
@@ -24,14 +27,17 @@ export function TerminalHero() {
     <div className="tl-hero-stage" data-terminal-scene>
       <div className="tl-hero-art" aria-hidden="true"><CampusScene progress={progress} /></div>
       <div className="tl-hero-shade" aria-hidden="true" />
-      <div className="tl-hero-coordinate tl-mono" aria-hidden="true" dir="ltr"><span>ULARA / CAMPUS SYSTEM</span><span>01 — 03</span></div>
+      <div className="tl-hero-coordinate tl-mono" aria-hidden="true" dir="ltr"><span>ULARA / SYSTEM ATLAS</span><span>ACTS 01–03</span></div>
       <div className="tl-hero-titles tl-frame">
-        <h1 id="tl-hero-title" className="tl-visually-hidden">{STORY.join(' ')}</h1>
-        <p id="tl-hero-description" className="tl-visually-hidden">{BEATS.map(({ detail }) => detail).join(' ')}</p>
-        {STORY.map((line, i) => <div key={line} data-terminal-hero-card className="tl-hero-card" aria-hidden="true">
-          <p className="tl-hero-plate"><bdi className="tl-mono">0{i + 1} / 03</bdi><span>{BEATS[i]?.label}</span></p>
-          <div data-terminal-hero-title data-active={String(i === 0)} className="tl-hero-line">{line}</div>
-          <p className="tl-hero-detail" data-terminal-hero-detail>{BEATS[i]?.detail}</p>
+        <h1 id="tl-hero-title" className="tl-visually-hidden">{ACTS[2].title}</h1>
+        <div id="tl-hero-description" className="tl-visually-hidden">
+          <ol>{ACTS.map(({ label, detail }) => <li key={label}>{label}: {detail}</li>)}</ol>
+        </div>
+        {ACTS.map(({ title, label, detail, still }, i) => <div key={title} data-terminal-hero-card className="tl-hero-card" aria-hidden="true">
+          <div className="tl-hero-still"><CampusScene progress={still} still /></div>
+          <p className="tl-hero-plate"><bdi className="tl-mono">0{i + 1} / 03</bdi><span>{label}</span></p>
+          <div data-terminal-hero-title data-active={String(i === 0)} className="tl-hero-line">{title}</div>
+          <p className="tl-hero-detail" data-terminal-hero-detail>{detail}</p>
         </div>)}
       </div>
       <a className="tl-explore tl-mono" href="#product"><span className="tl-explore-bar" aria-hidden="true"><i /></span>مرّر للاستكشاف <Icon icon={ArrowDown} size={15} /></a>
