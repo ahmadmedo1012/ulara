@@ -45,6 +45,13 @@ for (const theme of THEMES) {
           viewport: { width, height: width === 390 ? 844 : 800 },
         });
         test('pixel', async ({ page }) => {
+          const failedApiReads = new Set<string>();
+          page.on('response', (response) => {
+            const path = new URL(response.url()).pathname;
+            if (path.startsWith('/api/v1/') && response.status() >= 500) {
+              failedApiReads.add(`${response.request().method()} ${path} (${response.status()})`);
+            }
+          });
           /* r416 determinism (first paint): font-display:optional picks
              the webfont only when it lands inside the ~100ms block
              period, so the same page can paint either face. Preload the
@@ -92,7 +99,10 @@ for (const theme of THEMES) {
               delete headers['content-length'];
               return route.fulfill({ status: response.status(), headers, body });
             }
-            if (type !== 'document') return route.continue();
+            // Continue the handler chain for the context's fixture transport.
+            // route.continue() bypasses it and sends mocked app API calls
+            // to the backend-free preview, painting dashboard error states.
+            if (type !== 'document') return route.fallback();
             const response = await route.fetch();
             let body = await response.text();
             if (body.includes('</head>') && !body.includes('rel="preload" as="font"')) {
@@ -264,6 +274,7 @@ for (const theme of THEMES) {
           // cells measured 0.02 ratio between consecutive frames; the
           // app pixels themselves are stable (world integration).
           const ratio = p.name === 'landing' ? 0.03 : 0.002;
+          expect([...failedApiReads], 'API fixtures must load before taking a pixel baseline').toEqual([]);
           await expect(page).toHaveScreenshot(`${p.name}-${width}-${theme}.png`, {
             fullPage: false,
             animations: 'disabled',
