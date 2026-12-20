@@ -26,3 +26,8 @@
     min-inline-size: 0;
   }
 }
+
+/* Keep counts in the roster flow where a sticky pill can intercept touch. */
+@media (max-width: 768px), (pointer: coarse) {
+  .teacher-attendance-workspace .tpg-att-summary { position: static; }
+}
