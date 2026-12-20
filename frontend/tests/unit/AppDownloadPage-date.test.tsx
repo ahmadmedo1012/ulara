@@ -77,6 +77,17 @@ describe('r431 slice 16 — the /app stamp date speaks Arabic', () => {
     expect(body).not.toContain(APK_RELEASE_META.generatedAt);
   });
 
+  it('links release-owned iOS metadata and checksum instead of embedding an APK or an obsolete IPA digest', () => {
+    const { container, getByRole } = render(<MemoryRouter><AppDownloadPage /></MemoryRouter>);
+    const release = 'https://github.com/ahmadmedo1012/ulara/releases/download/sidestore-latest';
+    expect(getByRole('link', { name: 'بيانات إصدار آيفون الحالي' })).toHaveAttribute('href', `${release}/build-info.json`);
+    expect(getByRole('link', { name: 'بصمة ملف آيفون الحالي' })).toHaveAttribute('href', `${release}/SHA256SUMS.txt`);
+    expect(getByRole('link', { name: 'تنزيل IPA' })).toHaveAttribute('href', `${release}/Ulara.ipa`);
+    const iosRail = container.querySelector('dl[aria-label="حقائق ملف آيفون"]');
+    expect(iosRail?.textContent).not.toMatch(/[0-9a-f]{64}/u);
+    expect(iosRail?.textContent).toContain('غير موقّع');
+  });
+
   it('the absent-render guard holds: unparseable → «—» (slice-14 pattern), null → «—»', () => {
     expect(formatDateAr('not-a-date')).toBe('');
     expect(formatDateAr('not-a-date') || '—').toBe('—');

@@ -40,7 +40,7 @@ import { APK_RELEASE_META } from '../data/apk-release.generated';
  *   · the file facts (size, sha256, version) come from the release
  *     itself — baked in at build time, refreshed with every deploy;
  *   · iOS (r424-a): the unsigned SideStore IPA from the rolling
- *     `sidestore-latest` release — facts from its build-info.json,
+ *     `sidestore-latest` release, with live checksum and build-info links,
  *     honestly labelled unsigned (SideStore re-signs on device);
  *   · the version floor is read LIVE from /api/v1/status — the same
  *     endpoint the app's blocking gate consumes (M0.7).
@@ -58,20 +58,14 @@ const ANDROID_APK_URL =
   'https://github.com/ahmadmedo1012/ulara/releases/latest/download/ulara.apk';
 const BUILDS_PAGE_URL =
   'https://github.com/ahmadmedo1012/ulara/releases';
-/* r424-a · A2 — the iOS facts ride the rolling `sidestore-latest`
- * release's OWN build-info.json (assets read via gh, run 49147783999
- * on commit abd35b9b): an UNSIGNED IPA — SideStore re-signs it on the
- * device with the user's Apple ID; there is no App Store build.
- * The rail below labels these as the latest published build, the
- * same honesty grammar as the Android facts above. */
-const IOS_IPA_URL =
-  'https://github.com/ahmadmedo1012/ulara/releases/download/sidestore-latest/Ulara.ipa';
-const IOS_FACTS = {
-  version: '1.0.0',
-  sizeBytes: 16028708,
-  sha256: '15b1aef0953742421a05492b43c876f4f03e153d5a248a2e852c6730dce5beb7',
-  minOs: '16.4',
-} as const;
+/* The IPA updates independently of this site. Link the release's own
+ * build info and checksum instead of embedding an older file's facts. */
+const IOS_RELEASE_URL = 'https://github.com/ahmadmedo1012/ulara/releases/tag/sidestore-latest';
+const IOS_DOWNLOADS = 'https://github.com/ahmadmedo1012/ulara/releases/download/sidestore-latest';
+const IOS_IPA_URL = `${IOS_DOWNLOADS}/Ulara.ipa`;
+const IOS_BUILD_INFO_URL = `${IOS_DOWNLOADS}/build-info.json`;
+const IOS_CHECKSUM_URL = `${IOS_DOWNLOADS}/SHA256SUMS.txt`;
+const IOS_MINIMUM_OS = '16.4';
 
 interface StatusShape {
   ok: boolean;
@@ -323,31 +317,22 @@ export function AppDownloadPage() {
               </p>
               <dl className="p369-rail" aria-label="حقائق ملف آيفون">
                 <div className="p369-rail-row">
-                  <dt className="p369-rail-label">الإصدار</dt>
+                  <dt className="p369-rail-label">الإصدار وحجم الملف</dt>
                   <dd className="p369-rail-value">
-                    <span className="lg-mono" dir="ltr">v{IOS_FACTS.version}</span>
-                    <span className="lg-pending"> (من آخر بناء منشور عند نشر هذه الصفحة)</span>
+                    <a className="w369-btn w369-btn-ghost" href={IOS_BUILD_INFO_URL}>بيانات إصدار آيفون الحالي</a>
                   </dd>
                 </div>
                 <div className="p369-rail-row">
-                  <dt className="p369-rail-label">حجم الملف</dt>
+                  <dt className="p369-rail-label">بصمة الملف <bdi dir="ltr">SHA-256</bdi></dt>
                   <dd className="p369-rail-value">
-                    {formatApkSize(IOS_FACTS.sizeBytes)}{' '}
-                    <span className="lg-mono" dir="ltr">({formatNum(IOS_FACTS.sizeBytes)} bytes)</span>
-                  </dd>
-                </div>
-                <div className="p369-rail-row">
-                  <dt className="p369-rail-label">بصمة الملف SHA-256</dt>
-                  <dd className="p369-rail-value">
-                    <bdi className="lg-mono p369-rail-sha" dir="ltr">{IOS_FACTS.sha256}</bdi>
-                    <span className="lg-pending"> (من ملف SHA256SUMS المرفق بالإصدار)</span>
+                    <a className="w369-btn w369-btn-ghost" href={IOS_CHECKSUM_URL}>بصمة ملف آيفون الحالي</a>
                   </dd>
                 </div>
                 <div className="p369-rail-row">
                   <dt className="p369-rail-label">الحالة</dt>
                   <dd className="p369-rail-value">
                     غير موقّع — <bdi dir="ltr">SideStore</bdi> يوقّعه على جهازك عند التثبيت؛ الحد الأدنى{' '}
-                    <span className="lg-mono" dir="ltr">iOS {IOS_FACTS.minOs}+</span>
+                    <span className="lg-mono" dir="ltr">iOS {IOS_MINIMUM_OS}+</span>
                   </dd>
                 </div>
               </dl>
@@ -355,7 +340,7 @@ export function AppDownloadPage() {
                 <a className="btn primary sm" href={IOS_IPA_URL} dir="ltr">
                   تنزيل IPA
                 </a>
-                <a className="btn ghost sm" href="https://github.com/ahmadmedo1012/ulara/releases/tag/sidestore-latest" target="_blank" rel="noreferrer noopener" dir="ltr">
+                <a className="btn ghost sm" href={IOS_RELEASE_URL} target="_blank" rel="noreferrer noopener" dir="ltr">
                   صفحة الإصدارات (المرجع الدائم)
                 </a>
               </p>
@@ -415,7 +400,7 @@ export function AppDownloadPage() {
             <LegalSectionBar index={8} title="المتطلبات والدعم" id="app-requirements" />
             <LegalCell>
               <p className="lg-p">
-                أندرويد <bdi className="lg-mono" dir="ltr">8.0+</bdi> و<bdi className="lg-mono" dir="ltr">iOS {IOS_FACTS.minOs}+</bdi>، عربية بالكامل بالوضعين الفاتح والداكن. للبلاغ عن
+                أندرويد <bdi className="lg-mono" dir="ltr">8.0+</bdi> و<bdi className="lg-mono" dir="ltr">iOS {IOS_MINIMUM_OS}+</bdi>، عربية بالكامل بالوضعين الفاتح والداكن. للبلاغ عن
                 مشكلة: <Link to="/contact" className="lg-link">قناة التواصل</Link>.
               </p>
             </LegalCell>
