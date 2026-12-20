@@ -172,7 +172,7 @@ export function TerminalFooter() {
       <Link data-terminal-fill className="terminal-button tl-button tl-button--glass" to={ROUTES.authRegister}>ابدأ الآن <Icon icon={ArrowUpLeft} size={19} /></Link>
     </div>
     <div className="tl-footer-grid tl-frame">
-      <div className="tl-footer-brand"><Wordmark /><p>منصّة عربية للجامعات ومؤسسات التعليم العالي.</p><p>الأرقام والبيانات في العروض عيّنات توضيحية.</p></div>
+      <div className="tl-footer-brand"><Wordmark /><p>منصّة عربية للجامعات ومؤسسات التعليم العالي.</p><p className="tl-footer-demo"><span aria-hidden="true">+</span> الأرقام والبيانات في العروض عيّنات توضيحية.</p></div>
       {FOOTER.map((group) => <nav key={group.name} aria-label={`تذييل ${group.name}`}><h3 className="tl-mono">{group.name}</h3>
         {group.links.map((door) => <DoorLink key={door.to} {...door} />)}
       </nav>)}

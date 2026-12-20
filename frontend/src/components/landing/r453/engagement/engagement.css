@@ -224,6 +224,7 @@
   margin-inline-end: var(--engagement-margin);
 }
 
+.r453-features__index { color: var(--engagement-ink-soft); font: 600 .75rem / 1 var(--terminal-font-mono); padding-inline-end: .4rem; white-space: nowrap; }
 .r453-features__arrows button {
   inline-size: var(--engagement-arrows-size);
   color: var(--engagement-petrol);
@@ -231,12 +232,13 @@
   border-color: transparent;
 }
 
-.r453-features__tabs button[aria-selected='true'], .r453-features__tabs button:hover {
+.r453-features__tabs button:hover {
   background: var(--engagement-dirty);
   color: var(--engagement-petrol);
   border-color: transparent;
 }
 
+.r453-features__tabs button[aria-selected='true'] { background: var(--engagement-lime); color: var(--engagement-petrol); border-color: transparent; }
 .r453-features__arrows button:disabled { color: var(--engagement-ink-soft); opacity: .55; cursor: default; }
 .r453-features__arrows button:not(:disabled):hover { background: var(--engagement-lime); }
 
@@ -351,7 +353,10 @@
 .r453-features__card-body .r453-features__more:hover { background: var(--engagement-lime); }
 .r453-features__open { position: absolute; inset: 0; inline-size: 100%; border: 0; border-radius: var(--engagement-radius-card); background: transparent; cursor: pointer; }
 .r453-features :where(button, a):focus-visible { outline: 2px solid var(--engagement-petrol); outline-offset: 2px; }
+.r453-features__open span { position: absolute; inset-inline-start: var(--engagement-card-padding); inset-block-end: clamp(1.5rem, 4.5vw, 3.75rem); display: inline-flex; align-items: center; gap: .5rem; min-block-size: 2.75rem; padding-inline: .8rem; border-radius: var(--engagement-radius-control); background: var(--engagement-paper); color: var(--engagement-petrol); font-weight: 610; }
+.r453-features__open:is(:hover, :focus-visible) span { background: var(--engagement-lime); }
 .r453-features__open:focus-visible { outline-offset: -4px; outline-color: var(--engagement-card-fg); }
+.r453-features__card[data-media='true']:hover .r453-features__open:focus-visible { outline-color: var(--engagement-paper); }
 .r453-features__card:is([data-tone='petrol'], [data-media='true']) .r453-features__more:focus-visible { outline-color: var(--engagement-lime); }
 
 @media (max-width: 63.999rem) {
@@ -372,8 +377,9 @@
   .r453-capabilities__cell:nth-child(even) { --atlas-stagger: 1; }
   .r453-capabilities__item { --engagement-cell-type: 1.0625rem; gap: .7rem; }
   .r453-features__layout { grid-template-areas: 'tabs' 'rail' 'arrows'; grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
-  .r453-features__tabs { margin-inline: var(--engagement-margin) 0; }
-  .r453-features__tabs button { min-inline-size: 7.5rem; }
+  .r453-features { --engagement-arrows-size: 2.75rem; --engagement-card-padding: 1.5rem; }
+  .r453-features__tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem; margin-inline: var(--engagement-margin); }
+  .r453-features__tabs button { min-inline-size: 0; padding: .3rem .1rem; white-space: normal; }
   .r453-features__rail { --engagement-card-gap: 2.564vw; }
   .r453-features__arrows { justify-self: end; }
   .r453-features__card, .r453-features__card[data-active='true'] { inline-size: min(100%, calc(100vw - var(--engagement-margin) * 2)); block-size: 27.375rem; }

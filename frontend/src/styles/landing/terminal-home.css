@@ -58,10 +58,11 @@ html:has(.terminal-home) { font-size: 100%; }
   color: var(--terminal-white);
   background: color-mix(in srgb, var(--terminal-petrol) 86%, transparent);
   backdrop-filter: blur(22px);
+  border: 1px solid color-mix(in srgb, var(--terminal-white) 14%, transparent);
   border-radius: 8px;
   transition: color var(--motion-duration-terminal-tone) var(--motion-ease-terminal-fade), background-color var(--motion-duration-terminal-tone) var(--motion-ease-terminal-fade);
 }
-.tl-header[data-tone='light'] { --tl-focus: var(--terminal-petrol); color: var(--terminal-petrol); background: color-mix(in srgb, var(--terminal-dirty) 96%, transparent); }
+.tl-header[data-tone='light'] { --tl-focus: var(--terminal-petrol); color: var(--terminal-petrol); background: color-mix(in srgb, var(--terminal-dirty) 96%, transparent); border-color: color-mix(in srgb, var(--terminal-petrol) 10%, transparent); }
 .tl-wordmark { flex: none; display: inline-flex; align-items: center; gap: .48rem; font-weight: 700; font-size: 1.53rem; line-height: 1; text-decoration: none; }
 .tl-wordmark-mark { inline-size: 1.25rem; block-size: 1.25rem; background: currentColor; mask: url('/brand/ulara-mark.svg') center / contain no-repeat; }
 .tl-topnav, .tl-header-actions { display: flex; align-items: center; }
@@ -69,6 +70,8 @@ html:has(.terminal-home) { font-size: 100%; }
 .tl-topnav > a, .tl-nav-item > button { white-space: nowrap; min-block-size: 42px; display: inline-flex; gap: .3rem; align-items: center; color: inherit; }
 .tl-nav-panel { position: absolute; inset: calc(100% + 5px) 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .5rem; padding: .75rem; border-radius: 8px; background: var(--terminal-petrol); color: var(--terminal-white); box-shadow: 0 6px 18px color-mix(in srgb, var(--terminal-black) 13.33%, transparent); }
 .tl-header[data-tone='light'] .tl-nav-panel { background: var(--terminal-white); color: var(--terminal-petrol); }
+.tl-nav-item > button[aria-expanded='true'] { box-shadow: inset 0 -2px var(--tl-focus); }
+.tl-nav-item > button[aria-expanded='true'] svg { transform: rotate(180deg); }
 .tl-nav-panel a { display: flex; align-items: center; min-block-size: 44px; padding-inline: .75rem; border-radius: 8px; }
 .tl-nav-panel a:hover { background: color-mix(in srgb, var(--terminal-lime) 20%, transparent); }
 .tl-header-actions { gap: 5px; }
@@ -179,7 +182,9 @@ html:has(.terminal-home) { font-size: 100%; }
 .tl-statement { min-block-size: 100svh; display: grid; place-items: center; text-align: center; isolation: isolate; position: relative; overflow: clip; padding-block: 5rem; }
 .tl-statement-media { position: absolute; inset: 0; z-index: -1; }
 .tl-statement-parallax { position: absolute; inset: -5% 0; }
-.tl-statement-author { margin-block-start: 1.4rem; }
+.tl-statement-copy { max-inline-size: 66rem; }
+.tl-statement .tl-statement-copy .tl-kicker, .tl-statement-author span, .tl-footer-demo span { color: var(--terminal-lime); }
+.tl-statement-author { display: flex; justify-content: center; align-items: center; gap: .5rem; margin-block-start: 1.4rem; }
 /* The older global muted-small rule is important; keep dark-seat credits readable. */
 .terminal-home :is(.tl-statement-author, .tl-statement-credit small, .terminal-contact-form small) { color: var(--terminal-white) !important; }
 .tl-statement-credit { position: absolute; z-index: 1; inset-inline: var(--tl-edge); inset-block-end: 2.5rem; color: var(--terminal-white); font-size: .875rem; text-align: start; }
@@ -196,9 +201,10 @@ html:has(.terminal-home) { font-size: 100%; }
 .tl-footer-brand .tl-wordmark { font-size: 2.35rem; }
 .tl-footer-brand .tl-wordmark-mark { color: var(--terminal-lime); inline-size: 2.25rem; block-size: 2.25rem; }
 .tl-footer-brand p { max-inline-size: 16rem; color: color-mix(in srgb, var(--terminal-white) 80%, transparent); }
-.tl-footer-grid nav { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
-.tl-footer-grid h3 { margin-block-end: .65rem; color: var(--terminal-lime); }
-.tl-footer-grid nav a { font-size: clamp(1rem, 1.5vw, 1.25rem); }
+.tl-footer-demo { font-size: .85rem; }
+.tl-footer-grid nav { display: flex; flex-direction: column; align-items: flex-start; border-block-start: 1px solid color-mix(in srgb, var(--terminal-white) 26%, transparent); padding-block-start: .85rem; }
+.tl-footer-grid h3 { margin-block-end: .48rem; color: var(--terminal-lime); }
+.tl-footer-grid nav a { display: inline-flex; align-items: center; min-block-size: 2.75rem; font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.3; }
 .tl-footer-grid a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .tl-footer-fine { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .7rem; color: color-mix(in srgb, var(--terminal-white) 73.33%, transparent); font-size: .78rem; border-block-start: 1px solid color-mix(in srgb, var(--terminal-white) 20%, transparent); padding-block-start: 1.25rem; }
 .tl-footer-fine-links { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }

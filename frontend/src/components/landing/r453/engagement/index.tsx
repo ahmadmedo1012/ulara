@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowDownLeft, BookOpen, CalendarDays, ChartColumn, ClipboardCheck, FileText, FolderArchive, GraduationCap, LayoutGrid, MessageSquare, School, Send, UserCheck, Bell, ChevronLeft, ChevronRight, NotebookPen, Network, LibraryBig, Layers3, IdCard, UserRoundPlus } from 'lucide-react';
+import { ArrowDownLeft, BookOpen, CalendarDays, ChartColumn, ClipboardCheck, FileText, FolderArchive, GraduationCap, LayoutGrid, MessageSquare, Plus, School, Send, UserCheck, Bell, ChevronLeft, ChevronRight, NotebookPen, Network, LibraryBig, Layers3, IdCard, UserRoundPlus } from 'lucide-react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { ROUTES } from '../../../../lib/routes';
 import './engagement.css';
@@ -178,7 +178,7 @@ function FeatureCard({ item, active, media, href, select }: {
           )}
         </div>
       </div>
-      {!active && <button className="r453-features__open" type="button" onClick={select} aria-label={`عرض المزايا ${item.label}`} />}
+      {!active && <button className="r453-features__open" type="button" onClick={select} aria-label={`عرض المزايا ${item.label}`}><span><Plus aria-hidden="true" size={20} /> استعرض المزايا</span></button>}
     </article>
   );
 }
@@ -276,8 +276,8 @@ export function R453ExpandableCarousel({ media, moreHref, onActiveChange }: R453
   return (
     <section className="r453-features r453-engagement" id="r453-features" dir="rtl" aria-labelledby="r453-features-title">
       <div className="r453-features__intro">
-        <h2 id="r453-features-title" data-terminal-reveal>منصّة واحدة بإمكانات لا حدود لها</h2>
-        <p>ابدأ بما تحتاجه اليوم، ووسّع استخدامك للأُلارا مع كل خطوة في العمل الجامعي.</p>
+        <h2 id="r453-features-title" data-terminal-reveal>منصّة واحدة، وتجربة لكل دور</h2>
+        <p>استعرض ما يراه الطالب والمدرّس والإدارة، وكيف تتصل أعمالهم داخل الجامعة.</p>
       </div>
       <div className="r453-features__layout">
         <div role="tablist" aria-label="مزايا أُلارا حسب الدور" className="r453-features__tabs">
@@ -293,6 +293,7 @@ export function R453ExpandableCarousel({ media, moreHref, onActiveChange }: R453
           ))}
         </div>
         <div className="r453-features__arrows">
+          <bdi className="r453-features__index" dir="ltr" aria-hidden="true">0{active + 1} / 0{features.length}</bdi>
           <button type="button" aria-label="الميزة السابقة" disabled={active === 0} onClick={() => select(active - 1)}><ChevronRight aria-hidden="true" size={21} /></button>
           <button type="button" aria-label="الميزة التالية" disabled={active === features.length - 1} onClick={() => select(active + 1)}><ChevronLeft aria-hidden="true" size={21} /></button>
         </div>
