@@ -50,6 +50,8 @@ import { formatNum, formatPctValue } from '../../utils/numbers';
 // R320 §B (c1-RENAME): the ADMIN dashboard's title/breadcrumb root is
 // «لوحة إدارة المؤسسة» — consumed from the ONE shared role-label source
 // (lib/roleLabels.ts + backend twin), never a literal that can drift.
+import { ROUTES } from '../../lib/routes';
+import { useAuthStore } from '../../stores/auth.store';
 import { roleDashboardLabel } from '../../lib/roleLabels';
 import { Bar, Line } from 'react-chartjs-2';
 import {
@@ -60,6 +62,7 @@ import { cartesianOptions, valueLabels, chartColors, useChartThemeKey } from '..
 // 5-B4: the admin roster chrome lives in colleges.css since "Sub-project D"
 // (its ownership banner) — the students-toolbar/pagination/trend-table
 // families the courses page + papers register now consume too.
+import '../../styles/admin/dashboard-work.css';
 import '../../styles/admin.css'; // r150e: the roster chrome left colleges.css
 /* R305-A8: the reference admin/owner grammar — imported directly AFTER
  * admin.css so it wins the @layer pages tie. Every rule in the sheet
@@ -238,7 +241,27 @@ function ActionStrip() {
 /* ════════════════════════════════════════════════════════════════
    Admin: Dashboard
    ════════════════════════════════════════════════════════════════ */
+function AdminWorkLinks({ institutionSelected }: { institutionSelected: boolean }) {
+  return (
+    <nav className="admin-work-shortcuts" aria-label="التشغيل الأكاديمي">
+      <Link className="btn ghost sm" to={ROUTES.adminFaculties}>
+        <Icon icon={Building2} size={16} /> الكلّيّات والأقسام
+      </Link>
+      <Link className="btn ghost sm" to={ROUTES.adminCourses}>
+        <Icon icon={BookOpen} size={16} /> المقرّرات والشُّعب
+      </Link>
+      {institutionSelected && (
+        <Link className="btn ghost sm" to={ROUTES.institutionRoot}>
+          <Icon icon={ShieldCheck} size={16} /> مساحة العمل المؤسسية
+        </Link>
+      )}
+    </nav>
+  );
+}
+
 export function AdminDashboardPage() {
+  const scopeFacultyId = useAuthStore((state) => state.user?.scopeFacultyId);
+  const institution = useAuthStore((state) => state.currentInstitution);
   const stats = useAdminStats();
   const facs = useAdminFaculties();
   const reports = useAdminReports();
@@ -256,8 +279,9 @@ export function AdminDashboardPage() {
        slot. Every section below renders its shape-matched placeholder
        so the pending → resolved handoff moves nothing. */
     return (
-      <div className="page r305ao" aria-busy="true" aria-live="polite">
+      <div className="page r305ao admin-work-home" aria-busy="true" aria-live="polite">
         <PatternsPageHeader eyebrow="إدارة المؤسسة" title={roleDashboardLabel('ADMIN')} icon={ShieldCheck} description="إحصائيات حيّة عن طلاب وأساتذة المنصّة." />
+        <AdminWorkLinks institutionSelected={Boolean(institution)} />
         <StripSkeleton title="يحتاج انتباهك" subtitle="جارٍ التحقق من حالات تحتاج انتباهك…" />
         <div className="stat-strip" aria-busy="true">
           {[0, 1, 2, 3].map((i) => (
@@ -290,11 +314,11 @@ export function AdminDashboardPage() {
     // wall, so an API blip stripped the admin's bearings (which page
     // am I on?) before offering the retry.
     return (
-      <div className="page r305ao">
+      <div className="page r305ao admin-work-home">
         <PatternsPageHeader eyebrow="إدارة المؤسسة" title={roleDashboardLabel('ADMIN')} icon={ShieldCheck} description="إحصائيات حيّة عن طلاب وأساتذة المنصّة." />
         {/* 5-b: the error register rides the hairline section frame (§2) —
          * the off-grammar Card wrapper retired. */}
-        <SheetSection index="01" caption="STUDENT DISTRIBUTION" title="توزّع الطلاب حسب الكلّيّة">
+        <SheetSection index="01" caption="السجل الأكاديمي" title="توزّع الطلاب حسب الكلّيّة">
           <ErrorState
             error={stats.error ?? facs.error ?? reports.error}
             onRetry={() => { stats.refetch(); facs.refetch(); reports.refetch(); }}
@@ -306,6 +330,10 @@ export function AdminDashboardPage() {
   const s = stats.data!;
   const f = facs.data!;
   const r = reports.data!;
+  const facultyScope = scopeFacultyId ? f.find((faculty) => faculty.id === scopeFacultyId) : null;
+  const scopeLabel = scopeFacultyId
+    ? facultyScope?.name ?? 'نطاق الكلّيّة المعيّن'
+    : institution?.name;
 
   // Real top-8 by student count.
   const topByStudents = [...f]
@@ -325,13 +353,16 @@ export function AdminDashboardPage() {
     : null;
 
   return (
-    <div className="page r305ao">
+    <div className="page r305ao admin-work-home">
       <PatternsPageHeader
         eyebrow="إدارة المؤسسة"
         title={roleDashboardLabel('ADMIN')}
         icon={ShieldCheck}
         description="إحصائيات حيّة عن طلاب وأساتذة المنصّة."
-        meta={<>{formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })} · حساب لحظيّ</>}
+        meta={<>
+          {scopeLabel && <bdi>{scopeLabel} · </bdi>}
+          {formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}
+        </>}
         actions={(
           /* R342-09 (D11 header-CTA precedent): the registrar's live
                    * students roster rides the header action slot (primary).
@@ -350,6 +381,7 @@ export function AdminDashboardPage() {
 
       {/* 5-A8 §6 step 1: the action list sits above the KPI row — the
           dashboard answers "what needs me" before "how big are we". */}
+      <AdminWorkLinks institutionSelected={Boolean(institution)} />
       <ActionStrip />
 
       {/* R189 — the typographic stat strip (was the grid-4 KPI tiles);
@@ -397,10 +429,10 @@ export function AdminDashboardPage() {
           The KPI strip above stays the r189 StatStrip on purpose — its
           navigable cells are the pinned a.stat-cell-link contract, and
           grammar §15 re-keys that strip onto the band register in CSS. */}
-      <div className="sg-split" style={{ marginBlockStart: 'var(--sp-9)' }}>
+      <div className="sg-split admin-work-summary">
         <SheetSection
           index="01"
-          caption="STUDENT DISTRIBUTION"
+          caption="السجل الأكاديمي"
           title="توزّع الطلاب حسب الكلّيّة"
           aside={topByStudents.length > 1 ? (
             <span className="text-sm text-muted">
@@ -518,7 +550,7 @@ export function AdminDashboardPage() {
         <summary>تقرير الإنتاج العلمي</summary>
         <SheetSection
           index="03"
-          caption="RESEARCH OUTPUT"
+          caption="البحث العلمي"
           title="نشاط الإنتاج العلميّ. آخر 6 أشهر"
           aside={<span className="text-sm text-muted">أبحاث مقدَّمة، مقيَّمة، ومنشورة شهرياً</span>}
         >

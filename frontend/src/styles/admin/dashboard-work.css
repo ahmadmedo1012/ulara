@@ -1,0 +1,29 @@
+/* The administration home groups work separately from reporting. */
+.admin-work-home .pf-page-header {
+  padding-block: var(--w-s4);
+  border-block-end: 1px solid var(--terminal-hairline-strong);
+}
+
+.admin-work-home .pf-page-header .pf-eyebrow { color: var(--terminal-secondary); }
+
+.admin-work-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--w-s2);
+  margin-block: var(--w-s4);
+}
+
+.admin-work-shortcuts .btn {
+  min-block-size: var(--w-touch);
+  border: 1px solid var(--terminal-hairline-strong);
+}
+
+.admin-work-home .admin-work-summary { margin-block-start: var(--w-s5); }
+
+.admin-work-home .pf-page-header .page-glyph {
+  color: var(--terminal-ink);
+  background: var(--terminal-raised);
+  border-color: var(--terminal-hairline);
+}
+
+.admin-work-home .pf-page-header .page-glyph::before { content: none; }

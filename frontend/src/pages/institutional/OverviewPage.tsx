@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { School } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
+import { EmptyState } from '../../components/primitives/States';
 import { PageFrame, PageHeader, KpiBand } from '../../components/patterns';
 import { toast } from '../../lib/toast';
 import { formatDate } from '../../utils/numbers';
@@ -26,6 +27,7 @@ import {
   OWNERSHIP_LABELS, SECTOR_LABELS,
 } from '../../lib/institutional/labels';
 import { ROUTES } from '../../lib/routes';
+import '../../styles/institutional/overview.css';
 
 export function InstitutionOverviewPage() {
   const profileQuery = useMyInstitutionProfile();
@@ -96,20 +98,20 @@ export function InstitutionOverviewPage() {
   };
 
   return (
+    <div className="inst-overview">
     <PageFrame width="default">
       <PageHeader
         title="نظرة عامة على المؤسسة"
         icon={School}
         eyebrow="مساحة العمل المؤسسية"
-        description="الهوية القانونية والتشغيلية لمؤسستك. منفصلة عن هوية منصّة أُلارا التعريفية."
-        meta={inst ? <EnumChip value={inst.status} labels={INSTITUTION_STATUS_LABELS} /> : null}
+        description={inst ? <bdi>{inst.name}</bdi> : 'الهوية القانونية والتنظيمية والتراخيص.'}
       />
 
       <InstStates
         isLoading={profileQuery.isLoading}
         error={profileQuery.error}
         isEmpty={!inst}
-        empty={<></>}
+        empty={<EmptyState icon={School} title="لا توجد بيانات تعريفية للمؤسسة بعد" />}
       >
         {inst && (
           <>
@@ -120,7 +122,7 @@ export function InstitutionOverviewPage() {
               items={[
                 {
                   index: '01',
-                  caption: 'ORG UNITS',
+                  caption: 'الهيكل',
                   label: 'الوحدات التنظيمية',
                   value: orgUnitsQuery.data?.meta?.total ?? 0,
                   empty: orgUnitsQuery.data == null,
@@ -128,7 +130,7 @@ export function InstitutionOverviewPage() {
                 },
                 {
                   index: '02',
-                  caption: 'PEOPLE',
+                  caption: 'الدليل',
                   label: 'أفراد الدليل',
                   value: peopleQuery.data?.meta?.total ?? 0,
                   empty: peopleQuery.data == null,
@@ -136,8 +138,8 @@ export function InstitutionOverviewPage() {
                 },
                 {
                   index: '03',
-                  caption: 'LICENSE RECORDS',
-                  label: 'سجلات الترخيص (الأحدث)',
+                  caption: 'الامتثال',
+                  label: 'سجلات الترخيص',
                   value: licensesQuery.data?.meta?.total ?? 0,
                   empty: licensesQuery.data == null,
                   to: ROUTES.institutionLicenses,
@@ -145,68 +147,71 @@ export function InstitutionOverviewPage() {
               ]}
             />
 
-            <InstSection
-              index="01"
-              caption="LEGAL IDENTITY"
-              title="الهوية القانونية"
-              description="التصنيف القانوني للمؤسسة كما تعيده الخدمة. لا تُخترع أي قيم في الواجهة."
-              actions={canClassify ? (
-                <button type="button" className="btn primary sm" onClick={openEdit}>
-                  تعديل التصنيف
-                </button>
-              ) : (
-                <span className="inst-cap-note ulara-break">
-                  تعديل التصنيف من صلاحيات <b>مالك المنصّة</b> فقط.
-                </span>
-              )}
-            >
-              <DetailList
-                items={[
-                  { label: 'اسم المؤسسة', value: inst.name },
-                  { label: 'الاسم بالإنجليزية', value: inst.nameEn },
-                  { label: 'القطاع', value: inst.sector ? SECTOR_LABELS[inst.sector] : null },
-                  { label: 'نوع المؤسسة', value: inst.kind?.nameAr ?? null },
-                  { label: 'الملكية', value: inst.ownership ? OWNERSHIP_LABELS[inst.ownership] : null },
-                  { label: 'الجهة المشرفة/المانحة', value: inst.supervisingAuthority?.nameAr ?? null },
-                  { label: 'رقم قرار الإنشاء', value: inst.establishmentDecisionNumber ?? null },
-                  {
-                    label: 'تاريخ قرار الإنشاء',
-                    value: inst.establishmentDecisionDate ? formatDate(inst.establishmentDecisionDate) : null,
-                  },
-                  { label: 'الحالة الراهنة', value: <EnumChip value={inst.status} labels={INSTITUTION_STATUS_LABELS} /> },
-                ]}
-              />
-            </InstSection>
-
-            <InstSection
-              index="02"
-              caption="LICENSES"
-              title="التراخيص وأذون المزاولة"
-              description="أحدث سجلات الترخيص لدى الجهات المانحة. التفاصيل الكاملة في قسم التراخيص والتفتيش."
-              actions={<Link className="btn ghost sm" to={ROUTES.institutionLicenses}>عرض الكل</Link>}
-            >
-              <InstStates
-                isLoading={licensesQuery.isLoading}
-                error={licensesQuery.error}
-                isEmpty={(licensesQuery.data?.data ?? []).length === 0}
+            <div className="inst-overview-records">
+              <InstSection
+                index="01"
+                caption="التصنيف"
+                title="الهوية القانونية"
+                description="القطاع، الملكية، الجهة المشرفة وقرار الإنشاء."
+                actions={canClassify ? (
+                  <button type="button" className="btn primary sm" onClick={openEdit}>
+                    تعديل التصنيف
+                  </button>
+                ) : (
+                  <span className="inst-cap-note ulara-break">
+                    تعديل التصنيف من صلاحيات <b>مالك المنصّة</b> فقط.
+                  </span>
+                )}
               >
                 <DetailList
-                  items={(licensesQuery.data?.data ?? []).map((l) => ({
-                    label: LICENSE_KIND_LABELS[l.kind] ?? l.kind,
-                    value: (
-                      <span className="inst-actions">
-                        <StatusFlag value={l.status} labels={LICENSE_STATUS_LABELS} />
-                        {l.expiresAt && (
-                          <span className="inst-masthead-kind ulara-break">
-                            ينتهي {formatDate(l.expiresAt)}
-                          </span>
-                        )}
-                      </span>
-                    ),
-                  }))}
+                  items={[
+                    { label: 'اسم المؤسسة', value: inst.name },
+                    { label: 'الاسم بالإنجليزية', value: inst.nameEn },
+                    { label: 'القطاع', value: inst.sector ? SECTOR_LABELS[inst.sector] : null },
+                    { label: 'نوع المؤسسة', value: inst.kind?.nameAr ?? null },
+                    { label: 'الملكية', value: inst.ownership ? OWNERSHIP_LABELS[inst.ownership] : null },
+                    { label: 'الجهة المشرفة/المانحة', value: inst.supervisingAuthority?.nameAr ?? null },
+                    { label: 'رقم قرار الإنشاء', value: inst.establishmentDecisionNumber ?? null },
+                    {
+                      label: 'تاريخ قرار الإنشاء',
+                      value: inst.establishmentDecisionDate ? formatDate(inst.establishmentDecisionDate) : null,
+                    },
+                    { label: 'الحالة الراهنة', value: <EnumChip value={inst.status} labels={INSTITUTION_STATUS_LABELS} /> },
+                  ]}
                 />
-              </InstStates>
-            </InstSection>
+              </InstSection>
+
+              <InstSection
+                index="02"
+                caption="الامتثال"
+                title="التراخيص وأذون المزاولة"
+                description="أحدث سجلات الترخيص لدى الجهات المانحة."
+                actions={<Link className="btn ghost sm" to={ROUTES.institutionLicenses}>عرض الكل</Link>}
+              >
+                <InstStates
+                  isLoading={licensesQuery.isLoading}
+                  error={licensesQuery.error}
+                  isEmpty={(licensesQuery.data?.data ?? []).length === 0}
+                  empty={<EmptyState title="لا توجد سجلات ترخيص بعد" />}
+                >
+                  <DetailList
+                    items={(licensesQuery.data?.data ?? []).map((l) => ({
+                      label: LICENSE_KIND_LABELS[l.kind] ?? l.kind,
+                      value: (
+                        <span className="inst-actions">
+                          <StatusFlag value={l.status} labels={LICENSE_STATUS_LABELS} />
+                          {l.expiresAt && (
+                            <span className="inst-masthead-kind ulara-break">
+                              ينتهي {formatDate(l.expiresAt)}
+                            </span>
+                          )}
+                        </span>
+                      ),
+                    }))}
+                  />
+                </InstStates>
+              </InstSection>
+            </div>
           </>
         )}
       </InstStates>
@@ -223,5 +228,6 @@ export function InstitutionOverviewPage() {
         onSubmit={submit}
       />
     </PageFrame>
+    </div>
   );
 }
