@@ -185,10 +185,12 @@ for (const theme of THEMES) {
          Wait for the network to settle so the measured family is the
          RENDERED one. */
       await page.waitForLoadState('networkidle');
-      const frames = page.locator('main .sg-section, main .card');
+      const frames = page.locator('main .sg-section');
       const radii = await frames.evaluateAll((els) => els.map((el) => getComputedStyle(el).borderRadius));
       expect(radii.length).toBeGreaterThan(0);
-      expect(radii.every((radius) => (R369_RADII as readonly string[]).includes(radius)), radii.join(', ')).toBe(true);
+      expect(radii, 'sheet frames are square').toEqual(radii.map(() => '0px'));
+      const cardRadii = await page.locator('main .card').evaluateAll((els) => els.map((el) => getComputedStyle(el).borderRadius));
+      expect(cardRadii.every((radius) => (R369_RADII as readonly string[]).includes(radius)), cardRadii.join(', ')).toBe(true);
     });
 
     test('tabs: active = the world ink pill (the ::after underline retires, the seat shadow is the declared one)', async ({ page }) => {

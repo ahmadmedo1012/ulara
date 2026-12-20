@@ -32,7 +32,7 @@ import {
   OFFERING_ID, LIBRARY_BOOKS, LIBRARY_RESEARCH,
 } from './fixtures/api-fixtures';
 import { installStatefulApi, statefulOk, statefulJson } from './fixtures/mock-transport';
-import { R369_RADII } from './fixtures/r369-radii';
+import { expectRadiusToken, R369_RADII } from './fixtures/r369-radii';
 
 test.use({ e2eRole: 'STUDENT' });
 
@@ -117,10 +117,10 @@ test.describe('student pages A — §B2 sheet grammar (chromium · light)', () =
     await expect(chip).toHaveText(/^(متأخر|اليوم|غدًا|بعد يومين|بعد \d+ أيام|موعد)$/);
     expect(R369_RADII).toContain(await chip.evaluate((el) => getComputedStyle(el).borderRadius));
 
-    // The card-class sample computes radius 0 (the collapsed ladder).
+    // RowList follows the large surface rung, including a square palette.
     const rowlist = page.locator('.pf-rowlist').first();
     await expect(rowlist).toBeVisible();
-    expect(R369_RADII).toContain(await rowlist.evaluate((el) => getComputedStyle(el).borderRadius));
+    await expectRadiusToken(rowlist, '--r-lg');
 
     await expectSheetContract(page);
   });
@@ -138,10 +138,10 @@ test.describe('student pages A — §B2 sheet grammar (chromium · light)', () =
     // The assignment row's due chip — the mono register.
     await expect(page.locator('.r319s-chip').first()).toHaveText(/^(متأخر|اليوم|غدًا|بعد يومين|بعد \d+ أيام|موعد)$/);
 
-    // The continue strip (the page's one-action rail) computes radius 0.
+    // The continue strip rides the world medium radius.
     const rail = page.locator('.r305c-continue');
     await expect(rail).toBeVisible();
-    expect(R369_RADII).toContain(await rail.evaluate((el) => getComputedStyle(el).borderRadius));
+    await expectRadiusToken(rail, '--w-r-md');
 
     await expectSheetContract(page);
   });
@@ -177,10 +177,10 @@ test.describe('student pages A — §B2 sheet grammar (chromium · light)', () =
     await expect(mastery.locator('.r319s-coursebar-pct')).toHaveText('53٪');
     expect(await mastery.getAttribute('role')).toBe('meter');
 
-    // The matrix course block (the card class sample) computes radius 0.
+    // The matrix course block rides the world extra-large radius.
     const block = page.locator('.matrix-course').first();
     await expect(block).toBeVisible();
-    expect(R369_RADII).toContain(await block.evaluate((el) => getComputedStyle(el).borderRadius));
+    await expectRadiusToken(block, '--w-r-xl');
 
     await expectSheetContract(page);
   });
