@@ -19,11 +19,12 @@
  * pattern); the auth store is seeded with an institution context.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InstitutionOverviewPage } from '../../src/pages/institutional/OverviewPage';
 import { useAuthStore, type AuthUser } from '../../src/stores/auth.store';
+import { ROUTES } from '../../src/lib/routes';
 
 /* Query-result-shaped fixtures the page reads (data / isLoading /
  * error — the only fields the page touches). */
@@ -154,12 +155,16 @@ describe('InstitutionOverviewPage behavior (r382 L3)', () => {
     expect(screen.getByText('نظرة عامة على المؤسسة')).toBeTruthy();
     expect(screen.queryByText('الهوية القانونية')).toBeNull();
     expect(screen.queryByText('جامعة الأمل')).toBeNull();
+    expect(screen.getByText('لا توجد بيانات تعريفية للمؤسسة بعد')).toBeInTheDocument();
   });
 
   it('loaded data renders the legal identity from the profile', () => {
     renderPage();
-    expect(screen.getByText('الهوية القانونية')).toBeTruthy();
-    expect(screen.getByText('جامعة الأمل')).toBeTruthy();
+    const legal = screen.getByRole('heading', { name: 'الهوية القانونية' }).closest('section')!;
+    const institutionNames = screen.getAllByText('جامعة الأمل', { exact: true });
+    expect(institutionNames).toHaveLength(1);
+    expect(legal).toContainElement(institutionNames[0]!);
+    expect(institutionNames[0]!.closest('dd')?.previousElementSibling).toHaveTextContent('اسم المؤسسة');
     expect(screen.getByText('التعليم العالي والبحث العلمي')).toBeTruthy();
     expect(screen.getByText('حكومية')).toBeTruthy();
     expect(screen.getByText('قرار-2020-114')).toBeTruthy();
@@ -174,7 +179,10 @@ describe('InstitutionOverviewPage behavior (r382 L3)', () => {
     mocks.licensesQuery = { data: { data: [], meta: { total: 0 } }, isLoading: false, error: null };
     renderPage();
     expect(screen.getByText('الهوية القانونية')).toBeTruthy();
-    expect(screen.getByText('لا توجد بيانات لعرضها بعد')).toBeTruthy();
+    const licenses = screen.getByRole('heading', { name: 'التراخيص وأذون المزاولة' }).closest('section')!;
+    expect(within(licenses).getByText('لا توجد سجلات ترخيص بعد')).toBeInTheDocument();
+    expect(within(licenses).queryByText('ترخيص فني')).not.toBeInTheDocument();
+    expect(within(licenses).getByRole('link', { name: 'عرض الكل' })).toHaveAttribute('href', ROUTES.institutionLicenses);
   });
 
   it('the classification edit is OWNER-gated: admins read the gate note', () => {

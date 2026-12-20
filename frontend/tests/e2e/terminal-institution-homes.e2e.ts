@@ -32,9 +32,12 @@ test('institution legal and license registers are separate and non-owners do not
     }),
   }]);
   await page.goto(ROUTES.institutionRoot);
-  await expect(page.locator('.pf-page-desc')).toHaveText(name);
+  await expect(page.locator('.pf-page-desc')).toHaveText('التصنيف القانوني والتراخيص والسجلات المؤسسية.');
   const registers = page.locator('.inst-overview-records');
   await expect(registers.getByRole('heading', { name: 'الهوية القانونية' })).toBeVisible();
+  const identity = registers.locator('.inst-detail-row').filter({ has: page.getByText('اسم المؤسسة', { exact: true }) });
+  await expect(identity.locator('dd')).toHaveText(name);
+  await expect(page.locator('.inst-overview').getByText(name, { exact: true })).toHaveCount(1);
   await expect(registers.getByRole('heading', { name: 'التراخيص وأذون المزاولة' })).toBeVisible();
   await expect(registers.getByRole('link', { name: 'عرض الكل' })).toHaveAttribute('href', ROUTES.institutionLicenses);
   await expect(registers.getByRole('button', { name: 'تعديل التصنيف' })).toHaveCount(0);

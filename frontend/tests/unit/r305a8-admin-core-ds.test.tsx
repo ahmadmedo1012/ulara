@@ -206,13 +206,14 @@ describe('R305-A8 — the scoped the reference sheet wiring (source pins)', () =
   });
 
   it('every page-root branch carries the marker — no bare .page root survives', () => {
-    const source = src();
-    // Ten roots: the dashboard's pending/error/resolved trio, the
-    // faculties trio, the reports trio, and the courses root.
-    expect(source.match(/className="page r305ao"/g)).toHaveLength(10);
-    // The unscoped bare root must never come back (the sheet cannot
-    // reach a page whose root lost the marker).
-    expect(source).not.toContain('className="page"');
+    const pageRoots = Array.from(src().matchAll(/className="([^"]+)"/g), ([, classes]) => classes!.split(/\s+/))
+      .filter((classes) => classes.includes('page'));
+    // Same ten roots: three dashboard, three faculties, three reports, and
+    // one courses branch. A local layout class must not hide a missing scope.
+    expect(pageRoots).toHaveLength(10);
+    for (const classes of pageRoots) expect(classes).toContain('r305ao');
+    expect(pageRoots.filter((classes) => classes.includes('admin-work-home'))).toHaveLength(3);
+    expect(pageRoots.filter((classes) => classes.includes('faculty-directory'))).toHaveLength(3);
   });
 });
 

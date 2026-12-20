@@ -104,7 +104,7 @@ export function InstitutionOverviewPage() {
         title="نظرة عامة على المؤسسة"
         icon={School}
         eyebrow="مساحة العمل المؤسسية"
-        description={inst ? <bdi>{inst.name}</bdi> : 'الهوية القانونية والتنظيمية والتراخيص.'}
+        description="التصنيف القانوني والتراخيص والسجلات المؤسسية."
       />
 
       <InstStates
@@ -165,7 +165,7 @@ export function InstitutionOverviewPage() {
               >
                 <DetailList
                   items={[
-                    { label: 'اسم المؤسسة', value: inst.name },
+                    { label: 'اسم المؤسسة', value: <bdi>{inst.name}</bdi> },
                     { label: 'الاسم بالإنجليزية', value: inst.nameEn },
                     { label: 'القطاع', value: inst.sector ? SECTOR_LABELS[inst.sector] : null },
                     { label: 'نوع المؤسسة', value: inst.kind?.nameAr ?? null },
