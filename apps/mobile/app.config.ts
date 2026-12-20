@@ -14,15 +14,13 @@ const { resolveVersionCode } = require("./scripts/version-code.cjs") as {
   resolveVersionCode: (channel?: string, run?: string) => number;
 };
 
-/**
- * أُلارا — Ulara mobile (Expo / React Native).
- *
- * Brand: الورق الدافئ والحبر العميق والعنبري — the world contract:
- * paper #FBF6EC · ink #1E1A3C · amber #F29A1F (the signal) ·
- * royal #2540D9 (links/info).
- * The API base URL is public configuration (EXPO_PUBLIC_API_BASE_URL);
- * secrets never belong in this file or in the app bundle.
- */
+/* Expo config runs before the app's JS/theme. Its launch surfaces read
+ * the shared source used by the generated runtime palette. */
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const launchPalette = require("../../shared/design-tokens.json").color as {
+  brand: { primary: string };
+  semantic: { light: { terminalCanvas: string }; dark: { terminalCanvas: string } };
+};
 
 /* ── R336 F — the scoped cleartext network-security config ──────────────
  *
@@ -119,9 +117,8 @@ const config: ExpoConfig = {
   icon: "./assets/images/icon.png",
   userInterfaceStyle: "automatic",
   description: "أُلارا — نظام تشغيل الجامعة (تطبيق الجوال الرسمي)",
-  backgroundColor: "#f5f5ed", // world contract: paper --w-paper
-  // The world signal is amber — the launcher/adaptive-icon tint.
-  primaryColor: "#fa3600",
+  backgroundColor: launchPalette.semantic.light.terminalCanvas,
+  primaryColor: launchPalette.brand.primary,
   ios: {
     bundleIdentifier: "ly.ulara.app",
     supportsTablet: true,
@@ -175,17 +172,11 @@ const config: ExpoConfig = {
     [
       "expo-splash-screen",
       {
-        // The world contract paper (--w-paper) — ONE ground from the first
-        // frame, matching the app's runtime paper (brand/world.ts).
-        backgroundColor: "#f5f5ed",
-        // Dark ground: the PAPER-INK mark derivation (splash-icon-dark.png,
-        // generated from the canonical mark.ts by scripts/build-splash-dark.mjs
-        // — same geometry/weight/box as the light asset, ink swapped to the
-        // paper rung). The ink-mark-on-ink-ground variant rendered the
-        // vessel invisible (1:1 against its own ground) on dark cold boots.
+        // Native launch starts on the same canvas the first JS frame uses.
+        // The canonical asset generator gives the U the theme's own ink.
+        backgroundColor: launchPalette.semantic.light.terminalCanvas,
         dark: {
-          // The world contract's night paper (--w-paper dark).
-          backgroundColor: "#1a1a1a",
+          backgroundColor: launchPalette.semantic.dark.terminalCanvas,
           image: "./assets/images/splash-icon-dark.png",
           imageWidth: 120,
         },
