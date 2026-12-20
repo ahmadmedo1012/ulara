@@ -2,7 +2,7 @@ import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useR
 import { useForm, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle, ArrowLeft, ArrowRight, Building2, Lock as LockIcon,
   Eye, EyeOff, Check,
@@ -19,6 +19,7 @@ import { useThemeSync } from '../components/layout/ThemeToggle';
 import { useLegalMeta } from './legal/LegalSheet';
 import { ROLE_HOME } from '../lib/nav';
 import { countAr } from '../lib/format';
+import { readTerminalRegistration } from '../lib/terminalRegistration';
 import { authErrorView } from '../lib/authErrors';
 import { isCommonPassword } from '../lib/commonPasswords';
 import { PasswordStrengthHint } from './auth/password-strength';
@@ -179,6 +180,8 @@ export default function RegisterPage() {
     description: 'أنشئ حسابك في أُلارا بمؤسستك وكليتك: خطوتان، ثم كل شيء دراسي في مكان واحد.',
   });
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const prefill = readTerminalRegistration(state);
   const register = useRegister();
   /* r178 (multi-institution): the institution step — the public
    * listing (GET /institutions) drives a select that must be answered
@@ -228,11 +231,11 @@ export default function RegisterPage() {
   // remount only resets transient view state (the password toggle).
   const studentForm = useForm<StudentFormValues, unknown, StudentInputs>({
     resolver: zodResolver(studentSchema),
-    defaultValues: { firstName: '', lastName: '', email: '', password: '', universityId: '', institutionId: '', facultyId: '', departmentId: '', year: 1, inviteCode: '' },
+    defaultValues: { ...prefill, password: '', universityId: '', institutionId: '', facultyId: '', departmentId: '', year: 1, inviteCode: '' },
   });
   const teacherForm = useForm<TeacherFormValues, unknown, TeacherInputs>({
     resolver: zodResolver(teacherSchema),
-    defaultValues: { firstName: '', lastName: '', email: '', password: '', institutionId: '', facultyId: '', departmentId: '', specialty: '' },
+    defaultValues: { ...prefill, password: '', institutionId: '', facultyId: '', departmentId: '', specialty: '' },
   });
 
   /* r178: the institution step owns the selection (page state, shared

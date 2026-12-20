@@ -1,0 +1,10 @@
+/* The homepage owns the sticky stage and text. This decorative layer fills that stage only. */
+.terminal-campus-scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  background: var(--terminal-petrol, #052424);
+}

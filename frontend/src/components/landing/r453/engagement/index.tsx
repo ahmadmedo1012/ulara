@@ -1,0 +1,253 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowDownLeft, BookOpen, CalendarDays, ChartColumn, ClipboardCheck, FileText, FolderArchive, GraduationCap, LayoutGrid, MessageSquare, School, Send, UserCheck, Bell, ChevronLeft, ChevronRight, NotebookPen } from 'lucide-react';
+import type { KeyboardEvent, PointerEvent } from 'react';
+import { ROUTES } from '../../../../lib/routes';
+import './engagement.css';
+
+const capabilities = [
+  { id: 'schedule', name: 'الجداول', detail: 'نظّم يومك', Icon: CalendarDays },
+  { id: 'attendance', name: 'الحضور', detail: 'تابع المشاركة', Icon: UserCheck },
+  { id: 'lectures', name: 'المحاضرات', detail: 'افتح موادك', Icon: BookOpen },
+  { id: 'assignments', name: 'الواجبات', detail: 'سلّم واجباتك', Icon: NotebookPen },
+  { id: 'exams', name: 'الاختبارات', detail: 'استعد للتقييم', Icon: ClipboardCheck },
+  { id: 'grades', name: 'الدرجات', detail: 'راجع نتائجك', Icon: GraduationCap },
+  { id: 'notifications', name: 'الإشعارات', detail: 'لا يفوتك جديد', Icon: Bell },
+  { id: 'reports', name: 'التقارير', detail: 'اقرأ المؤشرات', Icon: ChartColumn },
+  { id: 'messages', name: 'المراسلة', detail: 'تواصل مباشرة', Icon: MessageSquare },
+  { id: 'archive', name: 'الأرشيف', detail: 'عد إلى سجلاتك', Icon: FolderArchive },
+] as const;
+
+export type R453CapabilityId = (typeof capabilities)[number]['id'];
+export type R453CapabilityWallProps = {
+  icons?: Partial<Record<R453CapabilityId, ReactNode>>;
+};
+
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+export function R453CapabilityWall({ icons }: R453CapabilityWallProps) {
+  const wall = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const node = wall.current;
+    if (!node || !('IntersectionObserver' in window) || reducedMotion()) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      node.classList.add('r453-capabilities__grid--enter');
+      observer.disconnect();
+    }, { threshold: 0.16 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section className="r453-capabilities r453-engagement" dir="rtl" id="r453-capabilities" aria-labelledby="r453-capabilities-title">
+      <svg className="r453-capabilities__notch" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M151 0 C168 0 174 5 184 19 C195 34 201 40 218 40 H782 C799 40 805 34 816 19 C826 5 832 0 849 0 Z" />
+      </svg>
+      <div className="r453-capabilities__inner">
+        <h2 id="r453-capabilities-title" data-terminal-reveal>تعمل خلف كل ما تحتاجه الجامعة</h2>
+        <ul className="r453-capabilities__grid" ref={wall}>
+          {capabilities.map(({ id, name, detail, Icon }) => (
+            <li key={id} className="r453-capabilities__cell">
+              <span className="r453-capabilities__cross" aria-hidden="true" />
+              <span className="r453-capabilities__item">
+                <span className="r453-capabilities__icon" aria-hidden="true">{icons?.[id] ?? <Icon size={25} strokeWidth={1.45} />}</span>
+                <span className="r453-capabilities__reel">
+                  <span className="r453-capabilities__reel-inner"><span>{name}</span><span aria-hidden="true">{detail}</span></span>
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+const features = [
+  { id: 'student', label: 'للطالب', title: 'يومك الدراسي، في مكان واحد', description: 'انتقل من الجدول إلى المحاضرة، وافتح المواد وسلّم الواجبات وتابع درجاتك من مساحة واحدة. ترى ما ينتظرك بدل أن تبحث عنه بين الرسائل.', Icon: GraduationCap, tone: 'lime' },
+  { id: 'teacher', label: 'للمدرّس', title: 'من إعداد المحاضرة إلى نشر الدرجة', description: 'نظّم الحضور ومواد المقرر، وأنشئ الواجبات والاختبارات، ثم راجع النتائج مع بقاء العمل مرتبطًا بالمقرر نفسه.', Icon: BookOpen, tone: 'gray' },
+  { id: 'admin', label: 'للإدارة', title: 'صورة أوضح للعمل الأكاديمي', description: 'تابع التسجيل والجداول والتقارير من واجهة واحدة، وراجع مؤشرات العمل اليومي قبل الانتقال إلى تفاصيل كل مقرر أو جهة.', Icon: School, tone: 'petrol' },
+  { id: 'campus', label: 'عبر الجامعة', title: 'كل الأدوار، ضمن منظومة واحدة', description: 'تلتقي رسائل الجامعة وإشعاراتها وتقاريرها مع العمل اليومي للطلبة والمدرّسين والإدارة. لكل دور واجهته، وللجامعة سياق مشترك.', Icon: LayoutGrid, tone: 'lime' },
+] as const;
+
+export type R453FeatureId = (typeof features)[number]['id'];
+export type R453ExpandableCarouselProps = {
+  media?: Partial<Record<R453FeatureId, ReactNode>>;
+  moreHref?: Partial<Record<R453FeatureId, string>>;
+  onActiveChange?: (feature: R453FeatureId) => void;
+};
+
+function notchPath(depth: number, center: number, w: number, h: number) {
+  const x = Math.max(0, Math.min(depth, 20));
+  const edge = Math.min(30, h * 0.06);
+  const top = Math.max(h * 0.12, center - h * 0.15);
+  const bottom = Math.min(h * 0.88, center + h * 0.15);
+  // The left is the trailing edge in this RTL rail. The shoulders curve into
+  // the vertical plateau; pointer motion only changes this local silhouette.
+  return `M0 0 H${w} V${h} H0 V${bottom + edge} C0 ${bottom + edge * 0.5} ${x} ${bottom + edge * 0.5} ${x} ${bottom} V${top} C${x} ${top - edge * 0.5} 0 ${top - edge * 0.5} 0 ${top - edge} Z`;
+}
+
+function FeatureCard({ item, active, media, href, select }: {
+  item: (typeof features)[number]; active: boolean; media?: ReactNode; href: string; select: () => void;
+}) {
+  const card = useRef<HTMLElement>(null);
+  const raf = useRef(0);
+  const state = useRef({ depth: 0, y: -1, targetY: -1, targetDepth: 0, time: 0 });
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  useEffect(() => {
+    if (!active) return;
+    cancelAnimationFrame(raf.current);
+    raf.current = 0;
+    state.current = { depth: 0, y: -1, targetY: -1, targetDepth: 0, time: 0 };
+    card.current?.style.removeProperty('--r453-card-clip');
+  }, [active]);
+
+  function follow(event: PointerEvent<HTMLElement>) {
+    if (active || event.pointerType !== 'mouse' || reducedMotion()) return;
+    const node = card.current;
+    if (!node) return;
+    const bounds = node.getBoundingClientRect();
+    const { width: w, height: h } = bounds;
+    const line = state.current;
+    const leaving = event.type === 'pointerleave';
+    line.targetDepth = leaving ? 0 : 20;
+    if (!leaving) line.targetY = Math.max(h * 0.27, Math.min(h * 0.73, event.clientY - bounds.top));
+    if (line.y < 0) line.y = line.targetY;
+    if (raf.current) return;
+    line.time = 0;
+    const startDepth = line.depth;
+    const goalDepth = line.targetDepth;
+    let start = 0;
+    const tick = (time: number) => {
+      if (!start) start = time;
+      const dt = line.time ? Math.min((time - line.time) / 1000, 0.05) : 1 / 60;
+      line.time = time;
+      line.y += (line.targetY - line.y) * (1 - Math.exp(-6 * dt));
+      // A cubic-out opening is only active while there is pointer input.
+      const elapsed = Math.min(1, (time - start) / 500);
+      line.depth = goalDepth === line.targetDepth
+        ? startDepth + (line.targetDepth - startDepth) * (1 - (1 - elapsed) ** 3)
+        : line.depth + (line.targetDepth - line.depth) * (1 - Math.exp(-13 * dt));
+      if (Math.abs(line.depth - line.targetDepth) < 0.12 && Math.abs(line.y - line.targetY) < 0.4) {
+        line.depth = line.targetDepth;
+        raf.current = 0;
+        if (!line.depth) node.style.removeProperty('--r453-card-clip');
+        else node.style.setProperty('--r453-card-clip', `path('${notchPath(line.depth, line.y, w, h)}')`);
+        return;
+      }
+      node.style.setProperty('--r453-card-clip', `path('${notchPath(line.depth, line.y, w, h)}')`);
+      raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+  }
+
+  const labelId = `r453-feature-tab-${item.id}`;
+  return (
+    <article
+      ref={card} id={`r453-feature-panel-${item.id}`} aria-labelledby={labelId} role={active ? 'tabpanel' : undefined}
+      data-terminal-expand data-terminal-expanded={active ? '' : undefined}
+      className="r453-features__card" data-active={active} data-tone={item.tone} data-media={Boolean(media)}
+      onPointerMove={follow} onPointerLeave={follow}
+    >
+      <div className="r453-features__card-surface">
+        {media ? <div className="r453-features__media" aria-hidden="true">{media}</div> : (
+          <div className="r453-features__motif" aria-hidden="true"><item.Icon strokeWidth={1} /><span><FileText strokeWidth={1} /><Send strokeWidth={1} /></span></div>
+        )}
+        <div className="r453-features__card-body" data-terminal-expand-content={active ? '' : undefined}>
+          <p className="r453-features__tag">{item.label}</p>
+          <h3>{item.title}</h3>
+          {active && (
+            <>
+              <p className="r453-features__description">{item.description}</p>
+              <a className="r453-features__more" href={href} data-terminal-fill="lime" data-terminal-underline>المزيد <span className="r453-engagement__sr">عن تجربة {item.label}</span><ArrowDownLeft aria-hidden="true" size={19} /></a>
+            </>
+          )}
+        </div>
+      </div>
+      {!active && <button className="r453-features__open" type="button" onClick={select} aria-label={`عرض المزايا ${item.label}`} />}
+    </article>
+  );
+}
+
+export function R453ExpandableCarousel({ media, moreHref, onActiveChange }: R453ExpandableCarouselProps) {
+  const [active, setActive] = useState(0);
+  const rail = useRef<HTMLDivElement>(null);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const moved = useRef(false);
+
+  function select(index: number, moveFocus = false) {
+    const next = Math.max(0, Math.min(index, features.length - 1));
+    if (next !== active) {
+      moved.current = true;
+      setActive(next);
+      const selected = features[next];
+      if (selected) onActiveChange?.(selected.id);
+    }
+    if (moveFocus) tabs.current[next]?.focus({ preventScroll: true });
+    const tab = tabs.current[next];
+    if (tab?.parentElement) {
+      const strip = tab.parentElement;
+      const a = strip.getBoundingClientRect();
+      const b = tab.getBoundingClientRect();
+      if (b.left < a.left || b.right > a.right) strip.scrollBy?.({ left: (b.left + b.right - a.left - a.right) / 2, behavior: 'auto' });
+    }
+  }
+
+  useEffect(() => {
+    if (!moved.current) return;
+    const node = rail.current;
+    if (!node) return;
+    const align = (smooth: boolean) => {
+      const selected = node.children[active];
+      if (!selected) return;
+      const inset = parseFloat(getComputedStyle(node).paddingInlineStart) || 0;
+      const desiredRight = node.getBoundingClientRect().right - inset;
+      const offset = selected.getBoundingClientRect().right - desiredRight;
+      node.scrollBy?.({ left: offset, behavior: smooth ? 'smooth' : 'auto' });
+    };
+    const reduce = reducedMotion();
+    const frame = requestAnimationFrame(() => align(!reduce));
+    const settle = reduce ? 0 : window.setTimeout(() => align(true), 620);
+    return () => { cancelAnimationFrame(frame); if (settle) clearTimeout(settle); };
+  }, [active]);
+
+  function onTabKey(event: KeyboardEvent<HTMLButtonElement>) {
+    let next: number;
+    switch (event.key) {
+      case 'ArrowLeft': next = (active + 1) % features.length; break;
+      case 'ArrowRight': next = (active + features.length - 1) % features.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = features.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    select(next, true);
+  }
+
+  return (
+    <section className="r453-features r453-engagement" id="r453-features" dir="rtl" aria-labelledby="r453-features-title">
+      <div className="r453-features__intro">
+        <h2 id="r453-features-title" data-terminal-reveal>منصّة واحدة بإمكانات لا حدود لها</h2>
+        <p>ابدأ بما تحتاجه اليوم، ووسّع استخدامك للأُلارا مع كل خطوة في العمل الجامعي.</p>
+      </div>
+      <div className="r453-features__layout">
+        <div role="tablist" aria-label="مزايا أُلارا حسب الدور" className="r453-features__tabs">
+          {features.map((item, i) => (
+            <button key={item.id} type="button" role="tab" id={`r453-feature-tab-${item.id}`} aria-selected={active === i}
+              tabIndex={active === i ? 0 : -1} aria-controls={`r453-feature-panel-${item.id}`} onKeyDown={onTabKey}
+              ref={node => { tabs.current[i] = node; }} onClick={() => select(i)}>{item.label}</button>
+          ))}
+        </div>
+        <div ref={rail} className="r453-features__rail" aria-label="المزايا حسب الدور">
+          {features.map((item, i) => (
+            <FeatureCard key={item.id} item={item} active={active === i} media={media?.[item.id]} href={moreHref?.[item.id] ?? ROUTES.capabilities} select={() => select(i, true)} />
+          ))}
+        </div>
+        <div className="r453-features__arrows">
+          <button type="button" aria-label="الميزة السابقة" disabled={active === 0} onClick={() => select(active - 1)}><ChevronRight aria-hidden="true" size={21} /></button>
+          <button type="button" aria-label="الميزة التالية" disabled={active === features.length - 1} onClick={() => select(active + 1)}><ChevronLeft aria-hidden="true" size={21} /></button>
+        </div>
+      </div>
+    </section>
+  );
+}

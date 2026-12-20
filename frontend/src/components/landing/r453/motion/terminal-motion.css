@@ -1,0 +1,218 @@
+/* r453 stage accents sit on the shared Terminal palette and are opt-in. */
+:where(.terminal-shell, .terminal-motion-loader) {
+  --terminal-motion-enter: cubic-bezier(.16, 1, .3, 1);
+  --terminal-motion-expand: cubic-bezier(.19, 1, .22, 1);
+  --terminal-motion-drift: cubic-bezier(.39, .575, .565, 1);
+  --terminal-motion-settle: cubic-bezier(.075, .82, .165, 1);
+  --terminal-motion-fade: cubic-bezier(0, 0, .58, 1);
+  --terminal-motion-muted-on-petrol: color-mix(in srgb, var(--terminal-white) 70%, var(--terminal-petrol));
+  --terminal-motion-muted-on-white: color-mix(in srgb, var(--terminal-petrol) 68%, var(--terminal-white));
+  --terminal-motion-muted: var(--terminal-motion-muted-on-white);
+}
+
+[data-terminal-reveal="dark"] { --terminal-motion-muted: var(--terminal-motion-muted-on-petrol); }
+
+/* Keep a readable opening title when JS is absent or motion is reduced. */
+[data-terminal-hero]:not([data-terminal-hero-ready]) [data-terminal-hero-title]:nth-child(n + 2 of [data-terminal-hero-title]) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.terminal-motion-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.terminal-animated-number, .terminal-odometer {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+  line-height: 1;
+}
+.terminal-odometer-visual { display: inline-flex; align-items: flex-start; }
+.terminal-odometer-window {
+  display: inline-block;
+  block-size: 1em;
+  overflow: hidden;
+  text-align: center;
+  min-inline-size: 1ch;
+}
+.terminal-odometer-tape {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(-1em * var(--terminal-digit)));
+  transition: transform .6s var(--terminal-motion-enter, cubic-bezier(.16, 1, .3, 1));
+}
+.terminal-odometer-tape > span { flex: 0 0 1em; }
+
+.terminal-motion-cross {
+  position: relative;
+  display: inline-grid;
+  vertical-align: middle;
+  place-items: center;
+  inline-size: 11px;
+  block-size: 11px;
+  color: inherit;
+  opacity: .58;
+  pointer-events: none;
+}
+.terminal-motion-cross::before,
+.terminal-motion-cross::after {
+  content: '';
+  grid-area: 1 / 1;
+  inline-size: 100%;
+  block-size: 1px;
+  background: currentColor;
+}
+.terminal-motion-cross::after { rotate: 90deg; }
+
+.terminal-button[data-terminal-fill] {
+  --terminal-button-fill: var(--terminal-petrol);
+  --terminal-button-filled-ink: var(--terminal-white);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  transition: color .3s var(--terminal-motion-drift);
+}
+.terminal-button[data-terminal-fill="lime"] {
+  --terminal-button-fill: var(--terminal-lime);
+  --terminal-button-filled-ink: var(--terminal-petrol);
+}
+.terminal-button[data-terminal-fill]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--terminal-button-fill);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform .7s var(--terminal-motion-expand);
+}
+[data-terminal-underline] {
+  background-image: linear-gradient(var(--terminal-lime), var(--terminal-lime));
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: 0 1px;
+  transition: background-size .42s var(--terminal-motion-settle);
+}
+@media (hover: hover) and (pointer: fine) {
+  .terminal-button[data-terminal-fill]:hover:not(:disabled, [aria-disabled="true"]) { color: var(--terminal-button-filled-ink); }
+  .terminal-button[data-terminal-fill]:hover:not(:disabled, [aria-disabled="true"])::before { transform: scaleY(1); }
+  [data-terminal-underline]:hover { background-size: 100% 1px; }
+}
+.terminal-button[data-terminal-fill]:is(:focus-visible, :active):not(:disabled, [aria-disabled="true"]) { color: var(--terminal-button-filled-ink); }
+.terminal-button[data-terminal-fill]:is(:focus-visible, :active):not(:disabled, [aria-disabled="true"])::before { transform: scaleY(1); }
+[data-terminal-underline]:focus-visible { background-size: 100% 1px; }
+
+[data-terminal-expand] { transition: flex-grow .6s var(--terminal-motion-expand); }
+[data-terminal-expand] [data-terminal-expand-content] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(1.875rem);
+  transition: opacity .18s var(--terminal-motion-fade), visibility .18s;
+}
+[data-terminal-expand][data-terminal-expanded] [data-terminal-expand-content] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity .35s var(--terminal-motion-fade) calc(.15s + var(--terminal-motion-item, 0) * .12s),
+    transform .9s var(--terminal-motion-expand) calc(.15s + var(--terminal-motion-item, 0) * .12s);
+}
+
+.terminal-scroll-chrome { pointer-events: none; }
+.terminal-scroll-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  max-inline-size: 9.125rem;
+  color: var(--terminal-white);
+  mix-blend-mode: difference;
+  font: 500 .6875rem/1.35 var(--terminal-font-mono, monospace);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .18s var(--terminal-motion-fade), visibility .18s;
+}
+.terminal-scroll-cursor[data-terminal-visible] { opacity: 1; visibility: visible; }
+.terminal-scroll-indicator { display: none; }
+@media (max-width: 767px), (pointer: coarse) {
+  .terminal-scroll-cursor { display: none; }
+  .terminal-scroll-indicator {
+    position: fixed;
+    display: block;
+    z-index: 30;
+    inset-block-start: 38%;
+    inset-inline-end: .5rem;
+    inline-size: 2px;
+    block-size: 24%;
+    background: color-mix(in srgb, var(--terminal-petrol) 30%, var(--terminal-white));
+  }
+  .terminal-scroll-indicator::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--terminal-lime);
+    transform: scaleY(var(--terminal-motion-progress, 0));
+    transform-origin: top;
+  }
+}
+
+.terminal-motion-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.25rem;
+  color: var(--terminal-white);
+  background: var(--terminal-petrol);
+  pointer-events: none;
+}
+.terminal-motion-loader-brand {
+  animation: terminal-motion-brand-in .45s var(--terminal-motion-enter) both;
+}
+@keyframes terminal-motion-brand-in {
+  from { opacity: 0; transform: translateY(.5em) rotate(-4deg) scale(.9); }
+  to { opacity: 1; transform: none; }
+}
+.terminal-motion-loader-track {
+  position: relative;
+  inline-size: 8rem;
+  block-size: 2px;
+  background: color-mix(in srgb, var(--terminal-white) 22%, transparent);
+}
+.terminal-motion-loader-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--terminal-lime);
+  transform-origin: right;
+  animation: terminal-motion-load-in .85s var(--terminal-motion-enter) both;
+}
+@keyframes terminal-motion-load-in {
+  from { transform: scaleX(.08); }
+  to { transform: scaleX(.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-scroll-chrome { display: none; }
+  .terminal-odometer-tape,
+  .terminal-button[data-terminal-fill],
+  .terminal-button[data-terminal-fill]::before,
+  [data-terminal-underline],
+  [data-terminal-expand],
+  [data-terminal-expand] [data-terminal-expand-content] { transition: none; }
+  .terminal-motion-loader-brand, .terminal-motion-loader-track::after { animation: none; }
+}
+@media (forced-colors: active) {
+  .terminal-scroll-indicator::after { background: Highlight; }
+}

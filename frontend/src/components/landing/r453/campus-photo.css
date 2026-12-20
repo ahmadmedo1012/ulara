@@ -1,0 +1,53 @@
+.terminal-campus-photo {
+  background: var(--terminal-petrol, #052424);
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  position: absolute;
+}
+
+.terminal-campus-photo picture,
+.terminal-campus-photo img {
+  block-size: 100%;
+  display: block;
+  inline-size: 100%;
+}
+
+.terminal-campus-photo img {
+  object-fit: cover;
+  object-position: 50% 51%;
+}
+
+/* The unanimated scrim stays put as the optional motion lane moves the picture. */
+.terminal-campus-photo::after {
+  background:
+    radial-gradient(ellipse at 50% 52%, rgb(5 36 36 / 58%), rgb(5 36 36 / 24%) 69%),
+    linear-gradient(0deg, rgb(5 36 36 / 86%), transparent 35%, transparent 67%, rgb(5 36 36 / 30%));
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+.terminal-campus-photo-credit {
+  color: var(--terminal-white, #fff);
+  font-family: var(--terminal-font-sans, inherit);
+  font-size: .75rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.terminal-campus-photo-credit a {
+  color: inherit;
+  text-decoration-thickness: .08em;
+  text-underline-offset: .2em;
+}
+
+.terminal-campus-photo-credit [lang='en'] {
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+.terminal-campus-photo-credit a:focus-visible {
+  outline: 2px solid var(--terminal-lime, #abff02);
+  outline-offset: 2px;
+}
