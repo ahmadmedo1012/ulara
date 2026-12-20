@@ -7,6 +7,8 @@ test.describe('personal academic results', () => {
   test.use({ e2eRole: 'STUDENT', viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 
   test('a missing grade is shown as ungraded while a recorded zero remains a score', async ({ page }) => {
+    const [scoredCourse, ungradedCourse] = ME_RESULTS.courses;
+    if (!scoredCourse || !ungradedCourse) throw new Error('This test needs two fixture courses');
     await installStatefulApi(page, [{
       method: 'GET', pattern: '**/me/results',
       fulfill: ({ route }) => statefulOk(route, {
@@ -15,9 +17,9 @@ test.describe('personal academic results', () => {
       }),
     }]);
     await page.goto(ROUTES.studentResults);
-    const graded = page.getByRole('progressbar', { name: `درجة مقرّر ${ME_RESULTS.courses[0].courseName}` });
+    const graded = page.getByRole('progressbar', { name: `درجة مقرّر ${scoredCourse.courseName}` });
     await expect(graded).toHaveAttribute('aria-valuenow', '0');
-    await expect(page.getByRole('progressbar', { name: `درجة مقرّر ${ME_RESULTS.courses[1].courseName}` })).toHaveCount(0);
+    await expect(page.getByRole('progressbar', { name: `درجة مقرّر ${ungradedCourse.courseName}` })).toHaveCount(0);
     await expect(page.getByText('لم تُرصد درجة', { exact: true })).toBeVisible();
   });
 
