@@ -1809,6 +1809,7 @@
 }
 .hr-scope .tpg-grade-value[data-band='brand'] {
   background: color-mix(in srgb, var(--w-shape-sky) 22%, var(--w-surface));
+  color: var(--w-ink);
 }
 .hr-scope .tpg-grade-value[data-band='amber'] {
   background: var(--w-amber-soft);
