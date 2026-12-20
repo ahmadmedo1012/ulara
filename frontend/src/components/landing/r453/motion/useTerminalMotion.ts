@@ -15,48 +15,42 @@ export function useTerminalHeroProgress(heroRef: RefObject<HTMLElement>): number
     const media = gsap.matchMedia();
     media.add(ALLOW_MOTION, () => {
       const titles = getNodes(hero, '[data-terminal-hero-title]');
+      const cards = getNodes(hero, '[data-terminal-hero-card]');
       const splits = titles.map((title) => splitStageWords(title));
       const ease = terminalEase('enter');
-      const fade = terminalEase('fade');
-      gsap.set(titles, { opacity: 0 });
-      const seats = titles.map((title, index) => {
-        const words = splits[index]?.words ?? [];
-        gsap.set(words, { yPercent: 0, opacity: 1 });
-        return {
-          opacity: gsap.quickSetter(title, 'opacity'),
-          words: words.map((word) => ({
-            shift: gsap.quickSetter(word, 'yPercent'),
-            opacity: gsap.quickSetter(word, 'opacity'),
-          })),
-        };
-      });
+      gsap.set(cards, { opacity: 0 });
+      const seats = cards.map((card, index) => ({
+        opacity: gsap.quickSetter(card, 'opacity'),
+        words: (splits[index]?.words ?? []).map((word) => ({
+          shift: gsap.quickSetter(word, 'yPercent'),
+          opacity: gsap.quickSetter(word, 'opacity'),
+        })),
+      }));
       let previous = -1;
       let lastScene = -1;
       const paint = (current: number) => {
         const { index, local } = terminalStoryBeat(current);
         if (previous !== index) {
           seats[previous]?.opacity(0);
-          seats[index]?.opacity(1);
+          titles[previous]?.setAttribute('data-active', 'false');
+          titles[index]?.setAttribute('data-active', 'true');
           previous = index;
         }
         const active = seats[index];
-        // The opening statement is readable at rest. Later beats start with a
-        // staggered word rise; the last quarter exits at roughly twice its pace.
+        active?.opacity(1);
+        // Settle within the opening quarter, then leave the whole sentence
+        // readable. Only a slight closing lift bridges the next beat.
+        const exit = index === 2 ? 0 : clampProgress((local - .88) / .12);
         active?.words.forEach((word, i, words) => {
-          const delay = (i / Math.max(1, words.length - 1)) * 0.18;
-          const enter = index === 0 ? 1 : ease(clampProgress((local - delay) / 0.34));
-          const exit = index === 2 ? 0 : fade(clampProgress((local - 0.78 - delay * 0.12) / 0.19));
-          word.shift(100 * (1 - enter) - 58 * exit);
-          word.opacity(enter * (1 - exit));
+          const delay = (i / Math.max(1, words.length - 1)) * .12;
+          const enter = index === 0 ? 1 : ease(clampProgress((local - delay) / .2));
+          word.shift(31 * (1 - enter) - 12 * exit);
+          word.opacity((.7 + .3 * enter) * (1 - .12 * exit));
         });
-        if (active && active.words.length === 0) {
-          const enter = index === 0 ? 1 : ease(clampProgress(local / 0.52));
-          const exit = index === 2 ? 0 : fade(clampProgress((local - 0.78) / 0.19));
-          active.opacity(enter * (1 - exit));
-        }
         const frame = Math.round(clampProgress(current) * 480) / 480;
         if (frame !== lastScene) {
           lastScene = frame;
+          hero.style.setProperty('--terminal-progress', String(frame));
           setProgress(frame);
         }
       };
@@ -72,6 +66,8 @@ export function useTerminalHeroProgress(heroRef: RefObject<HTMLElement>): number
       return () => {
         trigger.kill();
         splits.forEach((split) => split.revert());
+        titles.forEach((title, index) => title.setAttribute('data-active', String(index === 0)));
+        hero.style.removeProperty('--terminal-progress');
         hero.removeAttribute('data-terminal-hero-ready');
       };
     });

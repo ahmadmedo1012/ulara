@@ -20,6 +20,22 @@ test.describe('الصفحة العامة للزوار', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   });
 
+  test('المشهد يشرح المنصّة دون الاعتماد على حركة التمرير', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const hero = page.locator('[data-terminal-hero]');
+    const heading = hero.getByRole('heading', { level: 1 });
+    await expect(heading).toHaveText('أعدنا ابتكار الحياة الجامعية، من بوابة الحرم إلى قاعة الدرس. منصة ذكية تحوّل المسافة بين الطالب ومحاضرته… إلى منظومة واحدة مترابطة، تعمل تلقائيًا.');
+    await expect(hero).not.toHaveAttribute('data-terminal-hero-ready');
+    await expect(hero.locator('.tl-hero-stage')).toHaveCSS('position', 'relative');
+    const chapters = hero.locator('[data-terminal-hero-card]');
+    await expect(chapters).toHaveCount(3);
+    for (const chapter of await chapters.all()) await expect(chapter).toHaveCSS('opacity', '1');
+    await expect(hero.locator('[data-terminal-hero-detail]').last()).toContainText('وفق صلاحياتها');
+    await expect(hero.getByRole('link', { name: 'مرّر للاستكشاف' })).toHaveAttribute('href', '#product');
+  });
+
   test('دعوة البدء إلى التسجيل، ومن التسجيل إلى الدخول', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('banner').getByRole('link', { name: 'ابدأ الآن' }).click();
