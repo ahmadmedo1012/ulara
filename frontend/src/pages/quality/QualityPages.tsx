@@ -33,6 +33,7 @@ import { Icon } from '../../components/Icon';
 import { api, unwrap } from '../../lib/api';
 import { formatRelativeArShort, WEEKDAY_NAMES_AR, countAr } from '../../lib/format';
 import '../../styles/training.css'; // .filter-pill family (D11 css split, 12-15)
+import '../../styles/quality/rosters.css';
 import { bidiProse, formatDate, formatNum, formatPctValue } from '../../utils/numbers';
 // R304: the teacher & quality family sheet (tq-/tpg-/qlt-/exa-/oex-/cur-)
 // — the quality sector's qlt-* rules consolidated there, and the roster
@@ -905,13 +906,13 @@ export function QualityCoursesPage() {
                           <td className="tbl-num" data-label="الملفات">{o._count.materials}</td>
                         </>
                       ) : (
-                        <td data-label="النشاط التعليميّ">
+                        <td className="qlt-course-activity" data-label="النشاط التعليميّ">
                           <div>{countAr(o._count.lectures, ['محاضرة واحدة', 'محاضرتان', 'محاضرات', 'محاضرة'])}</div>
                           <div className="text-xxs text-subtle">{countAr(o._count.materials, ['ملف واحد', 'ملفان', 'ملفات', 'ملفاً'])}</div>
                         </td>
                       )}
                       {metric && (
-                        <td className="tbl-num" data-label={metricLabel}>
+                        <td className="tbl-num qlt-course-metric" data-label={metricLabel}>
                           {mv == null
                             ? <span className="hr-chip">لا بيانات</span>
                             : <span className="hr-chip" data-tone={completionChipTone(mv)}><bdi>{formatPctValue(mv, 0)}</bdi></span>}
@@ -1274,8 +1275,14 @@ export function QualityProfessorsPage() {
                         one-decimal 0-5 scale (the KPI band's «من 5.0»
                         convention), and the response time reads as a
                         counted noun instead of the clipped «6س». */}
-                    <td className="tbl-num" data-label="رضا الطلاب" style={{ color: 'var(--w-amber-text)' }}><Icon icon={Star} size={16} /> {formatNum(t.satisfaction, { maximumFractionDigits: 1 })}</td>
-                    <td className="tbl-num" data-label="زمن الاستجابة">{countAr(t.responseHours, ['ساعة', 'ساعتين', 'ساعات', 'ساعة'])}</td>
+                    <td className="tbl-num" data-label="رضا الطلاب" style={{ color: 'var(--w-amber-text)' }}>
+                      <Icon icon={Star} size={16} /> {formatNum(t.satisfaction, { maximumFractionDigits: 1 })}
+                      {t.satisfactionEstimated && <span className="qlt-row-estimate text-xxs text-muted">تقديري</span>}
+                    </td>
+                    <td className="tbl-num" data-label="زمن الاستجابة">
+                      {countAr(t.responseHours, ['ساعة', 'ساعتين', 'ساعات', 'ساعة'])}
+                      {t.responseHoursEstimated && <span className="qlt-row-estimate text-xxs text-muted">تقديري</span>}
+                    </td>
                     <td data-label="الالتزام">
                       <div className="q-compliance">
                         <ProgressBar value={t.compliance} showValue={false} ariaLabel={`التزام د. ${t.firstName} ${t.lastName}`} />
