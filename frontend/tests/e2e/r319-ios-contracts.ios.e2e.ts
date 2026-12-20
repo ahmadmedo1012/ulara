@@ -66,7 +66,6 @@ import type { Browser } from '@playwright/test';
 
 import {
   GHOST_ROW_TEXT,
-  INK,
   IPHONE_PROJECTS,
   bottomBarMetrics,
   closeDrawer,
@@ -77,6 +76,7 @@ import {
   effectiveGround,
   fieldContracts,
   navRowPair,
+  opaqueRailGround,
   openDrawer,
   openStudentDashboard,
   scanIosCss,
@@ -174,8 +174,8 @@ for (const theme of THEMES) {
 
       // the owner's exact row, at rest, before any gesture
       const rest = await navRowPair(page, GHOST_ROW_TEXT);
-      expect(rest.drawerBg, 'the drawer rides the r436 C2 rail ground (--w-paper-2, opaque)').toBe(
-        INK[theme],
+      expect(rest.drawerBg, 'the drawer paints the opaque --w-paper-2 rail ground').toBe(
+        await opaqueRailGround(page),
       );
       expect(rest.bg, 'at-rest row paints NO wash (transparent ground)').toBe(
         'rgba(0, 0, 0, 0)',
@@ -252,8 +252,8 @@ for (const theme of THEMES) {
       // OPAQUE ground — alpha 1, the r436 C2 rail dock: page text never
       // reads through the dock (the owner's second screenshot defect)
       expect(before.alpha, `dock bg ${before.bg} — alpha must be 1`).toBe(1);
-      expect(before.bg, 'the dock paints the opaque r436 rail ground (--w-paper-2, §11b)').toBe(
-        INK[theme],
+      expect(before.bg, 'the dock paints the opaque --w-paper-2 rail ground').toBe(
+        await opaqueRailGround(page),
       );
       // the content column reserves the dock height + breathing room
       expect(
