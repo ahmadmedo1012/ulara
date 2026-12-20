@@ -235,7 +235,9 @@ export function ProgressBar({
   showValue = true,
   ariaLabel,
 }: {
-  value: number;
+  /** Numeric progress in 0–100. Null is a known unavailable measure,
+   * not a pending/error state and not a measured zero. */
+  value: number | null;
   /**
    * Bar-fill colour (any CSS color). Decorative — drives the fill
    * only, never the % readout (21-c / A12 P1-3: raw DB course hues
@@ -244,17 +246,29 @@ export function ProgressBar({
    */
   color?: string;
   label?: ReactNode;
+  /** Hide a numeric readout only. An unavailable measure is always labeled. */
   showValue?: boolean;
   /**
    * Accessible name for the progressbar. Falls back to the visible
    * `label` when it is a plain string; unnamed only when neither is
-   * given (pass ariaLabel when `label` is markup or omitted).
+   * given (pass ariaLabel when `label` is markup or omitted). When no
+   * visible label was provided, the unavailable state displays ariaLabel.
    */
   ariaLabel?: string;
 }) {
-  // A9 P3-7 (21-b): Math.max/min propagate NaN straight into
-  // `width: "NaN%"` and aria-valuenow="NaN" — an undefined/unparsable
-  // value renders as an honest zero instead.
+  if (value === null) {
+    return (
+      <div className="progress">
+        <div className="progress-head">
+          <span>{label ?? ariaLabel}</span>
+          <span>غير متاح</span>
+        </div>
+        <div className="progress-track" aria-hidden="true" />
+      </div>
+    );
+  }
+  // Preserve the legacy defense against invalid numeric inputs. Callers
+  // that know a measure is unavailable should explicitly pass null.
   const v = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 0;
   const name = ariaLabel ?? (typeof label === 'string' ? label : undefined);
   return (

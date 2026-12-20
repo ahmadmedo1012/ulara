@@ -212,6 +212,28 @@ describe('ProgressBar — the 0% affordance (r173a, the r171 VLM deferred note)'
   });
 });
 
+describe('ProgressBar: unavailable is distinct from measured zero', () => {
+  it('shows the measure label and unavailable text without any numeric semantics', () => {
+    const { container } = render(<ProgressBar value={null} label="معدل الحضور" />);
+    expect(screen.getByText('معدل الحضور')).toBeVisible();
+    expect(screen.getByText('غير متاح')).toBeVisible();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(container.querySelector('[aria-valuenow], .progress-fill, .progress-zero-mark')).toBeNull();
+    expect(container.querySelector('.progress-track')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('keeps unavailable text visible when a compact caller hides numeric values, then announces a real zero', () => {
+    const { container, rerender } = render(<ProgressBar value={null} showValue={false} ariaLabel="تقدّم المقرر" />);
+    expect(screen.getByText('تقدّم المقرر')).toBeVisible();
+    expect(screen.getByText('غير متاح')).toBeVisible();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    rerender(<ProgressBar value={0} showValue={false} ariaLabel="تقدّم المقرر" />);
+    expect(screen.queryByText('غير متاح')).not.toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'تقدّم المقرر' })).toHaveAttribute('aria-valuenow', '0');
+    expect(container.querySelector('.progress-zero-mark')).toHaveAttribute('aria-hidden', 'true');
+  });
+});
+
 describe('AlertRow dot handling', () => {
   it('renders no dot when an icon is present (old display:none hack removed)', () => {
     const { container } = render(<AlertRow color="red" icon={Bell} title="t" />);
