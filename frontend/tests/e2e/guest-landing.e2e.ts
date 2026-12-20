@@ -54,6 +54,31 @@ test.describe('الصفحة العامة للزوار', () => {
     await expect(action).toBeVisible();
   });
 
+  test('يضيء أثر التذييل مرة واحدة ويبقى رابط التسجيل قابلًا للتركيز', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    const footer = page.getByRole('contentinfo');
+    const trace = footer.locator('.tl-footer-trace');
+    const action = footer.getByRole('link', { name: 'ابدأ الآن' });
+    await expect(trace).not.toHaveAttribute('data-terminal-arrived');
+    await trace.scrollIntoViewIfNeeded();
+    await expect(trace).toHaveAttribute('data-terminal-arrived', '');
+    await expect(trace).toHaveCSS('animation-name', 'tl-footer-trace-in');
+    await expect(trace).toHaveCSS('animation-iteration-count', '1');
+    await expect(trace).toHaveCSS('pointer-events', 'none');
+    await expect(footer).toHaveCSS('background-image', /radial-gradient/);
+    await action.focus();
+    await expect(action).toBeFocused();
+    await expect(action).toHaveAttribute('href', '/auth/register');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(trace).not.toHaveAttribute('data-terminal-arrived');
+    await expect(trace).toHaveCSS('animation-name', 'none');
+    await expect(trace).toHaveCSS('transform', 'none');
+    await expect(action).toBeFocused();
+  });
+
   test('تعمل خطوات المنصّة بأزرارها في النوافذ القصيرة وعلى سطح المكتب', async ({ page }) => {
     await page.setViewportSize({ width: 844, height: 540 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });

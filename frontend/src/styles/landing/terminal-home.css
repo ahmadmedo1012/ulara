@@ -241,10 +241,49 @@ html:has(.terminal-home) { font-size: 100%; }
   .tl-statement-copy { grid-row: 2; grid-column: 1; }
   .tl-statement-credit { position: static; grid-row: 3; grid-column: 1; align-self: end; justify-self: stretch; margin-inline: var(--tl-edge); }
 }
-/* Footer: the CTA is centered above the two desktop zones. */
-.tl-footer { position: relative; isolation: isolate; padding-block: clamp(4rem, 9vw, 8rem) 1.5rem; }
+/* Closing band: one trace bridges the FAQ seam, clear of the copy and links. */
+.terminal-home .tl-footer {
+  --tl-footer-opening: clamp(4rem, 9vw, 8rem);
+  position: relative;
+  isolation: isolate;
+  padding-block: var(--tl-footer-opening) 1.5rem;
+  background-image: radial-gradient(ellipse min(32rem, 82vw) 10rem at center 8rem, color-mix(in srgb, var(--terminal-lime) 7%, transparent), transparent 95%);
+}
 .tl-footer .tl-notch { block-size: 30px; }
-.tl-footer-lines { display: block; inline-size: 100%; block-size: 65%; position: absolute; inset-block-start: 0; z-index: -1; opacity: .16; color: var(--terminal-lime); }
+.tl-footer-trace {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(50% - 4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  inline-size: 8px;
+  block-size: calc(var(--tl-footer-opening) - 1.25rem);
+  pointer-events: none;
+  transform-origin: center top;
+}
+.tl-footer-trace::before {
+  content: '';
+  flex: 1;
+  inline-size: 1px;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--terminal-lime) 65%, transparent));
+}
+.tl-footer-trace::after {
+  content: '';
+  inline-size: 7px;
+  block-size: 7px;
+  border: 1px solid color-mix(in srgb, var(--terminal-lime) 70%, transparent);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .terminal-home .tl-footer-trace[data-terminal-arrived] {
+    animation: tl-footer-trace-in var(--motion-duration-terminal-panel) var(--motion-ease-terminal-enter);
+  }
+  @keyframes tl-footer-trace-in {
+    from { transform: scaleY(.12); opacity: .3; }
+    to { transform: none; opacity: 1; }
+  }
+}
 .tl-footer-cta { text-align: center; }
 .tl-footer-cta h2 { max-inline-size: 56rem; margin-inline: auto; }
 .tl-footer-cta .tl-button { min-inline-size: min(307px, 100%); min-block-size: 58px; margin-block-start: clamp(1.6rem, 5vw, 4rem); }

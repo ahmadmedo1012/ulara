@@ -161,11 +161,7 @@ const FOOTER = [
 export function TerminalFooter() {
   return <footer className="tl-footer" data-terminal-section="S11" data-terminal-surface="dark">
     <Notch tone="petrol" />
-    <svg className="tl-footer-lines" viewBox="0 0 960 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="1">
-        {Array.from({ length: 11 }, (_, i) => <path key={i} d={`M-40 ${245 + i * 12}C170 ${230 - i * 7} 164 ${26 + i * 11} 414 ${58 + i * 13}S750 ${252 - i * 5} 1000 ${14 + i * 12}`} />)}
-      </g>
-    </svg>
+    <span className="tl-footer-trace" data-terminal-arrival="trace" aria-hidden="true" />
     <div className="tl-footer-cta tl-frame" data-terminal-arrival="copy">
       <p className="tl-mono tl-kicker">الحياة الجامعية في مكان واحد</p>
       <h2 data-terminal-reveal="dark">لنبنِ جامعة المستقبل.</h2>
