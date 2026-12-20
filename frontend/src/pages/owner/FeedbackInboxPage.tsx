@@ -14,6 +14,7 @@ import { Inbox, MessageSquarePlus, RefreshCw, Smartphone } from 'lucide-react';
  * + the two framed sections (the Card died; each section names its
  * register with its Latin classification). */
 import { PageHeader, KpiBand, SheetSection } from '../../components/patterns';
+import { Pill } from '../../components/primitives';
 import { EmptyState, ErrorState, Skeleton } from '../../components/primitives/States';
 import { Icon } from '../../components/Icon';
 import { useFeedbackInbox, useFeedbackStatus, useClientErrors, useClientErrorReview, type FeedbackRow, type ClientErrorRow } from '../../hooks/resources/feedback';
@@ -23,6 +24,9 @@ import { formatDate, formatNum } from '../../utils/numbers';
  * paginated surface renders) replacing the hand-rolled prev/next row;
  * a leaf admin module, so the lazy owner chunk pulls no page code. */
 import { TablePaginationFooter } from '../admin/TablePaginationFooter';
+// This route is loaded directly, not through the OwnerPages barrel.
+import '../../styles/owner.css';
+import '../../styles/owner/feedback-inbox.css';
 
 const STATUS_LABELS: Record<FeedbackRow['status'], string> = {
   open: 'مفتوح',
@@ -115,7 +119,7 @@ function FeedbackRowCard({ row }: { row: FeedbackRow }) {
   );
 }
 
-const FILTERS: { value: string | null; label: string }[] = [
+const FILTERS: { value: FeedbackRow['status'] | null; label: string }[] = [
   { value: null, label: 'الكل' },
   { value: 'open', label: 'مفتوح' },
   { value: 'triage', label: 'قيد المراجعة' },
@@ -198,8 +202,25 @@ const ERROR_FILTERS: { value: 'no' | 'yes' | 'all'; label: string }[] = [
   { value: 'all', label: 'الكل' },
 ];
 
+function InboxFilters<T extends string | null>({ label, options, selected, onChange }: {
+  label: string;
+  options: { value: T; label: string }[];
+  selected: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="fb-filter-group" role="group" aria-label={label}>
+      {options.map((option) => (
+        <Pill key={option.label} on={selected === option.value} onClick={() => onChange(option.value)}>
+          {option.label}
+        </Pill>
+      ))}
+    </div>
+  );
+}
+
 export default function FeedbackInboxPage() {
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<FeedbackRow['status'] | null>(null);
   const [page, setPage] = useState(1);
   const inbox = useFeedbackInbox(page, status);
   const rows = (inbox.data as { data?: FeedbackRow[] } | undefined)?.data ?? [];
@@ -241,7 +262,7 @@ export default function FeedbackInboxPage() {
           {
             index: '01',
             caption: 'REPORTS',
-            label: 'التقارير الواردة',
+            label: status === null ? 'التقارير الواردة' : 'تقارير الحالة المختارة',
             value: meta?.total ?? 0,
             empty: meta == null,
           },
@@ -259,21 +280,13 @@ export default function FeedbackInboxPage() {
         <p className="fb-lead text-sm text-muted ulara-break">
           الحالة تتحرّك باتجاه واحد: مفتوح → قيد المراجعة → أُصلح أو مُستبعد.
         </p>
-        <div className="fb-status-actions" style={{ marginInlineStart: 0, marginBottom: 'var(--sp-2-5)' }}>
-          {FILTERS.map((f) => (
-            <button
-              key={f.label}
-              type="button"
-              className="btn ghost sm"
-              data-active={status === f.value}
-              onClick={() => {
-                setStatus(f.value);
-                setPage(1);
-              }}
-            >
-              {f.label}
-            </button>
-          ))}
+        <div className="fb-filterbar">
+          <InboxFilters
+            label="تصفية التقارير بحسب الحالة"
+            options={FILTERS}
+            selected={status}
+            onChange={(value) => { setStatus(value); setPage(1); }}
+          />
         </div>
 
         {inbox.isPending ? (
@@ -318,21 +331,13 @@ export default function FeedbackInboxPage() {
             ? `${formatNum(errMeta.unreviewed)} خطأً غير مراجَع. تصل تلقائيًا من التطبيق عند حدوث انهيار أو خلل.`
             : 'تقارير الأعطال التي يرسلها تطبيق الجوّال تلقائيًا مع مسارها وجهازها وإصدارها.'}
         </p>
-        <div className="fb-status-actions" style={{ marginInlineStart: 0, marginBottom: 'var(--sp-2-5)' }}>
-          {ERROR_FILTERS.map((f) => (
-            <button
-              key={f.label}
-              type="button"
-              className="btn ghost sm"
-              data-active={errFilter === f.value}
-              onClick={() => {
-                setErrFilter(f.value);
-                setErrPage(1);
-              }}
-            >
-              {f.label}
-            </button>
-          ))}
+        <div className="fb-filterbar">
+          <InboxFilters
+            label="تصفية أخطاء الجوّال بحسب المراجعة"
+            options={ERROR_FILTERS}
+            selected={errFilter}
+            onChange={(value) => { setErrFilter(value); setErrPage(1); }}
+          />
           <button type="button" className="btn ghost sm" onClick={() => void errors.refetch()}>
             <Icon icon={RefreshCw} size={16} /> تحديث
           </button>

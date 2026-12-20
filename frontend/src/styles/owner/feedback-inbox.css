@@ -1,0 +1,17 @@
+/* Keep the two inbox filter groups distinct from the row actions. */
+.r305ao .fb-filterbar,
+.r305ao .fb-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+}
+
+.r305ao .fb-filterbar { margin-block-end: var(--sp-2-5); }
+.r305ao .fb-filter-group .pill { min-inline-size: var(--w-touch); }
+
+@media (max-width: 640px) {
+  .r305ao .fb-filter-group { gap: var(--sp-1-5); }
+  .r305ao .fb-filter-group .pill { padding-inline: var(--sp-2); }
+}
