@@ -1,0 +1,77 @@
+/* The course code and resolved enrollment count are context, not part of
+   the big course name. Keep the line readable in both text directions. */
+.teacher-roster-ledger .teacher-roster-heading {
+  display: grid;
+  gap: var(--sp-1);
+  overflow-wrap: anywhere;
+}
+
+.teacher-roster-ledger .teacher-roster-context {
+  color: var(--terminal-secondary);
+  font-size: var(--w-fs-caption);
+  font-weight: var(--fw-medium);
+  line-height: var(--w-lh-h4);
+}
+
+.teacher-roster-ledger .teacher-roster-context bdi { font-family: var(--font-mono); }
+
+/* Only the actionable risk state borrows the warning accent. */
+.teacher-roster-ledger .sg-flag[data-tone='warning'] {
+  color: var(--terminal-warning-ink);
+  border-color: color-mix(in srgb, var(--terminal-warning-ink) 54%, var(--terminal-hairline-strong));
+}
+
+/* The table's existing phone register keeps the name and ID full-width,
+   then pairs attendance/average and grade/risk without dropping facts. */
+@media (max-width: 640px) {
+  .teacher-roster-ledger .sg-table tr:has(.teacher-roster-name) {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-1) var(--sp-2);
+    padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  }
+
+  .teacher-roster-ledger .sg-table tr:has(.teacher-roster-name) > :is(td:nth-child(2), td:nth-child(3)) {
+    grid-column: 1 / -1;
+  }
+
+  .teacher-roster-ledger .sg-table td:has(.teacher-roster-name) {
+    display: block;
+    padding-inline-start: var(--sp-5);
+  }
+
+  .teacher-roster-ledger .sg-table td:has(.teacher-roster-name)::before { content: none; }
+
+  .teacher-roster-ledger .sg-table tr:has(.teacher-roster-name) > td:first-child {
+    position: absolute;
+    inset-block-start: var(--sp-5);
+    inset-inline-start: var(--sp-3);
+    inline-size: auto;
+    padding: 0;
+  }
+
+  .teacher-roster-ledger .sg-table .teacher-roster-name {
+    margin-block: 0;
+    min-block-size: var(--w-touch);
+    min-inline-size: var(--w-touch);
+    overflow-wrap: anywhere;
+  }
+
+  .teacher-roster-ledger .sg-table tr:has(.teacher-roster-name) td.sg-mono {
+    grid-template-columns: max-content minmax(0, 1fr);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .teacher-roster-ledger .sg-table tr:has(.teacher-roster-name) > :is(td.sg-num, td:has(.sg-flag)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    direction: inherit;
+    align-items: center;
+    padding-inline: var(--sp-2);
+    white-space: normal;
+  }
+
+  .teacher-roster-ledger .sg-table tr:has(.teacher-roster-name) td.sg-num { background: var(--terminal-panel); }
+  .teacher-roster-ledger .sg-table .sg-flag { white-space: normal; }
+}

@@ -69,6 +69,7 @@ import '../../styles/training.css'; // shared .filter-pill family (RosterSortCon
  * import (TeacherDashboardPage.tsx:20) — inner.css is 119 lines. */
 import '../../styles/landing/inner.css';
 import '../../styles/teacher/grades-workspace.css';
+import '../../styles/teacher/roster-workspace.css';
 
 /* The teacher dashboard now lives in TeacherDashboardPage.tsx
  * (social-media feed style). The previous KPI-grid version was
@@ -1952,7 +1953,7 @@ export function StudentsListPage() {
       render: (s) => (
         <Link
           to={`/teacher/intelligence/${effectiveOfferingId}`}
-          className="text-link sg-cell-title"
+          className="text-link sg-cell-title teacher-roster-name"
           title="سياق المخاطرة والأداء في الذكاء الأكاديميّ"
         >
           {s.name}
@@ -1982,14 +1983,14 @@ export function StudentsListPage() {
       label: 'التقدير',
       render: (s) => {
         const band = gradeBand(s.avgGrade);
-        return <span className="sg-flag" data-tone={BAND_FLAG_TONE[band.color]}>{band.label}</span>;
+        return <span className="sg-flag" data-tone={band.color === 'brand' ? undefined : BAND_FLAG_TONE[band.color]}>{band.label}</span>;
       },
     },
     {
       key: 'risk',
       label: 'المخاطرة',
       render: (s) => (
-        <span className="sg-flag" data-tone={RISK_FLAG_TONE[s.riskLevel]}>{STUDENT_RISK_LABEL[s.riskLevel]}</span>
+        <span className="sg-flag" data-tone={s.riskLevel === 'AT_RISK' ? 'warning' : RISK_FLAG_TONE[s.riskLevel]}>{STUDENT_RISK_LABEL[s.riskLevel]}</span>
       ),
     },
   ];
@@ -2039,15 +2040,23 @@ export function StudentsListPage() {
       />
 
       <SheetSection
-        title={offering
-          ? `${offering.course.name} · ${offering.course.code} · ${
-            /* P2-1: «0 طالباً» is broken Arabic — the zero case names
-             * the reality (the empty-state below carries the guidance). */
-            students.length === 0
-              ? 'لا طلاب مسجَّلين'
-              : countAr(students.length, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])
-          }`
-          : 'الطلاب'}
+        className="teacher-roster-ledger"
+        title={offering ? (
+          <span className="teacher-roster-heading">
+            <span>{offering.course.name}</span>
+            <span className="teacher-roster-context">
+              <bdi dir="ltr">{offering.course.code}</bdi>
+              {stuQ.data && !stuQ.isError && (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  <span>{students.length === 0
+                    ? 'لا طلاب مسجَّلين'
+                    : countAr(students.length, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}</span>
+                </>
+              )}
+            </span>
+          </span>
+        ) : 'الطلاب'}
         aside={<RosterSortControl sort={sort} onCycle={cycleSort} />}
         pad="none"
       >
