@@ -754,7 +754,7 @@ function TodayLectures() {
   const slots = offsQ.data ? todaySlots(offsQ.data, now) : [];
 
   return (
-    <section aria-label="محاضرات اليوم">
+    <section className="td-today-board" aria-label="محاضرات اليوم">
       <SectionHeader
         title={<KineticHeading text="محاضرات اليوم" />}
         actions={

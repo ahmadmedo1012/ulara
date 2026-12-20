@@ -48,6 +48,8 @@ for (const view of views) {
       const schedule = page.getByRole('region', { name: 'محاضرات اليوم' });
       await expect(grading).toBeAttached();
       await expect(schedule).toBeAttached();
+      const ongoing = schedule.locator('.pf-today-urgency.now');
+      await expect(ongoing).toHaveCSS('background-color', view.theme === 'light' ? 'rgb(5, 36, 36)' : 'rgb(171, 255, 2)');
       const [gradeBox, scheduleBox, summaryBox] = await Promise.all([grading.boundingBox(), schedule.boundingBox(), page.locator('.teacher-overview').boundingBox()]);
       expect(gradeBox!.y).toBeLessThan(summaryBox!.y);
       expect(scheduleBox!.y).toBeLessThan(summaryBox!.y);

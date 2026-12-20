@@ -126,3 +126,14 @@
 
 .td-feed-icon { color: var(--terminal-secondary); }
 .td-feed-icon[data-kind='attendance'] { color: var(--danger-ink); }
+
+/* This list describes lecture phases, not risk or deadline severity. */
+.content-inner .td-today-board .pf-today-urgency.now {
+  background: var(--terminal-focus);
+  box-shadow: none;
+}
+
+.content-inner .td-today-board .pf-today-urgency.soon {
+  background: var(--terminal-control-border);
+  box-shadow: none;
+}
