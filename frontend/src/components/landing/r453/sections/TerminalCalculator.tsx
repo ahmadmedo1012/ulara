@@ -35,18 +35,18 @@ export default function TerminalCalculator() {
             {estimateFields.map(field => {
               const error = touched.has(field.key) && parseEstimateField(field, draft[field.key]) === null;
               const id = `${uid}-${field.key}`;
-              return <label className="terminal-interactive-field" key={field.key}>
-                <span>{field.label}</span>
-                <input className="terminal-input" dir="ltr" type="text" inputMode={'decimal' in field ? 'decimal' : 'numeric'}
-                  maxLength={12} value={draft[field.key]} aria-invalid={error || undefined} aria-describedby={error ? id : undefined}
+              return <label className="terminal-interactive-field" key={field.key} htmlFor={id}>
+                <span id={`${id}-label`}>{field.label}</span>
+                <input id={id} aria-labelledby={`${id}-label`} className="terminal-input" dir="ltr" type="text" inputMode={'decimal' in field ? 'decimal' : 'numeric'}
+                  maxLength={12} value={draft[field.key]} aria-invalid={error || undefined} aria-describedby={error ? `${id}-error` : undefined}
                   onBlur={() => setTouched(prior => new Set([...prior, field.key]))}
                   onChange={event => { const value = event.currentTarget.value; setDraft(prior => ({ ...prior, [field.key]: value })); }} />
-                {error && <small id={id} className="terminal-interactive-error">أدخل قيمة من <bdi>{latinDigits.format(field.min)}</bdi> إلى <bdi>{latinDigits.format(field.max)}</bdi>.</small>}
+                {error && <small id={`${id}-error`} className="terminal-interactive-error">أدخل قيمة من <bdi>{latinDigits.format(field.min)}</bdi> إلى <bdi>{latinDigits.format(field.max)}</bdi>.</small>}
               </label>;
             })}
-            <label className="terminal-interactive-field terminal-range-field">
-              <span>مستوى الفوضى <b>{intensityLabels[intensity]}</b></span>
-              <input type="range" min="0" max="4" step="1" value={intensity} aria-valuetext={intensityLabels[intensity]}
+            <label className="terminal-interactive-field terminal-range-field" htmlFor={`${uid}-intensity`}>
+              <span><span id={`${uid}-intensity-label`}>مستوى الفوضى</span> <b>{intensityLabels[intensity]}</b></span>
+              <input id={`${uid}-intensity`} aria-labelledby={`${uid}-intensity-label`} type="range" min="0" max="4" step="1" value={intensity} aria-valuetext={intensityLabels[intensity]}
                 onChange={event => setIntensity(event.currentTarget.valueAsNumber)} />
               <span className="terminal-range-ends" aria-hidden="true"><span>محدود</span><span>مرتفع جدًا</span></span>
             </label>

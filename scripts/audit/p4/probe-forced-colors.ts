@@ -5,7 +5,8 @@
  *      forced colors (computed outline-style != none and width > 0 —
  *      box-shadow rings are dropped by the UA in this mode);
  *   2. no visible button/link/input is left without any boundary or label
- *      (text length 0 and no aria-label/title) — an invisible control.
+ *      (no control text, assigned native label, or explicit label) —
+ *      an invisible control.
  * Usage: ULARA_E2E_BASE_URL=http://localhost:4173 AUDIT_API_MOCK=1 \
  *        npx tsx scripts/audit/p4/probe-forced-colors.ts [--report /tmp/x]
  */
@@ -46,7 +47,12 @@ for (const [role, route] of CELLS) {
     document.querySelectorAll('button, a[href], input, select, textarea').forEach((el) => {
       const h = el as HTMLElement; const r = h.getBoundingClientRect();
       if (r.width === 0 || r.height === 0 || getComputedStyle(h).visibility === 'hidden') return;
-      const named = (h.textContent || '').trim() || h.getAttribute('aria-label') || h.getAttribute('title') || h.getAttribute('placeholder') || h.getAttribute('aria-labelledby') || (h.querySelector('svg, img') ? 'x' : '');
+      // Native labels include both wrapping <label> and label[for]
+      // associations. A visually named field need not repeat its name in ARIA.
+      const nativeLabel = h instanceof HTMLInputElement || h instanceof HTMLTextAreaElement || h instanceof HTMLSelectElement
+        ? Array.from(h.labels ?? []).some(label => Boolean(label.textContent?.trim()))
+        : false;
+      const named = nativeLabel || (h.textContent || '').trim() || h.getAttribute('aria-label') || h.getAttribute('title') || h.getAttribute('placeholder') || h.getAttribute('aria-labelledby') || (h.querySelector('svg, img') ? 'x' : '');
       if (!named) out.push(h.outerHTML.slice(0, 140));
     });
     return out.slice(0, 5);
