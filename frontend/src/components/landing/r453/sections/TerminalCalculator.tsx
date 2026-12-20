@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useState, type CSSProperties, type FormEvent } from 'react';
 import { ArrowLeft, SlidersHorizontal } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../../lib/routes';
@@ -63,11 +63,17 @@ export default function TerminalCalculator() {
             <circle cx="271" cy="281" r="4" fill="none" stroke="currentColor" />
           </svg>
           {result ? <>
+            <div className="terminal-estimate-output-label"><span aria-hidden="true">+</span> نتيجة تقديرية لفصل واحد</div>
             <h3>ساعات يمكن توفيرها في الفصل</h3>
             <div className="terminal-estimate-total"><span className="terminal-estimate-number" dir="ltr"><TerminalAnimatedNumber value={result.saved} /></span><span>ساعة</span></div>
             <p className="terminal-estimate-rate">نسبة التوفير المقدّرة <strong><bdi dir="ltr">{result.percentage}%</bdi></strong></p>
             <dl className="terminal-estimate-breakdown">
-              {categoryLabels.map((label, index) => <div key={label}><dt>{label}</dt><dd><bdi dir="ltr">{latinDigits.format(result.breakdown[index] ?? 0)}</bdi> ساعة</dd></div>)}
+              {categoryLabels.map((label, index) => {
+                const hours = result.breakdown[index] ?? 0;
+                return <div key={label} style={{ '--estimate-share': result.saved ? hours / result.saved : 0 } as CSSProperties}>
+                  <dt>{label}</dt><dd><bdi dir="ltr">{latinDigits.format(hours)}</bdi> ساعة</dd>
+                </div>;
+              })}
             </dl>
           </> : <p className="terminal-estimate-invalid" role="status">أكمل الحقول بأرقام ضمن النطاق لعرض تقدير الفصل.</p>}
           <form className="terminal-estimate-email" aria-describedby={`${uid}-email-note`} onSubmit={continueToRegistration}>

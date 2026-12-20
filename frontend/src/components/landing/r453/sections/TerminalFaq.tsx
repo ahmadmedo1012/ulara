@@ -66,7 +66,7 @@ export default function TerminalFaq() {
             const questionId = `${id}-${key}-q${index}`;
             return <div className="terminal-faq-row" data-expanded={open} key={q}>
               <h3><button type="button" className="terminal-faq-question" id={questionId} aria-expanded={open} aria-controls={`${questionId}-a`} onClick={() => setExpanded(open ? null : index)}>
-                <span>{q}</span><Plus size={24} aria-hidden="true" />
+                <bdi className="terminal-faq-row-index" dir="ltr" aria-hidden="true">0{index + 1}</bdi><span>{q}</span><Plus size={24} aria-hidden="true" />
               </button></h3>
               <div id={`${questionId}-a`} role="region" aria-labelledby={questionId} aria-hidden={!open} className="terminal-faq-answer">
                 <div><p>{a}</p>{to && <Link className="terminal-contact-about" to={to} tabIndex={open ? 0 : -1}>{link} <ArrowLeft size={15} aria-hidden="true" /></Link>}</div>

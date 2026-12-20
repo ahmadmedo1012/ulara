@@ -44,14 +44,14 @@ export default function TerminalContact() {
       <header className="terminal-interactive-heading terminal-contact-heading">
         <div className="terminal-interactive-index"><span aria-hidden="true">S09</span> التواصل والتسجيل المبكر</div>
         <h2 id={`${uid}-title`} data-terminal-reveal>تواصل معنا</h2>
-        <p>حضّر ما تحتاجه جامعتك، ثم تابع عبر التسجيل المبكر.</p>
+        <p>حضّر طلبك، ثم افتح التسجيل المبكر. لا يُرسل هذا القسم رسالةً.</p>
       </header>
       <div className="terminal-grid terminal-contact-grid">
         <div className="terminal-contact-intro">
           <h3>لنبدأ من احتياج جامعتك.</h3>
-          <p>اختر ما تريد مناقشته، أو دوّن فكرةً عن العمل الذي ترغب في تطويره.</p>
+          <p>اختر موضوعًا ليظهر في مسوّدة طلبك. ويمكنك إضافة احتياج جامعتك وتفاصيله.</p>
           <div className="terminal-contact-chips" aria-label="طرق بدء الحوار">
-            {([{ text: 'جلسة تعريف 30 دقيقة', value: 'جلسة تعريف', icon: Clock3 }, { text: 'اكتشاف الاحتياج', value: 'عرض المنصة', icon: ScanSearch }, { text: 'تقدير الأثر', value: 'تجربة تشغيلية في جامعتك', icon: Gauge }]).map(({ text, value, icon: Icon }) => (
+            {([{ text: 'جلسة تعريف بالمنصّة', value: 'جلسة تعريف', icon: Clock3 }, { text: 'عرض المنصّة', value: 'عرض المنصة', icon: ScanSearch }, { text: 'تجربة داخل الجامعة', value: 'تجربة تشغيلية في جامعتك', icon: Gauge }]).map(({ text, value, icon: Icon }) => (
               <button className="terminal-contact-chip" key={value} type="button" aria-pressed={topic === value} onClick={() => setTopic(value)}>
                 <Icon size={17} aria-hidden="true" />{text}
               </button>
@@ -59,7 +59,8 @@ export default function TerminalContact() {
           </div>
           <a className="terminal-contact-about" data-terminal-underline href="/contact">القنوات المتاحة حاليًا <ArrowLeft size={15} aria-hidden="true" /></a>
         </div>
-        <form className="terminal-card terminal-contact-form" ref={form} aria-describedby={`${uid}-handoff`} onSubmit={openRegistration}>
+        <form className="terminal-card terminal-contact-form" ref={form} aria-labelledby={`${uid}-draft`} aria-describedby={`${uid}-handoff`} onSubmit={openRegistration}>
+          <h3 className="terminal-contact-draft" id={`${uid}-draft`}>مسوّدة طلب التواصل</h3>
           <div className="terminal-interactive-fields">
             <label className="terminal-interactive-field"><span>الاسم الكامل</span><input name="name" type="text" className="terminal-input" autoComplete="name" maxLength={120} required /></label>
             <label className="terminal-interactive-field"><span>الدور</span><select name="role" className="terminal-input" defaultValue=""><option value="">اختر دورك</option><option>طالب</option><option>مدرّس</option><option>إدارة الجامعة</option><option>أخرى</option></select></label>
