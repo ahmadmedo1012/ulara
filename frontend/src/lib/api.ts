@@ -1,4 +1,4 @@
-import { useAuthStore } from '../stores/auth.store';
+import { needsInstitutionChoice, useAuthStore } from '../stores/auth.store';
 import { tripoliDayKey } from './calendar';
 import type {
   AppRole,
@@ -506,7 +506,8 @@ async function executeRequest(config: ApiRequestConfig): Promise<ApiResponse<unk
   }
 
   // The Bearer token (was the first axios request interceptor).
-  const token = useAuthStore.getState().accessToken;
+  const sessionAtSend = useAuthStore.getState();
+  const token = sessionAtSend.accessToken;
   if (token) {
     cfg.headers = { ...cfg.headers, Authorization: `Bearer ${token}` };
   }
@@ -542,39 +543,45 @@ async function executeRequest(config: ApiRequestConfig): Promise<ApiResponse<unk
      * must not mint a refresh round-trip. */
     if (status === 401 && !url.includes('/auth/') && !cfg.__retried) {
       cfg.__retried = true;
-      const fresh = await tryRefresh();
-      if (fresh) {
+      const latest = useAuthStore.getState();
+      if (needsInstitutionChoice(latest)) throw err;
+      // A response belonging to an earlier session must not re-open refresh
+      // or replay under an institution the visitor has since selected.
+      if (latest.accessToken !== token) {
+        if (latest.accessToken && latest.user?.id === sessionAtSend.user?.id
+          && latest.currentInstitution?.id === sessionAtSend.currentInstitution?.id) {
+          return request(cfg); // a concurrent refresh already finished in the same scope
+        }
+        throw err;
+      }
+      const fresh = await restoreAuthSession();
+      const verified = useAuthStore.getState();
+      if (fresh && verified.accessToken === fresh && !needsInstitutionChoice(verified)
+        && (!sessionAtSend.currentInstitution || verified.currentInstitution?.id === sessionAtSend.currentInstitution.id)) {
         cfg.headers = { ...cfg.headers, Authorization: `Bearer ${fresh}` };
         return request(cfg); // full re-entry: fresh wake id, own guard
       }
     }
 
-    /* r431-F4 — the institution-context 403 (the active-membership role
-     * binding the backend enforces). These two codes are NOT a per-resource
-     * refusal: the SESSION's own context is gone (membership revoked or
-     * suspended, or the token's `inst` claim no longer resolves to an
-     * active membership). Before this, every institution-scoped query on
-     * the page just kept rendering its generic error state and the user had
-     * no way out short of hunting the sign-out button.
-     *
-     * One single-shot refresh re-resolves the context server-side (the
-     * refresh path re-reads memberships: a single active membership
-     * auto-selects again, and a revocation resolves to null). If the fresh
-     * session carries a context, the request retries with the new token.
-     * If it does not, the session ends at the sign-in boundary — the
-     * established, honest route (ProtectedRoute redirects and the deep
-     * link resumes after login, where the chooser can run again). */
+    /* Context refusals stay fail-closed. A valid, freshly returned session
+     * with multiple active memberships needs the chooser, not credentials.
+     * Scoped calls never retry with a contextless bearer. A late refusal
+     * cannot clear a more recent authenticated session. */
     if (status === 403 && !url.includes('/auth/') && !cfg.__retried) {
       const code = apiErrorCode(err);
       if (code === 'INSTITUTION_CONTEXT_REQUIRED' || code === 'INSTITUTION_CONTEXT_INVALID') {
         cfg.__retried = true;
-        const fresh = await tryRefresh();
-        if (fresh && useAuthStore.getState().currentInstitution) {
+        const latest = useAuthStore.getState();
+        if (latest.accessToken !== token || needsInstitutionChoice(latest)) throw err;
+        const fresh = await restoreAuthSession();
+        const verified = useAuthStore.getState();
+        if (fresh && verified.accessToken === fresh && verified.currentInstitution) {
+          if (sessionAtSend.currentInstitution && verified.currentInstitution.id !== sessionAtSend.currentInstitution.id) throw err;
           cfg.headers = { ...cfg.headers, Authorization: `Bearer ${fresh}` };
           return request(cfg);
         }
-        if (useAuthStore.getState().accessToken) {
-          useAuthStore.getState().clear();
+        if (fresh && verified.accessToken === fresh && !needsInstitutionChoice(verified)) {
+          verified.clear();
           queryClient.clear();
         }
       }
@@ -586,8 +593,13 @@ async function executeRequest(config: ApiRequestConfig): Promise<ApiResponse<unk
 // ── Response: handle 401 by refreshing once ──────────────────────
 let refreshPromise: Promise<string | null> | null = null;
 
-async function tryRefresh(): Promise<string | null> {
+export async function restoreAuthSession(): Promise<string | null> {
   if (!refreshPromise) {
+    const before = useAuthStore.getState();
+    const isCurrent = () => {
+      const current = useAuthStore.getState();
+      return current.accessToken === before.accessToken && current.user?.id === before.user?.id;
+    };
     refreshPromise = rawRequest({ url: '/auth/refresh', method: 'post', data: {}, timeout: 15_000 })
       // 15-d P2-6: this call deliberately bypasses the pipeline (no
       // auth header, no 401 retry — avoids interceptor recursion), which
@@ -598,18 +610,23 @@ async function tryRefresh(): Promise<string | null> {
       // should fail first.
       .then((r) => {
         const { user, accessToken } = (r.data as { data: AuthSessionResponse }).data;
-        // r178: the refresh re-resolves the institution context by the
-        // same rules as login (single active membership → auto-select;
-        // multiple → null until the client re-selects; revoked/
-        // suspended → null). Persist it with the session so the shell's
-        // context chip never renders a selection the token no longer
-        // carries.
-        useAuthStore
-          .getState()
-          .setSession(user, accessToken, extractSessionExtras(user));
+        if (!isCurrent()) return null;
+        const extras = extractSessionExtras(user);
+        // A previously scoped non-owner whose memberships are now explicitly
+        // gone must not mount an academic route from persisted display state.
+        if ((before.isRestoringSession || needsInstitutionChoice(before)) && user.role !== 'OWNER'
+          && Array.isArray(user.memberships) && !extras.currentInstitution
+          && !extras.memberships.some((membership) => membership.isActive)) {
+          before.clear();
+          queryClient.clear();
+          return null;
+        }
+        before.setSession(user, accessToken, extras);
+        if (needsInstitutionChoice(useAuthStore.getState())) queryClient.clear();
         return accessToken;
       })
       .catch(() => {
+        if (!isCurrent()) return null;
         useAuthStore.getState().clear();
         // Session ended (refresh rejected). The next visitor on this
         // tab — a shared lab machine is a real deployment scenario —

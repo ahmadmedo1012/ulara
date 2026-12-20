@@ -3,34 +3,10 @@ import { persist, type PersistStorage, type StorageValue } from 'zustand/middlew
 import { z } from 'zod';
 
 /**
- * Session token architecture — orchestrator decision D4 (wave 12).
- *
- * The short-TTL access token is persisted to localStorage while the
- * long-lived refresh token stays in an httpOnly cookie. That keeps
- * reload-as-logged-in silent (no boot-time refresh round-trip) at the
- * cost of a documented XSS surface: any injected script can read the
- * bearer for the remainder of its TTL (minutes). The httpOnly refresh
- * cookie — the actual session secret — remains unreadable to scripts.
- * Acceptance is deliberate; never move the refresh token into storage
- * reachable from JS. `clear()` runs at every session boundary (api.ts
- * refresh failure, login/register/logout hooks) together with a
- * TanStack cache clear, so a stale token never pairs with another
- * user's cached data.
- *
- * r178 (multi-institution foundation): the persisted shape was widened
- * ON PURPOSE — memberships (the user's active institution memberships),
- * currentInstitution (the institution context baked into the access
- * token's `inst` claim) and membershipRole (the effective role inside
- * that institution) now ride alongside {user, accessToken}. These are
- * CONTEXT labels, not secrets: they are derivable from any API
- * response and contain no credential material, so the D4 surface is
- * unchanged (an injected script still learns nothing it could not
- * read from /auth/me). A v0 persisted payload ({user, accessToken}
- * only) migrates to the new defaults via the persist `migrate`
- * function — memberships: [], currentInstitution: null, membershipRole:
- * null — which matches the server's own context resolution on the next
- * refresh (login auto-selects only when exactly one active membership
- * exists, so a re-minted token re-establishes context honestly).
+ * The access token is memory-only. Reload can rehydrate a user label,
+ * institutions and display context, but those values never grant scope.
+ * The server confirms the session again via its httpOnly refresh cookie.
+ * Login, logout and rejected refresh retain the existing auth/cache boundary.
  */
 
 export type AppRole = 'STUDENT' | 'TEACHER' | 'ADMIN' | 'QUALITY' | 'OWNER';
@@ -107,6 +83,8 @@ type SyncStringStorage = {
 interface AuthState extends PersistedSession {
   accessToken: string | null;
   isHydrated: boolean;
+  /** Persisted user/context labels do not authorize the first protected render. */
+  isRestoringSession: boolean;
   /** r178: extras are optional for call sites holding only a bare
    *  {user, token} pair — omitting them RESETS the institution context
    *  to the defaults (a session payload without context fields carries
@@ -213,10 +191,12 @@ export const useAuthStore = create<AuthState>()(
         currentInstitution: null,
         membershipRole: null,
         isHydrated: false,
+        isRestoringSession: false,
         setSession: (user, accessToken, extras) =>
           set({
             user,
             accessToken,
+            isRestoringSession: false,
             memberships: extras?.memberships ?? [],
             currentInstitution: extras?.currentInstitution ?? null,
             membershipRole: extras?.membershipRole ?? null,
@@ -232,11 +212,15 @@ export const useAuthStore = create<AuthState>()(
           set({
             user: null,
             accessToken: null,
+            isRestoringSession: false,
             memberships: [],
             currentInstitution: null,
             membershipRole: null,
           }),
-        setHydrated: () => set({ isHydrated: true }),
+        setHydrated: () => set((session) => ({
+          isHydrated: true,
+          isRestoringSession: Boolean(session.user && !session.accessToken),
+        })),
       };
     },
     {
@@ -321,4 +305,11 @@ export const useAuthStore = create<AuthState>()(
  * selection, so nothing stale renders either way. */
 export function useInstitutionScope(): string | null {
   return useAuthStore((s) => (s.currentInstitution ? s.currentInstitution.id : null));
+}
+
+/** Only the current server-confirmed session can offer institution choices. */
+export function needsInstitutionChoice(session: AuthState): boolean {
+  return Boolean(session.user && session.user.role !== 'OWNER' && session.accessToken
+    && !session.isRestoringSession && !session.currentInstitution
+    && session.memberships.filter((membership) => membership.isActive).length > 1);
 }

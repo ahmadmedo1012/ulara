@@ -333,3 +333,48 @@ describe('search term honours the backend q contract (≤ 120 chars)', () => {
     expect((seen[0] as URLSearchParams).get('q')).toBe('hello');
   });
 });
+
+it('keeps a verified contextless multi-membership session when concurrent scoped calls fail', async () => {
+  const memberships = ['one', 'two'].map(institutionId => ({
+    institutionId, name: institutionId, slug: institutionId, role: 'STUDENT' as const, isActive: true,
+  }));
+  const contextless = { ...USER_A, memberships, currentInstitution: null, membershipRole: null };
+  let finishRefresh!: () => void;
+  let finishLateRefusal!: () => void;
+  const refreshGate = new Promise<void>(resolve => { finishRefresh = resolve; });
+  const lateRefusal = new Promise<void>(resolve => { finishLateRefusal = resolve; });
+  let refreshes = 0;
+  const sent: string[] = [];
+  installAdapter(async (config) => {
+    if (config.url === '/auth/refresh') {
+      refreshes += 1;
+      await refreshGate;
+      return respond(config, 200, { data: { user: contextless, accessToken: 'verified-contextless' } });
+    }
+    sent.push(authHeaderOf(config));
+    if (config.url === '/me/profile') {
+      await lateRefusal;
+      rejectWith(config, 403, { error: { code: 'INSTITUTION_CONTEXT_REQUIRED' } });
+    }
+    rejectWith(config, 401, { error: { code: 'TOKEN_EXPIRED' } });
+  });
+  useAuthStore.getState().setSession(USER_A, 'expired', {
+    memberships, currentInstitution: { id: 'one', name: 'one', slug: 'one' }, membershipRole: 'STUDENT',
+  });
+  queryClient.setQueryData(['me', 'dashboard'], { source: 'old-context' });
+  const first = expect(api.get('/me/dashboard')).rejects.toMatchObject({ response: { status: 401 } });
+  const second = expect(api.get('/me/profile')).rejects.toMatchObject({ response: { status: 403 } });
+  finishRefresh();
+  try {
+    await first;
+  } finally {
+    finishLateRefusal();
+  }
+  await second;
+  expect(refreshes).toBe(1);
+  expect(sent).toEqual(['Bearer expired', 'Bearer expired']);
+  expect(useAuthStore.getState().accessToken).toBe('verified-contextless');
+  expect(useAuthStore.getState().currentInstitution).toBeNull();
+  expect(useAuthStore.getState().memberships).toEqual(memberships);
+  expect(queryClient.getQueryData(['me', 'dashboard'])).toBeUndefined();
+});

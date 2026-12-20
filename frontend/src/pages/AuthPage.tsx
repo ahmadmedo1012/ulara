@@ -10,7 +10,7 @@ import {
 import { Icon } from '../components/Icon';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import { useLogin, useSelectInstitution } from '../hooks/useAuth';
-import { listPublicInstitutions } from '../lib/api';
+import { listPublicInstitutions, restoreAuthSession } from '../lib/api';
 import { apiErrorCode } from '../lib/format';
 import { useThemeSync } from '../components/layout/ThemeToggle';
 import { useLegalMeta } from './legal/LegalSheet';
@@ -35,7 +35,8 @@ import {
 import { ConsentLine } from '../components/ConsentLine';
 /* r420 P5 · cinematic kinetic display titles on the auth sheets. */
 import { KineticHeading } from '../components/kinetic/KineticHeading';
-import type { AppRole, MembershipInfo } from '../stores/auth.store';
+import { needsInstitutionChoice, useAuthStore, type AppRole, type MembershipInfo } from '../stores/auth.store';
+import { isInstitutionChoiceResume, readFromPath } from '../lib/authReturnPath';
 import type { ApiError } from '../lib/api';
 import AuthSidePanel from '../components/landing/world/AuthSidePanel';
 import { AuthCampusAtlas } from '../components/illustrations/AuthCampusAtlas';
@@ -158,15 +159,6 @@ const showTestAccounts = () => import.meta.env.VITE_SHOW_TEST_ACCOUNTS !== '0';
 const demoOpenByDefault = () =>
   typeof window === 'undefined' ? true : !window.matchMedia('(max-width: 920px)').matches;
 
-/** Deep link a visitor was trying to reach when ProtectedRoute bounced
- *  them here (ProtectedRoute passes `state={{ from: location }}`). Only
- *  in-app pathnames are honored — anything else falls back to the role
- *  home, so the param can never be used to navigate off-app. */
-function readFromPath(state: unknown): string | null {
-  const from = (state as { from?: { pathname?: unknown } } | null)?.from?.pathname;
-  return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : null;
-}
-
 export default function AuthPage() {
   useThemeSync();
   /* r424 L5 — per-route share card (was the landing's global card).
@@ -191,19 +183,24 @@ export default function AuthPage() {
      SEEN, not just navigated past. Failure paths never set it. */
   const [succeeded, setSucceeded] = useState(false);
   const SUCCESS_BEAT_MS = 550;
-  // r178 (multi-institution): after a successful login whose session
-  // carries MULTIPLE active memberships and NO auto-selected context,
-  // the visitor must pick the institution for this session. The
-  // response's membership list is captured here; the card swaps the
-  // login form for an institution chooser. Exactly-one membership is
-  // auto-selected server-side (context set) and zero memberships
-  // (platform owner) proceeds straight to the role home — the
-  // pre-r178 behavior.
-  const [pendingSelection, setPendingSelection] = useState<MembershipInfo[] | null>(null);
+  // Both credential sign-in and reload recovery use the same server-confirmed
+  // chooser. Persisted display context cannot populate this list.
+  const pendingSelection = useAuthStore((session) => needsInstitutionChoice(session) ? session.memberships : null);
+  const [verifyingChoiceSession, setVerifyingChoiceSession] = useState(false);
+  const choiceBusy = selectInstitution.isPending || verifyingChoiceSession;
   const institutionHeadingRef = useRef<HTMLHeadingElement>(null);
+  const attemptedChoice = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     if (pendingSelection) institutionHeadingRef.current?.focus();
   }, [pendingSelection]);
+  useEffect(() => {
+    const control = attemptedChoice.current;
+    // Native disabled can drop focus while the server checks membership.
+    // Return to that choice on refusal, without stealing moved focus.
+    if (selectInstitution.isError && !choiceBusy && control?.isConnected && document.activeElement === document.body) {
+      control.focus();
+    }
+  }, [choiceBusy, selectInstitution.isError]);
   // R321 §A8 + R322 A8-prod — the demo panel starts OPEN while the
   // project is in development (the owner's one-tap-per-job rule: first
   // tap fills, second tap enters); a PRODUCTION build starts with the
@@ -294,15 +291,7 @@ export default function AuthPage() {
       try {
         const result = await login.mutateAsync(payload);
         setWakingAttempt(0);
-        // r178: multi-membership without an auto-selected context → the
-        // institution selection step owns the navigation from here.
-        if (
-          (result.user.memberships?.length ?? 0) > 1 &&
-          !result.user.currentInstitution
-        ) {
-          setPendingSelection(result.user.memberships ?? []);
-          return;
-        }
+        if (needsInstitutionChoice(useAuthStore.getState())) return;
         setSucceeded(true);
         await new Promise((r) => setTimeout(r, SUCCESS_BEAT_MS));
         navigateAfterLogin(result.user.role);
@@ -325,16 +314,28 @@ export default function AuthPage() {
    *  does the post-login navigation fire (same deep-link resume as a
    *  direct login). Failures keep the chooser mounted with the
    *  server's Arabic message (403 INSTITUTION_CONTEXT_INVALID et al). */
-  const onChooseInstitution = async (membership: MembershipInfo) => {
+  const onChooseInstitution = async (membership: MembershipInfo, control: HTMLButtonElement) => {
+    attemptedChoice.current = control;
     try {
       const res = await selectInstitution.mutateAsync({
         institutionId: membership.institutionId,
       });
+      if (isInstitutionChoiceResume(location.state)) return;
       setSucceeded(true);
       await new Promise((r) => setTimeout(r, SUCCESS_BEAT_MS));
-      setPendingSelection(null);
       navigateAfterLogin(res.user.role);
-    } catch { /* error displayed in the chooser */ }
+    } catch (error) {
+      if ((error as ApiError | null)?.response?.status !== 401) return;
+      // The chooser can remain open past the access-token lifetime. Check the
+      // existing session once; never replay a selection with a different token.
+      setVerifyingChoiceSession(true);
+      try {
+        await restoreAuthSession();
+        if (needsInstitutionChoice(useAuthStore.getState())) selectInstitution.reset();
+      } finally {
+        setVerifyingChoiceSession(false);
+      }
+    }
   };
 
   /** R320 §C → OWNER RULE (2026-11-12) — QUICK LOGIN: one tap fills the
@@ -399,13 +400,13 @@ export default function AuthPage() {
               </div>
 
               <div className="role-card-grid auth-institution-choices" role="group" aria-label="اختيار المؤسسة">
-                {pendingSelection.map((membership, i) => (
+                {pendingSelection.filter((membership) => membership.isActive).map((membership, i) => (
                   <button
                     key={membership.institutionId}
                     type="button"
                     className="role-card"
-                    onClick={() => void onChooseInstitution(membership)}
-                    disabled={selectInstitution.isPending}
+                    onClick={(event) => void onChooseInstitution(membership, event.currentTarget)}
+                    disabled={choiceBusy}
                   >
                     <span className="role-card-index" dir="ltr" aria-hidden="true">
                       [{String(i + 1).padStart(2, '0')}]
@@ -421,7 +422,7 @@ export default function AuthPage() {
                 ))}
               </div>
 
-              {selectInstitution.isError && (
+              {selectInstitution.isError && !verifyingChoiceSession && (
                 <div className="auth-error" role="alert">
                   <Icon icon={AlertCircle} size={16} />
                   <span>
@@ -437,7 +438,7 @@ export default function AuthPage() {
               {/* sr-only pending mirror (r157 F5 contract): the disabled
                   buttons are silent — this polite region announces the
                   verification while the selection request is in flight. */}
-              {selectInstitution.isPending && (
+              {choiceBusy && (
                 <span className="sr-only" role="status" aria-live="polite">
                   جارٍ التحقق من العضوية…
                 </span>

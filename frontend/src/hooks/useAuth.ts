@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   api,
@@ -7,6 +8,7 @@ import {
   requestPasswordReset,
   resetPassword,
   resendVerification,
+  restoreAuthSession,
   type AuthSessionResponse,
 } from '../lib/api';
 import { useAuthStore, type AuthUser, type AcademicPosition, type SessionInstitutionExtras } from '../stores/auth.store';
@@ -63,6 +65,15 @@ interface RegisterPayload {
   // validates + consumes it inside the register transaction and
   // enrolls the caller into the scoped offering atomically.
   inviteCode?: string;
+}
+
+/** Resolve a persisted session before a guarded surface mounts its reads. */
+export function useSessionRestore(): boolean {
+  const pending = useAuthStore((session) => session.isRestoringSession);
+  useEffect(() => {
+    if (pending && useAuthStore.getState().isRestoringSession) void restoreAuthSession();
+  }, [pending]);
+  return pending;
 }
 
 export function useLogin() {
@@ -130,7 +141,9 @@ export function useMe() {
        * context=null is re-announced so the shell can offer selection
        * again (Agent B's refresh contract + the D4 honest-defaults
        * rule — no context in the payload resets the context). */
-      applySessionExtras(extractSessionExtras(me));
+      // A response sent before a refresh or a successful institution change
+      // cannot overwrite the context that a newer session just confirmed.
+      if (useAuthStore.getState().accessToken === token) applySessionExtras(extractSessionExtras(me));
       return me;
     },
     enabled: Boolean(token),

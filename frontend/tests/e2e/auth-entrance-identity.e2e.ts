@@ -93,5 +93,6 @@ test('the institution chooser receives focus and retains its options after a ref
   await expect(page.getByRole('alert').filter({ hasText: message })).toBeVisible();
   await expect(first).toBeEnabled();
   await expect(second).toBeEnabled();
+  await expect(first).toBeFocused();
   await expect(page).toHaveURL(/\/auth$/);
 });

@@ -3,7 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect } from 'react';
 import { ROUTES } from './lib/routes';
 import { queryClient } from './lib/queryClient';
-import { ProtectedRoute } from './components/layout/ProtectedRoute';
+import { ProtectedRoute, SessionRestoreSurface } from './components/layout/ProtectedRoute';
 /* r360 F1 — the authenticated shell rides a lazy boundary: App.tsx's
  * static AppShell import dragged the entire shell tree (sidebar/
  * topbar/bottom-nav/command palette/onboarding/feedback + nav's lucide
@@ -14,7 +14,9 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute';
  * boundary note below). */
 const AppShell = lazy(() => import('./components/layout/AppShell').then((m) => ({ default: m.AppShell })));
 import { GuestReveal } from './components/motion';
-import { useAuthStore } from './stores/auth.store';
+import { needsInstitutionChoice, useAuthStore } from './stores/auth.store';
+import { useSessionRestore } from './hooks/useAuth';
+import { isInstitutionChoiceResume, readFromPath } from './lib/authReturnPath';
 import { PublicShell } from './components/landing/r369/pages/PublicShell';
 import { ROLE_HOME } from './lib/roleHome'; /* r360 F1 — the icon-free source (lib/nav drags the lucide registry into the entry) */
 import { HydrationSplash } from './components/HydrationSplash';
@@ -350,23 +352,20 @@ function ParamRedirect({ build }: { build: (params: Record<string, string | unde
 function GuestRoute() {
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const user = useAuthStore((s) => s.user);
-  const memberships = useAuthStore((s) => s.memberships);
-  const currentInstitution = useAuthStore((s) => s.currentInstitution);
-  /* R323 §A2 foreman integration: the boot Splash owns this window
-   * (see HomeRedirect) — null, never a second branded surface.
-   * r397 (W1): the W0 loading capture caught ~2s of BLANK paper on the
-   * public routes during a cold chunk load — `null` here paints nothing
-   * while the route chunk is still travelling, because this layout sits
-   * above the root Suspense boundary (nothing suspends, nothing shows).
-   * The branded placeholder owns the window instead: one branded
-   * surface, zero layout flash, the component's declared purpose. */
+  const selectionPending = useAuthStore(needsInstitutionChoice);
+  const restoring = useSessionRestore();
+  const location = useLocation();
   if (!isHydrated) return <HydrationSplash />;
-  /* the mid-selection carve-out: multi-membership + no context = the
-   * chooser is (or is about to be) mounted — the sheet stays. */
-  const selectionPending =
-    !!user && memberships.length > 1 && !currentInstitution;
+  if (restoring) return <SessionRestoreSurface />;
+  if (selectionPending && location.pathname !== ROUTES.auth) {
+    return <Navigate to={ROUTES.auth} replace />;
+  }
   if (user && !selectionPending) {
-    return <Navigate to={ROLE_HOME[user.role]} replace />;
+    // A successful recovery selection updates the store synchronously. The
+    // guest boundary owns this navigation so it does not jump to the role
+    // home before AuthPage can resume the original guarded destination.
+    const from = isInstitutionChoiceResume(location.state) ? readFromPath(location.state) : null;
+    return <Navigate to={from ?? ROLE_HOME[user.role]} replace />;
   }
   return (
     <GuestReveal>
@@ -393,10 +392,11 @@ function GuestRoute() {
 function CollegesLayout() {
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const user = useAuthStore((s) => s.user);
-  /* R323 §A2 foreman integration: the boot Splash owns this window
-   * (see HomeRedirect) — null, never a second branded surface. */
+  const restoring = useSessionRestore();
+  const selectionPending = useAuthStore(needsInstitutionChoice);
   if (!isHydrated) return null;
-  if (user) return <AppShell />;
+  if (restoring) return <SessionRestoreSurface />;
+  if (user && !selectionPending) return <AppShell />;
   /* r369 slice B — the guest funnel rides the warm world: PublicShell
    * (the landing's nav + skip link + #main + footer) wraps the Outlet,
    * replacing the retired drafting-chrome back-link bar. The funnel
