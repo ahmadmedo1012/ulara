@@ -74,14 +74,10 @@ async function assertNoHorizontalOverflow(page: Page, label: string): Promise<vo
 }
 
 /* ─── مساعدات القشرة ───────────────────────────────────────────── */
-/* r404 re-pin: the r404 app shell re-seats the sidebar ladder at 300px
- * expanded / 78px rail — app-shell.css `.has-shell` declares
- * --sidebar-w / --sidebar-w-collapsed directly (300/78), overriding the
- * R326 --app-sidebar-w / --app-sidebar-rail route of 264/72. The e2e
- * contract tracks the shipped design; the width assertions below follow
- * the r404 ladder (measured: expanded 300, collapsed 78). */
-const SIDEBAR_W_EXPANDED = 300;
-const SIDEBAR_W_COLLAPSED = 78;
+/* Terminal product rail dimensions in app-shell.css. Pin both rendered
+ * states so a stuck, incorrectly sized or non-persistent rail still fails. */
+const SIDEBAR_W_EXPANDED = 280;
+const SIDEBAR_W_COLLAPSED = 76;
 
 async function sidebarWidth(page: Page): Promise<number> {
   const box = await page.locator('nav.sidebar').boundingBox();
@@ -233,7 +229,7 @@ for (const { role, home } of STAFF_MATRIX) {
 test.describe('السكّة المطموسة (الحاسوب ≥921)', () => {
   test.use({ e2eRole: 'STUDENT', themeSeed: 'light', viewport: { width: 1440, height: 844 } });
 
-  test('الزر يبدّل data-sidebar-collapsed وعرض 300⇄78 وaria-label وCtrl+B والثبات', async ({ page }) => {
+  test('الزر يبدّل data-sidebar-collapsed وعرض 280⇄76 وaria-label وCtrl+B والثبات', async ({ page }) => {
     await page.goto('/student/dashboard');
     await expect(page.locator('h1.pf-page-title')).toBeVisible();
 
@@ -247,12 +243,12 @@ test.describe('السكّة المطموسة (الحاسوب ≥921)', () => {
     const collapsedAria = await firstItem.getAttribute('aria-label');
     expect(collapsedAria, 'المطموس: aria-label على الروابط').toBeTruthy();
 
-    // الزر يوسّع: تزول السمة ويعود العرض 300 وتُرفع aria-label.
+    // الزر يوسّع: تزول السمة ويعود العرض إلى 280 وتُرفع aria-label.
     // (انتقال المسار الهيكلي المُصرّح به يحرّك المسار — انتظر استقراره.)
     await page.locator('.sidebar-collapse-btn').click();
     expect(await isCollapsed(page)).toBe(false);
     await expect
-      .poll(sidebarWidth.bind(null, page), { timeout: 3000, message: 'السكّة تستقر موسّعة (300px)' })
+      .poll(sidebarWidth.bind(null, page), { timeout: 3000, message: 'السكّة تستقر موسّعة (280px)' })
       .toBe(SIDEBAR_W_EXPANDED);
     await expect(firstItem).not.toHaveAttribute('aria-label');
 
@@ -266,7 +262,7 @@ test.describe('السكّة المطموسة (الحاسوب ≥921)', () => {
     await page.keyboard.press('Control+b');
     expect(await isCollapsed(page)).toBe(true);
     await expect
-      .poll(sidebarWidth.bind(null, page), { timeout: 3000, message: 'السكّة تستقر مطموسة (78px)' })
+      .poll(sidebarWidth.bind(null, page), { timeout: 3000, message: 'السكّة تستقر مطموسة (76px)' })
       .toBe(SIDEBAR_W_COLLAPSED);
     await page.reload();
     await expect(page.locator('h1.pf-page-title')).toBeVisible();
