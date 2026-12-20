@@ -189,6 +189,12 @@ html:has(.terminal-home) { font-size: 100%; }
 .terminal-home :is(.tl-statement-author, .tl-statement-credit small, .terminal-contact-form small) { color: var(--terminal-white) !important; }
 .tl-statement-credit { position: absolute; z-index: 1; inset-inline: var(--tl-edge); inset-block-end: 2.5rem; color: var(--terminal-white); font-size: .875rem; text-align: start; }
 .tl-statement-credit a { text-decoration: underline; text-underline-offset: .15em; }
+@media (max-width: 700px) {
+  /* Give credits their own row when zoom needs more than the viewport. */
+  .tl-statement { grid-template-rows: minmax(0, 1fr) auto minmax(min-content, 1fr); row-gap: 1.25rem; }
+  .tl-statement-copy { grid-row: 2; grid-column: 1; }
+  .tl-statement-credit { position: static; grid-row: 3; grid-column: 1; align-self: end; justify-self: stretch; margin-inline: var(--tl-edge); }
+}
 /* Footer: the CTA is centered above the two desktop zones. */
 .tl-footer { position: relative; isolation: isolate; padding-block: clamp(4rem, 9vw, 8rem) 1.5rem; }
 .tl-footer .tl-notch { block-size: 30px; }

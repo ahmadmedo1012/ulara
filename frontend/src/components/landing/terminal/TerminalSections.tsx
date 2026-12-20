@@ -111,7 +111,7 @@ export function FeatureSteps() {
 export function Statement() {
   return <section className="tl-statement" data-terminal-section="S8" data-terminal-surface="dark" aria-labelledby="tl-statement-title">
     <div className="tl-statement-media" aria-hidden="true"><div className="tl-statement-parallax" data-terminal-parallax><CampusPhoto /></div></div>
-    <div className="tl-statement-credit"><CampusPhotoCredit /></div>
     <div className="tl-frame tl-statement-copy"><p className="tl-kicker tl-mono">ما نعمل من أجله</p><h2 id="tl-statement-title" data-terminal-reveal="dark">عمل جامعي أقل تشتّتًا، من موعد المحاضرة إلى تسجيل الدرجة.</h2><p className="tl-mono tl-statement-author"><span aria-hidden="true">+</span> فريق أُلارا</p></div>
+    <div className="tl-statement-credit"><CampusPhotoCredit /></div>
   </section>;
 }

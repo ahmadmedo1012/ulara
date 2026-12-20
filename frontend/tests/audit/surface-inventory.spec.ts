@@ -327,11 +327,11 @@ const COLOR_SAMPLES: ReadonlyArray<[string, string, boolean]> = [
      /auth/register, /404, /student/dashboard — CI run
      49069040300). Same remedy as the r416 hero hook above: target
      the word span that actually paints, legacy h1 hooks stay. */
-  ['page-title', 'h1.w2-hero-title .w2-hero-w, h1.pf-page-title .kh-word, h1.pf-page-title, h1.page-title, h1.w369-h1, h1.p369-h1 .kh-word, h1.p369-h1, h1.w369-h1, h1.auth-form-title .kh-word, h1.auth-form-title, h1.nf-title .kh-word, h1.nf-title', true],
-  ['page-subtitle', '.w2-lede, .pf-page-desc, .page-subtitle, .w369-lead', true],
-  ['metric-value', '.pf-stat-value, .metric-value', true],
-  ['metric-label', '.pf-stat-label, .metric-label', true],
-  ['card', '.r4-card, .card, .hro-work-item, .rl-row, .w369-band, .w369-progress-card', false],
+  ['page-title', '.terminal-home [data-terminal-hero-title][data-active="true"], h1.w2-hero-title .w2-hero-w, h1.pf-page-title .kh-word, h1.pf-page-title, h1.page-title, h1.w369-h1, h1.p369-h1 .kh-word, h1.p369-h1, h1.w369-h1, h1.auth-form-title .kh-word, h1.auth-form-title, h1.nf-title .kh-word, h1.nf-title', true],
+  ['page-subtitle', '.terminal-home .tl-feature-description, .w2-lede, .pf-page-desc, .page-subtitle, .w369-lead', true],
+  ['metric-value', '.terminal-home .terminal-estimate-breakdown dd bdi, .pf-stat-value, .metric-value', true],
+  ['metric-label', '.terminal-home .terminal-estimate-breakdown dt, .pf-stat-label, .metric-label', true],
+  ['card', '.terminal-home .tl-entry, .r4-card, .card, .hro-work-item, .rl-row, .w369-band, .w369-progress-card', false],
   ['sidebar-item', '.nav-item.on, .sidebar .nav-item', true],
   ['text-subtle', '.text-subtle', true],
 ];
