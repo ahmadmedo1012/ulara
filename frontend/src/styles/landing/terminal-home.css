@@ -230,6 +230,9 @@ html:has(.terminal-home) { font-size: 100%; }
   .terminal-home [id] { scroll-margin-block-start: 7rem; }
   .tl-header { min-block-size: 64px; }
   .tl-header .tl-wordmark { font-size: 1.34rem; }
+  .tl-header .tl-wordmark, .tl-footer-brand .tl-wordmark, .tl-button { min-block-size: 44px; }
+  .tl-footer-grid nav a, .tl-footer-fine-links a { min-inline-size: 44px; }
+  .tl-footer-fine-links a { display: inline-flex; align-items: center; min-block-size: 44px; }
   .tl-hero-coordinate { display: none; }
   .tl-hero-titles { inset-block-end: 84px; }
   .tl-hero-line { font-size: clamp(2rem, 11.2vw, 3.625rem); line-height: 1.19; }

@@ -35,9 +35,9 @@
 .terminal-interactive .terminal-input[aria-invalid=true] { border-block-end-color: currentColor; }
 .terminal-interactive-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.9rem, 2.15vw, 1.75rem) clamp(.9rem, 3.125vw, 2.5rem); }
 .terminal-field-wide { grid-column: 1 / -1; }
-.terminal-interactive .terminal-action { isolation: isolate; overflow: hidden; position: relative; display: inline-flex; justify-content: space-between; align-items: center; gap: 1.05rem; min-height: 3.75rem; border-radius: 8px; padding: .45rem 1rem; border: 1px solid transparent; background: var(--ix-lime); color: var(--ix-ink); cursor: pointer; text-align: start; font-weight: 600; text-transform: none; }
-.terminal-interactive .terminal-action::before { z-index: -1; content: ''; position: absolute; inset: 0; background: var(--ix-paper); transform: translateY(101%); transition: transform .45s var(--ix-in); }
-.terminal-interactive .terminal-action:is(:hover,:focus-visible)::before { transform: translateY(0); }
+.terminal-interactive .terminal-action { isolation: isolate; position: relative; display: inline-flex; justify-content: space-between; align-items: center; gap: 1.05rem; min-height: 3.75rem; border-radius: 8px; padding: .45rem 1rem; border: 1px solid transparent; background: var(--ix-lime); color: var(--ix-ink); cursor: pointer; text-align: start; font-weight: 600; text-transform: none; }
+.terminal-interactive .terminal-action::before { z-index: -1; content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--ix-paper); transform: scaleY(0); transform-origin: bottom; transition: transform .45s var(--ix-in); }
+.terminal-interactive .terminal-action:is(:hover,:focus-visible)::before { transform: scaleY(1); }
 .terminal-interactive .terminal-action:disabled { cursor: not-allowed; opacity: .55; }
 .terminal-interactive .terminal-action svg { flex: none; }
 
@@ -187,4 +187,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .terminal-interactive :is(.terminal-action,.terminal-faq-tab,.terminal-faq-question svg,.terminal-faq-answer), .terminal-interactive .terminal-action::before, .terminal-estimate-breakdown > div::after, .terminal-faq-row::after { transition: none; }
+}
+
+@media (max-width: 767px) {
+  .terminal-range-field input, .terminal-contact-chip, .terminal-contact-about { min-block-size: 44px; }
 }

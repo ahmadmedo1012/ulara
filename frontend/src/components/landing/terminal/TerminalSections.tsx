@@ -42,11 +42,13 @@ export function EntryPaths() {
   </section>;
 }
 
+const introCopy = 'عندما يسجّل الطالب في شُعبة، يجد جدولها وموادها وواجباتها في مكان واحد. ويستخدم المدرّس الشُّعبة نفسها لتسجيل الحضور والدرجات، فيما تتابع الإدارة أعمال المؤسسة وفق صلاحياتها.';
+
 export function Introduction() {
   return <section id="intro" className="tl-band tl-intro" data-terminal-section="S5" data-terminal-surface="light" aria-labelledby="tl-intro-title">
     <Notch />
     <div className="tl-frame"><SectionHead id="tl-intro-title" label="لماذا أُلارا">نقدّم منظومة أُلارا الجامعية المتكاملة</SectionHead>
-      <p className="tl-intro-copy" data-terminal-reveal>عندما يسجّل الطالب في شُعبة، يجد جدولها وموادها وواجباتها في مكان واحد. ويستخدم المدرّس الشُّعبة نفسها لتسجيل الحضور والدرجات، فيما تتابع الإدارة أعمال المؤسسة وفق صلاحياتها.</p>
+      <p className="tl-intro-copy"><span className="tl-visually-hidden">{introCopy}</span><span aria-hidden="true" data-terminal-reveal>{introCopy}</span></p>
     </div>
   </section>;
 }

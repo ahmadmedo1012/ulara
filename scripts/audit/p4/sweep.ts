@@ -534,7 +534,7 @@ const pageMetricsSrc = (curWidth: number): string => `(function () {
          keyboard/inline exception): the skip link is invisible until
          focused and its only audience is keyboard users (Tab, not
          tap) — measuring it as a tap target is a category error. */
-      if (el.closest('.skip-link')) continue;
+      if (el.closest('.skip-link, .tl-skip')) continue;
       /* r369 — the WCAG 2.5.8 INLINE exception: a link whose box is a true
          inline run inside a sentence is exempt (its size is the line box of
          the prose around it; growing it would break the paragraph). Only

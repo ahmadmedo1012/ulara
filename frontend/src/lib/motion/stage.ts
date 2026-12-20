@@ -176,7 +176,8 @@ export function splitStageWords(target: Element): SplitText {
     type: 'words',
     mask: 'words',
     wordsClass: 'stage-w',
-    aria: 'auto',
+    // Decorative twins already have a complete accessible text source.
+    aria: target.getAttribute('aria-hidden') === 'true' ? 'none' : 'auto',
   });
 }
 
