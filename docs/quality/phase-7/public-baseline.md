@@ -18,7 +18,11 @@
 
 ## Accessibility
 
-Axe 4.14.1, selected WCAG A/AA tags through WCAG 2.2, found zero automated violations in initial home DOM at 390×844 and 1280×800 in each theme. `aria-prohibited-attr` and `color-contrast` need manual examination in all four samples. First five physical keyboard Tab stops were visibly focused (`:focus-visible`, solid 2px) with RTL enabled. Phone: skip link → brand → primary action → menu → explore. Desktop: skip link → brand → Platform → Roles → Features. These are not complete keyboard, RTL or contrast acceptance. Full lazy-mounted Axe, forced colors, text scale, mixed-direction text, menu paths, validation, offline and partial errors still have explicit pending coverage. Keep the existing pinned Axe/pixel gates.
+Axe 4.14.1, selected WCAG A/AA tags through WCAG 2.2, found zero automated violations in initial home DOM at 390×844 and 1280×800 in each theme. `aria-prohibited-attr` and `color-contrast` need manual examination in all four samples. First five physical keyboard Tab stops were visibly focused (`:focus-visible`, solid 2px) with RTL enabled. Phone: skip link → brand → primary action → menu → explore. Desktop: skip link → brand → Platform → Roles → Features. These are not complete keyboard, RTL or contrast acceptance. Forced colors, other widths and routes, broader manual text scale, mixed-direction text, menu paths, validation, offline and partial errors still have explicit pending coverage. Keep the existing pinned Axe/pixel gates.
+
+After scrolling the whole home route and confirming the footer mounted, Axe again reported zero automated violations in 4/4 samples (390×844 and 1280×800, both themes, reduced motion). Contrast and ARIA manual review remains incomplete.
+
+Normal-motion keyboard samples at 390×844 light and 1280×800 dark opened the menu with Enter and restored trigger focus with Escape. The phone first focused Close and expanded the first accordion; desktop Tab reached the first submenu. Contact navigation landed the heading below the sticky header (heading top 285px / header bottom 97px on phone; 325px / 124px on desktop). These checks do not clear other chapter anchors.
 
 ## Cold-load performance (P7-G-01)
 
