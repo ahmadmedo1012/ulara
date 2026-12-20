@@ -163,15 +163,15 @@
 
 /* Each enrolled-course filter needs a complete label, not an offscreen
    pill. Two phone rows let the controls keep their native press/focus seats. */
-.student-enrolled-courses .courses-enrollment-identity { min-inline-size: 0; }
-
-.student-enrolled-courses .courses-enrollment-meta {
-  max-inline-size: none;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
 @media (max-width: 640px) {
+  .student-enrolled-courses .courses-enrollment-identity { min-inline-size: 0; }
+
+  .student-enrolled-courses .courses-enrollment-meta {
+    max-inline-size: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .student-enrolled-courses .pf-filterbar-filters { inline-size: 100%; }
 
   .student-enrolled-courses .courses-filter {

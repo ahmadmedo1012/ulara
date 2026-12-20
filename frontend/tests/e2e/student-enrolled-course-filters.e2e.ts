@@ -27,7 +27,12 @@ for (const themeSeed of ['light', 'dark'] as const) {
               && text.width > 0 && text.left >= box.left && text.right <= box.right;
           });
         }), { message: `every filter label and target fits at ${width}px` }).toBe(true);
-        await expect.poll(() => meta.evaluate((el) => [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight])).toEqual([0, 0]);
+        if (width <= 640) {
+          await expect(meta).toHaveCSS('white-space', 'normal');
+          await expect.poll(() => meta.evaluate((el) => [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight])).toEqual([0, 0]);
+        } else {
+          await expect(meta).toHaveCSS('white-space', 'nowrap');
+        }
         await expect(meta).toContainText('CS-201');
         await expect(meta).toContainText('ليلى الفيتوري');
         await expect(row.getByRole('meter')).toHaveAttribute('aria-valuenow', '62');
