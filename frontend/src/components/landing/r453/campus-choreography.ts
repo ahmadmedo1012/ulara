@@ -53,13 +53,13 @@ const interfaces = [
 ] as const satisfies readonly { name: string; point: Point; open: number; side: number; row: number }[];
 
 /** The original architecture remains visible and keeps its coordinates as the digital layer aligns to it. */
-export function paintCampusInterfaces(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, project: CampusProjection, sans: string) {
+export function paintCampusInterfaces(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, project: CampusProjection, sans: string, palette: Readonly<{ ink: string; plate: string; stroke: string; label: string }>) {
   const portrait = w < h;
   if (p < .72) return;
   const xInset = portrait ? 17 : Math.max(29, w * .102);
   const plateWidth = portrait ? 78 : 113;
   const plateHeight = portrait ? 25 : 34;
-  const ink = '#ABFF02';
+  const { ink, plate, stroke, label } = palette;
   ctx.save();
   ctx.lineWidth = .8;
   ctx.font = `500 ${portrait ? 11 : 14}px ${sans}`;
@@ -79,13 +79,13 @@ export function paintCampusInterfaces(ctx: CanvasRenderingContext2D, w: number, 
     ctx.beginPath(); ctx.arc(sx, sy, 4.6, 0, Math.PI * 2); ctx.stroke();
     ctx.globalAlpha = opacity;
     ctx.beginPath(); ctx.arc(sx, sy, 1.65, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
-    ctx.fillStyle = 'rgba(5,36,36,.89)'; ctx.fillRect(plateX, plateY - plateHeight / 2, plateWidth, plateHeight);
-    ctx.strokeStyle = 'rgba(171,255,2,.56)'; ctx.strokeRect(plateX + .5, plateY - plateHeight / 2 + .5, plateWidth - 1, plateHeight - 1);
+    ctx.fillStyle = plate; ctx.fillRect(plateX, plateY - plateHeight / 2, plateWidth, plateHeight);
+    ctx.strokeStyle = stroke; ctx.strokeRect(plateX + .5, plateY - plateHeight / 2 + .5, plateWidth - 1, plateHeight - 1);
     const crossX = plateX + (portrait ? 11 : 13);
     ctx.strokeStyle = ink;
     ctx.beginPath(); ctx.moveTo(crossX - 3, plateY); ctx.lineTo(crossX + 3, plateY);
     ctx.moveTo(crossX, plateY - 3); ctx.lineTo(crossX, plateY + 3); ctx.stroke();
-    ctx.fillStyle = '#F0F0F0'; ctx.fillText(seat.name, plateX + plateWidth - 9, plateY + .5);
+    ctx.fillStyle = label; ctx.fillText(seat.name, plateX + plateWidth - 9, plateY + .5);
   }
   ctx.restore();
 }

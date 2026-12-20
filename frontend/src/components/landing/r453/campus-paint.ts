@@ -30,6 +30,7 @@ const sortedFaces = CAMPUS_FACES.map((face, index) => {
 const mix = (a: RGB, b: RGB, t: number): RGB => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 const rgba = ([r,g,b]: RGB, a = 1) => `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${a})`;
 
+const campusInterfacePalette = { ink: rgba(LIME), plate: rgba(PETROL, .89), stroke: rgba(LIME, .56), label: rgba(PAPER) };
 const routes = CAMPUS_PATHS.map(createCampusRoute);
 const pathX = new Float64Array(maxFacePoints);
 const pathY = new Float64Array(maxFacePoints);
@@ -214,5 +215,5 @@ export function paintCampus(ctx: CanvasRenderingContext2D, w: number, h: number,
     ctx.fillStyle = rgba(PAPER,alpha); ctx.fillText(tag.label,textX+8,textY+.5);
   }
   ctx.globalAlpha = 1;
-  paintCampusInterfaces(ctx, w, h, p, project, sans);
+  paintCampusInterfaces(ctx, w, h, p, project, sans, campusInterfacePalette);
 }

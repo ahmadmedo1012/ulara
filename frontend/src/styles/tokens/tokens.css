@@ -433,6 +433,7 @@
     --motion-duration-terminal-menu: 340ms;
     --motion-duration-terminal-line: 350ms;
     --motion-duration-terminal-media: 450ms;
+    --motion-duration-terminal-story: 480ms;
     --motion-duration-terminal-panel: 600ms;
 
     --motion-ease-standard:    var(--ease);
