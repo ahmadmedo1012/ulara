@@ -6,6 +6,7 @@
  * what the account opens, what it never does. Original ULARA art.
  * Decorative composition; the copy is real (no fake numbers).
  */
+import type { ReactNode } from 'react';
 import { HeroArt } from './worldArt';
 import { useLifeGate } from './life/hooks';
 
@@ -18,7 +19,7 @@ const POINTS = [
   { title: 'خصوصيتك أمانة', body: 'بياناتك داخل مؤسستك، بلا إعلانات ولا تتبّع.' },
 ] as const;
 
-export default function AuthSidePanel() {
+export default function AuthSidePanel({ art }: { art?: ReactNode } = {}) {
   /* ONE ambient group for the auth surface: the panel art drifts in
      depth layers while visible (IO + tab + RM gated) */
   const artGate = useLifeGate<HTMLDivElement>(0.4);
@@ -30,8 +31,8 @@ export default function AuthSidePanel() {
      * duplicated brand wordmark (the header already names the product)
      * are decoration; the list is content and is exposed again. */
     <aside className="w2-auth-panel">
-      <div className="w2-auth-panel-art" ref={artGate} aria-hidden="true">
-        <HeroArt className="w2-auth-panel-svg" />
+      <div className="w2-auth-panel-art" ref={art ? undefined : artGate} aria-hidden="true">
+        {art ?? <HeroArt className="w2-auth-panel-svg" />}
       </div>
       <p className="w2-auth-panel-brand" aria-hidden="true">
         أُلارا<i>.</i>

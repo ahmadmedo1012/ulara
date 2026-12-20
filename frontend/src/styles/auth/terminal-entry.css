@@ -1,0 +1,96 @@
+/* Login only. The Terminal atlas frames the existing controls and side panel. */
+.p369 .auth-terminal {
+  position: relative;
+  isolation: isolate;
+  --auth-atlas-ink: color-mix(in srgb, var(--terminal-petrol) 10%, transparent);
+}
+:root[data-theme='dark'] .p369 .auth-terminal {
+  --auth-atlas-ink: color-mix(in srgb, var(--terminal-white) 14%, transparent);
+}
+.p369 .auth-terminal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at top, color-mix(in srgb, var(--terminal-lime) 14%, transparent), transparent 64%),
+    linear-gradient(90deg, var(--auth-atlas-ink) 1px, transparent 1px),
+    linear-gradient(var(--auth-atlas-ink) 1px, transparent 1px);
+  background-size: auto, 56px 56px, 56px 56px;
+  mask-image: linear-gradient(black, transparent 80%);
+}
+.p369 .auth-terminal .auth-card {
+  background: var(--bg);
+  isolation: isolate;
+  animation: none;
+}
+.p369 .auth-terminal .auth-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: min(14rem, 36%);
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 82% 0, color-mix(in srgb, var(--terminal-lime) 18%, transparent), transparent 74%),
+    linear-gradient(90deg, var(--auth-atlas-ink) 1px, transparent 1px);
+  background-size: auto, 44px 100%;
+  mask-image: linear-gradient(black, transparent);
+}
+.p369:has(.auth-terminal) .p369-nav .w369-btn-primary {
+  /* Re-pair the existing public CTA's legacy tokens on this route only. */
+  --w-amber: var(--terminal-lime);
+  --w-amber-deep: var(--terminal-lime);
+  --w-ink-on-amber: var(--terminal-petrol);
+  border-radius: var(--terminal-radius-control);
+}
+.p369 .auth-terminal .auth-form-header::before {
+  inline-size: clamp(3rem, 12vw, 7rem);
+  border-radius: 0;
+  block-size: 2px;
+  transform-origin: right;
+}
+/* Keep the primary control visible on ordinary short screens without
+   touching focus targets or the reserved validation-message height. */
+@media (min-width: 1280px) and (max-height: 760px) {
+  .p369 .auth-terminal .auth-center { padding-block-start: var(--sp-8); }
+}
+.p369 .auth-terminal .auth-form { row-gap: var(--sp-3); }
+.p369 .auth-terminal .auth-cells { row-gap: var(--sp-2); }
+.p369 .auth-terminal .auth-cell-control { row-gap: var(--sp-1); }
+:root .p369 .auth-terminal .w2-auth-panel-art {
+  position: relative;
+  border: 1px solid var(--terminal-hairline-strong);
+  border-radius: var(--terminal-radius-card);
+  background: var(--terminal-petrol);
+  overflow: clip;
+  opacity: 1;
+}
+.p369 .auth-terminal .w2-auth-panel-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--terminal-white) 11%, transparent) 1px, transparent 1px), linear-gradient(color-mix(in srgb, var(--terminal-white) 11%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.p369 .auth-terminal .auth-campus-atlas { display: block; inline-size: 100%; block-size: auto; }
+.auth-atlas-buildings { stroke: color-mix(in srgb, var(--terminal-white) 56%, transparent); }
+.auth-atlas-path { stroke: var(--terminal-lime); stroke-width: 1.5; }
+.auth-atlas-stations { fill: var(--terminal-white); font: 600 .94rem var(--terminal-font-sans); }
+.auth-atlas-stations circle { fill: var(--terminal-lime); }
+@media (prefers-reduced-motion: no-preference) {
+  .p369 .auth-terminal .auth-card:not(:focus-within) { animation: terminal-auth-arrival var(--motion-duration-terminal-media) var(--motion-ease-terminal-enter); }
+  .p369 .auth-terminal .auth-form-header::before { animation: terminal-auth-rule var(--motion-duration-terminal-panel) var(--motion-ease-terminal-enter); }
+  .auth-atlas-path { animation: terminal-auth-atlas var(--motion-duration-terminal-panel) var(--motion-ease-terminal-enter); }
+  @keyframes terminal-auth-atlas { from { stroke-dasharray: .1 1; } to { stroke-dasharray: 1 0; } }
+  @keyframes terminal-auth-arrival { from { translate: 0 .65rem; } to { translate: none; } }
+  @keyframes terminal-auth-rule { from { transform: scaleX(.14); } to { transform: scaleX(1); } }
+}
+@media (forced-colors: active) {
+  .auth-atlas-buildings, .auth-atlas-path { stroke: CanvasText; }
+  .auth-atlas-stations, .auth-atlas-stations circle { fill: CanvasText; }
+  .p369 .auth-terminal::before, .p369 .auth-terminal .auth-card::before, .p369 .auth-terminal .w2-auth-panel-art::after { background: none; }
+}

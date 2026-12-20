@@ -9,15 +9,9 @@
  * integration pass (that file is NOT touched here).
  *
  * Contract:
- *  · paper ground — the theme-aware page token `var(--bg)` (tokens.css
- *    §3: --bg IS the page ground / paper; the no-flash theme script in
- *    index.html has already pinned data-theme before this paints).
- *  · ONE mark: <Logo variant="mark" size={96} tone="auto" live /> —
- *    the loading mark: the U fills as one stroke, the gold star pops in
- *    and breathes, then it eases out and repeats. Reduced motion: the
- *    static, filled mark. The
- *    real R323 Logo (frontend/src/brand/Logo.tsx) carries `data-logo`
- *    on its root svg itself — the overlap audit counts it there.
+ *  · Petrol drafting ground carries through from the static boot plate.
+ *  · ONE mark, with the existing live U-fill and star beat. Under reduced
+ *    motion the mark is static. The Logo owns its root data-logo attribute.
  *  · The root carries data-fullscreen-layer="splash".
  *  · Exit: when the phase reports ready (or a skip gesture arrives)
  *    the layer fades ≤250 ms (var(--t-fast), killed by the global
@@ -93,13 +87,17 @@ export function Splash() {
       role="status"
       aria-label="جارٍ تهيئة أُلارا"
     >
-      <Logo
-        variant="mark"
-        size={96}
-        tone="auto"
-        live={!snap.reducedMotion}
-        className="mdk-splash-logo"
-      />
+      <div className="mdk-splash-frame">
+        <Logo
+          variant="mark"
+          size={96}
+          tone="auto"
+          live={!snap.reducedMotion}
+          className="mdk-splash-logo"
+        />
+        <div className="mdk-splash-caption" aria-hidden="true">تهيئة مساحة أُلارا</div>
+        <span className="mdk-splash-register" aria-hidden="true" />
+      </div>
     </div>
   );
 }

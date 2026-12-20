@@ -718,28 +718,54 @@ html.ula-scroll-locked { overflow: hidden; }
   display: flex;
   align-items: center;
   justify-content: center;
-  /* --bg IS the paper: the theme-aware page ground (dark remaps it).
-     r392 (T5): the cover moment wears the warm world instead of a flat
-     plate — the hero veil's two glows behind the live mark (the same
-     atmosphere the shell grain rides). Images drop cleanly under
-     forced-colors; the opaque --bg cover seat itself is untouched. */
-  background-color: var(--bg);
+  background-color: var(--terminal-petrol);
+  --splash-grid: color-mix(in srgb, var(--terminal-white) 5%, transparent);
+  --mark-star: var(--terminal-lime);
   background-image:
-    radial-gradient(60vw 44vh at 86% -4%, color-mix(in oklch, var(--c-peach-bg) 30%, transparent), transparent 72%),
-    radial-gradient(48vw 38vh at 8% 106%, color-mix(in oklch, var(--c-lavender-bg) 22%, transparent), transparent 70%);
-  color: var(--text-strong);
-  /* r390 (B1-3) — section-scoped beat compression (§6, no global token
-     drift): the U-fill/star-pop beat lands at ~0.94s of a 2s loop (was
-     1.6s of the 3.4s art rung), so the blocking entrance drops 2.25s →
-     ~1.3s and the first screen keeps its ≤3s understand-and-act budget.
-     The global `--motion-duration-brand-loop` art rung stays 3400ms. */
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--terminal-lime) 10%, transparent), transparent 60%),
+    linear-gradient(90deg, var(--splash-grid) 1px, transparent 1px),
+    linear-gradient(var(--splash-grid) 1px, transparent 1px);
+  background-position: center;
+  background-size: auto, 64px 64px, 64px 64px;
+  color: var(--terminal-white);
+  /* Existing U-fill/star beat stays at ~0.94s of the 2s scoped loop. */
   --motion-duration-brand-loop: 2000ms;
 }
-[data-theme='dark'] .mdk-splash {
-  /* dark is re-authored on the ink tints, not inverted (the r389 law). */
-  background-image:
-    radial-gradient(60vw 44vh at 86% -4%, color-mix(in oklch, var(--c-peach-ink) 10%, transparent), transparent 72%),
-    radial-gradient(48vw 38vh at 8% 106%, color-mix(in oklch, var(--c-lavender-ink) 8%, transparent), transparent 70%);
+.mdk-splash-frame {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
+  inline-size: min(calc(100% - 48px), 18rem);
+  padding-block: var(--sp-8) var(--sp-6);
+  border-block: 1px solid color-mix(in srgb, var(--terminal-white) 28%, transparent);
+}
+.mdk-splash-frame::before, .mdk-splash-frame::after {
+  content: '+';
+  position: absolute;
+  inset-block-start: -.85em;
+  color: var(--terminal-lime);
+  font-family: var(--terminal-font-mono);
+}
+.mdk-splash-frame::before { inset-inline-start: 0; }
+.mdk-splash-frame::after { inset-inline-end: 0; }
+.mdk-splash-caption { color: var(--terminal-white); font-size: var(--fs-body); }
+.mdk-splash-register {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: -1px;
+  block-size: 2px;
+  inline-size: 22%;
+  background: var(--terminal-lime);
+  transform-origin: right;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mdk-splash-register { animation: mdk-splash-register var(--motion-duration-terminal-panel) var(--motion-ease-terminal-enter) both; }
+  @keyframes mdk-splash-register { from { transform: scaleX(.16); } to { transform: scaleX(1); } }
+}
+@media (forced-colors: active) {
+  .mdk-splash { color: CanvasText; background: Canvas; }
+  .mdk-splash-frame { border-color: CanvasText; }
 }
 /* The ≤250 ms exit: the component flips data-exiting, plays the fade,
    unmounts itself, then calls splashExited() to free the seat. */
