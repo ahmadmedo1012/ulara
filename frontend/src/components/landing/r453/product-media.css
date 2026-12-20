@@ -5,7 +5,7 @@
   min-inline-size: 0;
   overflow: clip;
   border-radius: var(--terminal-radius-media, 12px);
-  background: var(--terminal-dirty, #f0f0f0);
+  background: var(--terminal-dirty);
 }
 
 .terminal-product-media img {
