@@ -75,6 +75,23 @@ describe('filterColleges', () => {
     expect(eng.items[0]?.nameEn).toContain('Engineering');
   });
 
+  it('can distinguish same-name colleges by the city that the directory displays', () => {
+    const sameName = [
+      { name: 'كلية التربية', nameEn: 'Education', city: 'المركز' },
+      { name: 'كلية التربية', nameEn: 'Education', city: 'الواحة' },
+    ];
+    expect(filterColleges(sameName, { query: 'التربيه' }).items).toEqual(sameName);
+    for (const query of ['الواحه', 'التربيه الواحه', 'EDUCATION الواحه']) {
+      expect(filterColleges(sameName, { query }).items).toEqual([sameName[1]]);
+    }
+  });
+
+  it('does not match a city the directory does not display on a unique name', () => {
+    const unique = [{ name: 'كلية العلوم', nameEn: 'Science', city: 'الواحة' }];
+    expect(filterColleges(unique, { query: 'الواحه' }).total).toBe(0);
+    expect(filterColleges(unique, { query: 'Science' }).items).toEqual(unique);
+  });
+
   it('returns zero total when query matches nothing', () => {
     const out = filterColleges(colleges, { query: 'xyzzy' });
     expect(out.total).toBe(0);

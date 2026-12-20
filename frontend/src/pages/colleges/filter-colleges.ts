@@ -2,9 +2,9 @@
  * filterColleges — pure, synchronous query filter for the gallery.
  *
  * Phase Ω (identity purity): the campus dimension is retired — the
- * platform has no campuses, and faculties are grouped by nothing but
- * their institution. What survives is the honest query filter (the
- * canonical Arabic/English fold).
+ * platform has no campuses, and faculties are grouped by institution.
+ * Search uses the rendered names and any visible city that distinguishes
+ * same-name rows, with the canonical Arabic/English fold.
  *
  * No DOM, no network, no React. Trivially testable in isolation.
  */
@@ -39,7 +39,18 @@ const normalizeQuery = normalizeArabicSearch;
 export type FilterableCollege = {
   name: string;
   nameEn?: string | null;
+  city?: string | null;
 };
+
+export function duplicateFacultyNames(rows: readonly { name: string }[]) {
+  const seen = new Set<string>();
+  const repeated = new Set<string>();
+  for (const { name } of rows) {
+    if (seen.has(name)) repeated.add(name);
+    seen.add(name);
+  }
+  return repeated;
+}
 
 /**
  * Filter colleges by the search query.
@@ -57,10 +68,16 @@ export function filterColleges<T extends FilterableCollege>(
   if (!trimmedQuery) return { items: [...list], total: list.length };
 
   const queryAr = normalizeQuery(trimmedQuery); // one canonical fold covers both scripts
+  const sharedNames = duplicateFacultyNames(list);
   const survivors: T[] = [];
   for (const c of list) {
-    const arHit = normalizeQuery(c.name).includes(queryAr);
-    const enHit = c.nameEn ? normalizeQuery(c.nameEn).includes(queryAr) : false;
+    // A city is searchable only when the directory renders it to
+    // distinguish same-name faculties. Do not match unshown metadata.
+    const shownCity = sharedNames.has(c.name) ? c.city : null;
+    const arHit = normalizeQuery(shownCity ? `${c.name} ${shownCity}` : c.name).includes(queryAr);
+    const enHit = c.nameEn
+      ? normalizeQuery(shownCity ? `${c.nameEn} ${shownCity}` : c.nameEn).includes(queryAr)
+      : false;
     if (arHit || enHit) survivors.push(c);
   }
   return { items: survivors, total: survivors.length };

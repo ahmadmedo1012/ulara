@@ -25,7 +25,7 @@ import { PageFrame, PageHeader, RowList, RowItem, FilterBar } from '../../compon
 import { api, unwrap } from '../../lib/api';
 import { formatDateTimeAr, countAr, isDataUnavailableError } from '../../lib/format';
 import { formatNum } from '../../utils/numbers';
-import { filterColleges } from './filter-colleges';
+import { duplicateFacultyNames, filterColleges } from './filter-colleges';
 import { useUrlQueryState } from '../../hooks/useUrlQueryState';
 import { useAuthStore, type AcademicPosition } from '../../stores/auth.store';
 /* c3-W6 (K-I extension): the guest drawing-sheet chrome (fixed frame +
@@ -61,18 +61,6 @@ interface CollegeListItem {
   studentCount: number;
   teacherCount: number;
   courseCount: number;
-}
-
-/** Same-name faculties can be distinct campuses. Add a location only
- * where the name alone does not identify a row. */
-function duplicateFacultyNames(rows: readonly { name: string }[]) {
-  const seen = new Set<string>();
-  const repeated = new Set<string>();
-  for (const { name } of rows) {
-    if (seen.has(name)) repeated.add(name);
-    seen.add(name);
-  }
-  return repeated;
 }
 
 interface UserMini {
@@ -391,7 +379,7 @@ export function CollegesIndexPage() {
               التمرير حتى تبقى التصفية مرئية في القائمة الطويلة. */}
           <FilterBar
             sticky
-            search={{ value: state.query, onChange: setQuery, placeholder: 'ابحث عن كلّيّة…' }}
+            search={{ value: state.query, onChange: setQuery, placeholder: 'ابحث بالاسم أو المدينة الظاهرة…' }}
             trailing={hasActiveFilters ? (
               <button type="button" className="gallery-clear" onClick={clear}>
                 <Icon icon={X} size={16} />
