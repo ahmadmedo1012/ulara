@@ -311,7 +311,8 @@ html:has(.terminal-home) { font-size: 100%; }
 .tl-footer-fine-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 1023px) {
-  .tl-header { inset-block-start: 33px; min-block-size: 64px; padding: 9px 16px; max-inline-size: 39rem; }
+  .tl-header { inset-block-start: 33px; min-block-size: 64px; padding: 9px 16px; max-inline-size: 39rem; flex-wrap: wrap; }
+  .tl-header .tl-menu-trigger { flex: none; }
   .tl-topnav, .tl-header-actions { display: none; }
   .tl-menu-trigger, .tl-header .tl-mobile-cta { display: inline-flex; }
   .tl-hero-coordinate { inset-block-start: calc(33px + 64px + 26px); }
