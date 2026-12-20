@@ -1,14 +1,17 @@
-# DESIGN-MOBILE — the mobile design law (r396)
+# DESIGN-MOBILE: the native design law
 
 The app's one grammar. Every screen is built from these seats; a screen that
 invents its own recipe is a bug, not a style choice. Laws are binding on new
 work and on review. Where a law and a screen disagree, the law wins and the
 screen is re-keyed.
 
-**Sources of truth, in order:** `shared/design-tokens.json` → the generated
-`src/design/tokens.generated.ts` → `src/design/{semantic,type,theme}.ts` →
-`src/motion/**` + `src/haptics.ts` → `src/components/ui/**`. `CONTRACTS.md`
-describes how to *use* them; this file describes *what they are*.
+**Sources of truth:** [`shared/design-tokens.json`](../../../shared/design-tokens.json)
+for the palette, the generated `src/design/tokens.generated.ts`, then the
+runtime bindings in `src/design/tokens.ts`, `src/design/semantic.ts` and
+`src/design/theme.tsx`. Use `src/brand/world.ts`, `src/design/fonts.ts` and
+`src/components/ui/text.tsx` for native typography. `src/motion/**`,
+`src/haptics.ts` and `src/components/ui/**` own runtime behavior. See
+[`CONTRACTS.md`](CONTRACTS.md) for usage.
 
 ---
 
@@ -16,21 +19,21 @@ describes how to *use* them; this file describes *what they are*.
 
 | role | seat | rule |
 |---|---|---|
-| page ground | `palette.bg` | cream `#FBF6EC` light · night indigo `#14122B` dark. Never a literal. |
-| card / sheet | `palette.surface` | one surface step + a hairline frame + the canon shadow tier. |
-| sunken well | `palette.surfaceHover` | inset fields, progress tracks. |
-| ink | `text` / `textSecondary` / `textMuted` / `textFaint` | four tiers; body copy never below `textMuted`. |
-| accent | `palette.accent` | ONE accented element per screen. Indigo light, cream dark. It is the brand action, not decoration. |
-| reward | `palette.gold` (`goldInk` for text) | the amber signal — mastery, milestones. One per screen at most. |
-| feedback | `statusTones.*` (`fill`/`soft`/`ink`) | success mint · warning yellow · danger rose · info sky · social lavender. Feedback is never an accent. |
+| page ground | `palette.bg` | white `#FFFFFF` in light, Petrol `#052424` in dark. Use the token. |
+| card / sheet | `palette.surface` | Use the semantic surface and the primitive's separation rule. |
+| sunken well | `palette.surfaceHover` | Inset fields and progress tracks. |
+| ink | `text` / `textSecondary` / `textMuted` / `textFaint` | Readable text tiers on the current ground. |
+| accent | `palette.accent` | Lime `#ABFF02` in both themes for primary action, paired with Petrol `accentFg`. Use `accentInk`, not the fill, for text and small indicators on the theme ground. |
+| legacy reward seat | `palette.gold` / `goldInk` | Historical names, not a second amber brand accent. Use the ink role for text. |
+| feedback | `statusTones` or the `semanticColorsFor` seats | Use the semantic success, warning, danger and information tones with text or an icon. Warning/feedback tint is not the Lime action. |
 
-**Contrast (measured, `src/design/contrast.test.ts`):** body text ≥ 4.5:1 on
-`bg`, `surface` and `surfaceHover`; icons and UI strokes ≥ 3:1; chip text rides
-`deep` in light and `ink` in dark. The suite computes WCAG relative luminance
-from the **generated** tokens, so a token change that breaks AA fails the gate.
-One honest near-miss stays pinned: canon gold ink on the cream *ground* is
-4.41:1 — gold text is painted on cards (4.75:1), on paper it is an
-icon/fill tier only.
+The web alias `--w-amber` names an old action seat and resolves to Lime today.
+It does not define a native color or a warning tone. The shared generation
+check and `src/design/web-parity.test.ts` pin that separation.
+
+**Contrast gate (`src/design/contrast.test.ts`):** body text and status-chip
+text ≥ 4.5:1; status icons and the accent indicator seat ≥ 3:1. The test uses
+the runtime palette and checks `goldInk` on both card and page grounds.
 
 **Shadows:** depth = surface step + hairline + the soft shadow tier
 (`Card`). Gradients are not used. (This re-keys the retired "no shadows" line:
@@ -48,16 +51,16 @@ derived from the *effective* theme, never the device scheme.
 
 | variant | size / line-height | face |
 |---|---|---|
-| display | 40 / 54 | Baloo Bhaijaan 2 (brand moments only) |
-| h1 | 32 / 44 | Readex Pro Bold |
-| h2 | 26 / 36 | Readex Pro SemiBold |
-| h3 | 21 / 29 | Readex Pro SemiBold |
-| h4 | 18 / 25 | Readex Pro SemiBold |
-| bodyLg | 16 / 24 | Readex Pro Regular |
-| body | 14 / 21 | Readex Pro Regular (≥1.5 leading floor) |
-| sm | 12 / 18 | Readex Pro Regular |
-| xs | 11 / 16 | Readex Pro Regular |
-| mono | 14 / 20 · monoSm 11 / 16 | Geist Mono (drafting labels, codes, LTR islands) |
+| display | 44 / 57 | IBM Plex Sans Arabic, display weight |
+| h1 | 34 / 44 | IBM Plex Sans Arabic, display weight |
+| h2 | 28 / 38 | IBM Plex Sans Arabic, display weight |
+| h3 | 28 / 39 | IBM Plex Sans Arabic, display weight |
+| h4 | 22 / 32 | IBM Plex Sans Arabic, display weight |
+| bodyLg | 19 / 32 | IBM Plex Sans Arabic |
+| body | 16 / 29 | IBM Plex Sans Arabic |
+| sm | 13 / 22 | IBM Plex Sans Arabic |
+| xs | 12 / 18 | IBM Plex Sans Arabic, metadata only |
+| mono | 16 / 24 · monoSm 12 / 18 | Geist Mono for Latin drafting labels, codes and LTR islands |
 
 Laws:
 - Hierarchy is weight + size rung. **No tracking, no uppercase** (Arabic).

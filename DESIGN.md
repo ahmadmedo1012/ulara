@@ -1,11 +1,55 @@
-# ULARA WORLD DESIGN SYSTEM — v1 «الورق والحبر والكهرمان»
+# ULARA design system
 
-> **The single active authority (world lane 1).** One visual system across
-> the whole product — public site, authenticated shell, every role family,
-> `/__design`, print/PDF. Source of truth:
-> `frontend/src/styles/tokens/world-contract.css` (byte-identical in all
-> four world lanes). This section supersedes every era section below it
-> (r305…r398); they remain as history.
+## Current contract: Petrol and Lime
+
+The product palette comes from [`shared/design-tokens.json`](shared/design-tokens.json).
+Run `npm run tokens:build` after changing that source and `npm run tokens:check`
+to check the committed web and Expo outputs. Do not edit generated files by hand.
+
+| Role | Light | Dark |
+| --- | --- | --- |
+| Page ground | White `#FFFFFF` | Petrol `#052424` |
+| Primary text | Petrol `#052424` | White `#FFFFFF` |
+| Primary action fill | Lime `#ABFF02` | Lime `#ABFF02` |
+| Text on the Lime action | Petrol `#052424` | Petrol `#052424` |
+| Focus on the page ground | Petrol | Lime |
+| Warning ink on its warning tint | `#722C15` | `#FFAE93` |
+
+- The authenticated rail uses Petrol in both themes. Public chapters may also
+  deliberately use a Petrol surface in light mode. Use the surface's own ink
+  and focus roles, not just the page theme's default.
+- Orange `#FB6B3C` is a warning signal, not a brand action or a text color on
+  every surface. Feedback uses its semantic tone plus text, shape or icon.
+- On the web, `--terminal-*` names describe the semantic roles. The World
+  contract adapts older `--w-*` names. Despite their names, `--w-amber` and
+  `--w-amber-bright` are both aliases for `--terminal-action`, the Lime fill.
+  `--w-amber-deep` and `--w-amber-soft` remain warning ink and warning tint.
+  Use the explicit action or warning role for new work.
+- On Expo, use `src/design/tokens.ts` and `src/design/semantic.ts` rather than
+  the web aliases. The generated palette is shared; the native component roles
+  and layout are not copies of CSS. See the
+  [native design law](apps/mobile/docs/DESIGN-MOBILE.md).
+- Web typography uses the Terminal stacks: Geist for Latin, IBM Plex Sans
+  Arabic for Arabic, and Geist Mono for Latin identifiers and technical
+  metadata. Authenticated headings and editorial aliases use that same
+  Arabic-capable stack. Expo registers IBM Plex Sans Arabic in its display and
+  body slots and Geist Mono for Latin metadata. Keep Arabic untracked, preserve
+  joined shaping, use comfortable line height, and isolate genuinely LTR
+  identifiers semantically. Do not animate Arabic letter by letter.
+- Keep the existing Web World/LIFE and native motion contracts. Reduced motion
+  retains all content and controls; transitions never determine whether a
+  control is visible to keyboard users. Forced-colors selection and focus must
+  remain distinguishable without the normal themed fill.
+
+Web source order for the shared foundation is recorded in
+[`frontend/src/main.tsx`](frontend/src/main.tsx): generated palette, Terminal
+material, World and LIFE contracts plus aliases, shared sheets, then the World
+capstone. Shell-specific component styles load with `AppShell`.
+
+## Earlier design rounds
+
+The sections below are historical records. Their alternate palettes, font
+assignments and component measurements do not override this current contract.
 
 ## The canon (contract v1)
 
@@ -73,7 +117,7 @@ entry chain: layers.css → fonts.css → tokens.generated.css → tokens.css
 
 > **أُلارا** — منصّة تعليم ذكي مستقلّة عربية-أولًا · the design canon as it ships in code.
 >
-> **The single active authority (r397).** One visual system across the whole product — The Ulara Experience (`/`), the public & auth surfaces, the authenticated shell, every role page family, transactional email, PWA/OG assets, and `apps/mobile`.
+> **Historical r397 authority.** One visual system across the whole product — The Ulara Experience (`/`), the public & auth surfaces, the authenticated shell, every role page family, transactional email, PWA/OG assets, and `apps/mobile`.
 >
 > **Palette (WCAG AA verified in `docs/redesign/r397/CONTRAST.md`):**
 > - **Light ("Paper"):** ground `#F3F1E9` over white cards, engraved ink `#121212` (16.6:1, AAA), secondary `#5E5649` (6.40:1), hairline `#D8D1C2`, structural `#C6BCA8`, ONE imperial **crimson** signal `#C82924` (5.53:1 on white / 4.89:1 on paper — AA as text and as a fill with white labels), engraved **gold** `#AE9C74` (ornament/icon tier; text-safe achievement gold `#7A5600`), learning tracks sky `#135D94` / mint `#116938` / institution `#7A5600` as the only other text-safe hues.
@@ -435,7 +479,7 @@ It does **not** supersede the hard contracts: accessibility, honest copy, CSP, t
 funnel pins, and the no-proprietary-assets rule stand exactly as before. Measured
 basis: `audits/evidence/r313/` (live reference census + production baseline; 3 match /
 55 mismatch at base). The complete per-item ledger with commits and evidence:
-[`docs/redesign/r313/OVERRIDE-LEDGER.md`](docs/redesign/r313/OVERRIDE-LEDGER.md).
+`docs/redesign/r313/OVERRIDE-LEDGER.md` (retired historical record).
 
 **The override ledger** (old → new, one line per item):
 
@@ -471,7 +515,7 @@ basis: `audits/evidence/r313/` (live reference census + production baseline; 3 m
 - **D14** footer → **3 columns + inspection lens** (r 99.09 / pulse 104.04).
 - **D15** cookie banner — **intentionally omitted** (Ulara sets no tracking
   cookies; a consent banner would be dishonest copy — see
-  [`docs/redesign/r313/NOTES-D15.md`](docs/redesign/r313/NOTES-D15.md)).
+  `docs/redesign/r313/NOTES-D15.md`, a retired historical record).
 - **D16** all authenticated app surfaces re-skinned to the ds grammar (square
   chips/controls, hairline row rules `#E0E0DA`, structural seams `#B3B3AF`, flat
   tiles, mono headers).
