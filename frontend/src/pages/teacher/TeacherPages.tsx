@@ -59,7 +59,8 @@ import { tripoliWeekday } from '../../lib/calendar';
 import { validatePdfFile, pdfUploadErrorMessage } from '../../lib/pdfUpload';
 import ResearchReviewPage from './ResearchReviewPage';
 import { bidi, formatDate, formatNum, formatPct1, formatPctValue } from '../../utils/numbers';
-import '../../styles/teacher/ds-core.css'; // R305 DS: §0 hr- primitives + §A tqd- deltas (mounted via .hr-scope)
+import '../../styles/teacher/ds-core.css';
+import '../../styles/teacher/attendance-workspace.css'; // R305 DS: §0 hr- primitives + §A tqd- deltas (mounted via .hr-scope)
 import '../../styles/training.css'; // shared .filter-pill family (RosterSortControl sort pills on /teacher/grades + /students)
 /* R341 D8 — the [nn] section-index register (.w11-idx, inner.css §W11):
  * the same gutter grammar the teacher dashboard's Card titles and the
@@ -473,7 +474,7 @@ export function AttendancePage() {
      record); the restating first half retired. */
   if (offsQ.isPending) {
     return (
-      <div className="page">
+      <div className="page teacher-attendance-workspace">
         <PageHeader icon={UserCheck}
           title="الحضور والغياب"
           subtitle="سجلّ واحد لكلّ تاريخ."
@@ -485,7 +486,7 @@ export function AttendancePage() {
   }
   if (offsQ.isError) {
     return (
-      <div className="page">
+      <div className="page teacher-attendance-workspace">
         <PageHeader icon={UserCheck}
           title="الحضور والغياب"
           subtitle="سجلّ واحد لكلّ تاريخ."
@@ -520,7 +521,7 @@ export function AttendancePage() {
   return (
     /* R305 DS: .hr-scope declares the ember tokens + §A tqd- deltas. */
     <div className="hr-scope">
-    <div className="page">
+    <div className="page teacher-attendance-workspace">
       <PageHeader icon={UserCheck}
         title="الحضور والغياب"
         subtitle="سجلّ واحد لكلّ تاريخ."
@@ -533,7 +534,7 @@ export function AttendancePage() {
              * R341 D8 — re-keyed to the accent register (.btn.accent,
              * the pattern-library primary voice the rebuilt pages
              * speak; the hr-cta ember ring stays). */
-            className="btn accent hr-cta"
+            className="btn primary"
             onClick={onSave}
             disabled={!effectiveOfferingId || students.length === 0 || record.isPending}
           >
@@ -609,7 +610,7 @@ export function AttendancePage() {
         )}
       </SheetSection>
 
-      <div className="grid-2-1">
+      <div className="grid-2-1 attendance-records">
         <SheetSection
           title={offering ? `طلاب ${offering.course.name}` : 'الطلاب'}
           pad="tight"
@@ -731,7 +732,7 @@ export function AttendancePage() {
                   data color rides the sky info family (brand rule: the
                   royal accent is the primary signal, not a data series). */}
               <div className={`tpg-att-stat${counts.e === 0 ? ' is-dim' : ''}`}>
-                <ProgressBar value={counts.total > 0 ? Math.round((counts.e / counts.total) * 100) : 0} label={`بعذر (${counts.e})`} color="var(--info)" />
+                <ProgressBar value={counts.total > 0 ? Math.round((counts.e / counts.total) * 100) : 0} label={`بعذر (${counts.e})`} color="var(--terminal-secondary)" />
               </div>
             </div>
           )}

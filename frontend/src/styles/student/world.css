@@ -216,17 +216,17 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
   background: var(--w-paper-3);
 }
 .content-inner .rs-loan-due-fill { border-radius: var(--w-r-pill); }
-.content-inner .r305c-continue.r305s-next {
+:root[data-theme='dark'] .content-inner .r305s-next {
   background: var(--w-surface);
   border-color: var(--w-line) var(--w-line) var(--w-line) transparent;
   border-inline-start-color: var(--w-amber);
-  border-radius: var(--w-r-md);
 }
-:root[data-theme='dark'] .content-inner .r305s-next,
+.content-inner .r305c-continue.r305s-next,
 :root[data-theme='dark'] .content-inner .r305c-continue.r305s-next {
-  background: var(--w-surface);
-  border-color: var(--w-line) var(--w-line) var(--w-line) transparent;
-  border-inline-start-color: var(--w-amber);
+  background: var(--terminal-panel);
+  border-color: var(--terminal-hairline-strong);
+  border-inline-start-color: var(--terminal-focus);
+  border-radius: var(--w-r-md);
 }
 .content-inner .btn.danger {
   background: var(--w-danger);
@@ -449,8 +449,7 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
   transform: scaleX(var(--fill-scale, 0));
   transform-origin: right center;
   border-radius: var(--w-r-pill);
-  background: linear-gradient(90deg, var(--w-amber-deep), var(--w-amber));
-  box-shadow: inset 0 -1px 0 color-mix(in srgb, black 12%, transparent);
+  background: var(--terminal-focus);
   transition: transform var(--w-dur-slow) var(--w-ease-out);
 }
 

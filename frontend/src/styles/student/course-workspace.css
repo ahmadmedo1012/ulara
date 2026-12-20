@@ -1,0 +1,23 @@
+/* The course workspace gives the roster and its actions the first view. */
+.student-course-workspace .pf-page-header {
+  padding-block: var(--w-s4);
+  border-block-end: 1px solid var(--terminal-hairline-strong);
+}
+
+.student-course-workspace .pf-page-header .pf-eyebrow { color: var(--terminal-secondary); }
+
+.course-work-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--w-s2);
+}
+
+.course-work-links .btn {
+  min-block-size: var(--w-touch);
+  border: 1px solid var(--terminal-hairline-strong);
+}
+
+.student-course-workspace section[id^='course-'] {
+  scroll-margin-block-start: var(--w-s9);
+  min-inline-size: 0;
+}

@@ -67,27 +67,11 @@
   }
   .r305c-note > span:first-child { flex-shrink: 0; margin-block-start: var(--sp-0-5); }
 
-  /* ── 3 · Course detail (/student/courses/:offeringId) ─────────────
-     The continue strip — the page's ONE next action. The frozen tint
-     wash (course identity) is replaced by the foundation's restrained
-     copper rail (.r305s-next): the accent edge + wash mark the action;
-     the course tint survives where identity belongs — the progress
-     fill and the curriculum rows. The doubled class specificity here
-     (page anchor + later sheet) is what lets this override both the
-     light and the [data-theme="dark"] tint recipes of student.css. */
+  /* Course detail: the next action has one edge, not a tinted wash. */
   .r305c-continue.r305s-next {
-    background: color-mix(in srgb, var(--accent) 7%, var(--surface));
-    border-inline-start-color: var(--accent);
-    border-block-start-color: color-mix(in srgb, var(--accent) 22%, var(--rule));
-    border-inline-end-color: color-mix(in srgb, var(--accent) 22%, var(--rule));
-    border-block-end-color: color-mix(in srgb, var(--accent) 22%, var(--rule));
-  }
-  [data-theme="dark"] .r305c-continue.r305s-next {
-    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-    border-inline-start-color: var(--accent);
-    border-block-start-color: color-mix(in srgb, var(--accent) 35%, var(--rule));
-    border-inline-end-color: color-mix(in srgb, var(--accent) 35%, var(--rule));
-    border-block-end-color: color-mix(in srgb, var(--accent) 35%, var(--rule));
+    background: var(--terminal-panel);
+    border-color: var(--terminal-hairline-strong);
+    border-inline-start-color: var(--terminal-focus);
   }
   /* The strip's micro-label classifies the moment (next step / done /
      plan) — the eyebrow opens the progress column. */

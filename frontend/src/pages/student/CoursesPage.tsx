@@ -44,6 +44,7 @@ import { formatDate } from '../../utils/numbers';
  * two carry the reference primitives and the page-scoped refinements. */
 import '../../styles/student/ds-core.css';
 import '../../styles/student/ds-courses.css';
+import '../../styles/student/course-workspace.css';
 /* R319 (c3-S1): the sheet system — the §B2 component anatomy (loaded
  * by every student page that renders the kit) + this family's own
  * harmonics (thumb-card hairline re-seat, the row progress seat). */
@@ -222,45 +223,12 @@ export default function StudentCoursesPage() {
   ];
 
   return (
-    <div className="r319s-page">
+    <div className="r319s-page student-course-workspace">
     <PageFrame width="default">
       <PageHeader icon={BookOpen}
-        eyebrow="طلاب الجامعة"
+        eyebrow="التعلّم الجامعي"
         title="مقرّراتي الدراسية"
         description="جميع المقرّرات التي سجّلت فيها هذا الفصل، مع تقدّمك في كل واحد منها."
-      />
-
-      {/* R359 (final sweep) — the KPI band: the same counts object the
-          old one-line summary read (total · done · active · attention),
-          now in the dimension-string register. Every numeral derives
-          from the live enrollments payload; pending or failed renders the honest
-          «—» empty cell (the band is its own loading mirror). */}
-      <KpiBand
-        items={[
-          {
-            label: 'مقرّرات مسجَّلة هذا الفصل',
-            value: data?.length ?? 0,
-            empty: isPending || isError,
-          },
-          {
-            label: 'مكتملة',
-            value: counts.done,
-            empty: isPending || isError,
-          },
-          {
-            label: 'قيد التقدّم',
-            value: counts.active,
-            empty: isPending || isError,
-          },
-          {
-            /* world layer — the label shortened to the KPI register's
-               one-line seat (the 17-char form clipped to «بحاجة إلى …»
-               inside the card at every band; the reviewer census catch). */
-            label: 'تحتاج متابعة',
-            value: counts.attention,
-            empty: isPending || isError,
-          },
-        ]}
       />
 
       {(data?.length ?? 0) > 1 && (
@@ -316,6 +284,39 @@ export default function StudentCoursesPage() {
           />
         )}
       </SheetSection>
+
+      {/* R359 (final sweep) — the KPI band: the same counts object the
+          old one-line summary read (total · done · active · attention),
+          now in the dimension-string register. Every numeral derives
+          from the live enrollments payload; pending or failed renders the honest
+          «—» empty cell (the band is its own loading mirror). */}
+      <KpiBand
+        items={[
+          {
+            label: 'مقرّرات مسجَّلة هذا الفصل',
+            value: data?.length ?? 0,
+            empty: isPending || isError,
+          },
+          {
+            label: 'مكتملة',
+            value: counts.done,
+            empty: isPending || isError,
+          },
+          {
+            label: 'قيد التقدّم',
+            value: counts.active,
+            empty: isPending || isError,
+          },
+          {
+            /* world layer — the label shortened to the KPI register's
+               one-line seat (the 17-char form clipped to «بحاجة إلى …»
+               inside the card at every band; the reviewer census catch). */
+            label: 'تحتاج متابعة',
+            value: counts.attention,
+            empty: isPending || isError,
+          },
+        ]}
+      />
 
       <SheetSection
         index="02"

@@ -1,0 +1,28 @@
+/* Session form, roster, and totals use the same controls at every width. */
+.teacher-attendance-workspace .attendance-records > * { min-inline-size: 0; }
+
+.teacher-attendance-workspace .tpg-att-toggles .att-toggle:focus-visible {
+  outline: 2px solid var(--terminal-focus);
+  outline-offset: -2px;
+}
+
+@media (max-width: 768px) {
+  .teacher-attendance-workspace .tpg-att-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .teacher-attendance-workspace .tpg-att-toggles {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--w-s1);
+    border-radius: var(--w-r-md);
+  }
+
+  .teacher-attendance-workspace .tpg-att-toggles .att-toggle {
+    padding-inline: var(--w-s1);
+    min-inline-size: 0;
+  }
+}

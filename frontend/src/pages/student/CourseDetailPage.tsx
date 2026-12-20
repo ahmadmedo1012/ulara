@@ -33,6 +33,7 @@ import { courseTint, ASSIGNMENT_KIND_LABEL, MATERIAL_TYPE_LABEL, type Assignment
 /* R305-A5 (the reference): the shared student vocabulary + this family's sheet. */
 import '../../styles/student/ds-core.css';
 import '../../styles/student/ds-courses.css';
+import '../../styles/student/course-workspace.css';
 /* R319 (c3-S1): the sheet system — the §B2 component anatomy + this
  * family's own harmonics (r319-student-pages.css). */
 import '../../styles/student/pages.css';
@@ -149,7 +150,7 @@ export default function CourseDetailPage() {
 
   if (isPending) {
     return (
-      <div className="r319s-page">
+      <div className="r319s-page student-course-workspace">
       <PageFrame width="default">
         <Skeleton width={200} height={32} rounded="var(--r-md)" />
         {/* R305: the pending mirror keeps the rail's exact box (the
@@ -177,7 +178,7 @@ export default function CourseDetailPage() {
     // Page chrome + way back (audit 0-d P2 — the bare ErrorState had
     // no page wrapper and no route back to the courses list).
     return (
-      <div className="r319s-page">
+      <div className="r319s-page student-course-workspace">
       <PageFrame width="default">
         <Link to="/student/courses" className="btn ghost sm" style={{ alignSelf: 'flex-start' }}>
           <Icon icon={ChevronRight} size={16} />
@@ -330,7 +331,7 @@ export default function CourseDetailPage() {
   ];
 
   return (
-    <div className="r319s-page">
+    <div className="r319s-page student-course-workspace">
     <PageFrame width="default">
       {/* r403 (B2): the display:contents wrapper holds the ref the VT
           title hook reads — the header's own h1 carries the offering's
@@ -338,7 +339,7 @@ export default function CourseDetailPage() {
           course card's tag. Inert without a transition. */}
       <div ref={vtTitleRef} style={{ display: 'contents' }}>
       <PageHeader icon={NotebookText}
-        eyebrow="طلاب الجامعة"
+        eyebrow="التعلّم الجامعي"
         title={data.course.name}
         breadcrumbs={[
           { label: 'مقرّراتي الدراسية', to: '/student/courses' },
@@ -389,7 +390,7 @@ export default function CourseDetailPage() {
               previously froze at the final `lecProgress` while the number
               still counted up. Same rAF count-up, instant under reduced
               motion (useCountUp guards it). */}
-          <ProgressBar value={progressValue} showValue={false} ariaLabel="نسبة إكمال محاضرات المقرر" />
+          <ProgressBar value={progressValue} color="var(--terminal-focus)" showValue={false} ariaLabel="نسبة إكمال محاضرات المقرر" />
           <div className="course-hero-progress-note text-sm text-muted">
             {countAr(watchedCount, ['محاضرة مكتملة', 'محاضرتان مكتملتان', 'محاضرات مكتملة', 'محاضرة مكتملة'])} من {data.lectures.length}
           </div>
@@ -434,6 +435,13 @@ export default function CourseDetailPage() {
         ) : null}
       </div>
 
+      <nav className="course-work-links" aria-label="أقسام المقرّر">
+        <a href="#course-lectures" className="btn ghost sm">المحاضرات</a>
+        <a href="#course-materials" className="btn ghost sm">المواد المرفقة</a>
+        <a href="#course-schedule" className="btn ghost sm">الجدول الأسبوعي</a>
+        <a href="#course-assignments" className="btn ghost sm">الواجبات</a>
+      </nav>
+
       {/* R359 (final sweep) — the course's own facts as ONE KpiBand in
           the framed sheet (the r221 stat line joins the dimension-string
           register). Every numeral derives from the live /full payload. */}
@@ -470,7 +478,7 @@ export default function CourseDetailPage() {
           grammar — the watched/total ratio rides the head's aside slot
           (mono for sighted readers; the counted Arabic phrase stays for
           assistive tech). */}
-      <section aria-label="محاضرات المقرر" className="course-lectures">
+      <section id="course-lectures" aria-label="محاضرات المقرر" className="course-lectures">
         <SheetSection
           title="المحاضرات"
           pad="none"
@@ -548,7 +556,7 @@ export default function CourseDetailPage() {
       {/* Materials + Schedule — the lateral 2:1 division keeps its
           geometry; each board joins the framed sheet grammar. */}
       <div className="grid-2-1">
-        <section aria-label="المواد المرفقة">
+        <section id="course-materials" aria-label="المواد المرفقة">
         <SheetSection
           title="المواد المرفقة"
           pad="none"
@@ -617,7 +625,7 @@ export default function CourseDetailPage() {
         </SheetSection>
         </section>
 
-        <section aria-label="الجدول الأسبوعي">
+        <section id="course-schedule" aria-label="الجدول الأسبوعي">
         <SheetSection
           title="الجدول الأسبوعي"
           pad="none"
@@ -654,7 +662,7 @@ export default function CourseDetailPage() {
         </section>
       </div>
 
-      <section aria-label="واجبات المقرر">
+      <section id="course-assignments" aria-label="واجبات المقرر">
       {/* R359 (final sweep): the assignments ledger joins the DataSheet
           register — mono weights + dates + the §B2 due chips. */}
       <SheetSection
