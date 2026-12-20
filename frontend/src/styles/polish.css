@@ -1242,17 +1242,9 @@
   }
 
 
-  /* ╔═══════════════════════════════════════════════════════════════╗
-     ║  TOPBAR — slides down on first paint                           ║
-     ╚═══════════════════════════════════════════════════════════════╝ */
-  .topbar {
-    animation: ulara-topbar-in var(--motion-duration-long) var(--ease-out) both;
-  }
-  @keyframes ulara-topbar-in {
-    from { opacity: 0; transform: translateY(calc(var(--motion-distance-small) * -1)); } /* r153h: -6px → --motion-distance-small */
-    to   { opacity: 1; transform: none; }
-  }
-
+  /* Persistent navigation is readable and hit-testable on its first paint.
+     The keyed route-content transition (app-shell.css) handles arrival;
+     fading the whole topbar also faded the avatar and its backdrop. */
 
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  WELCOME CARD — soft gradient breathing                        ║
