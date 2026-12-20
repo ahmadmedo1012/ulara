@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, Building2, CalendarCheck2, ChartNoAxesColumn, ClipboardList, FolderOpen, GraduationCap, Layers3, Network, Presentation, ScanLine } from 'lucide-react';
 import { getLenis } from '../../../../lib/motion/sheetLenis';
-import { R453ProductMedia } from '../ProductMedia';
-import { chapterAt, chapterPosition, chapters, demoCourse, perspectives, type StorySeat } from './story-data';
+import { chapterAt, chapterPosition, chapterCaptures, chapters, demoCourse, perspectives, resultPerspectives, type StorySeat } from './story-data';
 import './terminal-story.css';
 
 const PINNED = '(min-width: 900px) and (min-height: 650px) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
@@ -17,10 +16,15 @@ const captureSizes = {
   'student-lectures': [[884, 234], [350, 435]],
   'student-materials': [[574, 248], [350, 159]],
   'teacher-attendance': [[574, 410], [350, 583]],
+  'student-schedule': [[884, 181], [350, 205]],
+  'student-exams': [[884, 120], [350, 258]],
+  'student-results': [[884, 154], [350, 126]],
+  'teacher-grades': [[884, 274], [350, 771]],
+  'teacher-assignments': [[884, 174], [350, 322]],
+  'admin-reports': [[1044, 152], [350, 233]],
 } as const;
 
 function ProductCapture({ seat, label }: { seat: StorySeat; label: string }) {
-  if (seat === 'assignments' || seat === 'grades') return <R453ProductMedia seat={seat} />;
   const base = `${import.meta.env.BASE_URL}media/r453/story/${seat}`;
   const [[width, height], [phoneWidth, phoneHeight]] = captureSizes[seat];
   return <picture className="terminal-story-capture" data-story-capture={seat}>
@@ -52,7 +56,7 @@ export function TerminalLifecycleStory() {
   const stage = useRef<HTMLDivElement>(null);
   const progressRail = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const [materials, setMaterials] = useState(false);
+  const [selectedCapture, setSelectedCapture] = useState<Partial<Record<(typeof chapters)[number]['id'], number>>>({});
   const manual = useRef(0);
 
   function bounds() {
@@ -109,8 +113,10 @@ export function TerminalLifecycleStory() {
 
   const chapter = chapters[active]!;
   const ChapterIcon = icons[chapter.icon];
-  const showingMaterials = chapter.id === 'materials' && materials;
-  const mediaLabel = showingMaterials ? 'المواد المنشورة في صفحة المقرّر لدى الطالب' : chapter.mediaLabel;
+  const captures = chapterCaptures[chapter.id];
+  const captureIndex = selectedCapture[chapter.id] ?? 0;
+  const capture = captures?.[captureIndex];
+  const mediaLabel = capture?.mediaLabel ?? chapter.mediaLabel;
   return <section id="university-lifecycle" className="terminal-story terminal-lifecycle" dir="rtl" data-terminal-section="S7A" data-terminal-surface="dark" aria-labelledby={heading}>
     <Notch />
     <div className="terminal-shell">
@@ -147,15 +153,14 @@ export function TerminalLifecycleStory() {
             <figure className="terminal-story-figure">
               <div className="terminal-story-window">
                 <div className="terminal-story-window-top"><span aria-hidden="true"><i /><i /><i /></span>
-                  {chapter.id === 'materials' && <div className="terminal-story-view-toggle" role="group" aria-label="عرض محتوى المقرّر">
-                    <button type="button" aria-pressed={!materials} onClick={() => setMaterials(false)}>المحاضرات</button>
-                    <button type="button" aria-pressed={materials} onClick={() => setMaterials(true)}>المواد</button>
+                  {captures && <div className="terminal-story-view-toggle" role="group" aria-label="الواجهات في هذه المحطّة">
+                    {captures.map((item, i) => <button type="button" key={item.seat} aria-pressed={captureIndex === i} onClick={() => setSelectedCapture(previous => ({ ...previous, [chapter.id]: i }))}>{item.name}</button>)}
                   </div>}
                   <bdi>{demoCourse.code} / {indexLabel(active)}</bdi>
                 </div>
                 <div className="terminal-story-window-screen">
                   {chapters.map((item, i) => <div className="terminal-story-frame" key={item.id} data-current={i === active} aria-hidden={i !== active}>
-                    {Math.abs(i - active) <= 1 && <ProductCapture seat={i === active && showingMaterials ? 'student-materials' : item.seat} label={i === active ? mediaLabel : item.mediaLabel} />}
+                    {Math.abs(i - active) <= 1 && <ProductCapture seat={i === active && capture ? capture.seat : item.seat} label={i === active ? mediaLabel : item.mediaLabel} />}
                   </div>)}
                 </div>
               </div>
@@ -172,6 +177,7 @@ export function TerminalConnectedRoles() {
   const heading = useId();
   const tabGroup = useId();
   const [active, setActive] = useState(0);
+  const [showResults, setShowResults] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const role = perspectives[active]!;
 
@@ -195,6 +201,10 @@ export function TerminalConnectedRoles() {
         <h2 id={heading}>كلّ دور يرى ما يحتاجه</h2>
         <p>شُعبة واحدة من المقرّر نفسه: الطالب يتعلّم، والمدرّس يدير التدريس، والإدارة تنظّم تقديمه. لكلّ دور واجهته وصلاحياته.</p>
       </header>
+      <div className="terminal-role-modes" role="group" aria-label="نشاط المقرّر المشترك">
+        <button type="button" aria-pressed={!showResults} onClick={() => setShowResults(false)}>داخل المقرّر</button>
+        <button type="button" aria-pressed={showResults} onClick={() => setShowResults(true)}>النتائج والتقارير</button>
+      </div>
       <div className="terminal-role-board" data-role-focus={role.id}>
         <CourseKey role />
         <div className="terminal-role-connect" aria-hidden="true">
@@ -214,19 +224,22 @@ export function TerminalConnectedRoles() {
             </button>;
           })}
         </div>
-        {perspectives.map((item, i) => <div key={item.id} role="tabpanel" id={`${tabGroup}-${item.id}-panel`} aria-labelledby={`${tabGroup}-${item.id}`} tabIndex={0} hidden={i !== active} className="terminal-role-panel">
-          {i === active && <>
-            <div className="terminal-role-copy">
-              <p className="terminal-story-context"><bdi>{indexLabel(i)} / 03</bdi> {item.title}</p>
-              <h3>{item.heading}</h3><p>{item.text}</p>
-              <ul>{item.facts.map(fact => <li key={fact}><span className="terminal-story-cross" aria-hidden="true" />{fact}</li>)}</ul>
-            </div>
-            <figure className="terminal-role-figure">
-              <div><ProductCapture seat={item.seat} label={item.mediaLabel} /></div>
-              <figcaption><span>{item.mediaLabel}</span><span>بيانات تجريبية</span></figcaption>
-            </figure>
-          </>}
-        </div>)}
+        {perspectives.map((item, i) => {
+          const view = showResults ? resultPerspectives[i]! : item;
+          return <div key={item.id} role="tabpanel" id={`${tabGroup}-${item.id}-panel`} aria-labelledby={`${tabGroup}-${item.id}`} tabIndex={0} hidden={i !== active} className="terminal-role-panel">
+            {i === active && <>
+              <div className="terminal-role-copy" key={`copy-${view.seat}`}>
+                <p className="terminal-story-context"><bdi>{indexLabel(i)} / 03</bdi> {item.title}</p>
+                <h3>{view.heading}</h3><p>{view.text.split(/([0-9]+%)/).map((part, index) => index % 2 ? <bdi dir="ltr" key={index}>{part}</bdi> : part)}</p>
+                <ul>{view.facts.map(fact => <li key={fact}><span className="terminal-story-cross" aria-hidden="true" />{fact}</li>)}</ul>
+              </div>
+              <figure className="terminal-role-figure" key={`media-${view.seat}`}>
+                <div><ProductCapture seat={view.seat} label={view.mediaLabel} /></div>
+                <figcaption><span>{view.mediaLabel}</span><span>بيانات تجريبية</span></figcaption>
+              </figure>
+            </>}
+          </div>;
+        })}
       </div>
     </div>
   </section>;

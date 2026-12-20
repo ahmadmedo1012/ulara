@@ -157,3 +157,16 @@
 .terminal-story-view-toggle button { min-height: 44px; padding: .12rem .46rem; border: 1px solid color-mix(in srgb, var(--story-petrol) 51%, var(--story-paper)); border-radius: 5px; color: var(--story-paper); background: color-mix(in srgb, var(--story-petrol) 84%, var(--story-paper)); cursor: pointer; font: 600 .75rem var(--terminal-font-sans, sans-serif); }
 .terminal-story-view-toggle button[aria-pressed=true] { border-color: var(--story-lime); color: var(--story-petrol); background: var(--story-lime); }
 @media (max-width: 420px) { .terminal-story-key-term { margin-inline-start: 0; } }
+
+.terminal-role-modes { display: flex; flex-wrap: wrap; gap: .35rem; margin-block: -1rem 1rem; }
+.terminal-role-modes button { min-height: 44px; padding: .2rem .85rem; border: 1px solid var(--story-line); border-radius: 6px; color: var(--story-petrol); background: var(--story-paper); cursor: pointer; }
+.terminal-role-modes button[aria-pressed=true] { background: var(--story-lime); border-color: var(--story-petrol); font-weight: 600; }
+.terminal-story-view-toggle { flex-wrap: wrap; justify-content: center; }
+@media (max-width: 420px) { .terminal-story-view-toggle button { padding-inline: .25rem; font-size: .68rem; } }
+
+.terminal-role-figure:has([data-story-capture='student-results'], [data-story-capture='admin-reports']) > div {
+  height: clamp(145px, 17vw, 250px);
+}
+@media (max-width: 699px) {
+  .terminal-role-figure:has([data-story-capture='admin-reports']) > div { height: clamp(175px, 52vw, 280px); }
+}

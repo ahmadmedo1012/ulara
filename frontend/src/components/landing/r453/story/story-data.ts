@@ -5,7 +5,7 @@ export const demoCourse = {
   room: 'A2',
 } as const;
 
-export type StorySeat = 'structure' | 'admin-course' | 'admin-offering' | 'student-course' | 'student-lectures' | 'student-materials' | 'teacher-attendance' | 'assignments' | 'grades';
+export type StorySeat = 'structure' | 'admin-course' | 'admin-offering' | 'student-course' | 'student-lectures' | 'student-materials' | 'teacher-attendance' | 'student-schedule' | 'student-exams' | 'student-results' | 'teacher-grades' | 'teacher-assignments' | 'admin-reports';
 
 // Each page is a real role surface. The labels describe access, not roles granted by this demo.
 export const chapters = [
@@ -36,16 +36,39 @@ export const chapters = [
   {
     id: 'assessment', icon: 'assessment', short: 'الواجبات والاختبارات', title: 'من موعد التسليم إلى التصحيح',
     text: 'يظهر الواجب للطالب المسجّل في الشُّعبة، ويرى المدرّس الإرسالات المعلّقة للتصحيح. وعند نشر اختبار إلكتروني للشُّعبة، يظهر للمسجّلين فيها.',
-    from: 'واجب أو اختبار منشور', to: 'إرسال وتقييم', seat: 'assignments',
-    mediaLabel: 'إرسالات الواجب بانتظار تقييم المدرّس', context: 'متابعة التسليمات',
+    from: 'واجب أو اختبار منشور', to: 'إرسال وتقييم', seat: 'teacher-assignments',
+    mediaLabel: 'تسليمات واجب المقرّر في قائمة واجبات المدرّس', context: 'متابعة التسليمات',
   },
   {
     id: 'results', icon: 'results', short: 'الدرجات والتقارير', title: 'النتيجة للطالب، ومؤشرات الشُّعبة للمخوّلين',
     text: 'لا يرى الطالب سوى نتائجه. ويراجع المدرّس درجات شُعبته وحضورها، وتطّلع فرق الجودة المخوّلة على مؤشرات المقرّرات في مؤسستها.',
-    from: 'نتائج الطالب', to: 'مؤشرات الشُّعبة', seat: 'grades',
-    mediaLabel: 'متوسّط الدرجات والحضور في واجهة المدرّس', context: 'قراءة النتائج في سياق الشُّعبة',
+    from: 'نتائج الطالب', to: 'مؤشرات الشُّعبة', seat: 'student-results',
+    mediaLabel: 'نتيجة المقرّر في حساب الطالب المسجّل', context: 'قراءة النتائج في سياق الشُّعبة',
   },
 ] as const;
+
+type ChapterId = (typeof chapters)[number]['id'];
+
+type CaptureChoice = { name: string; seat: StorySeat; mediaLabel: string };
+export const chapterCaptures: Partial<Record<ChapterId, readonly CaptureChoice[]>> = {
+  attendance: [
+    { name: 'الحضور', seat: 'teacher-attendance', mediaLabel: 'نموذج تسجيل الحضور في حساب مدرّس الشُّعبة' },
+    { name: 'الجدول', seat: 'student-schedule', mediaLabel: 'موعد الشُّعبة في الجدول الدراسي للطالب' },
+  ],
+  materials: [
+    { name: 'المحاضرات', seat: 'student-lectures', mediaLabel: 'المحاضرات في صفحة المقرّر لدى الطالب المسجّل' },
+    { name: 'المواد', seat: 'student-materials', mediaLabel: 'المواد المنشورة في صفحة المقرّر لدى الطالب' },
+  ],
+  assessment: [
+    { name: 'الواجبات', seat: 'teacher-assignments', mediaLabel: 'تسليمات واجب المقرّر في قائمة واجبات المدرّس' },
+    { name: 'الاختبارات', seat: 'student-exams', mediaLabel: 'اختبار منشور للشُّعبة في حساب الطالب' },
+  ],
+  results: [
+    { name: 'نتيجة الطالب', seat: 'student-results', mediaLabel: 'نتيجة المقرّر في حساب الطالب المسجّل' },
+    { name: 'درجات الشُّعبة', seat: 'teacher-grades', mediaLabel: 'متوسّط الدرجات والحضور في واجهة المدرّس' },
+    { name: 'التقرير', seat: 'admin-reports', mediaLabel: 'صف المقرّر في تقرير التسجيل لدى الإدارة المخوّلة' },
+  ],
+};
 
 export const perspectives = [
   {
@@ -68,6 +91,27 @@ export const perspectives = [
     text: 'تراجع الإدارة المخوّلة المقرّر والقسم في سجل مؤسستها، وتفتح الشُّعبة وتعيّن مدرّسها من هناك. تبيّن هذه الشاشة مكان المقرّر في سجلّ المؤسّسة.',
     facts: ['المقرّر والقسم', 'فتح الشُّعبة للفصل', 'تعيين المدرّس والسعة'],
     mediaLabel: 'المقرّر نفسه في سجل مقرّرات الإدارة المخوّلة',
+  },
+] as const;
+
+export const resultPerspectives = [
+  {
+    seat: 'student-results', heading: 'يرى الطالب نتيجته في المقرّر',
+    text: 'تظهر نتيجة الطالب نفسه في حسابه. في هذا المثال، نتيجته في مقدّمة في الخوارزميات 88%، ولا يرى درجات بقية الشُّعبة.',
+    facts: ['نتيجة المقرّر المسجّل', 'الدرجة تخصّ صاحب الحساب'],
+    mediaLabel: 'نتيجة المقرّر في حساب الطالب المسجّل',
+  },
+  {
+    seat: 'teacher-grades', heading: 'يرى المدرّس الدرجات في سياق شُعبته',
+    text: 'يظهر متوسط 88% للطالب نفسه في كشف درجات الشُّعبة التي يدرّسها. ويعرض الكشف متوسّط كل طالب ونسبة حضوره.',
+    facts: ['كشف الشُّعبة التي يدرّسها', 'متوسّط الدرجات والحضور'],
+    mediaLabel: 'كشف الدرجات والحضور في حساب المدرّس',
+  },
+  {
+    seat: 'admin-reports', heading: 'تتابع الإدارة التسجيل على مستوى المقرّر',
+    text: 'في تقرير التسجيل يظهر المقرّر نفسه مع عدد المسجّلين والمحاضرات. هذا التقرير تجميعي ولا يعرض كشف درجات الطلاب.',
+    facts: ['المقرّر في تقرير التسجيل', 'مؤشّرات على مستوى المقرّر'],
+    mediaLabel: 'صف المقرّر في تقرير التسجيل لدى الإدارة المخوّلة',
   },
 ] as const;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chapterAt, chapterPosition, chapters, demoCourse, perspectives } from '../../src/components/landing/r453/story/story-data';
+import { chapterAt, chapterCaptures, chapterPosition, chapters, demoCourse, perspectives, resultPerspectives } from '../../src/components/landing/r453/story/story-data';
 
 describe('terminal course story', () => {
   it('maps the full pin range to all six chapters, with clamped endpoints', () => {
@@ -14,5 +14,7 @@ describe('terminal course story', () => {
       ['student', 'student-course'], ['teacher', 'teacher-attendance'], ['admin', 'admin-course'],
     ]);
     expect(chapters[1].seat).toBe('admin-offering');
+    expect(resultPerspectives.map(role => role.seat)).toEqual(['student-results', 'teacher-grades', 'admin-reports']);
+    expect(chapterCaptures.results?.map(capture => capture.seat)).toEqual(resultPerspectives.map(role => role.seat));
   });
 });
