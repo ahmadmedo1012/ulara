@@ -178,12 +178,17 @@
   font-size: 16px; /* type-gate: allow — iOS-zoom floor (21-c) */
   font-family: inherit;
 }
-.admin-students-input:focus {
-  outline: none;
-  /* R313 (WP-F · D16) → 2026: focus = the royal signal border,
-     no halo (mirrors components.css's input focus; the canonical
-     --accent seat owns the ladder now). */
-  border-color: var(--accent);
+.admin-students-input:focus { border-color: var(--terminal-focus); }
+
+/* The search wrapper owns the ring, while a standalone filter paints its own. */
+.admin-students-search:has(input:focus-visible),
+select.admin-students-input:focus-visible {
+  outline: 2px solid var(--terminal-focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .admin-students-search:has(input:focus-visible),
+  select.admin-students-input:focus-visible { outline-color: Highlight; }
 }
 
 /* r299: the -name content class stays (the papers register's cell
@@ -442,4 +447,17 @@
    sheet (see owner.css §R304); the form keeps its 480px measure and
    the fields ride the FormField canon — nothing to add here. */
 
+}
+
+/* The app shell's unlayered form defaults must not draw a second
+   field inside this composite search control. */
+.admin-students-search input[type="search"],
+.admin-students-search input[type="text"] {
+  min-inline-size: 0;
+  flex: 1 1 0%;
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
 }

@@ -279,7 +279,10 @@
   clip-path: var(--r453-card-clip, none);
 }
 
-.r453-features__card[data-media='true']:is(:hover, [data-active='true']) .r453-features__card-surface { color: var(--engagement-paper); }
+.r453-features__card[data-media='true']:is(:hover, [data-active='true']) .r453-features__card-surface {
+  color: var(--engagement-paper);
+  background: var(--engagement-petrol);
+}
 .r453-features__media, .r453-features__motif { position: absolute; inset: 0; pointer-events: none; }
 
 .r453-features__media {
@@ -299,7 +302,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--engagement-petrol) 92%, transparent), color-mix(in srgb, var(--engagement-petrol) 53%, transparent));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--engagement-petrol) 92%, transparent), color-mix(in srgb, var(--engagement-petrol) 68%, transparent));
 }
 
 .r453-features__card:is(:hover, [data-active='true']) .r453-features__media { opacity: 1; }
@@ -319,11 +322,16 @@
   pointer-events: none;
 }
 
+/* Base typography assigns paint directly to h3 and p, so a media
+   surface's foreground must be explicitly inherited by its copy. */
+.r453-features__card-body :is(h3, .r453-features__tag, .r453-features__description) { color: inherit; }
+
 .r453-features__tag { margin: 0 0 .85rem; font-size: var(--engagement-control-text); font-weight: 600; opacity: .83; }
 .r453-features__card h3 { margin: 0; max-inline-size: 42rem; font-size: var(--engagement-card-title); line-height: 1.15; font-weight: 440; letter-spacing: normal; text-wrap: balance; }
 .r453-features__description { margin: 1.55rem 0 1.65rem; max-inline-size: 32rem; font-size: var(--engagement-card-description); line-height: 1.67; text-wrap: pretty; }
 
-.r453-features__more {
+/* Keep petrol ink on this control even under the homepage link reset. */
+.r453-features__card-body .r453-features__more {
   display: inline-flex;
   gap: 1.5rem;
   align-items: center;
@@ -342,7 +350,7 @@
   transition: background-color .3s var(--engagement-ease-state), color .3s var(--engagement-ease-state);
 }
 
-.r453-features__more:hover { background: var(--engagement-lime); }
+.r453-features__card-body .r453-features__more:hover { background: var(--engagement-lime); }
 .r453-features__open { position: absolute; inset: 0; inline-size: 100%; border: 0; border-radius: var(--engagement-radius-card); background: transparent; cursor: pointer; }
 .r453-features :where(button, a):focus-visible { outline: 2px solid var(--engagement-petrol); outline-offset: 2px; }
 .r453-features__open:focus-visible { outline-offset: -4px; outline-color: var(--engagement-card-fg); }
@@ -369,7 +377,7 @@
   .r453-features__card-body { padding: 2rem 1.5rem 1.5rem; }
   .r453-features__card h3 { font-size: var(--engagement-card-title); }
   .r453-features__description { margin-block: 1rem; }
-  .r453-features__more { min-inline-size: 7.5rem; }
+  .r453-features__card-body .r453-features__more { min-inline-size: 7.5rem; }
 }
 
 @media (hover: none) {
