@@ -1,10 +1,9 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ChevronsLeft, ChevronsRight, ChevronDown, X, Compass } from 'lucide-react';
 import { Icon } from '../Icon';
 import { Logo } from '../../brand';
 import { Tooltip } from '../overlays';
-import { useOverlayRegistration } from '../overlays/useOverlayRegistration';
 import { FOCUSABLE_SELECTOR } from '../overlays/useFocusTrap';
 import { ThemeToggle } from './ThemeToggle';
 import { useAuthStore } from '../../stores/auth.store';
@@ -46,13 +45,9 @@ export function Sidebar() {
   // same store <OnboardingFlow /> renders from (audit 0-f P0-2 fix).
   const startOnboarding = useOnboardingStore((s) => s.start);
 
-  // Register the mobile drawer as an overlay layer while open
-  // (15-g P2-7 — the 'sidebar-drawer' kind was reserved in
-  // lib/overlayStack.ts). Membership makes the drawer participate in
-  // the platform's Escape choreography (see the Esc effect below) and
-  // automatically inerts every document-level chord (⌘K, "/", Ctrl+B)
-  // while the drawer owns the screen — the same contract as a modal.
-  const drawerId = useOverlayRegistration(sidebarOpen, 'sidebar-drawer');
+  // The drawer registers in the same layout effect that moves focus, so
+  // the first keyboard event and overlay-stack ownership cannot disagree.
+  const drawerId = useId();
 
   // ── Drawer focus containment (5-B5, A4 P2-5) ─────────────────────
   // The mobile drawer is a side sheet (012 elevation-language), so it
@@ -69,6 +64,7 @@ export function Sidebar() {
   // band gate keeps resize edge-cases from trapping Tab in the rail.
   const asideRef = useRef<HTMLElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const drawerOpenerRef = useRef<HTMLElement | null>(null);
   // Read the current band during the open commit, even if the browser
   // has not delivered the media-query change event after a resize.
   const drawerBand = useSyncExternalStore(subscribeDrawerBand, isDrawerBand, () => false);
@@ -90,9 +86,18 @@ export function Sidebar() {
   useLayoutEffect(() => {
     const drawer = asideRef.current;
     if (drawer) drawer.inert = drawerBand && !sidebarOpen;
-    if (!sidebarOpen || !drawerBand) return;
+    if (!sidebarOpen || !drawerBand || !drawer) {
+      const opener = drawerOpenerRef.current;
+      drawerOpenerRef.current = null;
+      // Restore after the closing commit, not during the preceding
+      // cleanup, when the renderer may still restore the old selection.
+      if (opener?.isConnected && (drawerBand || opener.getClientRects().length > 0)) {
+        opener.focus({ preventScroll: true });
+      }
+      return;
+    }
     const previousActive = document.activeElement as HTMLElement | null;
-    const launcher = previousActive && previousActive !== document.body && !drawer?.contains(previousActive)
+    drawerOpenerRef.current = previousActive && previousActive !== document.body && !drawer.contains(previousActive)
       ? previousActive
       : document.querySelector<HTMLElement>('.topbar-mobile-toggle');
     const focusClose = () => closeBtnRef.current?.focus({ preventScroll: true });
@@ -108,22 +113,22 @@ export function Sidebar() {
         frame = requestAnimationFrame(enter);
       }
     };
-    enter();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab') return;
-      // An anchored layer opened above the drawer (dropdown, notif
-      // panel) owns Tab — the same topmost-only rule the Esc effect
-      // and useFocusTrap follow.
+      // A layer opened above the drawer owns its keyboard events.
       if (!overlayStack.isTop(drawerId)) return;
-      const root = asideRef.current;
-      if (!root) return;
-      const all = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
-      // offsetParent is null for display:none chrome (the desktop-only
-      // collapse button) — real browsers filter it out of the cycle.
-      // jsdom has no layout engine (always null), so fall back to the
-      // raw list there — boundary math still holds on DOM order.
-      const visible = all.filter((el) => el.offsetParent !== null);
-      const nodes = visible.length > 0 ? visible : all;
+      if (e.key === 'Escape') {
+        e.stopImmediatePropagation();
+        closeSidebar();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const all = Array.from(drawer.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+        .filter((el) => el.tabIndex >= 0);
+      // tabindex=-1 (for example a dormant theme radio) and invisible
+      // controls are not part of the native sequence. Layoutless tests
+      // can still exercise the trap's boundaries in DOM order.
+      const nodes = drawer.getClientRects().length === 0 ? all : all.filter((el) =>
+        el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible');
       if (nodes.length === 0) { e.preventDefault(); return; }
       const first = nodes[0]!;
       const last = nodes[nodes.length - 1]!;
@@ -131,7 +136,7 @@ export function Sidebar() {
       // Body-focus leak reclaim (15-g P2-2): a click on non-focusable
       // drawer chrome parks focus on <body> — pull it back inside
       // instead of letting Tab walk the app behind the scrim.
-      if (!(active instanceof Node) || !root.contains(active)) {
+      if (!(active instanceof Node) || !drawer.contains(active)) {
         e.preventDefault();
         (e.shiftKey ? last : first).focus();
         return;
@@ -144,25 +149,18 @@ export function Sidebar() {
         first.focus();
       }
     };
+    overlayStack.register(drawerId, 'sidebar-drawer');
     document.addEventListener('keydown', onKey, true);
+    enter();
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener('keydown', onKey, true);
-      if (useUiStore.getState().sidebarOpen || !launcher?.isConnected) return;
-      if (drawer) drawer.inert = true;
-      launcher.focus({ preventScroll: true });
-      // The closing drawer may discard its last focused descendant on
-      // the first frame. Restore the launcher only if focus was lost.
-      requestAnimationFrame(() => {
-        if (!useUiStore.getState().sidebarOpen && document.activeElement === document.body) {
-          launcher.focus({ preventScroll: true });
-        }
-      });
+      overlayStack.unregister(drawerId);
     };
     // (r134 lint adoption: the old `eslint-disable-next-line
     // react-hooks/exhaustive-deps` here became an unused directive under
     // the adopted plugin version — removed.)
-  }, [sidebarOpen, drawerBand, drawerId]);
+  }, [closeSidebar, sidebarOpen, drawerBand, drawerId]);
 
   // Lock body scroll only while the mobile drawer is open. Goes through
   // the shared ref-counted lock (lib/scrollLock, 11-e P2-12) so a drawer
@@ -173,24 +171,6 @@ export function Sidebar() {
     acquireScrollLock('sidebar-drawer');
     return () => releaseScrollLock('sidebar-drawer');
   }, [sidebarOpen]);
-
-  // Close mobile drawer on Escape so users always have an easy out.
-  // 15-g P2-7: the drawer answers Escape ONLY as the topmost stack
-  // layer and consumes the key (capture phase + stopImmediatePropagation
-  // — the same mechanics useFocusTrap/Dropdown use), so an overlay
-  // opened above the drawer owns the press and the drawer no longer
-  // closes out from under a layer the user is interacting with.
-  useEffect(() => {
-    if (!sidebarOpen) return;
-    const onEsc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      if (!overlayStack.isTop(drawerId)) return;
-      e.stopImmediatePropagation();
-      closeSidebar();
-    };
-    document.addEventListener('keydown', onEsc, true);
-    return () => document.removeEventListener('keydown', onEsc, true);
-  }, [sidebarOpen, closeSidebar, drawerId]);
 
   /* ── Collapsible nav groups (r183-B7, A4 P2-3) ────────────────────
      Groups flagged `collapsed` in nav.ts render as ONE toggle row in

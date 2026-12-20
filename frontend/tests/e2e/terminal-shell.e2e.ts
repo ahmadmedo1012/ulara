@@ -63,7 +63,7 @@ for (const theme of ['light', 'dark'] as const) {
         const close = rail.getByRole('button', { name: 'إغلاق القائمة', exact: true });
         await expect(close).toBeFocused();
         await page.keyboard.press('Shift+Tab');
-        expect(await rail.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+        await expect(rail.getByRole('button', { name: 'إعادة عرض الجولة', exact: true })).toBeFocused();
         await page.keyboard.press('Tab');
         await expect(close).toBeFocused();
         await page.keyboard.press('Escape');
