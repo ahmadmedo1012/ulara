@@ -1,0 +1,19 @@
+/* A pending exam awaits a decision, not a warning until data says so. */
+.quality-exam-work .pf-page-header {
+  padding-block: var(--w-s4);
+  border-block-end: 1px solid var(--terminal-hairline-strong);
+}
+
+.quality-exam-work .oex-mod-panel {
+  background: var(--terminal-raised);
+  border: 1px solid var(--terminal-hairline-strong);
+  min-inline-size: 0;
+}
+
+.quality-exam-work .oex-mod-actions .btn { min-block-size: var(--w-touch); }
+
+@media (max-width: 640px) {
+  .quality-exam-work .oex-mod-main { flex-basis: 100%; }
+  .quality-exam-work .oex-mod-note-field { min-block-size: var(--w-s8); }
+  .quality-exam-work .oex-mod-row > .oex-mod-actions .btn { min-inline-size: var(--w-s9); }
+}

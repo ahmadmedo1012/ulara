@@ -1,0 +1,9 @@
+/* The review reads access outcomes alongside reasons before the growth graph. */
+.owner-governance-work .pf-page-header {
+  padding-block: var(--w-s4);
+  border-block-end: 1px solid var(--terminal-hairline-strong);
+}
+
+.owner-governance-work .owner-access-register { align-items: start; }
+.owner-governance-work .owner-access-register > .sg-section + .sg-section { margin-block-start: 0; }
+.owner-governance-work .owner-access-register[data-single='true'] { grid-template-columns: minmax(0, 1fr); }

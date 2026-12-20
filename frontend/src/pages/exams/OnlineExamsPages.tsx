@@ -58,6 +58,7 @@ import '../../styles/teacher/ds-core.css'; // R305 — the ds layer (oex2- secti
 import '../../styles/student/pages.css';
 /* r404 W3 — the learning flow's own sheet (timer ring, map grammar, player springs). */
 import '../../styles/shell/app-learn.css';
+import '../../styles/quality/exam-moderation.css';
 
 const KIND_LABEL: Record<string, string> = {
   QUIZ: 'اختبار قصير', MIDTERM: 'نصفي', FINAL: 'نهائي', PRACTICE: 'تدريبي',
@@ -2070,7 +2071,7 @@ export function ExamModerationPage() {
   const questionsAwaiting = (queue ?? []).reduce((sum, item) => sum + item._count.questions, 0);
 
   return (
-    <div className="r321x-page">
+    <div className="r321x-page quality-exam-work">
     <PageFrame width="default">
       {/* R305 DS / R366 — the oversight register. R342-11:
           the [05] QUALITY_NAV seat numeral rides the masthead eyebrow (§B2
@@ -2081,7 +2082,7 @@ export function ExamModerationPage() {
       <PatternPageHeader
         eyebrow="طابور الاعتماد"
         title="مراجعة الاختبارات"
-        description="مراجعة قوالب الاختبارات الموحَّدة قبل اعتمادها وإتاحتها للطلاب. صلاحية حصرية لمكتب الجودة.."
+        description="راجع أسئلة القالب قبل الاعتماد أو الإعادة للمؤلف. صلاحية حصرية لمكتب الجودة."
         /* R342-11: the header CTA pair (the D10 quality-family grammar,
          * navigation-only — the queue's own decisions live on the rows).
          * The accent seat is the measured hover surface (.has-shell
@@ -2090,44 +2091,10 @@ export function ExamModerationPage() {
          * (تقارير + تنبيهات), the sector's one consistent header. */
         actions={
           <>
-            <Link to="/quality/reports" className="btn accent sm">تقارير الجودة</Link>
+            <Link to="/quality/reports" className="btn ghost sm">تقارير الجودة</Link>
             <Link to="/quality/alerts" className="btn ghost sm">تنبيهات الجودة</Link>
           </>
         }
-      />
-
-      {/* The quality sector's typographic StatStrip (R189/R190 — the
-          same strip QualityPages carries), replacing the retired grid-3
-          icon-tile MetricCard grammar. The severity state the old
-          MetricCard `color` prop painted on the tile box now rides the
-          trend note's tone (down = rose ink / up = mint ink — the
-          OwnerAlertsPage mapping; the strip has no per-value tone of
-          its own, its value union is the plain up/down/flat trend
-          tone). */}
-      <StatStrip
-        ariaLabel="مؤشرات مراجعة الاختبارات"
-        cells={[
-          {
-            label: 'بانتظار المراجعة',
-            value: queueQ.isPending ? '…' : queueQ.isError ? '—' : `${pendingCount}`,
-            trend: kpiKnown ? (pendingCount === 0 ? 'لا شيء ينتظر' : 'تنتظر قرارك') : 'بانتظار البيانات',
-            trendTone: kpiKnown ? (pendingCount > 0 ? 'down' : 'up') : 'flat',
-          },
-          {
-            label: 'أسئلة بانتظار الفحص',
-            value: queueQ.isPending ? '…' : queueQ.isError ? '—' : `${questionsAwaiting}`,
-            trend: kpiKnown
-              ? (questionsAwaiting === 0 ? 'لا أسئلة معلّقة' : 'مجموع أسئلة القوالب المعلّقة')
-              : 'بانتظار البيانات',
-            trendTone: kpiKnown ? (questionsAwaiting > 0 ? 'down' : 'up') : 'flat',
-          },
-          {
-            label: 'حالة النظام',
-            value: queueQ.isPending ? '…' : queueQ.isError ? 'تعذّر الاتصال' : 'نشط',
-            trend: queueQ.isError ? 'تعذّر جلب الطابور' : kpiKnown ? 'اتصال سليم' : 'بانتظار البيانات',
-            trendTone: queueQ.isError ? 'down' : kpiKnown ? 'up' : 'flat',
-          },
-        ]}
       />
 
       {/* The backend queue is strict FIFO oldest-first (exams.routes.ts
@@ -2150,14 +2117,14 @@ export function ExamModerationPage() {
           <EmptyState
             icon={CheckCircle2}
             title="لا شيء بانتظار المراجعة"
-            description="كل قوالب الاختبارات المتاحة للطلاب اجتازت المراجعة."
+            description="لا توجد قوالب مرسلة للمراجعة حاليًا."
           />
         ) : (
           <div className="oex-queue" role="list" aria-label="طابور المراجعة">
             {queue?.map((item) => {
               const rowPending = acting?.id === item.id;
               return (
-                <div key={item.id} className="oex-mod-row hr-edge" role="listitem" data-severity="soon">
+                <div key={item.id} className="oex-mod-row" role="listitem">
                   <div className="oex-mod-main">
                     <div className="oex-mod-title">{item.title}</div>
                     <div className="oex-mod-meta">
@@ -2283,6 +2250,32 @@ export function ExamModerationPage() {
           </div>
         )}
       </SheetSection>
+
+      <StatStrip
+        ariaLabel="مؤشرات مراجعة الاختبارات"
+        cells={[
+          {
+            label: 'بانتظار المراجعة',
+            value: queueQ.isPending ? '…' : queueQ.isError ? '—' : `${pendingCount}`,
+            trend: kpiKnown ? (pendingCount === 0 ? 'لا شيء ينتظر' : 'تنتظر قرارك') : 'بانتظار البيانات',
+            trendTone: kpiKnown ? (pendingCount > 0 ? 'down' : 'up') : 'flat',
+          },
+          {
+            label: 'أسئلة بانتظار الفحص',
+            value: queueQ.isPending ? '…' : queueQ.isError ? '—' : `${questionsAwaiting}`,
+            trend: kpiKnown
+              ? (questionsAwaiting === 0 ? 'لا أسئلة معلّقة' : 'مجموع أسئلة القوالب المعلّقة')
+              : 'بانتظار البيانات',
+            trendTone: kpiKnown ? (questionsAwaiting > 0 ? 'down' : 'up') : 'flat',
+          },
+          {
+            label: 'حالة اتصال الطابور',
+            value: queueQ.isPending ? '…' : queueQ.isError ? 'تعذّر الاتصال' : 'متصل',
+            trend: queueQ.isError ? 'تعذّر جلب الطابور' : kpiKnown ? 'تم تحميل قائمة الانتظار' : 'بانتظار البيانات',
+            trendTone: queueQ.isError ? 'down' : kpiKnown ? 'up' : 'flat',
+          },
+        ]}
+      />
 
       {/* Reject is destructive and unundoable — the queue loses the
           template on click. The dialog names the consequence before the

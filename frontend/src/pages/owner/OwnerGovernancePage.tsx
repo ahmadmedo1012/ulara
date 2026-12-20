@@ -31,6 +31,7 @@ import { countAr, formatDateAr } from '../../lib/format';
 import { loginFailureReasonLabel } from '../../lib/ownerLabels';
 import { useReducedMotion } from '../../components/motion';
 import { formatNum } from '../../utils/numbers';
+import '../../styles/owner/governance-work.css';
 
 ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, ArcElement, Filler, Tooltip, Legend);
 
@@ -194,11 +195,11 @@ export function OwnerGovernancePage() {
   return (
     /* r305-A8 «ds»: page-root marker — stat strips, chart containers
        and tables all key off the scoped sheet's .r305ao selector. */
-    <div className="page r305ao">
+    <div className="page r305ao owner-governance-work">
       <PatternsPageHeader icon={Scale}
         title="الحوكمة المتقدّمة"
         eyebrow="مالك المنصّة"
-        description="تتبّع الصلاحيات والنموّ وتحليل تسجيلات الدخول"
+        description="راجع تغييرات الصلاحيات والأدوار، وحلّل نتائج تسجيلات الدخول."
         breadcrumbs={[{ label: 'لوحة المالك', to: '/owner/dashboard' }, { label: 'الحوكمة المتقدّمة' }]}
         /* R341 D11: the [13] nav-order gutter numeral (OWNER_NAV
          * register — the D10 quality precedent). */
@@ -208,89 +209,14 @@ export function OwnerGovernancePage() {
          * (ghost). Navigation-only; the page is read-only. */
         actions={(
           <>
-            <Link to="/owner/activity" className="btn accent sm">سجلّ النشاط</Link>
+            <Link to="/owner/activity" className="btn primary sm">سجلّ النشاط</Link>
             <Link to="/owner/users" className="btn ghost sm">المستخدمون</Link>
           </>
         )}
       />
 
-      {/* Governance metrics — each area owns its pending/error state, so a
-          failing endpoint never blanks the sections that resolved. */}
-      {governance.isPending ? (
-        <StatStripSkeleton cells={3} />
-      ) : governance.isError || !govData ? (
-        <Card>
-          <ErrorState
-            error={governance.error}
-            message="تعذّر تحميل بيانات الحوكمة"
-            onRetry={() => governance.refetch()}
-          />
-        </Card>
-      ) : (
-        /* R359 (W2-e) — the KPI band: raw monthly counts with no
-         * comparison payload ride the neutral delta ink (the r299
-         * law — no up/down tone the data never asserted). */
-        <KpiBand
-          items={[
-            {
-              index: '01',
-              caption: 'PERMISSIONS',
-              label: 'تغييرات الصلاحيات',
-              value: govData.permissionChanges,
-              delta: 'تجاوزات موثّقة في السجلّ',
-            },
-            {
-              index: '02',
-              caption: 'ROLES',
-              label: 'تغييرات الأدوار',
-              value: govData.roleChanges,
-              delta: 'تعيينات وتحويلات',
-            },
-            {
-              index: '03',
-              caption: 'NEW USERS',
-              label: 'مستخدمون جدد هذا الشهر',
-              value: govData.newUsersThisMonth,
-              delta: 'من باب التسجيل',
-            },
-          ]}
-        />
-      )}
-
-      {/* R359 (W2-e): the two chart sections ride the lateral rhythm. */}
-      <div className="sg-cols" data-cols="2">
-        <SheetSection index="01" caption="USER GROWTH" title={growthTitle}>
-          {governance.isPending ? (
-            <ChartSkeleton height={236} />
-          ) : governance.isError || !govData ? (
-            <ErrorState
-              error={governance.error}
-              message="تعذّر تحميل بيانات النموّ"
-              onRetry={() => governance.refetch()}
-            />
-          ) : (govData.weeklyGrowth ?? []).length === 0 ? (
-            <EmptyState illustration="empty-list" title="لا توجد بيانات نموّ بعد" description="سيُرسم المنحنى فور تسجيل أوّل مستخدم." />
-          ) : (
-            <ChartFrame
-              className="owner-chart-container"
-              ariaLabel={growthAriaLabel}
-              summary={(govData.weeklyGrowth ?? []).length === 1
-                ? `أسبوع واحد من البيانات حتى الآن. ${countAr(govData.weeklyGrowth[0]!.count, ['مستخدم جديد واحد', 'مستخدمان جديدان', 'مستخدمين جدد', 'مستخدماً جديداً'])} في أسبوعه الأول، ويُرسم المنحنى فور تسجيل الأسبوع القادم.`
-                : `أعلى نموّ ${countAr(Math.max(...(govData.weeklyGrowth ?? []).map((w) => w.count)), ['مستخدم جديد واحد', 'مستخدمان جديدان', 'مستخدمين جدد', 'مستخدماً جديداً'])} في أسبوع واحد.`}
-              table={{
-                caption: 'نموّ المستخدمين الأسبوعي',
-                columns: ['الأسبوع', 'مستخدمون جدد'],
-                rows: (govData.weeklyGrowth ?? []).map((w) => [weekLabelAr(w.week), w.count]),
-              }}
-            >
-              <Line key={themeKey} data={growthChartData!} options={growthOptions as unknown as never} />
-            </ChartFrame>
-          )}
-        </SheetSection>
-
-        {/* r134 فشل→تعذّر family canon: the title pairs the adjectives the
-            doughnut legend and the daily table already use (ناجحة/فاشلة). */}
-        <SheetSection index="02" caption="LOGIN OUTCOMES" title="تسجيلات الدخول: ناجحة / فاشلة">
+      <div className="sg-cols owner-access-register" data-cols="2" data-single={!loginData?.topReasons.length || undefined}>
+        <SheetSection index="01" caption="نتائج الدخول" title="تسجيلات الدخول: ناجحة / فاشلة">
           {loginAnalytics.isPending ? (
             <ChartSkeleton height={236} />
           ) : loginAnalytics.isError || !loginData ? (
@@ -319,40 +245,108 @@ export function OwnerGovernancePage() {
             </ChartFrame>
           )}
         </SheetSection>
+        {loginData && loginData.topReasons.length > 0 && (
+          <SheetSection index="02" caption="أسباب التعذّر" title="أسباب تعذّر تسجيل الدخول" pad="none">
+            <DataSheet
+              caption="أسباب تعذّر تسجيل الدخول"
+              columns={reasonColumns}
+              rows={loginData.topReasons}
+            />
+          </SheetSection>
+        )}
       </div>
 
-      {/* r299: the .owner-governance-section wrapper died — it stacked
-          its own padding on top of the .page gap (double rhythm).
-          R359 (W2-e): the daily register rides the framed DataSheet. */}
-      <SheetSection index="03" caption="DAILY LOGINS" title="تفاصيل تسجيلات الدخول اليوميّة" pad="none">
-          {loginAnalytics.isPending ? (
-            <TableSkeleton rows={5} cols={3} />
-          ) : loginAnalytics.isError || !loginData ? (
-            <ErrorState
-              error={loginAnalytics.error}
-              message="تعذّر تحميل تفاصيل تسجيل الدخول"
-              onRetry={() => loginAnalytics.refetch()}
-            />
-          ) : loginData.daily.length === 0 ? (
-            <EmptyState illustration="empty-list" title="لا توجد بيانات يوميّة" description="تُسجَّل المحاولات يوماً بيوم فور حدوثها." />
-          ) : (
-            <DataSheet
-              caption="تفاصيل تسجيلات الدخول اليوميّة"
-              columns={dailyColumns}
-              rows={loginData.daily}
-            />
-          )}
-        </SheetSection>
-
-      {loginData && loginData.topReasons.length > 0 && (
-        <SheetSection index="04" caption="TOP REASONS" title="أسباب تعذّر تسجيل الدخول" pad="none">
-          <DataSheet
-            caption="أسباب تعذّر تسجيل الدخول"
-            columns={reasonColumns}
-            rows={loginData.topReasons}
+      {/* Governance metrics — each area owns its pending/error state, so a
+          failing endpoint never blanks the sections that resolved. */}
+      {governance.isPending ? (
+        <StatStripSkeleton cells={3} />
+      ) : governance.isError || !govData ? (
+        <Card>
+          <ErrorState
+            error={governance.error}
+            message="تعذّر تحميل بيانات الحوكمة"
+            onRetry={() => governance.refetch()}
           />
-        </SheetSection>
+        </Card>
+      ) : (
+        /* R359 (W2-e) — the KPI band: raw monthly counts with no
+         * comparison payload ride the neutral delta ink (the r299
+         * law — no up/down tone the data never asserted). */
+        <KpiBand
+          items={[
+            {
+              index: '01',
+              caption: 'الصلاحيات',
+              label: 'تغييرات الصلاحيات',
+              value: govData.permissionChanges,
+              delta: 'تغييرات موثّقة في السجلّ',
+            },
+            {
+              index: '02',
+              caption: 'الأدوار',
+              label: 'تغييرات الأدوار',
+              value: govData.roleChanges,
+              delta: 'تعيينات وتحويلات',
+            },
+            {
+              index: '03',
+              caption: 'الحسابات',
+              label: 'مستخدمون جدد هذا الشهر',
+              value: govData.newUsersThisMonth,
+              delta: 'من باب التسجيل',
+            },
+          ]}
+        />
       )}
+
+      <SheetSection index="03" caption="السجلّ اليومي" title="تفاصيل تسجيلات الدخول اليوميّة" pad="none">
+        {loginAnalytics.isPending ? (
+          <TableSkeleton rows={5} cols={3} />
+        ) : loginAnalytics.isError || !loginData ? (
+          <ErrorState
+            error={loginAnalytics.error}
+            message="تعذّر تحميل تفاصيل تسجيل الدخول"
+            onRetry={() => loginAnalytics.refetch()}
+          />
+        ) : loginData.daily.length === 0 ? (
+          <EmptyState illustration="empty-list" title="لا توجد بيانات يوميّة" description="تُسجَّل المحاولات يوماً بيوم فور حدوثها." />
+        ) : (
+          <DataSheet
+            caption="تفاصيل تسجيلات الدخول اليوميّة"
+            columns={dailyColumns}
+            rows={loginData.daily}
+          />
+        )}
+      </SheetSection>
+
+      <SheetSection index="04" caption="النموّ" title={growthTitle}>
+        {governance.isPending ? (
+          <ChartSkeleton height={236} />
+        ) : governance.isError || !govData ? (
+          <ErrorState
+            error={governance.error}
+            message="تعذّر تحميل بيانات النموّ"
+            onRetry={() => governance.refetch()}
+          />
+        ) : (govData.weeklyGrowth ?? []).length === 0 ? (
+          <EmptyState illustration="empty-list" title="لا توجد بيانات نموّ بعد" description="سيُرسم المنحنى فور تسجيل أوّل مستخدم." />
+        ) : (
+          <ChartFrame
+            className="owner-chart-container"
+            ariaLabel={growthAriaLabel}
+            summary={(govData.weeklyGrowth ?? []).length === 1
+              ? `أسبوع واحد من البيانات حتى الآن. ${countAr(govData.weeklyGrowth[0]!.count, ['مستخدم جديد واحد', 'مستخدمان جديدان', 'مستخدمين جدد', 'مستخدماً جديداً'])} في أسبوعه الأول، ويُرسم المنحنى فور تسجيل الأسبوع القادم.`
+              : `أعلى نموّ ${countAr(Math.max(...(govData.weeklyGrowth ?? []).map((w) => w.count)), ['مستخدم جديد واحد', 'مستخدمان جديدان', 'مستخدمين جدد', 'مستخدماً جديداً'])} في أسبوع واحد.`}
+            table={{
+              caption: 'نموّ المستخدمين الأسبوعي',
+              columns: ['الأسبوع', 'مستخدمون جدد'],
+              rows: (govData.weeklyGrowth ?? []).map((w) => [weekLabelAr(w.week), w.count]),
+            }}
+          >
+            <Line key={themeKey} data={growthChartData!} options={growthOptions as unknown as never} />
+          </ChartFrame>
+        )}
+      </SheetSection>
     </div>
   );
 }
