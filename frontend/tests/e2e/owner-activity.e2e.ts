@@ -38,3 +38,66 @@ test.describe('سجلّ نشاط المالك', () => {
     await expect(items).toHaveCount(OWNER_ACTIVITY.data.length);
   });
 });
+
+// The document never overflowed before this fix: the narrow rail itself
+// clipped its final category. Check containment and hit targets directly.
+for (const themeSeed of ['light', 'dark'] as const) {
+  test.describe(`مرشّحات سجلّ النشاط على الهاتف · ${themeSeed}`, () => {
+    test.use({ themeSeed, reducedMotion: 'reduce' });
+
+    for (const [width, height] of [[320, 568], [390, 844], [430, 932]] as const) {
+      test(`كلّ المرشّحات مرئيّة وقابلة للوصول عند ${width}`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto('/owner/activity');
+        await expect(page.locator('.owner-timeline-item')).toHaveCount(OWNER_ACTIVITY.data.length);
+
+        const bar = page.getByRole('tablist');
+        const tabs = bar.getByRole('tab');
+        const first = bar.getByRole('tab', { name: 'الكل' });
+        const system = bar.getByRole('tab', { name: 'نظام' });
+        await expect(tabs).toHaveText(['الكل', 'تسجيل دخول', 'محتوى', 'أدوار', 'نظام']);
+        await bar.scrollIntoViewIfNeeded();
+
+        const geometry = await bar.evaluate((el) => {
+          const strip = el.getBoundingClientRect();
+          const buttons = [...el.querySelectorAll('[role="tab"]')].map((button) => {
+            const { x, y, width, height, right } = button.getBoundingClientRect();
+            return { x, y, width, height, right };
+          });
+          return {
+            viewport: [innerWidth, innerHeight],
+            documentWidth: document.documentElement.scrollWidth,
+            mask: getComputedStyle(el).maskImage,
+            strip: { left: strip.left, right: strip.right, overflow: el.scrollWidth - el.clientWidth },
+            buttons,
+          };
+        });
+        expect(geometry.viewport).toEqual([width, height]);
+        expect(geometry.documentWidth).toBe(width);
+        expect(geometry.strip.overflow).toBe(0);
+        expect(geometry.mask).toBe('none');
+        for (const tab of geometry.buttons) {
+          expect(tab.x).toBeGreaterThanOrEqual(geometry.strip.left - 1);
+          expect(tab.right).toBeLessThanOrEqual(geometry.strip.right + 1);
+          expect(tab.width).toBeGreaterThanOrEqual(44);
+          expect(tab.height).toBeGreaterThanOrEqual(44);
+        }
+        if (width >= 390) expect(new Set(geometry.buttons.map((tab) => tab.y)).size).toBe(1);
+        for (const tab of await tabs.all()) await expect(tab).toBeInViewport({ ratio: 1 });
+
+        await system.click();
+        await expect(system).toHaveAttribute('aria-selected', 'true');
+        await expect(page.locator('.owner-timeline-item')).toHaveCount(OWNER_ACTIVITY.data.length - 1);
+
+        // RTL: left advances from final back to first, even when wrapped.
+        await system.focus();
+        await page.keyboard.press('ArrowLeft');
+        await expect(first).toBeFocused();
+        await expect(first).toHaveAttribute('aria-selected', 'true');
+        await page.keyboard.press('End');
+        await expect(system).toBeFocused();
+        await expect(system).toHaveAttribute('aria-selected', 'true');
+      });
+    }
+  });
+}

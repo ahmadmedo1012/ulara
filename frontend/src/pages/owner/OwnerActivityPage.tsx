@@ -206,7 +206,7 @@ export function OwnerActivityPage() {
     /* r305-A8 «ds»: the scoped sheet keys every rule off the .r305ao
        page-root marker (PageFrame owns rhythm/width and takes no
        className, so the grammar rides a root wrapper). */
-    <div className="r305ao">
+    <div className="r305ao owner-activity">
       <PageFrame width="default">
         <PatternsPageHeader icon={Activity}
           title="سجل النشاط والمراقبة"
@@ -268,10 +268,9 @@ export function OwnerActivityPage() {
           ]}
         />
 
-        {/* r252: the filter Tabs move INTO the FilterBar — one calm rail
-            above the timeline (sticky: the filter survives a long scroll
-            through 50 events; the app's only scroll container owns it). */}
-        <FilterBar sticky filters={<Tabs value={filter} onChange={setFilter} items={tabItems} />} />
+        {/* Keep every audit category in sight on phones while the
+            existing rail follows the timeline on scroll. */}
+        <FilterBar sticky filters={<Tabs wrapOnMobile value={filter} onChange={setFilter} items={tabItems} />} />
 
         {/* R359 (W2-e) — the framed audit log: the Card died, the
             timeline rows ride the section body and the windowed

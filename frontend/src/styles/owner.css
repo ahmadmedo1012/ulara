@@ -1694,3 +1694,15 @@
 .ulara-lc-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; word-break: break-word; }
 .ulara-lc-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; word-break: break-word; }
 .ulara-break { overflow-wrap: anywhere; word-break: break-word; }
+
+/* Activity has only five short filters. Compact the phone rail without
+   reducing its touch targets; Tabs still wraps when the labels need it. */
+@media (max-width: 640px) {
+  .owner-activity .tabs.tabs--wrap-mobile {
+    gap: var(--sp-1);
+  }
+  .owner-activity .tabs.tabs--wrap-mobile > .tab {
+    min-inline-size: var(--w-touch);
+    padding-inline: var(--sp-1-5);
+  }
+}
