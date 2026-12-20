@@ -4,6 +4,7 @@ import TerminalCalculator from '../r453/sections/TerminalCalculator';
 import TerminalContact from '../r453/sections/TerminalContact';
 import TerminalFaq from '../r453/sections/TerminalFaq';
 import { R453ProductMedia } from '../r453/ProductMedia';
+import { TerminalConnectedRoles, TerminalLifecycleStory } from '../r453/story';
 import { terminalCapabilityIcons } from '../r453/CapabilityIcons';
 import { TerminalScrollChrome, useTerminalMotion } from '../r453/motion';
 import { Notch, TerminalFooter, TerminalHeader } from './TerminalChrome';
@@ -30,6 +31,8 @@ export default function TerminalLanding() {
           <R453ExpandableCarousel media={{ student: <R453ProductMedia seat="student" />, teacher: <R453ProductMedia seat="teacher" />, admin: <R453ProductMedia seat="admin" /> }} />
         </div>
       </div>
+      <TerminalLifecycleStory />
+      <TerminalConnectedRoles />
       <Statement />
       <div data-terminal-section="S9" data-terminal-surface="light"><TerminalContact /></div>
       <div data-terminal-section="S10" data-terminal-surface="light"><TerminalFaq /></div>
