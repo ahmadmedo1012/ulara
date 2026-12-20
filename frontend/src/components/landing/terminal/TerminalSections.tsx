@@ -7,6 +7,7 @@ import { Notch } from './TerminalChrome';
 import { CampusPhoto, CampusPhotoCredit } from '../r453/CampusPhoto';
 import { R453ProductMedia } from '../r453/ProductMedia';
 import { TerminalOdometer } from '../r453/motion';
+import { TERMINAL_FEATURE_STAGE_MEDIA } from '../r453/motion/timing';
 import { getLenis } from '../../../lib/motion/sheetLenis';
 
 const ROLES = [
@@ -69,7 +70,7 @@ export function FeatureSteps() {
     const track = band.current;
     if (!track) return;
     const sync = () => {
-      if (!window.matchMedia('(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+      if (!window.matchMedia(TERMINAL_FEATURE_STAGE_MEDIA).matches) return;
       const highlighted = track.querySelector<HTMLElement>('[data-terminal-step][data-terminal-active]');
       if (highlighted) setActive(Number(highlighted.dataset.terminalStep));
     };
@@ -81,7 +82,7 @@ export function FeatureSteps() {
   const choose = (next: number) => {
     setActive(next);
     setManualStatus(STEPS[next]?.title ?? '');
-    if (!band.current || !matchMedia('(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+    if (!band.current || !matchMedia(TERMINAL_FEATURE_STAGE_MEDIA).matches) return;
     const box = band.current.getBoundingClientRect();
     const y = window.scrollY + box.top + Math.max(0, box.height - innerHeight) * (next + .2) / STEPS.length;
     const engine = getLenis();
@@ -102,7 +103,7 @@ export function FeatureSteps() {
       <div className="tl-feature-copy">
         <div className="tl-step-track" role="group" aria-label="الخطوات">{STEPS.map((item, i) => <button key={item.title} type="button" data-terminal-step={i} aria-label={`0${i + 1}، ${item.title}`} aria-pressed={active === i} onClick={() => choose(i)}><bdi>0{i + 1}</bdi></button>)}</div>
         <div className="tl-feature-progress" aria-hidden="true" style={{ '--tl-step-progress': (active + 1) / STEPS.length } as CSSProperties} />
-        <article><p className="tl-kicker tl-mono"><bdi>0{active + 1} / 04</bdi></p><h3>{step.title}</h3><p className="tl-feature-description">{step.note}</p><p className="tl-feature-evidence"><span aria-hidden="true">+</span><span>{step.view}<br />عرض ببيانات تجريبية</span></p></article>
+        <article><div className="tl-feature-copy-step" key={step.key}><p className="tl-kicker tl-mono"><bdi>0{active + 1} / 04</bdi></p><h3>{step.title}</h3><p className="tl-feature-description">{step.note}</p><p className="tl-feature-evidence"><span aria-hidden="true">+</span><span>{step.view}<br />عرض ببيانات تجريبية</span></p></div></article>
         <p className="tl-visually-hidden" role="status">{manualStatus}</p>
         <div className="tl-feature-actions"><div><button type="button" aria-label="الخطوة السابقة" disabled={active === 0} onClick={() => choose(active - 1)}><Icon icon={ArrowRight} size={20} /></button><button type="button" aria-label="الخطوة التالية" disabled={active === STEPS.length - 1} onClick={() => choose(active + 1)}><Icon icon={ArrowLeft} size={20} /></button></div><Link data-terminal-fill="lime" className="terminal-button tl-button tl-button--outline" to={ROUTES.authRegister}>ابنِ المنظومة التي تحتاجها</Link></div>
       </div>

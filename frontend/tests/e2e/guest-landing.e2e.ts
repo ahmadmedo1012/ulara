@@ -54,6 +54,31 @@ test.describe('الصفحة العامة للزوار', () => {
     await expect(action).toBeVisible();
   });
 
+  test('تعمل خطوات المنصّة بأزرارها في النوافذ القصيرة وعلى سطح المكتب', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 540 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    const journey = page.locator('#journey');
+    const stage = journey.locator('.tl-feature-layout');
+    const step = journey.getByRole('button', { name: /سلّم المحاضرات/ });
+    const action = journey.getByRole('link', { name: 'ابنِ المنظومة التي تحتاجها' });
+    await expect(stage).toHaveCSS('position', 'static');
+    await step.click();
+    await expect(step).toHaveAttribute('aria-pressed', 'true');
+    await expect(journey.getByRole('heading', { name: 'سلّم المحاضرات والمواد' })).toBeVisible();
+    await action.scrollIntoViewIfNeeded();
+    await expect(action).toBeInViewport();
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await expect(stage).toHaveCSS('position', 'sticky');
+    await journey.getByRole('button', { name: /حلّل الدرجات/ }).click();
+    await expect(journey.getByRole('heading', { name: 'حلّل الدرجات والتقارير' })).toBeVisible();
+    await expect(action).toBeInViewport();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(stage).toHaveCSS('position', 'static');
+    await expect(journey.locator('.tl-feature-copy-step')).toHaveCSS('animation-name', 'none');
+  });
+
   test('دعوة البدء إلى التسجيل، ومن التسجيل إلى الدخول', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('banner').getByRole('link', { name: 'ابدأ الآن' }).click();

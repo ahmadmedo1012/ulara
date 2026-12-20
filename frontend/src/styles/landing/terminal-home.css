@@ -197,7 +197,16 @@ html:has(.terminal-home) { font-size: 100%; }
 .tl-feature-visual { --tl-feature-rail: clamp(4.25rem, 11vw, 9.5rem); --tl-feature-safe: clamp(.625rem, 1.4vw, 1.125rem); position: relative; min-inline-size: 0; aspect-ratio: 1.33; background: var(--terminal-dirty); overflow: clip; border-radius: 24px; }
 .tl-feature-mask-def { position: absolute; }
 .tl-feature-frames, .tl-feature-frame { position: absolute; inset: 0; }
-.tl-feature-frames { background: var(--terminal-petrol); }
+.tl-feature-frames {
+  --tl-feature-grid-line: color-mix(in srgb, var(--terminal-white) 11%, transparent);
+  background-color: var(--terminal-petrol);
+  background-image: linear-gradient(to bottom, var(--tl-feature-grid-line) 1px, transparent 1px), linear-gradient(to right, var(--tl-feature-grid-line) 1px, transparent 1px);
+  background-size: var(--sp-8) var(--sp-8);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tl-feature-copy-step { animation: tl-section-arrival var(--motion-duration-terminal-media) var(--motion-ease-terminal-enter) backwards; }
+  .tl-feature-copy:focus-within .tl-feature-copy-step { animation: none; }
+}
 /* Leave the step counter rail and the cutout below the captured UI, never over a row. */
 .tl-feature-frame { inset-block: var(--tl-feature-safe) max(10%, var(--tl-feature-safe)); left: var(--tl-feature-rail); right: var(--tl-feature-safe); opacity: 0; transition: opacity var(--motion-duration-terminal-media) var(--tl-ease); }
 .tl-feature-frame[data-current='true'] { opacity: 1; z-index: 1; }
@@ -297,7 +306,8 @@ html:has(.terminal-home) { font-size: 100%; }
   .tl-explore { position: relative; inset: auto; }
 }
 
-@media (min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+/* Keep in sync with TERMINAL_FEATURE_STAGE_MEDIA in r453/motion/timing.ts. */
+@media (min-width: 1120px) and (min-height: 700px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .tl-feature-band { min-block-size: 400svh; }
   .tl-feature-progress::after { transform: scaleX(var(--terminal-motion-progress, var(--tl-step-progress))); }
   .tl-feature-layout { position: sticky; inset-block-start: clamp(8.5rem, 15vh, 10rem); }

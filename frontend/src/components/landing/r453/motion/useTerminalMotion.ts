@@ -1,6 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react';
 import { gsap, ScrollTrigger, splitStageWords, syncStageScroll } from '../../../../lib/motion/stage';
-import { clampProgress, terminalEase, terminalStoryBeat } from './timing';
+import { clampProgress, terminalEase, terminalStoryBeat, TERMINAL_FEATURE_STAGE_MEDIA } from './timing';
 
 const ALLOW_MOTION = '(prefers-reduced-motion: no-preference)';
 const getNodes = (root: ParentNode, selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector));
@@ -143,7 +143,7 @@ export function useTerminalMotion(rootRef: RefObject<HTMLElement>): void {
       const pinCleanups = getNodes(root, '[data-terminal-pins]').map((track) => {
         const steps = getNodes(track, '[data-terminal-step]');
         if (!steps.length) return () => undefined;
-        const desktop = window.matchMedia('(min-width: 768px) and (pointer: fine)');
+        const desktop = window.matchMedia(TERMINAL_FEATURE_STAGE_MEDIA);
         let current = -1;
         const paint = (p: number) => {
           const index = Math.min(steps.length - 1, Math.floor(clampProgress(p) * steps.length));

@@ -20,6 +20,9 @@ export function terminalEase(name: keyof typeof curves) {
   return ease;
 }
 
+// Keep in sync with the sticky feature breakpoint in terminal-home.css.
+export const TERMINAL_FEATURE_STAGE_MEDIA = '(min-width: 1120px) and (min-height: 700px) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+
 export const clampProgress = (value: number) => Math.max(0, Math.min(1, value));
 
 /** Map one continuous sticky runway to three equally sized story beats. */
