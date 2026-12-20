@@ -116,7 +116,7 @@ const aliasesDark = vars(worldCss.slice(split, darkEnd));
 /** Names retained by the existing CSS still resolve to the correct Terminal role. */
 const worldCompatibility = {
   "paper": "canvas", "paper-2": "inset", "paper-3": "raised", "surface": "panel", "surface-2": "raised",
-  "ink": "ink", "ink-2": "secondary", "ink-3": "muted", "amber": "orange", "amber-deep": "warning-ink",
+  "ink": "ink", "ink-2": "secondary", "ink-3": "muted", "amber": "action", "amber-deep": "warning-ink",
   "amber-soft": "warning-fill", "amber-text": "warning-ink", "amber-hover": "warning-ink",
   "royal": "focus", "royal-soft": "selected", "ok": "focus", "ok-soft": "selected",
   "danger": "warning-ink", "danger-soft": "warning-fill", "shape-peach": "raised", "shape-mint": "selected",
@@ -155,7 +155,11 @@ describe.each([
       expect(canonical).toMatch(/^#[0-9A-F]{6}$/);
       expect(resolveVar(`--w-${name}`, scope)).toBe(canonical);
     }
-    expect(resolveVar("--w-amber", scope)).not.toBe(nativePalette[theme].accent);
+    // Legacy name, current use: an action alias, never a warning color.
+    const legacyAction = resolveVar("--w-amber", scope);
+    expect(legacyAction).toBe(nativePalette[theme].accent.toUpperCase());
+    expect(legacyAction).not.toBe(resolveVar("--terminal-warning-ink", scope));
+    expect(legacyAction).not.toBe(resolveVar("--terminal-warning-fill", scope));
   });
 });
 
