@@ -42,6 +42,9 @@
    The r404 theme-inverted ink panel (bg --w-ink, paper text) retired:
    it read as an opposing sheet in dark mode (a cream panel on the dark
    page) and fought the pages' own card ladder on large screens. */
+/* Keep the workspace flat in both themes, without hiding the frame markers. */
+html:root .has-shell > .sheet-grain { display: none; }
+
 .has-shell > .sidebar {
   background: var(--w-paper-2);
   color: var(--w-ink);
@@ -142,8 +145,7 @@
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  border: 2px dashed color-mix(in srgb, var(--w-amber) 75%, transparent);
-  animation: r404-medal-orbit var(--r404-dur-orbit) var(--ease-linear) infinite;
+  border: 1px solid var(--terminal-hairline-strong);
 }
 @keyframes r404-medal-orbit {
   to { transform: rotate(360deg); }
@@ -213,7 +215,7 @@
   inline-size: 3px;
   block-size: 12px;
   border-radius: 0;
-  background: color-mix(in srgb, var(--w-amber) 75%, transparent);
+  background: color-mix(in srgb, var(--terminal-action) 75%, transparent);
   margin-inline-end: 2px;
   flex: none;
 }
@@ -248,7 +250,7 @@
     background: color-mix(in srgb, var(--w-ink) 8%, transparent);
     background-image: radial-gradient(
       130px 64px at var(--nx, 50%) var(--ny, 50%),
-      color-mix(in srgb, var(--w-amber) 16%, transparent),
+      color-mix(in srgb, var(--terminal-action) 16%, transparent),
       transparent 72%
     );
     color: var(--w-ink);
@@ -283,8 +285,8 @@
   to { transform: scale(1); opacity: 1; }
 }
 
-/* ── §4 · THE SLIDING ACTIVE PILL ── */
-/* A real pressable key on the panel: action ground, matched ink,
+/* ── §4 · THE SLIDING ACTIVE PILL — one AMBER KEY that travels ── */
+/* A real pressable key on the panel: amber ground, amber-safe ink,
    its own shadow. The per-row static washes (r369 §1) retire; the one
    seat travels on the snappy spring. */
 .has-shell .sb-pill {
@@ -292,7 +294,7 @@
   inset-inline: var(--w-s2);
   block-size: 48px;
   top: 0;
-  border-radius: var(--w-r-pill);
+  border-radius: var(--terminal-radius-control);
   background: var(--terminal-action);
   box-shadow: none;
 
@@ -403,8 +405,8 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
 @media (hover: hover) and (pointer: fine) {
   /* r410: fine-pointer-only (R319) — the wash stuck on touch after tap */
   .r404-crumb-home:hover {
-    background: color-mix(in srgb, var(--w-amber) 12%, transparent);
-    color: var(--w-amber-text);
+    background: color-mix(in srgb, var(--terminal-action) 12%, transparent);
+    color: var(--terminal-focus);
   }
 }
 .r404-crumb-sep {
@@ -489,15 +491,15 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
 @media (hover: hover) and (pointer: fine) {
   /* r410: fine-pointer-only (R319) — the wash stuck on touch after tap */
   .r404-topbtn:hover {
-    background: color-mix(in srgb, var(--w-amber) 12%, transparent);
-    color: var(--w-amber-text);
+    background: color-mix(in srgb, var(--terminal-action) 12%, transparent);
+    color: var(--terminal-focus);
   }
 }
 .r404-topbtn:active { transform: translateY(var(--w-press-travel, 1px)); }
 .r404-topbtn[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--w-amber) 16%, transparent);
-  color: var(--w-amber-text);
-  border-color: color-mix(in srgb, var(--w-amber) 34%, transparent);
+  background: color-mix(in srgb, var(--terminal-action) 16%, transparent);
+  color: var(--terminal-focus);
+  border-color: color-mix(in srgb, var(--terminal-action) 34%, transparent);
 }
 @media (max-width: 640px) { .r404-topbtn { display: none; } }
 
@@ -635,7 +637,7 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   block-size: calc(100% - 12px);
   inset-block-start: 6px;
   border-radius: 0;
-  background: color-mix(in srgb, var(--w-amber) 18%, transparent);
+  background: color-mix(in srgb, var(--terminal-action) 18%, transparent);
   transform: translateX(var(--r404-dock-x, 0px));
   opacity: 0;
   transition:
@@ -651,7 +653,7 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
 }
 .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
 .has-shell .bottom-nav-item.active .bottom-nav-icon {
-  color: var(--w-amber-text);
+  color: var(--terminal-focus);
   animation: r404-dock-lift var(--life-spring-lively-dur)
     var(--life-spring-lively);
 }
@@ -691,10 +693,10 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   }
   .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
   .has-shell .bottom-nav-item.active .bottom-nav-icon {
-    color: var(--w-amber);
+    color: var(--terminal-action);
   }
   .has-shell .r404-dock-pill {
-    background: color-mix(in srgb, var(--w-amber) 30%, transparent);
+    background: color-mix(in srgb, var(--terminal-action) 30%, transparent);
   }
   /* The scroll viewport reserves the dock in base.css. Do not reserve
      it again on the parent column or content will clip a dock-height early. */

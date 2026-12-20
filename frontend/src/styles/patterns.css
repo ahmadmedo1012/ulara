@@ -25,7 +25,7 @@
      .reg-cross--muted   ink var(--text-muted) — the in-composition
        light seats (statement title box, footer wordmark, preloader
        ruler crossings). Frame-line marks take the DEFAULT ink.
-   SIZE has no modifier: --reg-cross-size (default 13px, the largest
+   SIZE has no modifier: --reg-cross-size (default 11px, the largest
    measured rung) is the one re-seating mechanism for the em-scaled
    seats that measure against their band's type. The corner seats
    (reg-cross-tl/tr/bl/br) use PHYSICAL anchors — a corner is a
@@ -37,7 +37,7 @@
    in viewBox units at the art hairline weight (0.75px) — a different
    medium (inventory P3-1 keeps the art voice). */
 .reg-cross {
-  --reg-cross-size: 13px; /* the canonical measured rung — not a spacing-rung value */
+  --reg-cross-size: var(--terminal-cross-size);
   position: absolute;
   inline-size: var(--reg-cross-size);
   block-size: var(--reg-cross-size);

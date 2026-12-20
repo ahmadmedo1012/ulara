@@ -80,53 +80,37 @@ body {
   --surface-border: var(--w-line);
   --surface-divider: var(--w-line);
   --grid-line: var(--w-line);
-  /* THE signal: crimson retires; amber carries every accent seat.
-     r401/r410 re-key — the on-amber INK is the theme-stable rung
-     --w-ink-on-amber (#1E1A3C): the old var(--w-ink) flipped per theme
-     and stranded cream-on-amber in dark at a measured 1.73:1; the stable
-     rung measures 7.43:1 light / 8.37:1 dark. accent-strong = the AA
-     amber TEXT twin --w-amber-text: the old --w-amber-deep seat measured
-     3.88:1 on paper / 3.49:1 on amber-soft (sub-AA); the twin measures
-     6.14:1 / 5.52:1 — identical to the r401 :root re-key in
-     world-aliases.css, so shell and public now converge on ONE truth. */
-  --accent: var(--w-amber);
-  --accent-hover: var(--w-amber-deep);
-  --accent-hover-fg: var(--w-ink-on-amber);
-  --accent-soft: var(--w-amber-soft);
-  --accent-strong: var(--w-amber-text);
-  --accent-fg: var(--w-ink-on-amber);
-  --accent-ink: var(--w-amber-deep);
-  --text-on-accent: var(--w-ink-on-amber);
-  /* semantic seats flow to the contract signals */
-  --success: var(--w-ok);
-  --success-soft: var(--w-ok-soft);
-  --success-ink: var(--w-ok-text);
-  --danger: var(--w-danger);
-  --danger-soft: var(--w-danger-soft);
-  --danger-ink: var(--w-danger);
-  --danger-fg: var(--w-surface);
-  --info: var(--w-royal);
-  --info-soft: var(--w-royal-soft);
-  --info-ink: var(--w-royal);
-  --gold: var(--w-amber-deep);
-  /* THE CHART SERIES — the learning world's data voices ride the
-     contract ramp (the legacy mint/sky/rose inks read green/olive in
-     light and neon in dark against the contract paper; the reviewer
-     census flagged both). Series 1 = the amber signal; the rest walk
-     royal/ok/danger/ink so every pair clears the 3:1 non-text bar on
-     both theme poles. Dark re-lifts via the tokens' own rungs. */
-  --chart-text: var(--w-ink-2);
-  --chart-grid: var(--w-line);
-  --chart-1: var(--w-amber-deep);
-  --chart-2: var(--w-royal);
-  --chart-3: var(--w-ok);
-  --chart-4: var(--w-danger);
-  --chart-5: var(--w-ink-3);
-  --chart-6: var(--w-amber-deep);  /* r410: amber-deep keeps ≥3:1 non-text on the plot cards both poles (4.11:1 light / 5.20:1 dark, measured); the raw amber read 2.23:1. gold ≡ warning ≡ series-6 (documented equivalence, tokens.css 5-D1) */
-  --chart-7: var(--w-ink);  /* r410: was --w-royal ≡ chart-2 (identical series 2/7); the ink rung is distinct from ink-3/ink-2 and clears 15:1 on paper both poles */
-  --chart-8: var(--w-ink-2);
-  /* ONE global focus ring — the contract ring (royal = info accent) */
-  --state-focus-ring-color: var(--w-royal);
+  /* Shell consumers share the canonical interactive and feedback roles. */
+  --accent: var(--terminal-action);
+  --accent-hover: var(--terminal-action-hover);
+  --accent-hover-fg: var(--terminal-action-ink);
+  --accent-soft: var(--terminal-selected);
+  --accent-strong: var(--terminal-focus);
+  --accent-fg: var(--terminal-action-ink);
+  --accent-ink: var(--terminal-focus);
+  --text-on-accent: var(--terminal-action-ink);
+  --success: var(--terminal-focus);
+  --success-soft: var(--terminal-selected);
+  --success-ink: var(--terminal-focus);
+  --danger: var(--terminal-warning-ink);
+  --danger-soft: var(--terminal-warning-fill);
+  --danger-ink: var(--terminal-warning-ink);
+  --danger-fg: var(--terminal-canvas);
+  --info: var(--terminal-focus);
+  --info-soft: var(--terminal-selected);
+  --info-ink: var(--terminal-focus);
+  --gold: var(--terminal-action);
+  --chart-text: var(--terminal-secondary);
+  --chart-grid: var(--terminal-hairline);
+  --chart-1: var(--terminal-focus);
+  --chart-2: var(--terminal-secondary);
+  --chart-3: var(--terminal-muted);
+  --chart-4: var(--terminal-control-border);
+  --chart-5: var(--terminal-ink);
+  --chart-6: var(--terminal-secondary);
+  --chart-7: var(--terminal-muted);
+  --chart-8: var(--terminal-focus);
+  --state-focus-ring-color: var(--terminal-focus);
 }
 :root[data-theme='dark'] .has-shell {
   --surface: var(--w-surface);
@@ -145,26 +129,8 @@ body {
      surface/paper, measured sub-AA in the r438 axes census). */
 }
 
-/* 0c · The night film re-authored on the contract (docs/world/lane3).
-   The shell's shared grain film was tuned for the OLD neutral #121212
-   canvas: its dark atmo art (peach/lavender ink tints) + the neutral
-   near-black noise tile desaturate the contract indigo night into a
-   muddy charcoal (measured: header band #212522 over var(--w-paper)). The
-   world layer re-derives the film's two custom properties on the
-   contract ramp — amber whisper at the top-inline-start, royal at the
-   foot, the noise tile biased into the indigo family (blue rung above
-   the red/green rungs, micro-grid dots ride the cream ink at lower
-   alpha) — and quiets the film to 0.5 so the texture whispers.
-   Same mechanism as the 0a token bridge; GATE-NOTES documents the seat. */
-:root[data-theme='dark'] {
-  --ula-shell-atmo-dark:
-    radial-gradient(52vw 44vh at 86% -6%, color-mix(in oklch, var(--w-amber) 9%, transparent), transparent 72%),
-    radial-gradient(44vw 36vh at 8% 104%, color-mix(in oklch, var(--w-royal) 11%, transparent), transparent 70%);
-  --ula-grain-image-dark:
-    url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22256%22%20height%3D%22256%22%20filterUnits%3D%22userSpaceOnUse%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.4%22%20numOctaves%3D%221%22%20seed%3D%2211%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220.0140%200%200%200%200.0080%200%200.0140%200%200%200.0080%200%200%200.0200%200%200.0160%200%200%200%200%200.9%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20filter%3D%22url%28%23f%29%22%2F%3E%3C%2Fsvg%3E'),
-    url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%2212%22%20y%3D%2212%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23C9C4E4%22%20fill-opacity%3D%220.28%22%2F%3E%3C%2Fsvg%3E');
-}
-:root[data-theme='dark'] .sheet-grain { opacity: 0.5; }
+/* Terminal operational canvases stay flat; public cinematic texture is separate. */
+body:has(.has-shell) .sheet-grain { opacity: 0; }
 
 /* 0d · THE TYPE-RUNG BRIDGE — the streaming-root correction (docs/world/lane3).
    The contract's type scale is written in rem against the classic 16px
@@ -202,7 +168,7 @@ body {
 .content-inner .btn {
   min-block-size: var(--w-touch);
   block-size: auto;
-  border-radius: var(--w-r-pill);
+  border-radius: var(--terminal-radius-control);
   border: 0;
   padding-inline: var(--w-s5);
   transition:
@@ -216,21 +182,11 @@ body {
 .content-inner .btn.sm { min-block-size: var(--w-touch); padding-inline: var(--w-s4); }
 .content-inner .btn.icon-btn { padding-inline: 0; }
 
-/* The ink button (primary): paper text on ink, the deepest press. */
-.content-inner .btn.primary {
-  background: var(--w-ink);
-  color: var(--w-paper);
-  /* flat-surface canon: hairline carries the rhythm, no shadow */
-}
-/* The amber button (accent): the ONE signal action on a screen. Amber
-   is a fill — ink text on it, per contract. */
+/* Both legacy primary spellings use the same fill/foreground pair. */
+.content-inner .btn.primary,
 .content-inner .btn.accent {
-  background: var(--w-amber);
-  color: var(--w-ink-on-amber);
-  /* flat-surface canon: hairline carries the rhythm, no shadow */
-}
-:root[data-theme='dark'] .content-inner .btn.accent {
-  color: var(--w-ink-on-amber);
+  background: var(--terminal-action);
+  color: var(--terminal-action-ink);
 }
 /* Quiet seats (ghost / outline / default): the white tactile button. */
 .content-inner .btn.ghost,
@@ -248,7 +204,7 @@ body {
    emphasized edge, no wash, the radius on the contract ladder. */
 .content-inner .r305s-next {
   background: var(--w-surface);
-  border-inline-start: 3px solid var(--w-amber);
+  border-inline-start: 3px solid var(--terminal-focus);
   border-radius: var(--w-r-md);
 }
 /* the loan due meter — quiet tactile pill, capped to its column (the
@@ -292,11 +248,9 @@ body {
     transform: translateY(-1px);
     filter: brightness(1.02);
   }
-  .content-inner .btn.primary:hover:not(:disabled):not([data-loading='true']) {
-    box-shadow: var(--w-press-primary), 0 18px 30px -14px color-mix(in srgb, var(--w-ink) 55%, transparent);
-  }
-  .content-inner .btn.accent:hover:not(:disabled):not([data-loading='true']) {
-    box-shadow: var(--w-press-accent), 0 18px 30px -14px color-mix(in srgb, var(--w-amber-deep) 55%, transparent);
+  .content-inner .btn:is(.primary, .accent):hover:not(:disabled, [data-loading='true']) {
+    background: var(--terminal-action-hover);
+    box-shadow: none;
   }
   .content-inner .btn.ghost:hover:not(:disabled):not([data-loading='true']),
   .content-inner .btn.outline:hover:not(:disabled):not([data-loading='true']) {
@@ -320,19 +274,18 @@ body {
 }
 /* One global focus ring — the contract ring on every interactive seat. */
 .content-inner .btn:focus-visible {
-  outline: none;
-  box-shadow: var(--w-ring); /* flat-surface canon: ring only */
+  outline: 2px solid var(--terminal-focus);
+  outline-offset: 2px;
+  box-shadow: none;
 }
-.content-inner .btn.primary:focus-visible { box-shadow: var(--w-ring); }
-.content-inner .btn.accent:focus-visible { box-shadow: var(--w-ring); }
 
 /* Inputs — 16px radius, quiet frame, ink focus */
 .content-inner .input,
 .content-inner input.input,
 .content-inner textarea.input,
 .content-inner select.input {
-  border-radius: var(--w-r-md);
-  border: 1px solid var(--w-line-strong);
+  border-radius: var(--terminal-radius-control);
+  border: 1px solid var(--terminal-control-border);
   background: var(--w-surface);
   color: var(--w-ink);
   min-block-size: var(--w-touch);
@@ -345,9 +298,12 @@ body {
   .content-inner .input:hover:not(:disabled):not(:focus) { border-color: var(--w-ink-3); }
 }
 .content-inner .input:focus {
-  outline: none;
-  border-color: var(--w-royal);
-  /* flat-surface canon: hairline carries the rhythm, no shadow */
+  border-color: var(--terminal-focus);
+}
+.content-inner .input:focus-visible { outline: 2px solid var(--terminal-focus); outline-offset: 2px; }
+.content-inner .input[aria-invalid='true'] { border-color: var(--terminal-warning-ink); }
+@media (forced-colors: active) {
+  .content-inner :is(.input, .btn):focus-visible { outline-color: Highlight; }
 }
 .content-inner .input:disabled { background: var(--w-paper-2); color: var(--w-ink-3); }
 
@@ -722,13 +678,13 @@ body {
 .content-inner .page-glyph {
   inline-size: 52px;
   block-size: 52px;
-  border-radius: var(--w-r-md);
-  background: var(--w-amber-soft);
-  color: var(--w-amber-deep);
-  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--w-amber-deep) 14%, transparent);
+  border-radius: var(--terminal-radius-media);
+  background: var(--terminal-selected);
+  color: var(--terminal-focus);
+  box-shadow: none;
 }
 .content-inner .page-glyph svg { inline-size: 26px; block-size: 26px; }
-.content-inner .pf-eyebrow { color: var(--w-amber-deep); font-weight: 700; font-size: var(--w-fs-caption); }
+.content-inner .pf-eyebrow { color: var(--terminal-focus); font-weight: 700; font-size: var(--w-fs-caption); }
 
 /* KPI band — even cells, tabular numerals, hairline separators, quiet
    deltas. The Latin mono captions/indexes are retired from the DOM. */

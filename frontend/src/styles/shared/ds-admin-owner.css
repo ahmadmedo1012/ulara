@@ -214,12 +214,12 @@
    chrome; the surface well reads as an input, not a button. */
 .r305ao .admin-students-input {
   background: var(--surface);
-  border-color: var(--border);
-  border-radius: 0;
+  border-color: var(--terminal-control-border);
+  border-radius: var(--terminal-radius-control);
 }
 @media (hover: hover) and (pointer: fine) {
   .r305ao .admin-students-search:hover,
-  .r305ao .admin-students-input:hover { border-color: var(--border-strong); }
+  .r305ao .admin-students-input:hover { border-color: var(--terminal-focus); }
 }
 .r305ao .admin-students-search:focus-within,
 .r305ao .admin-students-input:focus {
@@ -230,12 +230,12 @@
    recipe (patterns.css owns it); here only the chrome calms. */
 .r305ao .pf-filterbar { gap: var(--sp-2); }
 .r305ao .pf-filterbar-search input {
-  border-color: var(--border);
-  border-radius: 0;
+  border-color: var(--terminal-control-border);
+  border-radius: var(--terminal-radius-control);
   background: var(--surface);
 }
 @media (hover: hover) and (pointer: fine) {
-  .r305ao .pf-filterbar-search input:hover { border-color: var(--border-strong); }
+  .r305ao .pf-filterbar-search input:hover { border-color: var(--terminal-focus); }
 }
 .r305ao .pf-filterbar-search-icon { color: var(--text-muted); }
 
@@ -383,14 +383,14 @@
 .r305ao select,
 .r305ao textarea {
   background: var(--surface);
-  border-color: var(--border);
-  border-radius: 0;
+  border-color: var(--terminal-control-border);
+  border-radius: var(--terminal-radius-control);
   color: var(--text);
 }
 @media (hover: hover) and (pointer: fine) {
   .r305ao .input:hover,
   .r305ao select:hover,
-  .r305ao textarea:hover { border-color: var(--border-strong); }
+  .r305ao textarea:hover { border-color: var(--terminal-focus); }
 }
 
 /* Legacy label + FormField scaffold — the same label voice. */

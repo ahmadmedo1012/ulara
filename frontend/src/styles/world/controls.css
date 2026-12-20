@@ -394,7 +394,7 @@
   .toggle[aria-checked='true'],
   .toggle-switch[aria-checked='true'],
   [role='switch'][aria-checked='true'] {
-    background: var(--w-amber);
+    background: var(--terminal-action);
     box-shadow: inset 0 0 0 1px var(--w-amber-deep);
   }
   .toggle[aria-checked='true']::after,

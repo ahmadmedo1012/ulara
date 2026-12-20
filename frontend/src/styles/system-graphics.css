@@ -34,9 +34,9 @@
  */
 
 .icon-duo {
-  --sg-ink: var(--accent);
-  --sg-signal: var(--gold);
-  --sg-signal-ink: var(--gold-ink);
+  --sg-ink: var(--terminal-focus);
+  --sg-signal: var(--terminal-action);
+  --sg-signal-ink: var(--terminal-focus);
   --sg-wash: color-mix(in srgb, var(--gold) 12%, transparent);
   position: relative;
   display: inline-flex;
@@ -98,7 +98,7 @@
   --sg-chip-line: var(--rule);
   background: var(--sg-chip-bg);
   border: 1px solid var(--sg-chip-line);
-  border-radius: var(--r-xl);
+  border-radius: var(--terminal-radius-media);
 }
 
 /* interactive seat (the icon sits inside a control): hairline lifts */

@@ -95,7 +95,7 @@
 .has-shell input[type="time"],
 .has-shell textarea,
 .has-shell select {
-  border-radius: 0;
+  border-radius: var(--terminal-radius-control);
 }
 .has-shell .table-wrap { border-radius: 0; }
 .has-shell .sg-section .table-wrap {

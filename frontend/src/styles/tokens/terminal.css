@@ -5,6 +5,7 @@
   --terminal-hairline: color-mix(in srgb, var(--terminal-petrol) 15%, transparent);
   --terminal-hairline-strong: color-mix(in srgb, var(--terminal-petrol) 24%, transparent);
   --terminal-radius-control: 8px;
+  --terminal-cross-size: 11px;
   --terminal-radius-card: 24px;
   --terminal-radius-media: 12px;
   --terminal-radius-expandable: 20px;
@@ -83,6 +84,7 @@
   --_terminal-button-fg: var(--terminal-action-ink);
   --_terminal-button-line: transparent;
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -104,9 +106,25 @@
   --_terminal-button-fg: var(--terminal-ink);
   --_terminal-button-line: var(--terminal-hairline);
 }
-@media (hover: hover) and (pointer: fine) {
-  .terminal-button:not(:disabled, [aria-disabled='true']):hover { background-color: var(--terminal-action-hover); color: var(--terminal-action-ink); }
+.terminal-button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--terminal-action-hover);
+  transform: scaleY(0);
+  transform-origin: center bottom;
+  transition: transform 240ms var(--terminal-ease);
+  pointer-events: none;
 }
+.terminal-button[data-variant='quiet']::before { background: var(--terminal-action); }
+@media (hover: hover) and (pointer: fine) {
+  .terminal-button:not(:disabled, [aria-disabled='true']):hover { color: var(--terminal-action-ink); }
+  .terminal-button:not(:disabled, [aria-disabled='true']):hover::before { transform: scaleY(1); }
+}
+.terminal-button:not(:disabled, [aria-disabled='true']):active { color: var(--terminal-action-ink); }
+.terminal-button:not(:disabled, [aria-disabled='true']):active::before { transform: scaleY(1); }
 .terminal-button:disabled, .terminal-button[aria-disabled='true'] { opacity: .56; cursor: not-allowed; }
 .terminal-input {
   box-sizing: border-box;
@@ -138,5 +156,5 @@
   :where(.terminal-button, .terminal-input, a.terminal-card, button.terminal-card):focus-visible { outline-color: Highlight; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .terminal-button { transition-duration: 0s; }
+  .terminal-button, .terminal-button::before { transition-duration: 0s; }
 }

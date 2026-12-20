@@ -30,7 +30,7 @@
   /* r410 (round-2): the AA amber TEXT twin — one rule serves both themes
      (light #8A4E05 6.14:1 / dark #F29A1F 8.28:1). The standalone round-2
      duplicate folded here (r437 single-sheet). */
-  color: var(--w-amber-text) !important;
+  color: var(--terminal-focus) !important;
 }
 /* r410: the base w369 link-button text rides the AA amber twin — the old
    amber-deep seat measured 3.88:1 on paper (sub-AA); amber-text = 6.14:1. */
@@ -401,8 +401,7 @@ button.w369-btn.w369-btn-ghost {
 
 .nav-badge.brand, .nav-badge.gold { color: var(--terminal-focus) !important; }
 
-.status-text { color: var(--w-amber-text) !important; }
-:root[data-theme='dark'] .status-text { color: var(--w-amber-text) !important; }
+/* Alert colors remain specific to the owner state, not all metadata. */
 
 .owner-live-meta-cell,
 .owner-live-meta-cell .font-mono,
@@ -465,8 +464,8 @@ button.w369-btn.w369-btn-ghost {
 /* 2 — every remaining amber-deep text seat rides the AA tone.
    r410: the dark twin retires — --w-amber-text flips per theme by
    design (6.14:1 light / 8.28:1 dark), so ONE rule serves both. */
-.status-text, .pf-eyebrow, .eyebrow, .w-eyebrow, .eyebrow-text,
-.section-eyebrow, .w369-band-num, .metric-change { color: var(--w-amber-text) !important; }
+.pf-eyebrow, .eyebrow, .w-eyebrow, .eyebrow-text,
+.section-eyebrow, .w369-band-num, .metric-change { color: var(--terminal-focus) !important; }
 
 /* 3 — status green text seats to AA (r437: folded into §6 above — the
    badge-green family rides one rule; .sg-kpi-delta already carries the
