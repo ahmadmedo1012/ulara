@@ -605,7 +605,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
                 onPress={() => void send(input)}
                 disabled={input.trim().length === 0 || !canSendTurn(messages) || historyLoading || deleteConversation.isPending || scope === null}
               >
-                <Send size={22} color={input.trim().length === 0 ? p.textFaint : p.accent} />
+                <Send size={22} color={input.trim().length === 0 ? p.textFaint : p.accentStrong} />
               </IconButton>
             )}
           </View>

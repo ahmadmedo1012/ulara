@@ -106,7 +106,7 @@ function BoardBranch() {
       testID="alerts-board"
       showsVerticalScrollIndicator={false}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={p.accent} colors={[p.accent]} progressBackgroundColor={p.surface} />
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={p.accentStrong} colors={[p.accentStrong]} progressBackgroundColor={p.surface} />
       }
       contentContainerStyle={[
         {

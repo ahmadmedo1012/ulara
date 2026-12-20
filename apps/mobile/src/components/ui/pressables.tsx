@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -9,17 +9,7 @@ import {
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { durations, easings, pressFeedback, springs, useReduceMotion } from "@/motion";
 
-/**
- * THE TACTILE BUTTON — the world contract's press recipe, native.
- *
- * Structure: a plain Pressable frame + an inner Animated.View carrying the
- * resting DROP shadow and the 2dp press TRAVEL; the pill itself paints the
- * contract's inset bottom EDGE as a 3dp bottom border plus the 1px RING.
- * Press-in settles in 90ms on the world ease-out; release rides the world
- * spring (the ONE sanctioned overshoot). Loading never double-submits;
- * 48dp touch floor (the small variant's 36dp resting height is clamped up);
- * reduced-motion collapses the travel to zero (worldMotionReduced).
- */
+/** Keep the existing native press travel and reduced-motion behavior. */
 function usePressSpring(disabled: boolean) {
   const reduced = useReduceMotion();
   const pressed = useSharedValue(0);
@@ -41,8 +31,7 @@ function usePressSpring(disabled: boolean) {
 }
 import { haptics } from "@/haptics";
 import { useTheme } from "@/design/theme";
-import { radius, sp, touchFloor } from "@/design/tokens";
-import { WORLD_EDGE, worldPress } from "@/brand/world";
+import { sp, terminalNativeRadius, touchFloor } from "@/design/tokens";
 import { T } from "./text";
 
 import { InlineBusy, useStableFlag } from "./boot";
@@ -63,13 +52,7 @@ export interface ButtonProps {
   haptic?: boolean;
 }
 
-/**
- * The pill register (world contract): every button is a full-radius pill.
- * primary = the INK slab (white label) — the primary action · accent = the
- * AMBER signal pill (ink label) — one per screen · danger = the red family
- * · ghost/plain = the QUIET white/transparent secondary. The resting face
- * carries the 3dp bottom edge + drop shadow; the press travels 2dp down.
- */
+/** Terminal button: a flat face, sharp control radius and stable contrast. */
 export function Button({
   label,
   onPress,
@@ -82,55 +65,28 @@ export function Button({
   accessibilityLabel,
   haptic = true,
 }: ButtonProps) {
-  const { name, palette: p, tones } = useTheme();
+  const { palette: p, tones } = useTheme();
+  const [focused, setFocused] = useState(false);
   const busy = loading || disabled;
-  // A busy flash shorter than 300ms reads as a glitch — hold it.
+  // A busy flash shorter than 300ms reads as a glitch; preserve its stable flag.
   const showBusy = useStableFlag(loading, 300);
-  /* Dynamic Type: the pill is a MINIMUM height, never a fixed one — the
-   * label may grow with the OS font scale and the pill grows with it. */
   const height = small ? 36 : 48;
-  /* The tactile register: primary = ink · accent = amber · danger = red ·
-   * ghost/plain = the quiet button. Pressed fills deepen one family rung
-   * (AA-checked pairs; the edge + travel do the tactile talking). */
-  const bg =
-    kind === "primary" ? p.primary : kind === "accent" ? p.accent : kind === "danger" ? p.danger : "transparent";
-  const fg =
-    kind === "primary" ? p.primaryFg : kind === "accent" ? p.accentFg : kind === "danger" ? p.dangerFg : p.text;
-  const pressedBg =
-    kind === "danger"
-      ? name === "light"
-        ? tones.rose.deep
-        : p.danger
-      : kind === "accent"
-        ? p.accentHover
-        : kind === "primary"
-          ? p.primary
-          : p.surfaceHover;
-  /* The ink slab keeps its white label when pressed; the amber pill's
-   * pressed deep-amber fill takes the ink label (5.19:1); danger keeps its
-   * theme-flip label. */
-  const pressedFg = kind === "accent" ? p.accentHoverFg : fg;
-  /* The press recipe (worldPress): the resting drop + the inset bottom
-   * edge + the 1px ring, per kind and theme. */
-  const recipe =
-    kind === "primary"
-      ? worldPress[name].primary
-      : kind === "accent"
-        ? worldPress[name].accent
-        : worldPress[name].quiet;
-  const border = kind === "ghost" || kind === "plain" ? p.rule : recipe.ring;
+  const quiet = kind === "ghost" || kind === "plain";
+  const accent = kind === "primary" || kind === "accent";
+  const bg = kind === "primary" ? p.primary : kind === "accent" ? p.accent : kind === "danger" ? p.danger : p.surface;
+  const fg = kind === "primary" ? p.primaryFg : kind === "accent" ? p.accentFg : kind === "danger" ? p.dangerFg : p.text;
+  const pressedBg = accent ? p.accentHover : kind === "danger" ? tones.rose.deep : p.surfaceHover;
+  const pressedFg = accent ? p.accentHoverFg : fg;
+  const border = focused ? p.accentInk : quiet ? p.border : "transparent";
   const spring = usePressSpring(busy);
-  /* Structure: Pressable frame → Animated.View (drop shadow + travel) →
-   * the pill (bg + edge + ring + content). A reanimated component cannot
-   * take a function style — RNW drops the whole array — so the frame keeps
-   * the `pressed` render-prop for the colour/edge swap while the transform
-   * lives on the inner view. */
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: busy }}
       disabled={busy}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       onPressIn={spring.onPressIn}
       onPressOut={spring.onPressOut}
       onPress={() => {
@@ -144,56 +100,42 @@ export function Button({
       }}
       style={style}
     >
-      {({ pressed }: { pressed: boolean }) => {
-        const drop = pressed || busy ? recipe.dropDown : recipe.drop;
-        return (
-          <Animated.View style={[styles.shadowHost, drop, spring.animatedStyle]}>
-            <View
-              style={[
-                styles.base,
-                {
-                  // never below the 48 dp floor — the small variant's 36px
-                  // resting size is a look, not a licence to shrink the target.
-                  minHeight: Math.max(height, touchFloor),
-                  paddingVertical: sp[8],
-                  backgroundColor:
-                    kind === "ghost" || kind === "plain"
-                      ? pressed
-                        ? p.surfaceHover
-                        : kind === "plain"
-                          ? "transparent"
-                          : p.surface
-                      : pressed
-                        ? pressedBg
-                        : bg,
-                  borderRadius: radius.full,
-                  borderCurve: "continuous",
-                  borderWidth: 1,
-                  borderBottomWidth: WORLD_EDGE,
-                  borderColor: border,
-                  borderBottomColor: recipe.edge,
-                  opacity: disabled && !loading ? 0.45 : 1,
-                },
-              ]}
-            >
-              {showBusy ? (
-                <InlineBusy size={12} color={kind === "ghost" || kind === "plain" ? p.text : pressed ? pressedFg : fg} />
-              ) : (
-                <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
-                  {icon}
-                  <T
-                    variant={small ? "sm" : "body"}
-                    weight="bold"
-                    style={{ color: pressed ? pressedFg : fg }}
-                  >
-                    {label}
-                  </T>
-                </View>
-              )}
-            </View>
-          </Animated.View>
-        );
-      }}
+      {({ pressed }: { pressed: boolean }) => (
+        <Animated.View style={spring.animatedStyle}>
+          <View
+            style={[
+              styles.base,
+              {
+                // never below the 48 dp floor — the small variant's 36px
+                // resting size is a look, not a licence to shrink the target.
+                minHeight: Math.max(height, touchFloor),
+                paddingVertical: sp[8],
+                backgroundColor: pressed ? pressedBg : kind === "plain" ? "transparent" : bg,
+                borderRadius: terminalNativeRadius.control,
+                borderCurve: "continuous",
+                borderWidth: 1,
+                borderColor: border,
+                opacity: disabled && !loading ? 0.45 : 1,
+              },
+            ]}
+          >
+            {showBusy ? (
+              <InlineBusy size={12} color={kind === "ghost" || kind === "plain" ? p.text : pressed ? pressedFg : fg} />
+            ) : (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
+                {icon}
+                <T
+                  variant={small ? "sm" : "body"}
+                  weight="bold"
+                  style={{ color: pressed ? pressedFg : fg }}
+                >
+                  {label}
+                </T>
+              </View>
+            )}
+          </View>
+        </Animated.View>
+      )}
     </Pressable>
   );
 }
@@ -242,9 +184,6 @@ export function IconButton({
 }
 
 const styles = StyleSheet.create({
-  shadowHost: {
-    borderRadius: radius.full,
-  },
   base: {
     alignItems: "center",
     justifyContent: "center",

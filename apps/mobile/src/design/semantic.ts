@@ -1,35 +1,6 @@
-/**
- * R334 2-f — the SEMANTIC color layer.
- *
- * Role names for what screens actually mean, resolved per theme through the
- * EXISTING mechanism (ds palette + statusTones from ./tokens → the
- * generated shared source of truth). Screens should reach for these seats
- * instead of raw palette keys, so a future token reshuffle only edits this
- * one mapping.
- *
- * ds discipline (unchanged, now testable):
- *   · Elevation = one surface step + a hairline frame + the single canon
- *     card-shadow tier (r396 re-key: the r369 identity and the web sheet
- *     both carry a soft shadow; the retired "no shadows" reading was
- *     stale). The presets in this module never emit shadow keys — the
- *     Card component owns the one licensed tier; ad-hoc shadows stay
- *     banned, which is what SHADOW_KEYS below exists to police.
- *   · ONE imperial-crimson accent per screen — `accent` is the only
- *     saturated brand hue (r397 «القرمزي والحبر والورق»).
- *   · success/warning/danger are FEEDBACK tones, never accents.
- *
- * Shared-JSON mapping notes (shared/design-tokens.json — read-only truth):
- *   · `surface`            = the page ground  (shared `bg`: paper/charcoal).
- *   · `surfaceElevated`    = cards & sheets   (shared light `surfaceElevated`
- *     = neutral.0 ✓). Dark maps to palette.surface (#2E2E2E = the Card
- *     component's existing ground), NOT the web's surface2 step (#353535) —
- *     the mobile app's dark card seat predates this layer and must not be
- *     repainted from under its 90+ consumers. Documented divergence.
- *   · `sunken`             = wells/tracks/inset fields (shared `bgSoft` =
- *     surface2 = palette.surfaceHover in BOTH themes ✓).
- *   · status seats         = shared successInk/warningInk/dangerInk exactly:
- *     the text ink is the family `deep` rung in both themes (AAA), while
- *     the fill rides the family `ink`.
+/** Semantic surface, text, accent and feedback seats for native UI.
+ * These resolve from the same generated Terminal palette the web uses.
+ * Keep decorative hairlines and feedback roles separate from action paint.
  */
 import { StyleSheet, type ViewStyle } from "react-native";
 import { ds, statusTones, type StatusTone, type ThemeName } from "./tokens";
@@ -56,7 +27,7 @@ function statusSeat(tone: StatusTone): StatusSeat {
 // ── the semantic color seats ───────────────────────────────────────────────
 
 export interface SemanticColors {
-  /** Page ground — the paper itself (light #F5F1E8 · dark #262019). */
+  /** Page ground: paper in light, petrol in dark. */
   surface: string;
   /** Cards, sheets, popovers — one surface step up + hairline frame. */
   surfaceElevated: string;
@@ -68,19 +39,13 @@ export interface SemanticColors {
   textSecondary: string;
   /** Tertiary ink — metadata, timestamps. */
   textTertiary: string;
-  /**
-   * THE accent seat — world amber (see @/brand/world).
-   * (#F06B65). One accented element per screen; the
-   * amber `gold` seat is the reward signal, not a second accent.
-   */
+  /** Lime surface for a selected action; not text on light paper. */
   accent: string;
-  /** Text-safe accent (AA) — ≡ accent (indigo light · cream dark). */
+  /** Text- and icon-safe accent on the normal theme ground. */
   accentInk: string;
-  /** Tinted accent ground — soft washes behind the accent moment
-   *  (light #E4E9FF · dark #2A2F4A — never the light value in dark). */
+  /** Soft surface tint behind an accented moment. */
   accentSoft: string;
-  /** Label ink on an `accent` fill (light #FFFFFF · dark #262019 —
-   *  the owner-verified pair; white on #8AA0FF FAILS at 2.46:1). */
+  /** Foreground paired with a lime action. */
   accentFg: string;
   /** Success feedback (mint family). */
   success: StatusSeat;

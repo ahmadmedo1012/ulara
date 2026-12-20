@@ -35,7 +35,7 @@ import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { humanizeError } from "@/lib/errors";
 import { fromNow, latn, pct } from "@/lib/format";
 import { usePalette } from "@/design/theme";
-import { sp } from "@/design/tokens";
+import { sp, terminalNativeRadius } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { SectionBar } from "@/components/ui/screen";
 import { Badge, Card, Hairline } from "@/components/ui/surfaces";
@@ -263,6 +263,7 @@ export default function TeacherDashboard() {
                 backgroundColor: p.surface,
                 borderWidth: StyleSheet.hairlineWidth,
                 borderColor: p.border,
+                borderRadius: terminalNativeRadius.control,
               }}
             >
               <Icon size={20} color={p.textSecondary} />
@@ -382,6 +383,7 @@ export default function TeacherDashboard() {
                   backgroundColor: p.surface,
                   borderWidth: StyleSheet.hairlineWidth,
                   borderColor: phase === "ongoing" ? p.rule : p.border,
+                  borderRadius: terminalNativeRadius.control,
                   opacity: phase === "done" ? 0.55 : 1,
                 }}
               >

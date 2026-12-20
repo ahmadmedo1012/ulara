@@ -35,7 +35,7 @@ import Search from "lucide-react-native/icons/search";
 import X from "lucide-react-native/icons/x";
 import { springConfig as lifeSpring } from "@/brand/life";
 import { usePalette, useStatusTones } from "@/design/theme";
-import { radius, sp, touchFloor, type } from "@/design/tokens";
+import { sp, terminalNativeRadius, touchFloor, type } from "@/design/tokens";
 import {
   durations,
   easings,
@@ -328,8 +328,8 @@ export function Field({
               {
                 backgroundColor: p.surface,
                 borderWidth: StyleSheet.hairlineWidth,
-                borderRadius: radius.md, // r369: the 14px field corner
-                borderColor: error ? tones.rose.ink : focused ? p.text : p.rule,
+                borderRadius: terminalNativeRadius.control,
+                borderColor: error ? tones.rose.ink : focused ? p.accentInk : p.border,
                 paddingHorizontal: sp[12],
                 paddingLeft: leadingWidth ? leadingWidth + sp[8] : sp[12],
                 minHeight: 48,
@@ -352,8 +352,8 @@ export function Field({
               bloomStyle,
               {
                 borderWidth: 1.5,
-                borderRadius: radius.md,
-                borderColor: error ? tones.rose.ink : p.text,
+                borderRadius: terminalNativeRadius.control,
+                borderColor: error ? tones.rose.ink : p.accentInk,
               },
             ]}
           />
@@ -480,8 +480,8 @@ export function SelectField({
           gap: sp[8],
           backgroundColor: pressed ? p.surfaceHover : p.surface,
           borderWidth: StyleSheet.hairlineWidth,
-          borderRadius: radius.md, // r369: the 14px field corner
-          borderColor: error ? tones.rose.ink : p.rule,
+          borderRadius: terminalNativeRadius.control,
+          borderColor: error ? tones.rose.ink : p.border,
           paddingHorizontal: sp[12],
           minHeight: 48,
           opacity: disabled ? 0.5 : 1,
@@ -535,8 +535,8 @@ export function SearchBar({
         alignItems: "center",
         gap: sp[8],
         borderWidth: StyleSheet.hairlineWidth,
-        borderRadius: radius.md, // r369: the 14px field corner
-        borderColor: p.rule,
+        borderRadius: terminalNativeRadius.control,
+        borderColor: p.border,
         backgroundColor: p.surface,
         paddingHorizontal: sp[12],
         minHeight: 48,
@@ -652,8 +652,8 @@ export function Segmented({
         {
           flexDirection: "row",
           borderWidth: StyleSheet.hairlineWidth,
-          borderRadius: radius.md, // r369: the 14px field corner
-          borderColor: p.rule,
+          borderRadius: terminalNativeRadius.control,
+          borderColor: p.border,
           backgroundColor: p.surface,
         },
         style,
@@ -676,7 +676,7 @@ export function Segmented({
               bottom: 2,
               start: 2,
               width: slabGeom.width,
-              borderRadius: radius.md,
+              borderRadius: terminalNativeRadius.control,
               backgroundColor: p.primary,
             },
             slabStyle,
@@ -754,8 +754,8 @@ export function ChipGroup({
               justifyContent: "center",
               paddingHorizontal: sp[12],
               borderWidth: StyleSheet.hairlineWidth,
-              borderRadius: radius.md, // r369: the 14px field corner
-              borderColor: active ? p.primary : p.rule,
+              borderRadius: terminalNativeRadius.control,
+              borderColor: active ? p.accentStrong : p.border,
               backgroundColor: active ? p.primary : p.surface,
             }}
           >

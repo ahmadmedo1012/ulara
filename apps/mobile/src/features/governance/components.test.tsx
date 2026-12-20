@@ -30,6 +30,8 @@ import {
   SEVERITY_LABEL,
   UNKNOWN_LABEL,
   InstitutionStatusChip,
+  MetricHero,
+  MetricTile,
   PaperStatusChip,
   SeverityChip,
   UserAvatar,
@@ -46,6 +48,23 @@ import {
   resourceLabel,
   settingCategoryLabel,
 } from "./components";
+
+describe("governance dashboard metric surfaces", () => {
+  it("keeps the hero and supporting tile hierarchy without fabricating missing values", async () => {
+    const screen = await render(
+      <>
+        <MetricHero label="الطلاب المسجَّلون" value={1042} />
+        <MetricTile label="الشُّعب" value={null} />
+      </>,
+    );
+    const hero = screen.getByLabelText("الطلاب المسجَّلون: 1042");
+    const tile = screen.getByLabelText("الشُّعب: غير متوفّر");
+    expect(hero).toHaveStyle({ borderRadius: 24 });
+    expect(tile).toHaveStyle({ borderRadius: 12 });
+    expect(screen.getByText("—")).toBeTruthy();
+    await screen.unmount();
+  });
+});
 
 describe("R334 governance kit — label maps cover the backend enums", () => {
   it("login reasons: known codes map, unknown read «سبب آخر», null is a dash", () => {

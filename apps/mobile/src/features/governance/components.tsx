@@ -27,7 +27,7 @@ import Check from "lucide-react-native/icons/check";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import X from "lucide-react-native/icons/x";
 import { usePalette, useStatusTones } from "@/design/theme";
-import { sp, type StatusToneName, touchFloor } from "@/design/tokens";
+import { sp, terminalNativeRadius, type StatusToneName, touchFloor } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { Badge } from "@/components/ui/surfaces";
 import { Button } from "@/components/ui/pressables";
@@ -847,7 +847,9 @@ export function MetricHero({
       style={{
         backgroundColor: p.surface,
         borderWidth: StyleSheet.hairlineWidth,
-        borderColor: p.border,
+        borderColor: p.rule,
+        borderRadius: terminalNativeRadius.card,
+        borderCurve: "continuous",
         padding: sp[16],
         minHeight: hasProgress || hint ? 132 : 96,
         flexDirection: "row",
@@ -887,7 +889,9 @@ export function MetricTile({
         {
           backgroundColor: p.surface,
           borderWidth: StyleSheet.hairlineWidth,
-          borderColor: p.border,
+          borderColor: p.rule,
+          borderRadius: terminalNativeRadius.media,
+          borderCurve: "continuous",
           padding: sp[12],
           flex: 1,
         },

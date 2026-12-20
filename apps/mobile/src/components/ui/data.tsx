@@ -162,7 +162,7 @@ export function ProgressBar({
   return (
     <View
       accessibilityLabel={label}
-      style={{ height, backgroundColor: p.border, borderRadius: height / 2, overflow: "hidden" }}
+      style={{ height, backgroundColor: p.rule, borderRadius: height / 2, overflow: "hidden" }}
     >
       <Animated.View
         style={[
@@ -170,7 +170,7 @@ export function ProgressBar({
             height,
             width: "100%",
             borderRadius: height / 2,
-            backgroundColor: accent ? p.accent : p.primary,
+            backgroundColor: accent ? p.accentStrong : p.text,
             // scaleX grows from the reading-start edge (right under RTL)
             transformOrigin: isRTL ? "right" : "left",
           },
@@ -484,7 +484,7 @@ export function DataList<T>(props: DataListProps<T>) {
 
   /* ── the list itself ────────────────────────────────────────────────── */
   const refreshControl = refetch ? (
-    <RefreshControl refreshing={!!isRefetching} onRefresh={refetch} tintColor={p.accent} colors={[p.accent]} progressBackgroundColor={p.surface} />
+    <RefreshControl refreshing={!!isRefetching} onRefresh={refetch} tintColor={p.accentStrong} colors={[p.accentStrong]} progressBackgroundColor={p.surface} />
   ) : undefined;
 
   const footer: FlashListProps<T>["ListFooterComponent"] =

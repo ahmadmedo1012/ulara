@@ -1,25 +1,4 @@
-/**
- * The palette's contrast contract, MEASURED — world rebuild edition.
- *
- * The design system claims AA text everywhere. Nothing enforced it: a re-key
- * of one seat could put 12px label text at 2.8:1 and every gate would stay
- * green. This suite computes WCAG 2.1 relative luminance from the WORLD
- * palette (src/design/tokens ← @/brand/world, the mirror of the world
- * contract) — the same values the app paints — and asserts the pairs the UI
- * actually renders:
- *
- *   text tiers      ≥ 4.5:1 on bg · surface · surfaceHover (both themes)
- *   accent/primary  label ink ≥ 4.5:1 on its fill
- *   status chips    the seat Badge uses — light: family.deep on family.bg;
- *                   dark: family.ink on family.bg — ≥ 4.5:1, every family
- *   gold text       ≥ 4.5:1 on a card (surface).
- *   amber tiers     fill = amber + ink label; icon tier = the deep rung
- *                   (accentStrong ≥ 3:1; raw amber as a glyph FAILS and
- *                   the test proves it, so it can never come back quietly).
- *
- * A failure here is a real a11y regression, not a style preference: fix the
- * seat in @/brand/world or stop using it as text.
- */
+/** WCAG proof for the real paint pairs on Terminal's native surfaces. */
 import { describe, expect, it } from "@jest/globals";
 import { ds, statusTones } from "./tokens";
 
@@ -85,25 +64,20 @@ describe("the palette clears AA where the UI paints text", () => {
 
     it("gold as TEXT is measured on the card ground the text sits on", () => {
       expect(contrast(p.goldInk, p.surface)).toBeGreaterThanOrEqual(4.5);
-      // documented near-miss, not an assertion of compliance:
-      expect(contrast(p.goldInk, p.bg)).toBeGreaterThan(4.2);
+      expect(contrast(p.goldInk, p.bg)).toBeGreaterThanOrEqual(4.5);
     });
 
     it("icon-tier tones clear the 3:1 non-text threshold on their tint", () => {
       for (const family of FAMILIES) {
         const tone = statusTones[theme][family];
-        expect(contrast(tone.ink, tone.bg)).toBeGreaterThanOrEqual(2.6);
+        expect(contrast(tone.ink, tone.bg)).toBeGreaterThanOrEqual(3);
       }
     });
 
-    it("the amber family splits its tiers (world law): fill=amber+ink label, icon=deep amber", () => {
-      // The BRIGHT amber is a fill tier only: 2.2:1 on surface as a glyph
-      // would fail — the icon/indicator tier is the deep rung (accentStrong).
-      expect(contrast(p.accentFg, p.accent)).toBeGreaterThanOrEqual(4.5); // the fill pair
-      expect(contrast(p.accentStrong, theme === "light" ? "#FFFFFF" : p.surface)).toBeGreaterThanOrEqual(3); // the icon tier
-      // and the raw amber never serves as an icon tier (the regression this
-      // assertion exists to catch — a bright-amber glyph on a card).
-      expect(contrast(p.accent, "#FFFFFF")).toBeLessThan(4.5);
+    it("keeps lime fill separate from the legible icon/indicator seat", () => {
+      expect(contrast(p.accentFg, p.accent)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(p.accentStrong, p.surface)).toBeGreaterThanOrEqual(3);
+      expect(contrast(p.accent, "#FFFFFF")).toBeLessThan(3);
     });
   });
 });

@@ -17,10 +17,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 // fields/footer of short (non-scrolling) forms on iOS.
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { life as lifeContract, springConfig as lifeSpring } from "@/brand/life";
-import { worldLight } from "@/brand/world";
 import { haptics } from "@/haptics";
 import { usePalette, useTheme, useStatusTones } from "@/design/theme";
-import { radius, sp, type StatusToneName } from "@/design/tokens";
+import { radius, sp, terminalNativeRadius, type StatusToneName } from "@/design/tokens";
 import { dsLayout, PressableScale, usePressDip, useReduceMotion, useStaggerEntrance } from "@/motion";
 import { T } from "./text";
 import { Button } from "./pressables";
@@ -53,9 +52,7 @@ export function HairlineRows({ children, style }: { children: ReactNode; style?:
   );
 }
 
-/** Card — the world contract's card: warm surface, hairline frame,
- * radius lg (22dp), the licensed world shadow-1 tier. LIFE: a pressable
- * card answers with the ds press dip (scale + fade, spring release). */
+/** Flat Terminal card with a fine frame. Pressable cards retain native feedback. */
 export function Card({
   children,
   style,
@@ -68,23 +65,15 @@ export function Card({
   accessibilityLabel?: string;
 }) {
   const p = usePalette();
-  const { name } = useTheme();
   const dip = usePressDip(true);
   const box: StyleProp<ViewStyle> = [
     {
       backgroundColor: p.surface,
       borderWidth: StyleSheet.hairlineWidth,
-      borderColor: p.border,
-      borderRadius: radius.lg,
-      borderCurve: "continuous", // expo-native-ui: Apple-squircle corners (inert off iOS)
+      borderColor: p.rule,
+      borderRadius: terminalNativeRadius.card,
+      borderCurve: "continuous",
       padding: sp[16],
-      // The world elevation tier 1 (worldShadows): the ink-tinted soft
-      // drop, deeper on night — the single licensed shadow family.
-      shadowColor: name === "light" ? worldLight.ink : "#000000",
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: name === "light" ? 0.16 : 0.55,
-      shadowRadius: 18,
-      elevation: name === "light" ? 3 : 5,
     },
     style,
   ];

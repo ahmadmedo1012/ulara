@@ -420,7 +420,7 @@ export function Refreshable({
     <ScrollView
       contentContainerStyle={{ flexGrow: 1 }}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={p.accent} colors={[p.accent]} progressBackgroundColor={p.surface} />
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={p.accentStrong} colors={[p.accentStrong]} progressBackgroundColor={p.surface} />
       }
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}

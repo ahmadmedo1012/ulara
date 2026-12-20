@@ -18,7 +18,7 @@
 import type { ReactNode } from "react";
 import Svg, { G, Path } from "react-native-svg";
 import { useTheme } from "../design/theme";
-import { worldAmber, worldDark, worldLight } from "@/brand/world";
+import { ds } from "@/design/tokens";
 import {
   MARK_STAR,
   MARK_STAR_PATH,
@@ -30,10 +30,10 @@ import { LOCKUP, STACKED, WORDMARK_VIEWBOX } from "./lockups";
 import { WORDMARK_AR, WORDMARK_LATIN } from "./wordmark.generated";
 
 export type LogoVariant = "lockup" | "mark" | "wordmark" | "stacked";
-/** 'auto' follows the live palette; 'ink'/'paper' are world-contract
+/** 'auto' follows the live palette; 'ink'/'paper' are Terminal
  *  literal settings for fixed grounds; 'mono' is one colour. 'royal',
  *  'orange' and 'sienna' are retired spellings kept as aliases of 'ink'.
- *  (Lane 4 world re-key: every tone rides the contract inks + the amber
+ *  (Lane 4 world re-key: every tone rides the contract inks + the lime
  *  signal star — the r397 crimson kit no longer paints anything.) */
 export type LogoTone = "auto" | "ink" | "paper" | "mono" | "royal" | "orange" | "sienna";
 
@@ -48,7 +48,7 @@ export function Logo({
   /** mark height in px; lockup/stacked scale from it. In the 'wordmark'
    * variant it is the wordmark's ink height in px. */
   size?: number;
-  /** 'auto' = the live palette (ink text · royal cornerstone — themes with
+  /** 'auto' = the live palette (ink text · lime star — themes with
    * the app); 'ink'/'paper'/'royal' are literal one-colour settings
    * for fixed backgrounds (BRAND.md §tones). */
   tone?: LogoTone;
@@ -57,18 +57,18 @@ export function Logo({
   const { palette } = useTheme();
   const ink =
     tone === "paper"
-      ? worldDark.ink
+      ? ds.dark.text
       : tone === "ink" || tone === "royal" || tone === "orange" || tone === "sienna"
-        ? worldLight.ink
+        ? ds.light.text
         : palette.text;
   const star =
     tone === "auto"
       ? palette.accent
       : tone === "paper"
-        ? worldAmber.dark
+        ? ds.dark.accent
         : tone === "mono"
           ? ink
-          : worldAmber.light;
+          : ds.light.accent;
 
   /* ── the mark (shared by mark/lockup/stacked) ─────────────────────── */
   const markShape = (

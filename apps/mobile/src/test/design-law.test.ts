@@ -94,9 +94,6 @@ const RULES: Rule[] = [
       // The illustration layer paints ULARA's own drawings; SVG art carries
       // its palette per theme by design (ink/paper/hairline/signal).
       "src/components/art/RnArt.tsx": "illustration palette (drawings, per theme)",
-      // iOS `shadowColor` is not a paint: it is the tint of the ONE surface
-      // shadow the DS owns (see the shadow rule below).
-      "src/components/ui/surfaces.tsx": "iOS shadowColor tint on the DS surface",
     },
   },
   {
@@ -116,9 +113,8 @@ const RULES: Rule[] = [
     name: "ad-hoc shadow",
     pattern: /\bshadow(?:Color|Offset|Opacity|Radius)\s*:/g,
     allow: {
-      "src/components/ui/surfaces.tsx": "THE surface: the DS owns the one soft shadow",
-      // The world contract's elevation + tactile press recipes — the second
-      // licensed shadow source (mirrored from world-contract.css).
+      // The world contract's only remaining shadow source: elevation
+      // and tactile press recipes (mirrored from world-contract.css).
       "src/brand/world.ts": "THE world elevation + press recipes (the contract mirror)",
     },
   },

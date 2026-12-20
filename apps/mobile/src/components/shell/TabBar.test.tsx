@@ -10,7 +10,8 @@
  * jest the glass check reports unavailable, so the blur path paints.
  */
 import React from "react";
-import { render } from "@testing-library/react-native";
+import { AccessibilityInfo, Platform } from "react-native";
+import { fireEvent, render } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { RoleTabBar, tabBarBackdropKind } from "./TabBar";
 import { ROLE_TABS } from "./roleTabs";
@@ -40,6 +41,36 @@ describe("tabBarBackdropKind — the platform split (pure)", () => {
 });
 
 describe("RoleTabBar backdrop — one decorative material layer", () => {
+  test("web renders the solid dock and five tabs without the native transparency API", async () => {
+    const mode = jest.replaceProperty(Platform, "OS", "web");
+    const key = "isReduceTransparencyEnabled";
+    const previous = Object.getOwnPropertyDescriptor(AccessibilityInfo, key);
+    Object.defineProperty(AccessibilityInfo, key, { configurable: true, value: undefined });
+    try {
+      const routes = ROLE_TABS.STUDENT.map(({ name }) => ({ key: name, name }));
+      const bar = await render(
+        <SafeAreaProvider>
+          <RoleTabBar state={{ index: 0, routes }} navigateToTab={jest.fn()} role="STUDENT" />
+        </SafeAreaProvider>,
+      );
+      expect(bar.getByTestId("tab-bar-backdrop-solid", { hidden: true })).toBeTruthy();
+      expect(bar.getAllByRole("tab")).toHaveLength(5);
+      // Browser RTL: slot 0 is physically on the right. The inline
+      // browser anchor must come from that rect, not the RN locale.
+      await fireEvent(bar.getAllByRole("tab")[0]!, "layout", {
+        nativeEvent: { layout: { x: 312, y: 0, width: 78, height: 54 } },
+      });
+      const dot = bar.getByTestId("tab-indicator-dot", { hidden: true });
+      expect(JSON.stringify(dot.props.style)).toContain('"left":348');
+      expect(JSON.stringify(dot.props.style)).not.toContain('"start"');
+      await bar.unmount();
+    } finally {
+      if (previous) Object.defineProperty(AccessibilityInfo, key, previous);
+      else Reflect.deleteProperty(AccessibilityInfo, key);
+      mode.restore();
+    }
+  });
+
   test("renders exactly one backdrop (blur under jest) behind five tabs", async () => {
     const routes = ROLE_TABS.STUDENT.map((t) => ({
       key: `student-${t.name}`,

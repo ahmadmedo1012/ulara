@@ -259,6 +259,9 @@ export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false 
      guidance). Checked once; the bar never re-materials mid-session. */
   const [reduceTransparency, setReduceTransparency] = useState(false);
   useEffect(() => {
+    // React Native Web does not implement this iOS preference API. Its
+    // backdrop is already solid, so there is nothing to query on web.
+    if (Platform.OS === "web" || typeof AccessibilityInfo.isReduceTransparencyEnabled !== "function") return;
     let live = true;
     AccessibilityInfo.isReduceTransparencyEnabled()
       .then((v) => {
@@ -408,7 +411,13 @@ export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false 
               {
                 position: "absolute",
                 bottom: 3,
-                start: dotGeom.startInset,
+                // RN Web localizes `start` with its locale context, which
+                // can disagree with the browser's inherited RTL direction.
+                // Browser layout supplies a physical x; native stays on
+                // Yoga's logical anchor. The spring is still transform-only.
+                ...(Platform.OS === "web"
+                  ? { left: (rects[0]?.x ?? 0) + dotGeom.startInset }
+                  : { start: dotGeom.startInset }),
                 width: DOT_SIZE,
                 height: DOT_SIZE,
                 borderRadius: DOT_SIZE / 2,

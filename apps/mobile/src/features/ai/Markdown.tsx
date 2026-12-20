@@ -129,7 +129,7 @@ function CodeBlock({ text, lang }: { text: string; lang?: string }) {
           hitSlop={6}
           style={({ pressed }) => [{ minHeight: touchFloor, minWidth: touchFloor, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
         >
-          <Copy size={14} color={copied ? colors.accent : colors.textSecondary} />
+          <Copy size={14} color={copied ? colors.accentInk : colors.textSecondary} />
         </Pressable>
       </View>
       {/* Code is an LTR island inside RTL prose — never mirrored. */}
