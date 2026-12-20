@@ -76,7 +76,7 @@ import {
   effectiveGround,
   fieldContracts,
   navRowPair,
-  opaqueRailGround,
+  opaqueShellGround,
   openDrawer,
   openStudentDashboard,
   scanIosCss,
@@ -155,14 +155,16 @@ for (const theme of THEMES) {
       // Chromium gets (hover:none)/(pointer:coarse) via CDP media
       // emulation, WebKit reports them natively for the touch device)
       const media = await touchMedia(page);
+      if (ios.browserType().name() === 'webkit') {
+        expect(media, 'the iPhone profile must exercise native touch hover semantics').toEqual({ hoverNone: true, coarse: true });
+      }
       test.info().annotations.push({
         type: 'engine-media',
         description: `engine=${ios.browserType().name()} (hover:none)=${media.hoverNone} (pointer:coarse)=${media.coarse}`,
       });
 
-      // at-rest: EVERY row label clears AA against its effective ground
-      // (own paint if painted, else the amber pill behind an active row,
-      // else the shell ground — r436 C2 paper-2)
+      // At rest, use each label's painted ground: row, current marker,
+      // or the opaque structural rail.
       const rows = await drawerRowContracts(page);
       expect(rows.length, 'the student drawer renders its nav rows').toBeGreaterThan(8);
       for (const r of rows) {
@@ -174,9 +176,10 @@ for (const theme of THEMES) {
 
       // the owner's exact row, at rest, before any gesture
       const rest = await navRowPair(page, GHOST_ROW_TEXT);
-      expect(rest.drawerBg, 'the drawer paints the opaque --w-paper-2 rail ground').toBe(
-        await opaqueRailGround(page),
+      expect(rest.drawerBg, 'the drawer paints the opaque petrol rail').toBe(
+        await opaqueShellGround(page, '--terminal-petrol'),
       );
+      await expect(page.locator('nav.sidebar.open')).toHaveCSS('opacity', '1');
       expect(rest.bg, 'at-rest row paints NO wash (transparent ground)').toBe(
         'rgba(0, 0, 0, 0)',
       );
@@ -193,24 +196,28 @@ for (const theme of THEMES) {
       // a REAL programmatic :hover must not paint a wash on a touch
       // device — only meaningful where the engine matches (hover: none)
       // (the guard media; Chromium via CDP, WebKit natively)
+      let hoveredRatio: number | undefined;
       if (media.hoverNone) {
         await page.locator('.sidebar .nav-item', { hasText: GHOST_ROW_TEXT }).first().hover();
         const hovered = await navRowPair(page, GHOST_ROW_TEXT);
         expect(hovered.bg, 'hovered row paints NO wash under (hover: none)').toBe(
           'rgba(0, 0, 0, 0)',
         );
-        const hoverRatio = await contrastRatio(page, hovered.fg, effectiveGround(hovered));
-        expect(hoverRatio, `hovered «${GHOST_ROW_TEXT}» ≥4.5:1`).toBeGreaterThanOrEqual(4.5);
+        hoveredRatio = await contrastRatio(page, hovered.fg, effectiveGround(hovered));
+        expect(hoveredRatio, `hovered «${GHOST_ROW_TEXT}» ≥4.5:1`).toBeGreaterThanOrEqual(4.5);
       }
 
       // THE OWNER'S GESTURE — a TAP (touch events, sticky hover), not a
       // click. The drawer closes on nav; the row stays in the DOM, its
       // computed pair still readable — and still no wash.
-      await page.locator('.sidebar .nav-item', { hasText: GHOST_ROW_TEXT }).first().tap();
-      /* R326: the tap ACTIVATES the row — the R325 fill-wipe sweeps the ink
-       * slab in (200ms) and the label flips to paper IN LOCKSTEP (by
-       * design: ink never sits on ink mid-flight). Let the wipe land, then
-       * read the pair against the fill-aware effective ground. */
+      const targetRow = page.locator('.sidebar .nav-item', { hasText: GHOST_ROW_TEXT }).first();
+      const destination = await targetRow.getAttribute('href');
+      expect(destination).toBeTruthy();
+      await targetRow.tap();
+      await expect(page).toHaveURL((url) => url.pathname === destination);
+      await expect(targetRow).toHaveAttribute('aria-current', 'page');
+      // The active marker paints separately from the row. Read the
+      // effective pair after the route has resolved, not a stale hover.
       let tapped!: Awaited<ReturnType<typeof navRowPair>>;
       let tapGround = '';
       let tapRatio = -1;
@@ -220,18 +227,18 @@ for (const theme of THEMES) {
         tapRatio = await contrastRatio(page, tapped.fg, tapGround);
         if (tapRatio < 4.5) await page.waitForTimeout(100);
       }
-      /* R369: the tapped row IS the active page, which paints the one
-       * amber active tint (α .18, a token). A hover-sticky ghost would be a
-       * different paint; the ratio below proves the label stays readable. */
-      expect(
-        tapped.bg === 'rgba(0, 0, 0, 0)' || /^color\(srgb [\d. ]+\/ 0\.18\)$/.test(tapped.bg),
-        `tapped row paints no sticky ghost wash — only the active tint (got ${tapped.bg})`,
-      ).toBe(true);
+      expect(tapped.bg, 'the new current marker is separate; the row must not keep any sticky wash').toBe(
+        'rgba(0, 0, 0, 0)',
+      );
       expect(
         tapRatio,
         `tapped «${GHOST_ROW_TEXT}»: ${tapped.fg} on ${tapGround} = ${tapRatio.toFixed(2)}:1 (≥4.5)`,
       ).toBeGreaterThanOrEqual(4.5);
 
+      test.info().annotations.push({
+        type: 'drawer-measurements',
+        description: JSON.stringify({ drawerBg: rest.drawerBg, minimum: Math.min(...rows.map((row) => row.ratio)), rest: restRatio, hover: hoveredRatio, tap: tapRatio, tapRowPaint: tapped.bg }),
+      });
       await context.close();
     });
   });
@@ -249,12 +256,12 @@ for (const theme of THEMES) {
       await openStudentDashboard(page);
 
       const before = await bottomBarMetrics(page);
-      // OPAQUE ground — alpha 1, the r436 C2 rail dock: page text never
-      // reads through the dock (the owner's second screenshot defect)
+      // Page text never reads through the dock's opaque working surface.
       expect(before.alpha, `dock bg ${before.bg} — alpha must be 1`).toBe(1);
-      expect(before.bg, 'the dock paints the opaque --w-paper-2 rail ground').toBe(
-        await opaqueRailGround(page),
+      expect(before.bg, 'the dock paints the opaque themed panel, not the rail').toBe(
+        await opaqueShellGround(page, '--terminal-panel'),
       );
+      await expect(page.locator('.bottom-nav')).toHaveCSS('opacity', '1');
       // the content column reserves the dock height + breathing room
       expect(
         before.contentPadBottom,
@@ -288,6 +295,10 @@ for (const theme of THEMES) {
         )}]`,
       ).toBeGreaterThan(0);
 
+      test.info().annotations.push({
+        type: 'dock-measurements',
+        description: JSON.stringify({ before, after }),
+      });
       // evidence frame — the owner's second screenshot, re-shot (light)
       if (theme === 'light') {
         await shootIos(page, 'dashboard-390.png');

@@ -48,20 +48,20 @@ export const IPHONE_PROJECTS: ReadonlySet<string> = new Set(['webkit-iphone', 'c
 /** The owner's exact ghost row («مقرّراتي الدراسية») from the B1 screenshot. */
 export const GHOST_ROW_TEXT = 'مقرّراتي الدراسية';
 
-/** Resolve the declared rail token on an independent element, not on the
- * drawer or dock under test. This keeps exact equality across palette updates
- * and catches either surface picking the wrong token or losing opacity. */
-export async function opaqueRailGround(page: Page): Promise<string> {
-  const ground = await page.evaluate(() => {
+/** Resolve each declared material on a separate element. The drawer and
+ * dock no longer share a background token; test both without using either
+ * surface's paint as its own expectation. */
+export async function opaqueShellGround(page: Page, token: '--terminal-petrol' | '--terminal-panel'): Promise<string> {
+  const ground = await page.evaluate((expectedToken) => {
     const probe = document.createElement('span');
     probe.hidden = true;
-    probe.style.backgroundColor = 'var(--w-paper-2)';
+    probe.style.backgroundColor = `var(${expectedToken})`;
     document.body.append(probe);
     const color = getComputedStyle(probe).backgroundColor;
     probe.remove();
     return color;
-  });
-  expect(ground, '--w-paper-2 must resolve to an opaque rail color').toMatch(/^rgb\(\d+, \d+, \d+\)$/);
+  }, token);
+  expect(ground, `${token} must resolve to an opaque surface`).toMatch(/^rgb\(\d+, \d+, \d+\)$/);
   return ground;
 }
 

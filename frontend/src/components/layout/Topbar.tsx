@@ -271,6 +271,7 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
   const scopeFacultyName = (role === 'ADMIN' || role === 'QUALITY')
     ? meQ.data?.scopeFaculty?.name ?? null
     : null;
+  const scopeLabel = role === 'QUALITY' ? 'نطاق أخصائي الجودة' : 'نطاق إدارة المؤسسة';
   const [menuOpen, setMenuOpen] = useState(false);
   const userMenuTriggerRef = useRef<HTMLButtonElement>(null);
   /* r420 P4: the full-screen menu's open state lives here beside
@@ -381,8 +382,8 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
           <InstitutionChip />
           {role === 'STUDENT' && <StudentScopeChip />}
           {scopeFacultyName && (
-            <span className="topbar-scope" data-context="faculty">
-              <span className="visually-hidden">نطاق العمل: </span>
+            <span className="topbar-scope" data-context="faculty" title={`${scopeLabel}: ${scopeFacultyName}`}>
+              <span className="visually-hidden">{scopeLabel}: </span>
               {scopeFacultyName}
             </span>
           )}
@@ -508,8 +509,10 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
                   {(institutionName || scopeFacultyName || meQ.data?.studentProfile?.faculty?.name) && (
                     <dl className="topbar-account-context">
                       {institutionName && <><dt>المؤسسة</dt><dd>{institutionName}</dd></>}
-                      {(scopeFacultyName || meQ.data?.studentProfile?.faculty?.name) && (
-                        <><dt>الكلّيّة</dt><dd>{scopeFacultyName || meQ.data?.studentProfile?.faculty?.name}</dd></>
+                      {scopeFacultyName ? (
+                        <><dt>{scopeLabel}</dt><dd>{scopeFacultyName}</dd></>
+                      ) : meQ.data?.studentProfile?.faculty?.name && (
+                        <><dt>الكلّيّة</dt><dd>{meQ.data.studentProfile.faculty.name}</dd></>
                       )}
                     </dl>
                   )}

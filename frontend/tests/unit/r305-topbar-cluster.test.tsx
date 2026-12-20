@@ -360,23 +360,34 @@ describe('Topbar title block — group-context kicker + scope chips (r305)', () 
   });
 
   it.each([
-    // R320 override (§B rename): the ADMIN scope chip carries the role's
-    // canonical name «إدارة المؤسسة» (was «المسجل العام», earlier «إداري كلّيّة»); the ADMIN kicker is
-    // the nav group label «إدارة المؤسسة» (was «المسجل العام», earlier «الإدارة»). The title tooltip
-    // is role-aware now: «نطاق إدارة المؤسسة» / «نطاق أخصائي الجودة».
-    ['ADMIN', 'إدارة المؤسسة', '/admin/dashboard', 'إدارة المؤسسة', 'نطاق إدارة المؤسسة'],
-    ['QUALITY', 'أخصائي جودة كلّيّة', '/quality/dashboard', 'مركز ضمان الجودة', 'نطاق أخصائي الجودة'],
-  ] as const)('%s scoped to a faculty renders the governance scope chip + its kicker', (role, chipPrefix, path, kickerLabel, scopeTitle) => {
-    state.me = { scopeFaculty: { name: 'كلية الهندسة' } };
+    ['ADMIN', '/admin/dashboard', 'إدارة المؤسسة', 'نطاق إدارة المؤسسة'],
+    ['QUALITY', '/quality/dashboard', 'مركز ضمان الجودة', 'نطاق أخصائي الجودة'],
+  ] as const)('%s exposes its faculty scope and keeps the real navigation kicker', (role, path, kickerLabel, scopeTitle) => {
+    // The role-specific relationship must survive the compact faculty-only
+    // chip. A visible duplicate role prefix would squeeze both context names.
+    const facultyName = 'كلية الهندسة';
+    state.me = { scopeFaculty: { name: facultyName } };
     useAuthStore.setState({ user: userWithRole(role) });
     renderShell(<Topbar />, { path });
 
-    const chip = document.querySelector('.topbar-scope');
-    expect(chip).not.toBeNull();
-    expect(chip!.textContent).toContain(chipPrefix);
-    expect(chip!.textContent).toContain('كلية الهندسة');
-    expect(chip).toHaveAttribute('title', `${scopeTitle}: كلية الهندسة`);
-    expect(document.querySelector('.topbar-kicker')!.textContent).toBe(kickerLabel);
+    const chip = document.querySelector('.topbar-scope[data-context="faculty"]');
+    expect(chip).toHaveTextContent(facultyName);
+    expect(chip).toHaveTextContent(`${scopeTitle}:`);
+    expect(chip).toHaveAttribute('title', `${scopeTitle}: ${facultyName}`);
+    expect(document.querySelector('.topbar-kicker')).toHaveTextContent(kickerLabel);
+
+    fireEvent.click(screen.getByRole('button', { name: /ملف المستخدم/ }));
+    const context = document.querySelector('.topbar-account-context');
+    expect(context?.querySelector('dt')).toHaveTextContent(scopeTitle);
+    expect(context?.querySelector('dd')).toHaveTextContent(facultyName);
+  });
+
+  it.each(['ADMIN', 'QUALITY'] as const)('does not invent a faculty scope for a university-wide %s', (role) => {
+    useAuthStore.setState({ user: userWithRole(role) });
+    renderShell(<Topbar />, { path: role === 'ADMIN' ? '/admin/dashboard' : '/quality/dashboard' });
+    expect(document.querySelector('.topbar-scope[data-context="faculty"]')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /ملف المستخدم/ }));
+    expect(document.querySelector('.topbar-account-context')).toBeNull();
   });
 });
 
