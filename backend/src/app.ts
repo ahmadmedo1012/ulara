@@ -175,7 +175,7 @@ const ZOD_PRESEED_SHA256 = 'Lg147uA4k+8xczO7T8+lSR4XCfnGx68rwvBDnA55vig=';
  * check-csp-hash.sh recomputes and verifies both style pins below
  * exactly like the script pins (edit a block → refresh the pin). */
 const STYLE_MIN_HEIGHT_SHA256 = 'm7XuwwyLQQDxRFWcI/oNLBvZg/d9X3SfwO6O3yp34Js=';
-const STYLE_BOOT_PLATE_SHA256 = 'tVo/0I6D9H0CkEhgE2mwHptJOhTKIAhHLdTgHXZ0wIg=';
+const STYLE_BOOT_PLATE_SHA256 = '5nsqIffVaVPDPKRnhjei6ocUPQxQqGsGH9aAmPXkQIo=';
 /* The standalone offline plate (frontend/public/offline.html) ships its
  * own self-contained <style> (the sheet must survive when the app
  * stylesheet, JS and network are all gone) and its own retry <script>
@@ -184,7 +184,7 @@ const STYLE_BOOT_PLATE_SHA256 = 'tVo/0I6D9H0CkEhgE2mwHptJOhTKIAhHLdTgHXZ0wIg=';
  * here so the backend-served copy works too, and the style pin joins
  * the same change that retired 'unsafe-inline' (the offline plate's
  * entire look rode it until now). */
-const STYLE_OFFLINE_PLATE_SHA256 = 'R8JIF898Lc0yIl5hbS8gnuiDDgn2A1ufBGnnDCHwSGU=';
+const STYLE_OFFLINE_PLATE_SHA256 = '1lJ+COLUT2jUmW6aExXN17ukLkNhXWFHyAaKvGogLDM=';
 const OFFLINE_RETRY_SHA256 = 'V/CZZviT/YLo6Cbm0kLTKCh9OOiSmzAk2LJlqhyPGNg=';
 
 /** r370 — does THIS request need its raw bytes kept?

@@ -18,28 +18,28 @@ import path from 'node:path';
 const root = path.resolve(__dirname, '../..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
 
-const CREAM = '#f5f5ed'; // R450
-const NIGHT = '#1a1a1a'; // R450
-const FRAME = '#1f1f1f';
+const LIGHT = '#ffffff';
+const PETROL = '#052424';
 
-describe('r371 — install and offline surfaces speak the r369 canon', () => {
-  it('the manifest background is the night ground and its theme the night surface', () => {
+describe('r371 — install and offline surfaces speak the r453 palette', () => {
+  it('the manifest background is the night ground and its theme uses petrol', () => {
     const manifest = JSON.parse(read('public/manifest.webmanifest'));
     const html = read('index.html');
-    expect(manifest.background_color).toBe(NIGHT);
-    expect(manifest.theme_color).toBe(FRAME);
+    expect(manifest.background_color).toBe(PETROL);
+    expect(manifest.theme_color).toBe(PETROL);
     // the light theme-color meta is the browser-chrome twin of that ground
-    expect(html).toContain(`content="${CREAM}" media="(prefers-color-scheme: light)"`);
+    expect(html).toContain(`content="${LIGHT}" media="(prefers-color-scheme: light)"`);
     expect(manifest.display).toBe('standalone');
     expect(manifest.lang).toBe('ar');
     expect(manifest.dir).toBe('rtl');
   });
 
-  it('the offline card paints the cream/night grounds and the amber signal', () => {
+  it('the offline card paints white/petrol grounds and the lime action', () => {
     const offline = read('public/offline.html');
-    expect(offline).toContain(`--bg: ${CREAM}`);
-    expect(offline).toContain(`--bg: ${NIGHT}`);
-    expect(offline).toContain('--amber: #B8680A'); // r401 world re-key: the amber-deep glyph register
+    expect(offline).toContain(`--bg: ${LIGHT}`);
+    expect(offline).toContain(`--bg: ${PETROL}`);
+    expect(offline).toContain('--action: #ABFF02');
+    expect(offline).toContain('--action-ink: #052424');
     // honest retry action, still a real link
     /* r405 merge pin: real reload <button> (public lane click law), was dead <a href="">
        r424-a · A10: reload rides the CSP-hashed inline script (the

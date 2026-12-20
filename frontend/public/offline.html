@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#f5f5ed" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#052424" media="(prefers-color-scheme: dark)" />
   <title>أُلارا · لا يوجد اتصال</title>
   <link rel="icon" href="/brand/icon-192.png" />
   <style>
@@ -31,10 +31,10 @@
       src: url("/fonts/reem-kufi-arabic-600-normal.woff2") format("woff2"); }
     :root {
       color-scheme: light dark;
-      --bg: #f5f5ed; --ink: #282828; --soft: #66627F; --amber: #B8680A; --amber-fill: #F29A1F;
+      --bg: #ffffff; --ink: #052424; --soft: #454742; --signal: #052424; --action: #ABFF02; --action-ink: #052424;
     }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #1a1a1a; --ink: #f5f5ed; --soft: #9A94B3; --amber: #F5A93A; --amber-fill: #F5A93A; }
+      :root { --bg: #052424; --ink: #ffffff; --soft: #DDDDDD; --signal: #ABFF02; }
     }
     body {
       margin: 0; min-height: 100dvh; display: grid; place-items: center;
@@ -67,12 +67,12 @@
     .sheet { text-align: center; max-width: 600px; position: relative; isolation: isolate; }
     .mark { font-family: "Jomhuria", system-ui, sans-serif;
       font-size: 40px; line-height: 1; font-weight: 400; }
-    .mark b { color: var(--amber); font-weight: 700; }
+    .mark b { color: var(--signal); font-weight: 700; }
     /* r424-a · A10 — the pf-eyebrow kicker seat (the sheet's own state
        word, never a code — same law as ErrorSheetPage). */
     .eyebrow {
       margin: 20px 0 0; font-size: 0.8125rem; font-weight: 600;
-      color: var(--amber); letter-spacing: 0;
+      color: var(--signal); letter-spacing: 0;
     }
     h1 {
       font-family: "Reem Kufi", "IBM Plex Sans Arabic", system-ui, sans-serif;
@@ -88,7 +88,7 @@
     h1 .w:nth-child(3) { animation-delay: 0.28s; }
     h1::after {
       content: ''; display: block; width: min(7.5rem, 42%); height: 3px;
-      margin: 14px auto 0; background: var(--amber);
+      margin: 14px auto 0; background: var(--signal);
     }
     @keyframes off-rise { from { opacity: 0; top: 0.35em; } to { opacity: 1; top: 0; } }
     p { font-size: 1rem; line-height: 1.9; color: var(--soft); margin: 18px auto 24px; max-width: 46ch; }
@@ -96,21 +96,21 @@
     button, .home {
       display: inline-grid; min-height: 48px; box-sizing: border-box; place-items: center;
       font: inherit; font-weight: 600; font-size: 0.95rem; text-decoration: none;
-      padding: 10px 26px; border-radius: 999px; cursor: pointer;
+      padding: 10px 26px; border-radius: 8px; cursor: pointer;
     }
     button {
-      background: var(--ink); color: var(--bg);
-      border: 1px solid var(--ink);
+      background: var(--action); color: var(--action-ink);
+      border: 1px solid var(--action-ink);
     }
-    button:hover { /* canon fill law: the amber signal fill carries the ink */
-      background: var(--amber-fill); border-color: var(--amber-fill); color: var(--ink); }
+    button:hover { /* preserve the action contrast on hover */
+      background: color-mix(in srgb, var(--action) 92%, var(--action-ink)); border-color: var(--action-ink); color: var(--action-ink); }
     .home {
       background: color-mix(in srgb, var(--ink) 7%, transparent);
       border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
       color: var(--ink);
     }
-    .home:hover { border-color: var(--amber); }
-    button:focus-visible, .home:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+    .home:hover { border-color: var(--signal); }
+    button:focus-visible, .home:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
     @media (max-width: 480px) {
       /* the in-app sheets stack full-width actions on phones */
       .acts { flex-direction: column; }
@@ -131,7 +131,7 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(60% 46% at 50% 0%, color-mix(in srgb, var(--amber) 16%, transparent), transparent 72%);
+      background: radial-gradient(60% 46% at 50% 0%, color-mix(in srgb, var(--signal) 16%, transparent), transparent 72%);
     }
     .sheet::before {
       content: '';
@@ -158,7 +158,7 @@
       inset: -18px -26px;
       z-index: -1;
       pointer-events: none;
-      background: radial-gradient(closest-side, color-mix(in srgb, var(--amber) 26%, transparent), transparent);
+      background: radial-gradient(closest-side, color-mix(in srgb, var(--signal) 26%, transparent), transparent);
       filter: blur(8px);
     }
     @media (forced-colors: active) {
@@ -187,8 +187,8 @@
         <path d="M35 47a17 17 0 0 1 50 0" stroke-dasharray="18 12" opacity="0.42" />
         <path d="M52 55a6 6 0 0 1 16 0" opacity="0.28" />
       </g>
-      <circle cx="60" cy="55" r="5" fill="var(--amber)" />
-      <path d="M96 30l8 8M104 30l-8 8" stroke="var(--amber)" stroke-width="3.5" stroke-linecap="round" fill="none" />
+      <circle cx="60" cy="55" r="5" fill="var(--signal)" />
+      <path d="M96 30l8 8M104 30l-8 8" stroke="var(--signal)" stroke-width="3.5" stroke-linecap="round" fill="none" />
     </svg>
     <div class="mark" aria-hidden="true">أُلارا<b>.</b></div>
     <p class="eyebrow">غير متصل</p>
