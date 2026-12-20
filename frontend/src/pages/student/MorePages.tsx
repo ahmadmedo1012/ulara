@@ -72,6 +72,7 @@ import '../../styles/student/student-alerts.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
 import '../../styles/student/student-touchfloor.css';
+import '../../styles/student/results-workspace.css';
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, RadialLinearScale, PointElement, LineElement, Filler);
 
 /** Counted Arabic noun for point values (D17-2): ar-LY grouping with the
@@ -1107,23 +1108,13 @@ export function ResultsPage() {
 
   if (q.isPending) {
     return (
-      <div className="r319s-page">
+      <div className="r319s-page student-results-workspace">
       <PageFrame width="default">
-        <PatternPageHeader eyebrow="طلاب الجامعة" title="النتائج والتقييمات" description="جارٍ جمع درجاتك…" />
-        {/* 5-C3 (A9 P2-2): bare spinner → the shapes that land (A9 V1
-            measured +204px on the spinner→content swap). r299: the
-            settled page leads with the StatLine + the chart card, so
-            the mirror holds the stat line's own boxes + the chart
-            card's frame (the r172b loading-closure contract).
-            r305-c: the mirror lives INSIDE the summary deep band — the
-            pending → resolved swap keeps the band's footprint.
-            R341 (D7c): layout on utilities — the local band rules were
-            promoted to the shared .r305s-band--deep seat.
-            r365 batch-2: the page joins the family's .r319s-page root
-            (the app-density masthead register its siblings carry), and
-            the chart mirror holds the settled [01] framed sheet — the
-            ChartSkeleton's bar rows replace the retired CardSkeleton
-            card (the skeleton mirrors what actually lands). */}
+        <PatternPageHeader eyebrow="السجل الأكاديمي" title="النتائج والتقييمات" description="جارٍ جمع درجاتك…" />
+        <SheetSection title="تفصيل النتائج">
+          <ListSkeleton rows={4} />
+        </SheetSection>
+        {/* Keep the loaded summary and course-detail footprints while results arrive. */}
         <div className="r305s-band r305s-band--deep results-summary flex-col gap-3">
           <p className="r305s-eyebrow">ملخّص الدرجات</p>
           <div className="pf-statline" aria-busy="true">
@@ -1135,20 +1126,15 @@ export function ResultsPage() {
             ))}
           </div>
         </div>
-        <SheetSection title="درجاتك حسب المقرّر">
-          <div aria-busy="true" aria-live="polite">
-            <ChartSkeleton height={220} />
-          </div>
-        </SheetSection>
       </PageFrame>
       </div>
     );
   }
   if (q.isError || !q.data) {
     return (
-      <div className="r319s-page">
+      <div className="r319s-page student-results-workspace">
       <PageFrame width="default">
-        <PatternPageHeader eyebrow="طلاب الجامعة" title="النتائج والتقييمات" />
+        <PatternPageHeader eyebrow="السجل الأكاديمي" title="النتائج والتقييمات" />
         {/* r365 batch-2: the error rides the framed sheet like every
             other section on the page (the calendar/matrix precedent). */}
         <SheetSection>
@@ -1173,7 +1159,10 @@ export function ResultsPage() {
   const headline = d?.headline ?? { avgGradePct: null, highest: null, lowest: null, courseCount: 0 };
   const courses = d?.courses ?? [];
   const recentAssignments = d?.recentAssignments ?? [];
-  const hasGrades = courses.some((c) => c.gradePct !== null);
+  const gradedCourses = courses.flatMap((course) => course.gradePct == null
+    ? []
+    : [{ ...course, gradePct: course.gradePct }]);
+  const hasGrades = gradedCourses.length > 0;
   const cc = chartColors();
   /* r164-a (status semantics): النتائج الطالبية كانت تحمل سلّمًا
      خاصًا 85/70/60 يخالف سلّم النطاقات الكنونيّ الواحد
@@ -1198,12 +1187,12 @@ export function ResultsPage() {
   const baseOpts = cartesianOptions({ horizontal: true });
 
   return (
-    <div className="r319s-page">
+    <div className="r319s-page student-results-workspace">
     <PageFrame width="default">
       <PatternPageHeader
-        eyebrow="طلاب الجامعة"
+        eyebrow="السجل الأكاديمي"
         title="النتائج والتقييمات"
-        description="تفاصيل درجاتك وتحليل أدائك بناءً على بياناتك الفعليّة."
+        description="درجاتك بحسب المقرّر وحالة تسليماتك."
         meta={headline.courseCount > 0
           ? <>{countAr(headline.courseCount, ['مقرّر واحد مُقيَّم', 'مقرّران مُقيَّمان', 'مقرّرات مُقيَّمة', 'مقرّراً مُقيَّماً'])} هذا الفصل</>
           : undefined}
@@ -1213,7 +1202,7 @@ export function ResultsPage() {
             quiet). Same family as the schedule header's pair. */
         actions={(
           <div className="flex items-center gap-2 flex-wrap">
-            <Link to="/student/online-exams" className="btn accent sm">
+            <Link to="/student/online-exams" className="btn primary sm">
               <Icon icon={Activity} size={16} />
               الاختبارات
             </Link>
@@ -1232,120 +1221,34 @@ export function ResultsPage() {
         )}
       />
 
-      {/* r299 (final C): the three headline KPI cards ride ONE StatLine —
-          the same fact line the dashboard and the course page open
-          with. The r164-a canonical grade band still colors each value
-          (tone is derived from the band, never re-invented here).
-          r305-c (the reference): the strip is the page's ONE deep band — the
-          theme-reactive inversion earns the hierarchy; the sheet
-          re-derives every inner ink toward the band's own fg pole so
-          the canonical tones stay AA in both themes.
-          R341 (D7c): the ink pole now rides the SHARED band class
-          (ds-core.css §3); this seat keeps the test-pinned
-          .results-summary hook with the layout on utilities. */}
-      <div className="r305s-band r305s-band--deep results-summary flex-col gap-3">
-        <p className="r305s-eyebrow">ملخّص الدرجات</p>
-        {/* r365 batch-2: the band IS the page's KPI seat - the three
-            headline stats spread across the full line (the r348 opt-in)
-            and a not-yet datum rides the honest-empty register. */}
-        <StatLine
-        spread
-        items={[
-          {
-            label: 'أعلى درجة',
-            value: headline.highest ? <bdi>{formatPctValue(headline.highest.gradePct)}</bdi> : '—',
-            empty: !headline.highest,
-            hint: headline.highest?.courseName ?? 'لا توجد درجات بعد',
-            /* r395 reconciliation: the canonical r164-a band tone is the
-               pinned register — the value's color IS the same grade
-               band the teacher's table reads. */
-            tone: headline.highest ? bandTone(headline.highest.gradePct) : 'neutral',
-          },
-          {
-            label: 'المتوسّط',
-            value: headline.avgGradePct !== null ? <bdi>{formatPctValue(headline.avgGradePct)}</bdi> : '—',
-            empty: headline.avgGradePct === null,
-            hint: headline.courseCount > 0
-              ? `عبر ${countAr(headline.courseCount, ['مقرّر واحد', 'مقرّرين', 'مقرّرات', 'مقرّراً'])}`
-              : 'لا تقييمات بعد',
-            tone: headline.avgGradePct !== null ? bandTone(headline.avgGradePct) : 'neutral',
-          },
-          {
-            label: 'أدنى درجة',
-            value: headline.lowest ? <bdi>{formatPctValue(headline.lowest.gradePct)}</bdi> : '—',
-            empty: !headline.lowest,
-            hint: headline.lowest?.courseName ?? '—',
-            /* r395 reconciliation: the canonical r164-a band tone is the
-               pinned register (see أعلى درجة). */
-            tone: headline.lowest ? bandTone(headline.lowest.gradePct) : 'neutral',
-          },
-        ]}
-        />
-      </div>
-
-      {/* 5-A6 P2-9 — r365 batch-2: the page's one data visualization
-          rides the framed sheet ([01] GRADE CHART) like every other
-          section — the §6.2 hairline anatomy, not a floating card. The
-          .results-chart-card hook class stays on the section. */}
-      <SheetSection
-        title="درجاتك حسب المقرّر"
-        desc={hasGrades ? 'النسبة المرجَّحة لكل مقرّر' : 'ستظهر درجاتك هنا فور تسجيلها'}
-        className="results-chart-card"
-      >
-        {!hasGrades ? (
-          <EmptyState illustration="empty-list" title="لم تُسجَّل أي درجات بعد" description="يبدأ الحساب فور رصد أوّل تقييم في أي مقرّر." />
+      <SheetSection title="تفصيل النتائج">
+        {courses.length === 0 ? (
+          <EmptyCell label="لم تُسجَّل درجات بعد." />
         ) : (
-          // 5-A6 P1-2 — ChartFrame: the canvas gains role=img + an
-          // accessible name, a prose summary and a visually-hidden data
-          // table (the dashboard doughnut's treatment 40 lines away in
-          // spirit; a bare <canvas> is opaque to screen readers).
-          <ChartFrame
-            className="results-chart-frame"
-            ariaLabel="درجاتك حسب المقرّر بالنسبة المئوية"
-            summary={
-              headline.avgGradePct !== null
-                ? `متوسّط درجاتك ${formatPctValue(headline.avgGradePct)} عبر ${countAr(headline.courseCount, ['مقرّر واحد', 'مقرّرين', 'مقرّرات', 'مقرّراً'])}`
-                : 'لم تُسجَّل درجات بعد.'
-            }
-            height={Math.max(180, courses.length * 32)}
-            table={{
-              caption: 'درجاتك حسب المقرّر بالنسبة المئوية',
-              columns: ['المقرّر', 'الدرجة'],
-              rows: courses.map((r) => [r.courseName, `${formatPctValue(r.gradePct)}`]),
-            }}
-          >
-            {/* Horizontal bars — Arabic course names read at full width on
-                the start edge, and the reversed value axis anchors 0 at the
-                inline-start edge so bars grow in the reading direction
-                (audit 0-d P2). Inline value labels are dropped: the shared
-                valueLabels plugin draws at the value-end assuming an
-                LTR axis (chartTheme.ts, wave-2); exact values stay
-                readable in the adjacent detail card and in tooltips. */}
-            <Bar
-              key={themeKey}
-              data={{
-                labels: courses.map((r) => r.courseName),
-                datasets: [{
-                  label: 'الدرجة',
-                  data: courses.map((r) => r.gradePct ?? 0),
-                  /* r164-a: كل عمود يحمل لون نطاقه من السلّم الكنونيّ
-                     (PASS = cc.gold) بدل السلّم الخاصّ القديم الذي كان
-                     يصبغ 50–64٪ بالأحمر. */
-                  backgroundColor: courses.map((r) => BAND_CHART_COLOR[gradeBand(r.gradePct ?? 0).key]),
-                  borderRadius: 6,
-                  maxBarThickness: 26,
-                }],
-              }}
-              options={{
-                ...baseOpts,
-                indexAxis: 'y',
-                scales: {
-                  x: { ...baseOpts.scales!.x, reverse: true, min: 0, max: 100 },
-                  y: { ...baseOpts.scales!.y, position: 'right' },
-                },
-              } as unknown as never}
-            />
-          </ChartFrame>
+          <div className="flex-col gap-4">
+            {courses.map((course) => {
+              const label = (
+                <>
+                  {course.courseName}{' '}
+                  (<bdi dir="ltr" className="font-mono">{course.courseCode}</bdi>)
+                </>
+              );
+              return course.gradePct == null ? (
+                <div key={course.offeringId} className="results-ungraded">
+                  <span>{label}</span>
+                  <span className="text-muted">لم تُرصد درجة</span>
+                </div>
+              ) : (
+                <ProgressBar
+                  key={course.offeringId}
+                  value={course.gradePct}
+                  label={label}
+                  ariaLabel={`درجة مقرّر ${course.courseName}`}
+                  color={gradeBand(course.gradePct).barColor}
+                />
+              );
+            })}
+          </div>
         )}
       </SheetSection>
 
@@ -1421,41 +1324,6 @@ export function ResultsPage() {
           })}
         </RowList>
       )}
-      </SheetSection>
-
-      {/* r365 batch-2 — the two §B2 Cards join the framed sheet
-          ([03] PER-COURSE BARS / [04] GRADED FEED): the ad-hoc card
-          grid was the §6.2 defect; the rows/bars keep their pinned
-          anatomy (the r164-a .progress-fill band tones are test law). */}
-      <SheetSection title="تفصيل النتائج">
-          {!hasGrades ? (
-            <EmptyCell
-              label="لم تُسجَّل درجات بعد."
-            />
-          ) : (
-            <div className="flex-col gap-4">
-              {courses.map((r) => (
-                <ProgressBar
-                  key={r.offeringId}
-                  value={r.gradePct ?? 0}
-                  /* r395 bidi family (#42 class): the Latin course code
-                     rides a protected isolated run — in an RTL string the
-                     bare parenthesized code scrambles («(CS301)» breaks
-                     across the run). ariaLabel already names the bar. */
-                  label={
-                    <>
-                      {r.courseName}{' '}
-                      (<bdi dir="ltr" className="font-mono">{r.courseCode}</bdi>)
-                    </>
-                  }
-                  ariaLabel={`درجة مقرّر ${r.courseName}`}
-                  /* r164-a: band.barColor هو لون التعبئة الكنونيّ — نفس
-                     السلّم الذي يعرضه توزيع الأداء عند الأستاذ. */
-                  color={gradeBand(r.gradePct ?? 0).barColor}
-                />
-              ))}
-            </div>
-          )}
       </SheetSection>
 
       <SheetSection title="آخر الواجبات المقيَّمة">
@@ -1535,6 +1403,123 @@ export function ResultsPage() {
             </div>
           )}
       </SheetSection>
+      {/* r299 (final C): the three headline KPI cards ride ONE StatLine —
+          the same fact line the dashboard and the course page open
+          with. The r164-a canonical grade band still colors each value
+          (tone is derived from the band, never re-invented here).
+          r305-c (the reference): the strip is the page's ONE deep band — the
+          theme-reactive inversion earns the hierarchy; the sheet
+          re-derives every inner ink toward the band's own fg pole so
+          the canonical tones stay AA in both themes.
+          R341 (D7c): the ink pole now rides the SHARED band class
+          (ds-core.css §3); this seat keeps the test-pinned
+          .results-summary hook with the layout on utilities. */}
+      <div className="r305s-band r305s-band--deep results-summary flex-col gap-3">
+        <p className="r305s-eyebrow">ملخّص الدرجات</p>
+        {/* r365 batch-2: the band IS the page's KPI seat - the three
+            headline stats spread across the full line (the r348 opt-in)
+            and a not-yet datum rides the honest-empty register. */}
+        <StatLine
+        spread
+        items={[
+          {
+            label: 'أعلى درجة',
+            value: headline.highest ? <bdi>{formatPctValue(headline.highest.gradePct)}</bdi> : '—',
+            empty: !headline.highest,
+            hint: headline.highest?.courseName ?? 'لا توجد درجات بعد',
+            /* r395 reconciliation: the canonical r164-a band tone is the
+               pinned register — the value's color IS the same grade
+               band the teacher's table reads. */
+            tone: headline.highest ? bandTone(headline.highest.gradePct) : 'neutral',
+          },
+          {
+            label: 'المتوسّط',
+            value: headline.avgGradePct !== null ? <bdi>{formatPctValue(headline.avgGradePct)}</bdi> : '—',
+            empty: headline.avgGradePct === null,
+            hint: headline.courseCount > 0
+              ? `عبر ${countAr(headline.courseCount, ['مقرّر واحد', 'مقرّرين', 'مقرّرات', 'مقرّراً'])}`
+              : 'لا تقييمات بعد',
+            tone: headline.avgGradePct !== null ? bandTone(headline.avgGradePct) : 'neutral',
+          },
+          {
+            label: 'أدنى درجة',
+            value: headline.lowest ? <bdi>{formatPctValue(headline.lowest.gradePct)}</bdi> : '—',
+            empty: !headline.lowest,
+            hint: headline.lowest?.courseName ?? '—',
+            /* r395 reconciliation: the canonical r164-a band tone is the
+               pinned register (see أعلى درجة). */
+            tone: headline.lowest ? bandTone(headline.lowest.gradePct) : 'neutral',
+          },
+        ]}
+        />
+      </div>
+
+      {/* 5-A6 P2-9 — r365 batch-2: the page's one data visualization
+          rides the framed sheet ([01] GRADE CHART) like every other
+          section — the §6.2 hairline anatomy, not a floating card. The
+          .results-chart-card hook class stays on the section. */}
+      <SheetSection
+        title="درجاتك حسب المقرّر"
+        desc={hasGrades ? 'النسبة المرجَّحة لكل مقرّر' : 'ستظهر درجاتك هنا فور تسجيلها'}
+        className="results-chart-card"
+      >
+        {!hasGrades ? (
+          <EmptyState illustration="empty-list" title="لم تُسجَّل أي درجات بعد" description="يبدأ الحساب فور رصد أوّل تقييم في أي مقرّر." />
+        ) : (
+          // 5-A6 P1-2 — ChartFrame: the canvas gains role=img + an
+          // accessible name, a prose summary and a visually-hidden data
+          // table (the dashboard doughnut's treatment 40 lines away in
+          // spirit; a bare <canvas> is opaque to screen readers).
+          <ChartFrame
+            className="results-chart-frame"
+            ariaLabel="درجاتك حسب المقرّر بالنسبة المئوية"
+            summary={
+              headline.avgGradePct !== null
+                ? `متوسّط درجاتك ${formatPctValue(headline.avgGradePct)} عبر ${countAr(headline.courseCount, ['مقرّر واحد', 'مقرّرين', 'مقرّرات', 'مقرّراً'])}`
+                : 'لم تُسجَّل درجات بعد.'
+            }
+            height={Math.max(180, gradedCourses.length * 32)}
+            table={{
+              caption: 'درجاتك حسب المقرّر بالنسبة المئوية',
+              columns: ['المقرّر', 'الدرجة'],
+              rows: gradedCourses.map((r) => [r.courseName, formatPctValue(r.gradePct)]),
+            }}
+          >
+            {/* Horizontal bars — Arabic course names read at full width on
+                the start edge, and the reversed value axis anchors 0 at the
+                inline-start edge so bars grow in the reading direction
+                (audit 0-d P2). Inline value labels are dropped: the shared
+                valueLabels plugin draws at the value-end assuming an
+                LTR axis (chartTheme.ts, wave-2); exact values stay
+                readable in the adjacent detail card and in tooltips. */}
+            <Bar
+              key={themeKey}
+              data={{
+                labels: gradedCourses.map((r) => r.courseName),
+                datasets: [{
+                  label: 'الدرجة',
+                  data: gradedCourses.map((r) => r.gradePct),
+                  /* r164-a: كل عمود يحمل لون نطاقه من السلّم الكنونيّ
+                     (PASS = cc.gold) بدل السلّم الخاصّ القديم الذي كان
+                     يصبغ 50–64٪ بالأحمر. */
+                  backgroundColor: gradedCourses.map((r) => BAND_CHART_COLOR[gradeBand(r.gradePct).key]),
+                  borderRadius: 6,
+                  maxBarThickness: 26,
+                }],
+              }}
+              options={{
+                ...baseOpts,
+                indexAxis: 'y',
+                scales: {
+                  x: { ...baseOpts.scales!.x, reverse: true, min: 0, max: 100 },
+                  y: { ...baseOpts.scales!.y, position: 'right' },
+                },
+              } as unknown as never}
+            />
+          </ChartFrame>
+        )}
+      </SheetSection>
+
     </PageFrame>
 
     {/* r395 HANDOFF row 6 — the transcript preview: a body-level portal

@@ -68,6 +68,7 @@ import '../../styles/training.css'; // shared .filter-pill family (RosterSortCon
  * the numeral axis (conformance probe). The dashboard's own bridge
  * import (TeacherDashboardPage.tsx:20) — inner.css is 119 lines. */
 import '../../styles/landing/inner.css';
+import '../../styles/teacher/grades-workspace.css';
 
 /* The teacher dashboard now lives in TeacherDashboardPage.tsx
  * (social-media feed style). The previous KPI-grid version was
@@ -795,17 +796,17 @@ export function GradesPage() {
      table that lands; retry on failure. */
   if (offsQ.isPending) {
     return (
-      <div className="page">
+      <div className="page teacher-grades-workspace">
         {/* r351 A2 (Q3): header subtitle retired — the table explains itself. */}
         <PageHeader icon={BadgeCheck} title="درجات الطلاب" />
-        <KpiBandSkeleton cells={4} />
         <TableSkeleton rows={5} cols={5} />
+        <KpiBandSkeleton cells={4} />
       </div>
     );
   }
   if (offsQ.isError) {
     return (
-      <div className="page">
+      <div className="page teacher-grades-workspace">
         <PageHeader icon={BadgeCheck} title="درجات الطلاب" />
         <ErrorState error={offsQ.error} onRetry={() => void offsQ.refetch()} />
       </div>
@@ -869,7 +870,7 @@ export function GradesPage() {
   return (
     /* R305 DS: .hr-scope declares the ember tokens + §A tqd- deltas. */
     <div className="hr-scope">
-    <div className="page">
+    <div className="page teacher-grades-workspace">
       <PageHeader icon={BadgeCheck}
         title="درجات الطلاب"
         /* r351 A2 (Q3): header subtitle retired — the table explains itself. */
@@ -879,7 +880,7 @@ export function GradesPage() {
             {/* R341 D8 — the page's ONE primary action on the accent
              * register: a first-fold jump to the semester-entry card
              * (the write half the read table above feeds). */}
-            <a href="#grade-entry" className="btn accent sm">إدخال الدرجات</a>
+            <a href="#grade-entry" className="btn primary sm">إدخال الدرجات</a>
             <OfferingPickerSelect
               offerings={offerings}
               effectiveOfferingId={effectiveOfferingId}
@@ -888,33 +889,6 @@ export function GradesPage() {
             />
           </>
         )}
-      />
-
-      <KpiBand
-        items={[
-          {
-            label: 'طلاب المقرّر',
-            value: roster.length,
-            empty: stuQ.isPending || stuQ.isError || !effectiveOfferingId,
-          },
-          {
-            label: 'متوسّط الدرجات',
-            value: avgMean,
-            unit: '٪',
-            empty: stuQ.isPending || stuQ.isError || rosterEmpty,
-          },
-          {
-            label: 'متوسّط الحضور',
-            value: attMean,
-            unit: '٪',
-            empty: stuQ.isPending || stuQ.isError || rosterEmpty,
-          },
-          {
-            label: 'الناجحون (50 فأعلى)',
-            value: passingCount,
-            empty: stuQ.isPending || stuQ.isError || rosterEmpty,
-          },
-        ]}
       />
 
       {/* R359 (A3 · W2-c) — the framed grade roster: [01] GRADE ROSTER,
@@ -951,6 +925,35 @@ export function GradesPage() {
           «إدخال الدرجات الفصليّة قيد التطوير» card (the endpoint it
           disclaimed now has its consumer). */}
       <SemesterGradeEntry offeringId={effectiveOfferingId} studentsQ={stuQ} />
+
+      <section aria-label="ملخّص درجات الشعبة">
+        <KpiBand
+          items={[
+            {
+              label: 'طلاب المقرّر',
+              value: roster.length,
+              empty: stuQ.isPending || stuQ.isError || !effectiveOfferingId,
+            },
+            {
+              label: 'متوسّط الدرجات',
+              value: avgMean,
+              unit: '٪',
+              empty: stuQ.isPending || stuQ.isError || rosterEmpty,
+            },
+            {
+              label: 'متوسّط الحضور',
+              value: attMean,
+              unit: '٪',
+              empty: stuQ.isPending || stuQ.isError || rosterEmpty,
+            },
+            {
+              label: 'الناجحون (50 فأعلى)',
+              value: passingCount,
+              empty: stuQ.isPending || stuQ.isError || rosterEmpty,
+            },
+          ]}
+        />
+      </section>
     </div>
     </div>
   );
@@ -1211,7 +1214,7 @@ function SemesterGradeEntry({
        * sent; the prefill sentence retired (the table shows it). */
       aside={(
         <>
-          <span className="sg-label">
+          <span className="sg-label grade-entry-row-status" data-dirty={dirtyRows.length > 0 || undefined}>
             {dirtyRows.length > 0
               ? countAr(dirtyRows.length, ['صف واحد غير محفوظ', 'صفان غير محفوظان', 'صفوف غير محفوظة', 'صفاً غير محفوظاً'])
               : 'الصفوف الفارغة لا تُرسَل.'}

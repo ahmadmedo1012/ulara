@@ -1,0 +1,16 @@
+/* Keep section selection and the grade-entry jump with the roster. */
+.teacher-grades-workspace .page-header .page-glyph {
+  color: var(--terminal-ink);
+  background: var(--terminal-raised);
+  border-color: var(--terminal-hairline);
+}
+
+.teacher-grades-workspace .page-header .page-glyph::before { content: none; }
+.teacher-grades-workspace #grade-entry { scroll-margin-block-start: var(--w-s9); }
+.teacher-grades-workspace .page-header .btn { min-block-size: var(--w-touch); }
+
+.teacher-grades-workspace .grade-entry-row-status:not([data-dirty]) {
+  background: var(--terminal-raised);
+  color: var(--terminal-ink);
+  border: 1px solid var(--terminal-hairline-strong);
+}
