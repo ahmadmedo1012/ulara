@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   Building2, Users, BookOpen, GraduationCap, Trophy, Megaphone, ShieldCheck,
   Calendar, Radio, Award, ArrowLeft, MapPin, Clock,
-  FlaskConical, Microscope, ClipboardCheck, Medal, BarChart3,
+  Medal,
  X, ChevronRight, ChevronDown, ChevronUp, ArrowUpDown,
 } from 'lucide-react';
 import { useInstitutionScope } from '../../stores/auth.store';
@@ -958,12 +958,12 @@ interface LeaderboardData {
 }
 
 const METRICS = [
-  { key: 'totalXp' as const, label: 'إجمالي نقاط الإتقان', icon: Award, format: (n: number) => formatNum(n) },
-  { key: 'avgGpa' as const, label: 'المعدّل العام', icon: BarChart3, format: (n: number) => formatNum(n, { maximumFractionDigits: 2 }) /* r197 §7: no forced trailing zero */ },
-  { key: 'publishedPapers' as const, label: 'الأبحاث المنشورة', icon: Microscope, format: (n: number) => formatNum(n) },
-  { key: 'examAttempts' as const, label: 'محاولات الاختبارات', icon: ClipboardCheck, format: (n: number) => formatNum(n) },
-  { key: 'labSessions' as const, label: 'جلسات المعامل', icon: FlaskConical, format: (n: number) => formatNum(n) },
-  { key: 'completedEnrollments' as const, label: 'تسجيلات مكتملة', icon: GraduationCap, format: (n: number) => formatNum(n) },
+  { key: 'totalXp' as const, label: 'إجمالي نقاط الإتقان', format: (n: number) => formatNum(n) },
+  { key: 'avgGpa' as const, label: 'المعدّل العام', format: (n: number) => formatNum(n, { maximumFractionDigits: 2 }) /* r197 §7: no forced trailing zero */ },
+  { key: 'publishedPapers' as const, label: 'الأبحاث المنشورة', format: (n: number) => formatNum(n) },
+  { key: 'examAttempts' as const, label: 'محاولات الاختبارات', format: (n: number) => formatNum(n) },
+  { key: 'labSessions' as const, label: 'جلسات المعامل', format: (n: number) => formatNum(n) },
+  { key: 'completedEnrollments' as const, label: 'تسجيلات مكتملة', format: (n: number) => formatNum(n) },
 ];
 
 type MetricKey = (typeof METRICS)[number]['key'];
@@ -1094,23 +1094,34 @@ export function CollegesLeaderboardPage() {
 
       {q.data && q.data.colleges.length > 0 && !(allZero && isGuest) && (
         <Card title="لوحة المتصدّرين" icon={Trophy}>
-          {/* r386 A — the phone sort bar. The stacked card view hides the
-              thead (its sort buttons live in the 720px table), so phones
-              sort through the same state as one tappable chip row: the
-              active metric first in every card, the others labelled. */}
-          <div className="leaderboard-sortbar" role="group" aria-label="ترتيب اللوحة حسب المقياس">
-            {METRICS.map((m) => (
-              <button
-                type="button"
-                key={m.key}
-                className={`pill${sort.key === m.key ? ' on' : ''}`}
-                aria-pressed={sort.key === m.key}
-                onClick={() => toggleSort(m.key)}
+          {/* The mobile cards hide table headers. Keep the same sort state
+              through two labelled controls without repeating six chips. */}
+          <div className="leaderboard-sortbar">
+            <label>
+              <span>الترتيب حسب</span>
+              <select
+                value={sort.key}
+                onChange={(event) => {
+                  const metric = METRICS.find((item) => item.key === event.currentTarget.value);
+                  if (metric) setSort({ key: metric.key, dir: -1 });
+                }}
               >
-                <Icon icon={m.icon} size={16} />
-                {m.label}
-              </button>
-            ))}
+                {METRICS.map((metric) => <option key={metric.key} value={metric.key}>{metric.label}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>الاتجاه</span>
+              <select
+                value={sort.dir === -1 ? 'desc' : 'asc'}
+                onChange={(event) => {
+                  const dir = event.currentTarget.value === 'asc' ? 1 : -1;
+                  setSort((previous) => ({ ...previous, dir }));
+                }}
+              >
+                <option value="desc">تنازليّ</option>
+                <option value="asc">تصاعديّ</option>
+              </select>
+            </label>
           </div>
           <div className="leaderboard-table-wrap">
             {/* tbl-stack (A8 P2-5): collapses to labelled cards on phones
@@ -1135,10 +1146,7 @@ export function CollegesLeaderboardPage() {
                           onClick={() => toggleSort(m.key)}
                           aria-label={`ترتيب حسب ${m.label}${active ? (sort.dir === -1 ? '، تنازليّ' : '، تصاعديّ') : ''}`}
                         >
-                          <span className="leaderboard-th">
-                            <Icon icon={m.icon} size={16} />
-                            <span>{m.label}</span>
-                          </span>
+                          <span>{m.label}</span>
                           <Icon
                             icon={active ? (sort.dir === -1 ? ChevronDown : ChevronUp) : ArrowUpDown}
                             size={16}
@@ -1151,17 +1159,11 @@ export function CollegesLeaderboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {sorted.map((c, i) => {
-                  /* R333 P-G3a (T-G1-01): the podium — the top-3 of the
-                     ACTIVE metric in its descending reading (the default
-                     view) get a distinct visual register: a mono [01]
-                     rank chip (bidi-isolated, aria-hidden — the position
-                     is already conveyed by the sorted row order) with a
-                     scale jump over body type, and a hairline edge on
-                     the row. A dead column (all zeros) crowns nobody. */
-                  const podiumAlive = maxByMetric[sort.key] > 0 && sort.dir === -1;
-                  const podiumRank = sort.dir === -1 ? i + 1 : sorted.length - i;
-                  const podium = podiumAlive && podiumRank <= 3 ? podiumRank : null;
+                {sorted.map((c) => {
+                  // Use competition ranks from the API: ties share a rank.
+                  // A zero score earns no podium, even in a mixed column.
+                  const rank = c.ranks[sort.key];
+                  const podium = sort.dir === -1 && c[sort.key] > 0 && rank >= 1 && rank <= 3 ? rank : null;
                   return (
                     <tr key={c.id} className={podium ? `leaderboard-row-top leaderboard-row-${podium}` : undefined}>
                     <td className="leaderboard-college" data-label="الكلّيّة">

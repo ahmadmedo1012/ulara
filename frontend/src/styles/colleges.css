@@ -752,11 +752,12 @@ a.comp-card {
 @media (hover: hover) and (pointer: fine) {
   .leaderboard-table tbody tr:hover { background: var(--surface-2); }
 }
-.leaderboard-th {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1-5); /* r153h: 6px → --sp-1-5 */
+.leaderboard-table thead th[aria-sort='ascending'],
+.leaderboard-table thead th[aria-sort='descending'] {
+  color: var(--text);
+  box-shadow: inset 0 -2px var(--primary);
 }
+.leaderboard-sort > svg { flex: 0 0 auto; }
 .leaderboard-college { width: 28%; }
 .leaderboard-college-link {
   display: inline-flex;
@@ -921,8 +922,8 @@ a.comp-card {
   }
 }
 
-/* r386 A — the phone sort bar (hidden on desktop, where the thead
-   buttons own sorting; visible ≤640 where the cards hide the thead). */
+/* Compact sort controls take over when the table needs more room
+   than the padded public content rail can give it. */
 .leaderboard-sortbar { display: none; }
 
 /* A8 P2-5 → r386 A: the real .tbl-stack collapse. The shared recipe
@@ -932,19 +933,31 @@ a.comp-card {
    own (hairline card per row, mono label above the tabular value) —
    composed here as a 2-up metric grid with the identity head spanning
    the card and the SORTED metric leading it. */
-@media (max-width: 640px) {
+@media (max-width: 840px) {
   .leaderboard-sortbar {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: var(--sp-2);
     margin-block-end: var(--sp-4);
   }
-  .leaderboard-sortbar .pill {
-    display: inline-flex;
-    align-items: center;
+  .leaderboard-sortbar label {
+    display: grid;
     gap: var(--sp-1);
+    min-inline-size: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
+  }
+  .leaderboard-sortbar select {
+    inline-size: 100%;
+    min-inline-size: 0;
     min-block-size: var(--w-touch, 44px);
-    padding-inline: var(--sp-3);
+    padding-inline: var(--sp-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-sm);
   }
   .leaderboard-table.tbl-stack {
     min-width: 0;
@@ -985,6 +998,10 @@ a.comp-card {
     color: var(--text);
   }
   .leaderboard-table.tbl-stack .leaderboard-college-link { align-items: flex-start; }
+}
+
+@media (min-width: 641px) and (max-width: 840px) {
+  .leaderboard-table.tbl-stack tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ═══════════════════════════════════════════════════════════════

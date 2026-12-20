@@ -219,6 +219,30 @@ describe('r442 — leaderboard: failure then recovery', () => {
     expect(screen.getAllByText('كلية الهندسة').length).toBeGreaterThan(0);
     expect(screen.queryByText('لوحة منافسة الكلّيّات غير متاحة الآن')).toBeNull();
   });
+
+  it('uses the server’s positive competition ranks, and supports both sort directions', async () => {
+    const lead = h.board.colleges[0];
+    if (!lead) throw new Error("Expected a leaderboard fixture row");
+    const rows = [
+      { ...lead, ranks: { ...lead.ranks, avgGpa: 2 } },
+      { ...lead, id: 'f2', name: 'كلية العلوم', totalXp: 120, avgGpa: 3.3, ranks: { ...lead.ranks, avgGpa: 1 } },
+      { ...lead, id: 'f3', name: 'كلية الآداب', totalXp: 0, avgGpa: 0, ranks: { ...lead.ranks, totalXp: 3, avgGpa: 3 } },
+    ];
+    h.get.mockResolvedValue({ data: { data: { colleges: rows } } });
+    const { container } = renderAt('/colleges/leaderboard');
+    await screen.findByRole('link', { name: /كلية الهندسة/ });
+    const tableRows = () => [...container.querySelectorAll('tbody tr')];
+    const podium = () => tableRows().map((row) => row.querySelector('.leaderboard-rank')?.textContent ?? null);
+    expect(podium()).toEqual(['[01]', '[01]', null]);
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'الاتجاه' }), { target: { value: 'asc' } });
+    expect(tableRows()[0]?.textContent).toContain('كلية الآداب');
+    expect(podium()).toEqual([null, null, null]);
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'الترتيب حسب' }), { target: { value: 'avgGpa' } });
+    expect(tableRows()[0]?.textContent).toContain('كلية العلوم');
+    expect((screen.getByRole('combobox', { name: 'الاتجاه' }) as HTMLSelectElement).value).toBe('desc');
+  });
 });
 
 describe('r442 — availability classifier and retry-in-flight affordance', () => {
