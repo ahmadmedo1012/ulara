@@ -797,6 +797,7 @@ a.comp-card {
   white-space: nowrap;
   position: relative;
 }
+.leaderboard-cell-label { display: none; }
 /* r386 — quantity numerals, not mono. Geist Mono renders the thousands
    comma at full character width, so «128,400» read as «128 , 400» and
    «3.42» as «3 . 42» — a visible rough edge on every grouped number.
@@ -979,6 +980,12 @@ a.comp-card {
     padding: 0;
     border-block-end: 0;
     white-space: normal;
+  }
+  .leaderboard-table.tbl-stack .leaderboard-cell-label {
+    display: block;
+    font-size: var(--fs-xxs);
+    color: var(--text-secondary);
+    padding-block-end: var(--sp-0-5);
   }
   /* the identity head spans the card and leads it: rank chip + emoji +
      name + meta BEFORE any number (the card's subject is the college) */

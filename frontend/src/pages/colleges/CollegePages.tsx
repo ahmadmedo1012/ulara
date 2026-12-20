@@ -1205,10 +1205,10 @@ export function CollegesLeaderboardPage() {
                       return (
                         <td
                           key={m.key}
-                          data-label={m.label}
                           data-sort-active={m.key === sort.key ? '' : undefined}
                           className={`leaderboard-cell${columnAlive && rank === 1 ? ' rank-1' : ''}${columnAlive ? '' : ' is-dead'}`}
                         >
+                          <span className="leaderboard-cell-label">{m.label}</span>
                           <span className="leaderboard-value">{m.format(value)}</span>
                           {/* lucide Medal (A8 P3-1) — the icon language the
                               page already speaks; suppressed on all-zero
