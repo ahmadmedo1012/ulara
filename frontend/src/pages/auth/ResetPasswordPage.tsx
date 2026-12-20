@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../lib/routes';
 import {
-  AlertCircle, ArrowLeft, Check, Eye, EyeOff,
+  AlertCircle, ArrowLeft, ArrowRight, Check, Eye, EyeOff,
 } from 'lucide-react';
 import { Icon } from '../../components/Icon';
 /* r420 P5 · cinematic kinetic display titles. */
@@ -20,6 +20,7 @@ import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
    side panel + the r424 cinematic layer (focus choreography,
    reserved validation seats, drawn success check). */
 import AuthSidePanel from '../../components/landing/world/AuthSidePanel';
+import { AuthCampusAtlas } from '../../components/illustrations/AuthCampusAtlas';
 import { useLegalMeta } from '../legal/LegalSheet';
 import '../../styles/auth/stage2-auth.css';
 import '../../styles/auth/r424-auth.css';
@@ -149,15 +150,15 @@ export default function ResetPasswordPage() {
        drafting frame/marks/grain + auth-top bar; the back-to-login
        link moves into the in-column flow bar. Logic untouched. */
     <PublicShell>
-      <div className="p369-t5">
+      <div className="p369-t5" data-auth-entry>
       <div className="auth-flowbar">
         <Link to="/auth" className="auth-back-home">
-          <Icon icon={ArrowLeft} size={16} />
+          <Icon icon={ArrowRight} size={16} />
           العودة إلى تسجيل الدخول
         </Link>
       </div>
-      <div className="auth-center">
-        <AuthSidePanel />
+      <div className="auth-center auth-recovery-center">
+        <AuthSidePanel art={<AuthCampusAtlas />} />
         <div className="auth-card">
 
           {succeeded ? (

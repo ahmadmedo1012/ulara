@@ -311,7 +311,7 @@ export default function RegisterPage() {
        carries ONE loud action (the step-back), the login link stays
        quiet. */
     <PublicShell presentation="terminal-register">
-      <div className="p369-t5">
+      <div className="p369-t5" data-auth-entry>
       <div className="auth-flowbar">
         {role ? (
           <button type="button" className="auth-back-home" onClick={backToRoles}>
@@ -358,7 +358,7 @@ export default function RegisterPage() {
               aria-current={role ? 'step' : undefined}
             >
               <span className="auth-step-dot" aria-hidden>2</span>
-              البيانات
+              بيانات التسجيل
             </li>
           </ol>
 
@@ -647,7 +647,8 @@ function StudentForm({ form, error, isPending, succeeded, faculties, institution
           monotonic [01]..[09] indices (the old two-column pairs stack
           into the same ruled block; the label/control contracts are
           unchanged). */}
-      <div className="auth-cells">
+      <div className="auth-cells auth-register-group" role="group" aria-labelledby="student-account">
+        <h2 className="auth-register-group-title" id="student-account">بيانات الحساب</h2>
       <Field index="[01]" label="الاسم الأول" error={form.formState.errors.firstName?.message} micro="TEXT · 48PX">
         <input className="input auth-input" type="text" autoComplete="given-name" {...form.register('firstName')} />
       </Field>
@@ -681,7 +682,8 @@ function StudentForm({ form, error, isPending, succeeded, faculties, institution
           password input — polite, dependency-free, never blocks submit. */}
       <PasswordStrengthHint password={passwordValue} />
 
-      <div className="auth-cells">
+      <div className="auth-cells auth-register-group" role="group" aria-labelledby="student-academic">
+        <h2 className="auth-register-group-title" id="student-academic">البيانات الأكاديمية</h2>
       <Field index="[05]" label="رقم القيد الجامعي" error={form.formState.errors.universityId?.message} micro="TEXT · 48PX">
         {/* dir="ltr": university IDs are Latin/digit runs (2024-CS-1234)
             that bidi-scramble inside an RTL input. */}
@@ -844,7 +846,8 @@ function TeacherForm({ form, error, isPending, succeeded, faculties, institution
       {/* R315 (K-I): the ruled cell composition — the teacher sheet's
           monotonic [01]..[08] indices (same grammar as the student
           sheet; the label/control contracts are unchanged). */}
-      <div className="auth-cells">
+      <div className="auth-cells auth-register-group" role="group" aria-labelledby="teacher-account">
+        <h2 className="auth-register-group-title" id="teacher-account">بيانات الحساب</h2>
       <Field index="[01]" label="الاسم الأول" error={form.formState.errors.firstName?.message} micro="TEXT · 48PX">
         <input className="input auth-input" type="text" autoComplete="given-name" {...form.register('firstName')} />
       </Field>
@@ -878,7 +881,8 @@ function TeacherForm({ form, error, isPending, succeeded, faculties, institution
           password input — same contract as the student form. */}
       <PasswordStrengthHint password={passwordValue} />
 
-      <div className="auth-cells">
+      <div className="auth-cells auth-register-group" role="group" aria-labelledby="teacher-academic">
+        <h2 className="auth-register-group-title" id="teacher-academic">البيانات الأكاديمية</h2>
       {/* r178: institution step — BEFORE the faculty select (same
           contract as the student form). */}
       <InstitutionField

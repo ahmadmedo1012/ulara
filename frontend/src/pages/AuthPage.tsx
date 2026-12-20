@@ -200,6 +200,10 @@ export default function AuthPage() {
   // (platform owner) proceeds straight to the role home — the
   // pre-r178 behavior.
   const [pendingSelection, setPendingSelection] = useState<MembershipInfo[] | null>(null);
+  const institutionHeadingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (pendingSelection) institutionHeadingRef.current?.focus();
+  }, [pendingSelection]);
   // R321 §A8 + R322 A8-prod — the demo panel starts OPEN while the
   // project is in development (the owner's one-tap-per-job rule: first
   // tap fills, second tap enters); a PRODUCTION build starts with the
@@ -363,7 +367,7 @@ export default function AuthPage() {
      the demo table and the consent line are UNTOUCHED. */
   return (
     <PublicShell>
-      <div className="p369-t5 auth-terminal">
+      <div className="p369-t5 auth-terminal" data-auth-entry>
       <div className="auth-center">
         {/* world/2 (P4): the illustrated side panel rides the start side
             on desktop — hidden below 1024px by CSS. Form logic untouched. */}
@@ -386,13 +390,15 @@ export default function AuthPage() {
                   register page's chooser owns — no new styles). */}
               <div className="auth-form-header">
                 <span className="auth-meta">(اختيار المؤسسة)</span>
-                <h1 className="auth-form-title"><KineticHeading className="kh-cine" text="اختر مؤسستك" /></h1>
+                <h1 className="auth-form-title" tabIndex={-1} ref={institutionHeadingRef}>
+                  <KineticHeading className="kh-cine" text="اختر مؤسستك" />
+                </h1>
                 <p className="auth-form-sub">
                   حسابك عضو في أكثر من مؤسسة تعليمية. اختر المؤسسة التي ستعمل ضمنها في هذه الجلسة.
                 </p>
               </div>
 
-              <div className="role-card-grid" role="group" aria-label="اختيار المؤسسة">
+              <div className="role-card-grid auth-institution-choices" role="group" aria-label="اختيار المؤسسة">
                 {pendingSelection.map((membership, i) => (
                   <button
                     key={membership.institutionId}

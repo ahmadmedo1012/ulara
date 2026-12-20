@@ -96,39 +96,6 @@
   border: 1px solid var(--rule);
   border-radius: var(--terminal-radius-control);
 }
-:root .w369[data-public-presentation='terminal-register'] .w2-auth-panel-art {
-  position: relative;
-  border: 1px solid var(--terminal-hairline-strong);
-  border-radius: var(--terminal-radius-card);
-  background: var(--terminal-petrol);
-  overflow: clip;
-  opacity: 1;
-}
-[data-public-presentation='terminal-register'] .w2-auth-panel-art::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: linear-gradient(90deg, color-mix(in srgb, var(--terminal-white) 11%, transparent) 1px, transparent 1px), linear-gradient(color-mix(in srgb, var(--terminal-white) 11%, transparent) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-[data-public-presentation='terminal-register'] .auth-campus-atlas {
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
-}
-[data-public-presentation='terminal-register'] .auth-atlas-buildings {
-  stroke: color-mix(in srgb, var(--terminal-white) 56%, transparent);
-}
-[data-public-presentation='terminal-register'] .auth-atlas-path {
-  stroke: var(--terminal-lime);
-  stroke-width: 1.5;
-}
-[data-public-presentation='terminal-register'] .auth-atlas-stations {
-  fill: var(--terminal-white);
-  font: 600 .94rem var(--terminal-font-sans);
-}
-[data-public-presentation='terminal-register'] .auth-atlas-stations circle { fill: var(--terminal-lime); }
 @media (max-width: 640px) {
   [data-public-presentation='terminal-register'] .p369-t5 {
     inline-size: calc(100% - 2 * var(--sp-4));
@@ -138,8 +105,35 @@
   }
 }
 @media (forced-colors: active) {
-  [data-public-presentation='terminal-register'] .auth-center::before,
-  [data-public-presentation='terminal-register'] .w2-auth-panel-art::after { background: none; }
-  [data-public-presentation='terminal-register'] :is(.auth-atlas-buildings, .auth-atlas-path) { stroke: CanvasText; }
-  [data-public-presentation='terminal-register'] :is(.auth-atlas-stations, .auth-atlas-stations circle) { fill: CanvasText; }
+  [data-public-presentation='terminal-register'] .auth-center::before { background: none; }
+}
+
+/* Keep an explicit boundary between account and academic fields without
+   consuming their reserved validation rows on narrow screens. */
+.p369 [data-auth-entry] .auth-register-group { gap: var(--sp-2); }
+.p369 [data-auth-entry] .auth-register-group .auth-cell {
+  gap: var(--sp-1);
+  padding-block: var(--sp-1);
+}
+.p369 [data-auth-entry] .auth-register-group .auth-cell-control { gap: var(--sp-1); }
+.auth-register-group-title {
+  margin: 0;
+  padding-block: var(--sp-2);
+  border-block-start: 1px solid var(--w-line-strong);
+  color: var(--terminal-focus);
+  font-size: var(--fs-body);
+  line-height: var(--lh-normal);
+  font-weight: var(--fw-semibold);
+}
+.p369 [data-auth-entry] .auth-steps {
+  justify-content: start;
+  gap: var(--sp-2);
+}
+.p369 [data-auth-entry] .auth-step + .auth-step::before {
+  inline-size: clamp(var(--sp-3), 4vw, var(--sp-6));
+}
+.p369 .p369-t5[data-auth-entry] .auth-step[data-state='done'] .auth-step-dot {
+  background: var(--w-surface);
+  color: var(--terminal-focus);
+  transition: none;
 }

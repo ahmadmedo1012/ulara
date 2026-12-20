@@ -1,10 +1,9 @@
 /* ════════════════════════════════════════════════════════════════════
    stage2-artdir — batch 3: the public entry surfaces (login/register)
    in the Modern Academic Instrument grammar. OWNED BY AuthPage.tsx +
-   RegisterPage.tsx (imported last on those routes, after
-   world-auth.css). Scoped under .p369 (the auth pages' root); every
-   value is a --w-* contract token. Visual/typography/states only —
-   no layout, flow or submit behaviour changes.
+   RegisterPage.tsx and both recovery pages. Scoped auth-only.
+   Uses existing contract tokens; no changes to shared controls or
+   submit behavior.
    ════════════════════════════════════════════════════════════════════ */
 
 /* ── the card becomes a riveted plate: squared, strong rule, tick ── */
@@ -23,7 +22,7 @@
   block-size: var(--w-s1);
   margin-block-end: var(--w-s2);
   background: var(--terminal-action);
-  border-radius: var(--w-r-pill);
+  border-radius: 0;
 }
 .p369 .auth-meta {
   color: var(--terminal-focus);
@@ -90,3 +89,84 @@
   }
 }
 
+/* One action pair for desktop and menu CTAs at the auth entrances.
+   The legacy CTA consumes --w-amber-deep for its border; outside this
+   seat that variable is warning ink and remains available to warnings. */
+.w369.p369:has([data-auth-entry]) .p369-nav .w369-btn-primary {
+  --w-amber: var(--terminal-action);
+  --w-amber-deep: var(--terminal-action);
+  --w-ink-on-amber: var(--terminal-action-ink);
+  border-radius: var(--terminal-radius-control);
+}
+.p369 [data-auth-entry] .auth-flowbar .auth-back-home {
+  border-radius: var(--terminal-radius-control);
+}
+.p369 [data-auth-entry] .auth-form-title .kh-cine::after { display: none; }
+.p369 [data-auth-entry] .auth-recovery-center {
+  align-items: start;
+  padding-block-start: var(--sp-4);
+}
+.p369 [data-auth-entry] .auth-recovery-center .auth-card { margin-block: 0; }
+
+/* The atlas is an auth route asset, including recovery. Registration and
+   login no longer need to style duplicate copies across route chunks. */
+:root .p369 [data-auth-entry] .w2-auth-panel-art {
+  border: 1px solid var(--terminal-hairline-strong);
+  border-radius: var(--terminal-radius-card);
+  background: var(--terminal-petrol);
+  overflow: clip;
+  opacity: 1;
+}
+.p369 [data-auth-entry] .w2-auth-panel-list {
+  gap: var(--w-s2);
+}
+.p369 [data-auth-entry] .w2-auth-panel-list li {
+  padding-block: var(--w-s3);
+  border-radius: var(--terminal-radius-control);
+}
+.auth-campus-atlas { display: block; inline-size: 100%; block-size: auto; }
+.auth-atlas-grid { stroke: var(--terminal-white); opacity: .13; }
+.auth-atlas-ground { color: var(--terminal-white); opacity: .19; }
+.auth-atlas-buildings {
+  color: var(--terminal-white);
+  stroke: color-mix(in srgb, currentColor 66%, transparent);
+  stroke-linejoin: round;
+}
+.auth-atlas-path {
+  stroke: var(--terminal-action);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.auth-atlas-stations { fill: var(--terminal-white); }
+.auth-atlas-stations circle { fill: var(--terminal-action); }
+.auth-atlas-labels {
+  fill: var(--terminal-white);
+  font-family: var(--terminal-font-sans);
+  font-weight: var(--fw-semibold);
+}
+.p369 [data-auth-entry] .auth-institution-choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-2);
+  border: 0;
+}
+.p369 [data-auth-entry] .auth-institution-choices .role-card {
+  gap: var(--sp-3);
+  border: 1px solid var(--w-line-strong);
+  border-radius: var(--terminal-radius-control);
+  min-block-size: var(--w-control-h);
+}
+.p369 [data-auth-entry] .auth-institution-choices .role-card:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+@media (forced-colors: active) {
+  .auth-atlas-grid,
+  .auth-atlas-ground,
+  .auth-atlas-buildings,
+  .auth-atlas-path { stroke: CanvasText; }
+  .auth-atlas-labels,
+  .auth-atlas-stations,
+  .auth-atlas-stations circle { fill: CanvasText; }
+}
