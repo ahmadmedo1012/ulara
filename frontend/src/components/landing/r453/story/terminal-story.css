@@ -65,7 +65,7 @@
 .terminal-story-copy-in h3, .terminal-role-copy h3 { margin-block: .45rem .55rem; color: var(--story-fg); font-size: clamp(1.7rem, 3vw, 3.35rem); font-weight: 400; line-height: 1.24; text-wrap: balance; }
 .terminal-story-copy-in > p:not(.terminal-story-context), .terminal-role-copy > p:not(.terminal-story-context) { max-inline-size: 48ch; color: var(--story-muted); font-size: clamp(.95rem, 1.2vw, 1.16rem); line-height: 1.68; }
 .terminal-story-copy-in { animation: terminal-story-reveal var(--motion-duration-terminal-media, var(--t-slow)) var(--story-ease) both; }
-@keyframes terminal-story-reveal { from { opacity: .2; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes terminal-story-reveal { from { transform: translateY(9px); } to { transform: translateY(0); } }
 .terminal-story-flow { display: flex; align-items: center; gap: .6rem; padding-block: .65rem; margin-block-start: .8rem; border-block: 1px solid var(--story-line); color: var(--story-fg); font-size: .81rem; }
 .terminal-story-flow svg { color: var(--story-lime); flex: none; }
 .terminal-story-arrows { display: flex; gap: .45rem; }
