@@ -493,23 +493,30 @@ describe('ScopeAssignmentCard — invalidation refetch must not clobber drafts (
     // Scope starts university-wide; draft a faculty scope and save it.
     expect(await screen.findByLabelText('النطاق')).toHaveValue('UNIVERSITY');
     fireEvent.change(screen.getByLabelText('النطاق'), { target: { value: 'FACULTY' } });
-    fireEvent.change(screen.getByLabelText('الكلّيّة'), { target: { value: 'f2' } });
+    const faculty = screen.getByRole('combobox', { name: 'الكلّيّة' });
+    await within(faculty).findByRole('option', { name: 'كلية الطب' });
+    fireEvent.change(faculty, { target: { value: 'f2' } });
     fireEvent.click(screen.getByRole('button', { name: 'حفظ النطاق' }));
     await waitFor(() => expect(postMock).toHaveBeenCalledTimes(1));
+    expect(postMock).toHaveBeenCalledWith('/admin/users/u1/scope', { scopeFacultyId: 'f2' });
 
     // The save's ['admin','users'] invalidation refetches this page's
     // permissions query — held in flight while the admin picks a
     // different faculty for the next edit.
     await waitFor(() => expect(permissionsServed).toBe(2));
-    fireEvent.change(screen.getByLabelText('الكلّيّة'), { target: { value: 'f3' } });
+    fireEvent.change(faculty, { target: { value: 'f3' } });
+    expect(faculty).toHaveValue('f3');
+    expect(screen.queryByText('النطاق الحاليّ:')).not.toBeInTheDocument();
 
     expect(deliverRefetch).not.toBeNull();
     await act(async () => {
       deliverRefetch!();
     });
-    // Server-derived chrome reflects the saved scope (كلية الطب)…
-    await waitFor(() => expect(screen.getByText('كلية الطب')).toBeInTheDocument());
-    // …while the in-progress draft (كلية القانون) survives the refetch.
-    expect(screen.getByLabelText('الكلّيّة')).toHaveValue('f3');
+    // Wait for the server-only caption, not the identically named option
+    // that is already present before the permissions response lands.
+    const savedScope = await screen.findByText('النطاق الحاليّ:');
+    expect(within(savedScope).getByText('كلية الطب')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'الكلّيّة' })).toHaveValue('f3');
+    expect(postMock).toHaveBeenCalledTimes(1);
   });
 });
