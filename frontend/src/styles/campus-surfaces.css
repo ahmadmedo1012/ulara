@@ -374,6 +374,12 @@
   align-items: start;
 }
 
+/* On phones each preview needs room for its labels, controls, and data.
+   The document's fluid root size can otherwise fit two cramped tracks. */
+@media (max-width: 600px) {
+  .cs-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* r450 — canon: the seat's progress bars drop the primitive pill radius
    (the app's .progress primitive stays round in the app register; the
    public sheet's seats speak the landing's square bar). */
