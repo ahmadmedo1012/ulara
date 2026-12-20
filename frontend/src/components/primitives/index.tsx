@@ -597,10 +597,12 @@ export function Tabs<T extends string>({
   value,
   onChange,
   items,
+  wrapOnMobile = false,
 }: {
   value: T;
   onChange: (v: T) => void;
   items: Array<{ value: T; label: string }>;
+  wrapOnMobile?: boolean;
 }) {
   const uid = useId();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -647,7 +649,7 @@ export function Tabs<T extends string>({
   };
 
   return (
-    <div className="tabs" role="tablist">
+    <div className={wrapOnMobile ? 'tabs tabs--wrap-mobile' : 'tabs'} role="tablist">
       {items.map((it, i) => {
         const selected = value === it.value;
         const tabStop = selected || (!hasSelection && i === 0);

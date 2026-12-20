@@ -609,6 +609,7 @@ export function TeacherOfferingDetailPage() {
         value={tab}
         onChange={setTab}
         items={tabItems}
+        wrapOnMobile
       />
 
       {tab === 'students' && (

@@ -983,6 +983,23 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0; }  /* r410: Arabic joining is s
   }
 }
 
+/* The course workspace has three primary destinations. On phones, show
+   every label and hit area at once instead of putting authoring off-strip. */
+@media (max-width: 640px) {
+  .tabs.tabs--wrap-mobile,
+  html[dir='ltr'] .tabs.tabs--wrap-mobile {
+    flex-wrap: wrap;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .tabs.tabs--wrap-mobile > .tab {
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* ═══ 17 · THE BREADCRUMB TOUCH FLOOR (§9 companion) ════════════════
    The crumb links' padding-based target measured 42px on the roster
    captures — the floor becomes explicit (44px, both axes). */
