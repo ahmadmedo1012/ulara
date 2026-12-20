@@ -365,7 +365,7 @@ export function CollegesIndexPage() {
            static «كيف تُبنى» story below stays readable either way. */
         <DataUnavailable
           title="دليل الكلّيّات غير متاح الآن"
-          description="لا يستجيب مصدر البيانات في هذه اللحظة. تظهر القائمة تلقائياً فور عودته، ويمكنك متابعة التعرّف على المنصّة."
+          description="لا يمكن تحميل قائمة الكليّات الآن. أعد المحاولة، أو تعرّف على المنصّة من الروابط أدناه."
           onRetry={() => q.refetch()}
           retrying={q.isFetching}
         >

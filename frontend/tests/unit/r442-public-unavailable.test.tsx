@@ -142,6 +142,7 @@ describe('r442 — /colleges gallery: failure then recovery', () => {
 
     expect(await screen.findByText('دليل الكلّيّات غير متاح الآن')).toBeTruthy();
     expectNoTechnicalDetail(container);
+    expect(screen.getByText('لا يمكن تحميل قائمة الكليّات الآن. أعد المحاولة، أو تعرّف على المنصّة من الروابط أدناه.')).toBeTruthy();
 
     // retry + onward paths — the page is never a dead end
     const retry = screen.getByRole('button', { name: /إعادة المحاولة/ });
