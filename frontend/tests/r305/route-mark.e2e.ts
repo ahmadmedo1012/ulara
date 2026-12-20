@@ -21,7 +21,11 @@ test('the mark shows on a route change and then leaves', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await seed(page);
   await page.goto('/');
-  await expect(page.locator('.mdk-splash')).toHaveCount(0, { timeout: 8000 });
+  // Startup retains an inert splash seat to prevent a layout shift.
+  await expect.poll(() => page.evaluate(() => {
+    const splash = document.querySelector('.mdk-splash');
+    return splash ? getComputedStyle(splash).pointerEvents !== 'none' : false;
+  }), { timeout: 8000, message: 'The initial splash does not intercept the route click' }).toBe(false);
   await page.locator('.w2-header-cta').click();
   const t0 = Date.now();
   const mark = page.locator('.mdk-route-mark');
