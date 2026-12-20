@@ -44,24 +44,37 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { FIXED_NOW_ISO, STUDENT_USER } from './fixtures/api-fixtures';
 import { installMockApi, seedSession } from './fixtures/mock-transport';
-import { R369_RADII } from './fixtures/r369-radii';
 
 const BASE_URL = process.env.ULARA_E2E_BASE_URL ?? 'http://localhost:5173';
 /* Evidence frames — the R319 board's owner-screenshot re-shoot mandate. */
 const EVIDENCE_DIR = path.resolve(process.cwd(), '..', 'audits', 'evidence', 'r319-shell');
 const THEMES = ['light', 'dark'] as const;
-/* r438 re-pin (wave 1's C2 re-key, completed here): the phone frame
-   ground is the r436 C2 rail — the drawer sheet AND the bottom dock
-   both paint --w-paper-2 (light #F4ECDC / dark #1B1733). The r404
-   theme-inverted ink frame (light #1E1A3C / dark #F5EFE2) retired with
-   the r436 C2 ruling (one warm paper family, both themes). Same
-   assertion strength — exact opaque rgb equality. (The ios suite's
-   contracts re-keyed the identical seats in 648f4a70 and pass 8/8;
-   measured exact at 390, both themes, drawer open + dock live.) */
-const INK: Record<(typeof THEMES)[number], string> = {
-  light: 'rgb(244, 236, 220)',
-  dark: 'rgb(27, 23, 51)',
-};
+/* Independently resolve the R450 shell's declared material and radius seats.
+   These probes never read the rendered property from the surface under test. */
+async function shellSeats(page: Page, theme: 'light' | 'dark') {
+  return page.evaluate((mode) => {
+    const probe = document.createElement('span');
+    probe.hidden = true;
+    document.body.append(probe);
+    const resolve = (value: string) => {
+      probe.style.backgroundColor = value;
+      return getComputedStyle(probe).backgroundColor;
+    };
+    const css = getComputedStyle(document.documentElement);
+    const expected = {
+      rail: resolve('var(--w-paper-2)'),
+      brand: resolve('color-mix(in srgb, var(--w-shape-peach) 40%, var(--w-ink))'),
+      darkScrim: mode === 'dark' ? resolve('color-mix(in srgb, var(--w-paper) 78%, transparent)') : null,
+      action: resolve('var(--accent)'),
+      selected: resolve('var(--accent-soft)'),
+      pill: css.getPropertyValue('--w-r-pill').trim(),
+      control: css.getPropertyValue('--r-md').trim(),
+      icon: css.getPropertyValue('--w-r-sm').trim(),
+    };
+    probe.remove();
+    return expected;
+  }, theme);
+}
 
 /* ─── WCAG contrast math (real in-page functions, computed values) ─── */
 
@@ -433,13 +446,16 @@ for (const theme of THEMES) {
       // the sheet: the opaque C2 rail — --w-paper-2, alpha 1 (r436 C2,
       // re-keyed from the retired r404 §6b ink frame; never the 0.86
       // chrome glass, never a tint)
-      expect(sheet.drawerBg, 'the drawer paints the opaque rail sheet (--w-paper-2)').toBe(INK[theme]);
+      const seats = await shellSeats(page, theme);
+      expect(seats.rail, 'the declared rail is opaque').toMatch(/^rgb\(\d+, \d+, \d+\)$/);
+      expect(sheet.drawerBg, 'the drawer paints the opaque rail sheet (--w-paper-2)').toBe(seats.rail);
 
       // dynamic viewport height, not the tall layout viewport
       expect(parseFloat(sheet.drawerH)).toBeLessThanOrEqual(sheet.viewportH + 0.5);
 
       // rows: square, ≥44px, hairline-separated
-      expect(R369_RADII).toContain(sheet.firstRow.radius as (typeof R369_RADII)[number]);
+      expect(parseFloat(seats.pill), 'the drawer row token remains a pill').toBeGreaterThanOrEqual(999);
+      expect(sheet.firstRow.radius).toBe(seats.pill);
       expect(parseFloat(sheet.firstRow.minH)).toBeGreaterThanOrEqual(44);
       /* r369: drawer rows are radius-scale pills separated by spacing, not hairlines */
       expect(sheet.rowSep).toBe('0px');
@@ -469,13 +485,13 @@ for (const theme of THEMES) {
       // material, no stray tint — and the structural hairline moved to
       // the brand ROW's end seam (app-shell.css .sidebar-brand). The
       // invariant survives: ONE declared material, ONE hairline.
-      expect(sheet.brandBg, 'the brand mark is the peach medal').toBe(theme === 'light' ? 'color(srgb 0.456471 0.348235 0.392157)' : 'color(srgb 0.962353 0.849412 0.782745)');
+      expect(sheet.brandBg, 'the brand mark uses the declared peach/ink mix').toBe(seats.brand);
       expect(sheet.brandRowBorderBottom, 'the brand row keeps its structural hairline').toBe('1px');
 
       // close button: 44px square on the hairline
       expect(parseFloat(sheet.close.w)).toBe(44);
       expect(parseFloat(sheet.close.h)).toBe(44);
-      expect(R369_RADII).toContain(sheet.close.radius as (typeof R369_RADII)[number]);
+      expect(sheet.close.radius).toBe(seats.control);
       expect(sheet.close.border).toBe('1px');
 
       // the tour trigger carries its label in the drawer (no orphan icon)
@@ -494,10 +510,7 @@ for (const theme of THEMES) {
         expect(sheet.scrimBg).toContain('40, 40, 40');
         expect(parseFloat(scrimAlpha!)).toBeCloseTo(0.58, 2);
       } else {
-        /* color-mix resolves --w-paper (#141126 dark) → the srgb form
-           color(srgb 0.0784314 0.0666667 0.14902 / 0.78) — the dark
-           ground at 78% (chromium prints color-mix in the srgb space). */
-        expect(sheet.scrimBg).toContain('color(srgb 0.0784314 0.0666667 0.14902');
+        expect(sheet.scrimBg, 'the dark scrim uses the declared paper mix').toBe(seats.darkScrim);
         expect(parseFloat(scrimAlpha!)).toBeCloseTo(0.78, 2);
       }
 
@@ -516,7 +529,7 @@ for (const theme of THEMES) {
 
       // r351 A2 (Q1a): the ONE avatar (the topbar user trigger) keeps
       // the square ink cell grammar (mono face, no blue).
-      expect(R369_RADII).toContain(sheet.avatar.radius as (typeof R369_RADII)[number]);
+      expect(sheet.avatar.radius).toBe(seats.control);
       expect(sheet.avatar.bg).not.toContain('59, 130, 246');
       expect(sheet.avatar.font.toLowerCase()).toContain('mono');
 
@@ -589,7 +602,8 @@ for (const theme of THEMES) {
       const parts = m[1]!.split(',').map((x) => parseFloat(x));
       const alpha = parts.length > 3 ? parts[3]! : 1;
       expect(alpha, `dock bg ${dock.bg} must be alpha 1`).toBe(1);
-      expect(dock.bg, 'the dock paints the opaque rail (--w-paper-2)').toBe(INK[theme]);
+      const seats = await shellSeats(page, theme);
+      expect(dock.bg, 'the dock paints the opaque rail (--w-paper-2)').toBe(seats.rail);
       expect(dock.backdrop).toBe('none');
 
       // 1px structural top hairline
@@ -599,27 +613,14 @@ for (const theme of THEMES) {
       expect(dock.itemCount).toBe(5);
       const widths = dock.cellW;
       expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
-      expect(R369_RADII).toContain(dock.itemRadius as (typeof R369_RADII)[number]);
+      expect(dock.itemRadius, 'dock cells are square').toBe('0px');
       expect(dock.cellSep).toBe('1px');
 
-      // active = ink label + 2px accent TOP rule + filled ink icon.
-      // The accent is theme-keyed: the imperial crimson #C82924 on
-      // light, the luminous crimson #E54842 on dark (tokens.css
-      // --accent — r397 «القرمزي والحبر والورق»).
+      // Active = ink label, exact action-colored 2px rule, and selected tile.
       expect(dock.active.rule.h).toBe('2px');
-      /* r401 re-pin: the world contract re-keys the ONE signal to amber
-         (--accent → --w-amber: light #F29A1F / dark #F5A93A) — the
-         r397 crimson was the pre-world canon. Same invariant: the
-         theme-keyed 2px rule. */
-      const ACCENT = theme === 'light' ? 'rgb(242, 154, 31)' : 'rgb(245, 169, 58)'; /* world --w-amber */
-      expect(dock.active.rule.bg).toBe(ACCENT);
-      /* r401 re-pin: the world tab register paints the ACTIVE cell's
-         icon the amber-soft tile (the world's declared active dock
-         state — the old "no wash" grammar predates the re-skin). The
-         tile stays the declared soft seat, never a random pill: exact
-         amber-soft equality per theme. */
-      expect(dock.active.iconBg, 'the active icon is the declared amber-soft tile').toBe(theme === 'light' ? 'rgb(253, 232, 196)' : 'rgb(58, 42, 16)');
-      expect(R369_RADII).toContain(dock.active.iconRadius as (typeof R369_RADII)[number]);
+      expect(dock.active.rule.bg).toBe(seats.action);
+      expect(dock.active.iconBg, 'the active icon uses the declared selected tile').toBe(seats.selected);
+      expect(dock.active.iconRadius).toBe(seats.icon);
       const activeRatio = await contrast(page, dock.active.labelColor, dock.bg);
       expect(activeRatio, `active label ${dock.active.labelColor} on ${dock.bg}`).toBeGreaterThanOrEqual(4.5);
 
@@ -631,7 +632,7 @@ for (const theme of THEMES) {
       // the avatar: square ink cell — radius 0, hairline, mono face,
       // on-palette ground (the fixture user's blue #3b82f6 must not
       // render: the shell stopped forwarding avatarColor)
-      expect(R369_RADII).toContain(dock.avatar.radius as (typeof R369_RADII)[number]);
+      expect(dock.avatar.radius).toBe(seats.control);
       expect(dock.avatar.border).toBe('1px');
       expect(dock.avatar.bg).not.toContain('59, 130, 246');
       expect(dock.avatar.font.toLowerCase()).toContain('mono');
