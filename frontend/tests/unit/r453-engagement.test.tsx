@@ -36,7 +36,9 @@ describe('r453 landing engagement sections', () => {
 
   it('mounts slot media and the configured link in the active panel when a card is expanded', () => {
     render(<R453ExpandableCarousel media={{ admin: <img src="/example.webp" alt="" /> }} moreHref={{ admin: '/capabilities#operations' }} />);
-    fireEvent.click(screen.getByRole('button', { name: 'عرض المزايا للإدارة' }));
+    const expand = screen.getByRole('button', { name: 'استعرض المزايا للإدارة' });
+    expect(expand).toHaveTextContent('استعرض المزايا');
+    fireEvent.click(expand);
     const panel = screen.getByRole('tabpanel', { name: 'للإدارة' });
     expect(panel).toHaveAttribute('data-terminal-expanded');
     expect(panel.querySelector('img')).toHaveAttribute('src', '/example.webp');

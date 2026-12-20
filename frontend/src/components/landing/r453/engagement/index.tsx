@@ -156,6 +156,7 @@ function FeatureCard({ item, active, media, href, select }: {
   }
 
   const labelId = `r453-feature-tab-${item.id}`;
+  const expandLabel = 'استعرض المزايا';
   return (
     <article
       ref={card} id={`r453-feature-panel-${item.id}`} aria-labelledby={labelId} role={active ? 'tabpanel' : undefined}
@@ -178,7 +179,7 @@ function FeatureCard({ item, active, media, href, select }: {
           )}
         </div>
       </div>
-      {!active && <button className="r453-features__open" type="button" onClick={select} aria-label={`عرض المزايا ${item.label}`}><span><Plus aria-hidden="true" size={20} /> استعرض المزايا</span></button>}
+      {!active && <button className="r453-features__open" type="button" onClick={select} aria-label={`${expandLabel} ${item.label}`}><span><Plus aria-hidden="true" size={20} /> {expandLabel}</span></button>}
     </article>
   );
 }
