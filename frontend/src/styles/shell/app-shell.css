@@ -283,8 +283,8 @@
   to { transform: scale(1); opacity: 1; }
 }
 
-/* ── §4 · THE SLIDING ACTIVE PILL — one AMBER KEY that travels ── */
-/* A real pressable key on the panel: amber ground, amber-safe ink,
+/* ── §4 · THE SLIDING ACTIVE PILL ── */
+/* A real pressable key on the panel: action ground, matched ink,
    its own shadow. The per-row static washes (r369 §1) retire; the one
    seat travels on the snappy spring. */
 .has-shell .sb-pill {
@@ -293,7 +293,7 @@
   block-size: 48px;
   top: 0;
   border-radius: var(--w-r-pill);
-  background: color-mix(in srgb, var(--w-amber) 92%, var(--w-paper));
+  background: var(--terminal-action);
   box-shadow: none;
 
   transform: translateY(var(--sb-pill-y, 0px));
@@ -309,16 +309,16 @@
 .has-shell .nav-item[aria-current='page'] {
   background: transparent;
   background-image: none;
-  color: var(--w-ink-on-amber);
+  color: var(--terminal-action-ink);
   font-weight: 700;
 }
 .has-shell .nav-item.on .nav-icon,
 .has-shell .nav-item[aria-current='page'] .nav-icon {
-  color: var(--w-ink-on-amber);
+  color: var(--terminal-action-ink);
 }
 .has-shell .nav-item.on .nav-label,
 .has-shell .nav-item[aria-current='page'] .nav-label {
-  color: var(--w-ink-on-amber);
+  color: var(--terminal-action-ink);
 }
 .has-shell .nav-item.on:active {
   background: transparent;
@@ -335,7 +335,7 @@
 html[data-sidebar-collapsed] .has-shell .sb-pill {
   inset-inline: 12px;
   border-radius: 0;
-  background: color-mix(in srgb, var(--w-amber) 88%, var(--w-paper));
+  background: var(--terminal-action);
 }
 html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
 /* stage2-lead: section labels have no room in the 78px rail — measured

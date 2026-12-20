@@ -104,8 +104,8 @@
 }
 
 /* r424-F1 — the day ring (the r404 ribbon's grammar on this band):
-   the filled span = lived class minutes over scheduled. Amber is the
-   page's signal; the ring's numeral is the datum, readable text. */
+   the filled span = lived class minutes over scheduled. The focus tone
+   contrasts against the track in both themes; the numeral gives the value. */
 .dline-ring {
   position: relative;
   inline-size: 72px;
@@ -124,7 +124,7 @@
 }
 .dline-ring-fill {
   fill: none;
-  stroke: var(--w-amber);
+  stroke: var(--terminal-focus);
   stroke-width: 6;
   stroke-linecap: round;
 }
@@ -417,8 +417,21 @@
 }
 
 /* ── r425 FS6 — the hub now-line: open the running/next lecture ──
-   The band's ONE amber verb («افتح المحاضرة الجارية/التالية») under
-   the sub-line; token ink only, no new colour. */
+   The band's primary action sits below the subtitle. */
 .dline-open {
   margin: var(--sp-2) 0 0;
+}
+
+/* This action is routine, not a warning.
+   The route's legacy .btn.accent rule otherwise overrides the shared recipe. */
+.content-inner .dline-open .btn.accent {
+  background: var(--terminal-action);
+  color: var(--terminal-action-ink);
+}
+
+@media (hover: hover) {
+  .content-inner .dline-open .btn.accent:hover {
+    background: var(--terminal-action-hover);
+    box-shadow: none;
+  }
 }
