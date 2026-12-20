@@ -97,3 +97,50 @@ for (const theme of ['light', 'dark'] as const) {
     expect(palette['--warning-ink']).not.toBe('#abff02');
   });
 }
+
+test('Teacher drawer keeps both ends of the Tab cycle available during a phone reopen', async ({ page }) => {
+  const teacher = ROLE_USERS.TEACHER;
+  await page.clock.setFixedTime(new Date(FIXED_NOW));
+  await page.setViewportSize({ width: 768, height: 844 });
+  await installMockApi(page.context(), { sessionUser: teacher, selectedInstitution: true });
+  await seedSession(page, teacher, { selectedInstitution: true, theme: 'light' });
+  await page.goto(ROLE_HOME.TEACHER);
+  const launcher = page.locator('.topbar-mobile-toggle');
+  const rail = page.locator('#app-primary-navigation');
+  const close = rail.locator('.sidebar-mobile-close');
+  const tour = rail.locator('.sidebar-tour-trigger');
+  await launcher.press('Enter');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(launcher).toBeFocused();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await launcher.press('Enter');
+  await expect(close).toBeFocused();
+
+  // Reproduce the inherited hidden value observed on the footer's
+  // controls during a fast reopen, independent of animation timing.
+  await rail.evaluate(el => {
+    el.style.visibility = 'hidden';
+    el.querySelector<HTMLElement>('.sidebar-footer')!.style.visibility = 'hidden';
+  });
+  try {
+    await expect(rail).toHaveCSS('visibility', 'hidden');
+    await expect(rail.locator('.sidebar-footer')).toHaveCSS('visibility', 'hidden');
+    await expect(tour).toHaveAttribute('aria-label', 'إعادة عرض الجولة');
+    for (const control of [tour, rail.locator('.theme-toggle-option.is-active')]) {
+      await expect(control).toHaveCSS('transition-property', /^(?!.*\b(?:all|visibility)\b).+/);
+    }
+    await page.keyboard.press('Shift+Tab');
+    await expect(tour).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
+  } finally {
+    await rail.evaluate(el => {
+      el.style.removeProperty('visibility');
+      el.querySelector<HTMLElement>('.sidebar-footer')!.style.removeProperty('visibility');
+    });
+  }
+  await page.keyboard.press('Escape');
+  await expect(launcher).toBeFocused();
+  await expect(tour).toBeHidden();
+});

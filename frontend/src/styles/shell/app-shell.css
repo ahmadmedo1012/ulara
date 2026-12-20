@@ -199,7 +199,20 @@
     transition-property: transform;
     transition-delay: 0s;
   }
-  .has-shell > .sidebar.open .sidebar-mobile-close { visibility: visible; }
+  /* The duration-only control alias otherwise expands to `all`, which
+     can leave a child visibility transition running after the drawer
+     and footer have both become visible. Match the close control's
+     paint/press tracks without transitioning focus eligibility. */
+  .has-shell > .sidebar .sidebar-footer :is(.theme-toggle-option, .sidebar-tour-trigger) {
+    transition-property: background-color, border-color, color, outline-color, transform;
+  }
+  /* Both ends of the Tab cycle are available on the opening commit. */
+  .has-shell > .sidebar.open :is(
+    .sidebar-mobile-close,
+    .sidebar-footer,
+    .sidebar-footer .theme-toggle-option,
+    .sidebar-footer .sidebar-tour-trigger
+  ) { visibility: visible; }
   .has-shell .sidebar .nav-group .nav-item + .nav-item { border-block-start: 0; }
   .has-shell .sidebar-backdrop { background: color-mix(in srgb, var(--terminal-petrol) 62%, transparent); }
 }
