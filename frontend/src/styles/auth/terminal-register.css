@@ -1,0 +1,145 @@
+/* Registration only. Keep the chooser and the data step in the same frame. */
+[data-public-presentation='terminal-register'] .auth-flowbar {
+  padding-block-start: var(--sp-3);
+}
+[data-public-presentation='terminal-register'] .auth-flowbar .auth-back-home {
+  border-radius: var(--terminal-radius-control);
+}
+[data-public-presentation='terminal-register'] .auth-center {
+  align-items: start;
+  padding-block: var(--sp-4) var(--sp-7);
+}
+[data-public-presentation='terminal-register'] .auth-center::before {
+  background-image:
+    radial-gradient(ellipse at 68% 0, var(--entry-tint), transparent 66%),
+    radial-gradient(circle, var(--entry-grid) 1px, transparent 1.4px),
+    linear-gradient(90deg, var(--entry-grid) 1px, transparent 1px),
+    linear-gradient(var(--entry-grid) 1px, transparent 1px);
+  background-size: auto, 44px 44px, 88px 88px, 88px 88px;
+  mask-image: radial-gradient(ellipse at 60% 0, black 6%, transparent 70%);
+}
+[data-public-presentation='terminal-register'] .auth-center::after {
+  background: none;
+}
+[data-public-presentation='terminal-register'] .auth-card {
+  animation: none;
+  align-self: start;
+  margin-block: 0;
+  gap: var(--sp-4);
+  padding: clamp(var(--sp-4), 2.5vw, var(--sp-7));
+}
+[data-public-presentation='terminal-register'] .auth-form-header::before {
+  inline-size: var(--w-s8);
+  block-size: 2px;
+  background: var(--terminal-action);
+  border-radius: 0;
+}
+[data-public-presentation='terminal-register'] .auth-form-title .kh-cine::after {
+  display: none;
+}
+.w369[data-public-presentation='terminal-register'] .auth-form-title .kh-word {
+  animation: none;
+  opacity: 1;
+  top: 0;
+}
+/* Move only the decorative ground. The role choices and fields must never
+   be clipped or invisible when a step changes and the existing focus moves. */
+[data-public-presentation='terminal-register'] .auth-step-panel,
+[data-public-presentation='terminal-register'] .auth-step-panel[data-dir],
+[data-public-presentation='terminal-register'] .auth-step-panel .auth-cell,
+[data-public-presentation='terminal-register'] .auth-step-panel .role-card {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-public-presentation='terminal-register'] .auth-center::before {
+    animation: terminal-register-ground var(--motion-duration-terminal-media) var(--motion-ease-terminal-fade) backwards;
+  }
+}
+@keyframes terminal-register-ground {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+[data-public-presentation='terminal-register'] .role-card-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 0;
+  gap: var(--sp-2);
+}
+[data-public-presentation='terminal-register'] .role-card {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  min-block-size: 76px;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  color: var(--entry-ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--terminal-radius-media);
+  background: var(--entry-tint);
+}
+[data-public-presentation='terminal-register'] .role-card::before {
+  display: none;
+}
+[data-public-presentation='terminal-register'] .role-card :is(.role-card-index, .role-card-arrow) {
+  color: var(--entry-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-public-presentation='terminal-register'] .role-card:hover {
+    color: var(--entry-ink);
+    background: color-mix(in srgb, var(--terminal-lime) 16%, var(--surface));
+    border-color: var(--entry-ink);
+  }
+}
+.w369[data-public-presentation='terminal-register'] :is(.auth-back-home, .auth-register-link, .role-card):focus-visible {
+  outline: 2px solid var(--entry-ink);
+  outline-offset: 3px;
+}
+[data-public-presentation='terminal-register'] .role-invitation-note {
+  border: 1px solid var(--rule);
+  border-radius: var(--terminal-radius-control);
+}
+:root .w369[data-public-presentation='terminal-register'] .w2-auth-panel-art {
+  position: relative;
+  border: 1px solid var(--terminal-hairline-strong);
+  border-radius: var(--terminal-radius-card);
+  background: var(--terminal-petrol);
+  overflow: clip;
+  opacity: 1;
+}
+[data-public-presentation='terminal-register'] .w2-auth-panel-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--terminal-white) 11%, transparent) 1px, transparent 1px), linear-gradient(color-mix(in srgb, var(--terminal-white) 11%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+[data-public-presentation='terminal-register'] .auth-campus-atlas {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+[data-public-presentation='terminal-register'] .auth-atlas-buildings {
+  stroke: color-mix(in srgb, var(--terminal-white) 56%, transparent);
+}
+[data-public-presentation='terminal-register'] .auth-atlas-path {
+  stroke: var(--terminal-lime);
+  stroke-width: 1.5;
+}
+[data-public-presentation='terminal-register'] .auth-atlas-stations {
+  fill: var(--terminal-white);
+  font: 600 .94rem var(--terminal-font-sans);
+}
+[data-public-presentation='terminal-register'] .auth-atlas-stations circle { fill: var(--terminal-lime); }
+@media (max-width: 640px) {
+  [data-public-presentation='terminal-register'] .p369-t5 {
+    inline-size: calc(100% - 2 * var(--sp-4));
+  }
+  [data-public-presentation='terminal-register'] .role-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (forced-colors: active) {
+  [data-public-presentation='terminal-register'] .auth-center::before,
+  [data-public-presentation='terminal-register'] .w2-auth-panel-art::after { background: none; }
+  [data-public-presentation='terminal-register'] :is(.auth-atlas-buildings, .auth-atlas-path) { stroke: CanvasText; }
+  [data-public-presentation='terminal-register'] :is(.auth-atlas-stations, .auth-atlas-stations circle) { fill: CanvasText; }
+}

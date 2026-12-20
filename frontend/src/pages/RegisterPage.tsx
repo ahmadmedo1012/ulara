@@ -29,10 +29,13 @@ import { ConsentLine } from '../components/ConsentLine';
 import type { AppRole } from '../stores/auth.store';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import AuthSidePanel from '../components/landing/world/AuthSidePanel';
+import { AuthCampusAtlas } from '../components/illustrations/AuthCampusAtlas';
 import '../styles/auth/stage2-auth.css';
 /* r424-a · A1 — the same auth cinematic layer as the login door:
    focus choreography, reserved validation seats, success check. */
 import '../styles/auth/r424-auth.css';
+import '../styles/public/terminal-public-entry.css';
+import '../styles/auth/terminal-register.css';
 
 /**
  * Self-serve registration is restricted to academic roles.
@@ -307,7 +310,7 @@ export default function RegisterPage() {
        in-column flow bar; logic untouched. r157 F5 stands: step 2
        carries ONE loud action (the step-back), the login link stays
        quiet. */
-    <PublicShell>
+    <PublicShell presentation="terminal-register">
       <div className="p369-t5">
       <div className="auth-flowbar">
         {role ? (
@@ -326,7 +329,7 @@ export default function RegisterPage() {
         )}
       </div>
       <div className="auth-center">
-        <AuthSidePanel />
+        <AuthSidePanel art={<AuthCampusAtlas />} />
         {/* R315 (K-I): the centred CARD is dissolved — one sheet column
             for BOTH steps (same width, same chrome) so stepping never
             reflows the layout; only the keyed panel slides. */}
