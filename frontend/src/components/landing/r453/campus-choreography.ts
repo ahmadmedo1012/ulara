@@ -16,14 +16,15 @@ export function campusFrame(p: number, portrait: boolean) {
   const orbit = ramp(p, .085, .72);
   const pullback = ramp(p, .11, .72);
   const network = ramp(p, .67, .96);
+  const survey = ramp(p, .09, .32);
   return {
     tilt,
     scan: ramp(p, .21, .56),
     dusk: ramp(p, .11, .53),
     network,
-    yaw: lerp(portrait ? .15 : .12, portrait ? .64 : .58, orbit) - network * .055,
-    pitch: lerp(.104, .89, tilt) + network * .075,
-    framing: portrait ? lerp(43, 78, pullback) + 14 * network : lerp(105, 112, pullback) + 18 * network,
+    yaw: lerp(portrait ? .15 : .12, portrait ? .64 : .58, orbit) - network * .055 + survey * .074,
+    pitch: lerp(.104, .89, tilt) + network * .075 + survey * .12,
+    framing: portrait ? lerp(43, 78, pullback) + 14 * network + survey * 3 : lerp(105, 112, pullback) + 18 * network + survey * 4,
     camX: portrait ? lerp(.15, .50, orbit) : lerp(.50, .52, orbit),
     camY: lerp(.55, .469, tilt) + network * (portrait ? -.018 : .04),
   };

@@ -41,10 +41,13 @@ export function paintCampus(ctx: CanvasRenderingContext2D, w: number, h: number,
   // Beyond the academic structure, the same course leaves the buildings behind.
   // Skip projecting and sorting the architectural faces once the plan is opaque.
   const abstraction = still && p > 1 / 3 ? 1 : ramp(p, .24, .48);
+  // Each scrubbed frame starts with the same canvas state, even on rewind.
+  ctx.save();
   ctx.fillStyle = rgba(PETROL);
   ctx.fillRect(0, 0, w, h);
   const hall = abstraction < 1 ? paintArchitecture(ctx, w, h, p, portrait, abstraction) : undefined;
   paintUniversityStory(ctx, w, h, p, mono, sans, still, hall);
+  ctx.restore();
 }
 
 function paintArchitecture(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, portrait: boolean, abstraction: number) {
@@ -194,7 +197,7 @@ function paintArchitecture(ctx: CanvasRenderingContext2D, w: number, h: number, 
   ctx.fillStyle = rgba(PETROL, abstraction);
   ctx.fillRect(0, 0, w, h);
   // Same roof vertices as the lecture block, not an annotation floating in screen space.
-  if (p >= .135 && p < .38) {
+  if (p >= .135 && p < .44) {
     return ([[10, 6.84, -9], [33.5, 6.84, -9], [33.5, 6.84, -24], [10, 6.84, -24]] as const).map(project);
   }
   return undefined;

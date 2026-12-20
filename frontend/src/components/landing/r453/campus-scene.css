@@ -35,3 +35,21 @@
     overflow: clip;
   }
 }
+
+/* In a landscape phone viewport the diagram and copy share a row rather
+   than covering one another. The opening and static panels are unchanged. */
+@media (prefers-reduced-motion: no-preference) and (max-height: 499px) and (min-width: 560px) {
+  .tl-hero-titles:has(:is([data-terminal-hero-card='1'], [data-terminal-hero-card='2']) [data-active='true']) {
+    inset-inline-start: 3vw;
+    inset-inline-end: auto;
+    inset-block-end: 23%;
+    inline-size: 35vw;
+  }
+
+  .tl-hero-stage:has(:is([data-terminal-hero-card='1'], [data-terminal-hero-card='2']) [data-active='true']) .tl-explore {
+    inset-inline-start: 3vw;
+    inset-inline-end: auto;
+    margin-inline: calc((35vw - 7rem) / 2) 0;
+    inline-size: 7rem;
+  }
+}

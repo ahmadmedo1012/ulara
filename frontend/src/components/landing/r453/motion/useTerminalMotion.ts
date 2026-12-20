@@ -38,14 +38,13 @@ export function useTerminalHeroProgress(heroRef: RefObject<HTMLElement>): number
         }
         const active = seats[index];
         active?.opacity(1);
-        // Settle within the opening quarter, then leave the whole sentence
-        // readable. Only a slight closing lift bridges the next beat.
-        const exit = index === 2 ? 0 : clampProgress((local - .88) / .12);
+        // Start each Arabic word legible; the short lift aligns its baseline
+        // with the new drawing without hiding the sentence across the cut.
         active?.words.forEach((word, i, words) => {
-          const delay = (i / Math.max(1, words.length - 1)) * .12;
-          const enter = index === 0 ? 1 : ease(clampProgress((local - delay) / .2));
-          word.shift(31 * (1 - enter) - 12 * exit);
-          word.opacity((.7 + .3 * enter) * (1 - .12 * exit));
+          const delay = (i / Math.max(1, words.length - 1)) * .06;
+          const enter = index === 0 ? 1 : ease(clampProgress((local - delay) / .14));
+          word.shift(6 * (1 - enter));
+          word.opacity(.86 + .14 * enter);
         });
         const frame = Math.round(clampProgress(current) * 480) / 480;
         if (frame !== lastScene) {

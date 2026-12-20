@@ -9,19 +9,13 @@ const PAPER = '#F0F0F0';
 const MUTED = '#A9C2B9';
 const GUIDE = 'rgba(240, 240, 240, .21)';
 
-type Glyph = 'campus' | 'faculty' | 'department' | 'program' | 'course' | 'people' | 'clock' | 'work' | 'student' | 'teacher' | 'admin';
+type Glyph = 'campus' | 'faculty' | 'department' | 'program' | 'course';
 const GLYPHS: Record<Glyph, readonly (readonly XY[])[]> = {
   campus: [[[-9, -3], [0, -9], [9, -3], [-9, -3]], [[-9, 8], [9, 8]], [[-6, -1], [-6, 6]], [[0, -1], [0, 6]], [[6, -1], [6, 6]]],
   faculty: [[[-9, 8], [-9, -2], [-2, -2], [-2, -8], [6, -8], [6, 1], [9, 1], [9, 8], [-9, 8]], [[1, -4], [3, -4]], [[-6, 2], [-3, 2]], [[1, 2], [3, 2]]],
   department: [[[-8, -8], [-2, -8], [-2, -2], [-8, -2], [-8, -8]], [[2, -8], [8, -8], [8, -2], [2, -2], [2, -8]], [[-8, 2], [-2, 2], [-2, 8], [-8, 8], [-8, 2]], [[2, 2], [8, 2], [8, 8], [2, 8], [2, 2]]],
   program: [[[-9, -6], [0, -10], [9, -6], [0, -2], [-9, -6]], [[-9, -1], [0, 3], [9, -1]], [[-9, 4], [0, 8], [9, 4]]],
   course: [[[0, -9], [9, 0], [0, 9], [-9, 0], [0, -9]], [[0, -3], [0, 3]], [[-3, 0], [3, 0]]],
-  people: [[[-8, -4], [-5, -7], [-2, -4], [-5, -1], [-8, -4]], [[2, -4], [5, -7], [8, -4], [5, -1], [2, -4]], [[-10, 7], [-10, 4], [-5, 1], [0, 4], [0, 7]], [[0, 7], [0, 4], [5, 1], [10, 4], [10, 7]]],
-  clock: [[[-9, -8], [9, -8], [9, 8], [-9, 8], [-9, -8]], [[-9, -3], [9, -3]], [[-4, 1], [-1, 1]], [[2, 1], [5, 1]], [[-4, 5], [-1, 5]]],
-  work: [[[-7, -9], [2, -9], [7, -4], [7, 9], [-7, 9], [-7, -9]], [[1, -9], [1, -3], [7, -3]], [[-3, 1], [3, 1]], [[-3, 5], [3, 5]]],
-  student: [[[-10, -2], [0, -7], [10, -2], [0, 3], [-10, -2]], [[-6, 1], [-6, 5], [0, 8], [6, 5], [6, 1]], [[10, -2], [10, 4]]],
-  teacher: [[[-9, -7], [9, -7], [9, 5], [-9, 5], [-9, -7]], [[0, 5], [0, 9]], [[-5, 9], [5, 9]], [[-5, 1], [-1, -2], [2, 0], [5, -4]]],
-  admin: [[[-9, 8], [9, 8]], [[-7, 8], [-7, -2], [-3, -2], [-3, 8]], [[-2, 8], [-2, -7], [2, -7], [2, 8]], [[3, 8], [3, -4], [7, -4], [7, 8]]],
 };
 
 const LEVELS = [
@@ -31,29 +25,25 @@ const LEVELS = [
   { text: 'البرنامج', code: '04 · PRG', glyph: 'program' },
   { text: 'المقرّر', code: '05 · CRS', glyph: 'course' },
 ] as const;
-const ENGINE = [
-  { text: 'التدريس', rows: ['المدرّسون', 'الطلبة'], glyph: 'people', code: 'PEOPLE', study: 'section' },
-  { text: 'اللقاءات', rows: ['الجدول والمحاضرات', 'الحضور'], glyph: 'clock', code: 'SESSIONS', study: 'schedule' },
-  { text: 'التعلّم والتقييم', rows: ['المواد والواجبات', 'الامتحانات'], glyph: 'work', code: 'COURSEWORK', study: 'coursework' },
+// Each operational stream belongs to the section. Results feed an individual
+// record; they do not flow into the teacher or administration lenses.
+const STREAMS = [
+  { text: 'المحاضرات والحضور', caption: 'المدرّس والطلبة', study: 'schedule' },
+  { text: 'المواد والواجبات', caption: 'الواجبات والتسليمات', study: 'coursework' },
 ] as const;
 const ROLES = [
-  { text: 'الطالب', rows: ['نشاطه الدراسي', 'نتائجه الشخصية'], glyph: 'student', code: 'SELF', study: 'personal' },
-  { text: 'عضو هيئة التدريس', rows: ['شُعبه المكلّف بها', 'الحضور والتقييم'], glyph: 'teacher', code: 'ASSIGNED', study: 'assigned' },
-  { text: 'الإدارة', rows: ['عمليات المؤسسة', 'تقارير ضمن الصلاحية'], glyph: 'admin', code: 'INSTITUTION', study: 'institution' },
+  { text: 'الطالب', rows: ['جدوله ومقرّراته', 'واجباته ونتائجه'], code: 'SELF', study: 'personal' },
+  { text: 'المدرّس', rows: ['شُعبه فقط', 'الحضور والتقييم'], code: 'ASSIGNED', study: 'assigned' },
+  { text: 'الإدارة', rows: ['الهيكل والتسجيل', 'تقارير مؤسسية'], code: 'INSTITUTION', study: 'institution' },
 ] as const;
 
 export function paintUniversityStory(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, mono: string, sans: string, still: boolean, hall?: readonly XY[]) {
   const narrow = w < 570;
   const short = !still && h < 625;
+  const compact = short && h < 500 && w >= 560;
   const kind = p >= 2 / 3 ? 2 : p >= 1 / 3 ? 1 : 0;
   const centre = w / 2;
   const span = Math.min(narrow ? w - 28 : w * .66, 940);
-  const width = Math.min(span / 3 - (narrow ? 8 : 25), 222);
-  const phase = still ? Number(kind === 2) : ramp(p, .62, .76);
-  const heights = still
-    ? [36, 94, h - 78]
-    : [h * (short ? .24 : narrow ? .235 : .29), h * (short ? .385 : .416) - phase * 8, h * (short ? .535 : .54)];
-  const [coreY, busY, leafY] = heights as [number, number, number];
   const hierarchyY = still ? h * .285 : h * (short ? .265 : narrow ? .266 : .275);
 
   const line = (points: readonly XY[], color = GUIDE, stroke = 1) => {
@@ -104,37 +94,64 @@ export function paintUniversityStory(ctx: CanvasRenderingContext2D, w: number, h
   };
 
   ctx.save();
-  const planAlpha = still ? Number(kind > 0) : ramp(p, .315, .435);
-  if (planAlpha > 0) {
-    // The projected terrain resolves into an orthogonal survey, with coarser
-    // registration marks that survive down to the phone viewport.
-    ctx.globalAlpha = planAlpha;
-    const hStep = narrow ? 22 : 36, vStep = narrow ? 22 : 36;
-    const top = still ? 8 : Math.max(80, coreY - 47);
-    const bottom = still ? h - 6 : leafY + (narrow ? 100 : 89);
-    const left = Math.max(12, centre - span / 2 - 47), right = w - left;
-    for (let y = top; y <= bottom; y += vStep) line([[left, y], [right, y]], 'rgba(240,240,240,.08)');
-    for (let x = centre % hStep; x <= right; x += hStep) if (x >= left) line([[x, top], [x, bottom]], 'rgba(240,240,240,.08)');
-    for (const x of [left, right]) for (const y of [top, bottom]) cross(x, y);
+  // The receiving plate enters exactly where the campus survey recedes. The
+  // same course diamond, baseline and section stay on screen across all cuts.
+  const open = still ? Number(kind > 0) : ramp(p, .274, .411);
+  const planX = centre + (compact ? -w * .194 * open : 0);
+  const planWidth = Math.min(compact ? w * .5 : narrow ? w - 28 : w * .68, 1010);
+  const top = still ? 8 : compact ? h * .29 : Math.max(narrow ? 115 : 177, h * .202);
+  const bottom = still ? h - 9 : compact ? h * .92 : h * (short ? .685 : narrow ? .692 : .694);
+  const depth = bottom - top;
+  const left = planX - planWidth / 2, right = planX + planWidth / 2;
+  const sectionY = top + depth * .26;
+  const coreY = top + depth * .09;
+  const branchY = top + depth * .39;
+  const wire = (points: readonly XY[], progress: number) => {
+    if (progress <= 0) return;
+    trace(points, progress, true);
+  };
+  if (open > 0 && depth > 0) {
+    ctx.globalAlpha = open;
+    const step = narrow || compact ? 17 : 30;
+    // Orthogonal section register. Side notches indicate its drafting bounds.
+    ctx.fillStyle = 'rgba(5,36,36,.77)';
+    ctx.fillRect(left, top, planWidth, depth);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(left, top, planWidth, depth); ctx.clip();
+    for (let y = top; y <= bottom; y += step) line([[left, y], [right, y]], 'rgba(240,240,240,.075)');
+    for (let x = planX - Math.floor(planWidth / 2 / step) * step; x <= right; x += step) line([[x, top], [x, bottom]], 'rgba(240,240,240,.075)');
+    ctx.restore();
+    const cut = narrow || compact ? 8 : 16;
+    const bounds: readonly XY[] = [[left + cut,top],[right - cut,top],[right,top + cut],[right,bottom - cut],[right - cut,bottom],[left + cut,bottom],[left,bottom - cut],[left,top + cut],[left + cut,top]];
+    line(bounds, GUIDE);
+    cross(left + cut, top, MUTED, 3); cross(right - cut, bottom, MUTED, 3);
+    if (hall?.length === 4 && !still) {
+      // The roof corners spread towards the new plate as its grid resolves.
+      const lift = ramp(p, .28, .418);
+      ctx.globalAlpha = ramp(p,.273,.311) * (1 - ramp(p,.338,.42));
+      const corners: readonly XY[] = [[left,bottom],[right,bottom],[right,top],[left,top]];
+      const lifted = hall.map(([hx,hy],i): XY => [lerp(hx,corners[i]![0],lift),lerp(hy,corners[i]![1],lift)]);
+      trace([...lifted,lifted[0]!], lift, true);
+    }
   }
 
-  const hierarchyAlpha = still ? Number(kind === 0) : 1 - ramp(p, .275, .393);
-  const hallReveal = still ? .97 : ramp(p, .14, .232) * (1 - ramp(p, .275, .364));
+  const hierarchyAlpha = still ? Number(kind === 0) : 1 - ramp(p, .28, .378);
+  const hallReveal = still ? .97 : ramp(p, .115, .219) * (1 - ramp(p, .274, .411));
   if (hall?.length === 4 && hallReveal > .01) {
     ctx.save(); ctx.globalAlpha = hallReveal;
     const hallCentre = hall.reduce(([ax, ay], [px, py]): XY => [ax + px / 4, ay + py / 4], [0, 0]);
     const roofX = Math.min(w - 18, Math.max(18, hallCentre[0]));
     const roofY = Math.min(h * .51, Math.max(hierarchyY + 49, hallCentre[1]));
-    const plateX = centre - (narrow ? span * .21 : span * .26);
-    const plateY = still ? h * .72 : h * (short ? .51 : .534);
-    const studyScale = Math.min(narrow ? .87 : 1.26, still ? .85 : h * .0019);
+    const plateX = lerp(centre - (narrow ? span * .23 : span * .27), planX, open);
+    const plateY = still ? h * .724 : lerp(h * (short ? .54 : .55), sectionY, open);
+    const studyScale = Math.min(narrow ? 1.25 : 2.28, still ? h * .0044 : h * .0028) * (1 - open * .28);
     const branchX = centre - 2 * span / LEVELS.length;
     ctx.setLineDash([3, 4]);
     line([[branchX, hierarchyY + 42], [branchX, plateY - 8], [plateX - 47 * studyScale, plateY - 8]], MUTED);
     ctx.setLineDash([]);
     const closed = [...hall, hall[0]!];
     trace(closed, still ? 1 : ramp(p, .14, .245), true);
-    trace([[roofX, roofY], [roofX, plateY], [plateX + 48 * studyScale, plateY]], hallReveal, true);
+    trace([[roofX, roofY], [roofX, plateY], [plateX + 48 * studyScale, plateY]], still ? 1 : ramp(p, .155, .274), true);
     cross(roofX, roofY, LIME, 5);
     paintStoryStudy(ctx, 'section', plateX, plateY, studyScale, 1, still ? 1 : ramp(p, .16, .26));
     label('قاعة تدريس', plateX, plateY + 26 * studyScale + (narrow ? 10 : 13), narrow ? 11 : 14, false, PAPER);
@@ -156,6 +173,23 @@ export function paintUniversityStory(ctx: CanvasRenderingContext2D, w: number, h
       trace([[x - tw / 2, hierarchyY], [next + tw / 2, hierarchyY]], still ? 1 : ramp(p, i * .029, .115 + i * .029), true);
       line([[mid + 2, hierarchyY - 2], [mid - 1, hierarchyY], [mid + 2, hierarchyY + 2]], LIME);
     });
+    // A selected path through a larger hierarchy, not five peer cards. The
+    // dim branches belong to their own parents; the lime path leads to the
+    // course connected to the real lecture block surveyed below.
+    const branch = still ? 1 : ramp(p, .071, .231);
+    if (branch > 0) {
+      for (const [ix, side] of [[0, 1], [1, 1], [2, 1], [3, 1]] as const) {
+        const x = xs[ix]!;
+        const distance = narrow ? 16 : 23;
+        const foot = baseline + (narrow ? 19 : 27) + ix % 2 * 5;
+        ctx.globalAlpha = hierarchyAlpha * branch * .74;
+        line([[x,baseline],[x,foot],[x + side * distance,foot]], MUTED);
+        line([[x,foot],[x - side * distance,foot]], MUTED);
+        cross(x + side * distance, foot, PAPER, 2);
+        cross(x - side * distance, foot, PAPER, 2);
+      }
+    }
+    ctx.globalAlpha = hierarchyAlpha;
     LEVELS.forEach(({ text, code, glyph: mark }, i) => {
       const x = xs[i]!;
       line([[x, baseline - 4], [x, baseline + 4]], i === 4 ? LIME : PAPER);
@@ -167,81 +201,128 @@ export function paintUniversityStory(ctx: CanvasRenderingContext2D, w: number, h
     });
   }
 
-  ctx.globalAlpha = still ? 1 : Math.max(planAlpha, hierarchyAlpha);
-  const unfold = still ? Number(kind > 0) : ramp(p, .254, .421);
-  const x = lerp(centre - 2 * span / LEVELS.length, centre, unfold);
-  const y = lerp(hierarchyY, coreY, unfold);
-  const cw = lerp(span / LEVELS.length - (narrow ? 7 : 13), narrow ? 104 : 152, unfold);
-  tile(x, y, cw, narrow ? 57 : 71, true);
-  glyph('course', x, y - (narrow ? 15 : 19), narrow ? .79 : 1, LIME);
-  label('المقرّر', x, y + (narrow ? 3 : 2), narrow ? 14 : 18);
-  label('05 · CRS', x, y + (narrow ? 19 : 23), narrow ? 8 : 10, true, LIME);
+  if (kind === 0 || !still) {
+    ctx.globalAlpha = still ? 1 : Math.max(open, hierarchyAlpha);
+    const x = lerp(centre - 2 * span / LEVELS.length, planX, open);
+    const y = lerp(hierarchyY, coreY, open);
+    // Crossfade the early detail layout into the compact shared register;
+    // never translate columns or fade out a title independently of its art.
+    const compactCore = still ? 0 : ramp(p, .287, .386);
+    const cw = lerp(span / LEVELS.length - (narrow ? 7 : 13), compact ? 83 : narrow ? 108 : 136, open);
+    const earlyHeight = narrow ? 57 : 71;
+    const coreHeight = compact ? 20 : 30;
+    tile(x, y, cw, lerp(earlyHeight, coreHeight, compactCore), true);
+    const alpha = ctx.globalAlpha;
+    if (compactCore < 1) {
+      ctx.globalAlpha = alpha * (1 - compactCore);
+      glyph('course', x, y - (narrow ? 15 : 19), narrow ? .79 : 1, LIME);
+      label('المقرّر', x, y + (narrow ? 3 : 2), narrow ? 14 : 18);
+      label('05 · CRS', x, y + (narrow ? 19 : 23), narrow ? 8 : 10, true, LIME);
+    }
+    ctx.globalAlpha = alpha;
+  }
 
-  if (planAlpha > 0) {
-    ctx.globalAlpha = planAlpha;
-    const network = still ? 1 : ramp(p, .35, .57);
-    const heads = [centre + span / 3, centre, centre - span / 3];
-    trace([[x, y + (narrow ? 29 : 36)], [centre, busY - 15]], network, true);
-    const transferY = lerp(busY + 20, Math.min(busY + 31, leafY - 52), phase);
-    // The same section branches into academic work or three scoped views.
-    trace([[centre, busY + 13], [centre, transferY]], network, true);
-    heads.forEach((head, i) => {
-      const turn = lerp(head, head + Math.sign(centre - head) * (narrow ? 10 : 20), phase);
-      const gap = lerp(0, narrow ? 10 : 14, phase);
-      trace([[centre, transferY], [turn, transferY], [head, transferY + gap], [head, leafY - 12]],
-        network * (1 - ramp(phase, .0, .52)) * (1 - i * .07), true);
-      if (phase < .4 || i === 1) cross(turn, transferY, MUTED, 3);
-    });
-    tile(centre, busY, narrow ? 98 : 133, 28);
-    label('الشُّعبة', centre, busY, narrow ? 13 : 15);
+  if (open > 0 && depth > 0) {
+    const units = compact ? .77 : 1;
+    const titleSize = (narrow ? w < 355 ? 12 : 13 : 17) * units;
+    const bodySize = (narrow ? w < 355 ? 10.5 : 11.5 : 13.5) * units;
+    const techSize = (narrow ? 8 : 10) * units;
+    const fade = still ? Number(kind === 2) : ramp(p, .621, .755);
+    const operating = 1 - ramp(fade, .05, .62);
+    const scoped = ramp(fade, .32, .97);
+    const connect = still ? 1 : ramp(p, .302, .429);
+    const capsuleW = compact ? 83 : narrow ? 108 : 136;
+    const capsuleH = compact ? 20 : 30;
+    const exchange = open * (still ? 1 : ramp(p, .316, .38));
+    ctx.globalAlpha = exchange;
+    // Nested academic entities; the receiving section remains registered.
+    if (still) tile(planX, coreY, capsuleW, capsuleH, true);
+    glyph('course', planX + capsuleW * .31, coreY, compact ? .52 : .79, LIME);
+    label('المقرّر', planX - capsuleW * .067, coreY, titleSize);
+    wire([[planX,coreY + capsuleH / 2],[planX,sectionY - capsuleH / 2]], connect);
+    tile(planX, sectionY, capsuleW, capsuleH, true);
+    label('الشُّعبة', planX, sectionY, titleSize);
+    wire([[planX,sectionY + capsuleH / 2],[planX,branchY]], connect);
 
-    const render = (entries: typeof ENGINE | typeof ROLES, role: boolean, opacity: number) => {
-      if (opacity < .01) return;
-      ctx.globalAlpha = planAlpha * opacity;
-      entries.forEach(({ text, rows, glyph: mark, code, study }, i) => {
-        const cx = heads[i]!;
-        const offset = role ? 0 : -6 * phase;
-        const ly = leafY + offset;
-        const reveal = still ? 1 : role
-          ? ramp(p, .72 + .022 * i, .88 + .021 * i)
-          : ramp(p, .405 + .027 * i, .551 + .022 * i);
-        // More than a callout: each terminal shows its own process or scoped view.
-        // Fit in the leader's vertical space, keeping the original text below it.
-        const studyTop = transferY + (role ? narrow ? 13 : 17 : 5);
-        const studyBottom = ly - 16;
-        const studyScale = Math.min(narrow ? .87 : 1.24, (width - 9) / 96, (studyBottom - studyTop) / 52);
-        paintStoryStudy(ctx, study, cx, (studyTop + studyBottom) / 2, studyScale, reveal, reveal);
-        const small = narrow && w < 350;
-        const top = ly - 12, bottom = ly + (still ? 69 : 80);
-        const l = cx - width / 2, r = cx + width / 2;
-        if (role) {
-          // Visibly separate access scopes. No horizontal edges connect them.
-          ctx.fillStyle = PETROL; ctx.fillRect(l, top, width, bottom - top);
-          const gate = narrow ? 9 : 13;
-          const corner = narrow ? 5 : 9;
-          const hatch = narrow ? 3 : 4;
-          line([[cx - gate, top], [l + corner, top], [l, top + corner], [l, bottom], [cx - gate, bottom]], MUTED);
-          line([[cx + gate, top], [r - corner, top], [r, top + corner], [r, bottom], [cx + gate, bottom]], MUTED);
-          line([[cx - gate, bottom - hatch], [cx - gate, bottom + hatch]], GUIDE);
-          line([[cx + gate, bottom - hatch], [cx + gate, bottom + hatch]], GUIDE);
-          // The small gate marks the view boundary, not a lock or an action.
-          line([[cx - gate, top - 4], [cx - gate, top + 4]], LIME);
-          line([[cx + gate, top - 4], [cx + gate, top + 4]], LIME);
-        } else {
-          line([[l, ly], [cx - 17, ly]], GUIDE); line([[cx + 17, ly], [r, ly]], GUIDE);
-          cross(l, ly, GUIDE, 3); cross(r, ly, GUIDE, 3);
-        }
-        ctx.fillStyle = PETROL; ctx.fillRect(cx - 14, ly - 11, 28, 22);
-        glyph(mark, cx, ly, narrow ? .86 : 1.02, role ? PAPER : MUTED);
-        const titleSize = small ? 11.25 : narrow ? 13 : 17;
-        const bodySize = small ? 10.2 : narrow ? 11.75 : 14;
-        label(text, cx, ly + 22, titleSize);
-        rows.forEach((row, rowIndex) => label(row, cx, ly + 39 + rowIndex * (narrow || still ? 14 : 17), bodySize, false, PAPER));
-        if (!still) label(code, cx, ly + 73, narrow ? 7.8 : 9, true, MUTED);
+    if (operating > .01) {
+      const streamWidth = planWidth * .48;
+      const streamX = [planX + streamWidth / 2, planX - streamWidth / 2];
+      const streamY = top + depth * (still || compact ? .51 : .50);
+      const outputY = top + depth * .83;
+      const joinY = top + depth * .755;
+      const rightX = planX + planWidth * .235, leftX = planX - planWidth * .235;
+      const start = still ? 1 : ramp(p, .369, .483);
+      const scale = Math.min(narrow ? 1.20 : 2, (streamWidth - 12) / 102, depth * (still || compact ? .20 : .24) / 52);
+      ctx.globalAlpha = exchange * operating;
+      // Live work spreads horizontally: two streams, then one assessment
+      // junction and a single leftward handoff into the learner's own record.
+      STREAMS.forEach(({ text, caption, study }, i) => {
+        const x = streamX[i]!;
+        const draw = still ? 1 : ramp(p, .404 + .024 * i, .531 + .022 * i);
+        wire([[planX,branchY],[x,branchY],[x,streamY - 24 * scale]], start);
+        if (draw <= 0) return;
+        ctx.save(); ctx.globalAlpha *= draw;
+        paintStoryStudy(ctx, study, x, streamY, scale, 1, draw, false);
+        label(text, x, streamY + scale * 22 + (compact ? 3 : 8), titleSize);
+        if (!compact && depth > 265) label(caption, x, streamY + scale * 22 + 25, bodySize, false, MUTED);
+        ctx.restore();
       });
-    };
-    render(ENGINE, false, still ? Number(kind === 1) : 1 - ramp(phase, 0, .58));
-    render(ROLES, true, still ? Number(kind === 2) : ramp(phase, .36, 1));
+      const grade = still ? 1 : ramp(p, .498, .575);
+      const record = still ? 1 : ramp(p, .542, .619);
+      const fadeIn = (t: number) => { ctx.globalAlpha = exchange * operating * t; };
+      const terminalW = planWidth * .374;
+      const terminalH = compact ? 25 : depth < 270 ? 34 : 44;
+      if (grade > 0) {
+        fadeIn(grade);
+        // Output ports start below the captions, not at the section again.
+        const portY = Math.min(joinY - 4, streamY + scale * 22 + (!compact && depth > 265 ? 39 : 21));
+        const gradeEntry = outputY - terminalH / 2;
+        for (const x of streamX) wire([[x,portY],[x,joinY],[rightX,joinY],[rightX,gradeEntry]], grade);
+        tile(rightX, outputY, terminalW, terminalH);
+        label('الامتحانات والدرجات', rightX, outputY, still && narrow ? titleSize - 1.2 : titleSize);
+      }
+      if (record > 0) {
+        fadeIn(record);
+        wire([[rightX - terminalW / 2,outputY],[leftX + terminalW / 2,outputY]], record);
+        tile(leftX, outputY, terminalW, terminalH, true);
+        label('السجلّ الأكاديمي', leftX, outputY, still && narrow ? titleSize - 1.2 : titleSize);
+        if (!compact && depth > 265) label('نتيجة الطالب', leftX, outputY + terminalH / 2 + 12, bodySize, false, MUTED);
+      }
+    }
+
+    if (scoped > .01) {
+      const scopeWidth = planWidth / 3;
+      const strokeStop = top + depth * .465;
+      const artY = top + depth * .587;
+      const scopeBottom = top + depth * .947;
+      const scale = Math.min(narrow ? 1.15 : 2.08, (scopeWidth - 22) / 96, depth * (still ? .20 : .26) / 52);
+      // Shared context sends three independent lines to the top of the view
+      // boundaries. No edge continues from one scope into another scope.
+      ROLES.forEach(({ text, rows, code, study }, i) => {
+        const x = planX + (1 - i) * scopeWidth;
+        const draw = still ? 1 : ramp(p, .70 + i * .028, .871 + i * .032);
+        const boundary = still ? 1 : ramp(p, .667 + i * .017, .779 + i * .018);
+        if (boundary <= 0) return;
+        ctx.globalAlpha = exchange * scoped * boundary;
+        const inset = narrow ? 4 : 12;
+        const l = x - scopeWidth / 2 + inset, r = x + scopeWidth / 2 - inset;
+        const corner = compact ? 5 : 8;
+        wire([[planX,branchY],[x,branchY],[x,strokeStop]], boundary);
+        ctx.fillStyle = PETROL; ctx.fillRect(l,strokeStop,r-l,scopeBottom-strokeStop);
+        line([[x-6,strokeStop],[l+corner,strokeStop],[l,strokeStop+corner],[l,scopeBottom-corner],[l+corner,scopeBottom],[r-corner,scopeBottom],[r,scopeBottom-corner],[r,strokeStop+corner],[r-corner,strokeStop],[x+6,strokeStop]], MUTED);
+        cross(x,strokeStop,LIME,4);
+        if (draw <= 0) return;
+        ctx.globalAlpha *= draw;
+        paintStoryStudy(ctx, study, x, artY, scale, 1, draw, false);
+        const textY = artY + scale * 22 + (compact ? 10 : 15);
+        label(text, x, textY, titleSize);
+        if (depth >= 190) {
+          const scopeTextSize = Math.min(bodySize, (scopeWidth - 10) / 7.6);
+          rows.forEach((row,j) => label(row,x,textY + titleSize + (narrow ? 1 : 3) + j * (scopeTextSize + 2),scopeTextSize,false,MUTED));
+          if (depth > 320) label(code,x,scopeBottom - 12,techSize,true,LIME);
+        }
+      });
+    }
   }
   ctx.restore();
 }
