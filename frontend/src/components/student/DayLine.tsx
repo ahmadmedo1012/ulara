@@ -14,7 +14,7 @@ import { useLifeReveal } from './useLifeReveal';
    • a fitted time window (the day, trimmed to the student's own hours),
    • greedy 2-lane packing so overlapping slots never stack on top,
    • hour ticks and the «now» position,
-   • the remaining-class count for the one big numeral.
+   • the remaining-class count as quiet operational context.
    The rail is decorative (aria-hidden); the honest, readable copy lives
    in the visually-hidden list below it and in the head line. Reduced
    motion collapses to the static layout through the contract tokens.
@@ -22,15 +22,14 @@ import { useLifeReveal } from './useLifeReveal';
    r424-F1 · round 2 (vs Linear · Apple Fitness · Notion Calendar):
    • a scrub slider over the fitted window — dragging it re-reads the
      rail at ANY minute (the focus block takes the current register,
-     earlier blocks rest done, the amber «now» hairline never moves),
+     earlier blocks rest done, the «now» hairline never moves),
      with an Arabic readout line and a «عودة إلى الآن» reset;
    • the day ring: the share of today's class minutes already lived,
      drawn once when the band is SEEN (the r404 ribbon's dashoffset
      grammar on the gentle spring — the inline real offset IS the
      settled state, reduced motion rests there too);
    • block states (done / current / upcoming) by ink, never hue alone;
-   • the remaining numeral at the display rung (scale contrast against
-     the h3 title, Apple-Fitness style).
+   • the remaining count stays beneath the live class in the hierarchy.
    ═════════════════════════════════════════════════════════════════════ */
 
 export interface DaySlot {
@@ -257,16 +256,6 @@ export function dayReadout(focus: DayFocus | null, atMin: number, scrubbing: boo
   return `الساعة ${at} — انتهى دوام اليوم بعد ${block.slot.title}`;
 }
 
-/* Decorative tint per position — the shape palette, never the amber
-   signal (amber belongs to «now» and to the page's single action). */
-const TINTS = [
-  'var(--w-shape-sky)',
-  'var(--w-shape-mint)',
-  'var(--w-shape-lilac)',
-  'var(--w-shape-peach)',
-  'var(--w-shape-sun)',
-];
-
 interface DayLineProps {
   name?: string;
   slots: DaySlot[];
@@ -369,11 +358,8 @@ export default function DayLine({ name, slots, pending = false }: DayLineProps) 
               </span>
             </div>
             <p className="dline-beat-text">
-              <span className="dline-beat-num" dir="ltr">
-                {model.remaining}
-              </span>
               <span className="dline-beat-label">
-                {countAr(model.remaining, [
+                {model.remaining === 0 ? 'لا محاضرات أخرى' : countAr(model.remaining, [
                   'محاضرة متبقية',
                   'محاضرتان متبقيتان',
                   'محاضرات متبقية',
@@ -398,12 +384,15 @@ export default function DayLine({ name, slots, pending = false }: DayLineProps) 
         </div>
       ) : hasSlots ? (
         <>
-          <div className="dline-rail" aria-hidden="true">
+          <div className="dline-rail" aria-hidden="true" data-overlap={model.blocks.some((block) => block.lane > 0) || undefined}>
             {model.ticks.map((t) => (
               <span key={t} className="dline-tick" style={{ insetInlineStart: `${((t - model.windowStart) / (model.windowEnd - model.windowStart)) * 100}%` }} />
             ))}
             {model.nowPct !== null && (
               <span className="dline-elapsed" style={{ insetInlineStart: 0, inlineSize: `${model.nowPct}%` }} />
+            )}
+            {model.nowPct !== null && (
+              <span className="dline-now" style={{ insetInlineStart: `${model.nowPct}%` }} />
             )}
             {model.blocks.map((b) => (
               <div
@@ -415,7 +404,6 @@ export default function DayLine({ name, slots, pending = false }: DayLineProps) 
                   inlineSize: `${b.widthPct}%`,
                   '--dl-lane': b.lane,
                   '--dl-i': b.index,
-                  '--dl-tint': TINTS[b.index % TINTS.length],
                 } as CSSProperties}
               >
                 <bdi className="dline-block-title">{b.slot.title}</bdi>
@@ -424,9 +412,6 @@ export default function DayLine({ name, slots, pending = false }: DayLineProps) 
                 </bdi>
               </div>
             ))}
-            {model.nowPct !== null && (
-              <span className="dline-now" style={{ insetInlineStart: `${model.nowPct}%` }} />
-            )}
           </div>
 
           {/* r424-F1 — the scrubber: a native range (keyboard + AT free,

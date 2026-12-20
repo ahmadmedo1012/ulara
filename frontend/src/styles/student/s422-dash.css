@@ -1,113 +1,24 @@
-/* ════════════════════════════════════════════════════════════════════
-   r422 W3 — the student dashboard masthead becomes the page's LIVING
-   STAGE (s422-dash.css · owned by student/DashboardPage.tsx, imported
-   last). The greeting header sits on the resume hero's deep-band
-   recipe (ink ground in light, paper ground in dark — the neutral ramp
-   inverts, so the band always contrasts its page) with ONE amber light
-   wash — the F1 brief's "ink stage with amber light". The pinned H1
-   (h1.pf-page-title «لوحة التحكم») keeps its text and class; only the
-   header's paint is restyled, scoped under .r404-dash. Work-screen
-   calm: no motion beyond the page's own entry (response tier only).
-   ════════════════════════════════════════════════════════════════════ */
-
+/* The student workspace starts with orientation, then the actual day.
+   The Continue card remains the only immersive surface on the page. */
 .r404-dash .pf-page-header {
-  position: relative;
-  overflow: clip;
-  background: var(--neutral-900);
-  color: var(--neutral-0);
-  border-radius: var(--r-md);
-  padding: var(--app-card-pad-lg, 24px) var(--app-card-pad, 16px);
-  margin-block-end: var(--w-s5, 20px);
+  padding: var(--w-s4) 0;
+  border-block-end: 1px solid var(--terminal-hairline-strong);
 }
 
-/* the ONE amber light: a quiet radial glow from the inline-start
-   shoulder — decoration only (pseudo-element, never under text at a
-   density that hurts reading; the band's own AA pairs hold).
-   r437: the -40% lift crossed the card's overflow clip, so the ellipse
-   painted a straight cut along the card's top edge (visible banding on
-   the dark ground — glow-on/off crop diff bbox starts exactly at the
-   card line). The orb now sits at -14% with the fade completing at 82%
-   of closest-side: reach = centre − 0.82·ry ≈ +2px inside the box on
-   the worst axis, so the clip never sees paint. */
-.r404-dash .pf-page-header::before {
-  content: '';
-  position: absolute;
-  inset-block-start: -14%;
-  inset-inline-start: 8%;
-  inline-size: 60%;
-  aspect-ratio: 2.2;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--accent) 26%, transparent) 0%,
-    color-mix(in srgb, var(--accent) 10%, transparent) 52%,
-    transparent 82%
-  );
-  pointer-events: none;
+.r404-dash .pf-page-header .pf-eyebrow {
+  color: var(--terminal-secondary);
+  font-weight: 600;
 }
 
-.r404-dash .pf-page-header-main {
-  position: relative;
-}
-
-/* Keep the glyph's ink paired with its own tile, not the masthead.
-   Lime on the light selected tile has too little contrast for linework.
-   The quiet tile follows the shared Terminal selected pair in both themes;
-   the masthead already has its own shoulder wash. */
 .r404-dash .pf-page-header .page-glyph {
-  color: var(--terminal-focus);
-  background: var(--terminal-selected);
-  border-color: var(--terminal-hairline-strong);
+  color: var(--terminal-ink);
+  background: var(--terminal-raised);
+  border-color: var(--terminal-hairline);
 }
+
 .r404-dash .pf-page-header .page-glyph::before { content: none; }
 
-/* title + greeting + date re-derive from the band's own pair (the
-   85/15 band-fg mix — 4.5:1+ on both poles, the dash-hero-deep recipe).
-   The (0,3,0) compound outranks pages.css's .r319s-page rung, which
-   ships from a shared chunk that can land after this sheet. */
-.r404-dash .pf-page-title,
-.r404-dash .pf-page-desc,
-.r404-dash .pf-page-meta,
-.r404-dash .pf-page-header-text {
-  color: var(--neutral-0);
-}
-.r404-dash.r319s-page .pf-page-title,
-.r404-dash.r319s-page .pf-page-title .kh-word {
-  color: var(--neutral-0);
-}
-.r404-dash .pf-page-desc {
-  color: color-mix(in srgb, var(--neutral-0) 85%, var(--neutral-900));
-}
-.r404-dash .pf-page-meta {
-  color: color-mix(in srgb, var(--neutral-0) 72%, var(--neutral-900));
-}
-
-/* dark theme: the band inverts to the paper pole (same recipe as the
-   resume hero) — the glow keeps its amber, the inks re-derive. */
-:root[data-theme='dark'] .r404-dash .pf-page-header {
-  background: var(--neutral-0);
-  color: var(--neutral-900);
-}
-:root[data-theme='dark'] .r404-dash .pf-page-title,
-:root[data-theme='dark'] .r404-dash .pf-page-header-text {
-  color: var(--neutral-900);
-}
-/* the kinetic word tiles carry their own (0,4,0) color rule above —
-   without this dark twin they stay neutral-0 on the inverted paper
-   band (1.00:1, CI drift 49129282734). (0,5,0) outranks it. */
-:root[data-theme='dark'] .r404-dash.r319s-page .pf-page-title .kh-word {
-  color: var(--neutral-900);
-}
-:root[data-theme='dark'] .r404-dash .pf-page-desc {
-  color: color-mix(in srgb, var(--neutral-900) 85%, var(--neutral-0));
-}
-:root[data-theme='dark'] .r404-dash .pf-page-meta {
-  color: color-mix(in srgb, var(--neutral-900) 72%, var(--neutral-0));
-}
-
-@media (max-width: 720px) {
-  .r404-dash .pf-page-header {
-    border-radius: var(--r-sm);
-    padding: var(--app-card-pad, 16px);
-  }
+.r404-dash .courses-row-icon {
+  color: var(--terminal-ink);
+  background: var(--terminal-raised);
 }

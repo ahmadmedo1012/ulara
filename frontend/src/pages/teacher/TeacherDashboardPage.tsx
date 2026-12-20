@@ -4,7 +4,7 @@ import {
   Users,
   AlertTriangle, FileText, Bell,
   CheckCircle2, Filter, Activity, Microscope,
-  ClipboardCheck, Calendar, Presentation,
+  ClipboardCheck, Calendar, Presentation, Upload, ListChecks,
   type LucideIcon,
 } from 'lucide-react';
 import { Card, UserAvatar } from '../../components/primitives';
@@ -41,6 +41,7 @@ import {
   type TeacherOffering,
 } from '../../hooks/useResources';
 import { countAr, formatRelativeAr, WEEKDAY_NAMES_AR } from '../../lib/format';
+import { ROUTES } from '../../lib/routes';
 import { tripoliWeekday } from '../../lib/calendar';
 import { formatDate, formatNum } from '../../utils/numbers';
 /* r420b slice 1 — home-hero life (response tier only): kinetic section
@@ -66,11 +67,6 @@ const KIND_ICON: Record<'submissions' | 'research' | 'attendance', LucideIcon> =
   submissions: FileText,
   research: Microscope,
   attendance: AlertTriangle,
-};
-const KIND_TONE: Record<'submissions' | 'research' | 'attendance', 'amber' | 'red' | 'green' | 'purple' | 'gold'> = {
-  submissions: 'amber',
-  research: 'purple',
-  attendance: 'red',
 };
 /* The action names what clicking actually does (mission H) — a generic
  * "مراجعة" on every row hides the destination. The attendance action
@@ -294,11 +290,14 @@ export function TeacherDashboardPage() {
     /* r242 (Superlist composition): the loading frame mirrors what lands —
      * header → stat line zone → two queue surfaces → the chart card. */
     return (
-      <div className="hr-scope">
+      <div className="hr-scope td-dashboard">
         <PageFrame aria-busy="true" aria-live="polite">
-          <PageHeader title="لوحة الأستاذ" icon={Presentation} description="جارٍ تحضير لوحتك…" />
+          <PageHeader title="لوحة الأستاذ" eyebrow="عمليات التدريس" icon={Presentation} description="جارٍ تحضير لوحتك…" />
+          <div className="grid-2-1 td-workboard">
+            <RowList loading aria-label="طابور التصحيح" />
+            <RowList loading aria-label="محاضرات اليوم" />
+          </div>
           <RowList loading aria-label="ملخص نشاط التدريس" />
-          <RowList loading aria-label="طابور التصحيح" />
           <Card title="اتجاه الأداء والحضور">
             <ChartSkeleton height={240} />
           </Card>
@@ -308,9 +307,9 @@ export function TeacherDashboardPage() {
   }
   if (dash.isError || !dash.data) {
     return (
-      <div className="hr-scope">
+      <div className="hr-scope td-dashboard">
         <PageFrame>
-          <PageHeader title="لوحة الأستاذ" icon={Presentation} />
+          <PageHeader title="لوحة الأستاذ" eyebrow="عمليات التدريس" icon={Presentation} />
           <ErrorState
             message="تعذَّر تحميل لوحة الأستاذ"
             error={dash.error}
@@ -340,10 +339,11 @@ export function TeacherDashboardPage() {
      * flat line, the ROWS carry the day's work. */
     /* R305 DS: the .hr-scope wrapper (display:contents) declares
      * the ember tokens + the §A tqd- deltas for this surface. */
-    <div className="hr-scope">
+    <div className="hr-scope td-dashboard">
     <PageFrame>
       <PageHeader
         title={<KineticHeading text="لوحة الأستاذ" />}
+        eyebrow="عمليات التدريس"
         icon={Presentation}
         actions={<TeacherAttendanceRing attendancePct={d.kpi.attendancePct} />}
         meta={
@@ -372,18 +372,52 @@ export function TeacherDashboardPage() {
         }
       />
 
-      {/* R359 (A3 · W2-c) — the compact signal line joins the KpiBand
-          register: huge mono numerals, count-in, the honest-empty (tones
-          semantic only: work waiting reads warning, healthy numbers stay
-          neutral; the Arabic ٪ keeps the band's dimension strings
-          distinct from any Latin-% reads).
-          r390 (B0-6 + B0-9): the review total SPLITS into its two real
-          streams — each seat counts exactly the rows its target page
-          lists («clicking the 1 lands on a list containing the 1»), and
-          the captions read the Arabic classification vocabulary (the
-          raw Latin enum captions — PENDING first — were locale leaks;
-          the r376 mastery band set the Arabic-caption precedent in this
-          very register). */}
+      <nav className="td-work-links" aria-label="أدوات التدريس">
+        <Link to={ROUTES.teacherAttendance} className="btn ghost sm">
+          <Icon icon={ClipboardCheck} size={16} /> الحضور والغياب
+        </Link>
+        <Link to={ROUTES.teacherMaterials} className="btn ghost sm">
+          <Icon icon={Upload} size={16} /> الملفات التعليمية
+        </Link>
+        <Link to={ROUTES.teacherGrades} className="btn ghost sm">
+          <Icon icon={ListChecks} size={16} /> درجات الطلاب
+        </Link>
+      </nav>
+
+      {/* r425 FS3 — «العمل الآن»: the day's ONE decision strip above
+          the work board. It answers «what needs my pen/caution right
+          now» in a single calm line composed from data already in
+          flight (pending submissions + awaiting-review papers + the
+          feed's attendance rows): counts link to the exact queues
+          their KPI seats count, so the strip never promises a page
+          that disagrees with its number. Zero work renders nothing —
+          the board below still opens on its honest-empty win. */}
+      <WorkNowStrip
+        submissions={submissionsPending}
+        papers={papersPending}
+        attendanceAlerts={visibleAttendanceAlerts(d.feed)}
+      />
+
+      {/* ── r164-h trio, recomposed r242 — actionable first: the
+          pending-grading queue (the work that waits on the teacher's
+          pen) + today's schedule strip, then the at-risk shortcuts.
+          All three consume data already in flight — the queue rides the
+          dashboard aggregate, the strip composes /me/offerings, the
+          shortcuts ride /teacher/risks. */}
+      <div className="grid-2-1 td-workboard">
+        <section aria-label="طابور التصحيح">
+          {/* W11: the [nn] index chips ride the section titles — the same
+              gutter grammar the student dashboard's SectionBar speaks. */}
+          <PendingGradingQueue entries={d.pendingGrading} showShortcut={submissionsPending === 0} />
+        </section>
+        {/* r390 (before#1, the dead rail): today's schedule is a work-
+            board ROW, not a collapsed disclosure — the closed <details>
+            reserved an empty rail beside the queue at 1440 and ended the
+            390 screen on a lone ◀ affordance. Only performance analytics
+            stays a disclosure (it may stay closed). */}
+        <TodayLectures />
+      </div>
+
       <KpiBand className="teacher-overview"
         items={[
           /* r391 — the band drops its ``caption`` row (each caption only
@@ -428,40 +462,6 @@ export function TeacherDashboardPage() {
           },
         ]}
       />
-
-      {/* r425 FS3 — «العمل الآن»: the day's ONE decision strip above
-          the work board. It answers «what needs my pen/caution right
-          now» in a single calm line composed from data already in
-          flight (pending submissions + awaiting-review papers + the
-          feed's attendance rows): counts link to the exact queues
-          their KPI seats count, so the strip never promises a page
-          that disagrees with its number. Zero work renders nothing —
-          the board below still opens on its honest-empty win. */}
-      <WorkNowStrip
-        submissions={submissionsPending}
-        papers={papersPending}
-        attendanceAlerts={visibleAttendanceAlerts(d.feed)}
-      />
-
-      {/* ── r164-h trio, recomposed r242 — actionable first: the
-          pending-grading queue (the work that waits on the teacher's
-          pen) + today's schedule strip, then the at-risk shortcuts.
-          All three consume data already in flight — the queue rides the
-          dashboard aggregate, the strip composes /me/offerings, the
-          shortcuts ride /teacher/risks. */}
-      <div className="grid-2-1">
-        <section aria-label="طابور التصحيح">
-          {/* W11: the [nn] index chips ride the section titles — the same
-              gutter grammar the student dashboard's SectionBar speaks. */}
-          <PendingGradingQueue entries={d.pendingGrading} />
-        </section>
-        {/* r390 (before#1, the dead rail): today's schedule is a work-
-            board ROW, not a collapsed disclosure — the closed <details>
-            reserved an empty rail beside the queue at 1440 and ended the
-            390 screen on a lone ◀ affordance. Only performance analytics
-            stays a disclosure (it may stay closed). */}
-        <TodayLectures />
-      </div>
 
       {/* r351 A2 (Q3): the at-risk shortcuts section is RETIRED — its
           signals ride the follow-ups feed above (absence rows) and the
@@ -580,25 +580,26 @@ export function TeacherDashboardPage() {
 
 function trendChartData(trend: TeacherDashboard['trend']) {
   const c = chartColors();
+  const focus = typeof document === 'undefined'
+    ? c.strongText
+    : getComputedStyle(document.documentElement).getPropertyValue('--terminal-focus').trim() || c.strongText;
   return {
     labels: trend.map((t) => t.week),
     datasets: [
       {
         label: 'متوسط الأداء %',
         data: trend.map((t) => t.avgGradePct ?? null),
-        borderColor: c.accent,
-        backgroundColor: `color-mix(in srgb, ${c.accent} 12%, transparent)`,
+        borderColor: focus,
+        backgroundColor: `color-mix(in srgb, ${focus} 12%, transparent)`,
         fill: true,
         tension: 0.4,
         pointRadius: 3,
-        pointBackgroundColor: c.accent,
+        pointBackgroundColor: focus,
         borderWidth: 2,
         spanGaps: true,
       },
       {
-        /* R359 (A3 · the one-signal dataviz law): the second series
-         * rides the INK neutral, not a second hue — royal carries the
-         * hero series, neutrals carry the rest. */
+        /* The dash keeps the series distinct even without color. */
         label: 'الحضور %',
         data: trend.map((t) => t.attendancePct ?? null),
         borderColor: c.strongText,
@@ -617,7 +618,6 @@ function trendChartData(trend: TeacherDashboard['trend']) {
 
 function FeedRow({ item }: { item: TeacherDashboard['feed'][number] }) {
   const Icon_ = KIND_ICON[item.kind];
-  const tone = KIND_TONE[item.kind];
   return (
     <RowItem
       leading={
@@ -628,7 +628,7 @@ function FeedRow({ item }: { item: TeacherDashboard['feed'][number] }) {
             size={40}
           />
         ) : (
-          <span className={`feed-item-avatar ${tone}`}>
+          <span className="td-feed-icon" data-kind={item.kind}>
             <Icon icon={Icon_} size={18} />
           </span>
         )
@@ -681,16 +681,15 @@ function FeedRow({ item }: { item: TeacherDashboard['feed'][number] }) {
  * Empty state names the win, not the void: «لا انتظار — كل التسليمات
  * مُقيَّمة».
  */
-function PendingGradingQueue({ entries }: { entries: TeacherDashboard['pendingGrading'] }) {
+function PendingGradingQueue({ entries, showShortcut }: { entries: TeacherDashboard['pendingGrading']; showShortcut: boolean }) {
   const total = entries.reduce((sum, e) => sum + e.count, 0);
   return (
     <>
       <SectionHeader
         title={<KineticHeading text="طابور التصحيح" />}
         description={undefined}
-        actions={total > 0 ? (
-          /* R305 DS: the ONE ember-flavored primary action of the
-           * home — the queue is the day's first decision surface. */
+        actions={total > 0 && showShortcut ? (
+          /* Fallback when the separate work queue has no summary CTA. */
           <Link to="/teacher/assignments" className="btn primary sm hr-cta">
             <Icon icon={ClipboardCheck} size={16} /> ابدأ
           </Link>

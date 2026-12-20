@@ -382,8 +382,8 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
 .r319s-mono { font-variant-numeric: tabular-nums; font-family: inherit; }
 .r319s-count { color: var(--w-ink-3); font-size: var(--w-fs-caption); font-weight: 600; }
 
-/* RulerGauge — the semester progress: ONE anatomy (track paper-3,
-   amber fill, pill radius); quiet week ticks stay as measurement. */
+/* Semester progress: quiet ticks, a theme-appropriate solid fill and
+   a visible reading marker. It does not communicate a warning. */
 .r319s-ruler { gap: var(--w-s4); }
 .r319s-ruler-track {
   block-size: 26px;
@@ -414,8 +414,7 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
   transform: scaleX(var(--fill-scale, 0));
   transform-origin: right center;
   border-radius: var(--w-r-pill);
-  background: linear-gradient(90deg, var(--w-amber-deep), var(--w-amber));
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, black 12%, transparent);
+  background: var(--terminal-focus);
   transition: transform var(--w-dur-slow) var(--w-ease-out);
 }
 
@@ -429,8 +428,8 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
   padding: var(--w-s1) var(--w-s2);
   font-size: var(--w-fs-caption);
   font-weight: 700;
-  color: var(--w-amber-text);
-  box-shadow: 0 0 0 1px var(--w-line-strong), var(--w-shadow-1);
+  color: var(--terminal-ink);
+  border: 1px solid var(--terminal-hairline-strong);
   white-space: nowrap;
   z-index: 1;
 }
@@ -565,7 +564,7 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
      dark surface is 6.38:1 there). */
   color: color-mix(in srgb, var(--w-paper) 72%, var(--w-ink));
 }
-.r305s-eyebrow::before { background: var(--w-amber); }
+.r305s-eyebrow::before { background: var(--terminal-focus); }
 
 /* KPI band — huge quiet numerals on hairline cells */
 .content-inner .pf-kpi,
@@ -626,7 +625,7 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
   .dash-resume-card,
   .dash-hero-deep { padding: var(--w-s5); border-radius: var(--w-r-lg); }
 }
-.dash-resume-eyebrow { color: var(--w-amber-text); font-size: var(--w-fs-caption); font-weight: 700; }
+.dash-resume-eyebrow { color: var(--terminal-secondary); font-size: var(--w-fs-caption); font-weight: 700; }
 .dash-resume-course-name { color: inherit; font-weight: 600; }
 /* The Continue card stays on a dark surface in both themes, but the
    paper and ink ramps flip. Derive quiet copy from the card's own text
@@ -654,8 +653,8 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
   color: color-mix(in srgb, var(--w-paper) 66%, var(--w-ink));
 }
 .dash-resume-progress .r319s-coursebar-track,
-.dash-resume-progress .r319s-ruler-track { background: color-mix(in srgb, white 18%, transparent); }
-.dash-resume-progress .r319s-coursebar-fill { background: var(--w-amber); }
+.dash-resume-progress .r319s-ruler-track { background: color-mix(in srgb, var(--terminal-white) 18%, transparent); }
+.dash-resume-progress .r319s-coursebar-fill { background: var(--terminal-lime); }
 :root[data-theme='dark'] .r305s-band--deep.dash-hero-deep .dash-resume-progress .r319s-coursebar-track,
 :root[data-theme='dark'] .dash-hero-deep .dash-resume-progress .r319s-coursebar-track { background: var(--w-paper-3); }
 
@@ -914,8 +913,7 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
 :root[data-theme='dark'] .dash-hero-deep .ind-ruler-track { background: color-mix(in srgb, var(--w-ink) 14%, transparent); }
 .content-inner .ind-ruler-fill {
   border-radius: var(--w-r-pill);
-  background: var(--w-amber);
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, black 12%, transparent);
+  background: var(--terminal-lime);
 }
 .content-inner .ind-ruler-tick { display: none; }
 /* the 0–100 numeral scale is hero noise — the fill + head carry it */
@@ -938,7 +936,7 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
 .content-inner .r319s-mono,
 .content-inner .font-mono { direction: ltr; unicode-bidi: isolate; font-family: inherit; font-variant-numeric: tabular-nums; }
 
-/* Lecture segments — pill cells, amber = watched */
+/* Lecture segments — pill cells, lime = watched */
 .content-inner .ind-segments { gap: 4px; }
 .content-inner .ind-segment {
   inline-size: 26px;
@@ -948,19 +946,10 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
   border: 0;
 }
 :root[data-theme='dark'] .r305s-band--deep .ind-segment { background: color-mix(in srgb, var(--w-ink) 16%, transparent); }
-.content-inner .ind-segment--full { background: var(--w-amber); }
-.content-inner .ind-segment--partial { background: var(--w-amber-soft); }
+.content-inner .ind-segment--full { background: var(--terminal-lime); }
+.content-inner .ind-segment--partial { background: color-mix(in srgb, var(--terminal-lime) 55%, var(--terminal-petrol)); }
 
-/* Keep the Continue instrument's watched and partial states distinct
-   from the dark band's neutral empty pill. */
-:root[data-theme='dark'] .dash-resume-card.dash-hero-deep .ind-segment--full {
-  background: var(--w-amber);
-}
-:root[data-theme='dark'] .dash-resume-card.dash-hero-deep .ind-segment--partial {
-  background: color-mix(in srgb, var(--w-amber) 60%, var(--dash-resume-ground));
-}
-
-/* Schedule strip — the week at a glance, warm cells, today amber-soft */
+/* Schedule strip: the current day is selected, not a warning. */
 .content-inner .ind-sched {
   border: 1px solid var(--w-line);
   border-radius: var(--w-r-md);
@@ -972,9 +961,9 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
 .content-inner .ind-sched-head { padding: var(--w-s2) var(--w-s1); gap: 2px; }
 .content-inner .ind-sched-dayname { color: var(--w-ink-2); font-size: var(--w-fs-caption); }
 .content-inner .ind-sched-date { color: var(--w-ink-3); font-variant-numeric: tabular-nums; }
-.content-inner .ind-sched-day--today .ind-sched-head { background: var(--w-amber-soft); }
-.content-inner .ind-sched-day--today .ind-sched-dayname { color: var(--w-amber-text); font-weight: 700; }
-.content-inner .ind-sched-day--today .ind-sched-date { color: var(--w-amber-text); font-weight: 600; }
+.content-inner .ind-sched-day--today .ind-sched-head { background: var(--terminal-selected); }
+.content-inner .ind-sched-day--today .ind-sched-dayname { color: var(--terminal-ink); font-weight: 700; }
+.content-inner .ind-sched-day--today .ind-sched-date { color: var(--terminal-ink); font-weight: 600; }
 .content-inner .ind-sched-slots { padding: var(--w-s1) var(--w-s2) var(--w-s2); gap: var(--w-s1); }
 .content-inner .ind-sched-slot {
   border-block-start: 1px solid var(--w-line);
@@ -993,7 +982,7 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
   font-weight: 600;
 }
 
-/* Mastery cells — soft cells, filled = amber, no hatch */
+/* Mastery cells: completion has a solid fill, not a warning hue. */
 .content-inner .ind-mastery { gap: 4px; }
 .content-inner .ind-mastery-cell {
   inline-size: 16px;
@@ -1003,9 +992,8 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
   background: var(--w-surface);
 }
 .content-inner .ind-mastery-cell--filled {
-  background: var(--w-amber);
-  border-color: var(--w-amber-deep);
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, black 15%, transparent);
+  background: var(--terminal-focus);
+  border-color: var(--terminal-focus);
 }
 
 /* Attendance ticks — no hatch: absent = danger-soft, present = ok */
@@ -1017,12 +1005,12 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
 .content-inner .ind-att-tick--late { border-color: var(--w-amber-deep); background: var(--w-amber-soft); }
 .content-inner .ind-att-tick--absent { background: var(--w-danger-soft); border-color: var(--w-danger); }
 
-/* Grade bars — amber own band, ink others, rounded tops */
+/* Grade bars: the learner’s own band uses contrast on a neutral plot. */
 .content-inner .ind-grades { gap: var(--w-s3); }
 /* stage2-product: the empty-band track recedes (26% read as dead gray
-   blocks at phone scale); the own band keeps its amber ground. */
+   blocks at phone scale); the learner’s own band stays distinct. */
 .content-inner .ind-grade-col { border-radius: var(--w-r-xs) var(--w-r-xs) 2px 2px; background: color-mix(in srgb, var(--w-ink) 12%, var(--w-paper-2)); }
-.content-inner .ind-grade--own .ind-grade-col { background: var(--w-amber); box-shadow: inset 0 -3px 0 var(--w-amber-deep); }
+.content-inner .ind-grade--own .ind-grade-col { background: var(--terminal-focus); }
 .content-inner .ind-grade-count { color: var(--w-ink-2); font-variant-numeric: tabular-nums; }
 .content-inner .ind-grade-label { color: var(--w-ink-3); font-family: inherit; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) {

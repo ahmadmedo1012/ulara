@@ -44,7 +44,7 @@ import {
   useMyEnrollments, useOfferingLectures, useStudentResults,
   type MyEnrollment,
 } from '../../hooks/useResources';
-import { EXAM_KIND_LABEL, courseIcon, courseTint } from '../../lib/courseMeta';
+import { EXAM_KIND_LABEL, courseIcon } from '../../lib/courseMeta';
 import { countAr } from '../../lib/format';
 import { tripoliWeekday, tripoliDayKey } from '../../lib/calendar';
 import { formatInt, formatNum, formatDate, formatTime, formatPctValue } from '../../utils/numbers';
@@ -389,7 +389,7 @@ function formatClock(totalSec: number): string {
    lifts into the shared .r305s-eyebrow register; the course name is
    the band's display line; the CTA stays the page's ONLY accent
    button. P2.5: the progress instrument is the R325 RulerGauge (the
-   drafting ruler — ink fill, orange end-tick, mono numerals) whose
+   drafting ruler — solid fill, clear end-tick, mono numerals) whose
    currentColor inks make it deep-band-proof by construction; the side
    note keeps the course code + lecture clock (data, never decoration). */
 function DashResumeHero({ focus }: { focus: ResumeFocus }) {
@@ -432,7 +432,7 @@ function DashResumeHero({ focus }: { focus: ResumeFocus }) {
               </span>
             </span>
             {/* P2.5 — the lecture's watched share as the drafting ruler
-                (ink fill + the orange end-tick at the reading). The
+                (fill + a clear end-tick at the reading). The
                 not-yet-started arm still renders the ruler at 0 — the
                 honest empty register, never a fabricated progress. */}
             <div className="dash-resume-progress">
@@ -532,12 +532,11 @@ function DashResumeHero({ focus }: { focus: ResumeFocus }) {
    hairline track with an ink fill and a taller END-TICK at the exact
    value, the course code in mono at the start and the percentage in
    mono at the end (the drafting-machine register: the tick is the
-   reading, the fill is the glance). Neutral ink — orange stays the
+   reading, the fill is the glance). Neutral ink — contrast marks the
    semester/LIVE signal. */
 function DashCourseRow({ e }: { e: MyEnrollment }) {
   const c = e.offering.course;
   const Cmp = courseIcon(c.code ?? c.name);
-  const tint = courseTint(c.themeColor);
   const teacher = `د. ${e.offering.teacher.firstName} ${e.offering.teacher.lastName}`;
   /* r403 (B2 · lane B): the row is the clicked course card — its
    * whole-line link (RowItem to) rides the course → course-detail
@@ -561,13 +560,7 @@ function DashCourseRow({ e }: { e: MyEnrollment }) {
         to={`/student/courses/${e.offering.id}`}
         vtName={courseVtName(e.offering.id)}
       leading={
-        <span
-          className="courses-row-icon"
-          style={{
-            background: `color-mix(in srgb, ${tint} 14%, var(--surface))`,
-            color: `color-mix(in srgb, ${tint} 60%, var(--text))`,
-          }}
-        >
+        <span className="courses-row-icon">
           <Icon icon={Cmp} size={18} />
         </span>
       }
@@ -697,6 +690,7 @@ export default function StudentDashboardPage() {
                     resolved masthead mounts — its split line box is 60px vs
                     the plain h1's 54; same seat, same footprint. The meta
                     stays the text column's third row (the resolved seat). */}
+                <p className="pf-eyebrow">التعلّم الجامعي</p>
                 <h1 className="pf-page-title"><KineticHeading text="لوحة التحكم" /></h1>
                 <p className="pf-page-desc">جارٍ تحضير لوحتك…</p>
                 <div className="pf-page-meta" aria-hidden="true">
@@ -705,6 +699,7 @@ export default function StudentDashboardPage() {
               </div>
             </div>
           </header>
+          <DayLine slots={[]} pending />
           {focus ? <DashResumeHero focus={focus} /> : (resume.isPending || trainingCatalog.isPending) && (
             /* The hero slot — reserved at the band's footprint so the
                pending → resolved handoff moves nothing (the r172b
@@ -726,7 +721,6 @@ export default function StudentDashboardPage() {
               <Skeleton width={170} height={48} rounded="var(--r-full)" />
             </div>
           )}
-          <DayLine slots={[]} pending />
           <ListSkeleton rows={3} />
           {/* r365 — the momentum strip mirrors the RESOLVED register now:
               the KPI band's grid (same .sg-kpis class → same columns →
@@ -751,9 +745,9 @@ export default function StudentDashboardPage() {
   }
   if (dash.isError || !dash.data) {
     return (
-      <div className="r319s-page">
+      <div className="r319s-page r404-dash">
         <PageFrame width="default">
-          <PageHeader title={<KineticHeading text="لوحة التحكم" />} icon={GraduationCap} />
+          <PageHeader title={<KineticHeading text="لوحة التحكم" />} eyebrow="التعلّم الجامعي" icon={GraduationCap} />
           <ErrorState
             message="تعذَّر تحميل لوحة التحكّم"
             error={dash.error}
@@ -770,10 +764,10 @@ export default function StudentDashboardPage() {
   // honest "preview" surface instead of crashing on d.profile.gpa.
   if (d.preview || !d.profile) {
     return (
-      <div className="r319s-page">
+      <div className="r319s-page r404-dash">
         <PageFrame width="default">
           <PageHeader
-            title={<KineticHeading text="لوحة التحكم" />}
+            title={<KineticHeading text="لوحة التحكم" />} eyebrow="التعلّم الجامعي"
             icon={GraduationCap}
             description="معاينة لوحة الطالب. يحتاج هذا العرض إلى ملف طالب فعليّ."
           />
@@ -975,12 +969,8 @@ export default function StudentDashboardPage() {
   return (
     <div className="r319s-page r404-dash">
       <PageFrame width="default">
-        {/* r422 W3 — the masthead is the page's living stage: the deep
-            band recipe of the resume hero (ink ground light / paper dark,
-            the amber light wash) greeting the learner by the hour. The
-            pinned H1 text and class are untouched. */}
         <PageHeader
-          title={<KineticHeading text="لوحة التحكم" />}
+          title={<KineticHeading text="لوحة التحكم" />} eyebrow="التعلّم الجامعي"
           icon={GraduationCap}
           description={studentName ? <>{greeting}، <bdi>{studentName}</bdi></> : undefined}
           meta={<bdi>{dateLine}</bdi>}
@@ -988,14 +978,12 @@ export default function StudentDashboardPage() {
 
         <DayLine name={studentName} slots={todaySlots} pending={enrollments.isPending} />
 
-        {/* [01] الفصل الدراسي — the semester as the sheet's first
-            section (§B2): the drafting RULER — one hairline tick per
-            week (taller every 4th), the orange fill to the term's own
-            progress, the mono W07/16 head computed from the term's
-            start/end dates, and the API's % as quiet mono meta. The
-            term code rides the SectionBar's meta seat (data, never
-            decoration). */}
-        <section aria-label="الفصل الدراسي" className="dash-section" ref={semesterLife} data-life-reveal="meter">
+      {/* الخطوة التالية — the hero band (R304): the ONE next learning
+          action, its own surface above the lists (r164-c arms kept:
+          lecture first, then the training track). */}
+      {focus && <DashResumeHero focus={focus} />}
+
+      <section aria-label="الفصل الدراسي" className="dash-section" ref={semesterLife} data-life-reveal="meter">
           <SectionBar
             title={<KineticHeading text="الفصل الدراسي" />}
             meta={<bdi className="r319s-mono" dir="ltr">{d.term.code}</bdi>}
@@ -1008,11 +996,6 @@ export default function StudentDashboardPage() {
             />
           </div>
         </section>
-
-      {/* الخطوة التالية — the hero band (R304): the ONE next learning
-          action, its own surface above the lists (r164-c arms kept:
-          lecture first, then the training track). */}
-      {focus && <DashResumeHero focus={focus} />}
 
       {/* [02] اليوم — the ONE TodayList (r220): today's commitments first,
           then every still-actable exam. R319 (c2-G1): the section opens

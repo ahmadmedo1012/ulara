@@ -44,7 +44,7 @@
     border-color: transparent;
     /* The copper rail survives the band's transparent border-color —
        the .r305s-next grammar carried onto the deep surface. */
-    border-inline-start: 3px solid var(--accent);
+    border-inline-start: 3px solid var(--terminal-lime);
     box-shadow: none;
   }
   /* The deep band is its own contrast device: it does not lift. */

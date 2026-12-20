@@ -363,7 +363,7 @@
 }
 .r404-ring-fill {
   fill: none;
-  stroke: var(--w-amber);
+  stroke: var(--terminal-focus);
   stroke-width: 6;
   stroke-linecap: round;
 }
@@ -414,7 +414,7 @@
   animation: r404-tick-in var(--life-spring-lively-dur) var(--life-spring-lively) both;
   animation-delay: calc(var(--r404-tick-i, 0) * var(--life-stagger));
 }
-.r404-tick[data-on='true'] { background: var(--w-amber); }
+.r404-tick[data-on='true'] { background: var(--terminal-focus); }
 @keyframes r404-tick-in {
   from { transform: scaleX(0); }
 }
@@ -423,7 +423,7 @@
    The hero instrument (indicators RulerGauge) rested at its final fill;
    now the fill run grows scaleX from the inline-start edge (right in
    RTL — the reading direction) once the hero's life-in lands, and the
-   orange end-tick fades in as the fill settles (the meter register's
+   end-tick fades in as the fill settles (the meter register's
    own delayed-head grammar, student.css life-draw). Transform-only;
    the fill's inline-size never animates. */
 .life-in .dash-resume-card .ind-ruler-fill {
@@ -492,18 +492,7 @@
   font-weight: 700;
   color: var(--w-ink-2);
 }
-/* the sections breathe */
-.r404-dash .dash-section,
-.r404-gamif section {
-  margin-block-start: var(--w-s6);
-}
-/* stage2-product (Lead measurement): the FIRST section under the page
-   head was double-spaced (PageFrame gap s6 + this margin s6 = 64px of
-   dead air before «الفصل الدراسي»). The frame gap alone carries the
-   rhythm there; later sections keep the s6 breath. */
-.r404-dash .pf-page > section.dash-section:first-of-type {
-  margin-block-start: 0;
-}
+.r404-gamif section { margin-block-start: var(--w-s6); }
 /* stage2-product (Lead measurement): empty week-strip days ride a
    CALM paper-2 ground — the diagonal hatch read as error/no-data
    (the r395 seat in ds-dashboard.css §7, overridden here because

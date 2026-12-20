@@ -35,7 +35,7 @@
 
 .td-hero-ring-fill {
   fill: none;
-  stroke: var(--hr-ember);
+  stroke: var(--terminal-focus);
   stroke-width: 4;
   stroke-linecap: round;
   animation: td-hero-ring-draw var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
@@ -84,3 +84,45 @@
 @media (prefers-reduced-motion: reduce) {
   .td-hero-ring-fill { animation: none; }
 }
+
+/* Teaching actions and actual work form the first group, not the KPIs. */
+.td-dashboard .pf-page-header {
+  padding: var(--w-s4) 0;
+  border-block-end: 1px solid var(--terminal-hairline-strong);
+}
+
+.td-dashboard .pf-page-header .pf-eyebrow {
+  color: var(--terminal-secondary);
+  font-weight: 600;
+}
+
+.td-dashboard .pf-page-header .page-glyph {
+  color: var(--terminal-ink);
+  background: var(--terminal-raised);
+  border-color: var(--terminal-hairline);
+}
+
+.td-dashboard .pf-page-header .page-glyph::before,
+.td-dashboard .pf-page-header .pf-eyebrow::before { content: none; }
+
+.td-work-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--w-s2);
+}
+
+.td-work-links .btn {
+  min-block-size: var(--w-touch);
+  border: 1px solid var(--terminal-hairline-strong);
+}
+
+.td-workboard > section {
+  min-inline-size: 0;
+  border: 1px solid var(--terminal-hairline);
+  border-radius: var(--w-r-md);
+  padding: var(--w-s4);
+  background: var(--terminal-panel);
+}
+
+.td-feed-icon { color: var(--terminal-secondary); }
+.td-feed-icon[data-kind='attendance'] { color: var(--danger-ink); }
