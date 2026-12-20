@@ -366,7 +366,11 @@ export default function RegisterPage() {
                   <h1 className="auth-form-title" tabIndex={-1} ref={stepHeadingRef}>
                     <KineticHeading className="kh-cine" text={role === 'STUDENT' ? 'تسجيل طالب جديد' : 'تسجيل عضو هيئة تدريس'} />
                   </h1>
-                  <p className="auth-form-sub">جميع الحقول مطلوبة لإتمام إنشاء الحساب.</p>
+                  <p className="auth-form-sub">
+                    {role === 'STUDENT'
+                      ? 'أكمل بيانات التسجيل. يمكنك المتابعة من دون كود دعوة.'
+                      : 'جميع الحقول مطلوبة لإتمام إنشاء الحساب.'}
+                  </p>
                 </div>
 
                 {role === 'STUDENT' ? (
@@ -712,7 +716,7 @@ function StudentForm({ form, error, isPending, succeeded, faculties, institution
         )}
         {faculties.status === 'ready' && (
         <select className="auth-input" disabled={!institutionId} {...form.register('facultyId')}>
-          <option value="">اختر…</option>
+          <option value="">{institutionId ? 'اختر…' : 'اختر مؤسستك أولًا'}</option>
           {faculties.items.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
         </select>
         )}
@@ -731,7 +735,7 @@ function StudentForm({ form, error, isPending, succeeded, faculties, institution
           <div className="auth-dept-empty">{NO_DEPARTMENTS_TEXT}</div>
         ) : (
           <select className="auth-input" disabled={!facultyId} {...form.register('departmentId')}>
-            <option value="">اختر…</option>
+            <option value="">{facultyId ? 'اختر…' : 'اختر الكلّيّة أولًا'}</option>
             {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
         )}
@@ -900,7 +904,7 @@ function TeacherForm({ form, error, isPending, succeeded, faculties, institution
         )}
         {faculties.status === 'ready' && (
         <select className="auth-input" disabled={!institutionId} {...form.register('facultyId')}>
-          <option value="">اختر…</option>
+          <option value="">{institutionId ? 'اختر…' : 'اختر مؤسستك أولًا'}</option>
           {faculties.items.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
         </select>
         )}
@@ -915,7 +919,7 @@ function TeacherForm({ form, error, isPending, succeeded, faculties, institution
           <div className="auth-dept-empty">{NO_DEPARTMENTS_TEXT}</div>
         ) : (
           <select className="auth-input" disabled={!facultyId} {...form.register('departmentId')}>
-            <option value="">اختر…</option>
+            <option value="">{facultyId ? 'اختر…' : 'اختر الكلّيّة أولًا'}</option>
             {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
         )}

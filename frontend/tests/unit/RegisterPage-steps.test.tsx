@@ -159,6 +159,23 @@ describe('RegisterPage — step persistence (audit 4-A13 P2-3)', () => {
   });
 });
 
+describe('RegisterPage — guidance follows the chosen role', () => {
+  it('says the student may continue without a code but does not promise that on the teacher form', () => {
+    renderPage();
+    chooseStudent();
+    expect(screen.getByText(/يمكنك المتابعة من دون كود دعوة/)).toBeInTheDocument();
+    expect(screen.getByLabelText('كود الدعوة (اختياري)')).toBeInTheDocument();
+    expect(screen.getByLabelText('القسم')).toBeDisabled();
+    expect(screen.getByText('اختر الكلّيّة أولًا')).toBeInTheDocument();
+
+    backToRoles();
+    fireEvent.click(screen.getByRole('button', { name: /عضو هيئة تدريس/ }));
+    expect(screen.getByText('جميع الحقول مطلوبة لإتمام إنشاء الحساب.')).toBeInTheDocument();
+    expect(screen.queryByLabelText('كود الدعوة (اختياري)')).not.toBeInTheDocument();
+    expect(screen.getByText('اختر الكلّيّة أولًا')).toBeInTheDocument();
+  });
+});
+
 describe('RegisterPage — focus continuity (audit 4-A13 P2-2)', () => {
   beforeEach(() => {
     document.body.focus();

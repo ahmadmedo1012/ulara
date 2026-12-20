@@ -151,7 +151,8 @@
 }
 .p369 .p369-t5 .auth-step[data-state='current'] .auth-step-dot {
   border-color: var(--terminal-focus);
-  color: var(--terminal-focus);
+  background: var(--terminal-action);
+  color: var(--terminal-action-ink);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--terminal-selected) 62%, transparent);
 }
 .p369 .p369-t5 .auth-step[data-state='done'] .auth-step-dot {
