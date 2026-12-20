@@ -482,16 +482,22 @@
 .has-shell .bottom-nav-item { border-radius: 0; }
 .has-shell .r404-dock-pill {
   position: absolute;
+  /* Measured translation uses the dock's physical left edge in both directions. */
+  left: 0;
   inset-block-start: var(--sp-1);
   block-size: calc(100% - var(--sp-2));
   border-radius: var(--terminal-radius-control);
   background: var(--terminal-selected);
   transform: translateX(var(--r404-dock-x, 0px));
   opacity: 0;
-  transition: transform var(--motion-duration-terminal-panel) var(--terminal-ease);
   pointer-events: none;
 }
 .has-shell .r404-dock-pill[data-state='ready'] { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .has-shell .r404-dock-pill[data-motion='route'] {
+    transition: transform var(--motion-duration-terminal-panel) var(--terminal-ease);
+  }
+}
 .has-shell .bottom-nav-item:is([aria-current='page'], .active) {
   --_bg: transparent;
   --_fg: var(--terminal-ink);

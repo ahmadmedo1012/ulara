@@ -138,28 +138,49 @@ export function BottomNav() {
   useKeyboardDockHide();
   const location = useLocation();
 
-  /* r404 W1: the travelling dock pill — one amber seat slides under
-     the active destination on the snappy spring (transform only),
-     mirroring the sidebar's .sb-pill grammar. */
+  /* The dock is removed while the drawer is open and hidden on desktop.
+     Reseat its one marker on remount and when the responsive grid resizes. */
   const navRef = useRef<HTMLElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const nav = navRef.current;
     const pill = pillRef.current;
     if (!nav || !pill) return;
-    const active = nav.querySelector<HTMLElement>(
-      '.bottom-nav-item[aria-current="page"], .bottom-nav-item.active',
-    );
+    const active = nav.querySelector<HTMLElement>('.bottom-nav-item[aria-current="page"]');
     if (!active) {
       pill.dataset.state = 'empty';
       return;
     }
-    const navRect = nav.getBoundingClientRect();
-    const r = active.getBoundingClientRect();
-    pill.dataset.state = 'ready';
-    pill.style.inlineSize = `${r.width - 14}px`;
-    pill.style.setProperty('--r404-dock-x', `${r.left - navRect.left + 7}px`);
-  }, [location.pathname, role]);
+    const placePill = (transitionRoute = false) => {
+      // Use layout coordinates, not the temporary scale of a pressed link.
+      const cellWidth = active.offsetWidth;
+      if (cellWidth === 0) {
+        pill.dataset.state = 'empty';
+        return;
+      }
+      // Keep the existing 7px inset on each side of the selected cell.
+      const width = `${cellWidth - 14}px`;
+      const x = `${active.offsetLeft + 7}px`;
+      const isReady = pill.dataset.state === 'ready';
+      if (isReady && pill.style.inlineSize === width && pill.style.getPropertyValue('--r404-dock-x') === x) return;
+      // The indicator travels only between current routes, never from a
+      // stale seat following a drawer remount or a breakpoint change.
+      pill.dataset.motion = transitionRoute && isReady ? 'route' : 'none';
+      pill.style.inlineSize = width;
+      pill.style.setProperty('--r404-dock-x', x);
+      pill.dataset.state = 'ready';
+    };
+    placePill(true);
+    const onResize = () => placePill();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', onResize);
+      return () => window.removeEventListener('resize', onResize);
+    }
+    const resize = new ResizeObserver(onResize);
+    resize.observe(nav);
+    resize.observe(active);
+    return () => resize.disconnect();
+  }, [location.pathname, role, sidebarOpen]);
 
   if (!role) return null;
   // Hide while the sidebar drawer is open on phone — they would otherwise stack.
