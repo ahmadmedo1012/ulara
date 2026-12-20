@@ -42,6 +42,28 @@ test.describe('تسجيل الدخول', () => {
     await expect(page.getByRole('heading', { name: 'اليوم', exact: true })).toBeVisible();
   });
 
+  test('تبقى حقول الدخول كاملة العرض قبل لوحة التجربة المفتوحة على الحاسوب المدمج', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.goto('/auth');
+    const form = page.locator('.auth-form');
+    const demo = form.getByRole('region', { name: 'حسابات جاهزة للتجربة السريعة' });
+    const submit = form.getByRole('button', { name: 'تسجيل الدخول', exact: true });
+    await expect(demo).toBeVisible();
+    await expect(submit).toBeInViewport({ ratio: 1 });
+    const email = (await page.locator('#auth-email').boundingBox())!;
+    const go = (await submit.boundingBox())!;
+    const panel = (await demo.boundingBox())!;
+    expect(email.width).toBeGreaterThan(300);
+    expect(panel.y).toBeGreaterThanOrEqual(go.y + go.height);
+    const firstRow = demo.locator('.auth-demo-row').first();
+    const credentials = (await firstRow.locator('.auth-demo-row-creds').boundingBox())!;
+    const quickLogin = (await firstRow.getByRole('button', { name: /دخول سريع/ }).boundingBox())!;
+    expect(quickLogin.x + quickLogin.width).toBeLessThanOrEqual(credentials.x + 1);
+    await demo.getByRole('button', { name: 'إخفاء لوحة الحسابات' }).click();
+    await expect(demo).toHaveCount(0);
+    await expect(form.getByRole('button', { name: 'حسابات للتجربة' })).toBeFocused();
+  });
+
   test('الفشل يعرض رسالة الخلفية العربية الصريحة ويبقى في البوابة', async ({ page }) => {
     await page.goto('/auth');
 
