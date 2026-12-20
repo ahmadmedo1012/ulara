@@ -140,11 +140,12 @@ html:has(.terminal-home) { font-size: 100%; }
 /* Feature cards paint from one scroll-synced step index. */
 .tl-feature-band { padding-block: 3.75rem clamp(4rem, 9vw, 10rem); }
 .tl-feature-layout { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, .78fr); align-items: center; gap: clamp(1.5rem, 6vw, 6rem); }
-.tl-feature-visual { position: relative; min-inline-size: 0; aspect-ratio: 1.33; background: var(--terminal-dirty); overflow: clip; border-radius: 24px; }
+.tl-feature-visual { --tl-feature-rail: clamp(4.25rem, 11vw, 9.5rem); --tl-feature-safe: clamp(.625rem, 1.4vw, 1.125rem); position: relative; min-inline-size: 0; aspect-ratio: 1.33; background: var(--terminal-dirty); overflow: clip; border-radius: 24px; }
 .tl-feature-mask-def { position: absolute; }
 .tl-feature-frames, .tl-feature-frame { position: absolute; inset: 0; }
 .tl-feature-frames { background: var(--terminal-petrol); }
-.tl-feature-frame { opacity: 0; transition: opacity 450ms var(--tl-ease); }
+/* Leave the step counter rail and the cutout below the captured UI, never over a row. */
+.tl-feature-frame { inset-block: var(--tl-feature-safe) max(10%, var(--tl-feature-safe)); left: var(--tl-feature-rail); right: var(--tl-feature-safe); opacity: 0; transition: opacity 450ms var(--tl-ease); }
 .tl-feature-frame[data-current='true'] { opacity: 1; z-index: 1; }
 .tl-feature-frame :is(img, picture) { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
 .tl-feature-index { position: absolute; z-index: 2; inset-inline-start: clamp(.7rem, 2vw, 1.6rem); inset-block-end: clamp(.7rem, 2vw, 1.6rem); display: flex; align-items: center; gap: .05em; padding: .08em .16em; border-radius: 8px; background: var(--terminal-petrol); color: var(--terminal-lime); font: 400 clamp(2rem, 5vw, 4.5rem)/1 var(--terminal-font-mono); }
@@ -207,6 +208,7 @@ html:has(.terminal-home) { font-size: 100%; }
   .tl-entry-grid, .tl-feature-layout { grid-template-columns: 1fr; }
   .tl-entry { min-block-size: 0; }
   .tl-entry .tl-button { margin-block-start: .6rem; }
+  .tl-feature-visual { aspect-ratio: .95; }
   .tl-feature-copy article { margin-block: 1.65rem; }
   .tl-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; }
 }
