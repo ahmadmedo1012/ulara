@@ -1,10 +1,10 @@
 {
   "name": "ulara-ds",
   "version": 5,
-  "$doc": "heronaiapp.com measured: paper #f5f5ed, ink #282828, ONE orange accent #fa3600, sharp corners, flat, Lenis/GSAP motion.",
+  "$doc": "R450 measured: paper #f5f5ed, ink #282828, ONE orange accent #fa3600, sharp corners, flat, Lenis/GSAP motion.",
   "color": {
     "brand": {
-      "$doc": "heronaiapp.com measured: paper #f5f5ed, ink #282828, ONE orange accent #fa3600.",
+      "$doc": "R450 measured: paper #f5f5ed, ink #282828, ONE orange accent #fa3600.",
       "paper": "#f5f5ed",
       "ink": "#282828",
       "warmInk": "#282828",
@@ -290,7 +290,7 @@
       "SILVER": "#b3b3af",
       "GOLD": "#B8680A",
       "PLATINUM": "#fa3600",
-      "$doc": "heronaiapp neutral + orange"
+      "$doc": "R450 neutral + orange"
     },
     "webAliases": {
       "c-coral-bg": "var(--c-peach-bg)",
@@ -361,7 +361,7 @@
     }
   },
   "radius": {
-    "$doc": "heronaiapp: sharp panels, 4px focus rings, pills 9999",
+    "$doc": "R450: sharp panels, 4px focus rings, pills 9999",
     "xs": 4,
     "sm": 0,
     "md": 0,
@@ -372,7 +372,7 @@
     "full": 9999
   },
   "motion": {
-    "$doc": "heronaiapp motion",
+    "$doc": "R450 motion",
     "micro": 300,
     "fast": 300,
     "base": 400,

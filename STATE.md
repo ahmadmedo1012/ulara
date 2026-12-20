@@ -517,7 +517,7 @@ A wide sweep across bundle, correctness, deadcode, and test surface on head `e09
 - **Owner-only:** rotate pasted GITHUB_PAT + VERCEL_TOKEN; real-phone test; Apple/Google accounts; license-gate TD-11 (lead/integrator).
 
 ## r446 (repaint)
-Repainted to heronaiapp.com measured palette: paper #f5f5ed, ink #282828, accent #fa3600, sharp corners, flat (no shadows), ease cubic-bezier(0.23,1,0.32,1). Tokens v5 + world-contract + mobile world.ts + tokens.css + favicons/OG/manifest/emails. Sub-agents A/B repainted student, landing/public, teacher/admin, institution/owner/quality, shells+primitives, charts, favicons and mobile (tokens, splash, screens, nav, components, charts). Branches cleaned (gardeneel, wip/r440-p3, work, worktrees removed; rescue/* preserved). tokens:check + check-colors + build + typecheck green.
+Repainted to R450 measured palette: paper #f5f5ed, ink #282828, accent #fa3600, sharp corners, flat (no shadows), ease cubic-bezier(0.23,1,0.32,1). Tokens v5 + world-contract + mobile world.ts + tokens.css + favicons/OG/manifest/emails. Sub-agents A/B repainted student, landing/public, teacher/admin, institution/owner/quality, shells+primitives, charts, favicons and mobile (tokens, splash, screens, nav, components, charts). Branches cleaned (gardeneel, wip/r440-p3, work, worktrees removed; rescue/* preserved). tokens:check + check-colors + build + typecheck green.
 
 ## r446 (a11y pass)
 Web+mobile a11y/perf round7: touch targets 0 small, focus rings <=4px, reduced-motion green, contrast AA fixed (dark --text-muted #9a9a96, light --accent-strong #a32400, dark --accent-soft #2a1510, mobile dark ink-3 #9a9a96 + accent label ink #1a1a1a), parity green. Build/typecheck/checks green.

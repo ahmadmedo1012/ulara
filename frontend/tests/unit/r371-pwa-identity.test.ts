@@ -18,8 +18,8 @@ import path from 'node:path';
 const root = path.resolve(__dirname, '../..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
 
-const CREAM = '#f5f5ed'; // heronaiapp
-const NIGHT = '#1a1a1a'; // heronaiapp
+const CREAM = '#f5f5ed'; // R450
+const NIGHT = '#1a1a1a'; // R450
 const FRAME = '#1f1f1f';
 
 describe('r371 — install and offline surfaces speak the r369 canon', () => {
