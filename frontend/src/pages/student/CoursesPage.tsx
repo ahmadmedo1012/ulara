@@ -115,7 +115,7 @@ function CourseMetaLine({ e }: { e: MyEnrollment }) {
   const lecturesQ = useOfferingLectures(e.offering.id);
   const lectureCount = lecturesQ.data?.length;
   return (
-    <span className="sg-cell-sub">
+    <span className="sg-cell-sub courses-enrollment-meta">
       <bdi dir="ltr">{c.code}</bdi>
       {' · '}
       {teacher}
@@ -171,7 +171,7 @@ export default function StudentCoursesPage() {
         const c = e.offering.course;
         const Cmp = courseIcon(c.code ?? c.name);
         return (
-          <span className="flex items-center gap-2">
+          <span className="courses-enrollment-identity flex items-center gap-2">
             <span className="courses-row-icon">
               <Icon icon={Cmp} size={18} />
             </span>
@@ -223,7 +223,7 @@ export default function StudentCoursesPage() {
   ];
 
   return (
-    <div className="r319s-page student-course-workspace">
+    <div className="r319s-page student-course-workspace student-enrolled-courses">
     <PageFrame width="default">
       <PageHeader icon={BookOpen}
         eyebrow="التعلّم الجامعي"
@@ -243,7 +243,7 @@ export default function StudentCoursesPage() {
                   aria-pressed={filter === f.key}
                   onClick={() => setFilter(f.key)}
                 >
-                  {f.label}
+                  <span className="courses-filter-label">{f.label}</span>
                   <span className="courses-filter-count" aria-hidden>{counts[f.key]}</span>
                 </button>
               ))}
@@ -256,7 +256,7 @@ export default function StudentCoursesPage() {
           the body). Loading, error and both empty registers (the
           no-enrollments door + the empty filter bucket) live INSIDE
           the framed section. */}
-      <SheetSection index="01" title="مقرّراتك" pad="none">
+      <SheetSection index="01" title="مقرّراتك" pad="none" className="courses-enrollment-sheet">
         {isError && (
           <div className="sg-pad-in">
             <ErrorState error={error} onRetry={() => refetch()} />

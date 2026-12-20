@@ -161,25 +161,38 @@
   line-height: var(--w-lh-h4);
 }
 
-/* r421f F7 — the filter pills read as one row at 390. The base
-   .courses-filter wraps (student.css), and four pills with a live
-   count each did not fit one phone line: the fourth («تحتاج متابعة»)
-   dropped alone to a second line (dark sweep 390). The pills now
-   share the row equally and their labels may ellipsize instead of
-   wrapping; the count keeps its own seat. Scoped to the courses
-   page root only — the touch target stays ≥44px by the existing
-   ≤920px floor. */
+/* Each enrolled-course filter needs a complete label, not an offscreen
+   pill. Two phone rows let the controls keep their native press/focus seats. */
+.student-enrolled-courses .courses-enrollment-identity { min-inline-size: 0; }
+
+.student-enrolled-courses .courses-enrollment-meta {
+  max-inline-size: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 640px) {
-  .r319s-page .courses-filter { flex-wrap: nowrap; }
-  .r319s-page .courses-filter .pill {
-    flex: 1 1 0;
-    min-inline-size: 0;
+  .student-enrolled-courses .pf-filterbar-filters { inline-size: 100%; }
+
+  .student-enrolled-courses .courses-filter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    inline-size: 100%;
+  }
+
+  .student-enrolled-courses .courses-filter .pill {
+    min-inline-size: var(--w-touch);
+    min-block-size: var(--w-touch);
     justify-content: center;
+    white-space: normal;
+    padding-inline: var(--sp-2);
   }
-  .r319s-page .courses-filter .pill > span:first-child {
-    min-inline-size: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+
+  .student-enrolled-courses .courses-filter-label { overflow-wrap: anywhere; }
+
+  .courses-enrollment-sheet .sg-table td:has(.courses-enrollment-identity) { display: block; }
+  .courses-enrollment-sheet .sg-table td:has(.courses-enrollment-identity)::before { content: none; }
+  .courses-enrollment-sheet .sg-table tbody tr:has(.courses-enrollment-identity) > td:first-child { display: none; }
+  .courses-enrollment-sheet .r319s-coursebar { min-inline-size: 0; }
+  .courses-enrollment-sheet .r319s-coursebar-code { display: none; }
 }
