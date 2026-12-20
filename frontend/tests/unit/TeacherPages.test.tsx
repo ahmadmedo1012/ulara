@@ -490,18 +490,20 @@ describe('AttendancePage — roll-call date guard (15-h P1-6)', () => {
     );
   });
 
-  it('defaults the input to the client-local day key', () => {
-    mocks.offerings = [OFFERING];
-    mocks.students = [STUDENT];
-    renderAttendance();
+  it('defaults the input to the Tripoli day even before the UTC day changes', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      // Sunday 22:14 UTC is Monday 00:14 in Africa/Tripoli.
+      vi.setSystemTime(new Date('2026-12-20T22:14:00Z'));
+      mocks.offerings = [OFFERING];
+      mocks.students = [STUDENT];
+      renderAttendance();
 
-    const input = screen.getByLabelText('تاريخ الجلسة') as HTMLInputElement;
-    // Format + local-day pin. (On a UTC-TZ runner the old UTC-slice default
-    // computes the same string — the local-day distinction is only live for
-    // non-UTC clients; this at least pins the shape and non-emptiness.)
-    const d = new Date();
-    const local = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    expect(input.value).toBe(local);
+      const input = screen.getByLabelText('تاريخ الجلسة') as HTMLInputElement;
+      expect(input.value).toBe('2026-12-21');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

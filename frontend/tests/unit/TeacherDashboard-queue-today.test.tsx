@@ -294,32 +294,34 @@ describe('TeacherDashboardPage — the daily-work trio (r164-h)', () => {
     expect(screen.getByText('لا انتظار — كل التسليمات مُقيَّمة')).toBeInTheDocument();
   });
 
-  it('renders the today strip from the schedule — today\'s slot only, linking into /teacher/schedule', () => {
-    const todayDow = new Date().getDay();
-    mocks.dashboard.data = DASH([]);
-    mocks.offerings = [offering([
-      slot('today', todayDow, '08:00', '09:30', 'قاعة 12'),
-      slot('tomorrow', (todayDow + 1) % 7, '14:00', '15:30', 'قاعة أخرى'),
-    ])];
-    mocks.risks.data = [];
+  it('renders only the Tripoli day’s slot, linking into /teacher/schedule', () => {
+    // Sunday 22:14 UTC is already Monday (dayOfWeek 1) in Tripoli.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-20T22:14:00Z'));
+      mocks.dashboard.data = DASH([]);
+      mocks.offerings = [offering([
+        slot('today', 1, '08:00', '09:30', 'قاعة 12'),
+        slot('tomorrow', 2, '14:00', '15:30', 'قاعة أخرى'),
+        slot('still-sunday-in-utc', 0, '17:00', '18:00', 'قاعة أخرى'),
+      ])];
+      mocks.risks.data = [];
 
-    renderDashboard();
+      renderDashboard();
 
-    // r420b: KineticHeading tiles — heading accessible name (see above).
-    expect(screen.getByRole('heading', { name: 'محاضرات اليوم' })).toBeInTheDocument();
-    // The today slot's time range rides the row (bdi) — scoped INSIDE
-    // the strip's own section (r348: the header's next-commitment block
-    // legitimately renders the same range, so the page-level query
-    // would match twice; the section-scoped query is the stronger pin —
-    // the range must live IN the strip).
-    const stripSection = document.querySelector('section[aria-label="محاضرات اليوم"]');
-    expect(stripSection).not.toBeNull();
-    expect(within(stripSection as HTMLElement).getByText('08:00 — 09:30')).toBeInTheDocument();
-    // A slot on another weekday never leaks into today's strip.
-    expect(screen.queryByText('14:00 — 15:30')).toBeNull();
-    // The slot row + the «الجدول الأسبوعيّ» action both link to the
-    // weekly schedule page.
-    expect(document.querySelectorAll('a[href="/teacher/schedule"]')).toHaveLength(2);
+      expect(screen.getByRole('heading', { name: 'محاضرات اليوم' })).toBeInTheDocument();
+      // The header's next commitment can legitimately repeat the time;
+      // check that it is also rendered in the actual today strip.
+      const stripSection = document.querySelector('section[aria-label="محاضرات اليوم"]');
+      expect(stripSection).not.toBeNull();
+      expect(within(stripSection as HTMLElement).getByText('08:00 — 09:30')).toBeInTheDocument();
+      expect(screen.queryByText('14:00 — 15:30')).toBeNull();
+      expect(screen.queryByText('17:00 — 18:00')).toBeNull();
+      // The slot row and the weekly-schedule action both link there.
+      expect(document.querySelectorAll('a[href="/teacher/schedule"]')).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('no slots today → the honest empty strip', () => {
