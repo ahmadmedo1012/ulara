@@ -318,6 +318,9 @@ a.sg-kpi:focus-visible::after { transform: scaleY(1); }
    rows become labelled cards. */
 
 .sg-sheet-wrap { overflow-x: auto; }
+/* Pad-none sheets can sit flush against a clipping section. Keep the
+   keyboard outline inside the scrollport, including forced colors. */
+.sg-sheet-wrap:focus-visible { outline-offset: -3px; }
 .sg-table {
   inline-size: 100%;
   border-collapse: collapse;
