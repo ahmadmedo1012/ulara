@@ -20,9 +20,6 @@ import { countAr } from '../../lib/format';
 import { NAV_BY_ROLE, ROLE_LABELS, displayRoleLabel } from '../../lib/nav';
 import { setThemeWithReveal } from './themeReveal';
 import { initDensity, toggleDensity, type Density } from '../../lib/r404Density';
-// R320 §B: role display names come from the one source of truth
-// (lib/roleLabels.ts, shared with the backend twin).
-import { roleLabel } from '../../lib/roleLabels';
 import { toast } from '../../lib/toast';
 // r351 A2 (Q1f): the feedback sheet opens from the user menu — the
 // floating FAB is retired.
@@ -76,7 +73,7 @@ function StudentScopeChip() {
   const name = profileQ.data?.student?.faculty?.name ?? null;
   if (!name) return null;
   return (
-    <span className="topbar-scope" title={`الكلّيّة: ${name}`}>
+    <span className="topbar-scope" data-context="faculty" title={`الكلّيّة: ${name}`}>
       {name}
     </span>
   );
@@ -92,7 +89,7 @@ function StudentScopeChip() {
  *  row was considered and rejected — no streak data exists anywhere
  *  in the app, so faking one would lie. Rendered only for STUDENT
  *  (the structural gate — same precedent as StudentScopeChip above);
- *  the r369-shell.css sheet hides it below 921px. */
+ *  the shell hides it below 921px. */
 function StudentXpChip() {
   const dash = useStudentDashboard();
   const navigate = useNavigate();
@@ -178,7 +175,7 @@ function InstitutionChip() {
 
   if (memberships.length <= 1) {
     return (
-      <span className="topbar-scope" title={`المؤسسة الحالية: ${currentInstitution!.name}`}>
+      <span className="topbar-scope" data-context="institution" title={`المؤسسة الحالية: ${currentInstitution!.name}`}>
         <Icon icon={Building2} size={16} />
         {currentInstitution!.name}
       </span>
@@ -200,6 +197,7 @@ function InstitutionChip() {
         aria-haspopup="menu"
         aria-expanded={menuOpen}
         aria-label={contextLost ? 'اختيار المؤسسة' : 'المؤسسة الحالية'}
+        aria-description={currentInstitution?.name}
         title={
           contextLost
             ? 'اختر المؤسسة التي ستعمل ضمنها في هذه الجلسة'
@@ -249,6 +247,7 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
   const sidebarOpen = useUiStore((s) => s.sidebarOpen);
   const user = useAuthStore((s) => s.user);
   const role = user?.role;
+  const institutionName = useAuthStore((s) => s.currentInstitution?.name);
   /* r415: the dead `scrolled` prop is retired. The shell DOM-toggles
    * the .scrolled class on this header from its own scroll listener
    * (AppShell owns the cadence); the prop's only render site passed
@@ -324,6 +323,7 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
         onClick={toggle}
         aria-label={sidebarOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
         aria-expanded={sidebarOpen}
+        aria-controls="app-primary-navigation"
       >
         <Icon icon={Menu} size={18} />
       </button>
@@ -373,26 +373,20 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
                   <Icon icon={ChevronLeft} size={12} />
                 </span>
               )}
-              <span className="r404-crumb-page">{title}</span>
+              <span className="r404-crumb-page" aria-current="page" title={title}>{title}</span>
             </>
           )}
         </nav>
-        {role === 'STUDENT' && <StudentScopeChip />}
-        {/* r351 A2 (Q1a): the institution chip moved from the actions
-            cluster into the title block — it is context, not a control;
-            the multi-membership switcher keeps its one-tap reach here
-            and the actions budget stays ≤4 at every width. */}
-        <InstitutionChip />
-        {scopeFacultyName && (
-          <span
-            className="topbar-scope"
-            title={`${role === 'ADMIN' ? 'نطاق إدارة المؤسسة' : 'نطاق أخصائي الجودة'}: ${scopeFacultyName}`}
-          >
-            {/* r352 §D7: the scoped ADMIN keeps the role's canonical name
-                («إدارة المؤسسة») with the faculty as the scope. */}
-            {role === 'QUALITY' ? 'أخصائي جودة كلّيّة' : roleLabel('ADMIN')} · {scopeFacultyName}
-          </span>
-        )}
+        <div className="topbar-context">
+          <InstitutionChip />
+          {role === 'STUDENT' && <StudentScopeChip />}
+          {scopeFacultyName && (
+            <span className="topbar-scope" data-context="faculty">
+              <span className="visually-hidden">نطاق العمل: </span>
+              {scopeFacultyName}
+            </span>
+          )}
+        </div>
       </div>
 
       <GlobalSearch onOpenCommandPalette={onOpenCommandPalette} />
@@ -511,6 +505,14 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
                   <div className="topbar-user-role text-xxs" style={{ marginTop: 'var(--sp-0-5)', color: 'var(--text-secondary)' }}>
                     {displayRoleLabel(user.role, meQ.data?.teacherProfile?.position ?? null, meQ.data?.teacherProfile?.positionFaculty?.name ?? null)}
                   </div>
+                  {(institutionName || scopeFacultyName || meQ.data?.studentProfile?.faculty?.name) && (
+                    <dl className="topbar-account-context">
+                      {institutionName && <><dt>المؤسسة</dt><dd>{institutionName}</dd></>}
+                      {(scopeFacultyName || meQ.data?.studentProfile?.faculty?.name) && (
+                        <><dt>الكلّيّة</dt><dd>{scopeFacultyName || meQ.data?.studentProfile?.faculty?.name}</dd></>
+                      )}
+                    </dl>
+                  )}
                   <div className="text-xxs font-mono text-subtle" style={{ marginTop: 'var(--sp-0-5)' }}>
                     {/* r148 (AUDIT-3 M6): البريد بلا bdi قد يعرض بترتيب خاطئ في
                         سياق RTL — نفس عرف ProfilePage/OwnerUsersPage. */}

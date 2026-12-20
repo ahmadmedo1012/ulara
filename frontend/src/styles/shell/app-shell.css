@@ -1,101 +1,160 @@
-/* ═════════════════════════════════════════════════════════════════════
-   r404 · app-shell — WAVE 1: the shell reborn (Agent 2 · ember-app)
-   ─────────────────────────────────────────────────────────────────────
-   One sheet, one scope: the authenticated product's chrome — sidebar,
-   topbar, route transitions, skeletons, the phone dock. It extends the
-   WORLD canon (warm paper, deep ink, one amber signal) and the LIFE
-   motion contract (three spring families, tokens only); it does not
-   fork either.
-
-   CASCADE CONTRACT — the house precedent (shell.css / chrome.css /
-   r397-identity.css): imported ONLY by AppShell.tsx, LAST in its
-   import block, deliberately UNLAYERED so it takes the shell cascade's
-   last word. Tokens only; logical properties; transform/opacity motion
-   (the width resize + the spotlight repaint are the sanctioned
-   structural exceptions); every motion carries a reduced-motion
-   substitute; dark rides the same --w-* tokens (no second sheet).
-   ═════════════════════════════════════════════════════════════════════ */
-
-/* ── §0 · SHELL SEATS — wider rail, taller band, the wave's own
-   duration rungs (declared once here so no raw time rides a
-   transition/animation value — the r394 token-routing law) ────── */
+/* Authenticated chrome: one petrol structural rail, a flat working plane,
+   and a small lime location marker. Generic component and page behavior
+   stays in the shared sheets; this file owns their shell presentation. */
 .has-shell {
-  --sidebar-w: 300px;
-  --sidebar-w-collapsed: 78px;
+  --sidebar-w: 280px;
+  --sidebar-w-collapsed: 76px;
   --app-topbar-h: 64px;
-  --r404-t-seat: 160ms;
-  --r404-t-fast: 140ms;
-  --r404-t-pill: 200ms;
-  --r404-dur-orbit: 26s;
-  --r404-dur-bell: 620ms;
-  --r404-dur-theme: 560ms;
-  /* the brand mark rides above its orbiting ring — one local seat
-     (the -1 decorative ground above uses the global --z-behind rung,
-     documented exactly for it). */
-  --r404-z-mark: 1;
+  --r404-t-seat: var(--motion-duration-terminal-press);
+  --r404-t-fast: var(--motion-duration-terminal-press);
+  --r404-t-pill: var(--motion-duration-terminal-press);
+  --r404-dur-theme: var(--motion-duration-terminal-panel);
+  --app-rail: var(--terminal-petrol);
+  --app-rail-ink: var(--terminal-white);
+  --app-rail-muted: var(--terminal-gray);
+  --app-rail-line: color-mix(in srgb, var(--app-rail-ink) 19%, transparent);
+  --app-rail-hover: color-mix(in srgb, var(--app-rail) 92%, var(--app-rail-ink));
+  --app-rail-current: color-mix(in srgb, var(--app-rail) 85%, var(--app-rail-ink));
+  --app-rail-radius: var(--terminal-radius-control);
+  background: var(--terminal-canvas);
 }
-
-/* ── §1 · SIDEBAR GROUND — THE RAIL STEP (r436 C2): one warm step above
-   the page ground (paper-2), same hue family in both themes — the
-   contract ladder's rail seat (ground → rail/topbar → card → raised →
-   scrim). Ink text on the rail; the amber key stays the one signal (§4).
-   The r404 theme-inverted ink panel (bg --w-ink, paper text) retired:
-   it read as an opposing sheet in dark mode (a cream panel on the dark
-   page) and fought the pages' own card ladder on large screens. */
-/* Keep the workspace flat in both themes, without hiding the frame markers. */
-html:root .has-shell > .sheet-grain { display: none; }
 
 .has-shell > .sidebar {
-  background: var(--w-paper-2);
-  color: var(--w-ink);
-  border-inline-end: 1px solid var(--w-line);
+  background: var(--app-rail);
+  color: var(--app-rail-ink);
+  border-inline-end: 1px solid var(--app-rail-line);
   box-shadow: none;
-
-  /* the collapse re-seats INSTANTLY, by law (4-A11 P2-10 / the motion
-     gate: layout-property animation = reflow on interaction). The
-     retired inline-size ease also spilled the slab over the page for
-     its whole 420ms while the grid track had already moved — a snap
-     is honest, and the shell keeps its living motion on the
-     compositor (the orbiting medallion ring, the bell spring). */
 }
-/* r420e · A — the peach/sky pastel discs behind the nav rows are
-   RETIRED. Two attempts to fade them (stage2-lead's radial dissolve,
-   then a tighter 48% stop) still left a hard-edged tinted patch in
-   the panel's top corner in the r420-shell captures: the disc
-   centres sit ~10px inside the nav's top corners, so the ellipse
-   clip (border-radius:50%) and the scroll container's overflow clip
-   both slice the radial fade mid-tint — a straight seam across live
-   rows no matter the stop. Flat ink is the panel's ground now; the
-   brand medallion's own peach disc + amber orbit (§2) remain the
-   panel's one ornament. */
-/* the panel's own chrome reads ink-on-rail (r436 ladder) — r438: the
-   muted rung on paper-2 is --w-ink-2 (measured 5.4:1 light / ~10:1 dark;
-   the 62% ink-mix was tuned for --w-paper and read 4.2:1 on the darker
-   rail step — the axe AA red on /student/ai) */
-.has-shell .sidebar .sidebar-collapse-btn,
-.has-shell .sidebar .sidebar-mobile-close,
-.has-shell .sidebar .sidebar-tour-trigger {
-  color: var(--w-ink-2);
+.has-shell .sidebar .sidebar-brand {
+  min-block-size: var(--sp-10);
+  padding-block: var(--w-s3);
+  background: transparent;
+  border-block-end: 1px solid var(--app-rail-line);
+  border-radius: 0;
+  transition: none;
 }
-/* the two icon seats keep a quiet wash + hairline on the rail */
-.has-shell .sidebar .sidebar-collapse-btn,
-.has-shell .sidebar .sidebar-mobile-close {
-  background: color-mix(in srgb, var(--w-ink) 7%, transparent);
-  border: 1px solid color-mix(in srgb, var(--w-ink) 20%, transparent);
+.has-shell .sidebar .sidebar-brand-mark {
+  inline-size: var(--w-touch);
+  block-size: var(--w-touch);
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid var(--app-rail-line);
+  border-radius: var(--app-rail-radius);
+  color: var(--app-rail-ink);
 }
+.has-shell .sidebar .sidebar-brand-name {
+  font-family: var(--terminal-font-sans);
+  font-size: var(--w-fs-h4);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-base);
+  color: var(--app-rail-ink);
+}
+.has-shell .sidebar .sidebar-brand-sub {
+  font-size: var(--w-fs-caption);
+  color: var(--app-rail-muted);
+}
+.has-shell .sidebar-nav {
+  position: relative;
+  padding-block: var(--w-s2) var(--w-s3);
+  scrollbar-color: var(--app-rail-line) transparent;
+}
+.has-shell .sidebar .nav-group + .nav-group,
+.has-shell .sidebar .sidebar-footer { border-color: var(--app-rail-line); }
+.has-shell .sidebar .nav-section-label {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s2);
+  font-size: var(--w-fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: normal;
+  color: var(--app-rail-muted);
+}
+.has-shell .sidebar .nav-section-label::before { content: none; }
+.has-shell .sidebar .nav-section-label::after {
+  content: '';
+  flex: 1;
+  block-size: 1px;
+  background: var(--app-rail-line);
+}
+.has-shell .nav-group-toggle .nav-group-chevron { flex: none; }
+.has-shell .sidebar .nav-item {
+  --_bg: transparent;
+  --_fg: var(--app-rail-muted);
+  --_icon-fg: var(--app-rail-muted);
+  min-block-size: var(--w-touch);
+  border-radius: var(--app-rail-radius);
+  border-color: transparent;
+  font-size: var(--w-fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--_fg);
+  background: var(--_bg);
+  transition: background-color var(--r404-t-seat) var(--terminal-ease), color var(--r404-t-seat) var(--terminal-ease);
+}
+.has-shell .sidebar .nav-item .nav-icon { color: var(--_icon-fg); }
+.has-shell .sidebar .nav-item .nav-label { color: var(--_fg); }
+.has-shell .sidebar .nav-item .nav-icon svg { inline-size: 18px; block-size: 18px; }
 @media (hover: hover) and (pointer: fine) {
-  /* r410: hover washes are fine-pointer-only (R319) — on touch these
-     stuck after every tap; the wash's :active twin stays for everyone. */
-  .has-shell .sidebar .sidebar-collapse-btn:hover,
-  .has-shell .sidebar .sidebar-tour-trigger:hover {
-    background: color-mix(in srgb, var(--w-ink) 9%, transparent);
-    color: var(--w-ink);
+  .has-shell .sidebar .nav-item:not([aria-current='page'], .on):hover {
+    --_bg: var(--app-rail-hover);
+    --_fg: var(--app-rail-ink);
+    --_icon-fg: var(--app-rail-ink);
   }
 }
-.has-shell .sidebar .sidebar-role-code {
-  color: var(--w-ink-2);
+.has-shell .sidebar .nav-item:not([aria-current='page'], .on):active {
+  --_bg: var(--app-rail-hover);
+  --_fg: var(--app-rail-ink);
+  --_icon-fg: var(--app-rail-ink);
 }
-/* The Settings and navigation pickers expose three explicit segments. */
+.has-shell .sidebar .nav-item:is(.on, [aria-current='page']) {
+  --_fg: var(--app-rail-ink);
+  --_icon-fg: var(--app-rail-ink);
+  font-weight: var(--fw-bold);
+  background: transparent;
+  color: var(--_fg);
+}
+.has-shell .sidebar .nav-item::before,
+.has-shell .sidebar .nav-item::after { content: none; }
+.has-shell .sb-pill {
+  position: absolute;
+  inset-block-start: 0;
+  left: var(--sb-pill-x, 0px);
+  inline-size: var(--sb-pill-w, 0px);
+  block-size: var(--w-touch);
+  background: var(--app-rail-current);
+  border-radius: var(--app-rail-radius);
+  transform: translateY(var(--sb-pill-y, 0px));
+  transition: transform var(--motion-duration-terminal-panel) var(--terminal-ease);
+  opacity: 0;
+  pointer-events: none;
+}
+.has-shell .sb-pill[data-state='ready'] { opacity: 1; }
+.has-shell .sb-pill::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--sp-2);
+  inset-inline-start: 0;
+  inline-size: var(--sp-0-5);
+  background: var(--terminal-action);
+}
+.has-shell .sidebar .sidebar-collapse-btn,
+.has-shell .sidebar .sidebar-mobile-close {
+  color: var(--app-rail-muted);
+  background: transparent;
+  border: 1px solid var(--app-rail-line);
+  border-radius: var(--app-rail-radius);
+  transition-property: background-color, border-color, color, outline-color, transform;
+}
+.has-shell .sidebar .sidebar-tour-trigger,
+.has-shell .sidebar .sidebar-role-code { color: var(--app-rail-muted); }
+.has-shell .sidebar :is(.sidebar-collapse-btn, .sidebar-mobile-close, .sidebar-tour-trigger, .nav-group-toggle):hover {
+  color: var(--app-rail-ink);
+  background: var(--app-rail-hover);
+}
+.has-shell .sidebar :is(a, button):focus-visible {
+  outline: 2px solid var(--terminal-action);
+  outline-offset: -2px;
+}
 .has-shell .theme-toggle {
   inline-size: max-content;
   block-size: auto;
@@ -111,255 +170,135 @@ html:root .has-shell > .sheet-grain { display: none; }
 .has-shell .set-row:has(> .theme-toggle) { flex-wrap: wrap; }
 .has-shell .set-row:has(> .theme-toggle) > .set-row-main { flex-basis: 14ch; }
 .has-shell .sidebar .theme-toggle {
-  background: var(--w-paper-3);
-  border-color: var(--w-line);
+  background: var(--app-rail-hover);
+  border-color: var(--app-rail-line);
 }
-.has-shell .sidebar .theme-toggle-option {
-  color: color-mix(in srgb, var(--w-ink) 62%, var(--w-paper));
-}
+.has-shell .sidebar .theme-toggle-option { color: var(--app-rail-muted); }
 .has-shell .sidebar .theme-toggle-option.is-active {
-  background: var(--w-paper);
-  color: var(--w-ink);
-  border: 1px solid var(--w-line);
+  background: var(--app-rail-current);
+  color: var(--app-rail-ink);
+  border: 1px solid var(--app-rail-line);
 }
-
-/* ── §2 · BRAND MEDALLION — the mark inside an amber orbit ─────── */
-.has-shell .sidebar-brand {
-  min-block-size: 84px;
-  padding-block: var(--w-s3);
-  border-block-end: 1px solid var(--w-line);
-}
-.has-shell .sidebar-brand-mark {
-  position: relative;
-  inline-size: 54px;
-  block-size: 54px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--w-shape-peach) 40%, var(--w-ink));
-  box-shadow: none;
-
-}
-/* the rotating dashed amber arc — ambient, transform-only, RM-still */
-.has-shell .sb-medal-ring {
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 1px solid var(--terminal-hairline-strong);
-}
-@keyframes r404-medal-orbit {
-  to { transform: rotate(360deg); }
-}
-.has-shell .sidebar-brand-mark > svg {
-  position: relative;
-  z-index: var(--r404-z-mark);
-}
-.has-shell .sidebar-brand-name {
-  font-family: var(--font-monumental);
-  font-size: 34px;
-  /* r445: was line-height 0.9 — the 34px monumental glyph extent (~51px
-     with Arabic diacritics) overflowed the 30.6px line box, and the
-     overflow:hidden + ellipsis rule (layout.css) clipped it 11px above /
-     9px below (the r155d descender-clipping defect class). Inheriting
-     --lh-base (1.65 → 56px box) contains the glyphs; r155d precedent. */
-  line-height: var(--lh-base);
-  letter-spacing: 0;
-  color: var(--w-ink);
-}
-.has-shell .sidebar-brand-sub {
-  font-size: var(--w-fs-caption);
-  color: var(--w-ink-2);
-  font-weight: 700;
-}
-
-/* ── §3 · NAV SECTIONS + ROWS — tick rhythm, touch floor, spotlight ─ */
-.has-shell .sidebar-nav {
-  position: relative;
-  padding-block: var(--w-s2) var(--w-s3);
-}
-.has-shell .nav-section-label {
-  display: flex;
-  align-items: center;
-  gap: var(--w-s1);
-  letter-spacing: 0;
-  font-size: var(--w-fs-caption);
-  color: var(--w-ink-2);
-}
-/* r420e · A (shell audit): the section labels rendered at
-   rgb(75,71,104) — --text-secondary, the PAGE ground's secondary ink
-   — sitting on the ink panel at ~1.6:1 (measured computed style +
-   crop in the r420-shell captures: «الرئيسية» barely legible beside
-   its paper rows). The r369-shell/r397 sheets' secondary-ink rules
-   win the cascade over the rule above in the built bundle, so the
-   panel's own seat takes the stronger (0,3,0) specificity: the
-   labels are panel furniture and must read ink-on-rail like every
-   other sidebar word (r436: the rail step carries the same seat). */
-.has-shell > .sidebar .nav-section-label {
-  color: var(--w-ink-2);
-}
-/* the section's hairline runs from the label to the rail edge */
-.has-shell .nav-section-label::after {
-  content: '';
-  flex: 1;
-  block-size: 1px;
-  background: color-mix(in srgb, var(--w-ink) 16%, transparent);
-  margin-inline-start: var(--w-s1);
-}
-.has-shell .nav-group-toggle {
-  letter-spacing: 0;
-  font-size: var(--w-fs-caption);
-}
-/* the amber tick that gives every section its rhythm */
-.has-shell .nav-section-label::before {
-  content: '';
-  inline-size: 3px;
-  block-size: 12px;
-  border-radius: 0;
-  background: color-mix(in srgb, var(--terminal-action) 75%, transparent);
-  margin-inline-end: 2px;
-  flex: none;
-}
-.has-shell .nav-group-toggle .nav-group-chevron { flex: none; }
-.has-shell .nav-item {
-  min-block-size: 48px;
-  border-radius: var(--w-r-pill);
-  font-size: var(--w-fs-body);
-  font-weight: 500;
-  color: color-mix(in srgb, var(--w-ink) 78%, var(--w-paper));
-  transition:
-    background-color var(--r404-t-seat) var(--w-ease-out),
-    color var(--r404-t-seat) var(--w-ease-out);
-}
-.has-shell .nav-item .nav-icon {
-  color: color-mix(in srgb, var(--w-ink) 78%, var(--w-paper));
-}
-/* r412 (iOS drawer contrast): the world/fixes-round2 `span.nav-label`
-   ink seat is the rail's own seat now (r436) — this shell-scoped rule
-   keeps every at-rest drawer row on the same readable ink-on-rail
-   seat the row already rides (r319 B1). */
-.has-shell .nav-item .nav-label {
-  color: color-mix(in srgb, var(--w-ink) 78%, var(--w-paper));
-}
-/* the row's icon grows to the product's nav register */
-.has-shell .nav-item .nav-icon svg {
-  inline-size: 19px;
-  block-size: 19px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .has-shell .nav-item:not(.on):hover {
-    background: color-mix(in srgb, var(--w-ink) 8%, transparent);
-    background-image: radial-gradient(
-      130px 64px at var(--nx, 50%) var(--ny, 50%),
-      color-mix(in srgb, var(--terminal-action) 16%, transparent),
-      transparent 72%
-    );
-    color: var(--w-ink);
-  }
-  .has-shell .nav-item:not(.on):hover .nav-icon {
-    color: var(--w-ink);
+@media (min-width: 921px) {
+  html[data-sidebar-collapsed] .has-shell .sidebar .nav-section-label {
+    font-size: 0;
+    padding-inline: var(--w-s3);
+    justify-content: center;
   }
 }
-.has-shell .nav-item:not(.on):active {
-  background: color-mix(in srgb, var(--w-ink) 12%, transparent);
-  color: var(--w-ink);
-}
-/* retire the legacy square tick on every row — one marker only.
-   r410: the kill now carries MATCHING specificity — the bare ::before form
-   (0,2,1) lost the cascade war to r397-identity.css's re-assertions
-   (0,3,1: .on + [aria-current] on the rail, .active/[aria-current] on the
-   dock), so the active row painted the amber travelling pill AND the
-   legacy crimson tick — two markers, two colours, against the one-marker
-   law. Same-seat kills, later unlayered sheet (r404 imports LAST). */
-.has-shell .nav-item::before { content: none; }
-.has-shell .nav-item.on::before,
-.has-shell .nav-item[aria-current='page']::before,
-.has-shell .bottom-nav-item[aria-current='page']::before,
-.has-shell .bottom-nav-item.active::before { content: none; }
-/* the badge pops in on the lively spring */
-.has-shell .nav-badge {
-  animation: r404-badge-in var(--life-spring-lively-dur)
-    var(--life-spring-lively) both;
-}
-@keyframes r404-badge-in {
-  from { transform: scale(0.4); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+@media (max-width: 920px) {
+  .has-shell > .sidebar {
+    border-radius: 0;
+    /* Animate travel, not focusability. A visibility transition can
+       leave the close control unfocusable during the opening commit. */
+    transition-property: transform;
+    transition-delay: 0s;
+  }
+  .has-shell > .sidebar.open {
+    visibility: visible;
+    transition-property: transform;
+    transition-delay: 0s;
+  }
+  .has-shell > .sidebar.open .sidebar-mobile-close { visibility: visible; }
+  .has-shell .sidebar .nav-group .nav-item + .nav-item { border-block-start: 0; }
+  .has-shell .sidebar-backdrop { background: color-mix(in srgb, var(--terminal-petrol) 62%, transparent); }
 }
 
-/* ── §4 · THE SLIDING ACTIVE PILL — one AMBER KEY that travels ── */
-/* A real pressable key on the panel: amber ground, amber-safe ink,
-   its own shadow. The per-row static washes (r369 §1) retire; the one
-   seat travels on the snappy spring. */
-.has-shell .sb-pill {
-  position: absolute;
-  inset-inline: var(--w-s2);
-  block-size: 48px;
-  top: 0;
-  border-radius: var(--terminal-radius-control);
-  background: var(--terminal-action);
-  box-shadow: none;
-
-  transform: translateY(var(--sb-pill-y, 0px));
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    transform var(--life-spring-snappy-dur) var(--life-spring-snappy),
-    height var(--r404-t-seat) var(--w-ease-out),
-    opacity var(--r404-t-pill) var(--w-ease-out);
-}
-.has-shell .sb-pill[data-state='ready'] { opacity: 1; }
-.has-shell .nav-item.on,
-.has-shell .nav-item[aria-current='page'] {
-  background: transparent;
-  background-image: none;
-  color: var(--terminal-action-ink);
-  font-weight: 700;
-}
-.has-shell .nav-item.on .nav-icon,
-.has-shell .nav-item[aria-current='page'] .nav-icon {
-  color: var(--terminal-action-ink);
-}
-.has-shell .nav-item.on .nav-label,
-.has-shell .nav-item[aria-current='page'] .nav-label {
-  color: var(--terminal-action-ink);
-}
-.has-shell .nav-item.on:active {
-  background: transparent;
-  background-image: none;
-  transform: translateY(var(--w-press-travel, 1px));
-}
-/* (r438: the `display: none` kill above retires WITH the element — the
-   .nav-fill child is gone from Sidebar.tsx. Its residual computed paint
-   (transform none + var(--app-ink) bg on a display:none seat) misread as
-   a landed ground in the contrast audits; the pill is the only painted
-   ground of the selected row.) */
-
-/* ── §5 · RAIL (collapsed) — the key becomes an edge slab ─────── */
-html[data-sidebar-collapsed] .has-shell .sb-pill {
-  inset-inline: 12px;
-  border-radius: 0;
-  background: var(--terminal-action);
-}
-html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
-/* stage2-lead: section labels have no room in the 78px rail — measured
-   live, «الرئيسية» clipped mid-word at the panel edge and «الدروس
-   والمكتبة» wrapped into two clipped lines. The label collapses to
-   its hairline (the ::after rule above), centered: the group divider
-   survives, the clipped words do not. font-size 0 (not display:none)
-   keeps accordion toggles focusable and named for AT. */
-html[data-sidebar-collapsed] .has-shell .nav-section-label {
-  font-size: 0;
-  padding-inline: var(--w-s3);
-  justify-content: center;
-}
-html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: none; }
-
-/* ── §6 · TOPBAR BAND — taller, translucent, blur ─────────────────── */
+/* Work band: quiet surface with distinct navigation, scope and controls. */
 .has-shell .topbar {
   min-block-size: var(--app-topbar-h);
-  background: color-mix(in srgb, var(--w-paper) 78%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-block-end: 1px solid var(--w-line);
+  background: var(--terminal-panel);
+  color: var(--terminal-ink);
+  border-block-end: 1px solid var(--terminal-hairline);
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.has-shell .topbar.scrolled { border-block-end-color: var(--terminal-hairline-strong); }
+.has-shell .content-inner { padding-block-start: var(--app-gutter); }
+.has-shell .topbar .topbar-search {
+  background: var(--terminal-inset);
+  border-color: var(--terminal-hairline-strong);
+  border-radius: var(--terminal-radius-control);
+}
+.has-shell .topbar .topbar-search:focus-within {
+  border-color: var(--terminal-focus);
+  box-shadow: none;
+}
+.has-shell .topbar .topbar-scope,
+.has-shell .topbar .topbar-inst-trigger,
+.has-shell .topbar-xp {
+  border: 1px solid var(--terminal-hairline-strong);
+  border-radius: var(--terminal-radius-control);
+  background: var(--terminal-inset);
+  color: var(--terminal-secondary);
+}
+.has-shell .topbar-xp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+  min-block-size: var(--w-touch);
+  padding-inline: var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.has-shell .topbar-xp svg { color: inherit; flex: none; }
+@media (max-width: 920px) { .has-shell .topbar-xp { display: none; } }
+.has-shell .topbar-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-0-5) var(--sp-2);
+  min-inline-size: 0;
+}
+.has-shell .topbar-context:empty { display: none; }
+.has-shell .topbar-context .topbar-scope {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin-inline-start: 0;
+  padding-block: var(--sp-0-5);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
+  line-height: 1.4;
+  font-size: var(--fs-xs);
+}
+.has-shell .topbar-context .topbar-scope svg { flex: none; }
+@media (min-width: 921px) {
+  .has-shell .topbar .topbar-title {
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    overflow: visible;
+  }
+  .has-shell .topbar .r404-crumb-home {
+    inline-size: var(--w-s5);
+    block-size: var(--w-s5);
+  }
+  .has-shell .topbar > .global-search { flex: 0 1 clamp(150px, 19vw, 288px); }
+}
+@media (max-width: 920px) {
+  .has-shell .topbar .topbar-title { flex: 1 1 0; }
+  .has-shell .topbar-context .topbar-scope { display: none; }
+}
+.topbar-account-context {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--sp-0-5) var(--sp-2);
+  margin-block: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--terminal-secondary);
+}
+.topbar-account-context dd {
+  margin: 0;
+  color: var(--terminal-ink);
+  overflow-wrap: anywhere;
 }
 /* the skip-link drops BELOW the band, not over it: the r393 focus
    contract flags any focused control whose rect overlaps the sticky
@@ -503,73 +442,10 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
 }
 @media (max-width: 640px) { .r404-topbtn { display: none; } }
 
-/* ── §6b · THE PHONE BAND — the rail band (r436 C2): ≤920px the sidebar
-   is a drawer, and the topbar keeps the SAME one-step translucent band
-   it has on desktop — paper ground + blur + hairline, ink text. The
-   r404 ink frame (ink app-bar + ink dock wrapping the page) retired:
-   in dark mode it inverted to cream and read as an opposing sheet. */
+/* Mobile preserves the same material and the existing touch targets. */
 @media (max-width: 920px) {
-  .has-shell .topbar {
-    background: color-mix(in srgb, var(--w-paper) 88%, transparent);
-    color: var(--w-ink);
-    border-block-end: 1px solid var(--w-line);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-  }
-  .has-shell .topbar .topbar-mobile-toggle {
-    color: var(--w-ink);
-  }
-  .has-shell .topbar .topbar-search-toggle {
-    color: var(--w-ink);
-  }
-  /* the fsm trigger rides the same ink seat as its siblings */
-  .has-shell .topbar .topbar-fsm-trigger {
-    color: var(--w-ink);
-  }
-  .has-shell .topbar .topbar-title {
-    color: var(--w-ink);
-  }
-  .has-shell .topbar .r404-crumb-home {
-    color: color-mix(in srgb, var(--w-ink) 62%, var(--w-paper));
-  }
-  .has-shell .topbar .r404-crumb-page {
-    color: var(--w-ink);
-  }
-  .has-shell .topbar .topbar-scope {
-    color: color-mix(in srgb, var(--w-ink) 66%, var(--w-paper));
-    border-color: color-mix(in srgb, var(--w-ink) 26%, transparent);
-  }
-  .has-shell .topbar .topbar-user-name {
-    color: var(--w-ink);
-  }
-  /* the topbar's own quick seats ride the band too (hidden
-     ≤640 by §6's floor rule; the 641–920 band keeps them) */
-  .has-shell .topbar .r404-topbtn {
-    color: color-mix(in srgb, var(--w-ink) 62%, var(--w-paper));
-  }
-  @media (hover: hover) and (pointer: fine) {
-    /* r410: fine-pointer-only (R319) — this band is the touch band */
-    .has-shell .topbar .r404-topbtn:hover {
-      background: color-mix(in srgb, var(--w-ink) 8%, transparent);
-      color: var(--w-ink);
-    }
-  }
-  /* the dock joins the band — its ground rules ride AFTER §11's
-     paper dock (same specificity, later wins), so they live in §11b
-     below. */
-}
-
-/* ── §7 · THE BELL — swing on open ───────────────────────────────── */
-.has-shell .topbar-notif[aria-expanded='true'] svg {
-  animation: r404-bell-swing var(--r404-dur-bell) var(--life-spring-lively);
-  transform-origin: 50% 18%;
-}
-@keyframes r404-bell-swing {
-  0% { transform: rotate(0deg); }
-  28% { transform: rotate(13deg); }
-  56% { transform: rotate(-9deg); }
-  80% { transform: rotate(4deg); }
-  100% { transform: rotate(0deg); }
+  .has-shell .topbar .topbar-mobile-toggle,
+  .has-shell .topbar .topbar-search-toggle { color: var(--terminal-ink); }
 }
 
 /* ── §8 · THEME CIRCULAR REVEAL — the VT wheel from the pressed seat ─ */
@@ -582,130 +458,68 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   to { clip-path: circle(142% at var(--vt-x, 50%) var(--vt-y, 50%)); }
 }
 
-/* ── §9 · ROUTE TRANSITIONS — LIFE springs, directional, RTL-aware ── */
-/* The theme.css VT choreography stays the engine; this seat retimes
-   the content-level twin (the r351 paper strips retire — one
-   choreography, not two) and lets the keyed remount travel on the
-   same spring, in the same direction, at the same instant. */
-.page-transition-inner::before,
-.page-transition-inner::after { content: none; }
-.page-transition-inner {
-  animation: r404-route-in var(--life-spring-gentle-dur)
-    var(--life-spring-gentle) both;
+/* Short, non-blocking page arrival. No translated content or hidden controls. */
+.has-shell .content-inner > * { animation: none; }
+.has-shell .page-transition-inner::before,
+.has-shell .page-transition-inner::after { content: none; }
+.has-shell .page-transition-inner {
+  animation: app-page-in var(--app-t-page) var(--terminal-ease) both;
 }
-@keyframes r404-route-in {
-  from {
-    opacity: 0;
-    transform: translateX(calc(var(--w-route-sign, 1) * var(--life-rise, 14px)));
-  }
-}
-
-/* r416 — the route-in slide must not widen the shell's scroll area on
-   the phone band. Measured at 320: /training and /community reported
-   .content scrollWidth 308 vs clientWidth 304 while the 14px entrance
-   travel ran (it settles to 0 afterwards), i.e. a momentary horizontal
-   scroll seat no user asked for. Clipping the travel keeps the motion
-   and removes the seat. Phone band only: desktop gutters absorb it. */
-@media (max-width: 767px) {
-  .page-transition { overflow-x: clip; }
-}
-
-/* ── §10 · SKELETONS — shaped like the page, shimmering on the clock ─ */
+@keyframes app-page-in { from { opacity: .84; } }
 .has-shell .skeleton {
-  border-radius: 0;
-  background: color-mix(in srgb, var(--w-ink) 7%, transparent);
-  animation: r404-skel-shimmer var(--life-shimmer) var(--w-ease-in-out) infinite;
-}
-.has-shell .page > *:nth-child(2) .skeleton { animation-delay: 80ms; }
-.has-shell .page > *:nth-child(3) .skeleton { animation-delay: 160ms; }
-@keyframes r404-skel-shimmer {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
+  border-radius: var(--terminal-radius-control);
+  background: var(--terminal-inset);
 }
 
-/* ── §11 · PHONE DOCK — blur ground + travelling pill + icon lift ─── */
+/* Dock remains opaque, with one marker on the current destination. */
+:root { --r404-dock-h: 82px; }
 .has-shell .bottom-nav {
-  background: color-mix(in srgb, var(--w-paper) 86%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-block-start: 1px solid var(--w-line);
+  background: var(--terminal-panel);
+  backdrop-filter: none;
+  border-block-start: 1px solid var(--terminal-hairline-strong);
   box-shadow: none;
-
 }
+.has-shell .bottom-nav-item { border-radius: 0; }
 .has-shell .r404-dock-pill {
   position: absolute;
-  block-size: calc(100% - 12px);
-  inset-block-start: 6px;
-  border-radius: 0;
-  background: color-mix(in srgb, var(--terminal-action) 18%, transparent);
+  inset-block-start: var(--sp-1);
+  block-size: calc(100% - var(--sp-2));
+  border-radius: var(--terminal-radius-control);
+  background: var(--terminal-selected);
   transform: translateX(var(--r404-dock-x, 0px));
   opacity: 0;
-  transition:
-    transform var(--life-spring-snappy-dur) var(--life-spring-snappy),
-    opacity var(--r404-t-fast) var(--w-ease-out);
+  transition: transform var(--motion-duration-terminal-panel) var(--terminal-ease);
   pointer-events: none;
 }
 .has-shell .r404-dock-pill[data-state='ready'] { opacity: 1; }
-.has-shell .bottom-nav-item[aria-current='page'],
-.has-shell .bottom-nav-item.active {
-  background: transparent;
+.has-shell .bottom-nav-item:is([aria-current='page'], .active) {
   --_bg: transparent;
+  --_fg: var(--terminal-ink);
+  background: transparent;
+  color: var(--terminal-ink);
 }
-.has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
-.has-shell .bottom-nav-item.active .bottom-nav-icon {
+.has-shell .bottom-nav-item:is([aria-current='page'], .active)::before { content: none; }
+.has-shell .bottom-nav-item:is([aria-current='page'], .active) .bottom-nav-icon {
+  background: transparent;
   color: var(--terminal-focus);
-  animation: r404-dock-lift var(--life-spring-lively-dur)
-    var(--life-spring-lively);
 }
-@keyframes r404-dock-lift {
-  0% { transform: translateY(0); }
-  45% { transform: translateY(-3px); }
-  100% { transform: translateY(-1px); }
+.has-shell .bottom-nav-item:is([aria-current='page'], .active) .bottom-nav-label {
+  color: var(--terminal-ink);
+  font-weight: var(--fw-bold);
 }
 
-/* ── §11b · THE RAIL DOCK (the phone band's half, r436 C2) ────── */
-:root {
-  /* the phone dock's measured height (padding 12 + row 58 + 12; live
-     390×844 probe) — the reserve seat the shell's phone band pays in
-     .main padding and the AI surface's dvh clamp. */
-  --r404-dock-h: 82px;
-}
-@media (max-width: 920px) {
-  .has-shell .bottom-nav {
-    background: var(--w-paper-2);
-    border-block-start: 1px solid var(--w-line);
+/* Data containers never lift or glow. Overlay depth stays component-owned. */
+.has-shell :is(.card, .stat-card, .metric-card, .tile, .sg-section, .table-wrap, .btn) { box-shadow: none; }
+.has-shell .card:not(.flush)::after { content: none; }
+@media (hover: hover) and (pointer: fine) {
+  .has-shell :is(.card, .stat-card, .metric-card, .tile):hover {
+    transform: none;
     box-shadow: none;
-    /* the rail dock is OPAQUE — §11's glass blur is dead weight behind it
-       (the r319 dock contract: the translucent glass is dead) */
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+    border-color: var(--terminal-hairline-strong);
   }
-  .has-shell .bottom-nav-item {
-    color: var(--w-ink-2);
-  }
-  .has-shell .bottom-nav-item .bottom-nav-label {
-    color: var(--w-ink-2);
-  }
-  .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-label,
-  .has-shell .bottom-nav-item.active .bottom-nav-label {
-    color: var(--w-ink);
-    font-weight: 700;
-  }
-  .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
-  .has-shell .bottom-nav-item.active .bottom-nav-icon {
-    color: var(--terminal-focus);
-    background: var(--terminal-selected);
-    border-radius: var(--terminal-radius-control);
-  }
-  .has-shell .r404-dock-pill {
-    background: color-mix(in srgb, var(--terminal-action) 30%, transparent);
-  }
-  /* The scroll viewport reserves the dock in base.css. Do not reserve
-     it again on the parent column or content will clip a dock-height early. */
-  /* the fixed-frame page's dock payment lives in ai.css's own ≤760
-     block (it loads after this sheet, so a same-specificity override
-     here would be dead weight — r411 measured the send button 8px
-     under the dock at 390×844). */
+}
+.has-shell :is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea, .input, .field-input):focus {
+  box-shadow: none;
 }
 
 /* ── §12 · DENSITY — the compact register (tables drink it in W4) ──
@@ -720,57 +534,43 @@ html[data-density='compact'] .has-shell .card {
   padding: var(--w-s2);
 }
 
-/* ── §14 · THE ⌘K PALETTE — alive: the panel springs in, the rows
-   stagger behind it (the LIFE entrance ladder, capped at 8 rows so a
-   long result list never waits). Scoped AND bare: the panel is
-   portaled to document.body by the anchored primitive. */
-.search-dropdown {
-  animation: r404-palette-in var(--life-spring-snappy-dur)
-    var(--life-spring-snappy) both;
+/* Search and notification panels are portaled, so their named classes
+   are the boundary. Keep selection and unread legible without glow. */
+.search-dropdown, .notification-panel { border-radius: var(--terminal-radius-media); }
+.search-row { border-radius: var(--terminal-radius-control); }
+.search-row:is(.active, [aria-selected='true']) {
+  --_bg: var(--terminal-selected);
+  --_fg: var(--terminal-ink);
+  background: var(--terminal-selected);
+  color: var(--terminal-ink);
 }
-@keyframes r404-palette-in {
-  from {
-    opacity: 0;
-    transform: translateY(calc(var(--w-route-sign, 1) * -10px))
-      scale(var(--life-scale-from));
-  }
+.search-row:is(.active, [aria-selected='true']) .search-row-icon { color: inherit; }
+.notification-panel .notif-item.unread .notif-item-title {
+  font-weight: var(--fw-bold);
+  color: var(--terminal-ink);
 }
-.search-row {
-  animation: r404-palette-row var(--life-spring-gentle-dur)
-    var(--life-spring-gentle) both;
+.notification-panel .notif-item-dot {
+  inline-size: var(--sp-2);
+  block-size: var(--sp-2);
+  border-radius: var(--r-full);
+  background: var(--terminal-focus);
+  flex: none;
+  margin-block-start: var(--sp-1-5);
 }
-.search-row:nth-child(1) { animation-delay: calc(var(--life-stagger) * 0); }
-.search-row:nth-child(2) { animation-delay: var(--life-stagger); }
-.search-row:nth-child(3) { animation-delay: calc(var(--life-stagger) * 2); }
-.search-row:nth-child(4) { animation-delay: calc(var(--life-stagger) * 3); }
-.search-row:nth-child(5) { animation-delay: calc(var(--life-stagger) * 4); }
-.search-row:nth-child(6) { animation-delay: calc(var(--life-stagger) * 5); }
-.search-row:nth-child(7) { animation-delay: calc(var(--life-stagger) * 6); }
-.search-row:nth-child(8) { animation-delay: calc(var(--life-stagger) * 7); }
-@keyframes r404-palette-row {
-  from { opacity: 0; transform: translateY(var(--life-rise-sm)); }
+@media (hover: hover) and (pointer: fine) {
+  .notification-panel .notif-item.unread:hover { background: var(--terminal-inset); }
 }
 
-/* ── §13 · REDUCED MOTION — every move above has its still twin ──── */
 @media (prefers-reduced-motion: reduce) {
-  /* (the sidebar seat is instant by law above — no transition to kill) */
-  .search-dropdown,
-  .search-row,
-  .has-shell .sb-medal-ring,
-  .has-shell .nav-badge,
-  .has-shell .topbar-notif[aria-expanded='true'] svg,
-  .page-transition-inner,
-  .has-shell .skeleton,
-  .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
-  .has-shell .bottom-nav-item.active .bottom-nav-icon {
-    /* plain `none` suffices: this sheet is unlayered and the block
-       sits later in source than every animation it kills (cascade
-       wins without !important), and base.css's global RM belt
-       (0.01ms/iteration-1 !important on *) is the real guarantee —
-       the ratchet holds at 140. */
-    animation: none;
-  }
-  .has-shell .sb-pill,
-  .has-shell .r404-dock-pill { transition: none; }
+  .has-shell .page-transition-inner { animation: none; }
+  .has-shell .sb-pill, .has-shell .r404-dock-pill { transition: none; }
   ::view-transition-new(root) { animation: none; }
+}
+@media (forced-colors: active) {
+  .has-shell .sidebar .nav-item:is(.on, [aria-current='page']),
+  .has-shell .bottom-nav-item:is(.active, [aria-current='page']) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+  .has-shell .sidebar :is(a, button):focus-visible { outline-color: Highlight; }
 }

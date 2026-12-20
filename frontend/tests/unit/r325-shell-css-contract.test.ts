@@ -70,36 +70,16 @@ describe('r325 shell CSS contract — the §R325.a trio migration (tokens.css)',
 });
 
 // ── 2. the active nav grammar ───────────────────────────────────────
-describe('r325 shell CSS contract — the active nav (tick + the one travelling pill)', () => {
-  it('r438: the fill-wipe layer RETIRES — no .nav-fill rule paints, no child renders', () => {
-    // The slab was already dead in r404 (app-shell.css `display: none` —
-    // the travelling amber pill is the row's only painted ground, §4);
-    // its residual computed paint (transform none + var(--app-ink) bg on
-    // a display:none seat) misread as a landed ground inside the contrast
-    // audits (B1 measured ink-on-ink 1.97:1 light / 1.61:1 dark from a
-    // slab nothing renders). r438 retires the remnant entirely.
-    expect(shell).not.toMatch(/\.nav-fill/);
-    const sidebar = readFileSync(
-      path.join(STYLES, '..', 'components', 'layout', 'Sidebar.tsx'),
-      'utf-8',
-    );
-    expect(sidebar).not.toMatch(/className="nav-fill"/);
-    // The containment stays for the row's own stacking scope.
-    expect(shell).toMatch(/\.nav-item\s*\{[^}]*isolation:\s*isolate/);
-    // The one painted ground of the active row (app-shell.css §4).
-    expect(appShell).toMatch(/\.has-shell \.sb-pill\s*\{[^}]*background:/);
-    expect(appShell).toMatch(
-      /\.has-shell \.nav-item\.on \.nav-label[^{]*\{[^}]*color:\s*var\(--terminal-action-ink\)/,
-    );
-  });
-
-  it('the tick is the --app-signal at the --app-t-hover register', () => {
-    expect(shell).toMatch(
-      /\.nav-item\.on::before\s*\{[^}]*background:\s*var\(--app-signal\)/,
-    );
-    expect(shell).toMatch(
-      /\.nav-item\.on::before\s*\{[^}]*animation-duration:\s*var\(--app-t-hover\)/,
-    );
+describe('Authenticated shell CSS ownership', () => {
+  it('uses one measured selection surface, without the obsolete chrome sheets', () => {
+    const layout = path.join(STYLES, '..', 'components', 'layout');
+    const sidebar = readFileSync(path.join(layout, 'Sidebar.tsx'), 'utf-8');
+    const importer = readFileSync(path.join(layout, 'AppShell.tsx'), 'utf-8');
+    expect(sidebar).not.toMatch(/className="(?:nav-fill|sb-medal-ring)"/);
+    expect(importer).not.toMatch(/r369-shell\.css|r397-identity\.css/);
+    expect(appShell).toMatch(/\.has-shell \.sb-pill\s*\{[^}]*background:\s*var\(--app-rail-current\)/);
+    expect(appShell).toMatch(/\.has-shell \.sb-pill::before\s*\{[^}]*background:\s*var\(--terminal-action\)/);
+    expect(appShell).toMatch(/\.nav-item::after\s*\{[^}]*content:\s*none/);
   });
 });
 
@@ -133,20 +113,15 @@ describe('r325 shell CSS contract — §R325.m/.b/.a/.k seats', () => {
     // defect). The remaining cluster: search · bell · user.
   });
 
-  it('the phone bottom nav: --app-bg ground, --app-signal marker, --app-t-page pop', () => {
-    expect(shell).toMatch(/\.bottom-nav\s*\{[^}]*background:\s*var\(--app-bg\)/);
-    expect(shell).toMatch(
-      /\.bottom-nav-item\[aria-current="page"\]::before,[\s\S]{0,80}?\.bottom-nav-item\.active::before\s*\{[^}]*background:\s*var\(--app-signal\)/,
-    );
-    expect(shell).toMatch(
-      /\.bottom-nav-item\.active \.bottom-nav-icon\s*\{[^}]*animation-duration:\s*var\(--app-t-page\)/,
-    );
+  it('the phone dock paints a solid panel and one selected state', () => {
+    expect(appShell).toMatch(/\.bottom-nav\s*\{[^}]*background:\s*var\(--terminal-panel\)/);
+    expect(appShell).toMatch(/\.r404-dock-pill\s*\{[^}]*background:\s*var\(--terminal-selected\)/);
+    expect(appShell).toMatch(/\.bottom-nav-item:is\([^)]*\)::before\s*\{\s*content:\s*none/);
   });
 
-  it('the shell route entrance rides --app-t-page (320ms ≤ 350)', () => {
-    expect(shell).toMatch(
-      /\.has-shell \.content-inner > \*\s*\{[^}]*animation-duration:\s*var\(--app-t-page\)/,
-    );
+  it('the shell route entrance uses the page token without reanimating its children', () => {
+    expect(appShell).toMatch(/\.page-transition-inner\s*\{[^}]*animation:\s*app-page-in var\(--app-t-page\)/);
+    expect(appShell).toMatch(/\.content-inner > \*\s*\{[^}]*animation:\s*none/);
   });
 
   it('the drawer z-run is --z-menu-drawer with the backdrop one rung under', () => {

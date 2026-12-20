@@ -332,7 +332,7 @@
     font-weight: 600;
     color: var(--w-ink);
   }
-  .w369 .w2-auth-panel-brand i { font-style: normal; color: var(--w-amber); }
+  .w369 .w2-auth-panel-brand i { font-style: normal; color: var(--terminal-focus); }
   .w369 .w2-auth-panel-list {
     list-style: none;
     margin: 0;

@@ -1,8 +1,8 @@
 /* ULARA WORLD CONTRACT v1
    Path: frontend/src/styles/tokens/world-contract.css
-   IDENTICAL, byte for byte, in all four lanes (git merges identical additions cleanly).
-   Only lane 1 may extend it later (additive). Dark selector: if the repo uses a different
-   dark-theme hook than [data-theme="dark"], change ONLY the selector, never a name. */
+   Compatibility aliases for existing public and product consumers. The
+   generated Terminal palette owns colors; semantic warning colors remain
+   separate from the generic accent. */
 :root {
   /* paper and ink */
   --w-paper: var(--terminal-canvas);   --w-paper-2: var(--terminal-inset);   --w-paper-3: var(--terminal-raised);
@@ -12,7 +12,7 @@
   /* Compatibility role; see shared/design-tokens.json. */
   --w-line: var(--terminal-hairline);  --w-line-strong: var(--terminal-hairline-strong);
   /* signals */
-  --w-amber: var(--terminal-orange);   --w-amber-deep: var(--terminal-warning-ink); --w-amber-soft: var(--terminal-warning-fill);
+  --w-amber: var(--terminal-action);   --w-amber-deep: var(--terminal-warning-ink); --w-amber-soft: var(--terminal-warning-fill);
   /* Compatibility role; see shared/design-tokens.json. */
   --w-amber-text: var(--terminal-warning-ink);  --w-amber-hover: var(--terminal-warning-ink);
   /* Compatibility role; see shared/design-tokens.json. */
@@ -26,7 +26,7 @@
   --w-deep-1: var(--terminal-petrol);  --w-deep-2: var(--terminal-petrol);  --w-deep-3: var(--terminal-black);
   --w-deep-4: var(--terminal-petrol);  --w-deep-5: var(--terminal-petrol);
   --w-cream: var(--terminal-white);   --w-cream-soft: var(--terminal-dirty);
-  --w-amber-bright: var(--terminal-orange);
+  --w-amber-bright: var(--terminal-action);
   --w-white: var(--terminal-white);   /* the glass overlays' pure white (the press rungs carry the same literal) */
   --w-void: var(--terminal-black);    /* the deep-band glow/elevation shadow tone */
   --w-royal: var(--terminal-focus);   --w-royal-soft: var(--terminal-selected);          /* links and info only */
@@ -82,7 +82,7 @@
   --w-surface: var(--terminal-panel); --w-surface-2: var(--terminal-raised);
   --w-ink: var(--terminal-ink);     --w-ink-2: var(--terminal-secondary);     --w-ink-3: var(--terminal-muted);  /* mobile round7 AA fix */
   --w-line: var(--terminal-hairline); --w-line-strong: var(--terminal-hairline-strong);
-  --w-amber: var(--terminal-orange);   --w-amber-deep: var(--terminal-warning-ink); --w-amber-soft: var(--terminal-warning-fill);  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+  --w-amber: var(--terminal-action);   --w-amber-deep: var(--terminal-warning-ink); --w-amber-soft: var(--terminal-warning-fill);  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
   --w-amber-text: var(--terminal-warning-ink);  --w-amber-hover: var(--terminal-warning-ink);
   /* r401 integrator: the theme-stable readable ink on the amber fill
      (see the light block — one constant, both themes, ≥7.5:1). */

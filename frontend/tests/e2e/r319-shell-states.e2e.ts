@@ -51,8 +51,8 @@ const EVIDENCE_DIR = path.resolve(process.cwd(), '..', 'audits', 'evidence', 'r3
 const THEMES = ['light', 'dark'] as const;
 /* Independently resolve the R450 shell's declared material and radius seats.
    These probes never read the rendered property from the surface under test. */
-async function shellSeats(page: Page, theme: 'light' | 'dark') {
-  return page.evaluate((mode) => {
+async function shellSeats(page: Page) {
+  return page.evaluate(() => {
     const probe = document.createElement('span');
     probe.hidden = true;
     document.body.append(probe);
@@ -62,18 +62,18 @@ async function shellSeats(page: Page, theme: 'light' | 'dark') {
     };
     const css = getComputedStyle(document.documentElement);
     const expected = {
-      rail: resolve('var(--w-paper-2)'),
-      brand: resolve('color-mix(in srgb, var(--w-shape-peach) 40%, var(--w-ink))'),
-      darkScrim: mode === 'dark' ? resolve('color-mix(in srgb, var(--w-paper) 78%, transparent)') : null,
-      action: resolve('var(--accent)'),
+      rail: resolve('var(--terminal-petrol)'),
+      dock: resolve('var(--terminal-panel)'),
+      brand: resolve('transparent'),
+      scrim: resolve('color-mix(in srgb, var(--terminal-petrol) 62%, transparent)'),
+      focus: resolve('var(--terminal-focus)'),
       selected: resolve('var(--terminal-selected)'),
-      pill: css.getPropertyValue('--w-r-pill').trim(),
+      navControl: css.getPropertyValue('--terminal-radius-control').trim(),
       control: css.getPropertyValue('--r-md').trim(),
-      icon: css.getPropertyValue('--terminal-radius-control').trim(),
     };
     probe.remove();
     return expected;
-  }, theme);
+  });
 }
 
 /* ─── WCAG contrast math (real in-page functions, computed values) ─── */
@@ -337,7 +337,7 @@ for (const theme of THEMES) {
    ═══════════════════════════════════════════════════════════════ */
 for (const theme of THEMES) {
   base.describe(`B1b drawer grammar @390 ${theme}`, () => {
-    base(`full-bleed ink panel, hairline rows, [01] indexes, ink scrim, no clipped groups — ${theme}`, async ({ browser }) => {
+    base(`opaque petrol panel, readable groups and a matching scrim — ${theme}`, async ({ browser }) => {
       const { context, page } = await iphoneSuite(browser, theme);
       await openDrawer(page);
 
@@ -443,28 +443,14 @@ for (const theme of THEMES) {
         };
       });
 
-      // the sheet: the opaque C2 rail — --w-paper-2, alpha 1 (r436 C2,
-      // re-keyed from the retired r404 §6b ink frame; never the 0.86
-      // chrome glass, never a tint)
-      const seats = await shellSeats(page, theme);
+      const seats = await shellSeats(page);
       expect(seats.rail, 'the declared rail is opaque').toMatch(/^rgb\(\d+, \d+, \d+\)$/);
-      expect(sheet.drawerBg, 'the drawer paints the opaque rail sheet (--w-paper-2)').toBe(seats.rail);
-
-      // dynamic viewport height, not the tall layout viewport
+      expect(sheet.drawerBg, 'the drawer paints the opaque petrol rail').toBe(seats.rail);
       expect(parseFloat(sheet.drawerH)).toBeLessThanOrEqual(sheet.viewportH + 0.5);
-
-      // rows: square, ≥44px, hairline-separated
-      expect(parseFloat(seats.pill), 'the drawer row token remains a pill').toBeGreaterThanOrEqual(999);
-      expect(sheet.firstRow.radius).toBe(seats.pill);
+      expect(sheet.firstRow.radius).toBe(seats.navControl);
       expect(parseFloat(sheet.firstRow.minH)).toBeGreaterThanOrEqual(44);
-      /* r369: drawer rows are radius-scale pills separated by spacing, not hairlines */
       expect(sheet.rowSep).toBe('0px');
-
-      /* r404 §3: the section label's leading pseudo is the amber rhythm tick
-         (content '' — a decorative box), NOT a [01] counter. The sheet-era
-         mono gutter indexes stay retired; the group labels still render,
-         which the groupCount/labelCount pins below keep. */
-      expect(sheet.firstIndexContent).toBe('""');
+      expect(sheet.firstIndexContent).toBe('none');
 
       // every student group present — «المصفوفة التعليمية»'s group included
       expect(sheet.groupCount).toBeGreaterThanOrEqual(6);
@@ -479,40 +465,19 @@ for (const theme of THEMES) {
         `last group bottom ${sheet.lastGroupBottom} ≤ drawer bottom ${sheet.drawerBottom}`,
       ).toBeLessThanOrEqual(sheet.drawerBottom + 0.5);
 
-      // brand cell — r404 re-pin to the world shell grammar: the mark
-      // is the ONE declared peach medal (color-mix(--w-shape-peach 40%,
-      // --w-ink)) riding the amber medal ring — the world's brand
-      // material, no stray tint — and the structural hairline moved to
-      // the brand ROW's end seam (app-shell.css .sidebar-brand). The
-      // invariant survives: ONE declared material, ONE hairline.
-      expect(sheet.brandBg, 'the brand mark uses the declared peach/ink mix').toBe(seats.brand);
+      expect(sheet.brandBg, 'the mark sits on the same material as the rail').toBe(seats.brand);
       expect(sheet.brandRowBorderBottom, 'the brand row keeps its structural hairline').toBe('1px');
 
       // close button: 44px square on the hairline
       expect(parseFloat(sheet.close.w)).toBe(44);
       expect(parseFloat(sheet.close.h)).toBe(44);
-      expect(sheet.close.radius).toBe(seats.control);
+      expect(sheet.close.radius).toBe(seats.navControl);
       expect(sheet.close.border).toBe('1px');
 
       // the tour trigger carries its label in the drawer (no orphan icon)
       expect(sheet.tourLabel).toContain('عرض الجولة');
 
-      // the scrim: ink 58% over paper (light) / paper 78% (dark) —
-      // r435: the dark veil rides the theme's own --w-paper token
-      // (color-mix), so the page dims into the dark ground and the
-      // inverted cream panel reads as the one bright sheet. The old
-      // R319 near-white veil (246,248,250 @ 92%) washed the dark page
-      // to a cool gray beside the warm cream drawer — two conflicting
-      // light surfaces (the reported mobile-sidebar theme clash).
-      const scrimAlpha = sheet.scrimBg.match(/([\d.]+)\)$/)?.[1];
-      expect(scrimAlpha, `scrim ${sheet.scrimBg}`).toBeTruthy();
-      if (theme === 'light') {
-        expect(sheet.scrimBg).toContain('40, 40, 40');
-        expect(parseFloat(scrimAlpha!)).toBeCloseTo(0.58, 2);
-      } else {
-        expect(sheet.scrimBg, 'the dark scrim uses the declared paper mix').toBe(seats.darkScrim);
-        expect(parseFloat(scrimAlpha!)).toBeCloseTo(0.78, 2);
-      }
+      expect(sheet.scrimBg, 'the same petrol scrim pairs with both themes').toBe(seats.scrim);
 
       // start-gutter rhythm — r401 re-pin to the measured world shell
       // grammar: the section headings and the rows keep EXACT parity
@@ -581,8 +546,9 @@ for (const theme of THEMES) {
             color: getComputedStyle(active).color,
             rule: (() => {
               const s = getComputedStyle(active, '::before');
-              return { h: s.height, bg: s.backgroundColor };
+              return { h: s.height, bg: s.backgroundColor, content: s.content };
             })(),
+            pillBg: getComputedStyle(bar.querySelector('.r404-dock-pill')!).backgroundColor,
             iconBg: getComputedStyle(icon).backgroundColor,
             iconColor: getComputedStyle(icon).color,
             iconRadius: getComputedStyle(icon).borderRadius,
@@ -602,8 +568,8 @@ for (const theme of THEMES) {
       const parts = m[1]!.split(',').map((x) => parseFloat(x));
       const alpha = parts.length > 3 ? parts[3]! : 1;
       expect(alpha, `dock bg ${dock.bg} must be alpha 1`).toBe(1);
-      const seats = await shellSeats(page, theme);
-      expect(dock.bg, 'the dock paints the opaque rail (--w-paper-2)').toBe(seats.rail);
+      const seats = await shellSeats(page);
+      expect(dock.bg, 'the dock uses the opaque Terminal panel').toBe(seats.dock);
       expect(dock.backdrop).toBe('none');
 
       // 1px structural top hairline
@@ -616,11 +582,11 @@ for (const theme of THEMES) {
       expect(dock.itemRadius, 'dock cells are square').toBe('0px');
       expect(dock.cellSep).toBe('1px');
 
-      // Active = ink label, exact action-colored 2px rule, and selected tile.
-      expect(dock.active.rule.h).toBe('2px');
-      expect(dock.active.rule.bg).toBe(seats.action);
-      expect(dock.active.iconBg, 'the active icon uses the declared selected tile').toBe(seats.selected);
-      expect(dock.active.iconRadius).toBe(seats.icon);
+      // The shared selection surface, not a second top rule or painted icon tile.
+      expect(dock.active.rule.content).toBe('none');
+      expect(dock.active.pillBg).toBe(seats.selected);
+      expect(dock.active.iconBg).toBe('rgba(0, 0, 0, 0)');
+      expect(dock.active.iconColor).toBe(seats.focus);
       const activeRatio = await contrast(page, dock.active.labelColor, dock.bg);
       expect(activeRatio, `active label ${dock.active.labelColor} on ${dock.bg}`).toBeGreaterThanOrEqual(4.5);
 

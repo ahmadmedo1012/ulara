@@ -40,8 +40,7 @@
   mask-image: linear-gradient(black, transparent);
 }
 .p369:has(.auth-terminal) .p369-nav .w369-btn-primary {
-  /* Re-pair the existing public CTA's legacy tokens on this route only. */
-  --w-amber: var(--terminal-lime);
+  /* The shared contract owns the action fill; this CTA keeps its control radius. */
   --w-amber-deep: var(--terminal-lime);
   --w-ink-on-amber: var(--terminal-petrol);
   border-radius: var(--terminal-radius-control);

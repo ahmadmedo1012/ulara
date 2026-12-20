@@ -1062,31 +1062,8 @@
 
 @layer tokens {
 
-  /* ─── 1. Role-accent — R359 final phase: the ONE-signal discipline.
-     Every role's chrome accent IS the crimson signal itself (#fa3600
-     light · 4.89:1 on the paper · #f15534 dark · 4.76:1 on the night
-     ground — both clear the 3.0 AA-large chrome bar the snapshot test
-     asserts). The per-role hue families (mint/lavender/sienna…) are
-     RETIRED: the colour law is paper + ink + hairline +
-     ONE signal, and role identity is carried by mono labels/indices,
-     never by hue. */
-  :root[data-theme="light"] body[data-role="student"]         { --role-accent: #fa3600; }
-  :root[data-theme="light"] body[data-role="faculty"]         { --role-accent: #fa3600; }
-  :root[data-theme="light"] body[data-role="department-head"] { --role-accent: #fa3600; }
-  :root[data-theme="light"] body[data-role="dean"]            { --role-accent: #fa3600; }
-  :root[data-theme="light"] body[data-role="admin"]           { --role-accent: #fa3600; }
-  :root[data-theme="light"] body[data-role="quality"]         { --role-accent: #fa3600; }
-  :root[data-theme="light"] body[data-role="owner"]           { --role-accent: #fa3600; }
-
-  /* Dark rows — the night crimson signal on the charcoal ground. */
-  :root[data-theme="dark"]  body[data-role="student"]         { --role-accent: #f15534; }
-  :root[data-theme="dark"]  body[data-role="faculty"]         { --role-accent: #f15534; }
-  :root[data-theme="dark"]  body[data-role="department-head"] { --role-accent: #f15534; }
-  :root[data-theme="dark"]  body[data-role="dean"]            { --role-accent: #f15534; }
-  :root[data-theme="dark"]  body[data-role="admin"]           { --role-accent: #f15534; }
-  :root[data-theme="dark"]  body[data-role="quality"]         { --role-accent: #f15534; }
-  :root[data-theme="dark"]  body[data-role="owner"]           { --role-accent: #f15534; }
-
+  /* Role identity is textual and patterned. Theme-specific application
+     roles no longer inject their own decorative hue. */
   /* Default when no data-role is set: fall through to existing --accent. */
   /* (PI-45 R333: the formerly separate :root blocks — role-accent
      default, college-accent slot, z-order scale, and the Wave-6

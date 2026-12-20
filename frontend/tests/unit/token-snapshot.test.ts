@@ -1,24 +1,4 @@
-/**
- * T045 — token contrast snapshot.
- *
- * Asserts WCAG AA on body text and AAA on numeric KPI values across
- * the role-accent table that ships in this feature, in both Light
- * and Dark themes.
- *
- * RA1 (r184, from the r183-A3 audit §F10): the tables are now READ
- * FROM `tokens.css` — the live token source — instead of hand-copied
- * hexes. The old copies had already rotted (dark surface #17130E and
- * ink #F2EAD8 while the live dark theme serves --bg #070B16 and
- * --text #F2EFE6): editing tokens.css directly could pass silently.
- * Now a retuned theme table, a swapped role accent, or a renamed role
- * fails HERE first, before any browser check.
- *
- * The contract states role-accents tint chrome only and never carry
- * body text. The check below is therefore the AA-large gate (3.0)
- * for the accent vs the chrome surface (the theme's page ground
- * --bg), plus the body-text gate (4.5) for --text vs --bg — the same
- * pair `gateCollegeAccent` enforces.
- */
+/** Contrast snapshots from the generated palette and the live compatibility aliases. */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -98,27 +78,8 @@ const THEMES: Record<'light' | 'dark', Theme> = {
   },
 };
 
-// Role-accent 7×2 table, parsed from the :root[data-theme=…]
-// body[data-role=…] { --role-accent: #hex; } lines (tokens.css §1).
-function parseRoleAccents(): Record<'light' | 'dark', Record<string, string>> {
-  const out: Record<'light' | 'dark', Record<string, string>> = { light: {}, dark: {} };
-  const re = /:root\[data-theme="(light|dark)"\]\s*body\[data-role="([\w-]+)"\]\s*\{\s*--role-accent:\s*(#[0-9a-fA-F]{6});/g;
-  for (const m of tokensCss.matchAll(re)) {
-    const theme = m[1] as 'light' | 'dark';
-    const role = m[2]!;
-    const hex = m[3]!;
-    out[theme][role] = hex.toLowerCase();
-  }
-  for (const themeName of ['light', 'dark'] as const) {
-    const roles = Object.keys(out[themeName]);
-    expect(
-      roles.length,
-      `tokens.css: the ${themeName} role-accent table lost rows (found ${roles.length}: ${roles.join(', ')})`,
-    ).toBeGreaterThanOrEqual(7);
-  }
-  return out;
-}
-const ROLE_ACCENTS = parseRoleAccents();
+const world = readStyle('tokens/world-contract.css');
+const aliases = readStyle('tokens/world-aliases.css');
 
 const ratio = (a: string, b: string) => {
   const ra = parseHex(a)!;
@@ -237,14 +198,24 @@ describe('012 token snapshot — numeric KPI contrast (AAA = 7.0)', () => {
   }
 });
 
-describe('012 token snapshot — role accent vs chrome (AA-large = 3.0)', () => {
-  for (const themeName of ['light', 'dark'] as const) {
-    const accents = ROLE_ACCENTS[themeName];
-    const surface = THEMES[themeName].surface;
-    for (const [role, hex] of Object.entries(accents)) {
-      it(`${themeName}: --role-accent[${role}] (${hex}) clears 3.0 vs ${surface}`, () => {
-        expect(ratio(hex, surface)).toBeGreaterThanOrEqual(3.0);
-      });
-    }
+describe('Terminal identity and semantic contrast', () => {
+  it('uses the shared action hue for legacy brand names without repointing warning ink', () => {
+    expect(tokensCss).not.toMatch(/body\[data-role[^}]*--role-accent:/);
+    expect(aliases).toMatch(/--role-accent:\s*var\(--terminal-action\)/);
+    expect(world.match(/--w-amber:\s*var\(--terminal-action\)/g)).toHaveLength(2);
+    expect(world).not.toMatch(/--w-amber(?:-bright)?:\s*var\(--terminal-orange\)/);
+    expect(aliases).toMatch(/--warning-ink:\s*var\(--terminal-warning-ink\)/);
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    it(`${theme}: brand, focus and semantic warning pairs clear their contrast floors`, () => {
+      const block = themeBlock(theme);
+      const color = (name: string) => resolveHex(block, `terminal-${name}`);
+      expect(ratio(color('white'), color('petrol'))).toBeGreaterThanOrEqual(7);
+      expect(ratio(color('gray'), color('petrol'))).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(color('action-ink'), color('action'))).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(color('focus'), color('panel'))).toBeGreaterThanOrEqual(3);
+      expect(ratio(color('warning-ink'), color('warning-fill'))).toBeGreaterThanOrEqual(4.5);
+    });
   }
 });

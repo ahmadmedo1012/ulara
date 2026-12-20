@@ -167,9 +167,10 @@ describe('r325 app grammar CSS contract — §R325 pins', () => {
     }
   });
 
-  it('pins the form error pair (signal rule + signal-ink text)', () => {
-    expect(stripped).toMatch(/--app-input-error-line:\s*var\(--accent\)/);
-    expect(stripped).toMatch(/--app-input-error-ink:\s*var\(--accent-ink\)/);
+  it('keeps focus and semantic errors on separate token seats', () => {
+    expect(stripped).toMatch(/--app-input-focus:\s*var\(--terminal-focus\)/);
+    expect(stripped).toMatch(/--app-input-error-line:\s*var\(--danger-ink\)/);
+    expect(stripped).toMatch(/--app-input-error-ink:\s*var\(--danger-ink\)/);
   });
 
   it('ships the seven role identity patterns (no new colours)', () => {

@@ -52,33 +52,10 @@ import '../../styles/shared/indicators.css';
    overrides-layer safe-area rules likewise. Proven computed-neutral by
    the surface audit drift harness (npm run test:audit:drift). */
 import '../../styles/notifications.css';
-/* r369 slice 02 — the warm product shell: pill rail rows with the
- * amber active pill, the honest نقاط إتقان chip, and the mobile
- * dock's amber active destination. Imported LAST so its unlayered
- * rules take the final word over layout/notifications/chrome twins
- * (the same cascade contract indicators.css above documents). */
-import '../../styles/landing/r369-shell.css';
-/* r369 slice 03 — the world re-shape for the role families: the
- * elevation ladder returns under .has-shell, cards answer the hand,
- * the .sg instruments (indices/captions/crosses/rules) retire, KPI
- * numerals take the display face, fields and tables take the world's
- * corners. Last word, same cascade contract. */
+// Shared data surfaces keep their proportions; app-shell owns the chrome.
 import '../../styles/landing/r369-app.css';
-/* r397 (P4-SHELL-PRIM): the printmaking identity sheet — the LAST word
- * of the shell cascade. Re-keys the r369 warm-world seats that still
- * paint the retired identity through --gold/--shadow mediators (the
- * gold nav washes, the dock's stand-down of the 2px crimson rule, the
- * soft card/button shadows + hover levitation, the input focus halo)
- * onto the canon: crimson signal · ink hairlines · flat fields. See the
- * sheet header for the retired-seat → canon table. */
-import '../../styles/shell/r397-identity.css';
-/* r404 W1 (ember-app) — THE SHELL REBORN sheet: the travelling active
-   pill, the medallion brand, the breadcrumb band, the circular theme
-   reveal, the directional route springs, shaped skeletons, the dock's
-   pill. LAST import of the shell block = the cascade's last word
-   (the same house contract every sheet above documents). */
 import '../../styles/shell/app-shell.css';
-import { SheetFrame, SheetGrain } from './SheetFrame';
+import { SheetFrame } from './SheetFrame';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { BottomNav } from './BottomNav';
@@ -119,11 +96,6 @@ const FeedbackWidget = lazy(() =>
 );
 import { overlayStack } from '../../lib/overlayStack';
 import { NAV_BY_ROLE, ROLE_HOME } from '../../lib/nav';
-// CONCRETE module import (r157 6A4-2/6A13-3): shell tests mock the
-// motion BARREL with PageTransition only — importing useReducedMotion
-// from '../motion' would resolve to the mock's undefined. The landing
-// components already follow this concrete-module precedent.
-import { useReducedMotion } from '../motion/useReducedMotion';
 
 /* ───────────────────────────────────────────────────────────
    PAGE TITLES — single source: nav.ts (5-B5, A4 P3-1/P3-2)
@@ -264,61 +236,10 @@ export function useEntityPageTitle(entityName?: string | null): void {
    grows from the pressed control.
    ─────────────────────────────────────────────────────────── */
 
-/* ───────────────────────────────────────────────────────────
-   CARD POINTER GLOW — single delegated pointermove listener
-   that updates CSS vars (--cx / --cy) on the .card the cursor
-   is over. The polish-v8 ::before highlight reads those vars
-   to centre its radial there. One listener, no per-card React
-   handlers, no work when the cursor isn't on a card.
-   ─────────────────────────────────────────────────────────── */
-function useCardPointerGlow() {
-  // r157 (6A13-3): reactive reduced-motion — the old one-shot
-  // matchMedia read froze the decision at mount, so toggling the OS
-  // setting mid-session left the glow armed (or disarmed) forever.
-  // [reducedMotion] in the deps re-arms the listener on every flip.
-  const reducedMotion = useReducedMotion();
-
-  useEffect(() => {
-    const isTouch = window.matchMedia('(hover: none)').matches;
-    if (reducedMotion || isTouch) return;
-
-    let raf = 0;
-    let lastCard: HTMLElement | null = null;
-    const onMove = (e: PointerEvent) => {
-      const target = e.target as Element | null;
-      if (!target) return;
-      const card = target.closest<HTMLElement>('.card:not(.flush)');
-      if (!card) {
-        if (lastCard) {
-          lastCard.style.removeProperty('--cx');
-          lastCard.style.removeProperty('--cy');
-          lastCard = null;
-        }
-        return;
-      }
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const r = card.getBoundingClientRect();
-        const x = ((e.clientX - r.left) / r.width) * 100;
-        const y = ((e.clientY - r.top) / r.height) * 100;
-        card.style.setProperty('--cx', `${x}%`);
-        card.style.setProperty('--cy', `${y}%`);
-        lastCard = card;
-      });
-    };
-    document.addEventListener('pointermove', onMove);
-    return () => {
-      document.removeEventListener('pointermove', onMove);
-      cancelAnimationFrame(raf);
-    };
-  }, [reducedMotion]);
-}
-
 export function AppShell({ children }: { children?: ReactNode }) {
   useThemeSync();
   useThemeProfileSync();
   useRoleAccent();
-  useCardPointerGlow();
   // (useLayoutMetrics deleted in wave 7-b — audit 0-c P2-6: it wrote
   // --measured-sidebar-w/--measured-topbar-h on <html> that zero CSS/TSX
   // consumers ever read; dead code under the no-dead-code floor.)
@@ -533,13 +454,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
         <a href="#main" className="skip-link">
           تخطَّ إلى المحتوى الرئيسي
         </a>
-        {/* R319 (C2-G2 · §C3): the sheet chrome — the 7px drafting frame
-            (with its corner registration marks) and the paper-grain film.
-            Decorative only (aria-hidden + pointer-transparent, static
-            texture); mounted as DIRECT .has-shell children so no page
-            transition transform can ever trap the fixed layers. */}
         <SheetFrame />
-        <SheetGrain />
         {/* R359 (A3): the coordinate readout — reads the .content
             scroller (the app's one scroll container), desktop only. */}
         <CoordReadout />

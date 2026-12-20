@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ChevronsLeft, ChevronsRight, ChevronDown, X, Compass } from 'lucide-react';
 import { Icon } from '../Icon';
 import { Logo } from '../../brand';
@@ -20,8 +20,16 @@ import { useUiStore } from '../../stores/ui.store';
 import { acquireScrollLock, releaseScrollLock } from '../../lib/scrollLock';
 import { overlayStack } from '../../lib/overlayStack';
 import { NAV_BY_ROLE, displayRoleLabel, type NavGroup } from '../../lib/nav';
-// r404 W1: the rows' pointer spotlight stays still under reduced motion.
-import { useReducedMotion } from '../motion/useReducedMotion';
+
+const DRAWER_MEDIA = '(max-width: 920px)';
+const drawerMedia = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+  ? window.matchMedia(DRAWER_MEDIA) : null;
+const isDrawerBand = () => drawerMedia()?.matches ?? false;
+function subscribeDrawerBand(onChange: () => void) {
+  const mq = drawerMedia();
+  mq?.addEventListener('change', onChange);
+  return () => mq?.removeEventListener('change', onChange);
+}
 
 export function Sidebar() {
   const user = useAuthStore((s) => s.user);
@@ -61,19 +69,9 @@ export function Sidebar() {
   // band gate keeps resize edge-cases from trapping Tab in the rail.
   const asideRef = useRef<HTMLElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const [drawerBand, setDrawerBand] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(max-width: 920px)').matches,
-  );
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(max-width: 920px)');
-    const onChange = () => setDrawerBand(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
+  // Read the current band during the open commit, even if the browser
+  // has not delivered the media-query change event after a resize.
+  const drawerBand = useSyncExternalStore(subscribeDrawerBand, isDrawerBand, () => false);
 
   // ── Ghost drawer (r157, 6A4-3) ────────────────────────────
   // The drawer's CSS only exists inside the ≤920px band. When the
@@ -89,10 +87,28 @@ export function Sidebar() {
     closeSidebar();
   }, [drawerBand, sidebarOpen, closeSidebar]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const drawer = asideRef.current;
+    if (drawer) drawer.inert = drawerBand && !sidebarOpen;
     if (!sidebarOpen || !drawerBand) return;
     const previousActive = document.activeElement as HTMLElement | null;
-    const t = window.setTimeout(() => { closeBtnRef.current?.focus(); }, 0);
+    const launcher = previousActive && previousActive !== document.body && !drawer?.contains(previousActive)
+      ? previousActive
+      : document.querySelector<HTMLElement>('.topbar-mobile-toggle');
+    const focusClose = () => closeBtnRef.current?.focus({ preventScroll: true });
+    // Prefer synchronous entry. Bound the fallback to the opening
+    // animation window when a viewport change delays inherited styles.
+    // Never steal focus once the user has already entered the drawer.
+    let frame = 0;
+    const focusDeadline = performance.now() + 420;
+    const enter = () => {
+      if (drawer?.contains(document.activeElement)) return;
+      focusClose();
+      if (!drawer?.contains(document.activeElement) && performance.now() < focusDeadline) {
+        frame = requestAnimationFrame(enter);
+      }
+    };
+    enter();
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Tab') return;
       // An anchored layer opened above the drawer (dropdown, notif
@@ -130,9 +146,18 @@ export function Sidebar() {
     };
     document.addEventListener('keydown', onKey, true);
     return () => {
-      window.clearTimeout(t);
+      cancelAnimationFrame(frame);
       document.removeEventListener('keydown', onKey, true);
-      previousActive?.focus?.();
+      if (useUiStore.getState().sidebarOpen || !launcher?.isConnected) return;
+      if (drawer) drawer.inert = true;
+      launcher.focus({ preventScroll: true });
+      // The closing drawer may discard its last focused descendant on
+      // the first frame. Restore the launcher only if focus was lost.
+      requestAnimationFrame(() => {
+        if (!useUiStore.getState().sidebarOpen && document.activeElement === document.body) {
+          launcher.focus({ preventScroll: true });
+        }
+      });
     };
     // (r134 lint adoption: the old `eslint-disable-next-line
     // react-hooks/exhaustive-deps` here became an unused directive under
@@ -235,7 +260,7 @@ export function Sidebar() {
   }, [toggleSidebarCollapsed]);
 
   /* ── r404 W1: THE SLIDING ACTIVE PILL ─────────────────────────────
-     One absolutely-positioned amber seat travels between the active
+     One measured route marker travels between the active
      rows on the snappy spring — transform only, the FLIP grammar with
      a single moving element. Recomputed on route change, on collapse
      / drawer toggles, and on nav resizes (an accordion group opening
@@ -257,6 +282,8 @@ export function Sidebar() {
     const r = active.getBoundingClientRect();
     pill.dataset.state = 'ready';
     pill.style.height = `${r.height}px`;
+    pill.style.setProperty('--sb-pill-x', `${r.left - navRect.left + nav.scrollLeft}px`);
+    pill.style.setProperty('--sb-pill-w', `${r.width}px`);
     pill.style.setProperty(
       '--sb-pill-y',
       `${r.top - navRect.top + nav.scrollTop}px`,
@@ -272,46 +299,6 @@ export function Sidebar() {
     ro.observe(nav);
     return () => ro.disconnect();
   }, [positionPill]);
-
-  /* ── r404 W1: THE POINTER SPOTLIGHT ────────────────────────────────
-     A delegated rAF-throttled pointermove sets --nx/--ny on the row
-     under the hand; the sheet paints a soft amber radial there. Fine
-     pointers only, still under reduced motion (the same contract the
-     card glow follows). */
-  const reducedMotion = useReducedMotion();
-  useEffect(() => {
-    if (reducedMotion) return;
-    const nav = navScrollRef.current;
-    if (!nav || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    let raf = 0;
-    let lastRow: HTMLElement | null = null;
-    const clear = () => {
-      if (lastRow) {
-        lastRow.style.removeProperty('--nx');
-        lastRow.style.removeProperty('--ny');
-        lastRow = null;
-      }
-    };
-    const onMove = (e: PointerEvent) => {
-      const target = e.target as Element | null;
-      const row = target?.closest?.('.nav-item') as HTMLElement | null;
-      if (lastRow !== row) clear();
-      if (!row) return;
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const r = row.getBoundingClientRect();
-        row.style.setProperty('--nx', `${((e.clientX - r.left) / r.width) * 100}%`);
-        row.style.setProperty('--ny', `${((e.clientY - r.top) / r.height) * 100}%`);
-        lastRow = row;
-      });
-    };
-    nav.addEventListener('pointermove', onMove);
-    return () => {
-      nav.removeEventListener('pointermove', onMove);
-      cancelAnimationFrame(raf);
-      clear();
-    };
-  }, [reducedMotion]);
 
   if (!user) return null;
   const groups = NAV_BY_ROLE[user.role];
@@ -341,12 +328,9 @@ export function Sidebar() {
           channel consumers read is html[data-sidebar-collapsed],
           written by the useLayoutEffect above; this attr had zero
           readers.) */}
-      <nav ref={asideRef} className={cls} aria-label="القائمة الرئيسية">
+      <nav ref={asideRef} className={cls} id="app-primary-navigation" aria-label="القائمة الرئيسية">
         <div className="sidebar-brand">
           <div className="sidebar-brand-mark">
-            {/* r404 W1: the medallion — the mark sits inside a slow
-                dashed amber orbit (decorative, transform-only). */}
-            <span className="sb-medal-ring" aria-hidden />
             <Logo variant="mark" size={24} />
           </div>
           <div className="sidebar-brand-text">
@@ -495,7 +479,7 @@ export function Sidebar() {
                         none + var(--app-ink) background) misread as a
                         landed ground inside the contrast audits (B1 measured
                         ink-on-ink 1.97:1 light / 1.61:1 dark from a slab
-                        nothing renders). The travelling amber .sb-pill is
+                        nothing renders). The current .sb-pill is
                         the row's only painted ground (r404 §4). */}
                     <span className="nav-icon">
                       <Icon icon={item.icon} size={16} />

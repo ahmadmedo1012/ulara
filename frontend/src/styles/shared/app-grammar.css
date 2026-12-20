@@ -64,17 +64,12 @@
   --app-signal-wash: var(--accent-soft);     /* tint well #F8E3D8 / #46221A */
   --app-backdrop: var(--overlay-veil);       /* ink 40% / black 62% — one veil */
 
-  /* ── §R325.e — forms ─────────────────────────────────────────────────
-     Rest hairline = --rule-strong (the D4-measured #B3B3AF input edge);
-     focus re-keys the border to the signal at 2px (D4's measured
-     #ED4C1F mid-rung harmonizes onto the canonical seats — no third
-     orange); error = signal rule + signal-ink text below (the danger
-     family stays on destructive BUTTONS, not field borders). */
-  --app-input-line: var(--rule-strong);
-  --app-input-focus: var(--accent);
+  /* Forms: focus identifies the current control; errors use semantic ink. */
+  --app-input-line: var(--terminal-control-border);
+  --app-input-focus: var(--terminal-focus);
   --app-input-focus-w: 2px;
-  --app-input-error-line: var(--accent);
-  --app-input-error-ink: var(--accent-ink);
+  --app-input-error-line: var(--danger-ink);
+  --app-input-error-ink: var(--danger-ink);
 
   /* ── §R325.c/d — cards, table rows, chips ─────────────────────────── */
   --app-card-pad: var(--sp-4);               /* 16px — cards/cells */
