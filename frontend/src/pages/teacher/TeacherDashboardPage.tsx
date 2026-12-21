@@ -424,11 +424,11 @@ export function TeacherDashboardPage() {
            * the budget counts every word a teacher reads before the
            * work rows, and a repeated label is not information. */
           {
-            label: 'طلاب شعبك',
+            label: 'طلابك',
             value: d.kpi.studentCount,
           },
           {
-            label: 'متوسط التسليمات المُقيّمة',
+            label: 'متوسط الأداء',
             value: d.kpi.avgGradePct ?? 0,
             unit: '٪',
             delta: d.kpi.avgGradePct === null ? 'لا تقييمات' : undefined,
@@ -436,7 +436,7 @@ export function TeacherDashboardPage() {
             empty: d.kpi.avgGradePct === null,
           },
           {
-            label: 'حضور شعبك',
+            label: 'الحضور',
             value: d.kpi.attendancePct ?? 0,
             unit: '٪',
             delta: d.kpi.attendancePct === null ? 'لا سجلات' : undefined,
@@ -832,13 +832,13 @@ function WorkNowStrip({
   if (total === 0) return null;
   const parts: string[] = [];
   if (submissions > 0) {
-    parts.push(countAr(submissions, ['تسليم واحد للتصحيح', 'تسليمان للتصحيح', 'تسليمات للتصحيح', 'تسليماً للتصحيح']));
+    parts.push(countAr(submissions, ['تسليم واحد بانتظار التصحيح', 'تسليمان بانتظار التصحيح', 'تسليمات بانتظار التصحيح', 'تسليماً بانتظار التصحيح']));
   }
   if (papers > 0) {
-    parts.push(countAr(papers, ['بحث واحد للمراجعة', 'بحثان للمراجعة', 'بحوث للمراجعة', 'بحثاً للمراجعة']));
+    parts.push(countAr(papers, ['بحث واحد بانتظار المراجعة', 'بحثان بانتظار المراجعة', 'بحوث بانتظار المراجعة', 'بحثاً بانتظار المراجعة']));
   }
   if (attendanceAlerts > 0) {
-    parts.push(countAr(attendanceAlerts, ['تنبيه حضور', 'تنبيها حضور', 'تنبيهات حضور', 'تنبيه حضور']));
+    parts.push(countAr(attendanceAlerts, ['تنبيه حضور واحد', 'تنبيها حضور', 'تنبيهات حضور', 'تنبيه حضور']));
   }
   return (
     <div className="td-worknow" role="status">

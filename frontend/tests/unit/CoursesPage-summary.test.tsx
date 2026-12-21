@@ -127,8 +127,7 @@ describe('StudentCoursesPage — the light single-line summary (r173a)', () => {
     const header = document.querySelector('header.pf-page-header') as HTMLElement;
     expect(header).not.toBeNull();
     expect(within(header).getByRole('heading', { level: 1, name: 'مقرّراتي الدراسية' }));
-    expect(header.textContent).toContain('تسجيلاتك في المقرّرات');
-    expect(header.textContent).not.toContain('هذا الفصل');
+    expect(header.textContent).toContain('جميع المقرّرات التي سجّلت فيها هذا الفصل');
     // The header block carries exactly the eyebrow + the description —
     // no stats, no chips.
     expect(header.querySelectorAll('p')).toHaveLength(2);
@@ -147,7 +146,7 @@ describe('StudentCoursesPage — the light single-line summary (r173a)', () => {
       (el) => el.textContent,
     );
     expect(labels).toEqual([
-      'مقرّرات مسجَّلة',
+      'مقرّرات مسجَّلة هذا الفصل',
       'مكتملة',
       'قيد التقدّم',
       'تحتاج متابعة', /* world layer — the KPI one-line register */
