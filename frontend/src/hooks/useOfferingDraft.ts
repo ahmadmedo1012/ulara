@@ -1,0 +1,39 @@
+import { useState } from 'react';
+import { toast } from '../lib/toast';
+import { useCreateOffering, type AdminCourse, type OfferingFormInput } from './useResources';
+
+/** An offering is always submitted for the course picked in the current page. */
+export function useOfferingDraft() {
+  const [offeringCourse, setOfferingCourse] = useState<AdminCourse | null>(null);
+  const [offeringForm, setOfferingForm] = useState<OfferingFormInput>({
+    courseId: '', teacherId: '', term: '', room: '', capacity: 40,
+  });
+  const createOffering = useCreateOffering();
+  const closeOfferingForm = () => setOfferingCourse(null);
+  const openOfferingForm = (course: AdminCourse) => {
+    // The backend offering-create schema defaults to 40 seats.
+    setOfferingForm({ courseId: course.id, teacherId: '', term: '', room: '', capacity: 40 });
+    setOfferingCourse(course);
+  };
+  const submitOffering = () => {
+    if (!offeringCourse) return;
+    const room = offeringForm.room?.trim() ?? '';
+    const term = offeringForm.term.trim();
+    createOffering.mutate(
+      {
+        courseId: offeringCourse.id,
+        teacherId: offeringForm.teacherId,
+        term,
+        ...(room ? { room } : {}),
+        capacity: offeringForm.capacity,
+      },
+      {
+        onSuccess: () => {
+          toast.success(`فُتحت شعبة «${offeringCourse.name}» للفصل «${term}».`, { title: 'تمّ فتح الشعبة' });
+          closeOfferingForm();
+        },
+      },
+    );
+  };
+  return { offeringCourse, offeringForm, setOfferingForm, createOffering, closeOfferingForm, openOfferingForm, submitOffering };
+}

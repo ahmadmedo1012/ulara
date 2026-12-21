@@ -17,15 +17,17 @@ import { PageHeader as PatternsPageHeader } from '../../components/patterns';
  * rides the DataSheet (mono codes, numeric credits/offerings). */
 import { SheetSection, DataSheet, type DataSheetColumn } from '../../components/patterns';
 import { Icon } from '../../components/Icon';
+import { OfferingModal } from '../../components/institutional/OfferingModal';
+import { useOfferingDraft } from '../../hooks/useOfferingDraft';
 import { EmojiIcon } from '../../components/EmojiIcon';
 import { Modal } from '../../components/overlays/Modal';
 import { toast } from '../../lib/toast';
 import {
   useAdminFaculties, useAdminCourses, useCreateFaculty, useCreateDepartment,
-  useCreateCourse, useCreateOffering, useOwnerInstitutionTeachers,
+  useCreateCourse, useOwnerInstitutionTeachers,
   apiErrorMessage,
   type AdminFaculty, type AdminCourse,
-  type FacultyFormInput, type DepartmentFormInput, type CourseFormInput, type OfferingFormInput,
+  type FacultyFormInput, type DepartmentFormInput, type CourseFormInput,
 } from '../../hooks/useResources';
 import { useOwnerInstitutions } from '../../hooks/useInstitutions';
 import { useEntityPageTitle } from '../../components/layout/AppShell';
@@ -263,7 +265,6 @@ export function OwnerInstitutionDetailPage() {
   const createFaculty = useCreateFaculty(slug);
   const createDepartment = useCreateDepartment(slug);
   const createCourse = useCreateCourse(institution?.id);
-  const createOffering = useCreateOffering();
   const teachersQ = useOwnerInstitutionTeachers(slug ?? null, true);
 
   /* ── Courses listing (the /admin/courses?institutionSlug= view) ── */
@@ -340,37 +341,7 @@ export function OwnerInstitutionDetailPage() {
   };
 
   /* ── Offering create modal state (target = course row) ────────── */
-  const [offeringCourse, setOfferingCourse] = useState<AdminCourse | null>(null);
-  const [offeringForm, setOfferingForm] = useState<OfferingFormInput>({
-    courseId: '', teacherId: '', term: '', room: '', capacity: 40,
-  });
-  const closeOfferingForm = () => setOfferingCourse(null);
-  const openOfferingForm = (c: AdminCourse) => {
-    setOfferingForm({ courseId: c.id, teacherId: '', term: '', room: '', capacity: 40 });
-    setOfferingCourse(c);
-  };
-  const submitOffering = () => {
-    if (!offeringCourse) return;
-    const room = offeringForm.room?.trim() ?? '';
-    createOffering.mutate(
-      {
-        courseId: offeringCourse.id,
-        teacherId: offeringForm.teacherId,
-        term: offeringForm.term.trim(),
-        ...(room ? { room } : {}),
-        capacity: offeringForm.capacity,
-      },
-      {
-        onSuccess: () => {
-          toast.success(
-            `فُتحت شعبة «${offeringCourse.name}» للفصل «${offeringForm.term.trim()}».`,
-            { title: 'تمّ فتح الشعبة' },
-          );
-          closeOfferingForm();
-        },
-      },
-    );
-  };
+  const { offeringCourse, offeringForm, setOfferingForm, createOffering, closeOfferingForm, openOfferingForm, submitOffering } = useOfferingDraft();
 
   /* ── Collapsed-departments state ──────────────────────────────── */
   const [openDepts, setOpenDepts] = useState<ReadonlySet<string>>(new Set());
@@ -1023,108 +994,16 @@ export function OwnerInstitutionDetailPage() {
         )}
       </Modal>
 
-      {/* ── «فتح شعبة» modal (teacher picker = this institution's roster) ── */}
-      <Modal open={offeringCourse !== null} onClose={closeOfferingForm} ariaLabel="فتح شعبة">
-        <div className="modal-header">
-          <h3 className="modal-title">فتح شعبة</h3>
-          <button type="button" className="icon-btn" onClick={closeOfferingForm} aria-label="إغلاق">
-            <Icon icon={X} size={18} />
-          </button>
-        </div>
-        <div className="modal-body" style={{ maxWidth: 480 }}>
-          {offeringCourse && (
-            <p className="text-sm text-muted ulara-break" style={{ marginBlockEnd: 'var(--sp-3)' }}>
-              سيُدرَّس مقرّر «{offeringCourse.name}» (<bdi>{offeringCourse.code}</bdi>) في الشعبة الجديدة داخل «{institution.name}».
-            </p>
-          )}
-          <FormField label="الفصل الدراسي" id="owner-offering-term" hint="نص حرّ من 1 إلى 50 حرفًا. مثال: 2024-FALL">
-            <input
-              className="input"
-              value={offeringForm.term}
-              onChange={(e) => setOfferingForm({ ...offeringForm, term: e.target.value })}
-              placeholder="2024-FALL"
-              maxLength={50}
-            />
-          </FormField>
-          <FormField
-            label="الأستاذ"
-            id="owner-offering-teacher"
-            hint="أساتذة هذه المؤسسة فقط. لا تُسند الشُّعب إلا لعضو هيئة تدريس نشط فيها"
-          >
-            <select
-              className="input"
-              value={offeringForm.teacherId}
-              onChange={(e) => setOfferingForm({ ...offeringForm, teacherId: e.target.value })}
-              disabled={teachersQ.isPending}
-            >
-              <option value="">
-                {teachersQ.isPending ? 'جارٍ تحميل الأساتذة…' : 'اختر الأستاذ…'}
-              </option>
-              {teachersQ.data?.map((t) => (
-                <option key={t.id} value={t.id}>{t.name}</option>
-              ))}
-            </select>
-          </FormField>
-          <FormField label="القاعة (اختياري)" id="owner-offering-room">
-            <input
-              className="input"
-              value={offeringForm.room}
-              onChange={(e) => setOfferingForm({ ...offeringForm, room: e.target.value })}
-              placeholder="قاعة A12"
-            />
-          </FormField>
-          <FormField label="السعة" id="owner-offering-capacity" hint="أقصى عدد طلاب يمكن تسجيلهم في الشعبة">
-            <input
-              className="input"
-              type="number"
-              min={1}
-              max={10000}
-              value={offeringForm.capacity}
-              onChange={(e) => setOfferingForm({ ...offeringForm, capacity: Number(e.target.value) })}
-            />
-          </FormField>
-          {teachersQ.isError && (
-            <AlertRow
-              color="red"
-              icon={AlertTriangle}
-              title="تعذّر تحميل قائمة الأساتذة"
-              description={apiErrorMessage(teachersQ.error, 'لم يستجب الخادم للطلب. إعادة المحاولة.')}
-              actions={(
-                <button
-                  type="button"
-                  className="btn ghost sm"
-                  onClick={() => teachersQ.refetch()}
-                  disabled={teachersQ.isPending}
-                >
-                  إعادة المحاولة
-                </button>
-              )}
-            />
-          )}
-        </div>
-        <div className="modal-footer">
-          <button type="button" className="btn ghost" onClick={closeOfferingForm}>
-            إلغاء
-          </button>
-          <button
-            type="button"
-            className="btn primary"
-            onClick={submitOffering}
-            disabled={!offeringForm.term.trim() || !offeringForm.teacherId
-              || !(offeringForm.capacity >= 1) || createOffering.isPending}
-          >
-            {createOffering.isPending ? 'جارٍ الفتح…' : 'فتح الشعبة'}
-          </button>
-        </div>
-        {createOffering.isError && (
-          <AlertRow
-            color="red"
-            icon={AlertTriangle}
-            title="تعذّر فتح الشعبة"
-            description={apiErrorMessage(createOffering.error, 'لم يستجب الخادم للطلب. إعادة المحاولة.')}
-          />
-        )}
-      </Modal>
+      <OfferingModal
+        scope={{ role: 'owner', institutionName: institution.name }}
+        course={offeringCourse}
+        form={offeringForm}
+        onChange={setOfferingForm}
+        onClose={closeOfferingForm}
+        onSubmit={submitOffering}
+        teachers={teachersQ}
+        submission={createOffering}
+      />
     </div>
   );
 }

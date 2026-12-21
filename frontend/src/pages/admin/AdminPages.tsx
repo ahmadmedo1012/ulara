@@ -20,6 +20,8 @@ import {
 } from '../../components/primitives/States';
 import { ChartFrame } from '../../components/charts';
 import { Icon } from '../../components/Icon';
+import { OfferingModal } from '../../components/institutional/OfferingModal';
+import { useOfferingDraft } from '../../hooks/useOfferingDraft';
 import { EmojiIcon } from '../../components/EmojiIcon';
 import { useReducedMotion } from '../../components/motion';
 import { Modal } from '../../components/overlays';
@@ -37,8 +39,8 @@ import {
   RESEARCH_STATUSES,
   type ResearchStatus, type AdminPaper, type AdminFaculty, type AdminCourse, type CourseFormInput,
   useCreateCourse, useUpdateCourse, useDeleteCourse,
-  useCreateFaculty, useCreateDepartment, useCreateOffering, useAdminTeachers,
-  type FacultyFormInput, type DepartmentFormInput, type OfferingFormInput,
+  useCreateFaculty, useCreateDepartment, useAdminTeachers,
+  type FacultyFormInput, type DepartmentFormInput,
   apiErrorMessage,
 } from '../../hooks/useResources';
 /* T-24: pageList + TablePaginationFooter live in their own leaf module
@@ -1671,42 +1673,8 @@ export function AdminCoursesPage() {
    * honest target-object pattern as confirmingDelete above. The teacher
    * picker query is `enabled` only while the modal is open, so the
    * roster page fires no idle /admin/users round-trips. */
-  const [offeringCourse, setOfferingCourse] = useState<AdminCourse | null>(null);
-  const [offeringForm, setOfferingForm] = useState<OfferingFormInput>({
-    courseId: '', teacherId: '', term: '', room: '', capacity: 40,
-  });
-  const createOffering = useCreateOffering();
+  const { offeringCourse, offeringForm, setOfferingForm, createOffering, closeOfferingForm, openOfferingForm, submitOffering } = useOfferingDraft();
   const teachersQ = useAdminTeachers(offeringCourse !== null);
-  const closeOfferingForm = () => setOfferingCourse(null);
-  const openOfferingForm = (c: AdminCourse) => {
-    // capacity 40 = the backend schema's own default (offeringCreateSchema).
-    setOfferingForm({ courseId: c.id, teacherId: '', term: '', room: '', capacity: 40 });
-    setOfferingCourse(c);
-  };
-  const submitOffering = () => {
-    if (!offeringCourse) return;
-    const room = offeringForm.room?.trim() ?? '';
-    createOffering.mutate(
-      {
-        courseId: offeringCourse.id,
-        teacherId: offeringForm.teacherId,
-        term: offeringForm.term.trim(),
-        // Room is optional on the wire (zod: nullable().optional()) —
-        // an empty input sends nothing, not ''.
-        ...(room ? { room } : {}),
-        capacity: offeringForm.capacity,
-      },
-      {
-        onSuccess: () => {
-          toast.success(
-            `فُتحت شعبة «${offeringCourse.name}» للفصل «${offeringForm.term.trim()}».`,
-            { title: 'تمّ فتح الشعبة' },
-          );
-          closeOfferingForm();
-        },
-      },
-    );
-  };
 
   // ── End of CRUD ────────────────────────────────────────────────
   const appliedQ = useRef(debouncedQ);
@@ -2069,131 +2037,16 @@ export function AdminCoursesPage() {
         )}
       </Modal>
 
-      {/* r180: «فتح شعبة» — the offering create modal (POST /offerings,
-          the r168 endpoint that had ZERO frontend consumers). Same modal
-          grammar as the course form; the teacher select reads the
-          institution's TEACHER roster (useAdminTeachers — enabled only
-          while this modal is open) because the backend rejects any
-          teacher who is not an ACTIVE TEACHER member of the course's
-          institution. The term is free text 1..50 (placeholder carries
-          the platform's convention) and capacity defaults to the
-          backend schema's own 40. */}
-      <Modal
-        open={offeringCourse !== null}
+      <OfferingModal
+        scope={{ role: 'registrar' }}
+        course={offeringCourse}
+        form={offeringForm}
+        onChange={setOfferingForm}
         onClose={closeOfferingForm}
-        ariaLabel="فتح شعبة"
-      >
-        <div className="modal-header">
-          <h3 className="modal-title">فتح شعبة</h3>
-          <button type="button" className="icon-btn" onClick={closeOfferingForm} aria-label="إغلاق">
-            <Icon icon={X} size={18} />
-          </button>
-        </div>
-        <div className="modal-body" style={{ maxWidth: 480 }}>
-          {offeringCourse && (
-            /* r351 A2 (Q3): framing sentence retired — the target
-             * course (name + code, real data) stands alone. */
-            <p className="text-sm text-muted" style={{ marginBlockEnd: 'var(--sp-3)' }}>
-              {offeringCourse.name} (<bdi>{offeringCourse.code}</bdi>)
-            </p>
-          )}
-          {/* r351 A2 (Q3): length-rule hint retired — the placeholder carries the example. */}
-          <FormField label="الفصل الدراسي" id="offering-term">
-            <input
-              className="input"
-              value={offeringForm.term}
-              onChange={(e) => setOfferingForm({ ...offeringForm, term: e.target.value })}
-              placeholder="2024-FALL"
-              maxLength={50}
-            />
-          </FormField>
-          <FormField
-            label="الأستاذ"
-            id="offering-teacher"
-            /* r351 A2 (Q3): hint trimmed to the honest constraint core. */
-            hint="أساتذة مؤسستك فقط"
-          >
-            <select
-              className="input"
-              value={offeringForm.teacherId}
-              onChange={(e) => setOfferingForm({ ...offeringForm, teacherId: e.target.value })}
-              disabled={teachersQ.isPending}
-            >
-              <option value="">
-                {teachersQ.isPending ? 'جارٍ تحميل الأساتذة…' : 'اختر الأستاذ…'}
-              </option>
-              {teachersQ.data?.map((t) => (
-                <option key={t.id} value={t.id}>{t.name}</option>
-              ))}
-            </select>
-          </FormField>
-          <FormField label="القاعة (اختياري)" id="offering-room">
-            <input
-              className="input"
-              value={offeringForm.room}
-              onChange={(e) => setOfferingForm({ ...offeringForm, room: e.target.value })}
-              placeholder="قاعة A12"
-            />
-          </FormField>
-          {/* r351 A2 (Q3): «السعة» definition hint retired — the label says it. */}
-          <FormField label="السعة" id="offering-capacity">
-            <input
-              className="input"
-              type="number"
-              min={1}
-              max={10000}
-              value={offeringForm.capacity}
-              onChange={(e) => setOfferingForm({ ...offeringForm, capacity: Number(e.target.value) })}
-            />
-          </FormField>
-          {teachersQ.isError && (
-            <AlertRow
-              color="red"
-              icon={AlertTriangle}
-              title="تعذّر تحميل قائمة الأساتذة"
-              description={apiErrorMessage(
-                teachersQ.error,
-                'لم يستجب الخادم للطلب. إعادة المحاولة.',
-              )}
-              actions={
-                <button
-                  type="button"
-                  className="btn ghost sm"
-                  onClick={() => teachersQ.refetch()}
-                  disabled={teachersQ.isPending}
-                >
-                  إعادة المحاولة
-                </button>
-              }
-            />
-          )}
-        </div>
-        <div className="modal-footer">
-          <button type="button" className="btn ghost" onClick={closeOfferingForm}>
-            إلغاء
-          </button>
-          <button
-            type="button"
-            className="btn primary"
-            onClick={submitOffering}
-            disabled={!offeringForm.term.trim() || !offeringForm.teacherId
-              || !(offeringForm.capacity >= 1) || createOffering.isPending}
-          >
-            {createOffering.isPending ? 'جارٍ الفتح…' : 'فتح الشعبة'}
-          </button>
-        </div>
-        {createOffering.isError && (
-          <AlertRow
-            color="red"
-            icon={AlertTriangle}
-            title="تعذّر فتح الشعبة"
-            description={apiErrorMessage(
-              createOffering.error,
-              'لم يستجب الخادم للطلب. إعادة المحاولة.',
-            )}
-          />
-        )}
-      </Modal>
+        onSubmit={submitOffering}
+        teachers={teachersQ}
+        submission={createOffering}
+      />
 
       {/* r153i: destructive confirm — the accessible ConfirmDialog
           (focus trap + Escape + aria) replaces the old native
