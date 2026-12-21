@@ -614,6 +614,7 @@ async function fulfillJson(route: Route, status: number, body: unknown): Promise
 export interface InstallMockApiOptions {
   /** Session user answering /auth/me before any login (null = guest). */
   sessionUser?: FixtureUser | null;
+  /** Explicit fixture context. When omitted, a declared single active membership is selected like the real backend. */
   selectedInstitution?: boolean;
   /** Per-test routes; matched BEFORE the standard table. */
   overrides?: MockRouteDef[];
@@ -656,7 +657,7 @@ export async function installMockApi(
     }
     if (method === 'GET' && url.pathname.endsWith('/auth/me')) {
       if (session.user) {
-        await fulfillJson(route, 200, ok({ ...meProfile(session.user), ...(options.selectedInstitution ? institutionContext(session.user) : {}) }));
+        await fulfillJson(route, 200, ok({ ...meProfile(session.user), ...mockSessionContext(session.user, options.selectedInstitution) }));
       } else {
         await fulfillJson(route, 401, fail('UNAUTHENTICATED', 'جلسة غير صالحة'));
       }
@@ -678,9 +679,8 @@ export async function installMockApi(
       // user (or a just-logged-in one) is enough to answer honestly.
       if (session.user) {
         await fulfillJson(route, 200, ok({
-          user: session.user,
+          user: { ...session.user, ...mockSessionContext(session.user, options.selectedInstitution) },
           accessToken: 'e2e-token-student',
-          ...(options.selectedInstitution ? institutionContext(session.user) : {}),
         }));
         return;
       }
@@ -815,6 +815,32 @@ function institutionContext(user: FixtureUser) {
     memberships: [{ institutionId: id, name, nameEn, slug, role: user.role, isActive: true }],
   };
 }
+function mockSessionContext(user: FixtureUser, selectedInstitution: boolean | undefined) {
+  if (selectedInstitution === true) return institutionContext(user);
+  if (!user.memberships) return {};
+  // The fixture directory carries legacy institution-list rows. The auth
+  // endpoints expose membership summaries and auto-select only one active
+  // membership. Do not create a membership for users with no fixture row.
+  const memberships = user.memberships
+    .filter(({ institution }) => institution.status === 'ACTIVE')
+    .map(({ institution }) => ({
+      institutionId: institution.id,
+      name: institution.name,
+      nameEn: null,
+      slug: institution.slug,
+      role: user.role,
+      isActive: true,
+    }));
+  const current = selectedInstitution !== false && memberships.length === 1 ? memberships[0] : undefined;
+  return {
+    memberships,
+    currentInstitution: current
+      ? { id: current.institutionId, name: current.name, nameEn: current.nameEn, slug: current.slug }
+      : null,
+    membershipRole: current?.role ?? null,
+  };
+}
+
 export function authStorageJson(user: FixtureUser, _token: string, selectedInstitution = false): string {
   return JSON.stringify({ state: { user, ...(selectedInstitution ? institutionContext(user) : {}) }, version: 2 });
 }
