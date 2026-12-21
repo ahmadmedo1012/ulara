@@ -149,6 +149,12 @@ export interface OperationalAlert {
   createdAt: string;
 }
 
+/** The owner alert preview is bounded; metadata covers all unresolved alerts. */
+export type OwnerAlertsFeed = {
+  data: OperationalAlert[];
+  meta?: { total: number; critical: number; warning: number };
+};
+
 interface LoginAnalytics {
   total: number;
   successCount: number;
@@ -207,6 +213,16 @@ export function useOwnerAlerts() {
   return useQuery({
     queryKey: ['owner', 'alerts'],
     queryFn: ({ signal }) => unwrap<OperationalAlert[]>(api.get('/owner/alerts', { signal })),
+    staleTime: 30_000,
+  });
+}
+
+export function useOwnerAlertsFeed() {
+  return useQuery({
+    // Keep the envelope separate from the legacy array cache. Resolving an
+    // alert still invalidates both via the shared ['owner', 'alerts'] prefix.
+    queryKey: ['owner', 'alerts', 'feed'],
+    queryFn: async ({ signal }) => (await api.get<OwnerAlertsFeed>('/owner/alerts', { signal })).data,
     staleTime: 30_000,
   });
 }
