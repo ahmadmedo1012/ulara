@@ -42,7 +42,7 @@ test('the alert board distinguishes global totals from the visible triage list',
   expect(writes).toBe(0);
 });
 
-test('the live monitor uses exact meta when priority alerts are outside the preview', async ({ page }) => {
+test('dashboard and live monitor use exact meta when priority alerts are outside the preview', async ({ page }) => {
   const infoOnly = Array.from({ length: 50 }, (_, index) => ({
     ...shown[0]!, id: `p7-info-preview-${index}`, severity: 'info',
   }));
@@ -51,6 +51,12 @@ test('the live monitor uses exact meta when priority alerts are outside the prev
       json: { data: infoOnly, meta: { total: 55, critical: 3, warning: 1 } },
     }) },
   ]);
+  await page.goto('/owner/dashboard');
+  await expect(page.locator('.owner-live-status')).toContainText('التنبيهات المفتوحة: 55');
+  await expect(page.locator('.owner-live-status')).toHaveClass(/has-alerts/);
+  const alertAction = page.getByRole('link', { name: 'تنبيهات تشغيليّة', exact: true });
+  await expect(alertAction).toHaveAttribute('href', '/owner/alerts');
+  await expect(alertAction.locator('..').locator('.pf-today-meta')).toContainText('أولوية عالية (حرج أو خطأ): 3');
   await page.goto('/owner/realtime');
   await expect(page.locator('.owner-live-status')).toContainText('التنبيهات المفتوحة: 55 · أولوية عالية (حرج أو خطأ): 3');
 });

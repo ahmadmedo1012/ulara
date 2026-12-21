@@ -19,25 +19,22 @@ import { PageFrame, PageHeader as PatternsPageHeader, StatLine, TodayList, RowLi
  * page never loads that sheet. */
 import '../../styles/landing/inner.css';
 import '../../styles/owner/dashboard.css';
+import '../../styles/owner/operational-evidence.css';
 
 import { useReducedMotion } from '../../components/motion';
 import { EmptyState, ErrorState, PageSkeleton, ListSkeleton, CardSkeleton, StripSkeleton, Skeleton } from '../../components/primitives/States';
 import { ChartFrame } from '../../components/charts';
 import { Icon } from '../../components/Icon';
 import { radialOptions, chartColors, useChartThemeKey } from '../../lib/chartTheme';
-import { useOwnerStats, useOwnerRealtime, useOwnerAlerts, useOwnerActivity, useOwnerEducation, type OperationalAlert } from '../../hooks/useOwner';
+import { useOwnerStats, useOwnerRealtime, useOwnerAlertsFeed, useOwnerActivity, useOwnerEducation, type OwnerAlertsFeed } from '../../hooks/useOwner';
 import { countAr, formatRelativeAr } from '../../lib/format';
 import { ROUTES } from '../../lib/routes';
-import { isCriticalAlert } from '../../lib/ownerLabels';
+import { alertCountLabel } from '../../components/owner/alertCounts';
 import { formatDate, formatNum } from '../../utils/numbers';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 /* countAr + formatRelativeAr live in lib/format.ts (wave 9-a). */
-
-const OPEN_ALERT_FORMS: [string, string, string, string] = [
-  'تنبيه مفتوح واحد', 'تنبيهان مفتوحان', 'تنبيهات مفتوحة', 'تنبيهاً مفتوحاً',
-];
 
 /* formatRelativeAr (counted-plural relative time) is imported from
  * lib/format.ts — identical strings to the former local copy. */
@@ -144,17 +141,10 @@ interface OwnerActionRow {
   hint: string;
 }
 
-const CRITICAL_ALERT_FORMS: [string, string, string, string] = [
-  'تنبيه حرج واحد', 'تنبيهان حرجان', 'تنبيهات حرجة', 'تنبيهاً حرجاً',
-];
 const IDLE_TEACHER_FORMS: [string, string, string, string] = [
   'أستاذ واحد', 'أستاذان', 'أساتذة', 'أستاذاً',
 ];
 
-/* 6A10-2: isCriticalAlert (the critical OR error pair) is the SHARED
- * filter from lib/ownerLabels.ts — the dashboard's strip badge, the
- * alerts page's critical KPI and the backend's criticalCount all
- * compute the same pair; the former local copy was deleted. */
 /**
  * The owner's "what needs a decision" list — 5-B4's admin-strip
  * pattern, on data the OWNER role actually carries: the open
@@ -164,7 +154,7 @@ const IDLE_TEACHER_FORMS: [string, string, string, string] = [
  * their count > 0 — a healthy platform sees no strip, not a wall of
  * zeros.
  */
-function OwnerActionStrip({ alerts }: { alerts: OperationalAlert[] }) {
+function OwnerActionStrip({ alertFeed }: { alertFeed: OwnerAlertsFeed | undefined }) {
   const education = useOwnerEducation();
 
   // r172b (loading closure): the strip's own pending state — it used to
@@ -179,16 +169,13 @@ function OwnerActionStrip({ alerts }: { alerts: OperationalAlert[] }) {
   }
 
   const rows: OwnerActionRow[] = [];
-  if (alerts.length > 0) {
-    const critical = alerts.filter(isCriticalAlert).length;
+  if (alertFeed && (alertFeed.meta?.total ?? alertFeed.data.length) > 0) {
     rows.push({
       key: 'open-alerts',
-      tone: critical > 0 ? 'amber' : 'brand',
+      tone: alertFeed.meta && alertFeed.meta.critical > 0 ? 'amber' : 'brand',
       icon: AlertTriangle,
       title: 'تنبيهات تشغيليّة',
-      desc: critical > 0
-        ? `${countAr(alerts.length, OPEN_ALERT_FORMS)}. منها ${countAr(critical, CRITICAL_ALERT_FORMS)}`
-        : countAr(alerts.length, OPEN_ALERT_FORMS),
+      desc: alertCountLabel(alertFeed),
       to: '/owner/alerts',
       hint: 'فتح التنبيهات التشغيليّة',
     });
@@ -267,7 +254,7 @@ function OwnerWorkLinks() {
 export function OwnerDashboardPage() {
   const stats = useOwnerStats();
   const realtime = useOwnerRealtime();
-  const alertsQuery = useOwnerAlerts();
+  const alertsQuery = useOwnerAlertsFeed();
   const activity = useOwnerActivity({ page: 1, limit: 8 });
   // Remounts the chart canvas when the light/dark theme flips.
   const themeKey = useChartThemeKey();
@@ -405,13 +392,9 @@ export function OwnerDashboardPage() {
     return <div className="r305ao"><PageSkeleton /></div>;
   }
 
-  // The status band and the alerts KPI derive from the alerts query's
-  // REAL state (audit 0-e P0-3, 1-b follow-up): "healthy" is only ever
-  // shown after the query answered with zero open alerts — pending
-  // renders a neutral band, an error renders a degraded band with a
-  // working retry (ruling #14: never mask an error as "all normal").
-  const alerts = alertsQuery.data ?? [];
-  const hasAlerts = alertsQuery.isSuccess && alerts.length > 0;
+  // Exact totals live in the envelope, never in the latest-50 list.
+  const alertFeed = alertsQuery.data;
+  const urgent = alertsQuery.isSuccess && (alertFeed?.meta?.critical ?? 0) > 0;
 
   const events = activity.data?.data ?? [];
   const lastEventAt = events[0]?.createdAt ?? null;
@@ -439,7 +422,9 @@ export function OwnerDashboardPage() {
   const alertBand = alertsQuery.isError ? (
     <div className="owner-live-status is-degraded" role="alert">
       <div className="owner-live-pulse" />
-      <span className="status-text ulara-break">تعذّر جلب حالة التنبيهات</span>
+      <span className="status-text ulara-break">
+        {alertFeed ? `تعذّر تحديث التنبيهات. آخر قراءة: ${alertCountLabel(alertFeed)}` : 'تعذّر جلب حالة التنبيهات'}
+      </span>
       <div className="owner-live-tools">
         <button type="button" className="btn ghost sm" onClick={() => alertsQuery.refetch()}>
           <Icon icon={RefreshCw} size={16} />
@@ -448,14 +433,12 @@ export function OwnerDashboardPage() {
       </div>
     </div>
   ) : (
-    <div className={`owner-live-status${hasAlerts ? ' has-alerts' : ''}${alertsQuery.isPending ? ' is-pending' : ''}`}>
+    <div className={`owner-live-status${urgent ? ' has-alerts' : ' owner-alert-observation'}${alertsQuery.isPending ? ' is-pending' : ''}`}>
       <div className="owner-live-pulse" />
       <span className="status-text ulara-break">
         {alertsQuery.isPending
           ? 'جارٍ جلب حالة التنبيهات…'
-          : hasAlerts
-            ? countAr(alerts.length, OPEN_ALERT_FORMS)
-            : 'النظام يعمل بشكل طبيعي'}
+          : alertCountLabel(alertFeed, false)}
       </span>
       {/* P-G3b — the band carries REAL status content, not a lone dot:
           the live session count (mono, from the realtime query) and the
@@ -487,15 +470,14 @@ export function OwnerDashboardPage() {
         meta={formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}
       />
 
-      {/* Live Status — never claims "normal" unless the alerts query
-          answered (see alertBand above). */}
+      {/* An alert count describes the open queue, not platform health. */}
       {alertBand}
 
       {/* 5-D3: the attention list rides directly under the status band —
           the dashboard answers "what needs me" before "how big are
           we". r253: it is the patterns TodayList now. */}
       <OwnerWorkLinks />
-      <OwnerActionStrip alerts={alerts} />
+      <OwnerActionStrip alertFeed={alertsQuery.isSuccess ? alertFeed : undefined} />
 
 
 

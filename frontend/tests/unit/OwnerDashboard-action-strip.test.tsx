@@ -4,8 +4,8 @@
  *
  * Pinned here:
  *   1. Honest absence — zero open alerts + zero idle teachers renders
- *      NO strip (a healthy platform sees no wall of zeros).
- *   2. Open alerts render one row: counted nouns, the critical pair
+ *      no strip, without inferring platform health.
+ *   2. Open alerts render one row: exact totals, the critical pair
  *      called out in the desc, tone amber when any critical severity
  *      is open, brand otherwise, and the row links to /owner/alerts.
  *   3. Idle teachers (the education payload's workloadBuckets.idle)
@@ -23,7 +23,7 @@ import { OwnerDashboardPage } from '../../src/pages/owner/OwnerDashboardPage';
 
 const { FIXTURES, PAGINATED } = vi.hoisted(() => ({
   FIXTURES: {} as Record<string, unknown>,
-  PAGINATED: new Set<string>(['/owner/activity']),
+  PAGINATED: new Set<string>(['/owner/activity', '/owner/alerts']),
 }));
 
 vi.mock('react-chartjs-2', () => ({
@@ -63,7 +63,7 @@ const NO_IDLE_EDUCATION = {
 function baseFixtures() {
   FIXTURES['/owner/stats'] = STATS;
   FIXTURES['/owner/realtime'] = REALTIME;
-  FIXTURES['/owner/alerts'] = [];
+  FIXTURES['/owner/alerts'] = { data: [], meta: { total: 0, critical: 0, warning: 0 } };
   FIXTURES['/owner/activity'] = ACTIVITY;
   FIXTURES['/owner/education'] = NO_IDLE_EDUCATION;
 }
@@ -102,10 +102,10 @@ describe('OwnerDashboardPage — action strip (5-D3)', () => {
   });
 
   it('renders one amber alert row with the critical pair called out, linking to the alerts page', async () => {
-    FIXTURES['/owner/alerts'] = [
+    FIXTURES['/owner/alerts'] = { data: [
       { id: 'a1', severity: 'critical', category: 'db', title: 'ارتفاع مهلات قاعدة البيانات', message: '…', metadata: null, resolvedAt: null, resolvedBy: null, createdAt: '2026-09-26T08:00:00.000Z' },
       { id: 'a2', severity: 'warning', category: 'sync', title: 'تأخر مزامنة', message: '…', metadata: null, resolvedAt: null, resolvedBy: null, createdAt: '2026-09-26T09:00:00.000Z' },
-    ];
+    ], meta: { total: 2, critical: 1, warning: 1 } };
     renderDashboard();
 
     /* r172b re-pin: the strip's title now renders IMMEDIATELY (its
@@ -121,13 +121,13 @@ describe('OwnerDashboardPage — action strip (5-D3)', () => {
     expect(row).toHaveAttribute('href', '/owner/alerts');
     const item = row!.closest('.pf-today-item');
     expect(item!.querySelector('.pf-today-urgency')).toHaveClass('now');
-    expect(screen.getByText(/تنبيهان مفتوحان. منها تنبيه حرج واحد/)).toBeInTheDocument();
+    expect(screen.getByText('التنبيهات المفتوحة: 2 · أولوية عالية (حرج أو خطأ): 1')).toBeInTheDocument();
   });
 
   it('keeps the brand tone when every open alert is non-critical', async () => {
-    FIXTURES['/owner/alerts'] = [
+    FIXTURES['/owner/alerts'] = { data: [
       { id: 'a2', severity: 'warning', category: 'sync', title: 'تأخر مزامنة', message: '…', metadata: null, resolvedAt: null, resolvedBy: null, createdAt: '2026-09-26T09:00:00.000Z' },
-    ];
+    ], meta: { total: 1, critical: 0, warning: 1 } };
     renderDashboard();
 
     const row = (await screen.findByText('تنبيهات تشغيليّة')).closest('a');
@@ -136,7 +136,7 @@ describe('OwnerDashboardPage — action strip (5-D3)', () => {
     expect(row!.closest('.pf-today-item')!.querySelector('.pf-today-urgency')).not.toHaveClass('now');
     // The plain counted noun (the status band above carries the same
     // count; scope to the row's subtitle).
-    expect(row!.closest('.pf-today-item')!.querySelector('.pf-today-meta')).toHaveTextContent('تنبيه مفتوح واحد');
+    expect(row!.closest('.pf-today-item')!.querySelector('.pf-today-meta')).toHaveTextContent('التنبيهات المفتوحة: 1 · أولوية عالية (حرج أو خطأ): 0');
   });
 
   it('surfaces idle teachers from the education payload, linking to the education page', async () => {

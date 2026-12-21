@@ -358,7 +358,7 @@ describe('OwnerDashboardPage — error-as-critical strip (6A10-2)', () => {
     expect(row).not.toBeNull();
     expect(row).toHaveClass('pf-today-link');
     expect(row!.closest('.pf-today-item')!.querySelector('.pf-today-urgency')).toHaveClass('now');
-    expect(screen.getByText(/تنبيه مفتوح واحد. منها تنبيه حرج واحد/)).toBeInTheDocument();
+    expect(screen.getByText('التنبيهات المفتوحة: 1 · أولوية عالية (حرج أو خطأ): 1')).toBeInTheDocument();
   });
 });
 

@@ -44,7 +44,7 @@ const { chartProps, FIXTURES, PAGINATED } = vi.hoisted(() => ({
     doughnut: [] as Array<{ data: unknown; options: unknown }>,
   },
   FIXTURES: {} as Record<string, unknown>,
-  PAGINATED: new Set<string>(['/owner/activity']),
+  PAGINATED: new Set<string>(['/owner/activity', '/owner/alerts']),
 }));
 
 vi.mock('react-chartjs-2', () => ({
@@ -175,7 +175,7 @@ beforeEach(() => {
   chartProps.doughnut.length = 0;
   FIXTURES['/owner/stats'] = STATS;
   FIXTURES['/owner/realtime'] = REALTIME;
-  FIXTURES['/owner/alerts'] = [];
+  FIXTURES['/owner/alerts'] = { data: [], meta: { total: 0, critical: 0, warning: 0 } };
   FIXTURES['/owner/activity'] = ACTIVITY;
   FIXTURES['/owner/education'] = EDUCATION;
   FIXTURES['/owner/governance'] = GOVERNANCE;
@@ -192,9 +192,9 @@ describe('OwnerDashboardPage — the polling page (15 s realtime refetch)', () =
   it('passes the same Doughnut data/options objects to every unrelated re-render', async () => {
     const { rerender } = renderPage(<OwnerDashboardPage />);
     // Wait for every query to settle so the captured baseline is the
-    // steady state (healthy band + empty activity feed both require
+    // steady state (empty alert and activity feeds both require
     // their queries to have answered).
-    await screen.findByText('النظام يعمل بشكل طبيعي');
+    await screen.findByText('لا توجد تنبيهات مفتوحة');
     await screen.findByText('لا توجد أحداث بعد');
     expect(screen.getByTestId('chart-doughnut')).toBeInTheDocument();
 
