@@ -32,13 +32,23 @@
 }
 .r321m-page .pf-page-title { font-size: var(--fs-app-h1); }
 
+/* Keep each size override with the same selector seat as its base size.
+   Shared chrome remains grouped; each route has its own audited type ladder. */
 @media (max-width: 991px) {
-  .r321c-page .pf-page-title,
-  .r321m-page .pf-page-title { font-size: 3rem; } /* type-gate: allow — ~27.6px at 768, the shared inner-tool ladder */
+  .r321c-page .pf-page-title {
+    font-size: 3rem; /* type-gate: allow — ~27.6px at 768, the shared inner-tool ladder */
+  }
+  .r321m-page .pf-page-title {
+    font-size: 3rem; /* type-gate: allow — ~27.6px at 768, the shared inner-tool ladder */
+  }
 }
 @media (max-width: 767px) {
-  .r321c-page .pf-page-title,
-  .r321m-page .pf-page-title { font-size: 3.2rem; } /* type-gate: allow — ~31.8px at 390, the shared inner-tool ladder */
+  .r321c-page .pf-page-title {
+    font-size: 3.2rem; /* type-gate: allow — ~31.8px at 390, the shared inner-tool ladder */
+  }
+  .r321m-page .pf-page-title {
+    font-size: 3.2rem; /* type-gate: allow — ~31.8px at 390, the shared inner-tool ladder */
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
