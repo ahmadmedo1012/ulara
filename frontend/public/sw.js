@@ -54,6 +54,16 @@ const PRECACHE = [
 const STATIC_PREFIXES = ['/fonts/', '/brand/'];
 const STATIC_FILES = ['/favicon.svg'];
 
+const SCRIPT_TYPES = new Set(['text/javascript', 'application/javascript', 'text/ecmascript', 'application/ecmascript']);
+
+function isBuildAssetResponse(res, pathname) {
+  if (!res.ok) return false;
+  const type = (res.headers.get('content-type') ?? '').split(';', 1)[0].trim().toLowerCase();
+  if (pathname.endsWith('.css')) return type === 'text/css';
+  if (/\.(?:js|mjs)$/.test(pathname)) return SCRIPT_TYPES.has(type);
+  return type !== 'text/html';
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
@@ -113,15 +123,27 @@ self.addEventListener('fetch', (event) => {
   // Hashed build assets + stable static files: cache-first.
   // (/assets/* → ASSET_CACHE, capped+purged; /fonts, /brand, favicon →
   //  STATIC_CACHE, flushed wholesale on the next VERSION bump.)
-  if (url.pathname.startsWith('/assets/') || isStatic) {
-    const cacheName = url.pathname.startsWith('/assets/') ? ASSET_CACHE : STATIC_CACHE;
+  const isBuildAsset = url.pathname.startsWith('/assets/');
+  if (isBuildAsset || isStatic) {
+    const cacheName = isBuildAsset ? ASSET_CACHE : STATIC_CACHE;
     event.respondWith(
       (async () => {
         const cache = await caches.open(cacheName);
         const hit = await cache.match(req);
-        if (hit) return hit;
-        const res = await fetch(req);
-        if (res.ok) cache.put(req, res.clone());
+        if (hit && (!isBuildAsset || isBuildAssetResponse(hit, url.pathname))) return hit;
+        // Older workers stored the SPA fallback (200 HTML) at retired
+        // chunk URLs. Evict just that entry, preserving valid offline assets.
+        if (hit) await cache.delete(req);
+        let res = hit ? await fetch(req, { cache: 'reload' }) : await fetch(req);
+        if (isBuildAsset && res.ok && !isBuildAssetResponse(res, url.pathname)) {
+          // The HTTP cache may also have the old immutable HTML. Bypass it
+          // once; a real 404 or a second bad response must not be cached.
+          if (!hit) res = await fetch(req, { cache: 'reload' });
+          if (res.ok && !isBuildAssetResponse(res, url.pathname)) {
+            return new Response(null, { status: 502 });
+          }
+        }
+        if (res.ok) await cache.put(req, res.clone()).catch(() => undefined);
         return res;
       })(),
     );

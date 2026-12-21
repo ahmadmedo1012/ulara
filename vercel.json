@@ -90,7 +90,7 @@
       "destination": "/student-dashboard.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!assets(?:/|$)).*)",
       "destination": "/spa.html"
     }
   ],
