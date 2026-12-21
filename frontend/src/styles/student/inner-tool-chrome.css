@@ -1,0 +1,54 @@
+/* The community, campus map, and live pages share an inner-tool sheet.
+   These selectors match only those page roots and retain their specificity. */
+@layer pages {
+  .r321c-page .cp-sec .r319s-empty,
+  .r321m-page .ml-sec .r319s-empty {
+    margin-block-end: var(--sp-4);
+  }
+
+  .r321c-page .cp-sec-note,
+  .r321m-page .ml-sec-note {
+    margin: 0 0 var(--sp-3);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    line-height: var(--lh-base);
+    max-inline-size: var(--type-body-max-measure);
+  }
+}
+
+/* Unlayered so the title keeps precedence over the shared PageFrame.
+   The routes retain their different default sizes and share mobile rungs. */
+.r321c-page .pf-page-title,
+.r321m-page .pf-page-title {
+  font-family: var(--font-display);
+  font-weight: var(--fw-semibold);
+  line-height: 1.05;
+  letter-spacing: 0;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+.r321c-page .pf-page-title {
+  font-size: 3.78rem; /* type-gate: allow — the community inner-page display rung (31.5px at 1440) */
+}
+.r321m-page .pf-page-title { font-size: var(--fs-app-h1); }
+
+@media (max-width: 991px) {
+  .r321c-page .pf-page-title,
+  .r321m-page .pf-page-title { font-size: 3rem; } /* type-gate: allow — ~27.6px at 768, the shared inner-tool ladder */
+}
+@media (max-width: 767px) {
+  .r321c-page .pf-page-title,
+  .r321m-page .pf-page-title { font-size: 3.2rem; } /* type-gate: allow — ~31.8px at 390, the shared inner-tool ladder */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r321c-page .cp-sec .r319s-empty,
+  .r321c-page .cp-sec-note,
+  .r321c-page .cp-sec,
+  .r321m-page .ml-sec .r319s-empty,
+  .r321m-page .ml-sec-note,
+  .r321m-page .ml-fact {
+    transition: none;
+    animation: none;
+  }
+}
