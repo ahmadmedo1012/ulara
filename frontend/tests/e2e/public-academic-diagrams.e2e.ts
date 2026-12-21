@@ -28,10 +28,32 @@ for (const [width, height] of viewports) {
     await expect(entries.getByRole('link', { name: 'سجّل كطالب' })).toHaveAttribute('href', '/auth/register');
     await expect(entries.getByRole('link', { name: 'تواصل بشأن جامعتك' })).toHaveAttribute('href', '#contact');
 
-    const journey = page.locator('#journey');
-    await expect(journey.locator('[data-current=true] [data-academic-diagram=teacher-attendance]')).toBeVisible();
-    await journey.getByRole('button', { name: /حلّل الدرجات/ }).click();
-    await expect(journey.locator('[data-current=true] [data-academic-diagram=teacher-grades]')).toBeVisible();
+    const journey = page.getByRole('region', { name: 'خطوات العمل على أُلارا' });
+    const journeyScenes = [
+      ['نسّق الحضور والجداول', 'SESSION', ['موعد الجلسة', 'قائمة الشُّعبة', 'إثبات الحضور']],
+      ['سلّم المحاضرات والمواد', 'LEARNING', ['محتوى الشُّعبة', 'المحاضرة', 'ملفّات المقرّر']],
+      ['أدِر الاختبارات والواجبات', 'ASSESSMENT', ['نشر المطلوب', 'تسليم الطالب', 'تصحيح المدرّس']],
+      ['حلّل الدرجات والتقارير', 'REPORTS', ['نطاق الشُّعبة', 'الحضور والدرجات', 'مؤشّرات إجمالية']],
+    ] as const;
+    const activeDrawing = journey.locator('.tl-feature-frame[data-current="true"]');
+    const art = activeDrawing.locator('svg');
+    const journeys = new Set<string>();
+    for (const [index, [title, code, labels]] of journeyScenes.entries()) {
+      const control = journey.getByRole('button', { name: `0${index + 1}، ${title}`, exact: true });
+      if (index > 0) await control.click();
+      await expect(control).toHaveAttribute('aria-pressed', 'true');
+      await expect(journey.getByRole('heading', { name: title })).toBeVisible();
+      await expect(activeDrawing).toHaveCount(1);
+      await expect(activeDrawing).toHaveCSS('opacity', '1');
+      await expect(art).toBeVisible();
+      await expect(activeDrawing.locator('.tl-feature-art-meta bdi')).toHaveText(`ULARA / ${code}`);
+      await expect(activeDrawing.locator('.tl-feature-point text')).toHaveText(['01', '02', '03']);
+      const legend = activeDrawing.getByRole('list', { name: 'العناصر في المخطّط' });
+      await expect(legend.locator('bdi')).toHaveText(['01', '02', '03']);
+      await expect(legend.getByRole('listitem')).toHaveText(labels.map((label, i) => `0${i + 1}${label}`));
+      journeys.add(await art.innerHTML());
+    }
+    expect(journeys.size).toBe(4);
 
     const modules = page.locator('#r453-features');
     const moduleTabs = modules.getByRole('tab');
