@@ -223,6 +223,16 @@ export function loaderCurveAt(ms: number): number {
   return interpCurve(LOADER_CURVE, Math.max(0, ms));
 }
 
+function loaderTailAt(releasedAtMs: number) {
+  const releasedAt = Math.max(0, releasedAtMs);
+  const vRelease = Math.min(loaderCurveAt(releasedAt), LOADER_GATE_PCT);
+  const naturalRate = (100 - LOADER_GATE_PCT) / LOADER_TAIL_MS; /* pct/ms */
+  const rateLimited = (100 - vRelease) / (naturalRate * LOADER_ACCEL_MAX);
+  const deadline = Math.max(400, LOADER_DONE_MS - releasedAt);
+  const tailMs = Math.min(deadline, Math.max(LOADER_TAIL_MS, rateLimited));
+  return { releasedAt, vRelease, tailMs };
+}
+
 /** The counter's target at `elapsedMs`, given the asset gate released
  * at `releasedAtMs` (null while the critical assets still pend).
  *
@@ -241,12 +251,7 @@ export function loaderTargetAt(
   if (releasedAtMs === null) {
     return Math.min(loaderCurveAt(elapsed), LOADER_GATE_PCT);
   }
-  const releasedAt = Math.max(0, releasedAtMs);
-  const vRelease = Math.min(loaderCurveAt(releasedAt), LOADER_GATE_PCT);
-  const naturalRate = (100 - LOADER_GATE_PCT) / LOADER_TAIL_MS; /* pct/ms */
-  const rateLimited = (100 - vRelease) / (naturalRate * LOADER_ACCEL_MAX);
-  const deadline = Math.max(400, LOADER_DONE_MS - releasedAt);
-  const tailMs = Math.min(deadline, Math.max(LOADER_TAIL_MS, rateLimited));
+  const { releasedAt, vRelease, tailMs } = loaderTailAt(releasedAtMs);
   const u = Math.min(1, Math.max(0, (elapsed - releasedAt) / tailMs));
   const shape = interpCurve(TAIL_SHAPE, u);
   return vRelease + (100 - vRelease) * shape;
@@ -256,11 +261,6 @@ export function loaderTargetAt(
  * this) — pure, so the sequence can precompute its own clock. */
 export function loaderDoneAtMs(releasedAtMs: number | null): number {
   if (releasedAtMs === null) return LOADER_DONE_MS;
-  const releasedAt = Math.max(0, releasedAtMs);
-  const vRelease = Math.min(loaderCurveAt(releasedAt), LOADER_GATE_PCT);
-  const naturalRate = (100 - LOADER_GATE_PCT) / LOADER_TAIL_MS;
-  const rateLimited = (100 - vRelease) / (naturalRate * LOADER_ACCEL_MAX);
-  const deadline = Math.max(400, LOADER_DONE_MS - releasedAt);
-  const tailMs = Math.min(deadline, Math.max(LOADER_TAIL_MS, rateLimited));
+  const { releasedAt, tailMs } = loaderTailAt(releasedAtMs);
   return releasedAt + tailMs;
 }

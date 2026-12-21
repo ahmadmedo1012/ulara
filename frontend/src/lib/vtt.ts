@@ -1,3 +1,5 @@
+import { formatElapsedClock } from './elapsedClock';
+
 /**
  * r323 B2.2 — the WebVTT cue parser (pure).
  *
@@ -77,10 +79,5 @@ export function parseVttCues(source: string): VttCue[] {
 /** The timestamp cell's text (mm:ss under an hour, h:mm:ss beyond) —
  * the panel's mono seat, matching formatMmSs's player grammar. */
 export function formatCueClock(sec: number): string {
-  const total = Math.max(0, Math.floor(sec));
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  const two = (n: number) => String(n).padStart(2, '0');
-  return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${two(m)}:${two(s)}`;
+  return formatElapsedClock(sec, 2);
 }
