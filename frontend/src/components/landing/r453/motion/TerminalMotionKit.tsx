@@ -1,8 +1,6 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
 import { gsap, ScrollTrigger } from '../../../../lib/motion/stage';
 import './terminal-motion.css';
-
-const DIGITS = '0123456789';
 
 function useTerminalNumberFormat(fractionDigits: number) {
   const precision = Math.max(0, Math.min(6, Math.trunc(fractionDigits) || 0));
@@ -55,38 +53,6 @@ export function TerminalAnimatedNumber({ value, fractionDigits = 0 }: { value: n
     <span className="terminal-animated-number" dir="ltr">
       <span className="terminal-motion-sr">{Number.isFinite(value) ? format.format(value) : '–'}</span>
       <span aria-hidden="true" ref={visual}>{first.current}</span>
-    </span>
-  );
-}
-
-/** The visible tape moves; the accessible value always reflects the real number. */
-export function TerminalOdometer({
-  value,
-  fractionDigits = 0,
-  className,
-}: {
-  value: number;
-  fractionDigits?: number;
-  className?: string;
-}) {
-  const format = useTerminalNumberFormat(fractionDigits);
-  const formatted = Number.isFinite(value) ? format.format(value) : '–';
-  return (
-    <span className={['terminal-odometer', className].filter(Boolean).join(' ')} dir="ltr">
-      <span className="terminal-motion-sr">{formatted}</span>
-      <span className="terminal-odometer-visual" aria-hidden="true">
-        {Array.from(formatted).map((character, index) => {
-          const place = formatted.length - index;
-          const digit = DIGITS.indexOf(character);
-          return digit < 0 ? <span key={`symbol-${place}`}>{character}</span> : (
-            <span className="terminal-odometer-window" key={`digit-${place}`}>
-              <span className="terminal-odometer-tape" style={{ '--terminal-digit': digit } as CSSProperties}>
-                {Array.from(DIGITS).map((glyph) => <span key={glyph}>{glyph}</span>)}
-              </span>
-            </span>
-          );
-        })}
-      </span>
     </span>
   );
 }

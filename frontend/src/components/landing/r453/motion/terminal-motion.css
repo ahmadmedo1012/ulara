@@ -30,27 +30,12 @@
   border: 0;
 }
 
-.terminal-animated-number, .terminal-odometer {
+.terminal-animated-number {
   display: inline-block;
   font-variant-numeric: tabular-nums;
   unicode-bidi: isolate;
   line-height: 1;
 }
-.terminal-odometer-visual { display: inline-flex; align-items: flex-start; }
-.terminal-odometer-window {
-  display: inline-block;
-  block-size: 1em;
-  overflow: hidden;
-  text-align: center;
-  min-inline-size: 1ch;
-}
-.terminal-odometer-tape {
-  display: flex;
-  flex-direction: column;
-  transform: translateY(calc(-1em * var(--terminal-digit)));
-  transition: transform .6s var(--terminal-motion-enter);
-}
-.terminal-odometer-tape > span { flex: 0 0 1em; }
 
 .terminal-motion-cross {
   position: relative;
@@ -205,7 +190,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .terminal-scroll-chrome { display: none; }
-  .terminal-odometer-tape,
   .terminal-button[data-terminal-fill],
   .terminal-button[data-terminal-fill]::before,
   [data-terminal-underline],
