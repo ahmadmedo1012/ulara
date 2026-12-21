@@ -52,7 +52,7 @@
   content: '';
   position: absolute;
   inset: 0 -4vw -2.5rem;
-  z-index: -1;
+  z-index: var(--z-behind);
   pointer-events: none;
   background-image:
     radial-gradient(ellipse at center top, var(--entry-tint), transparent 65%),

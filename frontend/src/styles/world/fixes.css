@@ -30,7 +30,6 @@
   /* r410 (round-2): the AA amber TEXT twin — one rule serves both themes
      (light #8A4E05 6.14:1 / dark #F29A1F 8.28:1). The standalone round-2
      duplicate folded here (r437 single-sheet). */
-  color: var(--terminal-focus) !important;
 }
 /* r410: the base w369 link-button text rides the AA amber twin — the old
    amber-deep seat measured 3.88:1 on paper (sub-AA); amber-text = 6.14:1. */

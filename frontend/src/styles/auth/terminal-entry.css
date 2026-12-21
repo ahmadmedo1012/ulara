@@ -11,7 +11,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: var(--z-behind);
   pointer-events: none;
   background:
     radial-gradient(ellipse at top, color-mix(in srgb, var(--terminal-lime) 14%, transparent), transparent 64%),
@@ -30,7 +30,7 @@
   position: absolute;
   inset: 0 0 auto;
   block-size: min(14rem, 36%);
-  z-index: -1;
+  z-index: var(--z-behind);
   pointer-events: none;
   border-radius: inherit;
   background:

@@ -164,7 +164,7 @@ html:has(.terminal-home) { font-size: 100%; }
 /* The architectural seam is one shared original curve, with its fill keyed to the incoming band. */
 .tl-slot { position: relative; }
 .tl-band { position: relative; padding-block: clamp(4.25rem, 9vw, 9rem); }
-.tl-notch { position: absolute; z-index: 1; inset-inline: 0; inset-block-end: calc(100% - 1px); display: block; inline-size: 100%; block-size: 40px; overflow: visible; pointer-events: none; color: var(--terminal-white); }
+.tl-notch { position: absolute; z-index: var(--z-local-raised); inset-inline: 0; inset-block-end: calc(100% - 1px); display: block; inline-size: 100%; block-size: 40px; overflow: visible; pointer-events: none; color: var(--terminal-white); }
 .tl-notch[data-tone='petrol'] { color: var(--terminal-petrol); }
 .tl-notch[data-tone='lime'] { color: var(--terminal-lime); }
 .tl-section-head { max-inline-size: 57rem; margin-inline: auto; text-align: center; }
@@ -252,7 +252,7 @@ html:has(.terminal-home) { font-size: 100%; }
 }
 /* Reserve space below the drawing for the step counter and cutout. */
 .tl-feature-frame { inset-block: var(--tl-feature-safe) max(18%, var(--tl-feature-safe)); inset-inline: var(--tl-feature-safe); opacity: 0; transition: opacity var(--motion-duration-terminal-media) var(--tl-ease); }
-.tl-feature-frame[data-current='true'] { opacity: 1; z-index: 1; }
+.tl-feature-frame[data-current='true'] { opacity: 1; z-index: var(--z-local-raised); }
 .tl-feature-index { position: absolute; z-index: 2; inset-inline-start: clamp(.7rem, 2vw, 1.6rem); inset-block-end: clamp(.7rem, 2vw, 1.6rem); display: flex; align-items: center; gap: .05em; padding: .08em .16em; border-radius: 8px; background: var(--terminal-petrol); color: var(--terminal-lime); font: 400 clamp(2rem, 5vw, 4.5rem)/1 var(--terminal-font-mono); }
 .tl-step-track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tl-step-track button { min-block-size: 44px; padding-block: .55rem; border: 0; font-family: var(--terminal-font-mono); font-size: .8125rem; }
@@ -268,14 +268,14 @@ html:has(.terminal-home) { font-size: 100%; }
 .tl-feature-actions button:disabled { opacity: .4; cursor: not-allowed; }
 /* Full-bleed statement and separate source credit. */
 .tl-statement { min-block-size: 100svh; display: grid; place-items: center; text-align: center; isolation: isolate; position: relative; overflow: clip; padding-block: 5rem; }
-.tl-statement-media { position: absolute; inset: 0; z-index: -1; }
+.tl-statement-media { position: absolute; inset: 0; z-index: var(--z-behind); }
 .tl-statement-parallax { position: absolute; inset: -5% 0; }
 .tl-statement-copy { max-inline-size: 66rem; }
 .tl-statement .tl-statement-copy .tl-kicker, .tl-statement-author span, .tl-footer-demo span { color: var(--terminal-lime); }
 .tl-statement-author { display: flex; justify-content: center; align-items: center; gap: .5rem; margin-block-start: 1.4rem; }
 /* The older global muted-small rule is important; keep dark-seat credits readable. */
 .terminal-home :is(.tl-statement-author, .tl-statement-credit small, .terminal-contact-form small) { color: var(--terminal-white) !important; }
-.tl-statement-credit { position: absolute; z-index: 1; inset-inline: var(--tl-edge); inset-block-end: 2.5rem; color: var(--terminal-white); font-size: .875rem; text-align: start; }
+.tl-statement-credit { position: absolute; z-index: var(--z-local-raised); inset-inline: var(--tl-edge); inset-block-end: 2.5rem; color: var(--terminal-white); font-size: .875rem; text-align: start; }
 .tl-statement-credit a { text-decoration: underline; text-underline-offset: .15em; }
 @media (max-width: 700px) {
   /* Give credits their own row when zoom needs more than the viewport. */

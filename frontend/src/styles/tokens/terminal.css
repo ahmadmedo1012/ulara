@@ -109,7 +109,7 @@
 .terminal-button::before {
   content: '';
   position: absolute;
-  z-index: -1;
+  z-index: var(--z-behind);
   inset: 0;
   border-radius: inherit;
   background: var(--terminal-action-hover);
