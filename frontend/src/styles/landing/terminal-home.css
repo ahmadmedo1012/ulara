@@ -115,17 +115,51 @@ html:has(.terminal-home) { font-size: 100%; }
 .tl-hero-shade { background: linear-gradient(180deg, transparent 34%, color-mix(in srgb, var(--terminal-petrol) 24%, transparent) 56%, color-mix(in srgb, var(--terminal-petrol) 93%, transparent) 100%); }
 .tl-hero-coordinate { position: absolute; display: flex; inline-size: calc(100% - 2 * var(--tl-edge)); justify-content: space-between; inset: calc(46px + 78px + 2.5rem) var(--tl-edge) auto; color: var(--terminal-lime); font-size: .64rem; }
 .tl-hero-coordinate > span { padding: 3px 6px; border-radius: 4px; background: color-mix(in srgb, var(--terminal-petrol) 86%, transparent); }
-.tl-hero-titles { position: absolute; inset-inline: 0; inset-block-end: clamp(90px, 12vh, 122px); display: grid; justify-items: center; text-align: center; }
+.tl-hero-overlay { position: absolute; inset: auto 0 25px; display: grid; gap: clamp(.85rem, 3.3vh, 2.35rem); }
+.tl-hero-titles { position: relative; display: grid; justify-items: center; text-align: center; }
 .tl-hero-card { grid-area: 1 / 1; align-self: end; display: grid; justify-items: center; gap: var(--sp-3); max-inline-size: 57rem; opacity: 0; pointer-events: none; }
 .tl-hero-card:has(.tl-hero-line[data-active='true']) { opacity: 1; }
-.tl-hero-line { font-size: clamp(2.05rem, 4.4vw, 4.45rem); font-weight: 400; line-height: 1.16; text-wrap: balance; }
+.tl-hero-line { font-size: clamp(2.05rem, 4.4vw, 4.45rem); font-weight: 400; line-height: 1.35; text-wrap: balance; }
 .tl-hero-plate { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--terminal-lime); font-size: var(--fs-sm); }
 .tl-hero-plate bdi { padding-inline-end: var(--sp-2); border-inline-end: 1px solid currentColor; }
-.tl-hero-detail { max-inline-size: 37rem; color: var(--terminal-white); font-size: clamp(.9rem, 1.4vw, 1.125rem); text-wrap: balance; }
-.tl-explore { position: absolute; inset-block-end: 25px; inset-inline: 0; margin-inline: auto; inline-size: max-content; display: flex; flex-direction: column; align-items: center; gap: .39rem; padding: .4rem .75rem; color: var(--terminal-white); }
-.tl-explore svg { display: none; }
-.tl-explore-bar { position: relative; inline-size: 1px; block-size: 25px; background: color-mix(in srgb, var(--terminal-white) 33.33%, transparent); }
-.tl-explore-bar i { position: absolute; inset: 0; background: var(--terminal-lime); transform-origin: top; transform: scaleY(max(.16, var(--terminal-progress))); }
+.tl-hero-card[data-terminal-hero-card='0'] .tl-hero-plate { font-weight: 600; }
+.tl-hero-detail { max-inline-size: 41ch; color: var(--terminal-white); font-size: clamp(.95rem, 1.5vw, 1.2rem); text-wrap: balance; }
+/* The chapter rail is a small, stable surface, never part of the scrubbed art. */
+.tl-hero-controls {
+  --tl-hero-rule: color-mix(in srgb, var(--terminal-white) 30%, transparent);
+  margin-inline: var(--tl-edge);
+  justify-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+.tl-hero-index { display: flex; gap: var(--sp-1); }
+.tl-hero-index button, .terminal-home .tl-explore {
+  min-block-size: 44px;
+  display: inline-flex;
+  gap: var(--sp-2);
+  justify-content: center;
+  align-items: center;
+  padding-inline: var(--sp-3);
+  border: 1px solid var(--tl-hero-rule);
+  border-radius: var(--terminal-radius-control);
+  background: color-mix(in srgb, var(--terminal-petrol) 88%, transparent);
+  color: var(--terminal-white);
+  font-size: .875rem;
+  text-decoration: none;
+}
+.tl-hero-index button { min-inline-size: 44px; }
+.tl-hero-index bdi { color: var(--terminal-lime); }
+.tl-hero-index button:is([aria-current='step'], :focus-visible) { border-color: var(--terminal-lime); }
+.tl-hero-index button[aria-current='step'] { background: color-mix(in srgb, var(--terminal-petrol) 84%, var(--terminal-lime)); }
+.tl-explore svg { flex: none; }
+@media (hover: hover) and (pointer: fine) {
+  .tl-hero-index button:hover, .terminal-home .tl-explore:hover { border-color: var(--terminal-lime); }
+}
+@media (forced-colors: active) {
+  .tl-hero-index button[aria-current='step'] { border-color: Highlight; }
+}
 
 /* The architectural seam is one shared original curve, with its fill keyed to the incoming band. */
 .tl-slot { position: relative; }
@@ -316,6 +350,7 @@ html:has(.terminal-home) { font-size: 100%; }
   .tl-topnav, .tl-header-actions { display: none; }
   .tl-menu-trigger, .tl-header .tl-mobile-cta { display: inline-flex; }
   .tl-hero-coordinate { inset-block-start: calc(33px + 64px + 26px); }
+  .tl-hero-index button span { display: none; }
   .tl-entry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tl-footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tl-footer-brand { grid-column: 1 / -1; margin-block-end: 1rem; }
@@ -329,10 +364,10 @@ html:has(.terminal-home) { font-size: 100%; }
   .tl-footer-fine-links a { display: inline-flex; align-items: center; min-block-size: 44px; }
   .tl-hero-coordinate { display: none; }
   .tl-hero { min-block-size: 360svh; }
-  .tl-hero-titles { inset-block-end: 86px; }
+  .tl-hero-overlay { inset-block-end: 20px; gap: var(--sp-3); }
   .tl-hero-card { gap: var(--sp-2); }
-  .tl-hero-line { font-size: clamp(1.82rem, 8.65vw, 3.375rem); line-height: 1.2; }
-  .tl-explore { inset-block-end: 20px; }
+  .tl-hero-line { font-size: clamp(1.82rem, 8.65vw, 3.375rem); }
+  .tl-hero-index button, .terminal-home .tl-explore { padding-inline: var(--sp-2); }
   .tl-notch { block-size: 24px; }
   .tl-entry-grid, .tl-feature-layout { grid-template-columns: 1fr; }
   .tl-entry-copy { min-block-size: 0; }
@@ -349,12 +384,13 @@ html:has(.terminal-home) { font-size: 100%; }
   .terminal-home *, .terminal-home *::before, .terminal-home *::after { transition: none; }
   .tl-hero { min-block-size: 0; }
   .tl-hero-stage { position: relative; block-size: auto; min-block-size: 100svh; gap: var(--sp-5); padding-block: clamp(7rem, 24svh, 13rem) var(--sp-5); align-content: end; }
-  .tl-hero-titles { position: relative; inset: auto; gap: var(--sp-5); }
+  .tl-hero-overlay { position: relative; inset: auto; gap: var(--sp-5); }
+  .tl-hero-titles { gap: var(--sp-5); }
   .tl-hero-shade { background: linear-gradient(180deg, transparent 4%, color-mix(in srgb, var(--terminal-petrol) 76%, transparent) 24%, color-mix(in srgb, var(--terminal-petrol) 92%, transparent) 100%); }
   .tl-hero-card { grid-area: auto; opacity: 1; }
   .tl-hero-card + .tl-hero-card { border-block-start: 1px solid var(--terminal-hairline); padding-block-start: var(--sp-5); }
   .tl-hero-line { font-size: clamp(1.65rem, 5.6vw, 2.625rem); }
-  .tl-explore { position: relative; inset: auto; }
+  .tl-hero-index { display: none; }
 }
 
 /* Keep in sync with TERMINAL_FEATURE_STAGE_MEDIA in r453/motion/timing.ts. */
@@ -368,11 +404,9 @@ html:has(.terminal-home) { font-size: 100%; }
 @media (max-height: 540px) and (orientation: landscape) {
   .tl-header { inset-block-start: 12px; min-block-size: 60px; }
   .tl-hero-coordinate { display: none; }
-  .tl-hero-titles { inset-block-end: 61px; }
+  .tl-hero-overlay { inset-block-end: 6px; gap: var(--sp-2); }
   .tl-hero-card { gap: var(--sp-1); }
   .tl-hero-line { font-size: clamp(1.55rem, 6.5vh, 2.5rem); }
-  .tl-explore { inset-block-end: 6px; }
-  .tl-explore-bar { block-size: 14px; }
 }
 @media (forced-colors: active) {
   .terminal-home :where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible { outline-color: Highlight; }
@@ -395,5 +429,5 @@ html:has(.terminal-home) { font-size: 100%; }
 }
 
 @media (max-height: 540px) and (orientation: landscape) and (prefers-reduced-motion: reduce) {
-  .tl-hero-titles, .tl-explore { inset: auto; }
+  .tl-hero-overlay { inset: auto; }
 }

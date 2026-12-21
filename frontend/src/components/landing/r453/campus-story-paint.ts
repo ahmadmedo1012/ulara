@@ -100,7 +100,7 @@ export function paintUniversityStory(ctx: CanvasRenderingContext2D, w: number, h
   const planX = centre + (compact ? -w * .194 * open : 0);
   const planWidth = Math.min(compact ? w * .5 : narrow ? w - 28 : w * .68, 1010);
   const top = still ? 8 : compact ? h * .29 : Math.max(narrow ? 115 : 177, h * .202);
-  const bottom = still ? h - 9 : compact ? h * .92 : h * (short ? .685 : narrow ? .692 : .694);
+  const bottom = still ? h - 9 : compact ? h * .92 : h * (short ? .685 : narrow ? .692 : .632);
   const depth = bottom - top;
   const left = planX - planWidth / 2, right = planX + planWidth / 2;
   const sectionY = top + depth * .26;
@@ -198,9 +198,9 @@ export function paintUniversityStory(ctx: CanvasRenderingContext2D, w: number, h
       line([[x, baseline - 4], [x, baseline + 4]], i === 4 ? LIME : PAPER);
       if (i === 4) return;
       tile(x, hierarchyY, tw, th);
-      glyph(mark, x, hierarchyY - (narrow ? 15 : 19), narrow ? .65 : .86, MUTED);
-      label(text, x, hierarchyY + (narrow ? 3 : 2), narrow ? 13 : 17);
-      label(code, x, hierarchyY + (narrow ? 19 : 23), narrow ? 8 : 10, true, MUTED);
+      glyph(mark, x, hierarchyY - (narrow ? 12 : 19), narrow ? .65 : .86, MUTED);
+      label(text, x, hierarchyY + (narrow ? 11 : 2), narrow ? 13 : 17);
+      if (!narrow) label(code, x, hierarchyY + 23, 10, true, MUTED);
     });
   }
 
@@ -218,9 +218,9 @@ export function paintUniversityStory(ctx: CanvasRenderingContext2D, w: number, h
     const alpha = ctx.globalAlpha;
     if (compactCore < 1) {
       ctx.globalAlpha = alpha * (1 - compactCore);
-      glyph('course', x, y - (narrow ? 15 : 19), narrow ? .79 : 1, LIME);
-      label('المقرّر', x, y + (narrow ? 3 : 2), narrow ? 14 : 18);
-      label('05 · CRS', x, y + (narrow ? 19 : 23), narrow ? 8 : 10, true, LIME);
+      glyph('course', x, y - (narrow ? 12 : 19), narrow ? .79 : 1, LIME);
+      label('المقرّر', x, y + (narrow ? 11 : 2), narrow ? 14 : 18);
+      if (!narrow) label('05 · CRS', x, y + 23, 10, true, LIME);
     }
     ctx.globalAlpha = alpha;
   }
@@ -230,7 +230,9 @@ export function paintUniversityStory(ctx: CanvasRenderingContext2D, w: number, h
     const titleSize = (narrow ? w < 355 ? 12 : 13 : 17) * units;
     const bodySize = (narrow ? w < 355 ? 10.5 : 11.5 : 13.5) * units;
     const techSize = (narrow ? 8 : 10) * units;
-    const fade = still ? Number(kind === 2) : ramp(p, .621, .755);
+    // Give the record and the full role diagram each a readable hold before
+    // the next chapter. The drawing is still tied only to scroll position.
+    const fade = still ? Number(kind === 2) : ramp(p, .646, .761);
     const operating = 1 - ramp(fade, .05, .62);
     const scoped = ramp(fade, .32, .97);
     const connect = still ? 1 : ramp(p, .302, .429);
@@ -303,7 +305,7 @@ export function paintUniversityStory(ctx: CanvasRenderingContext2D, w: number, h
       // boundaries. No edge continues from one scope into another scope.
       ROLES.forEach(({ text, rows, code, study }, i) => {
         const x = planX + (1 - i) * scopeWidth;
-        const draw = still ? 1 : ramp(p, .70 + i * .028, .871 + i * .032);
+        const draw = still ? 1 : ramp(p, .70 + i * .028, .832 + i * .026);
         const boundary = still ? 1 : ramp(p, .667 + i * .017, .779 + i * .018);
         if (boundary <= 0) return;
         ctx.globalAlpha = exchange * scoped * boundary;

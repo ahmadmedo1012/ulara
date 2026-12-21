@@ -24,8 +24,10 @@ export function campusFrame(p: number, portrait: boolean) {
     network,
     yaw: lerp(portrait ? .15 : .12, portrait ? .64 : .58, orbit) - network * .055 + survey * .074,
     pitch: lerp(.104, .89, tilt) + network * .075 + survey * .12,
-    framing: portrait ? lerp(43, 78, pullback) + 14 * network + survey * 3 : lerp(105, 112, pullback) + 18 * network + survey * 4,
-    camX: portrait ? lerp(.15, .50, orbit) : lerp(.50, .52, orbit),
+    // The phone starts on more of the original courtyard, rather than
+    // cropping in on one roof before the academic plan is introduced.
+    framing: portrait ? lerp(57, 78, pullback) + 14 * network + survey * 3 : lerp(105, 112, pullback) + 18 * network + survey * 4,
+    camX: portrait ? lerp(.33, .50, orbit) : lerp(.50, .52, orbit),
     camY: lerp(.55, .469, tilt) + network * (portrait ? -.018 : .04),
   };
 }
