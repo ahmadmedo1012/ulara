@@ -6,6 +6,9 @@
  * spinning up Playwright.
  */
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { detectDrift, groupByKind, type DriftFinding } from '../../tests/audit/drift';
 import { DEFAULT_BUDGET } from '../../tests/audit/inventory-types';
 import type {
@@ -160,6 +163,23 @@ describe('detectDrift', () => {
       ]),
     );
     expect(findings).toEqual([]);
+  });
+
+  it('recognizes the live Terminal press token but still flags off-token durations', () => {
+    const here = path.dirname(fileURLToPath(import.meta.url));
+    const css = readFileSync(path.resolve(here, '../../src/styles/tokens/tokens.css'), 'utf8');
+    const source = css.match(/^\s*--motion-duration-terminal-press:\s*(\d+)ms;/m);
+    expect(source).not.toBeNull();
+    const durationMs = Number(source![1]);
+    const findings = detectDrift(inventory([emptyCapture({
+      motionTreatments: [
+        { selector: 'a.nav-item', durationMs, easing: 'ease' },
+        { selector: '.off-token', durationMs: 239, easing: 'ease' },
+      ],
+    })]));
+    expect(findings).toEqual([expect.objectContaining({
+      kind: 'ad-hoc-motion-duration', detail: '.off-token: 239ms',
+    })]);
   });
 
   it('flags body text below 4.5 contrast ratio', () => {

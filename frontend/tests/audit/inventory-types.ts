@@ -298,4 +298,9 @@ export const KNOWN_DURATIONS_MS: ReadonlyArray<number> = [
   // — drift/sway/rise loops + auth drift). Ad-hoc literals still
   // flag; only the authored token values join.
   375, 570, 600, 360, 900, 9_500, 11_000, 12_500, 9_000, 14_000,
+  // Terminal's existing --motion-duration-terminal-press in tokens.css
+  // is the resolved time for the shell's nav and control transitions.
+  // Accept this canonical runtime value; the source gate still rejects
+  // raw duration literals in consumer styles.
+  240,
 ];
