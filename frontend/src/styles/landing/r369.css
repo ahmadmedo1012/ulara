@@ -407,7 +407,13 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 
   .w369-nav-links { display: none; }
   .w369-nav-burger { display: inline-flex; margin-inline-start: auto; }
+  .p369-nav .w369-mobile-menu { display: flex; }
   .w369-nav .w369-btn { white-space: nowrap; }
+}
+
+@media (900px < width <= 1100px) {
+  /* These actions already have visible seats in the header at this width. */
+  .p369-nav .w369-mobile-menu :is(.w369-mobile-theme, .w369-mobile-cta) { display: none; }
 }
 
 @media (max-width: 900px) {
@@ -415,7 +421,6 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   .w369-nav-links,
   .w369-nav-actions { display: none; }
   .w369-nav-burger { display: inline-flex; margin-inline-start: auto; }
-  .w369-mobile-menu { display: flex; }
 }
 
 /* ── hero ─────────────────────────────────────────────────────────── */
