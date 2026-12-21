@@ -33,6 +33,20 @@ interface Transform {
 }
 
 
+/** Connectivity for adjacent rows of vertices, including the duplicate seam vertex. */
+function closedRingIndices(ringGaps: number, segments: number): number[] {
+  const indices: number[] = [];
+  const stride = segments + 1;
+  for (let j = 0; j < ringGaps; j += 1) {
+    for (let i = 0; i < segments; i += 1) {
+      const a = j * stride + i;
+      const b = a + stride;
+      indices.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  }
+  return indices;
+}
+
 /** Revolve a [radius, y] profile around the Y axis (closed top/bottom rings). */
 function lathe(profile: ReadonlyArray<readonly [number, number]>, segments = 32): Mesh {
   if (profile.length < 2) throw new Error('lathe needs at least two profile points');
@@ -60,15 +74,7 @@ function lathe(profile: ReadonlyArray<readonly [number, number]>, segments = 32)
     }
   }
 
-  const indices: number[] = [];
-  const stride = segments + 1;
-  for (let j = 0; j < rings - 1; j += 1) {
-    for (let i = 0; i < segments; i += 1) {
-      const a = j * stride + i;
-      const b = a + stride;
-      indices.push(a, b, a + 1, a + 1, b, b + 1);
-    }
-  }
+  const indices = closedRingIndices(rings - 1, segments);
   return finalize(positions, normals, uvs, indices);
 }
 
@@ -92,15 +98,7 @@ function sphere(radius: number, rings = 16, segments = 24): Mesh {
       uvs.push(u, 1 - v);
     }
   }
-  const indices: number[] = [];
-  const stride = segments + 1;
-  for (let j = 0; j < rings; j += 1) {
-    for (let i = 0; i < segments; i += 1) {
-      const a = j * stride + i;
-      const b = a + stride;
-      indices.push(a, b, a + 1, a + 1, b, b + 1);
-    }
-  }
+  const indices = closedRingIndices(rings, segments);
   return finalize(positions, normals, uvs, indices);
 }
 

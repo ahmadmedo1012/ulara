@@ -17,6 +17,7 @@ import { characterMesh, type Mesh } from './geometry';
 import { characterForRole } from './characters';
 import { fallbackPalette, type InkPalette, type Rgb } from './palette';
 import { exposeInkPerfProbe, inkPerf } from './perf';
+import { sizeRenderTargetTexture } from './renderTarget';
 import type { InkTextureId } from './textures';
 import type { ExperienceRole } from './types';
 
@@ -173,12 +174,7 @@ export class InkScene {
     const gl = this.gl;
     this.width = Math.max(1, Math.floor(width));
     this.height = Math.max(1, Math.floor(height));
-    gl.bindTexture(gl.TEXTURE_2D, this.sceneTexture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.width, this.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    sizeRenderTargetTexture(gl, this.sceneTexture, gl.RGBA, this.width, this.height);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.framebuffer);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.sceneTexture, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
