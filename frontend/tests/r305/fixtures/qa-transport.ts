@@ -72,6 +72,24 @@ export const STUDENT_USER: FixtureUser = {
   scopeFacultyId: null,
 };
 
+/** The signed-in QA Student has one active test institution, assigned by the mock server. */
+function qaInstitutionContext(user: FixtureUser) {
+  if (user.id !== STUDENT_USER.id) return {};
+  const institution = { id: 'ins_qa_student', name: 'مساحة الاختبار', nameEn: null, slug: 'qa-student' };
+  return {
+    currentInstitution: institution,
+    membershipRole: user.role,
+    memberships: [{
+      institutionId: institution.id,
+      name: institution.name,
+      nameEn: institution.nameEn,
+      slug: institution.slug,
+      role: user.role,
+      isActive: true,
+    }],
+  };
+}
+
 /** Credentials the dynamic login endpoint accepts (backend seed twin). */
 export const VALID_LOGIN = { email: STUDENT_USER.email, password: TEST_PASSWORD } as const;
 export const WRONG_LOGIN = { email: STUDENT_USER.email, password: 'wrong-password' } as const;
@@ -352,7 +370,7 @@ async function handleLogin(route: Route, session: { user: FixtureUser | null }):
   }
   if (body.email === VALID_LOGIN.email && body.password === VALID_LOGIN.password) {
     session.user = STUDENT_USER;
-    await fulfillJson(route, 200, ok({ user: STUDENT_USER, accessToken: 'qa-token-student' }));
+    await fulfillJson(route, 200, ok({ user: { ...STUDENT_USER, ...qaInstitutionContext(STUDENT_USER) }, accessToken: 'qa-token-student' }));
     return;
   }
   await fulfillJson(route, 401, fail('INVALID_CREDENTIALS', LOGIN_FAILED_MESSAGE));
@@ -404,14 +422,19 @@ export async function installQaApi(
     }
     if (method === 'GET' && url.pathname.endsWith('/auth/me')) {
       if (session.user) {
-        await fulfillJson(route, 200, ok(meProfile(session.user)));
+        await fulfillJson(route, 200, ok({ ...meProfile(session.user), ...qaInstitutionContext(session.user) }));
       } else {
         await fulfillJson(route, 401, fail('UNAUTHENTICATED', 'جلسة غير صالحة'));
       }
       return;
     }
     if (method === 'POST' && url.pathname.endsWith('/auth/refresh')) {
-      await fulfillJson(route, 401, fail('SESSION_EXPIRED', 'انتهت صلاحية الجلسة'));
+      // The QA session is a mock-server fact, never recovered from storage.
+      if (session.user) {
+        await fulfillJson(route, 200, ok({ user: { ...session.user, ...qaInstitutionContext(session.user) }, accessToken: 'qa-token-student' }));
+      } else {
+        await fulfillJson(route, 401, fail('SESSION_EXPIRED', 'انتهت صلاحية الجلسة'));
+      }
       return;
     }
 
@@ -471,8 +494,8 @@ export async function installQaApi(
  * it for `ula-auth` (stores/auth.store.ts — safeSessionStorage
  * JSON.stringify's { state, version }).
  */
-export function authStorageJson(user: FixtureUser, token: string): string {
-  return JSON.stringify({ state: { user, accessToken: token }, version: 0 });
+export function authStorageJson(user: FixtureUser): string {
+  return JSON.stringify({ state: { user }, version: 2 });
 }
 
 /** localStorage payload for `ulara-theme` (theme.store.ts v2). */
@@ -490,9 +513,9 @@ export function themeStorageJson(mode: 'light' | 'dark'): string {
 export async function seedQaSession(
   target: BrowserContext | Page,
   user: FixtureUser | null,
-  opts: { token?: string; theme?: 'light' | 'dark' } = {},
+  opts: { theme?: 'light' | 'dark' } = {},
 ): Promise<void> {
-  const authJson = user ? authStorageJson(user, opts.token ?? 'qa-token-student') : null;
+  const authJson = user ? authStorageJson(user) : null;
   const themeJson = opts.theme ? themeStorageJson(opts.theme) : null;
   await target.addInitScript(
     ([auth, theme]) => {
