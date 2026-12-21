@@ -28,7 +28,9 @@ inside your own `src/features/<area>/components.tsx`.
 7. **Honesty:** preserve «محاكاة» badges (`SimulatedBadge`) and «قيد التطوير» disclosures exactly where
    the web app has them. Never claim a feature works if the API says otherwise. Show the AI provider
    badge verbatim (`local` → disclose template composer).
-8. **Touch floors:** ≥44px on all pressables; use `Card onPress`/`LedgerRow onPress`/`Button`/`IconButton`.
+8. **Touch floors:** at least 48 × 48 React Native layout units (`touchFloor`): dp on Android,
+   points on iOS. Use `Card onPress`/`LedgerRow onPress`/`Button`/`IconButton`. Keep the physical target
+   when using smaller typography or a small icon; do not use overlapping `hitSlop` to meet the floor.
 9. **Accessibility:** every pressable has `accessibilityRole` + `accessibilityLabel`; images have labels.
 10. **Colors:** ONLY via `usePalette()`/`useTheme()`/`useStatusTones()`. NEVER hardcode hex except
     documented brand constants. Status mapping: PRESENT=mint, LATE=yellow, ABSENT=rose, EXCUSED=sky;
@@ -56,8 +58,12 @@ inside your own `src/features/<area>/components.tsx`.
 - `T variant weight color align` — text (variants: display h1 h2 h3 h4 bodyLg body sm xs mono monoSm).
 - `Screen scroll padded` — page frame (auto safe areas); `FormScreen` for auth-style centered layouts.
 - `PageHeader title kicker mono compact right` — page title bar; `SectionBar index title action` — [01] sections.
-- `Button label kind onPress loading disabled small icon` — kinds: primary charcoal / accent orange / ghost hairline / danger.
-- `IconButton children onPress label tone` — 44px square icon pressable.
+- `Button label kind onPress loading disabled small icon` — `primary` and `accent` are compatible
+  names for the same Lime action and Petrol foreground in both themes. `ghost` uses a quiet surface
+  and hairline, `plain` a transparent resting surface and hairline, and `danger` the destructive tone.
+  `small` reduces the text size, not the 48-unit minimum height.
+- `IconButton children onPress label accessibilityLabel style disabled` — defaults to a 48 × 48
+  layout box. Supply `label` or `accessibilityLabel`, and do not shrink that box with `style`.
 - `Card onPress style` + `Hairline` + `Badge label tone` + `SimulatedBadge` + `Sheet` + `ConfirmDialog` + `OptionSheet`.
 - `Field label value onChangeText error hint` + `SecretField` + `SelectField` (opens OptionSheet) + `SearchBar` + `Segmented`.
 - `StatLine label value hint tone` + `KpiCard label value suffix tone` + `ProgressBar ratio accent label` + `Avatar initials color size`.

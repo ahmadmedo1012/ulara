@@ -1137,7 +1137,7 @@ const DOUBLE_TAP_MS = 320;
  * (ink = .text, glyph = .primaryFg) instead of the user's theme — the
  * play/pause accent stays the theme accent (the ONE orange).
  */
-function VideoStage({
+export function VideoStage({
   player,
   durationSec,
   cues,
@@ -1330,8 +1330,14 @@ function VideoStage({
         </View>
       ) : null}
 
-      {/* The controls chrome */}
-      <Animated.View pointerEvents={chromeVisible ? "auto" : "none"} style={[styles.chrome, chromeStyle]}>
+      {/* Pointer input and assistive focus must follow the same state. The reveal button stays outside. */}
+      <Animated.View
+        testID="lecture-player-chrome"
+        pointerEvents={chromeVisible ? "auto" : "none"}
+        accessibilityElementsHidden={!chromeVisible}
+        importantForAccessibility={chromeVisible ? "auto" : "no-hide-descendants"}
+        style={[styles.chrome, chromeStyle]}
+      >
         {/* scrim + content stacked (opacity on the scrim only) */}
         <View style={[StyleSheet.absoluteFill, { backgroundColor: stage.text, opacity: 0.82 }]} />
         <View style={{ gap: sp[6], paddingTop: sp[8] }}>
