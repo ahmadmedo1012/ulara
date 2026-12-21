@@ -228,7 +228,7 @@ export default function StudentCoursesPage() {
       <PageHeader icon={BookOpen}
         eyebrow="التعلّم الجامعي"
         title="مقرّراتي الدراسية"
-        description="جميع المقرّرات التي سجّلت فيها هذا الفصل، مع تقدّمك في كل واحد منها."
+        description="تسجيلاتك في المقرّرات، مع تقدّمك في كل مقرّر."
       />
 
       {(data?.length ?? 0) > 1 && (
@@ -264,7 +264,7 @@ export default function StudentCoursesPage() {
         )}
         {!isError && !data?.length && !isPending && (
           <div className="sg-pad-in">
-            <EmptyState illustration="empty-courses" icon={BookOpen} title="لم تسجّل في أي مقرّر بعد" description="تواصل مع المسجل العام لإكمال تسجيل مقرّرات الفصل. ستظهر هنا فور اعتمادها." />
+            <EmptyState illustration="empty-courses" icon={BookOpen} title="لم تسجّل في أي مقرّر بعد" description="تواصل مع المسجّل العام لإكمال التسجيل. ستظهر مقرّراتك هنا فور اعتمادها." />
           </div>
         )}
         {!isError && ((data?.length ?? 0) > 0 || isPending) && (
@@ -293,7 +293,7 @@ export default function StudentCoursesPage() {
       <KpiBand
         items={[
           {
-            label: 'مقرّرات مسجَّلة هذا الفصل',
+            label: 'مقرّرات مسجَّلة',
             value: data?.length ?? 0,
             empty: isPending || isError,
           },

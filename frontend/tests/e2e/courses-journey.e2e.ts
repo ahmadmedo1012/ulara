@@ -17,7 +17,9 @@ test.describe('رحلة المقرّرات', () => {
     await page.goto('/student/courses');
     // usePageTitle: «<السياق> · أُلارا».
     await expect(page).toHaveTitle('مقرّراتي الدراسية · أُلارا');
-    const enrolled = page.locator('.sg-kpi').filter({ hasText: 'مقرّرات مسجَّلة هذا الفصل' });
+    const enrolled = page.locator('.sg-kpi').filter({
+      has: page.getByText('مقرّرات مسجَّلة', { exact: true }),
+    });
     await expect(enrolled.locator('.sg-kpi-value')).toHaveText(/^[2٢]$/);
     const cardRow = page.getByRole('row').filter({ hasText: 'مقدمة في الخوارزميات' });
     const card = cardRow.getByRole('link', { name: 'مقدمة في الخوارزميات' });
