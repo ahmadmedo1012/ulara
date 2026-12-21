@@ -46,9 +46,9 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await page.evaluate(() => document.fonts.ready.then(() => true));
     await expect(hero.getByRole('heading', { level: 1 })).toHaveText(titles[2]);
     await expect(hero.locator('#tl-hero-description li')).toHaveCount(3);
-    // The new beats fit inside the existing sticky runway.
+    // The reading runway grows by half a viewport without adding a fourth act.
     const runway = await hero.evaluate((element) => (element.clientHeight - innerHeight) / innerHeight);
-    expect(runway).toBeCloseTo(viewport.width < 768 ? 3.5 : 3.95, 1);
+    expect(runway).toBeCloseTo(viewport.width < 768 ? 4 : 4.45, 1);
     const mobile = viewport.width < 640;
     const canvas = hero.locator('[data-terminal-campus-scene="scroll"]');
     expect(await canvas.evaluate((element: HTMLCanvasElement) => element.width / element.clientWidth))

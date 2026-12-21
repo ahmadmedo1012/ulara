@@ -108,7 +108,16 @@ html:has(.terminal-home) { font-size: 100%; }
 .tl-menu-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block-start: 2rem; }
 
 /* Native sticky stage. Clip only the artwork, not the stage or its ancestors. */
-.tl-hero { min-block-size: 390svh; position: relative; --terminal-progress: 0; }
+.tl-hero { position: relative; --terminal-progress: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .terminal-home .tl-hero[data-terminal-hero] { min-block-size: 545svh; }
+  @media (max-width: 767px) {
+    .terminal-home .tl-hero[data-terminal-hero] { min-block-size: 500svh; }
+  }
+  @media (max-height: 540px) and (orientation: landscape) {
+    .terminal-home .tl-hero[data-terminal-hero] { min-block-size: 520svh; }
+  }
+}
 .tl-hero-stage { position: sticky; inset-block-start: 0; block-size: 100svh; isolation: isolate; display: grid; }
 .tl-hero-art, .tl-hero-shade { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
 .tl-hero-art > :is(svg, picture, canvas, img, video), .tl-hero-art picture img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
@@ -123,10 +132,23 @@ html:has(.terminal-home) { font-size: 100%; }
 .tl-hero-plate { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--terminal-lime); font-size: var(--fs-sm); }
 .tl-hero-plate bdi { padding-inline-end: var(--sp-2); border-inline-end: 1px solid currentColor; }
 .tl-hero-card[data-terminal-hero-card='0'] .tl-hero-plate { font-weight: 600; }
-.tl-hero-detail { max-inline-size: 41ch; color: var(--terminal-white); font-size: clamp(.95rem, 1.5vw, 1.2rem); text-wrap: balance; }
+.tl-hero-beat { display: grid; justify-items: center; gap: var(--sp-1); }
+.tl-hero-beat-label, .tl-hero-flow { color: var(--terminal-lime); font-size: var(--fs-xs); font-weight: 600; }
+.tl-hero-flow { display: none; }
+.tl-hero-detail { max-inline-size: 45ch; color: var(--terminal-white); font-size: clamp(.95rem, 1.5vw, 1.2rem); text-wrap: balance; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-terminal-hero-ready] .tl-hero-card:has([data-active='true']) .tl-hero-beat {
+    animation: tl-hero-beat-in var(--motion-duration-terminal-media) var(--terminal-motion-enter) both;
+  }
+}
+@keyframes tl-hero-beat-in {
+  from { opacity: .88; transform: translateY(var(--life-rise-sm)); }
+  to { opacity: 1; transform: translateY(0); }
+}
 /* The chapter rail is a small, stable surface, never part of the scrubbed art. */
 .tl-hero-controls {
   --tl-hero-rule: color-mix(in srgb, var(--terminal-white) 30%, transparent);
+  position: relative;
   margin-inline: var(--tl-edge);
   justify-self: center;
   display: flex;
@@ -135,6 +157,25 @@ html:has(.terminal-home) { font-size: 100%; }
   gap: var(--sp-2);
 }
 .tl-hero-index { display: flex; gap: var(--sp-1); }
+.tl-hero-runway {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(100% + var(--sp-1));
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-1);
+}
+.tl-hero-runway span { block-size: var(--sp-1); background: var(--tl-hero-rule); overflow: clip; }
+.tl-hero-runway span::after {
+  content: '';
+  display: block;
+  block-size: 100%;
+  background: var(--terminal-lime);
+  transform-origin: right center;
+  transform: scaleX(clamp(0, calc(3 * var(--terminal-progress) - var(--tl-hero-runway-stop, 0)), 1));
+}
+.tl-hero-runway span:nth-child(2) { --tl-hero-runway-stop: 1; }
+.tl-hero-runway span:nth-child(3) { --tl-hero-runway-stop: 2; }
 .tl-hero-index button, .terminal-home .tl-explore {
   min-block-size: 44px;
   display: inline-flex;
@@ -159,6 +200,8 @@ html:has(.terminal-home) { font-size: 100%; }
 }
 @media (forced-colors: active) {
   .tl-hero-index button[aria-current='step'] { border-color: Highlight; }
+  .tl-hero-runway span { background: GrayText; forced-color-adjust: none; }
+  .tl-hero-runway span::after { background: Highlight; }
 }
 
 /* The architectural seam is one shared original curve, with its fill keyed to the incoming band. */
@@ -363,9 +406,8 @@ html:has(.terminal-home) { font-size: 100%; }
   .tl-footer-grid nav a, .tl-footer-fine-links a { min-inline-size: 44px; }
   .tl-footer-fine-links a { display: inline-flex; align-items: center; min-block-size: 44px; }
   .tl-hero-coordinate { display: none; }
-  .tl-hero { min-block-size: 360svh; }
   .tl-hero-overlay { inset-block-end: 20px; gap: var(--sp-3); }
-  .tl-hero-card { gap: var(--sp-2); }
+  .tl-hero-card { gap: var(--sp-1); }
   .tl-hero-line { font-size: clamp(1.82rem, 8.65vw, 3.375rem); }
   .tl-hero-index button, .terminal-home .tl-explore { padding-inline: var(--sp-2); }
   .tl-notch { block-size: 24px; }
@@ -390,7 +432,8 @@ html:has(.terminal-home) { font-size: 100%; }
   .tl-hero-card { grid-area: auto; opacity: 1; }
   .tl-hero-card + .tl-hero-card { border-block-start: 1px solid var(--terminal-hairline); padding-block-start: var(--sp-5); }
   .tl-hero-line { font-size: clamp(1.65rem, 5.6vw, 2.625rem); }
-  .tl-hero-index { display: none; }
+  .tl-hero-index, .tl-hero-runway, .tl-hero-beat-label { display: none; }
+  .tl-hero-flow { display: block; }
 }
 
 /* Keep in sync with TERMINAL_FEATURE_STAGE_MEDIA in r453/motion/timing.ts. */
@@ -404,7 +447,8 @@ html:has(.terminal-home) { font-size: 100%; }
 @media (max-height: 540px) and (orientation: landscape) {
   .tl-header { inset-block-start: 12px; min-block-size: 60px; }
   .tl-hero-coordinate { display: none; }
-  .tl-hero-overlay { inset-block-end: 6px; gap: var(--sp-2); }
+  .tl-hero-overlay { inset-block-end: var(--sp-3); gap: var(--sp-2); }
+  .tl-hero-runway { inset-block-start: auto; inset-block-end: calc(100% + var(--sp-1)); }
   .tl-hero-card { gap: var(--sp-1); }
   .tl-hero-line { font-size: clamp(1.55rem, 6.5vh, 2.5rem); }
 }
