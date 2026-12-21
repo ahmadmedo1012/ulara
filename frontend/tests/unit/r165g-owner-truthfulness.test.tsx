@@ -18,8 +18,8 @@
  * [P2] «تنبيهات مفتوحة» on the alerts board read the TRUNCATED array
  * length (list capped at take:50). The backend now ships a meta block
  * with the REAL totals; these pins prove the KPI strip reads the meta
- * fields, not alerts.length — and degrades to the visible rows (the
- * previous behavior) when an older payload carries no meta.
+ * fields, not alerts.length. An older payload without meta can only
+ * support a labeled preview, not global counts.
  *
  * Harness: the OwnerPages-6A10-pins / r164i pattern — lib/api mocked
  * (page-level queries read res.data, unwrap'd hooks read
@@ -28,7 +28,7 @@
  * byFeature is empty).
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
@@ -120,11 +120,12 @@ function resetFixtures() {
 
 function renderPage(ui: ReactElement) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  render(
     <QueryClientProvider client={client}>
       <MemoryRouter>{ui}</MemoryRouter>
     </QueryClientProvider>,
   );
+  return client;
 }
 
 beforeEach(() => {
@@ -216,7 +217,8 @@ describe('OwnerAlertsPage — KPI reads meta, not the capped list (r165g)', () =
    * label's counted figure — in the strip's anatomy; was
    * .metric > .metric-value on the icon-tile band.) */
   const tileValue = (label: string) =>
-    screen.getByText(label).closest('.stat-cell')!.querySelector('.stat-value')!.textContent;
+    within(screen.getByRole('region', { name: 'مؤشرات التنبيهات التشغيليّة' }))
+      .getByText(label).closest('.stat-cell')!.querySelector('.stat-value')!.textContent;
 
   it('«تنبيهات مفتوحة» shows the meta total (63), not the array length (2)', async () => {
     BODIES['/owner/alerts'] = {
@@ -232,7 +234,7 @@ describe('OwnerAlertsPage — KPI reads meta, not the capped list (r165g)', () =
     expect(tileValue('تنبيهات مفتوحة')).toBe('63');
     // The same truth for the severity tiles — server counts, not the
     // two visible rows (array-derived would read 1 / 1).
-    expect(tileValue('تنبيهات حرجة')).toBe('5');
+    expect(tileValue('أولوية عالية (حرج أو خطأ)')).toBe('5');
     expect(tileValue('تحذيرات')).toBe('20');
   });
 
@@ -242,15 +244,50 @@ describe('OwnerAlertsPage — KPI reads meta, not the capped list (r165g)', () =
       meta: { total: 63, critical: 5, warning: 20 },
     };
     renderPage(<OwnerAlertsPage />);
-    expect(await screen.findAllByRole('button', { name: /حلّ التنبيه/ })).toHaveLength(2);
+    const actions = await screen.findAllByRole('button', { name: /حلّ التنبيه:/ });
+    expect(actions).toHaveLength(2);
+    expect(actions[0]).toHaveAccessibleName(/مهلة قاعدة البيانات/);
+    expect(actions[1]).toHaveAccessibleName(/خطأ غير معالَج في الخادم/);
   });
 
-  it('degrades to the visible rows for an OLD payload (no meta block) — no crash, no guess', async () => {
+  it('labels the two visible rows as a preview when meta is missing, without inventing counts', async () => {
     BODIES['/owner/alerts'] = { data: ALERTS_TWO_ROWS };
     renderPage(<OwnerAlertsPage />);
     await screen.findByText('مهلة قاعدة البيانات');
-    expect(tileValue('تنبيهات مفتوحة')).toBe('2');
-    expect(tileValue('تنبيهات حرجة')).toBe('1');
-    expect(tileValue('تحذيرات')).toBe('1');
+    expect(tileValue('تنبيهات مفتوحة')).toBe('—');
+    expect(tileValue('أولوية عالية (حرج أو خطأ)')).toBe('—');
+    expect(tileValue('تحذيرات')).toBe('—');
+    expect(screen.getByText(/التنبيهات في القائمة المعروضة/)).toHaveTextContent('التنبيهات في القائمة المعروضة: 2. العدد الإجمالي غير متاح.');
+  });
+
+  it('shows the true zero without claiming that all systems are healthy', async () => {
+    BODIES['/owner/alerts'] = { data: [], meta: { total: 0, critical: 0, warning: 0 } };
+    renderPage(<OwnerAlertsPage />);
+    expect(await screen.findByText('لا توجد تنبيهات مفتوحة')).toBeVisible();
+    expect(tileValue('تنبيهات مفتوحة')).toBe('0');
+    expect(tileValue('أولوية عالية (حرج أو خطأ)')).toBe('0');
+    expect(tileValue('تحذيرات')).toBe('0');
+    expect(screen.queryByText(/كل أنظمة المنصّة تعمل/)).not.toBeInTheDocument();
+  });
+
+  it('replaces a stale count with an unavailable state after a refetch failure', async () => {
+    BODIES['/owner/alerts'] = { data: ALERTS_TWO_ROWS, meta: { total: 63, critical: 5, warning: 20 } };
+    const client = renderPage(<OwnerAlertsPage />);
+    await screen.findByText('مهلة قاعدة البيانات');
+    expect(tileValue('تنبيهات مفتوحة')).toBe('63');
+    delete BODIES['/owner/alerts'];
+    await act(async () => { await client.refetchQueries({ queryKey: ['owner', 'alerts', 'feed'] }); });
+    expect(await screen.findAllByText('تعذّر التحديث')).toHaveLength(3);
+    expect(tileValue('تنبيهات مفتوحة')).toBe('—');
+    expect(screen.queryByText('لا توجد تنبيهات مفتوحة')).not.toBeInTheDocument();
+  });
+
+  it('does not show zero counts or a clear state when the feed fails', async () => {
+    renderPage(<OwnerAlertsPage />);
+    expect(await screen.findAllByText('تعذّر التحديث')).toHaveLength(3);
+    expect(tileValue('تنبيهات مفتوحة')).toBe('—');
+    expect(tileValue('أولوية عالية (حرج أو خطأ)')).toBe('—');
+    expect(tileValue('تحذيرات')).toBe('—');
+    expect(screen.queryByText('لا توجد تنبيهات مفتوحة')).not.toBeInTheDocument();
   });
 });

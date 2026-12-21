@@ -17,8 +17,10 @@ import { PageHeader, KpiBand, SheetSection } from '../../components/patterns';
 import { Pill } from '../../components/primitives';
 import { EmptyState, ErrorState, Skeleton } from '../../components/primitives/States';
 import { Icon } from '../../components/Icon';
+import { EvidenceDisclosure, EvidenceText } from '../../components/owner/OperationalEvidence';
 import { useFeedbackInbox, useFeedbackStatus, useClientErrors, useClientErrorReview, type FeedbackRow, type ClientErrorRow } from '../../hooks/resources/feedback';
 import { formatDate, formatNum } from '../../utils/numbers';
+import { formatDateTimeAr } from '../../lib/format';
 /* r365 (8-a): both paginated feeds ride the canonical windowed footer
  * (TablePaginationFooter — the .table-pagination grammar every other
  * paginated surface renders) replacing the hand-rolled prev/next row;
@@ -72,34 +74,48 @@ const NEXT_STATUSES: Record<FeedbackRow['status'], FeedbackRow['status'][]> = {
   dismissed: [],
 };
 
-function FeedbackRowCard({ row }: { row: FeedbackRow }) {
+function rowContext(kind: string, ordinal: number, date: string): string {
+  return `${kind} ${formatNum(ordinal)}، ${formatDateTimeAr(date)}`;
+}
+
+function consoleTimestamp(value: number): string {
+  const stamp = new Date(value);
+  return Number.isNaN(stamp.getTime()) ? String(value) : stamp.toISOString();
+}
+
+function FeedbackRowCard({ row, ordinal }: { row: FeedbackRow; ordinal: number }) {
   const status = useFeedbackStatus();
-  const [showConsole, setShowConsole] = useState(false);
+  const context = rowContext(KIND_LABELS[row.kind], ordinal, row.createdAt);
+  // Match the upload contract. Older or unexpected values remain in storage,
+  // but never cause an outbound fetch or a non-image document to be opened.
+  const screenshot = row.screenshot && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(row.screenshot)
+    ? row.screenshot : null;
   return (
-    <article className="fb-row">
+    <article className="fb-row" aria-label={context}>
       <div className="fb-row-head">
         <span className="fb-chip" data-kind={row.kind}>{KIND_LABELS[row.kind]}</span>
         <span className="fb-chip" data-status={row.status}>{STATUS_LABELS[row.status]}</span>
-        {row.route && <span className="fb-row-route ulara-break" dir="ltr">{row.route}</span>}
+        {row.route && <bdi className="fb-row-route ulara-break" dir="ltr">{row.route}</bdi>}
         <span className="fb-row-user ulara-break">
-          {row.user ? `${row.user.firstName} ${row.user.lastName} · ${row.user.role} · ` : ''}
-          {formatDate(row.createdAt, { day: 'numeric', month: 'short' })}
+          {row.user && <><bdi>{row.user.firstName} {row.user.lastName}</bdi> · </>}
+          <time dateTime={row.createdAt}>{formatDate(row.createdAt, { day: 'numeric', month: 'short' })}</time>
         </span>
       </div>
-      <p className="fb-row-note ulara-lc-3 ulara-break">{row.note}</p>
-      {row.screenshot && <img className="fb-shot" src={row.screenshot} alt="لقطة من مُبلِّغ" loading="lazy" />}
-      {(row.console?.length ?? 0) > 0 && (
-        <>
-          <button type="button" className="btn ghost sm" onClick={() => setShowConsole((v) => !v)}>
-            أخطاء لوحة التطوير ({formatNum(row.console!.length)})
-          </button>
-          {showConsole && (
-            <pre className="fb-console" dir="ltr">
-              {row.console!.map((c) => `[${new Date(c.t).toISOString()}] ${c.text}`).join('\n')}
-            </pre>
-          )}
-        </>
-      )}
+      <p className="fb-row-note fb-report-preview ulara-lc-3 ulara-break" dir="auto">{row.note}</p>
+      <EvidenceDisclosure label="عرض التقرير الكامل" context={context}>
+        <EvidenceText label="نص التقرير كما أُرسل" prose>{row.note}</EvidenceText>
+        {screenshot ? (
+          <img className="fb-shot" src={screenshot} alt="لقطة من مُبلِّغ" loading="lazy" />
+        ) : row.screenshot ? (
+          <p className="fb-row-note">لا يمكن عرض صيغة الصورة المرفقة.</p>
+        ) : null}
+        {row.userAgent && <EvidenceText label="بيانات المتصفح">{row.userAgent}</EvidenceText>}
+        {row.console && row.console.length > 0 && (
+          <EvidenceText label="سجلّ لوحة التطوير">
+            {row.console.map((c) => `[${consoleTimestamp(c.t)}] ${c.text}`).join('\n')}
+          </EvidenceText>
+        )}
+      </EvidenceDisclosure>
       {NEXT_STATUSES[row.status].length > 0 && (
         <div className="fb-status-actions">
           {NEXT_STATUSES[row.status].map((s) => (
@@ -107,6 +123,7 @@ function FeedbackRowCard({ row }: { row: FeedbackRow }) {
               key={s}
               type="button"
               className="btn ghost sm"
+              aria-label={`${STATUS_LABELS[s]}، ${context}`}
               disabled={status.isPending}
               onClick={() => status.mutate({ id: row.id, status: s })}
             >
@@ -129,69 +146,72 @@ const FILTERS: { value: FeedbackRow['status'] | null; label: string }[] = [
 
 const ERROR_KIND_LABELS: Record<ClientErrorRow['kind'], string> = {
   crash: 'انهيار',
-  js_error: 'خطأ JS',
-  unhandled_rejection: 'وعد مرفوض',
-  api_error: 'خطأ API',
-  render: 'خطأ عرض',
+  js_error: 'خطأ في التطبيق',
+  unhandled_rejection: 'عملية غير مكتملة',
+  api_error: 'خطأ في طلب الخدمة',
+  render: 'خطأ في عرض الشاشة',
 };
 
-function ClientErrorCard({ row }: { row: ClientErrorRow }) {
+// Match the structured machine prefix emitted by native sessionDiagnostics
+// only in the api_error channel. The client report describes an event, not
+// a verified incident or a server-assigned severity.
+function clientDiagnosticTitle(row: ClientErrorRow): string | null {
+  if (row.kind !== 'api_error') return null;
+  const match = /^(SESSION_LOGOUT|SESSION_KEPT|SESSION_HYDRATE|QUEUE_DIAGNOSTIC) reason=([a-z_0-9]+)(?: status=\d+)?(?: count=\d+)?(?: source=[a-z_0-9-]+)?$/.exec(row.message);
+  switch (match?.[1]) {
+    case 'SESSION_LOGOUT': return match[2] === 'user_initiated' ? 'تسجيل خروج بطلب المستخدم' : 'انتهاء الجلسة';
+    case 'SESSION_KEPT': return 'تعذّر التحقّق من الجلسة مؤقتًا؛ لم يُسجَّل خروج';
+    case 'SESSION_HYDRATE': return 'حدث أثناء استعادة الجلسة';
+    case 'QUEUE_DIAGNOSTIC': return 'سجلّ تشخيص قائمة العمليات المؤجّلة';
+    default: return null;
+  }
+}
+
+function ClientErrorCard({ row, ordinal }: { row: ClientErrorRow; ordinal: number }) {
   const review = useClientErrorReview();
-  const [showStack, setShowStack] = useState(false);
   const crumbs = row.breadcrumbs?.rows ?? [];
+  const diagnosticTitle = clientDiagnosticTitle(row);
+  const kindLabel = diagnosticTitle ? 'حدث تشخيصي' : ERROR_KIND_LABELS[row.kind];
+  const context = rowContext(kindLabel, ordinal, row.createdAt);
+  const reviewLabel = row.reviewedAt ? 'إرجاع كجديد' : 'علّم كمراجَع';
   return (
-    <article className="fb-row" data-reviewed={row.reviewedAt ? 'yes' : 'no'}>
+    <article className="fb-row" data-reviewed={row.reviewedAt ? 'yes' : 'no'} aria-label={context}>
       <div className="fb-row-head">
-        <span className="fb-chip" data-kind={row.kind === 'crash' ? 'BUG' : 'IDEA'}>{ERROR_KIND_LABELS[row.kind]}</span>
-        {row.reviewedAt ? (
-          <span className="fb-chip" data-status="fixed">مُراجَع</span>
-        ) : (
-          <span className="fb-chip" data-status="open">جديد</span>
-        )}
-        {row.route && <span className="fb-row-route ulara-break" dir="ltr">{row.route}</span>}
-        <span className="fb-row-user" dir="auto">
-          {row.user ? `${row.user.firstName} ${row.user.lastName} · ` : 'مجهول · '}
-          {row.deviceModel ?? 'جهاز غير معروف'}
-          {row.osName ? ` · ${row.osName} ${row.osVersion ?? ''}` : ''}
-          {row.appVersion ? ` · إصدار ${row.appVersion}` : ''} · {formatDate(row.createdAt, { day: 'numeric', month: 'short' })}
+        <span className="fb-chip" data-kind={!diagnosticTitle && row.kind === 'crash' ? 'BUG' : undefined}>{kindLabel}</span>
+        <span className="fb-chip" data-status={row.reviewedAt ? 'fixed' : 'open'}>{row.reviewedAt ? 'مُراجَع' : 'جديد'}</span>
+        {row.route && <bdi className="fb-row-route ulara-break" dir="ltr">{row.route}</bdi>}
+        <span className="fb-row-user ulara-break">
+          {row.user ? <bdi>{row.user.firstName} {row.user.lastName}</bdi> : 'مجهول'} ·{' '}
+          <bdi>{row.deviceModel ?? 'جهاز غير معروف'}</bdi>
+          {row.osName && <> · <bdi>{row.osName} {row.osVersion ?? ''}</bdi></>}
+          {row.appVersion && <> · إصدار <bdi>{row.appVersion}</bdi></>} ·{' '}
+          <time dateTime={row.createdAt}>{formatDate(row.createdAt, { day: 'numeric', month: 'short' })}</time>
         </span>
       </div>
-      {/* the crash message is a DIAGNOSTIC transcript — a real error string
-          ("Cannot read properties of undefined…") belongs on this surface,
-          so the number census reads past it (data-diagnostic). */}
-      <p className="fb-row-note ulara-lc-3 ulara-break" dir="auto" data-diagnostic>{row.message}</p>
+      <p className="fb-row-note ulara-lc-3 ulara-break" dir="auto" data-diagnostic={!diagnosticTitle || undefined}>
+        {diagnosticTitle ?? row.message}
+      </p>
+      <EvidenceDisclosure label="عرض التفاصيل التقنية" context={context}>
+        <EvidenceText label="الرسالة الأصلية">{row.message}</EvidenceText>
+        {row.stack && <EvidenceText label="تتبّع الخطأ">{row.stack}</EvidenceText>}
+        {crumbs.length > 0 && <EvidenceText label="تسلسل الأحداث">{crumbs.join('\n')}</EvidenceText>}
+        {(row.updateId || row.runtimeVersion) && (
+          <EvidenceText label="معرّف التحديث وإصدار التشغيل">
+            {JSON.stringify({ updateId: row.updateId, runtimeVersion: row.runtimeVersion }, null, 2)}
+          </EvidenceText>
+        )}
+      </EvidenceDisclosure>
       <div className="fb-status-actions">
-        <button type="button" className="btn ghost sm" onClick={() => setShowStack((v) => !v)}>
-          {showStack ? 'إخفاء التفاصيل' : 'التفاصيل'}
-        </button>
         <button
           type="button"
           className="btn ghost sm"
+          aria-label={`${reviewLabel}، ${context}`}
           disabled={review.isPending}
           onClick={() => review.mutate({ id: row.id })}
         >
-          {row.reviewedAt ? 'إرجاع كجديد' : 'علّم كمراجَع'}
+          {reviewLabel}
         </button>
       </div>
-      {showStack && (
-        <>
-          {row.stack && (
-            <pre className="fb-console" dir="ltr">
-              {row.stack}
-            </pre>
-          )}
-          {crumbs.length > 0 && (
-            <pre className="fb-console" dir="ltr">
-              {crumbs.join('\n')}
-            </pre>
-          )}
-          {row.updateId && (
-            <p className="fb-row-user" dir="ltr">
-              update {row.updateId.slice(0, 8)} · runtime {row.runtimeVersion ?? '—'}
-            </p>
-          )}
-        </>
-      )}
     </article>
   );
 }
@@ -269,7 +289,7 @@ export default function FeedbackInboxPage() {
           {
             index: '02',
             caption: 'CLIENT ERRORS',
-            label: 'أخطاء الجوّال غير المراجَعة',
+            label: 'تقارير الجوّال غير المراجَعة',
             value: errMeta?.unreviewed ?? 0,
             empty: errMeta == null,
           },
@@ -301,8 +321,8 @@ export default function FeedbackInboxPage() {
           />
         ) : (
           <div className="fb-inbox">
-            {rows.map((row) => (
-              <FeedbackRowCard key={row.id} row={row} />
+            {rows.map((row, index) => (
+              <FeedbackRowCard key={row.id} row={row} ordinal={index + 1} />
             ))}
           </div>
         )}
@@ -328,8 +348,8 @@ export default function FeedbackInboxPage() {
       <SheetSection index="02" caption="CLIENT ERRORS" title="أخطاء تطبيق الجوّال">
         <p className="fb-lead text-sm text-muted ulara-break">
           {errMeta
-            ? `${formatNum(errMeta.unreviewed)} خطأً غير مراجَع. تصل تلقائيًا من التطبيق عند حدوث انهيار أو خلل.`
-            : 'تقارير الأعطال التي يرسلها تطبيق الجوّال تلقائيًا مع مسارها وجهازها وإصدارها.'}
+            ? `غير المراجَع: ${formatNum(errMeta.unreviewed)}. يشمل أعطال التطبيق وأحداث التشخيص مثل استعادة الجلسة.`
+            : 'يرسل تطبيق الجوّال تلقائيًا تقارير الأعطال وأحداث التشخيص مع معلومات الجهاز والإصدار.'}
         </p>
         <div className="fb-filterbar">
           <InboxFilters
@@ -350,13 +370,13 @@ export default function FeedbackInboxPage() {
         ) : errRows.length === 0 ? (
           <EmptyState
             icon={Smartphone}
-            title="لا أخطاء تطبيق هنا"
-            description="عندما ينهار التطبيق أو يتعثّر، يصل التقرير هنا تلقائيًا. لا يحتاج المستخدم شيئًا."
+            title="لا تقارير جوّال هنا"
+            description="تظهر هنا تقارير الأعطال وأحداث التشخيص الواردة من تطبيق الجوّال وفق المرشّح المختار."
           />
         ) : (
           <div className="fb-inbox">
-            {errRows.map((row) => (
-              <ClientErrorCard key={row.id} row={row} />
+            {errRows.map((row, index) => (
+              <ClientErrorCard key={row.id} row={row} ordinal={index + 1} />
             ))}
           </div>
         )}

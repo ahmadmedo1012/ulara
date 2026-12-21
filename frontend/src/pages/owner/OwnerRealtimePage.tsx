@@ -16,15 +16,10 @@ import { SheetSection, MonoLabel } from '../../components/patterns';
  * anatomy) and the local copy-pasted variants. */
 import { StatStripSkeleton } from '../../components/owner/StripSkeletons';
 import { Icon } from '../../components/Icon';
-import { useOwnerRealtime, useOwnerAlerts } from '../../hooks/useOwner';
-import { countAr } from '../../lib/format';
+import { useOwnerRealtime, useOwnerAlertsFeed } from '../../hooks/useOwner';
+import { alertCountLabel } from '../../components/owner/alertCounts';
+import '../../styles/owner/operational-evidence.css';
 import { formatNum, formatTime } from '../../utils/numbers';
-
-/* countAr lives in lib/format.ts (wave 9-a). */
-
-const ACTIVE_ALERT_FORMS: [string, string, string, string] = [
-  'تنبيه نشط واحد', 'تنبيهان نشطان', 'تنبيهات نشطة', 'تنبيهاً نشطاً',
-];
 
 /** A live tile: label with a pulsing heartbeat dot + a value that
  *  re-settles (keyed remount) every time fresh data lands. */
@@ -55,12 +50,10 @@ function tickValue(n: number, label: string) {
 
 export function OwnerRealtimePage() {
   const realtime = useOwnerRealtime();
-  const alerts = useOwnerAlerts();
+  const alerts = useOwnerAlertsFeed();
   const data = realtime.data;
-  const unresolvedAlerts = alerts.data ?? [];
-  // "Healthy" is only claimed after the alerts query answered — the
-  // band degrades honestly on error/pending instead of a fake "live".
-  const hasAlerts = alerts.isSuccess && unresolvedAlerts.length > 0;
+  const alertFeed = alerts.data;
+  const urgent = alerts.isSuccess && (alertFeed?.meta?.critical ?? 0) > 0;
   /* 6A10-9: a failed REFRESH keeps the last reading — TanStack Query
    * retains the last successful data through a refetch error, so the
    * page degrades its status band instead of blanking to a full-page
@@ -68,6 +61,9 @@ export function OwnerRealtimePage() {
    * (no data ever landed — nothing honest to keep). */
   const refreshFailed = realtime.isError && !!data;
   const anyDegraded = refreshFailed || alerts.isError;
+  const alertStatus = alerts.isPending ? 'جارٍ جلب حالة التنبيهات…'
+    : alerts.isError ? (alertFeed ? `تعذّر تحديث التنبيهات. آخر قراءة: ${alertCountLabel(alertFeed)}` : 'تعذّر جلب حالة التنبيهات')
+      : alertCountLabel(alertFeed);
 
   return (
     /* r305-A8 «ds»: page-root marker — one root covers every branch
@@ -125,20 +121,12 @@ export function OwnerRealtimePage() {
         <>
           <div className="sg-pad-in">
           <div
-            className={`owner-live-status${hasAlerts ? ' has-alerts' : ''}${alerts.isPending ? ' is-pending' : ''}${anyDegraded ? ' is-degraded' : ''}`}
+            className={`owner-live-status${urgent && !anyDegraded ? ' has-alerts' : !anyDegraded ? ' owner-alert-observation' : ''}${alerts.isPending ? ' is-pending' : ''}${anyDegraded ? ' is-degraded' : ''}`}
             role={anyDegraded ? 'alert' : undefined}
           >
             <div className="owner-live-pulse" />
             <span className="status-text ulara-break">
-              {refreshFailed
-                ? 'تعذّر تحديث القراءات. آخر قراءة محفوظة'
-                : alerts.isPending
-                  ? 'جارٍ جلب حالة التنبيهات…'
-                  : alerts.isError
-                    ? 'تعذّر جلب حالة التنبيهات'
-                    : hasAlerts
-                      ? `يوجد ${countAr(unresolvedAlerts.length, ACTIVE_ALERT_FORMS)}`
-                      : 'النظام يعمل بشكل طبيعيّ'}
+              {refreshFailed ? 'تعذّر تحديث القراءات. آخر قراءة محفوظة' : alertStatus}
             </span>
             <div className="owner-live-tools">
               {anyDegraded && (

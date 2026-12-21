@@ -2,7 +2,6 @@ import { CheckCircle2, Activity, RefreshCw, Bell } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Badge } from '../../components/primitives';
 import { StatStrip } from '../../components/primitives/Ledger';
 /* R304: the alerts board opens with the patterns PageHeader —
@@ -16,9 +15,9 @@ import { PageHeader as PatternsPageHeader, SheetSection } from '../../components
 import { EmptyState, ErrorState, Skeleton } from '../../components/primitives/States';
 import { Icon } from '../../components/Icon';
 import { ConfirmDialog } from '../../components/owner/ConfirmDialog';
-import { api } from '../../lib/api';
+import { EvidenceDisclosure, OperationalAlertEvidence } from '../../components/owner/OperationalEvidence';
 import { apiErrorMessage } from '../../hooks/useResources';
-import { useResolveAlert, type OperationalAlert } from '../../hooks/useOwner';
+import { useOwnerAlertsFeed, useResolveAlert, type OperationalAlert } from '../../hooks/useOwner';
 import { SEVERITY_LABELS, SEVERITY_COLORS, CATEGORY_LABELS, isCriticalAlert, operationalAlertTitleLabel, operationalAlertMessageLabel } from '../../lib/ownerLabels';
 import { toast } from '../../lib/toast';
 import { formatDate, formatNum, formatTime } from '../../utils/numbers';
@@ -66,39 +65,8 @@ function AlertListSkeleton() {
   );
 }
 
-/* r165g: the full response body of GET /owner/alerts. The route ships
- * the capped list (take:50, pagination unchanged) PLUS a meta block
- * with the REAL open totals — the KPI strip must never read the
- * truncated array length (60 open alerts used to render as «50»).
- * `meta` stays optional on purpose: payloads from before r165g carry
- * no such block, and the page degrades to the visible rows (the
- * previous behavior) instead of guessing. */
-interface OwnerAlertsFeed {
-  data: OperationalAlert[];
-  meta?: {
-    total: number;
-    /** The critical pair (critical + error) — same rule the backend
-     * counts and lib/ownerLabels.isCriticalAlert applies. */
-    critical: number;
-    warning: number;
-  };
-}
-
 export function OwnerAlertsPage() {
-  /* Same endpoint as the sibling useOwnerAlerts hook, but keyed one
-   * level deeper so the cached ARRAY shape (dashboard / realtime
-   * boards) can never leak into this envelope consumer. The nested
-   * key keeps the resolve mutation's invalidateQueries({ queryKey:
-   * ['owner','alerts'] }) working for this page too — partial prefix
-   * matching refreshes the counts after a resolve. */
-  const alertsQuery = useQuery({
-    queryKey: ['owner', 'alerts', 'feed'],
-    queryFn: async () => {
-      const res = await api.get<OwnerAlertsFeed>('/owner/alerts');
-      return res.data;
-    },
-    staleTime: 30_000,
-  });
+  const alertsQuery = useOwnerAlertsFeed();
   const resolveAlert = useResolveAlert();
   const feed = alertsQuery.data;
   const alerts = feed?.data ?? [];
@@ -127,25 +95,17 @@ export function OwnerAlertsPage() {
     }
   };
 
-  /* 6A10-2: the critical KPI counts the critical PAIR (critical OR
-   * error) via the shared lib/ownerLabels filter — the same pair
-   * owner.routes.ts counts for the system page's criticalCount, so
-   * the alerts board and the server can never disagree about what is
-   * urgent (an 'error'-severity alert turns this KPI red too).
-   *
-   * r165g: with meta present (r165g backend) all three KPIs read the
-   * REAL open totals from the server; without it (older payload)
-   * they fall back to the visible rows — a lower bound, never a
-   * fabricated number. */
-  const criticalCount = meta?.critical ?? alerts.filter(isCriticalAlert).length;
-  const warningCount = meta?.warning ?? alerts.filter((a) => a.severity === 'warning').length;
-  const openTotal = meta?.total ?? alerts.length;
-
-  // Honest KPIs (audit 0-e P2-46): '…' while loading, '—' when the
-  // query failed — an API-down feed never renders a confident "0".
-  const kpiValue = (n: number) =>
-    alertsQuery.isPending ? '…' : alertsQuery.isError ? '—' : <bdi>{formatNum(n)}</bdi>;
-  const kpiKnown = alertsQuery.isSuccess;
+  // The current API reports global counts separately from the latest 50 rows.
+  // A legacy response without meta cannot tell us the number of open alerts.
+  const kpiValue = (n: number | undefined) =>
+    alertsQuery.isPending ? '…' : alertsQuery.isError || n === undefined ? '—' : <bdi>{formatNum(n)}</bdi>;
+  const kpiHint = alertsQuery.isPending ? 'جارٍ التحميل' : alertsQuery.isError ? 'تعذّر التحديث' : !meta ? 'الإجمالي غير متاح' : undefined;
+  const numbered = alerts.map((alert, index) => ({ alert, index }));
+  const groups = [
+    { id: 'urgent', name: 'أولوية عالية: حرج أو خطأ', rows: numbered.filter(({ alert }) => isCriticalAlert(alert)) },
+    { id: 'warning', name: 'تحذيرات', rows: numbered.filter(({ alert }) => alert.severity === 'warning') },
+    { id: 'other', name: 'معلومات وتنبيهات أخرى', rows: numbered.filter(({ alert }) => !isCriticalAlert(alert) && alert.severity !== 'warning') },
+  ];
 
   return (
     /* r305-A8 «ds»: page-root marker — severity cards, tones and
@@ -180,21 +140,19 @@ export function OwnerAlertsPage() {
         cells={[
           {
             label: 'تنبيهات مفتوحة',
-            value: kpiValue(openTotal),
-            trend: kpiKnown ? (openTotal === 0 ? 'لا شيء مفتوحًا' : 'تستوجب مراجعة') : 'بانتظار البيانات',
-            trendTone: kpiKnown ? (openTotal > 0 ? 'down' : 'up') : 'flat',
+            value: kpiValue(meta?.total),
+            trend: kpiHint,
           },
           {
-            label: 'تنبيهات حرجة',
-            value: kpiValue(criticalCount),
-            trend: kpiKnown ? (criticalCount === 0 ? 'لا شيء حرجًا' : 'تستوجب قرارًا الآن') : 'بانتظار البيانات',
-            trendTone: kpiKnown ? (criticalCount > 0 ? 'down' : 'up') : 'flat',
+            label: 'أولوية عالية (حرج أو خطأ)',
+            value: kpiValue(meta?.critical),
+            trend: kpiHint ?? (meta && meta.critical > 0 ? 'متابعة بالأولوية' : undefined),
+            trendTone: !kpiHint && meta && meta.critical > 0 ? 'down' : 'flat',
           },
           {
             label: 'تحذيرات',
-            value: kpiValue(warningCount),
-            trend: kpiKnown ? (warningCount === 0 ? 'لا تحذيرات' : 'تحتاج متابعة') : 'بانتظار البيانات',
-            trendTone: kpiKnown ? (warningCount > 0 ? 'down' : 'up') : 'flat',
+            value: kpiValue(meta?.warning),
+            trend: kpiHint,
           },
         ]}
       />
@@ -210,8 +168,8 @@ export function OwnerAlertsPage() {
         ) : alerts.length === 0 ? (
           <EmptyState illustration="empty-list"
             icon={CheckCircle2}
-            title="لا توجد تنبيهات مفتوحة"
-            description="كل أنظمة المنصّة تعمل بشكل طبيعيّ. تابع آخر العمليّات من سجلّ النشاط."
+            title={meta?.total === 0 ? 'لا توجد تنبيهات مفتوحة' : 'لا توجد تنبيهات في القائمة المعروضة'}
+            description="يمكنك متابعة آخر العمليات في سجلّ النشاط."
             action={(
               <Link to="/owner/activity" className="btn ghost sm">
                 <Icon icon={Activity} size={16} />
@@ -220,64 +178,82 @@ export function OwnerAlertsPage() {
             )}
           />
         ) : (
-          <div>
-            {alerts.map((alert, i) => {
-              // Per-card mutation state (audit 0-e P2-36): only the
-              // clicked card's button is busy — resolving one alert no
-              // longer disables every other card's action.
-              const resolving = resolveAlert.isPending && resolveAlert.variables === alert.id;
-              const failed = resolveAlert.isError && resolveAlert.variables === alert.id;
-              return (
-                <div
-                  key={alert.id}
-                  className={`owner-alert-card ${alert.severity}`}
-                  style={{ '--owner-alert-i': i } as CSSProperties}
-                >
-                  <div className="owner-alert-card-header">
-                    <Badge color={SEVERITY_COLORS[alert.severity] ?? 'brand'}>
-                      {SEVERITY_LABELS[alert.severity] ?? <bdi className="ulara-break">{alert.severity}</bdi>}
-                    </Badge>
-                    {/* A static category label — Badge (a span), not a
-                        Pill (a button the user can't actually press). */}
-                    <Badge>{CATEGORY_LABELS[alert.category] ?? <bdi className="ulara-break">{alert.category}</bdi>}</Badge>
-                    {/* r431 slice 18: the backend writes the machine code
-                        as the title (operational-alerts title=code) — the
-                        card shows the Arabic label, the raw code rides
-                        data-support-code on this seat (slice-1/14 pattern). */}
-                    <span className="title ulara-lc-2 ulara-break" data-support-code={alert.title || undefined}>{operationalAlertTitleLabel(alert.title)}</span>
-                    <span className="time ulara-break" title={formatTimestamp(alert.createdAt)}>{formatRelativeArShort(alert.createdAt)}</span>
-                  </div>
-                  <div className="message ulara-lc-3 ulara-break">{operationalAlertMessageLabel(alert.title, alert.message)}</div>
-                  <div className="actions">
-                    <button
-                      type="button"
-                      className="btn primary"
-                      onClick={() => setResolveTarget(alert)}
-                      disabled={resolving}
+          <div className="owner-alert-feed">
+            <p className="owner-alert-window">
+              {meta ? (<>المعروض من أحدث التنبيهات: <bdi>{formatNum(alerts.length)}</bdi> من <bdi>{formatNum(meta.total)}</bdi>.</>)
+                : (<>التنبيهات في القائمة المعروضة: <bdi>{formatNum(alerts.length)}</bdi>. العدد الإجمالي غير متاح.</>)}
+            </p>
+            {groups.filter(({ rows }) => rows.length > 0).map((group) => (
+              <section key={group.id} className="owner-alert-group" aria-labelledby={`owner-alert-${group.id}`}>
+                <h3 id={`owner-alert-${group.id}`}>{group.name}</h3>
+                {group.rows.map(({ alert, index }) => {
+                  // Per-card mutation state (audit 0-e P2-36): only the
+                  // clicked card's button is busy — resolving one alert no
+                  // longer disables every other card's action.
+                  const resolving = resolveAlert.isPending && resolveAlert.variables === alert.id;
+                  const failed = resolveAlert.isError && resolveAlert.variables === alert.id;
+                  const title = operationalAlertTitleLabel(alert.title);
+                  const stamp = formatTimestamp(alert.createdAt);
+                  const context = `${title}، التنبيه ${formatNum(index + 1)}، ${stamp}`;
+                  return (
+                    <article
+                      key={alert.id}
+                      aria-label={context}
+                      className={`owner-alert-card ${alert.severity}`}
+                      style={{ '--owner-alert-i': index } as CSSProperties}
                     >
-                      <Icon icon={CheckCircle2} size={16} />
-                      {resolving ? 'جارٍ الحلّ…' : 'حلّ التنبيه'}
-                    </button>
-                  </div>
-                  {failed && (
-                    <div className="inline-retry" role="alert">
-                      <span className="owner-alert-error ulara-break">
-                        {apiErrorMessage(resolveAlert.error, 'تعذّر حلّ التنبيه.')}
-                      </span>
-                      <button
-                        type="button"
-                        className="btn ghost sm"
-                        onClick={() => resolve(alert.id)}
-                        disabled={resolveAlert.isPending}
-                      >
-                        <Icon icon={RefreshCw} size={16} />
-                        إعادة المحاولة
-                      </button>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                      <div className="owner-alert-card-header">
+                        <Badge color={SEVERITY_COLORS[alert.severity] ?? 'brand'}>
+                          {SEVERITY_LABELS[alert.severity] ?? <bdi className="ulara-break">{alert.severity}</bdi>}
+                        </Badge>
+                        {/* A static category label — Badge (a span), not a
+                            Pill (a button the user can't actually press). */}
+                        <Badge>{CATEGORY_LABELS[alert.category] ?? <bdi className="ulara-break">{alert.category}</bdi>}</Badge>
+                        {/* r431 slice 18: the backend writes the machine code
+                            as the title (operational-alerts title=code) — the
+                            card shows the Arabic label, the raw code rides
+                            data-support-code on this seat (slice-1/14 pattern). */}
+                        <span className="title ulara-lc-2 ulara-break" data-support-code={alert.title || undefined}>{title}</span>
+                        <time className="time ulara-break" dateTime={alert.createdAt} title={stamp}>{formatRelativeArShort(alert.createdAt)}</time>
+                      </div>
+                      <div className="message ulara-lc-3 ulara-break" dir="auto">{operationalAlertMessageLabel(alert.title, alert.message)}</div>
+                      <EvidenceDisclosure label="عرض السجلّ الأصلي" context={context}>
+                        <OperationalAlertEvidence alert={alert} />
+                      </EvidenceDisclosure>
+                      <div className="actions">
+                        <button
+                          type="button"
+                          className={`btn ${group.id === 'urgent' ? 'primary' : 'ghost'}`}
+                          aria-label={`${resolving ? 'جارٍ الحلّ' : 'حلّ التنبيه'}: ${context}`}
+                          onClick={() => setResolveTarget(alert)}
+                          disabled={resolving}
+                        >
+                          <Icon icon={CheckCircle2} size={16} />
+                          {resolving ? 'جارٍ الحلّ…' : 'حلّ التنبيه'}
+                        </button>
+                      </div>
+                      {failed && (
+                        <div className="inline-retry" role="alert">
+                          <span className="owner-alert-error ulara-break">
+                            {apiErrorMessage(resolveAlert.error, 'تعذّر حلّ التنبيه.')}
+                          </span>
+                          <button
+                            type="button"
+                            className="btn ghost sm"
+                            aria-label={`إعادة محاولة حلّ التنبيه: ${context}`}
+                            onClick={() => resolve(alert.id)}
+                            disabled={resolveAlert.isPending}
+                          >
+                            <Icon icon={RefreshCw} size={16} />
+                            إعادة المحاولة
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </section>
+            ))}
           </div>
         )}
       </SheetSection>

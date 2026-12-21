@@ -52,7 +52,7 @@ const { FIXTURES, FAILING, PAGINATED, REALTIME_SEQ } = vi.hoisted(() => ({
   FAILING: new Set<string>(),
   // /owner/activity is consumed via `res.data` (paginated shape); the
   // rest of the owner hooks unwrap `res.data.data`.
-  PAGINATED: new Set<string>(['/owner/activity']),
+  PAGINATED: new Set<string>(['/owner/activity', '/owner/alerts']),
   REALTIME_SEQ: { calls: 0, failFrom: null as number | null },
 }));
 
@@ -118,7 +118,7 @@ function resetFixtures() {
   REALTIME_SEQ.failFrom = null;
   FIXTURES['/owner/stats'] = { ...STATS_BASE };
   FIXTURES['/owner/realtime'] = { ...REALTIME_LIVE };
-  FIXTURES['/owner/alerts'] = [];
+  FIXTURES['/owner/alerts'] = { data: [], meta: { total: 0, critical: 0, warning: 0 } };
   FIXTURES['/owner/activity'] = ACTIVITY_EMPTY;
   FIXTURES['/owner/education'] = NO_IDLE_EDUCATION;
   FIXTURES['/owner/ai-metrics'] = {
@@ -311,14 +311,14 @@ describe('isCriticalAlert — the critical pair (6A10-2)', () => {
 
 describe('OwnerAlertsPage — error-as-critical (6A10-2)', () => {
   it('an error-severity alert turns the critical KPI red, counts it, and keeps the «خطأ» vocabulary', async () => {
-    FIXTURES['/owner/alerts'] = [
+    FIXTURES['/owner/alerts'] = { data: [
       {
         id: 'a-err', severity: 'error', category: 'app',
         title: 'خطأ داخلي في الخادم', message: 'HTTP 500 on /api/v1/…',
         metadata: null, resolvedAt: null, resolvedBy: null,
         createdAt: '2026-09-26T08:00:00.000Z',
       },
-    ];
+    ], meta: { total: 1, critical: 1, warning: 0 } };
     renderPage(<OwnerAlertsPage />);
     // Wait for the settled feed (the card's severity badge) — the KPI
     // tiles render while pending with the neutral brand tone.
@@ -329,10 +329,10 @@ describe('OwnerAlertsPage — error-as-critical (6A10-2)', () => {
     /* R190 D4 re-pin: the icon tile's `red` class became the stat
      * cell's trend note in the down (red-ink) tone — the same
      * "critical paints red" contract in the strip's anatomy. */
-    const criticalCell = screen.getByText('تنبيهات حرجة').closest('.stat-cell')!;
+    const criticalCell = screen.getByText('أولوية عالية (حرج أو خطأ)').closest('.stat-cell')!;
     const criticalTrend = criticalCell.querySelector('.stat-trend')!;
     expect(criticalTrend).toHaveClass('down');
-    expect(criticalTrend.textContent).toBe('تستوجب قرارًا الآن');
+    expect(criticalTrend.textContent).toBe('متابعة بالأولوية');
     expect(criticalCell.querySelector('.stat-value')!.textContent).toBe('1');
     // The card itself renders the pair's Arabic vocabulary — «خطأ»,
     // never the raw Latin enum.
@@ -342,14 +342,14 @@ describe('OwnerAlertsPage — error-as-critical (6A10-2)', () => {
 
 describe('OwnerDashboardPage — error-as-critical strip (6A10-2)', () => {
   it('an error-severity open alert makes the action-strip row amber with the critical pair called out', async () => {
-    FIXTURES['/owner/alerts'] = [
+    FIXTURES['/owner/alerts'] = { data: [
       {
         id: 'a-err', severity: 'error', category: 'http',
         title: 'تعذّر إتمام طلب', message: '…',
         metadata: null, resolvedAt: null, resolvedBy: null,
         createdAt: '2026-09-26T09:00:00.000Z',
       },
-    ];
+    ], meta: { total: 1, critical: 1, warning: 0 } };
     renderPage(<OwnerDashboardPage />);
 
     /* r253 re-pin: the urgency dot carries the tone — error severity

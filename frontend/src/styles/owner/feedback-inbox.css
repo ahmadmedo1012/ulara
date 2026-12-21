@@ -15,3 +15,9 @@
   .r305ao .fb-filter-group { gap: var(--sp-1-5); }
   .r305ao .fb-filter-group .pill { padding-inline: var(--sp-2); }
 }
+
+.r305ao .fb-row { min-inline-size: 0; }
+
+.r305ao .fb-row-note { white-space: pre-wrap; }
+
+.r305ao .fb-row:has(> .owner-evidence-disclosure[open]) > .fb-report-preview { display: none; }

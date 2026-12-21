@@ -12,11 +12,12 @@ import { EmptyState, ErrorState, ListSkeleton } from '../../components/primitive
 import { Icon } from '../../components/Icon';
 import { ToggleSwitch } from '../../components/owner/ToggleSwitch';
 import { ConfirmDialog } from '../../components/owner/ConfirmDialog';
+import { OperationalAlertEvidence } from '../../components/owner/OperationalEvidence';
 import {
   useOwnerFeatureFlags, useToggleFeatureFlag, useOwnerSettings, useUpdateSetting, useOwnerSystem,
 } from '../../hooks/useOwner';
 import type { FeatureFlag } from '../../hooks/useOwner';
-import { SEVERITY_LABELS, SEVERITY_COLORS, CATEGORY_LABELS, operationalAlertTitleLabel, operationalAlertMessageLabel } from '../../lib/ownerLabels';
+import { SEVERITY_LABELS, SEVERITY_COLORS, CATEGORY_LABELS, operationalAlertTitleLabel } from '../../lib/ownerLabels';
 import { formatDateTimeAr, formatRelativeArShort } from '../../lib/format';
 import { toast } from '../../lib/toast';
 import { formatNum } from '../../utils/numbers';
@@ -186,7 +187,7 @@ export function OwnerSystemPage() {
   // On error the service card turns into an honest error chip; other
   // values show "—" for unknown (never a fake number, never green).
   const serviceValue = sys.isError ? 'تعذّر الاتصال' : sysData ? 'متصل' : '…';
-    const unknownValue = sys.isError ? '—' : '…';
+  const unknownValue = sys.isError ? '—' : '…';
 
   return (
     /* r305-A8 «ds»: page-root marker — the scoped ops sheet keys
@@ -237,19 +238,17 @@ export function OwnerSystemPage() {
           /* r351 A2 (Q3): source-restating trend notes retired — the
            * values themselves are the live query state. */
           {
-            label: 'حالة الخدمة',
+            label: 'اتصال صفحة النظام',
             value: serviceValue,
-            trendTone: sysData ? (sysData.alerts.criticalCount > 0 ? 'down' : 'up') : 'flat',
           },
           {
-            label: 'تنبيهات حرجة مفتوحة',
-            value: sysData ? formatNum(sysData.alerts.criticalCount) : unknownValue,
-            trend: sysData ? (sysData.alerts.criticalCount > 0 ? 'تستوجب قرارًا' : 'لا شيء حرجًا') : undefined,
-            trendTone: sysData ? (sysData.alerts.criticalCount > 0 ? 'down' : 'up') : 'flat',
+            label: 'أولوية عالية (حرج أو خطأ)',
+            value: sysData && !sys.isError ? formatNum(sysData.alerts.criticalCount) : unknownValue,
+            trendTone: sysData && !sys.isError && sysData.alerts.criticalCount > 0 ? 'down' : 'flat',
           },
           {
             label: 'أحداث آخر 7 أيام',
-            value: sysData ? formatNum(sysData.activity.recentEventsLast7Days) : unknownValue,
+            value: sysData && !sys.isError ? formatNum(sysData.activity.recentEventsLast7Days) : unknownValue,
             trendTone: 'flat',
           },
         ]}
@@ -473,46 +472,48 @@ export function OwnerSystemPage() {
               description=""
             />
           ) : (
-            sysData.alerts.open.map((alert) => (
-              <div key={alert.id} className="owner-error-entry">
-                {/* 22-b (4-A7 P1-2): a real disclosure <button> (was a
-                    click-only div — WCAG 2.1.1). aria-expanded + the
-                    rotating chevron reuse the activity feed's
-                    .owner-detail-toggle motion language. */}
-                <button
-                  type="button"
-                  className="owner-error-entry-head"
-                  aria-expanded={expandedAlert === alert.id}
-                  onClick={() => setExpandedAlert(expandedAlert === alert.id ? null : alert.id)}
-                >
-                  <span className="timestamp ulara-break">{formatDateTimeAr(alert.createdAt)}</span>
-                  {/* r431 slice 18: backend title=code — render the Arabic
-                      label; the raw code rides data-support-code on this
-                      seat (the metadata JSON below stays untouched). */}
-                  <span className="message ulara-lc-3 ulara-break" data-support-code={alert.title || undefined}>
-                    <Badge color={SEVERITY_COLORS[alert.severity] ?? 'amber'}>
-                      {SEVERITY_LABELS[alert.severity] ?? <bdi className="ulara-break">{alert.severity}</bdi>}
-                    </Badge>
-                    {' · '}
-                    {operationalAlertTitleLabel(alert.title)}
-                  </span>
-                  <Icon icon={ChevronDown} size={16} className="owner-detail-chevron" aria-hidden />
-                </button>
-                {expandedAlert === alert.id && (
-                  <div className="owner-error-entry-stack">
-                    <div className="owner-stack-field ulara-break">
-                      <strong>الفئة:</strong> {CATEGORY_LABELS[alert.category] ?? <bdi className="ulara-break">{alert.category}</bdi>}
+            <>
+              <p className="owner-alert-window">
+                المعروض من أحدث التنبيهات: <bdi>{formatNum(sysData.alerts.open.length)}</bdi> من <bdi>{formatNum(sysData.alerts.openCount)}</bdi>.
+              </p>
+              {sysData.alerts.open.map((alert, index) => {
+                const expanded = expandedAlert === alert.id;
+                const detailsId = `owner-system-alert-${index}`;
+                const title = operationalAlertTitleLabel(alert.title);
+                const stamp = formatDateTimeAr(alert.createdAt);
+                return (
+                  <div key={alert.id} className="owner-error-entry">
+                    <button
+                      type="button"
+                      className="owner-error-entry-head"
+                      aria-expanded={expanded}
+                      aria-controls={detailsId}
+                      aria-label={`تفاصيل ${title}، التنبيه ${formatNum(index + 1)}، ${stamp}`}
+                      onClick={() => setExpandedAlert(expanded ? null : alert.id)}
+                    >
+                      <time className="timestamp ulara-break" dateTime={alert.createdAt}>{stamp}</time>
+                      <span className="message ulara-lc-3 ulara-break" data-support-code={alert.title || undefined}>
+                        <Badge color={SEVERITY_COLORS[alert.severity] ?? 'brand'}>
+                          {SEVERITY_LABELS[alert.severity] ?? <bdi className="ulara-break">{alert.severity}</bdi>}
+                        </Badge>
+                        {' · '}{title}
+                      </span>
+                      <Icon icon={ChevronDown} size={16} className="owner-detail-chevron" aria-hidden />
+                    </button>
+                    <div id={detailsId} className="owner-error-entry-stack" hidden={!expanded}>
+                      {expanded && (
+                        <>
+                          <div className="owner-stack-field ulara-break">
+                            <strong>الفئة:</strong> {CATEGORY_LABELS[alert.category] ?? <bdi className="ulara-break">{alert.category}</bdi>}
+                          </div>
+                          <OperationalAlertEvidence alert={alert} showSummary />
+                        </>
+                      )}
                     </div>
-                    <div>{operationalAlertMessageLabel(alert.title, alert.message)}</div>
-                    {alert.metadata !== null && (
-                      <pre>
-                        {JSON.stringify(alert.metadata, null, 2)}
-                      </pre>
-                    )}
                   </div>
-                )}
-              </div>
-            ))
+                );
+              })}
+            </>
           )}
         </div>
       </SheetSection>

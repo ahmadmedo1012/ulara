@@ -1,0 +1,94 @@
+.r305ao .owner-evidence-disclosure {
+  min-inline-size: 0;
+  border-block-start: 1px solid var(--w-line);
+}
+
+.r305ao .owner-evidence-disclosure > summary {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--w-s2);
+  min-block-size: var(--w-touch);
+  padding: var(--w-s2) var(--w-s1);
+  cursor: pointer;
+  color: var(--w-ink-2);
+  font-size: var(--w-fs-caption);
+  line-height: var(--w-lh-caption);
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+.r305ao .owner-evidence-chevron { flex: none; }
+.r305ao .owner-evidence-disclosure[open] .owner-evidence-chevron { transform: rotate(180deg); }
+
+/* Shared pre styles force ltr. Resolve each technical line separately so
+  embedded Arabic remains readable without rewriting diagnostic text. */
+.r305ao .owner-evidence-text {
+  min-inline-size: 0;
+  unicode-bidi: plaintext;
+}
+
+.r305ao .owner-evidence-prose {
+  min-inline-size: 0;
+  padding: var(--w-s2) var(--w-s3);
+  background: var(--w-paper-2);
+  color: var(--w-ink);
+  font-size: var(--w-fs-body);
+  line-height: var(--w-lh-body);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.r305ao .owner-evidence-disclosure > summary:focus-visible,
+.r305ao .owner-evidence-text:focus-visible { box-shadow: var(--w-ring); }
+
+.r305ao .owner-evidence-body {
+  display: grid;
+  gap: var(--w-s2);
+  min-inline-size: 0;
+  margin-block-end: var(--w-s2);
+}
+
+.r305ao .owner-alert-window {
+  margin-block: 0 var(--w-s3);
+  color: var(--w-ink-2);
+  font-size: var(--w-fs-caption);
+}
+
+.r305ao .owner-alert-group h3 {
+  margin-block: var(--w-s3) var(--w-s2);
+  color: var(--w-ink);
+  font-size: var(--w-fs-body);
+  font-weight: var(--fw-semibold);
+}
+
+.r305ao .owner-alert-group .actions .btn { min-block-size: var(--w-touch); }
+
+.r305ao .owner-alert-group .owner-alert-card.info {
+  border-inline-start-color: var(--w-line);
+  background: var(--w-surface);
+}
+
+.r305ao .owner-error-entry-head { min-block-size: var(--w-touch); }
+.r305ao .owner-error-entry-head .message { color: var(--w-ink); }
+.r305ao .owner-error-entry-head[aria-expanded="true"] .owner-detail-chevron { transform: rotate(180deg); }
+
+@media (max-width: 640px) {
+  .r305ao .owner-error-entry-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--w-s1) var(--w-s2);
+  }
+
+  .r305ao .owner-error-entry-head .timestamp { grid-column: 1; }
+  .r305ao .owner-error-entry-head .message { grid-column: 1; }
+  .r305ao .owner-error-entry-head > svg { grid-area: 1 / 2 / 3; }
+}
+
+.r305ao .owner-alert-observation .owner-live-pulse {
+  background: var(--text-faint);
+  animation: none;
+}
+
+.r305ao .owner-alert-observation .owner-live-pulse::after { animation: none; }
