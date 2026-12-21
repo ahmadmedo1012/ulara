@@ -495,8 +495,8 @@ describe('r431 slice 18 — OwnerAlertsPage alert codes speak Arabic', () => {
   });
 });
 
-describe('r431 slice 18 — OwnerSystemPage alert feed speaks Arabic (metadata seat untouched)', () => {
-  it('known + unknown codes render Arabic titles; the expanded DB_TIMEOUT message is Arabic; metadata JSON still renders untouched', async () => {
+describe('OwnerSystemPage — Arabic alert rows and intentional evidence disclosure', () => {
+  it('keeps raw diagnostics off the default view and preserves both alerts exactly on reveal', async () => {
     BODIES['/owner/system'] = {
       data: {
         ...SYSTEM_BASE,
@@ -525,15 +525,45 @@ describe('r431 slice 18 — OwnerSystemPage alert feed speaks Arabic (metadata s
     expect(document.querySelector('[data-support-code="DB_TIMEOUT"]')?.textContent).toContain('مهلة قاعدة البيانات');
     expect(document.querySelector('[data-support-code="SYNC_FUTURE_DRIFT"]')?.textContent).toContain('تنبيه تشغيلي');
 
-    // Expand the DB_TIMEOUT row: Arabic message, no English leak.
-    fireEvent.click(screen.getByRole('button', { name: /مهلة قاعدة البيانات/ }));
-    expect(await screen.findByText('انتهت مهلة عملية قاعدة البيانات — قاعدة البيانات بطيئة أو تجمّع الاتصالات مُشبَع')).toBeInTheDocument();
-    expect(container.textContent).not.toContain('Database operation timed out');
+    const english = 'Database operation timed out — pool saturated or database slow';
+    const arabic = 'انتهت مهلة عملية قاعدة البيانات — قاعدة البيانات بطيئة أو تجمّع الاتصالات مُشبَع';
+    const originalName = 'رسالة التنبيه الأصلية';
+    const evidenceName = 'السجلّ الأصلي للتنبيه';
+    const databaseButton = screen.getByRole('button', { name: /مهلة قاعدة البيانات/ });
+    const syncButton = screen.getByRole('button', { name: /تنبيه تشغيلي/ });
+    expect(databaseButton).toHaveAttribute('aria-expanded', 'false');
+    expect(syncButton).toHaveAttribute('aria-expanded', 'false');
+    expect(container.textContent).not.toContain(english);
+    expect(container.textContent).not.toContain('"probe": "x1"');
+    expect(screen.queryByRole('region', { name: originalName })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: evidenceName })).not.toBeInTheDocument();
 
-    // Metadata JSON seat untouched (lead call): still rendered raw
-    // inside the expanded stack for the SYNC row.
-    fireEvent.click(screen.getByRole('button', { name: /تنبيه تشغيلي/ }));
-    expect(await screen.findByText(/"probe": "x1"/)).toBeInTheDocument();
-    expect(screen.getByText('تفاصيل المزامنة من الكاتب.')).toBeInTheDocument();
+    fireEvent.click(databaseButton);
+    expect(databaseButton).toHaveAttribute('aria-expanded', 'true');
+    const summary = await screen.findByText(arabic);
+    const original = screen.getByRole('region', { name: originalName });
+    const evidence = screen.getByRole('region', { name: evidenceName });
+    expect(summary).not.toBe(original);
+    expect(original).not.toContainElement(summary);
+    expect(original.textContent).toBe(english);
+    expect(original.children).toHaveLength(0);
+    expect(JSON.parse(evidence.textContent!)).toEqual({
+      title: 'DB_TIMEOUT', severity: 'warning', category: 'db', createdAt: '2026-09-26T08:00:00.000Z', metadata: null,
+    });
+
+    fireEvent.click(syncButton);
+    expect(syncButton).toHaveAttribute('aria-expanded', 'true');
+    expect(databaseButton).toHaveAttribute('aria-expanded', 'false');
+    expect(container.textContent).not.toContain(english);
+    expect(screen.queryByText(arabic)).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: originalName }).textContent).toBe('تفاصيل المزامنة من الكاتب.');
+    const syncEvidence = screen.getByRole('region', { name: evidenceName });
+    expect(JSON.parse(syncEvidence.textContent!)).toEqual({
+      title: 'SYNC_FUTURE_DRIFT', severity: 'error', category: 'sync', createdAt: '2026-09-26T09:00:00.000Z', metadata: { probe: 'x1' },
+    });
+    fireEvent.click(syncButton);
+    expect(syncButton).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('region', { name: evidenceName })).not.toBeInTheDocument();
+    expect(container.textContent).not.toContain('"probe": "x1"');
   });
 });
