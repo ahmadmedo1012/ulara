@@ -397,7 +397,6 @@ export function OwnerDashboardPage() {
   // The heartbeat shows a fresh authoritative alert reading, not overall health.
   const authoritative = alertsQuery.isSuccess && alertFeed?.meta != null;
   const urgent = authoritative && (alertFeed?.meta?.critical ?? 0) > 0;
-  const alertTone = urgent ? ' has-alerts' : authoritative ? '' : ' owner-alert-observation';
 
   const events = activity.data?.data ?? [];
   const lastEventAt = events[0]?.createdAt ?? null;
@@ -436,7 +435,7 @@ export function OwnerDashboardPage() {
       </div>
     </div>
   ) : (
-    <div className={`owner-live-status${alertTone}${alertsQuery.isPending ? ' is-pending' : ''}`}>
+    <div className={`owner-live-status${urgent ? ' has-alerts' : authoritative ? '' : ' owner-alert-observation'}${alertsQuery.isPending ? ' is-pending' : ''}`}>
       <div className="owner-live-pulse" />
       <span className="status-text ulara-break">
         {alertsQuery.isPending
