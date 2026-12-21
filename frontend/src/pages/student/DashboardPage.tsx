@@ -727,7 +727,7 @@ export default function StudentDashboardPage() {
               the handoff moves nothing), each cell holding the label +
               numeral bars (the loading-closure discipline). */}
           <div className="dash-momentum" aria-busy="true">
-            <div className="r305s-rule-labeled" aria-hidden="true">زخم الفصل</div>
+            <div className="r305s-rule-labeled" aria-hidden="true">ملخّص دراستك</div>
             <div className="sg-kpis" aria-hidden="true">
               {[0, 1, 2, 3, 4].map((i) => (
                 <div key={i} className="sg-kpi">
@@ -785,7 +785,9 @@ export default function StudentDashboardPage() {
     );
   }
 
-  const tone = gpaTone(d.profile.gpa);
+  // The profile field has no period or evidence flag, and zero is also its schema default.
+  const profileGpa = d.profile.gpa > 0 && Number.isFinite(d.profile.gpa) ? d.profile.gpa : null;
+  const tone = profileGpa === null ? null : gpaTone(profileGpa);
   const courseProgressPct = d.progress.avgEnrollmentProgressPct;
 
   // Compose the agenda from three real sources, then merge them into
@@ -907,14 +909,14 @@ export default function StudentDashboardPage() {
      register. Honest-empty stays (— + the empty register). */
   const momentumKpis: KpiItem[] = [
     {
-      label: 'المعدل التراكمي',
-      value: <GpaCount value={d.profile.gpa} />,
-      delta: tone.label,
-      deltaTone: tone.trend === 'up' ? 'positive' : tone.trend === 'down' ? 'danger' : 'neutral',
-      deltaDir: tone.trend === 'up' ? 'up' : tone.trend === 'down' ? 'down' : undefined,
+      label: 'المعدل التراكمي في ملفّك',
+      value: profileGpa === null ? '—' : <GpaCount value={profileGpa} />,
+      empty: profileGpa === null,
+      delta: tone?.label ?? 'لا بيانات مؤكّدة',
+      deltaTone: tone?.trend === 'up' ? 'positive' : tone?.trend === 'down' ? 'danger' : 'neutral',
     },
     {
-      label: 'انتظام الدراسة',
+      label: 'انتظام الدراسة عبر سجلّك',
       value: d.kpi.attendancePct !== null ? <CountIn value={d.kpi.attendancePct} /> : '—',
       unit: '٪',
       delta: d.kpi.attendancePct !== null
@@ -924,7 +926,7 @@ export default function StudentDashboardPage() {
       empty: d.kpi.attendancePct === null,
     },
     {
-      label: 'مهام معلّقة',
+      label: 'مهام معلّقة خلال أسبوع',
       value: <CountIn value={d.kpi.pendingAssignmentsCount} />,
       /* r413 W5 — the cell carries the GLANCE (the relative day); the
          exact clock wrapped the 210px chip onto two lines. The Today
@@ -945,7 +947,7 @@ export default function StudentDashboardPage() {
       value: d.kpi.courseCount > 0 ? <CountIn value={courseProgressPct} /> : '—',
       unit: '٪',
       delta: d.kpi.courseCount > 0
-        ? countAr(d.kpi.courseCount, ['مقرّر نشط واحد', 'مقرّران نشطان', 'مقرّرات نشطة', 'مقررًا نشطًا'])
+        ? countAr(d.kpi.courseCount, ['تسجيل نشط واحد', 'تسجيلان نشطان', 'تسجيلات نشطة', 'تسجيلاً نشطاً'])
         : 'لا مقرّرات',
       deltaTone: d.kpi.courseCount === 0 ? 'warning' : courseProgressPct >= 75 ? 'positive' : courseProgressPct === 0 ? 'warning' : 'neutral',
       empty: d.kpi.courseCount === 0,
@@ -1099,7 +1101,7 @@ export default function StudentDashboardPage() {
                 !enrollments.isPending && !enrollments.isError && sortedEnrollments.length > 0 ? (
                   <BarCount
                     n={sortedEnrollments.length}
-                    srLabel={countAr(sortedEnrollments.length, ['مقرّر نشط واحد', 'مقرّران نشطان', 'مقرّرات نشطة', 'مقررًا نشطًا'])}
+                    srLabel={countAr(sortedEnrollments.length, ['تسجيل نشط واحد', 'تسجيلان نشطان', 'تسجيلات نشطة', 'تسجيلاً نشطاً'])}
                   />
                 ) : undefined
               }
@@ -1120,7 +1122,7 @@ export default function StudentDashboardPage() {
                  catalog link as its ONE action. */
               <EmptyCell
                 label="لا مقرّرات بعد"
-                note="لم تُسجَّل في مقرّرات هذا الفصل بعد. دليل المقرّرات يعرض ما تقدّمه كلّيّتك."
+                note="لا تظهر تسجيلات في مقرّراتك بعد. دليل المقرّرات يعرض ما تقدّمه كلّيّتك."
                 action={<Link to="/student/catalog" className="btn ghost sm">دليل المقرّرات</Link>}
               />
             ) : (
@@ -1204,23 +1206,24 @@ export default function StudentDashboardPage() {
           (the weekly study log — NO daily datum exists in the API yet,
           so the row renders its honest empty register: seven empty
           ticks, today outlined). */}
-      <section aria-label="زخم الفصل" className="dash-momentum" ref={momentumLife} data-life-reveal="children">
+      <section aria-labelledby="student-study-summary" className="dash-momentum" ref={momentumLife} data-life-reveal="children">
+        <h2 id="student-study-summary" className="r305s-rule-labeled">ملخّص دراستك</h2>
         {/* r365 — the KPI-band register: huge numerals + flat delta flags
             in hairline cells (the reference's KPI grammar). The facts,
             order and honest-empty register are unchanged from the
             StatLine era; the flags only ride REAL directions. */}
-        <KpiBand items={momentumKpis} label="زخم الفصل" />
+        <KpiBand items={momentumKpis} label="ملخّص دراستك" />
         {/* r404 W2: «انتظام الدراسة» — the ribbon instrument: a drawn
             ring + a ten-tick strip carrying the SAME real attendance
             datum (never a fabricated week); its honest-empty register
             (— + «لا سجلات») mirrors the KPI cell it sits beside. */}
-        <section aria-label="انتظام الدراسة" className="r404-ribbon">
+        <section aria-label="سجلّ الحضور الشخصي" className="r404-ribbon">
           <div
             className="r404-ribbon-ring"
             role="img"
             aria-label={d.kpi.attendancePct !== null
-              ? `انتظام الدراسة: ${formatPctValue(d.kpi.attendancePct, 0)} في المئة`
-              : 'انتظام الدراسة: لا سجلات حضور بعد'}
+              ? `سجلّ الحضور الشخصي: ${formatPctValue(d.kpi.attendancePct, 0)}`
+              : 'سجلّ الحضور الشخصي: لا سجلات حضور بعد'}
           >
             <svg viewBox="0 0 72 72" aria-hidden="true" focusable="false"> {/* allow-emoji: the attendance ring is chart-class media (role=progressbar + real data), not iconography */}
               <circle className="r404-ring-track" cx="36" cy="36" r="31" />
@@ -1240,15 +1243,9 @@ export default function StudentDashboardPage() {
             </span>
           </div>
           <div className="r404-ribbon-body">
-            <span className="r404-ribbon-title">انتظام الدراسة</span>
+            <span className="r404-ribbon-title">سجلّ الحضور الشخصي</span>
             <span className="r404-ribbon-note">
-              {d.kpi.attendancePct === null
-                ? 'لا سجلات حضور بعد. تظهر النسبة بعد أول محاضرة تُسجَّل.'
-                : d.kpi.attendancePct >= 80
-                  ? `انتظام ثابت فوق حدّ المتابعة (${formatPctValue(80, 0)}).`
-                  : d.kpi.attendancePct >= 60
-                    ? 'قريب من حدّ المتابعة: محاضرة إضافية تكفي.'
-                    : 'تحت حدّ المتابعة. راجع الجدول مع المرشد.'}
+              {d.kpi.attendancePct === null ? 'لا سجلات حضور بعد.' : 'النسبة من كامل سجلّك، لا من الفصل المعروض فقط.'}
             </span>
             <div className="r404-ribbon-ticks" aria-hidden="true">
               {Array.from({ length: 10 }, (_, i) => (

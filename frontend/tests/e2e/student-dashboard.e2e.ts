@@ -30,7 +30,7 @@ test.describe('لوحة تحكم الطالب', () => {
     /* r402: the band is below the fold and its section reveals on intersect
        (`.life-arm` → `life-in`), so scroll to it the way a reader does. */
     await page.locator('.dash-momentum').scrollIntoViewIfNeeded();
-    for (const label of ['المعدل التراكمي', 'انتظام الدراسة', 'مهام معلّقة', 'نقاط الإنجاز', 'إنجاز المقرّرات']) {
+    for (const label of ['المعدل التراكمي في ملفّك', 'انتظام الدراسة عبر سجلّك', 'مهام معلّقة خلال أسبوع', 'نقاط الإنجاز', 'إنجاز المقرّرات']) {
       await expect(page.locator('.sg-kpi-label').filter({ hasText: label })).toBeVisible();
     }
   });

@@ -2123,9 +2123,9 @@ export const TEACHER_FULL_PROFILE = {
 
 /** GET /teacher/offerings/:id/students — TeacherStudentRow[] (3 rows). */
 export const OFFERING_STUDENTS = [
-  { studentId: 'usr_e2e_student', name: 'أحمد الزاوي', universityId: '2026001', avatarInitials: 'أز', avatarColor: '#3b82f6', attendancePct: 92, absences: 1, lateCount: 1, avgGrade: 84, watchPct: 78, riskScore: 12, riskLevel: 'OK' as const, signals: [], suggestion: 'مستوى ثابت.' },
-  { studentId: 'usr_e2e_2', name: 'مروة البراني', universityId: '2026002', avatarInitials: 'مر', avatarColor: '#0ea5e9', attendancePct: 74, absences: 4, lateCount: 2, avgGrade: 66, watchPct: 41, riskScore: 58, riskLevel: 'WATCH' as const, signals: ['غياب متكرر'], suggestion: 'تنبيه ودّي قبل الاختبار.' },
-  { studentId: 'usr_e2e_3', name: 'يوسف الزاوي', universityId: '2026003', avatarInitials: 'يز', avatarColor: '#6d28d9', attendancePct: 48, absences: 9, lateCount: 4, avgGrade: 41, watchPct: 12, riskScore: 86, riskLevel: 'AT_RISK' as const, signals: ['غياب مرتفع', 'تدني الدرجات'], suggestion: 'خطة علاجية عاجلة.' },
+  { studentId: 'usr_e2e_student', name: 'أحمد الزاوي', universityId: '2026001', avatarInitials: 'أز', avatarColor: '#3b82f6', attendancePct: 92, absences: 1, lateCount: 1, avgGrade: 84, metricEvidence: { gradedArtifactCount: 1, countableAttendanceRecordCount: 12, observedAttendancePct: 92 }, watchPct: 78, riskScore: 12, riskLevel: 'OK' as const, signals: [], suggestion: 'مستوى ثابت.' },
+  { studentId: 'usr_e2e_2', name: 'مروة البراني', universityId: '2026002', avatarInitials: 'مر', avatarColor: '#0ea5e9', attendancePct: 74, absences: 4, lateCount: 2, avgGrade: 66, metricEvidence: { gradedArtifactCount: 1, countableAttendanceRecordCount: 23, observedAttendancePct: 74 }, watchPct: 41, riskScore: 58, riskLevel: 'WATCH' as const, signals: ['غياب متكرر'], suggestion: 'تنبيه ودّي قبل الاختبار.' },
+  { studentId: 'usr_e2e_3', name: 'يوسف الزاوي', universityId: '2026003', avatarInitials: 'يز', avatarColor: '#6d28d9', attendancePct: 48, absences: 9, lateCount: 4, avgGrade: 41, metricEvidence: { gradedArtifactCount: 1, countableAttendanceRecordCount: 25, observedAttendancePct: 48 }, watchPct: 12, riskScore: 86, riskLevel: 'AT_RISK' as const, signals: ['غياب مرتفع', 'تدني الدرجات'], suggestion: 'خطة علاجية عاجلة.' },
 ];
 
 /** GET /teacher/offerings/:id/analytics — OfferingAnalytics. */
@@ -2135,6 +2135,7 @@ export const OFFERING_ANALYTICS = {
   overallAttendance: 81,
   avgGrade: 72,
   passRate: 78,
+  metricEvidence: { gradedArtifactCount: 9, countableAttendanceRecordCount: 120, observedAttendancePct: 81 },
   assignmentCount: 4,
   examCount: 2,
 };

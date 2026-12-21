@@ -209,6 +209,17 @@ beforeEach(() => {
 /* ── 1 · The ONE next action: deep band + eyebrow + one accent CTA ── */
 
 describe('R305 — the hero band (the ONE next action)', () => {
+  it('isolates the current calendar term from historical attendance and profile GPA', async () => {
+    const { container } = renderPage();
+    const term = await screen.findByRole('region', { name: 'الفصل الدراسي' });
+    expect(term).toHaveTextContent('2026-SPRING');
+    expect(term.querySelector('time, [role=meter]')).not.toBeNull();
+    const history = screen.getByRole('region', { name: 'سجلّ الحضور الشخصي' });
+    expect(history).toHaveTextContent('النسبة من كامل سجلّك');
+    expect(history).not.toHaveTextContent('2026-SPRING');
+    expect(container.querySelector('.dash-momentum')).toHaveTextContent('المعدل التراكمي في ملفّك');
+  });
+
   it('rides the deep band with the eyebrow register and the display course name', async () => {
     const { container } = renderPage();
     const band = await screen.findByText('تابع', { selector: '.dash-resume-eyebrow' });
@@ -301,7 +312,7 @@ describe('R305 — the section kicker register', () => {
 
   it('the momentum strip rides the labeled rule and the KPI-band register (r365)', async () => {
     renderPage();
-    const rule = await screen.findByText('زخم الفصل');
+    const rule = await screen.findByText('ملخّص دراستك');
     expect(rule.className).toContain('r305s-rule-labeled');
     const strip = rule.closest('.dash-momentum');
     /* r365 — the strip lifted into the KPI-band register: the huge-numeral
@@ -347,7 +358,7 @@ describe('R305 — the pending mirror', () => {
     expect(skel?.className).toContain('dash-hero-deep');
     const momentum = container.querySelector('.dash-momentum');
     expect(momentum?.getAttribute('aria-busy')).toBe('true');
-    expect(momentum?.querySelector('.r305s-rule-labeled')?.textContent).toBe('زخم الفصل');
+    expect(momentum?.querySelector('.r305s-rule-labeled')?.textContent).toBe('ملخّص دراستك');
     /* r365 — the mirror holds the RESOLVED register: the same .sg-kpis
        grid the KPI band renders, five cells, each with the label +
        numeral + delta bars (the loading-closure law). */

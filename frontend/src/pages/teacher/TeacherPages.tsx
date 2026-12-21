@@ -71,6 +71,7 @@ import '../../styles/landing/inner.css';
 import '../../styles/teacher/grades-workspace.css';
 import '../../styles/teacher/roster-workspace.css';
 import '../../styles/teacher/schedule-workspace.css';
+import { observedAttendance, recordedGrade, teacherTimetable } from './offeringPresentation';
 
 /* The teacher dashboard now lives in TeacherDashboardPage.tsx
  * (social-media feed style). The previous KPI-grid version was
@@ -189,8 +190,9 @@ function OfferingPickerSelect({
   onChange: (id: string) => void;
   label: string;
 }) {
+  const selected = offerings.find((o) => o.id === effectiveOfferingId);
   return (
-    <FormField label={label}>
+    <FormField label={label} hint={selected && <span>الشعبة: <bdi dir="ltr">{selected.course.code}</bdi> · الفصل: <bdi>{selected.term}</bdi></span>}>
       <select
         className="input course-select"
         value={effectiveOfferingId}
@@ -215,24 +217,7 @@ export function TeacherSchedulePage() {
   if (offsQ.isPending) return <div className="page"><PageHeader icon={CalendarClock} title="جدول المحاضرات" /><Card><TableSkeleton rows={5} cols={4} /></Card></div>;
   if (offsQ.isError) return <div className="page"><PageHeader icon={CalendarClock} title="جدول المحاضرات" /><ErrorState error={offsQ.error} onRetry={() => offsQ.refetch()} /></div>;
 
-  // Group all schedule slots by dayOfWeek across the teacher's offerings.
-  const offerings = offsQ.data ?? [];
-  type Slot = { startTime: string; endTime: string; courseName: string; courseCode: string; room: string | null; enrolled: number };
-  const byDay: Record<number, Slot[]> = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
-  for (const o of offerings) {
-    for (const slot of o.schedule) {
-      byDay[slot.dayOfWeek]?.push({
-        startTime: slot.startTime,
-        endTime: slot.endTime,
-        courseName: o.course.name,
-        courseCode: o.course.code,
-        room: slot.room ?? o.room ?? null,
-        enrolled: o._count.enrollments,
-      });
-    }
-  }
-  for (const list of Object.values(byDay)) list.sort((a, b) => a.startTime.localeCompare(b.startTime));
-  const days = Object.entries(byDay).map(([dow, items]) => ({ dow: Number(dow), items })).filter((d) => d.items.length > 0);
+  const timetable = teacherTimetable(offsQ.data ?? []);
   // A6 P3 (22-a): a "اليوم" anchor — the same dayOfWeek convention as
   // Date#getDay() (0=Sunday), so a teacher scanning for today's
   // lectures stops at the marked header instead of reading them all.
@@ -255,7 +240,7 @@ export function TeacherSchedulePage() {
           <Link to="/teacher/attendance" className="btn accent sm">تسجيل حضور اليوم</Link>
         )}
       />
-      {days.length === 0 ? (
+      {timetable.length === 0 ? (
         /* r351 A2 (Q3): empty-state prose retired — the title speaks. */
         <EmptyState
           title="لا يوجد جدول مسجَّل"
@@ -264,46 +249,52 @@ export function TeacherSchedulePage() {
         />
       ) : (
         <div className="tpg-sched teacher-timetable">
-          {days.map((d) => (
-            <section key={d.dow} className="tpg-day" data-today={d.dow === todayDow ? 'true' : undefined} aria-label={WEEKDAY_NAMES_AR[d.dow]} aria-current={d.dow === todayDow ? 'date' : undefined}>
-              <div className="tpg-day-head">
-                {/* D08 (r379): the day name is the section's heading (h2) —
-                    it was a span, so the page settled at h1 only. The
-                    class carries the established visual (font resets the
-                    h2 UA defaults there); the [nn] index stays the mono
-                    gutter, aria-hidden. */}
-                <h2 className="tpg-day-title">
-                  {/* world layer (docs/world/lane3) — the [nn] mono gutter
-                      index retires on the learning surfaces; the day name
-                      alone carries the header (still the section's
-                      accessible name). */}
-                  {WEEKDAY_NAMES_AR[d.dow]}
-                </h2>
-                <span className="tpg-day-aux">
-                  {/* R305 DS: today is THE ember signal of the page —
-                      the marker chip rides the ember tone. */}
-                  {d.dow === todayDow && <span className="hr-chip" data-tone="signal">اليوم</span>}
-                  <span className="tpg-day-count">
-                    {countAr(d.items.length, ['محاضرة واحدة', 'محاضرتان', 'محاضرات', 'محاضرة'])}
-                  </span>
-                </span>
-              </div>
-              {d.items.map((it, i) => (
-                <div key={i} className="tpg-lecture">
-                  <bdi className="tpg-lecture-time" dir="ltr">
-                    <time dateTime={it.startTime}>{it.startTime}</time>
-                    {' — '}
-                    <time dateTime={it.endTime}>{it.endTime}</time>
-                  </bdi>
-                  <bdi className="tpg-lecture-code" dir="ltr">{it.courseCode}</bdi>
-                  <div className="tpg-lecture-body">
-                    <div className="tpg-lecture-name">{it.courseName}</div>
-                    <div className="list-row-sub tpg-lecture-context">
-                      {it.room && <><bdi>{it.room}</bdi>{' · '}</>}
-                      <span>{it.enrolled === 0 ? 'لا طلاب مسجَّلين' : countAr(it.enrolled, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}</span>
-                    </div>
+          {timetable.map(({ term, days }) => (
+            <section key={term} className="teacher-timetable-term" aria-label={term ? `الفصل ${term}` : 'فصل غير محدّد'}>
+              <h2 className="teacher-timetable-term-label">{term ? <>الفصل <bdi>{term}</bdi></> : 'فصل غير محدّد'}</h2>
+              {days.map((d) => (
+                <section key={d.dow} className="tpg-day" data-today={d.dow === todayDow ? 'true' : undefined} aria-label={WEEKDAY_NAMES_AR[d.dow]} aria-current={d.dow === todayDow ? 'date' : undefined}>
+                  <div className="tpg-day-head">
+                    {/* D08 (r379): the day name is the section's heading —
+                        it was a span, so the page settled at h1 only. The
+                        class carries the established visual (font resets the
+                        heading UA defaults there); the [nn] index stays the mono
+                        gutter, aria-hidden. */}
+                    <h3 className="tpg-day-title">
+                      {/* world layer (docs/world/lane3) — the [nn] mono gutter
+                          index retires on the learning surfaces; the day name
+                          alone carries the header (still the section's
+                          accessible name). */}
+                      {WEEKDAY_NAMES_AR[d.dow]}
+                    </h3>
+                    <span className="tpg-day-aux">
+                      {/* R305 DS: today is THE ember signal of the page —
+                          the marker chip rides the ember tone. */}
+                      {d.dow === todayDow && <span className="hr-chip" data-tone="signal">اليوم</span>}
+                      <span className="tpg-day-count">
+                        {countAr(d.items.length, ['محاضرة واحدة', 'محاضرتان', 'محاضرات', 'محاضرة'])}
+                      </span>
+                    </span>
                   </div>
-                </div>
+                  {d.items.map((it) => (
+                    <div key={it.key} className="tpg-lecture">
+                      <bdi className="tpg-lecture-time" dir="ltr">
+                        <time dateTime={it.startTime}>{it.startTime}</time>
+                        {' — '}
+                        <time dateTime={it.endTime}>{it.endTime}</time>
+                      </bdi>
+                      <bdi className="tpg-lecture-code" dir="ltr">{it.courseCode}</bdi>
+                      <div className="tpg-lecture-body">
+                        <div className="tpg-lecture-name">{it.courseName}</div>
+                        <div className="list-row-sub tpg-lecture-context">
+                          {it.room && <><bdi>{it.room}</bdi>{' · '}</>}
+                          <span>{it.enrolled === 0 ? 'لا طلاب مسجَّلين' : countAr(it.enrolled, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}</span>
+                        </div>
+                        {it.overlapping && <span className="sg-flag teacher-timetable-overlap" data-tone="warning">تداخل في الموعد</span>}
+                      </div>
+                    </div>
+                  ))}
+                </section>
               ))}
             </section>
           ))}
@@ -357,25 +348,30 @@ function cycleRosterSort(current: RosterSort | null, key: RosterSortKey): Roster
   return null;
 }
 
-/** Column value for a roster row (avg/attendance ride the row's numbers). */
-function rosterSortValue(row: { name: string; avgGrade: number; attendancePct: number }, key: RosterSortKey): string | number {
-  if (key === 'name') return row.name;
-  if (key === 'average') return row.avgGrade;
-  return row.attendancePct;
-}
-
-function compareRoster(a: string | number, b: string | number, key: RosterSortKey): number {
-  if (key === 'name') return String(a).localeCompare(String(b), 'ar');
-  return (a as number) - (b as number);
-}
-
-function sortRoster<T extends { name: string; avgGrade: number; attendancePct: number }>(
-  rows: T[],
-  sort: RosterSort | null,
-): T[] {
+function sortRoster(rows: TeacherStudentRow[], sort: RosterSort | null): TeacherStudentRow[] {
   if (!sort) return rows;
-  const sorted = [...rows].sort((a, b) => compareRoster(rosterSortValue(a, sort.key), rosterSortValue(b, sort.key), sort.key));
-  return sort.dir === 'asc' ? sorted : sorted.reverse();
+  const dir = sort.dir === 'asc' ? 1 : -1;
+  const key = sort.key;
+  return [...rows].sort((a, b) => {
+    if (key === 'name') return dir * a.name.localeCompare(b.name, 'ar');
+    const value = key === 'average' ? (s: TeacherStudentRow) => recordedGrade(s.avgGrade, s) : observedAttendance;
+    const x = value(a);
+    const y = value(b);
+    if (x === null) return y === null ? 0 : 1;
+    if (y === null) return -1;
+    return dir * (x - y);
+  });
+}
+
+function MetricUnavailable({ metric, known }: { metric: 'grade' | 'attendance'; known: boolean }) {
+  const label = metric === 'grade'
+    ? known ? 'لا درجات مسجّلة' : 'الدرجة غير متاحة'
+    : known ? 'لا حضور مسجّل' : 'الحضور غير متاح';
+  return <span className="teacher-metric-unavailable text-muted">{label}</span>;
+}
+
+function MetricValue({ value, metric, known }: { value: number | null; metric: 'grade' | 'attendance'; known: boolean }) {
+  return value === null ? <MetricUnavailable metric={metric} known={known} /> : <bdi>{formatPctValue(value)}</bdi>;
 }
 
 /** R359 (A3 · W2-c) — the roster sort control: the R304 click cycle
@@ -762,6 +758,7 @@ function KpiBandSkeleton({ cells = 4 }: { cells?: number }) {
 export function GradesPage() {
   const { offsQ, offerings, effectiveOfferingId, setOfferingId, offering } = useOfferingPicker();
   const stuQ = useTeacherStudents(effectiveOfferingId || undefined);
+  const analytics = useOfferingAnalytics(effectiveOfferingId || undefined);
   /* R304: client-side column sorting on the read table — a view control
      over the already-fetched roster (the wire order stays the default). */
   const [sort, setSort] = useState<RosterSort | null>(null);
@@ -819,36 +816,41 @@ export function GradesPage() {
       numeric: true,
       /* r421-F2 — the score reads as a heat cell (band-tinted wash, the
          numeral unchanged): the eye finds the weak row before the chip. */
-      render: (s) => (
-        <bdi className="tpg-grade-value" data-band={gradeBand(s.avgGrade).color}>
-          {formatPctValue(s.avgGrade)}
-        </bdi>
-      ),
+      render: (s) => {
+        const grade = recordedGrade(s.avgGrade, s);
+        return grade === null ? <MetricUnavailable metric="grade" known={!!s.metricEvidence} /> : (
+          <bdi className="tpg-grade-value" data-band={gradeBand(grade).color}>{formatPctValue(grade)}</bdi>
+        );
+      },
     },
     {
       key: 'att',
-      label: 'الحضور',
+      label: 'الحضور المسجّل',
       numeric: true,
-      render: (s) => <bdi>{formatPctValue(s.attendancePct)}</bdi>,
+      render: (s) => <MetricValue metric="attendance" value={observedAttendance(s)} known={!!s.metricEvidence} />,
     },
     {
       key: 'band',
       label: 'التقدير',
       render: (s) => {
-        const band = gradeBand(s.avgGrade);
+        const grade = recordedGrade(s.avgGrade, s);
+        if (grade === null) return <span className="text-muted">لا تقدير</span>;
+        const band = gradeBand(grade);
         return <span className="sg-flag" data-tone={BAND_FLAG_TONE[band.color]}>{band.label}</span>;
       },
     },
   ];
 
-  /* The KpiBand's honest numerals — roster-derived means + counts (the
-   * Arabic percent sign keeps the band's dimension string distinct from
-   * the ledger's Latin-% cells beside it). */
   const roster = stuQ.data ?? [];
-  const avgMean = roster.length > 0 ? Math.round((roster.reduce((sum, s) => sum + s.avgGrade, 0) / roster.length) * 10) / 10 : 0;
-  const attMean = roster.length > 0 ? Math.round((roster.reduce((sum, s) => sum + s.attendancePct, 0) / roster.length) * 10) / 10 : 0;
-  const passingCount = roster.filter((s) => s.avgGrade >= 50).length;
-  const rosterEmpty = roster.length === 0;
+  const graded = roster.flatMap((s) => {
+    const grade = recordedGrade(s.avgGrade, s);
+    return grade === null ? [] : [grade];
+  });
+  const avgMean = graded.length ? Math.round((graded.reduce((sum, grade) => sum + grade, 0) / graded.length) * 10) / 10 : 0;
+  const observedPct = analytics.isError ? null : observedAttendance(analytics.data);
+  const gradeEmpty = roster.some((s) => !s.metricEvidence) ? 'الدرجات غير متاحة' : 'لا درجات مسجّلة';
+  const attendanceEmpty = analytics.data?.metricEvidence ? 'لا سجلات حضور' : 'الحضور غير متاح';
+  const passingCount = graded.filter((grade) => grade >= 50).length;
 
   return (
     /* R305 DS: .hr-scope declares the ember tokens + §A tqd- deltas. */
@@ -918,21 +920,23 @@ export function GradesPage() {
               empty: stuQ.isPending || stuQ.isError || !effectiveOfferingId,
             },
             {
-              label: 'متوسّط الدرجات',
+              label: 'متوسّط الطلاب المُقيّمين',
               value: avgMean,
               unit: '٪',
-              empty: stuQ.isPending || stuQ.isError || rosterEmpty,
+              delta: graded.length === 0 && !stuQ.isPending && !stuQ.isError ? gradeEmpty : undefined,
+              empty: stuQ.isPending || stuQ.isError || graded.length === 0,
             },
             {
-              label: 'متوسّط الحضور',
-              value: attMean,
+              label: 'الحضور في السجلات الأخيرة',
+              value: observedPct ?? 0,
               unit: '٪',
-              empty: stuQ.isPending || stuQ.isError || rosterEmpty,
+              delta: analytics.isError ? 'تعذّر التحميل' : observedPct === null && !analytics.isPending ? attendanceEmpty : undefined,
+              empty: observedPct === null,
             },
             {
               label: 'الناجحون (50 فأعلى)',
               value: passingCount,
-              empty: stuQ.isPending || stuQ.isError || rosterEmpty,
+              empty: stuQ.isPending || stuQ.isError || graded.length === 0,
             },
           ]}
         />
@@ -1950,21 +1954,23 @@ export function StudentsListPage() {
     },
     {
       key: 'att',
-      label: 'الحضور',
+      label: 'الحضور المسجّل',
       numeric: true,
-      render: (s) => <bdi>{formatPctValue(s.attendancePct)}</bdi>,
+      render: (s) => <MetricValue metric="attendance" value={observedAttendance(s)} known={!!s.metricEvidence} />,
     },
     {
       key: 'avg',
       label: 'المتوسّط',
       numeric: true,
-      render: (s) => <bdi>{formatPctValue(s.avgGrade)}</bdi>,
+      render: (s) => <MetricValue metric="grade" value={recordedGrade(s.avgGrade, s)} known={!!s.metricEvidence} />,
     },
     {
       key: 'band',
       label: 'التقدير',
       render: (s) => {
-        const band = gradeBand(s.avgGrade);
+        const grade = recordedGrade(s.avgGrade, s);
+        if (grade === null) return <span className="text-muted">لا تقدير</span>;
+        const band = gradeBand(grade);
         return <span className="sg-flag" data-tone={band.color === 'brand' ? undefined : BAND_FLAG_TONE[band.color]}>{band.label}</span>;
       },
     },
@@ -2028,6 +2034,7 @@ export function StudentsListPage() {
             <span>{offering.course.name}</span>
             <span className="teacher-roster-context">
               <bdi dir="ltr">{offering.course.code}</bdi>
+              <span aria-hidden="true"> · </span><bdi>{offering.term}</bdi>
               {stuQ.data && !stuQ.isError && (
                 <>
                   <span aria-hidden="true"> · </span>
@@ -2106,20 +2113,22 @@ export function PerformancePage() {
   // and students tables render (A6 P2, 22-a) — a student at 62 counts
   // into «جيّد» here and wears a «جيّد» chip everywhere; the old
   // private buckets (85+/75-84/60-74/<60) disagreed with both tables.
+  const graded = useMemo(() => students.flatMap((s) => {
+    const grade = recordedGrade(s.avgGrade, s);
+    return grade === null ? [] : [grade];
+  }), [students]);
   const distribution = useMemo(() => {
-    const total = students.length;
+    const total = graded.length;
     const counts = new Map(GRADE_BANDS.map((b) => [b.key, 0]));
-    if (total > 0) {
-      for (const s of students) {
-        const band = gradeBand(s.avgGrade);
-        counts.set(band.key, (counts.get(band.key) ?? 0) + 1);
-      }
+    for (const grade of graded) {
+      const band = gradeBand(grade);
+      counts.set(band.key, (counts.get(band.key) ?? 0) + 1);
     }
     return GRADE_BANDS.map((band) => {
       const count = counts.get(band.key) ?? 0;
       return { band, count, pct: total > 0 ? Math.round((count / total) * 100) : 0 };
     });
-  }, [students]);
+  }, [graded]);
 
   /* 5-C3 (A9 P1-3): offerings gate, performance edition — the page
      used to render its «اختر مقرّراً» empty while the picker data was
@@ -2144,9 +2153,10 @@ export function PerformancePage() {
     );
   }
 
-  const passing = students.filter((s) => s.avgGrade >= 50).length;
-  const passRate = students.length > 0 ? Math.round((passing / students.length) * 100) : 0;
-  const top = students.filter((s) => gradeBand(s.avgGrade).key === 'EXCELLENT').length;
+  const gradeEmpty = students.some((s) => !s.metricEvidence) ? 'الدرجات غير متاحة' : 'لا درجات مسجّلة';
+  const passing = graded.filter((grade) => grade >= 50).length;
+  const passRate = graded.length ? Math.round((passing / graded.length) * 100) : 0;
+  const top = graded.filter((grade) => gradeBand(grade).key === 'EXCELLENT').length;
   const atRisk = students.filter((s) => s.riskLevel === 'AT_RISK' || s.riskLevel === 'CRITICAL').length;
 
   return (
@@ -2205,18 +2215,18 @@ export function PerformancePage() {
           <KpiBand
             items={[
               {
-                label: 'معدّل النجاح',
+                label: 'النجاح بين الطلاب المُقيّمين',
                 value: passRate,
                 unit: '٪',
-                delta: students.length > 0 ? `${passing} من ${students.length}` : 'لا توجد بيانات',
-                deltaTone: students.length === 0 ? 'neutral' : passRate >= 70 ? 'positive' : passRate >= 50 ? 'neutral' : 'danger',
-                empty: students.length === 0,
+                delta: graded.length ? `${passing} من ${graded.length}` : gradeEmpty,
+                deltaTone: graded.length === 0 ? 'neutral' : passRate >= 70 ? 'positive' : passRate >= 50 ? 'neutral' : 'danger',
+                empty: graded.length === 0,
               },
               {
                 label: 'طلاب متفوّقون',
                 value: top,
-                delta: students.length > 0 ? `من ${students.length}` : 'لا توجد بيانات',
-                empty: students.length === 0,
+                delta: graded.length ? `من ${graded.length} مُقيّم` : gradeEmpty,
+                empty: graded.length === 0,
               },
               {
                 label: 'بحاجة دعم',
@@ -2234,10 +2244,9 @@ export function PerformancePage() {
           <SheetSection
             title={offering ? `توزيع الدرجات: ${offering.course.name}` : 'توزيع الدرجات'}
           >
-            {students.length === 0 ? (
-              /* r351 A2 (Q3): empty-state prose retired — the title speaks. */
+            {graded.length === 0 ? (
               <EmptyState
-                title="لا توجد بيانات توزيع بعد"
+                title={gradeEmpty}
                 illustration="empty-list"
                 description=""
               />

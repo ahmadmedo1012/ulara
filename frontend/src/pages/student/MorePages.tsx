@@ -1194,7 +1194,7 @@ export function ResultsPage() {
         title="النتائج والتقييمات"
         description="درجاتك بحسب المقرّر وحالة تسليماتك."
         meta={headline.courseCount > 0
-          ? <>{countAr(headline.courseCount, ['مقرّر واحد مُقيَّم', 'مقرّران مُقيَّمان', 'مقرّرات مُقيَّمة', 'مقرّراً مُقيَّماً'])} هذا الفصل</>
+          ? <>{countAr(headline.courseCount, ['مقرّر واحد مُقيَّم', 'مقرّران مُقيَّمان', 'مقرّرات مُقيَّمة', 'مقرّراً مُقيَّماً'])}</>
           : undefined}
         /* R341 (D7c): the page's CTA pair — honest navigation to the
             assessments that produce these grades (the accent primary
@@ -1231,6 +1231,7 @@ export function ResultsPage() {
                 <>
                   {course.courseName}{' '}
                   (<bdi dir="ltr" className="font-mono">{course.courseCode}</bdi>)
+                  {course.term && <> · الفصل <bdi dir="ltr" className="font-mono">{course.term}</bdi></>}
                 </>
               );
               return course.gradePct == null ? (

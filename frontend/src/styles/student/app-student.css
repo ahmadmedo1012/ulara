@@ -380,15 +380,17 @@
 .r404-ribbon-num {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--w-fs-h4);
   font-weight: 700;
   color: var(--w-ink);
 }
-.r404-ribbon-unit { font-size: var(--w-fs-caption); margin-inline-start: 2px; }
+.r404-ribbon-unit { font-size: var(--w-fs-caption); margin-inline-start: var(--w-s1); }
 /* stage2-product: the body takes the band's width so the tick scale
    below can fill it (was content-sized: a 216px tick cluster stranded
    in a 1044px card). */

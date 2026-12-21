@@ -45,7 +45,7 @@ const results = {
       courseCount: 4,
     },
     courses: [
-      { offeringId: 'o1', term: 't', courseCode: 'CS101', courseName: 'أساسيات البرمجة', themeColor: null, gradePct: 55, breakdown: [] },
+      { offeringId: 'o1', term: '2024-FALL', courseCode: 'CS101', courseName: 'أساسيات البرمجة', themeColor: null, gradePct: 55, breakdown: [] },
       { offeringId: 'o2', term: 't', courseCode: 'CS201', courseName: 'قواعد البيانات', themeColor: null, gradePct: 68, breakdown: [] },
       { offeringId: 'o3', term: 't', courseCode: 'CS301', courseName: 'الذكاء الاصطناعيّ', themeColor: null, gradePct: 90, breakdown: [] },
       { offeringId: 'o4', term: 't', courseCode: 'CS210', courseName: 'الشبكات', themeColor: null, gradePct: 40, breakdown: [] },
@@ -110,6 +110,13 @@ describe('ResultsPage — the ONE grade-band ladder (r164-a)', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'النتائج والتقييمات' }),
     ).toBeInTheDocument();
+  });
+
+  it('names the actual historical term, without claiming all results belong to this term', () => {
+    renderPage();
+    expect(screen.getByText('2024-FALL', { selector: 'bdi' })).toBeInTheDocument();
+    expect(screen.queryByText(/هذا الفصل/)).not.toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'درجة مقرّر أساسيات البرمجة' })).toHaveAttribute('aria-valuenow', '55');
   });
 
   it('a PASSING 55% renders the «مقبول» gold chip — never the old red failure', () => {

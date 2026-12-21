@@ -2062,3 +2062,6 @@
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* Empty metrics carry prose, not a monospaced percentage. */
+.teacher-metric-unavailable { font-family: var(--font-sans); }

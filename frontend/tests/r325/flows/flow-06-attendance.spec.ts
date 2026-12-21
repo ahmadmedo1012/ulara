@@ -7,7 +7,7 @@
  * call to غائب (ABSENT), saves the session («حفظ السجلّ» → POST
  * /teacher/offerings/:id/attendance), sees the success receipt — then
  * the REPORT half: /teacher/intelligence/:offeringId renders the live
- * analytics (الحضور العام %, إجمالي الحصص) that fold the just-saved
+ * analytics (الحضور في السجلات الأخيرة %, إجمالي الحصص) that fold the just-saved
  * record.
  *
  * SETUP-only API (commented): the offering id lookup (GET
@@ -71,13 +71,13 @@ test('F6 · teacher records an attendance session and reads it in the report', a
     // 4 — the REPORT half: the offering analytics fold the record.
     await page.goto(`/teacher/intelligence/${offering.id}`);
     await expect(page).not.toHaveURL(/\/auth/);
-    const analytics = page.getByText('الحضور العام').first();
+    const analytics = page.getByText('الحضور في السجلات الأخيرة').first();
     await expect(analytics).toBeVisible({ timeout: 30_000 });
     // The roster tab renders the per-student attendance % — the saved
     // record is what the % and the risk signals compute from.
     const rosterTab = page.getByRole('tab', { name: 'قائمة الطلاب' });
     if (await rosterTab.count()) await rosterTab.click();
-    await expect(page.getByText('قائمة الطلاب — تحليل لحظي').first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('heading', { name: 'قائمة الطلاب. تحليل لحظي' })).toBeVisible({ timeout: 30_000 });
     await flowShot(page, 'flow-06-attendance-report');
   } finally {
     await close();

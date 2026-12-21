@@ -124,6 +124,6 @@ test.describe('r403 — a revealed learning surface is visible below the fold', 
     await expect(page.locator('h1.pf-page-title')).toHaveText('لوحة التحكم');
     await page.locator('.dash-momentum').scrollIntoViewIfNeeded();
     await expect(page.locator('.dash-momentum')).not.toHaveClass(/life-arm/);
-    await expect(page.getByText('المعدل التراكمي', { exact: true })).toBeVisible();
+    await expect(page.getByText('المعدل التراكمي في ملفّك', { exact: true })).toBeVisible();
   });
 });

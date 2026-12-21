@@ -33,6 +33,7 @@ import {
   type TeacherOffering, type RiskLevel, type TeacherStudentRow,
 } from '../../hooks/useResources';
 import { countAr } from '../../lib/format';
+import { observedAttendance, recordedGrade } from './offeringPresentation';
 import { useEntityPageTitle } from '../../components/layout/AppShell'; // r183-B6 (A4 P3-4): entity tab title, one call only
 import '../../styles/owner.css'; // ConfirmDialog surfaces via curriculum authoring (D11 css split, 12-15)
 import '../../styles/training.css'; // shared .track-hero/.filter-pill/.back-link families (D11 css split, 12-15)
@@ -505,6 +506,12 @@ export function TeacherOfferingDetailPage() {
   // hexes can fail contrast on the card ground in either theme).
   const accentInk = `color-mix(in srgb, ${accent} 70%, var(--text))`;
 
+  const offeringMetrics = analytics.data;
+  const attendance = observedAttendance(offeringMetrics);
+  const grade = offeringMetrics ? recordedGrade(offeringMetrics.avgGrade, offeringMetrics) : null;
+  const passRate = offeringMetrics ? recordedGrade(offeringMetrics.passRate, offeringMetrics) : null;
+  const attendanceEmpty = offeringMetrics?.metricEvidence ? 'لا سجلات حضور' : 'الحضور غير متاح';
+  const gradeEmpty = offeringMetrics?.metricEvidence ? 'لا درجات مسجّلة' : 'الدرجات غير متاحة';
   const onSuggest = () => suggest.mutate(offeringId!);
 
   return (
@@ -527,7 +534,7 @@ export function TeacherOfferingDetailPage() {
            * the surface carries its own classification line — which board this
            * drill-down belongs to. A real classification, never decoration. */}
           <p className="hr-eyebrow">الذكاء الأكاديمي · تحليل المقرّر</p>
-          <div className="track-hero-cat"><bdi>{offering.course.code}</bdi> · {offering.term}</div>
+          <div className="track-hero-cat"><bdi dir="ltr">{offering.course.code}</bdi> · الفصل <bdi>{offering.term}</bdi></div>
           <h1 className="track-hero-title">{offering.course.name}</h1>
           <div className="track-hero-meta">
             {/* P2-1 (5-A7): countAr(0) renders the broken «0 طالباً» — the
@@ -567,7 +574,7 @@ export function TeacherOfferingDetailPage() {
           onRetry={() => analytics.refetch()}
         />
       )}
-      {analytics.data && (
+      {offeringMetrics && (
         /* R359 (A3 · W2-c) — the offering's ONE KpiBand: the four
          * analytics facts with real payload numerals; the deltas carry
          * the same threshold verdicts the old strip spoke. */
@@ -575,31 +582,33 @@ export function TeacherOfferingDetailPage() {
           items={[
             {
               label: 'مسجَّلون',
-              value: analytics.data.enrolled,
+              value: offeringMetrics.enrolled,
               /* r420a9 — «في المقرّر» dropped (measured 2-line pill @390):
                  the band is this offering's own, the label says so. */
-              delta: 'تسجيلات نشطة',
+              delta: 'سجلّات الشعبة',
             },
             {
-              label: 'الحضور العام',
-              value: analytics.data.overallAttendance,
+              label: 'الحضور في السجلات الأخيرة',
+              value: attendance ?? 0,
               unit: '٪',
-              delta: analytics.data.overallAttendance >= 75 ? 'فوق حدّ 75' : 'تحت حدّ 75',
-              deltaTone: analytics.data.overallAttendance >= 75 ? 'positive' : 'danger',
+              empty: attendance === null,
+              delta: attendance === null ? attendanceEmpty : attendance >= 75 ? 'عند حدّ 75 أو أعلى' : 'تحت حدّ 75',
+              deltaTone: attendance === null ? 'neutral' : attendance >= 75 ? 'positive' : 'danger',
             },
             {
-              label: 'متوسط الدرجات',
-              value: analytics.data.avgGrade,
+              label: 'متوسط الدرجات المسجّلة',
+              value: grade ?? 0,
               unit: '٪',
-              delta: analytics.data.avgGrade >= 65 ? 'فوق حدّ 65' : 'تحت حدّ 65',
-              deltaTone: analytics.data.avgGrade >= 65 ? 'positive' : 'warning',
+              empty: grade === null,
+              delta: grade === null ? gradeEmpty : undefined,
             },
             {
-              label: 'نسبة النجاح',
-              value: analytics.data.passRate,
+              label: 'نسبة التقييمات المجتازة',
+              value: passRate ?? 0,
               unit: '٪',
-              delta: 'طلاب عند 50 فأعلى',
-              deltaTone: analytics.data.passRate >= 50 ? 'positive' : 'danger',
+              empty: passRate === null,
+              delta: passRate === null ? gradeEmpty : 'تقييمات عند 50 فأعلى',
+              deltaTone: passRate === null ? 'neutral' : passRate >= 50 ? 'positive' : 'danger',
             },
           ]}
         />
@@ -749,6 +758,8 @@ export function TeacherOfferingDetailPage() {
 }
 
 function StudentRow({ student, dimmed }: { student: TeacherStudentRow; dimmed: boolean }) {
+  const attendance = observedAttendance(student);
+  const grade = recordedGrade(student.avgGrade, student);
   return (
     <div
       className={`risk-row hr-edge${dimmed ? ' is-dim' : ''}`}
@@ -759,8 +770,8 @@ function StudentRow({ student, dimmed }: { student: TeacherStudentRow; dimmed: b
         <div className="risk-row-name">{student.name}</div>
         <div className="risk-row-meta">
           <bdi className="font-mono text-xxs">{student.universityId}</bdi>
-          <span><Icon icon={ClipboardCheck} size={16} /> حضور <bdi>{formatPctValue(student.attendancePct)}</bdi></span>
-          <span><Icon icon={BarChart3} size={16} /> درجة <bdi>{formatPctValue(student.avgGrade)}</bdi></span>
+          <span><Icon icon={ClipboardCheck} size={16} /> {attendance === null ? (student.metricEvidence ? 'لا حضور مسجّل' : 'الحضور غير متاح') : <>حضور مسجّل <bdi>{formatPctValue(attendance)}</bdi></>}</span>
+          <span><Icon icon={BarChart3} size={16} /> {grade === null ? (student.metricEvidence ? 'لا درجات مسجّلة' : 'الدرجة غير متاحة') : <>درجة <bdi>{formatPctValue(grade)}</bdi></>}</span>
           <span><Icon icon={BookOpen} size={16} /> متابعة <bdi>{formatPctValue(student.watchPct)}</bdi></span>
         </div>
         {student.signals.length > 0 && (

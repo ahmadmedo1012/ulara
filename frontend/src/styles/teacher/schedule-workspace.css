@@ -30,3 +30,21 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+.teacher-timetable-term {
+  display: grid;
+  row-gap: var(--sp-3);
+}
+.teacher-timetable-term-label {
+  margin: 0;
+  font-size: var(--w-fs-caption);
+  color: var(--w-ink-2);
+}
+.teacher-timetable .teacher-timetable-overlap[data-tone='warning'] {
+  display: inline-flex;
+  inline-size: fit-content;
+  margin-block-start: var(--sp-1);
+  color: var(--terminal-warning-ink);
+  background: var(--terminal-warning-fill);
+  border-color: var(--terminal-warning-ink);
+}

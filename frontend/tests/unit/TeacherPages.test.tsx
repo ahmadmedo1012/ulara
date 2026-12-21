@@ -35,6 +35,7 @@ import type { AuthUser } from '../../src/stores/auth.store';
 const mocks = vi.hoisted(() => ({
   offerings: [] as unknown[],
   students: [] as unknown[],
+  analytics: undefined as unknown,
   record: {
     mutate: vi.fn(),
     isPending: false,
@@ -156,6 +157,7 @@ vi.mock('../../src/hooks/useResources', () => ({
     error: null,
     refetch: vi.fn(),
   }),
+  useOfferingAnalytics: () => ({ data: mocks.analytics, isPending: false, isError: false }),
   useRecordAttendance: () => mocks.record,
   useTeacherDashboard: () => mocks.dashboard,
   usePendingSubmissions: () => mocks.pending,
@@ -241,6 +243,7 @@ const STUDENT = {
   absences: 1,
   lateCount: 0,
   avgGrade: 84,
+  metricEvidence: { gradedArtifactCount: 1, countableAttendanceRecordCount: 12, observedAttendancePct: 92 },
   watchPct: 10,
   riskScore: 12,
   riskLevel: 'OK',
@@ -398,6 +401,7 @@ function expectPageIndicator(text: string) {
 beforeEach(() => {
   mocks.offerings = [];
   mocks.students = [];
+  mocks.analytics = undefined;
   mocks.record = { mutate: vi.fn(), isPending: false, isError: false, isSuccess: false, error: null };
   mocks.dashboard = { data: null, isPending: false, isError: false, error: null, refetch: vi.fn() };
   mocks.pending = { data: [], isPending: false, isError: false, error: null, refetch: vi.fn() };
@@ -1120,6 +1124,31 @@ describe('GradesPage + StudentsListPage — one student, one band chip (22-a / A
     // «الحالة» header named a vocabulary that no longer exists.
     expect(screen.getByRole('columnheader', { name: 'التقدير' })).toBeInTheDocument();
     expect(screen.queryByRole('columnheader', { name: 'الحالة' })).toBeNull();
+  });
+
+  it('shows measured zero separately from ungraded and the neutral legacy attendance default', () => {
+    mocks.offerings = [OFFERING];
+    mocks.students = [
+      { ...STUDENT, studentId: 'legacy', name: 'قياس قديم', avgGrade: 0, attendancePct: 100, metricEvidence: undefined },
+      { ...STUDENT, studentId: 'empty', name: 'بلا بيانات', avgGrade: 0, attendancePct: 100,
+        metricEvidence: { gradedArtifactCount: 0, countableAttendanceRecordCount: 0, observedAttendancePct: null } },
+      { ...STUDENT, studentId: 'zero', name: 'صفر مسجّل', avgGrade: 0, attendancePct: 100,
+        metricEvidence: { gradedArtifactCount: 1, countableAttendanceRecordCount: 1, observedAttendancePct: 0 } },
+    ];
+    const { container } = render(<MemoryRouter><GradesPage /></MemoryRouter>);
+    const rows = screen.getAllByRole('row').filter((row) => row.textContent?.includes('مسجّل') || row.textContent?.includes('بلا بيانات'));
+    const missing = rows.find((r) => r.textContent?.includes('بلا بيانات'))!;
+    const zero = rows.find((r) => r.textContent?.includes('صفر مسجّل'))!;
+    expect(missing).toHaveTextContent('لا درجات مسجّلة');
+    expect(missing).toHaveTextContent('لا حضور مسجّل');
+    expect(missing).not.toHaveTextContent(/ضعيف|100٪|0٪/);
+    const legacy = screen.getAllByRole('row').find((r) => r.textContent?.includes('قياس قديم'))!;
+    expect(legacy).toHaveTextContent('الدرجة غير متاحة');
+    expect(legacy).toHaveTextContent('الحضور غير متاح');
+    expect(legacy).not.toHaveTextContent(/ضعيف|100٪|0٪/);
+    expect(zero).toHaveTextContent('ضعيف');
+    expect((zero.textContent?.match(/0٪/g) ?? [])).toHaveLength(2);
+    expect(container.querySelector('.sg-kpi[data-empty="true"]')).toHaveTextContent('الحضور في السجلات الأخيرة');
   });
 
   it('moves the course picker into the page header — no heavy one-select Card', () => {
