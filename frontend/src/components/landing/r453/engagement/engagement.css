@@ -91,6 +91,16 @@
 .r453-capabilities__map-views button[aria-pressed='false']:hover { background: var(--engagement-dirty); }
 .r453-capabilities__map-views button:focus-visible { outline: 2px solid var(--engagement-petrol); outline-offset: 2px; }
 .r453-capabilities__map-note { margin-block-start: .65rem; min-block-size: 3.4em; color: var(--engagement-ink-soft); }
+@media (prefers-reduced-motion: no-preference) {
+  .r453-capabilities__map-caption[data-entering] {
+    display: block;
+    animation: r453-capabilities-map-caption-in var(--motion-duration-terminal-media, var(--t-slow)) var(--terminal-ease);
+  }
+  @keyframes r453-capabilities-map-caption-in {
+    from { transform: translateY(var(--life-rise-sm)); }
+    to { transform: translateY(0); }
+  }
+}
 .r453-capabilities__map-drawing { inline-size: 100%; container: capabilities-drawing / inline-size; }
 .r453-capabilities__map-drawing .terminal-academic-diagram__plate { aspect-ratio: 480 / 254; }
 .r453-capabilities__map-drawing :is(.terminal-academic-diagram__index, .terminal-academic-diagram__legend) { display: none; }

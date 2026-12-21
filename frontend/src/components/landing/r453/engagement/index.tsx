@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDownLeft, BookOpen, CalendarDays, ChartColumn, ClipboardCheck, FileText, FolderArchive, GraduationCap, LayoutGrid, MessageSquare, Plus, School, Send, UserCheck, Bell, ChevronLeft, ChevronRight, NotebookPen, Network, LibraryBig, Layers3, IdCard, UserRoundPlus } from 'lucide-react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { ROUTES } from '../../../../lib/routes';
@@ -44,15 +44,22 @@ const atlasViews = [
 ] as const satisfies readonly { title: string; seat: AcademicDiagramSeat; note: string }[];
 
 function CapabilityMap() {
-  const [active, setActive] = useState(0);
+  const noteId = useId();
+  const [{ active, hasChanged }, setSelection] = useState({ active: 0, hasChanged: false });
   const view = atlasViews[active]!;
   return <div className="r453-capabilities__map" data-terminal-arrival="rule">
     <div className="r453-capabilities__map-copy">
       <p className="r453-capabilities__map-kicker"><span aria-hidden="true">+</span> روابط المنظومة</p>
       <div className="r453-capabilities__map-views" role="group" aria-label="خرائط الإمكانات">
-        {atlasViews.map((item, index) => <button type="button" key={item.seat} aria-pressed={index === active} onClick={() => setActive(index)}>{item.title}</button>)}
+        {atlasViews.map((item, index) => <button
+          type="button" key={item.seat} aria-pressed={index === active} aria-controls={noteId}
+          onClick={() => setSelection(previous => previous.active === index ? previous : { active: index, hasChanged: true })}
+        >{item.title}</button>)}
       </div>
-      <p className="r453-capabilities__map-note">{view.note}</p>
+      {/* Keep the live region mounted; only its visual caption enters with the drawing. */}
+      <p id={noteId} className="r453-capabilities__map-note" role="status" aria-atomic="true">
+        <span key={view.seat} className="r453-capabilities__map-caption" data-entering={hasChanged ? '' : undefined}>{view.note}</span>
+      </p>
     </div>
     <div className="r453-capabilities__map-drawing"><AcademicDiagram key={view.seat} seat={view.seat} tone="light" responsiveLegend /></div>
   </div>;
