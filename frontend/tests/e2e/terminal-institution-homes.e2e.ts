@@ -1,7 +1,7 @@
 import { ROUTES } from '../../src/lib/routes';
 import { ADMIN_FACULTIES, ADMIN_USER, meProfile } from './fixtures/api-fixtures';
 import { MY_INSTITUTION_PROFILE } from './fixtures/institutional-fixtures';
-import { authStorageJson, installStatefulApi, statefulOk } from './fixtures/mock-transport';
+import { authStorageJson, installMockApi, installStatefulApi, statefulOk } from './fixtures/mock-transport';
 import { test, expect } from './fixtures/e2e';
 
 test.use({ e2eRole: 'ADMIN', viewport: { width: 430, height: 932 }, reducedMotion: 'reduce' });
@@ -10,6 +10,9 @@ test('a faculty-scoped admin uses the same route with clear scope and academic l
   const faculty = ADMIN_FACULTIES[0]!;
   const user = { ...ADMIN_USER, scopeFacultyId: faculty.id };
   await context.addInitScript((json) => localStorage.setItem('ula-auth', json), authStorageJson(user, 'fixture'));
+  // The cold guard must receive the same faculty-scoped persona from the
+  // server; localStorage is only the display hint for this fixture.
+  await installMockApi(page, { sessionUser: user });
   await installStatefulApi(page, [{
     method: 'GET', pattern: '**/admin/faculties*',
     fulfill: async ({ route }) => statefulOk(route, [faculty]),
