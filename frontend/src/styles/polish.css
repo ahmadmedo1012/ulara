@@ -39,8 +39,6 @@
      The base .card already lifts on hover for `.interactive` and
      `.bordered`. Make every clickable card feel that way without the
      opt-in class. Anchors and buttons that wrap a card naturally count. */
-  @media (hover: hover) and (pointer: fine) {
-  }
   /* (Wave 1-a focus consolidation: `outline: none` + the 32%-alpha
      --focus-ring halo (≈1.5:1 on cream — WCAG fail) deleted. The accent
      border cue is re-homed in v22; the AA-safe ring comes from the single
@@ -176,8 +174,6 @@
     .sidebar-backdrop.show {
       animation: none;
     }
-    @media (hover: hover) and (pointer: fine) {
-    }
     .btn:active:not(:disabled) { transform: none; }
   }
 
@@ -234,8 +230,6 @@
   /* (Wave 9-b dead-selector sweep: .topbar-icon-btn + .sidebar-toggle-btn
      deleted — zero TSX consumers; the toggles render .icon-btn /
      .topbar-mobile-toggle.) */
-  @media (max-width: 640px) {
-  }
 
   /* ── Tab items: pointer (folded into the base .tab above) + hover underline ── */
   @media (hover: hover) and (pointer: fine) {
@@ -625,9 +619,6 @@
      nav sheet is the documented owner. The -icon rule above stays: it
      is the overrides-layer winner for the well's geometry/radius.) */
 
-  @media (hover: hover) and (pointer: fine) {
-  }
-
   /* ═══════════════════════════════════════════════════════════════
      SIDEBAR MOBILE CLOSE — visible only on phones
      ═══════════════════════════════════════════════════════════════ */
@@ -652,8 +643,6 @@
      ═══════════════════════════════════════════════════════════════ */
   /* (Wave 9-b dead-selector sweep: .invoice-card, .speaker-chip and
      .webinar-card removed from the group — zero TSX consumers.) */
-  @media (hover: hover) and (pointer: fine) {
-  }
 
   /* Tab counts get a calm pill style instead of inline numbers */
 
@@ -808,8 +797,6 @@
     }
   }
 
-}
-
 
 /* ═══════════════════════════════════════════════════════════════════
    ▶ Section: polish-v10.css — RETIRED r296 (polish dismantle, wave 3)
@@ -843,8 +830,6 @@
    · Scrollbar cosmetics (Firefox + WebKit)
    ════════════════════════════════════════════════════════════════════ */
 
-@layer overrides {
-
   /* (r152f: the v11 STATE VARIANTS (.state-inline padding + error/
      empty icon tints + .spinner-sm) moved home to components.css
      §STATE. v19's later refinements of the same tints stay below —
@@ -877,17 +862,11 @@
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  CARD HOVER — gentler lift, faster snap-back                   ║
      ╚═══════════════════════════════════════════════════════════════╝ */
-  @media (hover: hover) {
-    /* r148 (AUDIT-6 P1): will-change:transform كان دائمًا على كل بطاقة
+  /* r148 (AUDIT-6 P1): will-change:transform كان دائمًا على كل بطاقة
        تفاعلية — كل بطاقة في كل شبكة (12+ في المقررات، 30 صف معلم) تحتجز
        طبقة GPU دائمة — قاتل الذاكرة على أندرويد الضعيف. الحصر الآن
        على حالة hover فقط: الطبقة تُنشأ عند الحاجة وتُحرّر بعدها. */
-  }
   /* never lift-hover on touch — it lingers awkwardly after tap */
-  @media (hover: none) {
-    @media (hover: hover) and (pointer: fine) {
-    }
-  }
 
 
   /* ╔═══════════════════════════════════════════════════════════════╗
@@ -1060,7 +1039,6 @@
       gap: var(--sp-2);
     }
   }
-}
 
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -1105,8 +1083,6 @@
    · Welcome card has a soft gradient breathe
    · Tabs/pills pulse the active selection
    ════════════════════════════════════════════════════════════════════ */
-
-@layer overrides {
 
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  GLOBAL SCROLL — calmer feel                                   ║
@@ -1272,8 +1248,6 @@
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  LIST ROWS — gentle background shift on hover                  ║
      ╚═══════════════════════════════════════════════════════════════╝ */
-  @media (hover: hover) {
-  }
 
 
   /* ╔═══════════════════════════════════════════════════════════════╗
@@ -1352,7 +1326,6 @@
       transform: none !important;
     }
   }
-}
 
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -1371,8 +1344,6 @@
    · Selection color matching brand
    · Cursor pointer audit (every clickable surface)
    ════════════════════════════════════════════════════════════════════ */
-
-@layer overrides {
 
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  TOKEN SYSTEM EXTENSIONS                                       ║
@@ -1516,6 +1487,7 @@
       animation: none !important;
     }
   }
+
 }
 
 
@@ -1609,8 +1581,6 @@
   /* r149 (R3-A3 M2): ذيل r148 المتبقي — القضيب الرئيس كان يضيء على
      162 بلاطة KPI غير قابلة للنقر. الآن محصور على .metric-link
      مثل .metric:hover نفسه (حكم r148 H1). */
-  @media (hover: hover) and (pointer: fine) {
-  }
   /* Numeric values get tabular alignment globally */
 
   /* ╔═══════════════════════════════════════════════════════════════╗
@@ -1721,7 +1691,6 @@
       animation: none !important;
     }
   }
-}
 
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -1734,8 +1703,6 @@
    user menu, search dropdown. Each shell surface gets calmer motion,
    better focus, and a more confident hover feel.
    ════════════════════════════════════════════════════════════════════ */
-
-@layer overrides {
 
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  SIDEBAR — desktop active rail + dot indicator                 ║
@@ -1880,7 +1847,6 @@
       animation: none !important;
     }
   }
-}
 
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -1893,8 +1859,6 @@
    richness across landing sections, dashboards, list rows, table rows,
    detail headers, owner realtime tiles.
    ════════════════════════════════════════════════════════════════════ */
-
-@layer overrides {
 
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  LANDING — section stripes (peach / lavender / mint / sky)     ║
@@ -2020,8 +1984,6 @@
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  LIST ROWS — leading dot color flush on hover                  ║
      ╚═══════════════════════════════════════════════════════════════╝ */
-  @media (hover: hover) {
-  }
 
 
   /* (r153e: the v17 DETAIL HEADERS bar-draw — .college-hero/.comp-hero
@@ -2044,10 +2006,6 @@
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  REDUCED MOTION                                                ║
      ╚═══════════════════════════════════════════════════════════════╝ */
-  @media (prefers-reduced-motion: reduce) {
-    
-  }
-}
 
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -2081,14 +2039,10 @@
    document viewer, training tracks).
    ════════════════════════════════════════════════════════════════════ */
 
-@layer overrides {
-
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  THUMB CARDS — image zoom on hover, lift, accent border tip   ║
      ║  Used by Library, MOOC, Courses, Labs, Webinars.              ║
      ╚═══════════════════════════════════════════════════════════════╝ */
-  @media (hover: hover) {
-  }
   /* 5-C1 (A2 P2-4): cards-as-links press DOWN, not up. The hover lift
      (−3px) used to persist through the press — live-measured
      matrix(…,−3) on 6/6 course cards during real mousedown, the exact
@@ -2175,8 +2129,6 @@
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  ANNOUNCEMENT / EVENT ROWS — leading sticker bobbles on hover ║
      ╚═══════════════════════════════════════════════════════════════╝ */
-  @media (hover: hover) {
-  }
 
 
   /* ╔═══════════════════════════════════════════════════════════════╗
@@ -2620,21 +2572,17 @@
   /* Animated leading-edge rails on cards/list rows: 3–4px → 2px
      (0-a P0-5 allows hover rails up to 2px). The motion is preserved —
      only the stroke weight changes. */
-  @media (hover: hover) {
-  }
   /* Deliberately KEPT at 3px as standalone accent BAR elements (not card
      edge stripes): .section-title::before (heading hierarchy marker) and
      .compact-kpi::before (28px corner tick). The 3px notif unread stripe
      and the 4px training-card stripe are gone entirely — see tombstones
      in v9/v19. */
-}
 
 
 /* ═══════════════════════════════════════════════════════════════════
    wave 7-b: shell — AppShell scroll/RTL/route-transition corrections
    (append-only section; see audits/0-c P2-3/P2-4 + 3-agent RTL finding)
    ═══════════════════════════════════════════════════════════════════ */
-@layer overrides {
 
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  1. SKIP-LINK — band-aid RETIRED (wave 9-b root fix)          ║
@@ -2740,7 +2688,6 @@
       overflow: visible;
     }
   }
-}
 
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -2816,7 +2763,6 @@
       faces in r152j — zero TSX consumers; its :not() guards below
       went with it.)
    ═══════════════════════════════════════════════════════════════════ */
-@layer overrides {
   :lang(ar) :is(h1, h2, h3, h4, h5, h6, .page-title, .dash-section-title,
                 .onboarding-flow-headline, .card-title,
                 .section-title, .thumb-card-title, .sidebar-brand-name,
@@ -2843,7 +2789,6 @@
   :lang(ar) em {
     font-style: normal;
   }
-}
 
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -2868,7 +2813,6 @@
    cluster — the topbar keeps its 60px box on every route and every
    breakpoint, so nothing below it ever shifts on navigation.
    ═══════════════════════════════════════════════════════════════════ */
-@layer overrides {
   /* A9 P1-2 sketch (a): pin the title box so the skeleton→real font
      swap cannot resize it (A9 measured 22→24px at data-land). */
   .topbar .topbar-title {
@@ -2929,8 +2873,6 @@
      className إلى .metric-wrapper الظرفية) — الصنف لم يكن يطابق أبدًا
      فبطاقتا GPA/التقدم تسقطان على dash-gpa-card العادية. أضيف المرآة
      بصنف TSX الفعلي وأصلح الحد الخام أيضًا ( AUDIT-5 K2 عائلة). */
-  @media (hover: hover) and (pointer: fine) {
-  }
 
   /* r297 hazard fix: a stray `/` preceded this media block — the
      RM kill for the glass-premium shimmer never parsed. Behaviorally
@@ -2945,11 +2887,6 @@
      same top-edge line, same accent, same --z-popover rung, plus the
      numbered section index; the RTL mirror moved with it. The r134
      measured fix (origin under [dir=rtl]) survives in the new sheet.) */
-
-
-}
-
-@layer overrides {
   /* ═════════════════════════════════════════════════════════════════
      POLISH r162 — content-mount fade (R3)
      ═════════════════════════════════════════════════════════════════ */

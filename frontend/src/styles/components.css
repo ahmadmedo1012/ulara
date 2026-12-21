@@ -23,8 +23,6 @@
      content column (base.css .content-inner) for page strips and
      .modal-card for dialog strips; the self-container stays for
      nested grid-in-grid cases. */
-  @container grid4 (max-width: 860px) {
-  }
 
   /* r155d: 1100 → 1024 — folds to the documented tablet rung (r152i
      ladder; 1024 is the landing/student sheet's rung too, and nothing
@@ -85,8 +83,6 @@
   /* 13-17 dead-selector sweep (11-g P2-7): .card-link dropped from
      these groups — zero TSX consumers (cards opt into interactivity via
      the .interactive / a > / button > forms). */
-  @media (hover: hover) and (pointer: fine) {
-  }
   /* R329 (gate:clean): the card press recipe lives in polish.css
      alone (v9 @layer pages + the overrides-layer re-seat) — this
      components-layer copy was inert (both declarations lost the
@@ -145,19 +141,9 @@
      للنقر بينما 162 من 170 موقع استدعاء غير تفاعلية — إشارة كاذبة.
      النطاق الآن على الصنف الدلالي metric-link الذي يرسمه MetricCard
      عند وجود to/onClick فقط. */
-  @media (hover: hover) and (pointer: fine) {
-  }
-  @media (hover: hover) {
-    /* r294 (polish v13 fold): the POINTER path — the overrides-layer
+  /* r294 (polish v13 fold): the POINTER path — the overrides-layer
        hover that beat v8's on precise pointers; single owner now. */
-  }
-  @media (prefers-reduced-motion: reduce) {
-    @media (hover: hover) and (pointer: fine) {
-    }
-  }
   /* r294 (polish v8 fold): reduce vertical noise on small screens. */
-  @media (max-width: 640px) {
-  }
 
   /* 16-E8: .metric-change .up/.dn deleted with MetricCard.changeDirection —
      the prop was never passed by any of the 175 call sites (15-f FE-11),
@@ -461,8 +447,6 @@
      wipes/lifts under the cursor (the hover rules above are
      :not([data-loading])-gated; this re-assertion keeps motion.css's
      earlier contract winning inside this layer too). */
-  @media (hover: hover) and (pointer: fine) {
-  }
 
   .btn.ghost {
     --_btn-bg: transparent;
@@ -502,9 +486,6 @@
      and .btn.pill deleted — zero TSX consumers render either modifier
      (the Button primitive caps at sm/md/lg; pill radii live on
      .pill/.icon-btn families). */
-
-  @media (hover: hover) and (pointer: fine) {
-  }
   /* 13-17 dead-selector sweep (11-g P2-7): .icon-btn.has-badge::after
      (danger dot on a notification bell) deleted — zero TSX consumers
      render the has-badge modifier. */
@@ -1032,9 +1013,6 @@
      ║  polish bundle — sole definition, clean move)                 ║
      ╚═══════════════════════════════════════════════════════════════╝ */
 
-  @media (hover: hover) and (pointer: fine) {
-  }
-
 
   /* Checkmark — drawn with a clip-path triangle (no SVG, no font) */
 
@@ -1293,7 +1271,6 @@
   /* r155d: 1100 → 1024 — same fold as the grid-helpers block above
      (r152i ladder; 1024 is the documented rung, 1100 had no other
      consumers). The 1025-1100 band keeps the two-panel hero row. */
-  @media (max-width: 1024px) {  }
 
   
   
@@ -1303,9 +1280,6 @@
   /* 22-c (A3 P3-9): orb 88px + text ~88px left ~78px of dead trailing
      space in the ~294px phone track (flush-inline-start content) —
      space-between spreads the pair across the card instead. */
-  @media (max-width: 640px) {
-    
-  }
   
   
   
@@ -1325,9 +1299,6 @@
      next to the unshrinkable 168px doughnut — the 22px progress value
      wrapped to ~6 ragged lines. Stack below phone, mirroring the
      .dash-progress-body base rule above. */
-  @media (max-width: 640px) {
-    
-  }
 
   
   
@@ -1493,8 +1464,6 @@
     flex-direction: column;
     gap: var(--sp-4);
   }
-  @media (max-width: 640px) {
-  }
 
   /* The student's answer inside GradeSubmissionModal (5-A7 P1-2): the
      PendingAnswerCard grammar — surface-2 well, pre-wrap text, one
@@ -1538,8 +1507,6 @@
      keeps wrapping in full (VLM 5-B6 frame-4 finding, re-measured
      valid — a clamp with no touch-readable path is a regression).
      Works because .list-row-body is min-inline-size: 0. */
-  @media (hover: hover) and (pointer: fine) {
-  }
 
   /* r173a — messages day-group headers (the r171 VLM deferred note):
      the inbox's rows run under اليوم / أمس / هذا الأسبوع / short
@@ -2255,8 +2222,6 @@
      ╚═══════════════════════════════════════════════════════════════╝ */
   /* R313 (D16): the toast signal rules step up to the 2px accent
      leading rule (was 1px) — the reference's overlay signal grammar. */
-  @media (hover: hover) and (pointer: fine) {
-  }
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  POPOVER — 012-design-graphics-uplift T062.                    ║
      ║  Anchored overlay; --elev-3 + --r-lg + --z-popover, subtle     ║
@@ -2370,15 +2335,11 @@
      ║  LIGHTBOX — 012-design-graphics-uplift T067.                   ║
      ║  --elev-5 + --z-lightbox. Heavy backdrop scrim, no glass.      ║
      ╚═══════════════════════════════════════════════════════════════╝ */
-  @media (hover: hover) and (pointer: fine) {
-  }
 
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  ONBOARDING FLOW — 012-design-graphics-uplift T121.            ║
      ║  Lives inside a Modal; layout-only styling here.               ║
      ╚═══════════════════════════════════════════════════════════════╝ */
-  @media (hover: hover) and (pointer: fine) {
-  }
 
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  SIDEBAR TOUR REPLAY TRIGGER — 012-design-graphics-uplift T124.║
@@ -2477,11 +2438,9 @@
     max-block-size: 200px;
   }
 
-  @container filterbar (max-width: 480px) {
-    /* Narrow bar: the search pill takes the whole first row and the
+  /* Narrow bar: the search pill takes the whole first row and the
        selects wrap after it (flex-wrap already owns the wrapping).
        Sits AFTER the cap on purpose — same specificity, later source. */
-  }
   /* Chrome-less variant for filter rows nested inside an already-boxed
     surface (the builder modal's question picker) — keeps the wrap +
     width-budget grammar, drops the toolbar box. */
@@ -2489,14 +2448,10 @@
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  THUMB CARD — course / lab / mooc tile                         ║
      ╚═══════════════════════════════════════════════════════════════╝ */
-  @media (hover: hover) and (pointer: fine) {
-  }
   /* 5-C1 (A2 P2-8): the hover LIFT rides the hover-capable gate —
      with it ungated, iOS sticky-hover pinned the −2px lift on every
      card after the first tap. Color/shadow hovers stay ungated
      (sticky paint is harmless; the stuck TRANSFORM was the tell). */
-  @media (hover: hover) and (pointer: fine) {
-  }
 
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  wave 3-c: STAFF SURFACES (audit 0-e P0-1)                    ║
@@ -2588,8 +2543,6 @@
   }
 
   /* ── Teacher rows — selectable list buttons (AdminGovernance) ───── */
-  @media (hover: hover) and (pointer: fine) {
-  }
 
   /* ── Permissions grid — capability editor (AdminGovernance) ────── */
   /* Quiet state tint — the semantics live in the Badge text; the 1px
@@ -2633,8 +2586,6 @@
   /* < 2 minutes left — danger chip. WCAG: --danger-ink on --danger-soft
      ≈ 9.4:1 light / 7.2:1 dark. Color coding only, no pulse — a
      flashing timer mid-exam is anxiety, not affordance. */
-  @media (hover: hover) and (pointer: fine) {
-  }
   /* The selected answer — was completely invisible (audit 0-e P0).
      Accent border + soft accent wash + a 1px inset ring edge (a state
      indicator in the kpi-icon/metric-icon rim family, not elevation). */
@@ -2653,8 +2604,6 @@
      result screen, so nothing disables the radios today — this state
      future-proofs reveal-style reviews (craft floor: every interactive
      element ships a disabled state). */
-  @media (hover: hover) and (pointer: fine) {
-  }
 
   /* ── State icon variant — success (teacher feed empty state). The
      polish v10 family styles .state-error/-empty; this completes it. ── */
@@ -2803,14 +2752,10 @@
      same-value bangs were belt-and-braces that no longer earn
      their noise. The non-.btn pair below stays: colleges.css pins
      .comp-icon-btn at 36×36 and min-* composes over it.) ── */
-  @media (max-width: 640px) {
-  }
 
   /* ── Reduced-motion off-switches (guardrail #6 — the global token
      belts already zero the durations; these kill the keyframes
      outright so the pulses never paint a frame). ────────────────── */
-  @media (prefers-reduced-motion: reduce) {
-  }
 
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  wave 5-b: admin pages (dashboard / faculties / reports /     ║
@@ -2910,8 +2855,6 @@
   /* ── Governance profile tiles (AdminGovernance FactRow, was inline
      styles) + the eligibility note + scope card shell + shared form
      action row. ──────────────────────────────────────────────────── */
-  @media (hover: hover) and (pointer: fine) {
-  }
   /* Score column of a suggested-course row (end-aligned badge+reason). */
 
   /* ── Permissions confirm pulse — the governance authored moment:
@@ -2934,7 +2877,6 @@
      overrides-layer ≤640 block owns the 44px floor wholesale; the
      same-value bang here was belt-and-braces. .teacher-row keeps its
      own 48px min from wave 3-c.) */
-}
 
 /* ╔═══════════════════════════════════════════════════════════════╗
    ║  wave 5-a: TEACHER PAGES (audit 0-e + wave-5 mission)         ║
@@ -2949,7 +2891,6 @@
    ║  student.css, paper-row student.css, filter-pill training.css)║
    ║  are adopted — never re-authored here.                        ║
    ╚═══════════════════════════════════════════════════════════════╝ */
-@layer components {
 
   /* ── Teacher feed — the authored entrance: rows stagger in from
      inline-start (direction-aware via --motion-direction). polish.css
@@ -2959,8 +2900,6 @@
      keyframes were merged into the owner verbatim). */
   /* Filter pills inside the feed toolbar hit the 44px touch floor on
      phones (shared class — Competitions' toolbar benefits equally). */
-  @media (max-width: 640px) {
-  }
 
   /* ── KPI delta chip — pulses once on every value change (keyed
      remount in the TSX). One-shot scale settle, never idle. */
@@ -3044,8 +2983,6 @@
   /* ── Attendance toggles — class-based selected state (was an inline
      style block with no aria-pressed, audit 0-e P1-32). Text uses the
      -ink tokens (guardrail #3); the wash is the matching -soft token. */
-  @media (hover: hover) and (pointer: fine) {
-  }
   /* r132-G5: raw 0.97 (register-correct value, pre-token spelling — a 4th
      F6-class straggler the audit's oddball-value sweep didn't surface);
      controls press register via the token, r130-W2-7 ladder. */
@@ -3074,15 +3011,11 @@
     border-color: transparent;
     color: var(--accent-ink);
   }
-  @media (max-width: 640px) {
-  }
 
   /* ── Teacher form scaffolding — one-off layout classes replacing the
      inline style blocks the audit counted (~230 across staff pages). */
   /* r152i (A3): 900→920 — joins the shell band (the sidebar collapse)
      instead of floating 20px below it. */
-  @media (max-width: 920px) {
-  }
   /* ── Profile rows — title line inside .cert-row/.publication-row
      (3-c owns the row chrome), plus the bio paragraph. */
 
@@ -3102,8 +3035,6 @@
   }
   /* Lab cards are informational (no navigation) — the shared .track-card
      cursor promises a link that never happens. */
-  @media (hover: hover) and (pointer: fine) {
-  }
 
   /* ── Live sessions — action cluster on run rows (3-c owns the row).
      (r151d: the min-block-size bang retired — polish's ≤640 block
@@ -3135,9 +3066,6 @@
 
   /* ── Reduced-motion off-switches for every keyframe in this wave
      (guardrail #6 — belt-and-braces over the global token belts). */
-  @media (prefers-reduced-motion: reduce) {
-  }
-}
 
 /* ╔═══════════════════════════════════════════════════════════════╗
    ║  wave 7-a: overlays — viewport intelligence + exit animations  ║
@@ -3145,7 +3073,6 @@
    ║  incumbent rules above keep their layer position; everything   ║
    ║  here wins by source order within @layer components.           ║
    ╚═══════════════════════════════════════════════════════════════╝ */
-@layer components {
 
   /* ── Anchored panels: reachable content (0-c P1-6). Long menus
      scroll INSIDE the panel (overflow-y: auto beats the incumbent
@@ -3279,15 +3206,11 @@
      animations (never `animation: none`) because animationend drives
      the delayed unmount in useDelayedUnmount; the base.css belt
      (0.01ms !important) guarantees they effectively never play. */
-  @media (prefers-reduced-motion: reduce) {
-  }
-}
 
 /* ╔══════════════════════════════════════════════════════════════════╗
    ║  wave 8-c: onboarding premium pass + illustration refinements    ║
    ║  (append-only; later source order within @layer components wins) ║
    ╚══════════════════════════════════════════════════════════════════╝ */
-@layer components {
 
   /* ── Onboarding frame transitions ─────────────────────────────────
      The frame body (illustration + copy + controls) is keyed by the
@@ -3401,8 +3324,6 @@
      have no animationend dependency, so animation:none is safe: every
      element renders in its natural, fully-visible state). The dots'
      fill transition collapses automatically via the duration tokens. */
-  @media (prefers-reduced-motion: reduce) {
-  }
 
   /* ── prefers-contrast: display strokes keep their authored weight ─
      Refines the tokens.css contrast rule (audit 0-f P2-22): that rule
@@ -3433,14 +3354,12 @@
      block lives here because components.css is this wave's append
      surface — 96px keeps the scene inside the 540px panel without
      dwarfing the copy. */
-}
 
 /* ╔═══════════════════════════════════════════════════════════════╗
    ║  wave 9-a: shared-primitive refinements                       ║
    ║  (append-only; later source order within @layer components    ║
    ║  wins — the same convention as the wave 5-a/8-c sections)     ║
    ╚═══════════════════════════════════════════════════════════════╝ */
-@layer components {
 
   /* (r151e: .form-label bang deleted — the competitor it described no
      longer exists: 21-c fixed polish's pages-layer block to
@@ -3451,7 +3370,6 @@
      overrides-layer ≤640 block has owned the .btn.sm 44px floor
      since wave 9-b; this same-value bang was belt-and-braces.
      Desktop keeps the compact 32px row.) */
-}
 
 
 /* ╔══════════════════════════════════════════════════════════════════╗
@@ -3459,7 +3377,6 @@
    ║  (append-only; later source order within @layer components wins  ║
    ║  — the same convention as the wave 5-a/8-c sections)             ║
    ╚══════════════════════════════════════════════════════════════════╝ */
-@layer components {
 
   /* ── CommandPalette exit: the missing companion to the wave 7-a
      exit set — every overlay family but this one had a data-closing
@@ -3476,9 +3393,6 @@
      reduce while animationend still fires for the delayed unmount,
      and the base.css belt (0.01ms !important) guarantees the
      frames effectively never paint. Mirrors the wave 7-a block. */
-  @media (prefers-reduced-motion: reduce) {
-  }
-}
 
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  R189 · سجلّ أُلارا — THE LEDGER PRODUCT LANGUAGE                ║
@@ -3493,7 +3407,6 @@
      ring and data-bearing sparklines. Kills the generic KPI-card-grid
      template on every dashboard. Everything consumes existing tokens
      (zero new tokens — the parity export stays 165/165). */
-@layer components {
 
 
   /* ── 1 · The ledger panel — the bordered data surface ────────── */
@@ -3529,8 +3442,6 @@
     text-decoration: none;
   }
   .ledger-row:last-child { border-block-end: 0; }
-  @media (hover: hover) and (pointer: fine) {
-  }
   .ledger-lead {
     font-family: var(--font-mono);
     font-size: var(--fs-xs);
@@ -3564,8 +3475,6 @@
   }
 
   /* ── 4 · Momentum — the continue-learning ring row ───────────── */
-  @container grid4 (max-width: 720px) {
-  }
 
   /* ── 5 · The week ledger — day-anchored rows ──────────────────── */
 
@@ -3580,8 +3489,6 @@
   /* ── 8 · Ledger internals: week items + empty + link cells ──────
      (r189 follow-up: the week ledger's inner rows — smaller than
      ledger rows, they ride INSIDE a WeekRow's content column) */
-  @media (hover: hover) and (pointer: fine) {
-  }
   .week-item-meta {
     font-size: var(--fs-xs);
     color: var(--text-muted);
@@ -3592,7 +3499,6 @@
   /* ledger-row-flat — the honest zero-state row (one line, no well) */
   .ledger-row-flat { align-items: center; }
   .ledger-row-flat .ledger-what { color: var(--text-secondary); }
-}
 
 
 /* ╔══════════════════════════════════════════════════════════════════╗
@@ -3615,7 +3521,6 @@
      page-header rule gains its orbit node.
    All values ride tokens or color-mix(var()) — zero raw literals,
    zero new tokens (parity stays 165/165). */
-@layer components {
 
 
   /* ── 1 · Void panels — luminosity replaces hairline (dark only) ── */
