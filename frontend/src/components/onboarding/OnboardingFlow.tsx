@@ -1,299 +1,162 @@
-/**
- * OnboardingFlow — 4-frame illustrated onboarding sequence.
- *
- * Contract: specs/012-design-graphics-uplift/contracts/onboarding-milestone.md.
- *
- * Composition:
- *   - mounted via the Modal primitive (T060) for focus trap, Esc/click-
- *     outside dismissal, body scroll lock
- *   - one of four scene illustrations per frame, the fourth keyed off
- *     the user's role
- *   - Back / Next controls + a visible Skip on every frame
- *   - the dot strip (below the controls) fills as the tour progresses
- *
- * Motion (wave 8-c — one authored moment per frame):
- *   - the whole frame body (illustration + copy + controls) slides in
- *     direction-aware — forward follows the reading direction via
- *     --motion-direction, stepping back mirrors it
- *   - inside the slide the three beats stagger in: illustration
- *     settles first, then the copy, then the CTA (3 beats, under the
- *     --motion-stagger-cap)
- *   - reduced motion: every keyframe has its own off-switch in the
- *     wave 8-c section of components.css
- *
- * Keyboard:
- *   - arrows navigate frames (RTL-aware: ArrowLeft advances under
- *     dir="rtl"), Escape skips (the Modal's focus trap), Enter on the
- *     focused CTA advances/finishes — the forward arrow routes through
- *     the SAME advance() path, so on the last frame it finishes the
- *     tour exactly like the CTA (no silent clamp no-op)
- *   - focus lands on the primary CTA on open and on every frame change
- *
- * Dialog naming (r170-e): the accessible name tracks the rendered
- * headline via aria-labelledby — screen readers announce the text
- * sighted users read; the per-frame live region below carries the
- * step counter + copy so every advance is announced as it changes.
- *
- * State flow: `open/frame/replay` live in the shared `onboarding.store`
- * (driven by AppShell's auto-start and the Sidebar replay trigger);
- * the `useOnboardingState` hook exposes that store plus the
- * me-derived `shouldAutoStart` flag and the completion POST. This
- * component only renders the visible flow.
- */
-import { useEffect, useRef } from 'react';
-import { Modal } from '../overlays/Modal';
-import { Illustration } from '../Illustration';
-import type { IllustrationName } from '../../lib/illustrations';
-import { Illustration as MkIllustration } from '../illustrations/Illustration';
-import type { MkIllustrationName } from '../illustrations/names';
-import { useOnboardingState } from '../../hooks/useOnboardingState';
+/** Web dashboard tour. AppShell and the shared hook own opening and persistence. */
+import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { ArrowLeft, ArrowRight, Check, Compass } from 'lucide-react';
 import { useMe } from '../../hooks/useAuth';
+import { useOnboardingState } from '../../hooks/useOnboardingState';
+import type { AppRole } from '../../stores/auth.store';
+import { Modal } from '../overlays/Modal';
+import { TourArtwork } from './TourArtwork';
+import '../../styles/shell/onboarding-tour.css';
 
-/* r280: frame 0's scene moves to the mk-ill kit (`welcome-first-run`,
- * the wiring guide's §5 mapping for "Onboarding first frame") — the
- * welcome moment now speaks the redesigned state-graphics family.
- * Frames 1–2 and the role-intro keep their bespoke legacy scenes
- * (they have no kit equivalents yet; both systems coexist per the
- * Agent I guide §4). */
-interface FrameCopy {
-  headline: string;
-  body: string;
-  /** Legacy 012 scene (frames 1–2 + role-intro). */
-  illustration?: IllustrationName;
-  /** r280 kit piece (frame 0). Exactly one of the two is set. */
-  mkIllustration?: MkIllustrationName;
-}
+const STEPS = ['مساحة العمل', 'جدول اليوم', 'المتابعة', 'دورك'] as const;
 
-const GENERIC_FRAMES: FrameCopy[] = [
+const INTRO = [
   {
     headline: 'أهلاً بك في أُلارا',
-    body: 'وفّر وقتك وتركيزك: كل ما يخصّ حياتك الدراسية في جامعتك يجتمع في مساحة عمل أُلارا.',
-    mkIllustration: 'welcome-first-run',
+    body: 'مساحة عمل لجامعتك تجمع المقررات والجداول والمهام. ابدأ من لوحتك للوصول إلى ما يخصّ دورك.',
+    hint: 'لوحة التحكم هي نقطة البداية.',
+    artwork: 'من الجامعة إلى مساحة عملك',
   },
   {
-    headline: 'يومك الدراسي واضح من أول نظرة',
-    body: 'محاضراتك ومهامك ومواعيد تسليمك مرتّبة أمامك، فتعرف دائماً ماذا بعد، بلا بحث ولا تشتّت.',
-    illustration: 'onboarding-frame-2',
+    headline: 'اعرف ما ينتظرك اليوم',
+    body: 'راجع جدولك والمواعيد القادمة. ميّز بين موعد المحاضرة وموعد تسليم المهمة، ثم افتح التفاصيل من لوحتك.',
+    hint: 'ابدأ من الجدول أو التقويم.',
+    artwork: 'موعد المحاضرة وموعد التسليم',
   },
   {
-    headline: 'تقدّمك يُقاس ويُحتفى به',
-    body: 'تابع نموّك مادةً بمادة، وستجد المنصة تحتفل معك بكل إنجاز جديد.',
-    illustration: 'onboarding-frame-3',
+    headline: 'تابع ما أُنجز وما بقي',
+    body: 'افتح المقرر أو مساحة المتابعة التي يتيحها دورك. راجع حالة العمل وما سُجّل من نتائج قبل اتخاذ الخطوة التالية.',
+    hint: 'العمل المعلّق ليس نتيجة نهائية.',
+    artwork: 'من العمل المطلوب إلى النتيجة المسجّلة',
   },
-];
+] as const;
 
-const ROLE_FRAME_HEADLINE: Record<string, string> = {
-  STUDENT: 'مرحباً يا طالب',
-  TEACHER: 'مرحباً بك أستاذنا',
-  // r352 §D7: the ADMIN role's greeting names the access category.
-  ADMIN: 'مرحباً بك في إدارة المؤسسة',
-  QUALITY: 'مرحباً بك في فريق الجودة',
-  OWNER: 'مرحباً يا مدير المنصة',
+const ROLE_STEP: Record<AppRole, { headline: string; body: string; hint: string; artwork: string }> = {
+  STUDENT: {
+    headline: 'مرحباً يا طالب',
+    body: 'ابدأ من لوحة الطالب. افتح مقرراتك، راجع واجباتك، وارجع إلى النتائج المسجّلة عند الحاجة.',
+    hint: 'مقرراتي، الواجبات، النتائج', artwork: 'مساحة الطالب',
+  },
+  TEACHER: {
+    headline: 'مرحباً بك أستاذنا',
+    body: 'ابدأ من لوحة المدرّس. اختر مقرراً وشعبة لتتابع الحضور والمواد والتقييم في سياقها الصحيح.',
+    hint: 'المقررات، الحضور، التقييم', artwork: 'مساحة المدرّس',
+  },
+  ADMIN: {
+    headline: 'مرحباً بك في إدارة المؤسسة',
+    body: 'ابدأ من لوحة الإدارة. راجع المؤسسة والنطاق الحاليين قبل فتح ملفات الأشخاص أو البنية الأكاديمية أو الصلاحيات.',
+    hint: 'المؤسسة، الأشخاص، الصلاحيات', artwork: 'مساحة إدارة المؤسسة',
+  },
+  QUALITY: {
+    headline: 'مرحباً بك في فريق الجودة',
+    body: 'ابدأ من لوحة الجودة. راجع المقررات والمؤشرات والتقارير المتاحة ضمن نطاقك، وانتبه لما يُعرض على أنه تقدير.',
+    hint: 'المقررات، المؤشرات، التقارير', artwork: 'مساحة الجودة',
+  },
+  OWNER: {
+    headline: 'مرحباً يا مدير المنصة',
+    body: 'ابدأ من لوحة المنصّة. راجع حالة الخدمات والتنبيهات والمؤسسات، وافتح تفاصيل كل إشارة قبل اتخاذ إجراء.',
+    hint: 'حالة الخدمات، التنبيهات، المؤسسات', artwork: 'مساحة إدارة المنصّة',
+  },
 };
 
-const ROLE_FRAME_BODY: Record<string, string> = {
-  STUDENT: 'موادك ومهامك ودرجاتك في لوحة يومك. تقدّم بإيقاعك الذي يناسبك.',
-  TEACHER: 'جهّز محاضراتك وتابع حضور طلابك وتقييماتهم من شاشة واحدة، بوقت أقل وجهد أيسر.',
-  ADMIN: 'أدِر المستخدمين والكليات والصلاحيات بوضوح وثقة. كل أدواتك الإدارية جاهزة أمامك.',
-  QUALITY: 'مؤشرات الأداء والتقييمات أمامك مباشرة، لتستند في قراراتك إلى بيانات دقيقة.',
-  OWNER: 'تشرف على المنصّة كلّها: المؤشرات الكبرى، حالة الخدمات، وكل ما يلزم لاتخاذ القرار.',
-};
-
-interface OnboardingFlowProps {
-  /** Override frame copy (defaults to the Arabic generic set). */
-  frames?: FrameCopy[];
-  /** Override role-frame copy keyed by AppRole. */
-  roleHeadlines?: Record<string, string>;
-  roleBodies?: Record<string, string>;
-  skipLabel?: string;
-  nextLabel?: string;
-  finishLabel?: string;
-  backLabel?: string;
-}
-
-export function OnboardingFlow({
-  frames = GENERIC_FRAMES,
-  roleHeadlines = ROLE_FRAME_HEADLINE,
-  roleBodies = ROLE_FRAME_BODY,
-  skipLabel = 'تخطّي',
-  nextLabel = 'التالي',
-  finishLabel = 'لنبدأ',
-  backLabel = 'السابق',
-}: OnboardingFlowProps = {}) {
+export function OnboardingFlow() {
   const { isOpen, currentFrame, next, prev, skip, finish } = useOnboardingState();
   const { data: me } = useMe();
   const role = me?.role ?? 'STUDENT';
-
-  const isLast = currentFrame === 3;
-  const isFirst = currentFrame === 0;
-
-  // Direction-aware slide: compare the incoming frame against the one
-  // the user just saw. The ref holds the previous frame until after
-  // paint (the standard previous-value pattern), so the render that
-  // swaps frames still knows which way the user is travelling.
-  const prevFrameRef = useRef(currentFrame);
-  const direction: 'forward' | 'back' =
-    currentFrame >= prevFrameRef.current ? 'forward' : 'back';
+  const previous = useRef({ isOpen: false, frame: currentFrame });
+  const frame = isOpen ? currentFrame : previous.current.frame;
+  const direction = isOpen && previous.current.isOpen && frame < previous.current.frame ? 'back' : 'forward';
   useEffect(() => {
-    prevFrameRef.current = currentFrame;
-  }, [currentFrame]);
-
-  // Focus lands on the CTA on open and on every frame change (wave 8-c
-  // mission): keyboard users get a stable Enter-to-advance anchor. The
-  // deferral lets the Modal focus trap's own initial focus settle
-  // first (child effects run before this one), so the CTA wins.
+    previous.current = { isOpen, frame };
+  }, [isOpen, frame]);
   const ctaRef = useRef<HTMLButtonElement | null>(null);
-  useEffect(() => {
-    if (!isOpen) return;
-    const t = window.setTimeout(() => {
-      ctaRef.current?.focus({ preventScroll: true });
-    }, 0);
-    return () => window.clearTimeout(t);
-  }, [isOpen, currentFrame]);
+  const readingRef = useRef<HTMLDivElement | null>(null);
+  const isFirst = frame === 0;
+  const isLast = frame === 3;
+  const copy = isLast ? ROLE_STEP[role] : INTRO[frame];
 
-  // Arrow-key frame navigation (RTL-aware): under dir="rtl" the
-  // reading direction runs right-to-left, so ArrowLeft points "forward"
-  // — the same side of the modal the Next control sits on. LTR mirrors.
-  // The forward key routes through the SAME advance() path as the CTA
-  // (next → or finish on the last frame): an arrow press on the final
-  // frame completes the tour instead of silently no-oping against the
-  // clamp, so the keyboard story mirrors the buttons exactly.
   const advance = () => {
     if (isLast) finish();
-    else next();
+    else {
+      ctaRef.current?.focus({ preventScroll: true });
+      next();
+    }
   };
-
-  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    // Defensive: never hijack arrows from editable chrome.
-    const target = e.target as HTMLElement;
-    if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
-    e.preventDefault();
-    const rtl = typeof document === 'undefined' || document.documentElement.dir !== 'ltr';
-    const forwardKey = rtl ? 'ArrowLeft' : 'ArrowRight';
-    if (e.key === forwardKey) advance();
-    else prev();
+  const back = () => {
+    if (isFirst) return;
+    // Back becomes disabled on the first frame. Move focus to the stable
+    // primary action before changing frames, with no competing focus timer.
+    ctaRef.current?.focus({ preventScroll: true });
+    prev();
   };
-
-  // One total for every «N of M» surface: the dot strip and the live
-  // region must agree, and both must count the role-keyed frame the
-  // contract appends after the generic set (custom frame sets must
-  // keep that frame — see the live-region note below).
-  const totalFrames = frames.length + 1;
-
-  let illustrationName: IllustrationName | undefined;
-  let mkName: MkIllustrationName | undefined;
-  let headline: string;
-  let body: string;
-  if (currentFrame < 3) {
-    const f = frames[currentFrame] ?? frames[0]!;
-    illustrationName = f.illustration;
-    mkName = f.mkIllustration;
-    headline = f.headline;
-    body = f.body;
-  } else {
-    illustrationName = 'onboarding-role-intro';
-    headline = roleHeadlines[role] ?? roleHeadlines.STUDENT ?? '';
-    body = roleBodies[role] ?? roleBodies.STUDENT ?? '';
-  }
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if ((event.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return;
+    const reading = readingRef.current;
+    if (reading && reading.scrollHeight > reading.clientHeight && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(event.key)) {
+      event.preventDefault();
+      const sign = event.key.endsWith('Down') ? 1 : -1;
+      const fraction = event.key.startsWith('Page') ? 0.85 : 0.15;
+      reading.scrollTop += sign * reading.clientHeight * fraction;
+      return;
+    }
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    if (event.repeat) return;
+    const forwardKey = event.currentTarget.closest('[dir]')?.getAttribute('dir') === 'ltr' ? 'ArrowRight' : 'ArrowLeft';
+    if (event.key === forwardKey) advance();
+    else back();
+  };
 
   return (
     <Modal
       open={isOpen}
       onClose={skip}
-      ariaLabel={headline}
+      ariaLabel={copy.headline}
       labelledById="onboarding-flow-title"
+      describedById="onboarding-flow-body"
       closeOnOverlayClick={false}
     >
-      <div className="onboarding-flow" data-frame={currentFrame} onKeyDown={onKeyDown}>
+      <div className="onboarding-flow" data-frame={frame} onKeyDown={onKeyDown}>
         <header className="onboarding-flow-skip-row">
-          <button
-            type="button"
-            className="onboarding-flow-skip"
-            onClick={skip}
-          >
-            {skipLabel}
-          </button>
+          <p className="onboarding-flow-label"><Compass aria-hidden="true" /> جولة أُلارا</p>
+          <button type="button" className="onboarding-flow-skip" data-close-button onClick={skip}>تخطّي</button>
         </header>
 
-        {/* Keyed frame body: remounting on every frame change replays
-            the direction-aware slide + the 3-beat stagger (components.css
-            wave 8-c). The skip row and dot strip persist above/below so
-            the dots' fill transition animates between frames. */}
-        <div
-          className="onboarding-flow-frame"
-          key={currentFrame}
-          data-frame-direction={direction}
-        >
-          <div className="onboarding-flow-illustration">
-            {mkName ? (
-              <MkIllustration name={mkName} />
-            ) : (
-              <Illustration
-                name={illustrationName!}
-                role={role}
-                decorative
-              />
-            )}
-          </div>
+        <ol className="onboarding-flow-progress" role="list" aria-label="خطوات الجولة">
+          {STEPS.map((step, index) => (
+            <li key={step} aria-current={index === frame ? 'step' : undefined} data-complete={index < frame || undefined}>
+              <bdi aria-hidden="true">0{index + 1}</bdi><span>{step}</span>
+            </li>
+          ))}
+        </ol>
 
-          <div className="onboarding-flow-copy">
-            <h2 id="onboarding-flow-title" className="onboarding-flow-headline">{headline}</h2>
-            <p className="onboarding-flow-body">{body}</p>
+        <div className="onboarding-flow-reading" key={frame} ref={readingRef}>
+          <div className="onboarding-flow-frame" data-frame-direction={direction}>
+            <div className="onboarding-flow-copy">
+              <p className="onboarding-flow-step" aria-hidden="true">الخطوة <bdi>0{frame + 1} / 04</bdi></p>
+              <h2 id="onboarding-flow-title" className="onboarding-flow-headline">{copy.headline}</h2>
+              <p id="onboarding-flow-body" className="onboarding-flow-body">{copy.body}</p>
+              <p className="onboarding-flow-hint">{copy.hint}</p>
+            </div>
+            <TourArtwork frame={frame} role={role} caption={copy.artwork} />
           </div>
-
-          <footer className="onboarding-flow-actions">
-            <button
-              type="button"
-              className="btn"
-              onClick={prev}
-              style={{ visibility: isFirst ? 'hidden' : 'visible' }}
-              aria-hidden={isFirst}
-              tabIndex={isFirst ? -1 : 0}
-            >
-              {backLabel}
-            </button>
-            <button
-              type="button"
-              className="btn primary"
-              onClick={advance}
-              ref={ctaRef}
-            >
-              {isLast ? finishLabel : nextLabel}
-            </button>
-          </footer>
         </div>
 
-        <DotStrip current={currentFrame} total={totalFrames} />
+        <footer className="onboarding-flow-actions">
+          <button type="button" className="onboarding-flow-control" onClick={back} disabled={isFirst}>
+            <ArrowRight aria-hidden="true" /> السابق
+          </button>
+          <button type="button" className="onboarding-flow-control onboarding-flow-primary" onClick={advance} ref={ctaRef}>
+            {isLast ? 'لنبدأ' : 'التالي'} {isLast ? <Check aria-hidden="true" /> : <ArrowLeft aria-hidden="true" />}
+          </button>
+        </footer>
 
-        {/* r157 F5: persistent sr-only live region — deliberately OUTSIDE
-            the keyed frame remount above (a region that is recreated with
-            each frame announces nothing: screen readers only speak when
-            EXISTING live-region content changes). The SAME node stays
-            mounted while the tour is open, so every frame advance is
-            announced as «الإطار N من M: {headline}. {body}». Digits stay
-            latin (platform numeric convention); M = totalFrames counts
-            the default 4-frame set (3 generic + the role frame) — custom
-            frame sets must keep the role frame. */}
+        {/* Keep this same DOM node across keyed frame changes. */}
         <p className="sr-only" role="status" aria-live="polite">
-          {`الإطار ${currentFrame + 1} من ${totalFrames}: ${headline}. ${body}`}
+          {`الإطار ${frame + 1} من ${STEPS.length}: ${copy.headline}. ${copy.body}`}
         </p>
       </div>
     </Modal>
-  );
-}
-
-function DotStrip({ current, total }: { current: number; total: number }) {
-  return (
-    <div className="onboarding-flow-dots" role="presentation" aria-hidden>
-      {Array.from({ length: total }, (_, i) => (
-        <span
-          key={i}
-          className={`onboarding-flow-dot${
-            i === current ? ' is-active' : i < current ? ' is-done' : ''
-          }`}
-        />
-      ))}
-    </div>
   );
 }
