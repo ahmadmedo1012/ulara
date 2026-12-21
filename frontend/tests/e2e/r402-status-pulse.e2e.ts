@@ -5,8 +5,9 @@
  * contract and the markup-derived state. This belt proves the same contract
  * on the running app, where computed styles decide:
  *
- *   · LIVE      → the dot runs `ulara-heartbeat`, its ring runs
- *                 `ulara-pulse-ring`;
+ *   · LIVE      → an authoritative open-alert count, including zero, runs
+ *                 `ulara-heartbeat` on the dot and `ulara-pulse-ring` on the ring;
+ *   · UNKNOWN   → a legacy alert preview with no global total is still;
  *   · DEGRADED  → both layers are FROZEN (`animation-name: none`) — a
  *                 failure must never fake life;
  *   · RM        → both layers are silent under prefers-reduced-motion;
@@ -19,6 +20,16 @@
  * no retries, no timing margin.
  */
 import { test, expect } from './fixtures/e2e';
+import { OWNER_ALERTS } from './fixtures/api-fixtures';
+
+const routineAlerts = {
+  method: 'GET', path: '/owner/alerts',
+  json: { data: OWNER_ALERTS, meta: { total: 2, critical: 0, warning: 1 } },
+};
+const zeroAlerts = {
+  method: 'GET', path: '/owner/alerts',
+  json: { data: [], meta: { total: 0, critical: 0, warning: 0 } },
+};
 
 type Layer = { name: string; state: string };
 
@@ -37,14 +48,43 @@ async function readLayers(page: import('@playwright/test').Page): Promise<{ dot:
 }
 
 test.describe('r402 · the owner status pulse is honest', () => {
-  test.use({ e2eRole: 'OWNER', viewport: { width: 1280, height: 900 } });
+  test.use({ e2eRole: 'OWNER', viewport: { width: 1280, height: 900 }, apiOverrides: [routineAlerts] });
 
   test('a live status pulses: the dot and its ring both animate', async ({ page }) => {
     await page.goto('/owner/dashboard');
     const band = page.locator('.owner-live-status').first();
     await expect(band).toBeVisible({ timeout: 30_000 });
-    await expect(band).not.toHaveClass(/is-pending|is-degraded/);
+    await expect(band).toContainText('التنبيهات المفتوحة: 2');
+    await expect(band).not.toHaveClass(/is-pending|is-degraded|has-alerts/);
 
+    const layers = await readLayers(page);
+    expect(layers.dot.name).toBe('ulara-heartbeat');
+    expect(layers.ring.name).toBe('ulara-pulse-ring');
+    expect(layers.dot.state).toBe('running');
+  });
+});
+
+test.describe('r402 · an unknown total does not impersonate a live count', () => {
+  test.use({ e2eRole: 'OWNER', viewport: { width: 1280, height: 900 } });
+
+  test('a legacy preview stays still after it loads', async ({ page }) => {
+    await page.goto('/owner/dashboard');
+    const band = page.locator('.owner-live-status');
+    await expect(band).toContainText('التنبيهات في القائمة المعروضة: 2. الإجمالي غير متاح');
+    const layers = await readLayers(page);
+    expect(layers.dot.name).toBe('none');
+    expect(layers.ring.name).toBe('none');
+  });
+});
+
+test.describe('r402 · a confirmed zero is a live count, not a health verdict', () => {
+  test.use({ e2eRole: 'OWNER', viewport: { width: 1280, height: 900 }, apiOverrides: [zeroAlerts] });
+
+  test('a confirmed zero pulses and only states that no alerts are open', async ({ page }) => {
+    await page.goto('/owner/dashboard');
+    const band = page.locator('.owner-live-status');
+    await expect(band).toContainText('لا توجد تنبيهات مفتوحة');
+    await expect(band).not.toContainText('النظام يعمل بشكل طبيعي');
     const layers = await readLayers(page);
     expect(layers.dot.name).toBe('ulara-heartbeat');
     expect(layers.ring.name).toBe('ulara-pulse-ring');
@@ -73,7 +113,7 @@ test.describe('r402 · a failed status freezes the pulse', () => {
 });
 
 test.describe('r402 · a pending status holds the pulse still', () => {
-  test.use({ e2eRole: 'OWNER', viewport: { width: 1280, height: 900 } });
+  test.use({ e2eRole: 'OWNER', viewport: { width: 1280, height: 900 }, apiOverrides: [routineAlerts] });
 
   test('pending freezes both layers; the settled band resumes them', async ({ page }) => {
     /* The gate: the page's stats call waits until THIS test releases it, so
@@ -98,6 +138,7 @@ test.describe('r402 · a pending status holds the pulse still', () => {
     /* release the transport; the band must settle into its live state */
     release();
     await expect(page.locator('.owner-live-status.is-pending')).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.locator('.owner-live-status')).toContainText('التنبيهات المفتوحة: 2');
 
     const settled = await readLayers(page);
     expect(settled.dot.name).toBe('ulara-heartbeat');
@@ -107,11 +148,11 @@ test.describe('r402 · a pending status holds the pulse still', () => {
 });
 
 test.describe('r402 · reduced motion gets a still dot', () => {
-  test.use({ e2eRole: 'OWNER', viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  test.use({ e2eRole: 'OWNER', viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', apiOverrides: [routineAlerts] });
 
   test('the live band renders with no animation at all', async ({ page }) => {
     await page.goto('/owner/dashboard');
-    await expect(page.locator('.owner-live-status').first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('.owner-live-status').first()).toContainText('التنبيهات المفتوحة: 2', { timeout: 30_000 });
 
     const layers = await readLayers(page);
     expect(layers.dot.name).toBe('none');
