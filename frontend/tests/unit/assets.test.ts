@@ -8,7 +8,7 @@
  *    2 MB PNG
  *  - theme-color metas match the real canvas tokens
  *
- * Pure fs assertions — no jsdom interaction needed.
+ * File assertions plus an inert CSSOM check of the inline boot surface.
  */
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -209,24 +209,61 @@ describe('welcome-card background + dead brand assets (audit 11-g P2-3 / P1-4 �
   });
 });
 
-describe('theme-color metas match the real canvas tokens', () => {
-  it('matches both browser chrome and the initial paint to the shared surfaces', () => {
+describe('initial paint and browser chrome', () => {
+  it('keeps each browser chrome theme on its shared canvas token', () => {
     const html = read('index.html');
     const { color } = JSON.parse(read('../shared/design-tokens.json'));
     for (const mode of ['dark', 'light']) {
       const paper = color.semantic[mode].terminalCanvas.toLowerCase();
       expect(html).toContain(`<meta name="theme-color" content="${paper}" media="(prefers-color-scheme: ${mode})"`);
       expect(html).toContain(`'${paper}'`);
-      /* r441 (TD-12): the boot-plate block ships MINIFIED (the CSP
-         style-src-elem pin hashes the build's served bytes) — the ground
-         assertion matches the minified form, case-tolerant. */
-      const compact = /^#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3$/.exec(paper);
-      const cssColor = compact ? `#${compact.slice(1).join('')}` : paper;
-      expect(html.toLowerCase()).toContain(`background:${cssColor}`);
     }
     expect(html.match(/#F6F8FA/g)?.length ?? 0).toBe(0);
     expect(html).not.toContain('#070B16');
     expect(html).not.toContain('#16140F');
     expect(html).not.toContain('#F3EEE4');
+  });
+
+  it('paints the same two-layer Petrol grid before React in both themes', () => {
+    const html = new DOMParser().parseFromString(read('index.html'), 'text/html');
+    expect(html.querySelector('.ula-boot-plate')).not.toBeNull();
+    const { color } = JSON.parse(read('../shared/design-tokens.json'));
+    // Mount only inline CSS, never the document's scripts.
+    const style = document.createElement('style');
+    style.textContent = Array.from(html.querySelectorAll('style'), (node) => node.textContent).join('\n');
+    const swatch = document.createElement('div');
+    swatch.style.backgroundColor = color.semantic.dark.terminalCanvas;
+    document.head.append(style);
+    const plate = document.createElement('div');
+    plate.className = 'ula-boot-plate';
+    const previousTheme = document.documentElement.getAttribute('data-theme');
+    document.body.append(plate);
+    try {
+      const rules = Array.from(style.sheet!.cssRules);
+      const base = rules.filter((rule): rule is CSSStyleRule =>
+        rule instanceof CSSStyleRule && rule.selectorText === '.ula-boot-plate',
+      );
+      expect(base).toHaveLength(1);
+      const declaration = base[0]!.style;
+      // CSSOM parses the shorthand with commas inside the gradients. Its
+      // final-layer color is independent of the browser chrome's theme.
+      expect(declaration.getPropertyValue('background-color')).toBe(swatch.style.backgroundColor);
+      const layers = declaration.getPropertyValue('background-image');
+      expect(layers.match(/linear-gradient\(/g)).toHaveLength(2);
+      expect(layers).toMatch(/^linear-gradient\(90deg, .*?\), linear-gradient\((?!\d+deg,).*?\), none$/);
+      expect(declaration.getPropertyValue('background-size')).toBe('64px 64px, 64px 64px, auto');
+
+      for (const mode of ['light', 'dark']) {
+        document.documentElement.setAttribute('data-theme', mode);
+        const surface = getComputedStyle(plate);
+        expect(surface.backgroundColor).toBe(swatch.style.backgroundColor);
+        expect(surface.backgroundImage).toBe(layers);
+      }
+    } finally {
+      if (previousTheme === null) document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', previousTheme);
+      plate.remove();
+      style.remove();
+    }
   });
 });

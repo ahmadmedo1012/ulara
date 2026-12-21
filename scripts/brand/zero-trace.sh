@@ -2,10 +2,9 @@
 #
 # scripts/brand/zero-trace.sh — the ZERO-TRACE gate (2026-11-13).
 #
-# The retired identities may not exist ANYWHERE in the repository: not in
-# file CONTENT, not in file/dir NAMES, not in the git LOG (authors,
-# messages, tags). Deletion — never whitelisting — is the policy; this
-# gate is the enforcement (CI-mandatory).
+# Retired identities may not exist in current tracked content or paths,
+# in current tag names, or in commit metadata added after the documented
+# retirement snapshot. Original history is preserved, not rewritten.
 #
 # Pattern families (case-insensitive): the pre-ULARA product identity
 # (Latin + Arabic + its cookie/storage prefix), the older retired
@@ -28,7 +27,7 @@
 # (every text column of every table + _prisma_migrations.migration_name)
 # — see .github/workflows/deploy-smoke.yml.
 #
-# Usage:  bash scripts/brand/zero-trace.sh   (exit 0 = zero trace, 1 = leak)
+# Usage:  bash scripts/brand/zero-trace.sh   (0 = clean, 1 = leak, 2 = invalid history)
 #
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -97,16 +96,53 @@ else
 fi
 
 # ── 3. git LOG (authors · messages · tags) ──────────────────────────
-# Known-red historical commits (0227904b, 669f12b6) are excused per owner decision.
-log_hits=$(git log --all --format='%h|%an|%ae|%s' 2>/dev/null | grep -vE '^(0227904|669f12b)' | grep -iE "$PATTERNS" || true)
-tag_hits=$(git tag --points-at HEAD 2>/dev/null | grep -iE "$PATTERNS" || true)
-if [ -n "$log_hits" ] || [ -n "$tag_hits" ]; then
-  echo "✖ ZERO-TRACE LEAK — retired names in the git history:"
-  [ -n "$log_hits" ] && echo "$log_hits" | head -10 | sed 's/^/    /'
-  [ -n "$tag_hits" ] && echo "$tag_hits" | sed 's/^/    /'
+# PR #188 merged the tracked-tree retirement cleanup on 2026-12-20.
+# Only ancestors of that one reviewed snapshot are historical. Scan the
+# checked-out commit (including detached CI checkouts) and every ref, so
+# a new side branch from an older base is still covered. See docs/testing.md.
+readonly retirement_boundary='280208d8436933ed50123f7effb920851fc5b53e'
+if ! shallow=$(git rev-parse --is-shallow-repository) || [[ "$shallow" != false ]]; then
+  echo 'zero-trace: full Git history required (CI fetch-depth: 0)' >&2
+  exit 2
+fi
+if ! object_type=$(git --no-replace-objects cat-file -t "$retirement_boundary") || [[ "$object_type" != commit ]]; then
+  echo 'zero-trace: pinned retirement boundary is not available as a commit' >&2
+  exit 2
+fi
+if ! git --no-replace-objects merge-base --is-ancestor "$retirement_boundary" HEAD; then
+  echo 'zero-trace: checked-out history does not descend from the retirement boundary' >&2
+  exit 2
+fi
+
+# Distinguish a clean grep (1) from an error. Use NUL-delimited commit
+# records to match the entire message and log only the offending IDs.
+filter_hits() {
+  local status
+  if grep "$@"; then
+    return 0
+  else
+    status=$?
+    [[ "$status" -eq 1 ]] || return "$status"
+  fi
+}
+separator=$'\x1f'
+if ! log_hits=$(git --no-replace-objects log -z --all HEAD \
+  --format='%H%x1f%an%x1f%ae%x1f%cn%x1f%ce%x1f%B' --not "$retirement_boundary" -- \
+  | filter_hits -ziE "$PATTERNS" | cut -z -d "$separator" -f 1 | tr '\0' '\n'); then
+  echo 'zero-trace: could not scan Git commit metadata' >&2
+  exit 2
+fi
+if ! tag_hits=$(git tag --list | filter_hits -iE "$PATTERNS"); then
+  echo 'zero-trace: could not scan Git tags' >&2
+  exit 2
+fi
+if [[ -n "$log_hits" || -n "$tag_hits" ]]; then
+  echo '✖ ZERO-TRACE LEAK — retired names in commit metadata or tag names:'
+  if [[ -n "$log_hits" ]]; then printf '    commit %s\n' $log_hits; fi
+  if [[ -n "$tag_hits" ]]; then printf '%s\n' "$tag_hits" | sed 's/^/    tag /'; fi
   leaks=$((leaks + 1))
 else
-  echo "✔ history clean — no retired name in any author, message or tag"
+  echo '✔ post-retirement commit metadata and all current tag names are clean'
 fi
 
 if [ "$leaks" -gt 0 ]; then

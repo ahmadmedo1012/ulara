@@ -29,21 +29,19 @@ env:
 
 jobs:
   zero-trace:
-    # The ZERO-TRACE gate (2026-11-13): the retired identities may not
-    # exist anywhere in the repository — content, file/dir names, or the
-    # git log. No whitelists; the ONE documented lockfile-integrity
-    # exclusion (npm registry digest coincidences, proven in the script
-    # header) lives inside the gate itself. The DATABASE half of the
-    # policy rides the post-deploy smoke.
+    # Scan current content, paths, tag names, and commit metadata outside
+    # the immutable retirement snapshot. The DATABASE half of the policy
+    # rides the post-deploy smoke.
     name: Zero-trace (retired identities)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The git-history check needs the full ref set.
+          # The commit check needs the boundary and full ref history.
           fetch-depth: 0
       - run: bash scripts/brand/zero-trace.sh
+      - run: bash scripts/brand/test-zero-trace.sh
       # R2: docs must not point at files that do not exist (AGENTS.md and
       # docs/engineering). Zero broken, no baseline.
       - run: node scripts/gates/doc-links.mjs
