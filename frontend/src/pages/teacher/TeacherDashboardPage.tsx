@@ -500,7 +500,7 @@ export function TeacherDashboardPage() {
           ) : (
             <ChartFrame
               ariaLabel="مخطط خطي لمتوسط الأداء ونسبة الحضور خلال الأسابيع الستة الماضية"
-              summary="الأداء مقابل الحضور."
+              summary="اتجاه أسبوعي."
               height={240}
 
             >
