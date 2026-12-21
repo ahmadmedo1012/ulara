@@ -6,8 +6,8 @@ export const estimateFields = [
   { key: 'weeks', label: 'أسابيع الفصل', initial: '15', min: 1, max: 52 },
 ] as const;
 
-export type EstimateField = (typeof estimateFields)[number];
-export type EstimateDraft = Record<EstimateField['key'], string>;
+type EstimateField = (typeof estimateFields)[number];
+type EstimateDraft = Record<EstimateField['key'], string>;
 export const initialEstimateDraft = Object.fromEntries(estimateFields.map(field => [field.key, field.initial])) as EstimateDraft;
 export const latinDigits = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
 export const intensityLabels = ['محدود', 'منخفض', 'متوسط', 'مرتفع', 'مرتفع جدًا'] as const;

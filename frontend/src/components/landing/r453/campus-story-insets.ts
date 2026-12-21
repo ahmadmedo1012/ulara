@@ -5,7 +5,7 @@ const LIME = '#ABFF02';
 const MUTED = '#A9C2B9';
 const LINE = 'rgba(169,194,185,.55)';
 const FILL = 'rgba(169,194,185,.13)';
-export type StoryStudy = 'section' | 'schedule' | 'coursework' | 'personal' | 'assigned' | 'institution';
+type StoryStudy = 'section' | 'schedule' | 'coursework' | 'personal' | 'assigned' | 'institution';
 
 /** Original drafting studies, not interface mockups. Local grid: 96 × 52. */
 export function paintStoryStudy(ctx: CanvasRenderingContext2D, kind: StoryStudy, x: number, y: number, scale: number, opacity: number, reveal: number, framed = true) {

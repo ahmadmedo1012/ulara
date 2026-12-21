@@ -28,8 +28,8 @@ const capabilities = [
   { id: 'archive', name: 'تنزيلات المقرّر', detail: 'تصفّح الملفات', Icon: FolderArchive }, // studentDownloads
 ] as const;
 
-export type R453CapabilityId = (typeof capabilities)[number]['id'];
-export type R453CapabilityWallProps = {
+type R453CapabilityId = (typeof capabilities)[number]['id'];
+type R453CapabilityWallProps = {
   icons?: Partial<Record<R453CapabilityId, ReactNode>>;
 };
 
@@ -109,8 +109,8 @@ const features = [
   { id: 'campus', label: 'عبر الجامعة', title: 'كل الأدوار، ضمن منظومة واحدة', description: 'تلتقي رسائل الجامعة وإشعاراتها وتقاريرها مع العمل اليومي للطلبة والمدرّسين والإدارة. لكل دور واجهته، وللجامعة سياق مشترك.', Icon: LayoutGrid, tone: 'lime' },
 ] as const;
 
-export type R453FeatureId = (typeof features)[number]['id'];
-export type R453ExpandableCarouselProps = {
+type R453FeatureId = (typeof features)[number]['id'];
+type R453ExpandableCarouselProps = {
   media?: Partial<Record<R453FeatureId, ReactNode>>;
   moreHref?: Partial<Record<R453FeatureId, string>>;
   onActiveChange?: (feature: R453FeatureId) => void;

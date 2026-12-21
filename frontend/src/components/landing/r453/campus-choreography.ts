@@ -1,7 +1,6 @@
 import type { Point } from './campus-geometry';
 
 export type XY = readonly [number, number];
-export type CampusProjection = (point: Point) => XY;
 
 export const saturate = (value: number) => Math.max(0, Math.min(1, value));
 export const lerp = (from: number, to: number, t: number) => from + (to - from) * t;

@@ -14,9 +14,9 @@ const drawing = {
   archive: 'M6 7h20v5H6zm2 5v13h16V12m-12 5h8m-7 4h6',
 } as const;
 
-export type R453Capability = keyof typeof drawing;
+type R453Capability = keyof typeof drawing;
 
-export function R453CapabilityIcon({ name }: { name: R453Capability }) {
+function R453CapabilityIcon({ name }: { name: R453Capability }) {
   return (
     <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true" focusable="false">
       <path d={drawing[name]} />

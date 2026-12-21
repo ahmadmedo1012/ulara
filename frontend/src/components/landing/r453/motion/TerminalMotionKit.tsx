@@ -1,5 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import { Logo } from '../../../../brand';
+import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react';
 import { gsap, ScrollTrigger } from '../../../../lib/motion/stage';
 import './terminal-motion.css';
 
@@ -92,10 +91,6 @@ export function TerminalOdometer({
   );
 }
 
-export function TerminalCross({ className }: { className?: string }) {
-  return <span className={['terminal-motion-cross', className].filter(Boolean).join(' ')} aria-hidden="true" />;
-}
-
 /** The desktop label follows the pointer; mobile only receives the orientation rail. */
 export function TerminalScrollChrome({ rootRef }: { rootRef: RefObject<HTMLElement> }) {
   const indicator = useRef<HTMLSpanElement>(null);
@@ -166,37 +161,6 @@ export function TerminalScrollChrome({ rootRef }: { rootRef: RefObject<HTMLEleme
     <div className="terminal-scroll-chrome" aria-hidden="true">
       <span className="terminal-scroll-cursor" ref={cursor} />
       <span className="terminal-scroll-indicator" ref={indicator} />
-    </div>
-  );
-}
-
-const LOADER_SEEN = 'ulara-terminal-loader-v1';
-let loaderShown = false;
-
-/** Only appears for a real pending first load; never captures input or holds the route. */
-export function TerminalPageLoader({ pending }: { pending: boolean }) {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    if (!pending) {
-      setShow(false);
-      return undefined;
-    }
-    if (loaderShown) return undefined;
-    try { if (sessionStorage.getItem(LOADER_SEEN)) return undefined; } catch { /* Storage is optional. */ }
-    const reveal = window.setTimeout(() => {
-      loaderShown = true;
-      try { sessionStorage.setItem(LOADER_SEEN, '1'); } catch { /* Storage is optional. */ }
-      setShow(true);
-    }, 140);
-    const ceiling = window.setTimeout(() => setShow(false), 1080);
-    return () => { window.clearTimeout(reveal); window.clearTimeout(ceiling); };
-  }, [pending]);
-  if (!pending || !show) return null;
-  return (
-    <div className="terminal-motion-loader" role="status">
-      <span className="terminal-motion-sr">جارٍ تحميل أولارا</span>
-      <span className="terminal-motion-loader-brand" aria-hidden="true"><Logo variant="wordmark" size={64} tone="mono" /></span>
-      <span className="terminal-motion-loader-track" aria-hidden="true" />
     </div>
   );
 }
