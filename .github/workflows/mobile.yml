@@ -745,7 +745,10 @@ jobs:
             python3 -c 'import PIL' 2>/dev/null || python3 -m pip install --quiet --break-system-packages pillow || pip3 install --quiet --break-system-packages pillow || touch fail.flag
             MAESTRO="$HOME/.maestro/bin/maestro" bash apps/mobile/scripts/ci-visual-r373.sh || { echo "::error::ci-visual-r373 visual smoke failed — see r373 steps in the log; its maestro debug output rides the forensics artifact"; touch fail.flag; }
             "$ANDROID_HOME/platform-tools/adb" devices > adb-devices.txt 2>&1 || true
-            timeout 60 "$ANDROID_HOME/platform-tools/adb" logcat -d > logcat.txt 2>&1; [ -s logcat.txt ] || echo "(logcat capture failed — adb device state follows:)" >> logcat.txt
+            if timeout 60 "$ANDROID_HOME/platform-tools/adb" logcat -d > logcat.txt 2>logcat-stderr.txt && [ -s logcat.txt ]; then touch logcat-device.ok; fi
+            # Keep debuggerd's dedicated crash buffer as well as default logcat.
+            # A successfully captured empty crash buffer is valid; a failed adb read is not.
+            if timeout 30 "$ANDROID_HOME/platform-tools/adb" logcat -b crash -d -v threadtime > logcat-crash.txt 2>logcat-crash-stderr.txt; then touch logcat-crash.ok; fi
             cat adb-devices.txt >> logcat.txt 2>/dev/null || true
             wc -c logcat.txt || true
             cp -r "$HOME/.maestro/tests" maestro-debug 2>/dev/null || echo "(maestro debug output not found under \$HOME/.maestro/tests — no flow produced output)" > maestro-debug.txt || true
@@ -791,6 +794,24 @@ jobs:
             echo "Verification level: **dev-client runtime** (Metro-served current JS; the release-variant journey remains the full lane / android-apk.yml)."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Validate native crash detector fixtures
+        if: always()
+        run: python3 scripts/ci/test_android_native_crash.py
+
+      - name: Native fatal-signal gate (app process, including per-flow logs)
+        if: always()
+        run: |
+          if [ ! -f logcat-device.ok ] || [ ! -f logcat-crash.ok ]; then
+            echo "::error::Android logcat capture did not complete; native crash evidence is incomplete"
+            exit 1
+          fi
+          python3 scripts/ci/android-native-crash.py --crash-buffer logcat-crash.txt --device-log logcat.txt --maestro-dir maestro-debug > native-crash-report.txt 2>&1 || {
+            cat native-crash-report.txt
+            echo "::error::App native fatal signal found or evidence unreadable; see android-smoke-prebuilt-forensics"
+            exit 1
+          }
+          cat native-crash-report.txt
+
       - name: Upload forensics (logcat + metro.log + backend.log + crash report + Maestro debug output)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -800,6 +821,10 @@ jobs:
             logcat.txt
             adb-devices.txt
             crash-report.txt
+            logcat-crash.txt
+            logcat-crash-stderr.txt
+            logcat-stderr.txt
+            native-crash-report.txt
             backend.log
             metro.log
             metro-summary.txt
