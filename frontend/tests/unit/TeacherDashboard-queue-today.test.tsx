@@ -264,7 +264,7 @@ describe('TeacherDashboardPage — the daily-work trio (r164-h)', () => {
     // Only the awaiting-review rows count — GRADED waits for publish.
     // (value presence only — the sweep starts at 0, see above.)
     expect(researchSeat!.querySelector('.sg-kpi-value')).not.toBeNull();
-    expect(researchSeat!.querySelector('.sg-kpi-label')!.textContent).toBe('بحوث بانتظار المراجعة');
+    expect(researchSeat!.querySelector('.sg-kpi-label')!.textContent).toBe('بحوث للمراجعة');
   });
 
   it('the grading seat and the queue card agree: no submissions → both say the same honest zero (B0-6 contradiction is gone)', () => {
@@ -428,4 +428,21 @@ describe('TeacherDashboardPage — feed action hierarchy + spoken queue counts (
        must ride the spoken noun. */
     expect(screen.getByText('تسليمان')).toHaveClass('visually-hidden');
   });
+
+  it.each([[1, 'تسليم واحد'], [2, 'تسليمان'], [3, '3 تسليمات'], [11, '11 تسليماً']])(
+    'keeps the visible number and one intact counted name for %i submissions', (count, spoken) => {
+      mocks.dashboard.data = DASH([QUEUE_ENTRY({ count })]);
+      mocks.offerings = [offering([])];
+      mocks.risks.data = [];
+
+      renderDashboard();
+
+      // JSDOM concatenates adjacent inline spans; the browser test
+      // separately verifies the real accessibility tree word for word.
+      const counted = Number(count) >= 3 ? String(spoken).replace(/^(\d+) /, '$1') : spoken;
+      const row = screen.getByRole('link', { name: `${counted}واجب UMLSE101` });
+      expect(row.querySelector('.tq-num')).toHaveTextContent(String(count));
+      expect(row).toHaveAttribute('href', '/teacher/assignments');
+    },
+  );
 });

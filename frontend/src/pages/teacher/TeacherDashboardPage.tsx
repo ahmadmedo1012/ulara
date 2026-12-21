@@ -424,11 +424,11 @@ export function TeacherDashboardPage() {
            * the budget counts every word a teacher reads before the
            * work rows, and a repeated label is not information. */
           {
-            label: 'طلابك',
+            label: 'طلاب شعبك',
             value: d.kpi.studentCount,
           },
           {
-            label: 'متوسط الأداء',
+            label: 'متوسط درجات التسليم',
             value: d.kpi.avgGradePct ?? 0,
             unit: '٪',
             delta: d.kpi.avgGradePct === null ? 'لا تقييمات' : undefined,
@@ -436,7 +436,7 @@ export function TeacherDashboardPage() {
             empty: d.kpi.avgGradePct === null,
           },
           {
-            label: 'الحضور',
+            label: 'حضور شعبك',
             value: d.kpi.attendancePct ?? 0,
             unit: '٪',
             delta: d.kpi.attendancePct === null ? 'لا سجلات' : undefined,
@@ -452,7 +452,7 @@ export function TeacherDashboardPage() {
             to: '/teacher/assignments',
           },
           {
-            label: 'بحوث بانتظار المراجعة',
+            label: 'بحوث للمراجعة',
             value: papersPending,
             delta: papersPending === 0 ? 'لا انتظار' : undefined,
             deltaTone: papersPending === 0 ? 'positive' : 'warning',
@@ -712,13 +712,13 @@ function PendingGradingQueue({ entries, showShortcut }: { entries: TeacherDashbo
               to={e.actionTo}
               leading={
                 <>
-                  {/* The tabular count is decorative — the spoken value
-                      rides a visually-hidden counted noun (the
-                      queue-group badge vocabulary), so screen readers
-                      hear the per-row submission count. */}
-                  <span className="tq-num tqd-count" aria-hidden="true">{formatNum(e.count)}</span>
+                  {/* One number, spoken once. For singular and dual
+                      Arabic the written-out count replaces the visible
+                      numeral in the accessible name. For other counts
+                      the real numeral is followed by the counted noun. */}
+                  <span className="tq-num tqd-count" aria-hidden={e.count === 1 || e.count === 2 ? true : undefined}>{formatNum(e.count)}</span>
                   <span className="visually-hidden">
-                    {countAr(e.count, ['تسليم واحد', 'تسليمان', 'تسليمات', 'تسليماً'])}
+                    {e.count === 1 ? 'تسليم واحد' : e.count === 2 ? 'تسليمان' : e.count >= 3 && e.count <= 10 ? 'تسليمات' : 'تسليماً'}
                   </span>
                 </>
               }
