@@ -139,5 +139,37 @@ test(`641×244: native ${type} choice, ${wrapped ? 'wrapped' : 'one line'}, ${fa
   await page.screenshot({ path: info.outputPath(`exam-focus-641x244-${type}-${wrapped ? 'wrapped' : 'one-line'}-${failure ? 'warn' : 'healthy'}.png`), animations: 'disabled' });
   await page.keyboard.press('Space');
   await expect(choice).toBeChecked();
+  if (wrapped) {
+    await expect(choice).toBeEnabled();
+    // The save may temporarily disable the native radio; re-enter its
+    // native focus seat before checking the reading behavior.
+    if (!await choice.evaluate(el => el === document.activeElement)) await choice.focus();
+    const lineGeometry = () => rowLabel.locator('.oex-choice-text').evaluate(el => {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      const lines = [...new Map(Array.from(r.getClientRects(), rect => [Math.round(rect.top), rect])).values()].sort((a, b) => a.top - b.top);
+      const top = document.querySelector('.oex-bar')!.getBoundingClientRect().bottom;
+      const end = document.querySelector('.oex-submit-bar')!.getBoundingClientRect().top;
+      return { num: lines.length, visible: lines.flatMap((line, index) => line.top >= top - .5 && line.bottom <= end + .5 ? [index] : []) };
+    });
+    const seen = new Set<number>();
+    const paper = page.locator('.content');
+    await page.mouse.move(480, 155);
+    for (let i = 0; i < 12; i++) {
+      const lines = await lineGeometry();
+      for (const n of lines.visible) seen.add(n);
+      if (seen.size === lines.num && lines.visible.includes(lines.num - 1)) break;
+      const before = await paper.evaluate(el => el.scrollTop);
+      await page.mouse.wheel(0, 17);
+      await expect.poll(() => paper.evaluate(el => el.scrollTop)).toBeGreaterThan(before);
+    }
+    const last = await lineGeometry();
+    expect([...seen].sort((a, b) => a - b)).toEqual(Array.from({ length: last.num }, (_, i) => i));
+    expect(last.visible).toContain(last.num - 1);
+    await expect(choice).toBeFocused();
+    await expect(choice).toBeChecked();
+    await page.getByRole('button', { name: 'تسليم الاختبار' }).click({ trial: true });
+    await page.screenshot({ path: info.outputPath('exam-focus-641x244-wrapped-last-line.png'), animations: 'disabled' });
+  }
 });
 }
