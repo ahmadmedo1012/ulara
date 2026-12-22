@@ -170,5 +170,12 @@ adb shell am start -W -a android.intent.action.VIEW -d 'ulara://student/dashboar
 sleep 5
 guard_digit_nodes || die 'the digit-ink guard failed after reconnect'
 
+# Branch-only P9 emulator characterization. Preserve all existing smoke assertions.
+if [ "$FAIL" -eq 0 ]; then
+  step '[5] P9 native lecture accessibility hierarchy'
+  python3 "$REPO/apps/mobile/scripts/p9-lecture-emulator-probe.py" \
+    || die 'P9 lecture characterization failed; inspect p9-lecture-native under forensics'
+fi
+
 printf '\nr373 visual smoke: %s\n' "$([ $FAIL = 0 ] && echo ALL-PASS || echo FAILED)"
 exit $FAIL
