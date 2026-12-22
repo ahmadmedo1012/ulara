@@ -153,6 +153,26 @@ export function VideoPlayerChrome({
     }
   }, [compactView, shouldCompactView]);
 
+  /* If an open rate panel shrinks, the browser keeps DOM focus but
+     may clip that row. Reveal only the focused item in the panel's own
+     scrollport, without scrolling the video frame or the page. */
+  useEffect(() => {
+    const menu = menuRef.current;
+    if (!menuOpen || !menu || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (menu.scrollHeight <= menu.clientHeight) return;
+      const item = document.activeElement;
+      if (!item || item.parentElement !== menu) return;
+      const top = menu.getBoundingClientRect().top + menu.clientTop;
+      const bottom = top + menu.clientHeight;
+      const bounds = item.getBoundingClientRect();
+      if (bounds.top < top) menu.scrollTop += bounds.top - top;
+      else if (bounds.bottom > bottom) menu.scrollTop += bounds.bottom - bottom;
+    });
+    observer.observe(menu);
+    return () => observer.disconnect();
+  }, [menuOpen]);
+
   /* ── Mirror the video element's state (all listeners cleaned up) ── */
   useEffect(() => {
     const v = videoRef.current;

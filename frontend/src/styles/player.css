@@ -320,7 +320,10 @@
 
   /* ── Playback-speed menu (inline, NOT portaled: must survive
      fullscreen, where only the fullscreened subtree renders) ─────── */
-  .vpc-speed { position: relative; }
+  .vpc-speed {
+    --vpc-rate-menu-gap: 10px;
+    position: relative;
+  }
   .vpc-btn-rate {
     /* r405 W3 — the touch floor reaches the rate trigger too (the 40px
        min-inline seat read 40×44 at the audit; the floor is 44 both
@@ -333,7 +336,7 @@
   }
   .vpc-menu {
     position: absolute;
-    inset-block-end: calc(100% + 10px);
+    inset-block-end: calc(100% + var(--vpc-rate-menu-gap));
     inset-inline-end: 0;
     z-index: 4;
     min-inline-size: 104px;
@@ -347,6 +350,25 @@
     border-radius: var(--r-sm);
     background: var(--vpc-navy);
     animation: vpc-menu-in var(--motion-duration-short) var(--motion-ease-standard);
+  }
+  @media (max-width: 520px) {
+    .vpc.lecture-video-wrap { container: lecture-stage / inline-size; }
+
+    @container lecture-stage (max-width: 470px) {
+      .vpc:where(:not(:fullscreen):not(:-webkit-full-screen)) .vpc-menu {
+        /* The lecture stage is 16:9. Keep the native scroll panel between
+           the top mat and its usual anchor above the rate trigger, using
+           the bar padding and a 3px safety inset at the top edge. */
+        max-block-size: calc(56.25cqw - var(--w-touch, 44px) - var(--sp-2) - var(--vpc-rate-menu-gap) - 3px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+      }
+      .vpc:where(:not(:fullscreen):not(:-webkit-full-screen)) .vpc-menu-item {
+        flex: none;
+        min-block-size: 36px;
+      }
+    }
   }
   @keyframes vpc-menu-in {
     from { opacity: 0; transform: translateY(4px); }
@@ -571,4 +593,12 @@
 .vpc[data-compact-view="true"] .vpc-menu-item:focus-visible {
   outline-color: var(--vpc-accent-bright);
   outline-offset: -2px;
+}
+
+/* Keep the keyboard focus ring inside the clipped scrollport. */
+@container lecture-stage (max-width: 470px) {
+  .vpc:where(:not(:fullscreen):not(:-webkit-full-screen)) .vpc-menu-item:focus-visible {
+    outline-color: var(--vpc-accent-bright);
+    outline-offset: -2px;
+  }
 }
