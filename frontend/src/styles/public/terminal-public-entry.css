@@ -10,17 +10,21 @@
   --entry-tint: color-mix(in srgb, var(--terminal-lime) 9%, transparent);
 }
 
-[data-public-presentation] .p369-nav {
-  inset-block-start: .65rem;
-  inline-size: min(1040px, 100% - var(--sp-4));
-  margin: .65rem auto 0;
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--terminal-radius-control);
-}
-[data-public-presentation] .w369-nav-inner {
-  inline-size: calc(100% - var(--sp-4));
-  padding-block: var(--sp-2);
-  gap: var(--sp-3);
+/* PublicShell shares one mobile frame; the presentation keeps its
+ * existing inset treatment above that frame's phone band. */
+@media (width > 900px) {
+  [data-public-presentation] .p369-nav {
+    inset-block-start: .65rem;
+    inline-size: min(1040px, 100% - var(--sp-4));
+    margin: .65rem auto 0;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--terminal-radius-control);
+  }
+  [data-public-presentation] .w369-nav-inner {
+    inline-size: calc(100% - var(--sp-4));
+    padding-block: var(--sp-2);
+    gap: var(--sp-3);
+  }
 }
 [data-public-presentation] :is(.p369-nav, .p369-head) .w369-btn {
   border-radius: var(--terminal-radius-control);

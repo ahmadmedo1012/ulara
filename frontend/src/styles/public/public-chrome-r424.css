@@ -61,3 +61,31 @@
     animation: none;
   }
 }
+
+/* One frame for every PublicShell presentation in the same band that
+ * moves the public actions into its existing phone panel. Keep the
+ * edge-to-edge backdrop but keep targets and panel content out of cutouts. */
+@media (max-width: 900px) {
+  .p369 > .p369-nav {
+    --p369-safe-top: env(safe-area-inset-top, 0px);
+    --p369-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --p369-safe-left: max(var(--w369-gutter), env(safe-area-inset-left, 0px));
+    --p369-safe-right: max(var(--w369-gutter), env(safe-area-inset-right, 0px));
+    padding-block-start: var(--p369-safe-top);
+  }
+  /* Keep the open panel's actions above the passive reading index.
+   * Closed chrome stays at its existing layer, below dialogs. */
+  .p369 > .p369-nav:has(> .w369-mobile-menu[data-state='open']) {
+    z-index: var(--z-menu);
+  }
+  .p369 > .p369-nav > .w369-nav-inner {
+    inline-size: auto;
+    margin-left: var(--p369-safe-left);
+    margin-right: var(--p369-safe-right);
+  }
+  .p369 > .p369-nav > .w369-mobile-menu {
+    max-block-size: calc(100svh - 76px - var(--p369-safe-top) - var(--p369-safe-bottom));
+    padding-left: var(--p369-safe-left);
+    padding-right: var(--p369-safe-right);
+  }
+}
