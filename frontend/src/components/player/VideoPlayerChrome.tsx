@@ -44,7 +44,7 @@
  * wrap, Home/End, Esc/Tab close — see onSpeedKeyDown).
  */
 import {
-  useCallback, useEffect, useRef, useState,
+  useCallback, useEffect, useLayoutEffect, useRef, useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode, type RefObject,
@@ -96,6 +96,7 @@ export function VideoPlayerChrome({
   children,
 }: VideoPlayerChromeProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const retryRef = useRef<HTMLButtonElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const rateBtnRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -109,7 +110,9 @@ export function VideoPlayerChrome({
   const [duration, setDuration] = useState(0);
   const [bufferedPct, setBufferedPct] = useState(0);
   const [waiting, setWaiting] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [mediaError, setMediaError] = useState<'clear' | 'handoff' | 'failed'>('clear');
+  const failed = mediaError !== 'clear';
+  const hideFailedControls = mediaError === 'failed';
   const [muted, setMuted] = useState(false);
   const [rate, setRate] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -140,7 +143,10 @@ export function VideoPlayerChrome({
     const onWaiting = () => setWaiting(true);
     const onPlaying = () => setWaiting(false);
     const onCanPlay = () => setWaiting(false);
-    const onError = () => { setFailed(true); setWaiting(false); };
+    const onError = () => {
+      setMediaError((state) => state === 'clear' ? 'handoff' : state);
+      setWaiting(false);
+    };
     const onVolumeChange = () => setMuted(v.muted);
     const onRateChange = () => setRate(v.playbackRate);
 
@@ -196,6 +202,20 @@ export function VideoPlayerChrome({
       v.removeEventListener('leavepictureinpicture', onLeavePip);
     };
   }, [videoRef]);
+
+  useLayoutEffect(() => {
+    if (mediaError !== 'handoff') return;
+    // Retry is now mounted, but the old controls have not been hidden yet.
+    // Check who owns focus in this commit before removing those controls;
+    // don't use an earlier seat that the user may already have left.
+    const active = document.activeElement;
+    const disappearing = active?.closest('.vpc-surface, .vpc-overlay, .vpc-bar');
+    if (disappearing && hostRef.current?.contains(disappearing)) {
+      retryRef.current?.focus();
+    }
+    setMenuOpen(false);
+    setMediaError('failed');
+  }, [mediaError]);
 
   /* Fullscreen state (the HOST is the fullscreen element so this chrome
      stays visible; a body-level portal would vanish). */
@@ -328,7 +348,7 @@ export function VideoPlayerChrome({
   const retry = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
-    setFailed(false);
+    setMediaError('clear');
     setWaiting(true);
     // Keep the student's place across the reload: the page's own
     // onLoadedMetadata resume-seek is one-shot-guarded, so restoring
@@ -397,7 +417,7 @@ export function VideoPlayerChrome({
     // aimed at the controls (they manage their own), and never at
     // inputs (the checkpoint quiz is a body-level portal; its events
     // cannot reach this handler — the guard is defense in depth).
-    if (e.target !== e.currentTarget) return;
+    if (failed || e.target !== e.currentTarget) return;
     // Letter shortcuts ride e.code (physical key) so Arabic-layout
     // keyboards get the same K/F/M shortcuts as Latin ones.
     // J/L are the YouTube \u221310s/+10s pair — layout-independent via
@@ -518,6 +538,7 @@ export function VideoPlayerChrome({
       <button
         type="button"
         className="vpc-surface"
+        hidden={hideFailedControls}
         onClick={onSurfaceClick}
         onDoubleClick={toggleFullscreen}
         aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'}
@@ -526,7 +547,7 @@ export function VideoPlayerChrome({
 
       {/* Poster gate — before the first play (the video's own poster
           attribute, when present, shows through the scrim). */}
-      {!started && !failed && !ended && (
+      {!started && !hideFailedControls && !ended && (
         <div className="vpc-overlay">
           <button type="button" className="vpc-play-big" onClick={togglePlay} aria-label="تشغيل المحاضرة">
             <Icon icon={Play} size={24} />
@@ -535,7 +556,7 @@ export function VideoPlayerChrome({
       )}
 
       {/* Ended gate — replay. */}
-      {ended && !failed && (
+      {ended && !hideFailedControls && (
         <div className="vpc-overlay">
           <button type="button" className="vpc-play-big" onClick={togglePlay} aria-label="إعادة التشغيل من البداية">
             <Icon icon={RotateCcw} size={24} />
@@ -555,13 +576,13 @@ export function VideoPlayerChrome({
         <div className="vpc-error" role="alert">
           <Icon icon={TriangleAlert} size={22} className="vpc-error-icon" />
           <div className="vpc-error-msg">تعذّر تحميل الفيديو — أعد المحاولة</div>
-          <button type="button" className="vpc-retry" onClick={retry}>إعادة المحاولة</button>
+          <button type="button" ref={retryRef} className="vpc-retry" onClick={retry}>إعادة المحاولة</button>
         </div>
       )}
 
       {/* Bottom scrim + control bar. */}
       <div className="vpc-scrim" aria-hidden />
-      <div className="vpc-bar">
+      <div className="vpc-bar" hidden={hideFailedControls}>
         {/* Progress — role=slider with its own arrow keys (RTL-mapped). */}
         <div
           ref={trackRef}

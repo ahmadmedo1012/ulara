@@ -429,6 +429,11 @@
     color: var(--vpc-accent);
   }
 
+  /* Keep unavailable controls out of the painted, tab and AX trees when
+     the blocking error gate is present, including paused/touch chrome. */
+  .vpc-surface[hidden],
+  .vpc-bar[hidden] { display: none; }
+
   /* ── Error gate ────────────────────────────────────────────────── */
   .vpc-error {
     position: absolute;
