@@ -3,6 +3,7 @@
 import base64
 import binascii
 import http.server
+import io
 import json
 import os
 from pathlib import Path
@@ -197,8 +198,15 @@ def screenshot(name):
     started = time.monotonic()
     raw = adb('exec-out', 'screencap', '-p', timeout=0.9)
     ended = time.monotonic()
-    if not raw.startswith(b'\x89PNG\r\n\x1a\n'):
-        raise CaptureError('Android screenshot did not return PNG')
+    # Record only device capture time; decoding is a separate integrity check.
+    from PIL import Image
+    try:
+        with Image.open(io.BytesIO(raw), formats=['PNG']) as image:
+            image.verify()
+        with Image.open(io.BytesIO(raw), formats=['PNG']) as image:
+            image.load()
+    except (OSError, SyntaxError, ValueError) as exc:
+        raise CaptureError('Android screenshot is not a complete PNG') from exc
     (OUT / f'{name}.png').write_bytes(raw)
     return started, ended
 
@@ -289,6 +297,8 @@ def run_with_helper(snapshot, viewport):
         characterize_lecture(viewport)
     finally:
         primary = sys.exc_info()[0]
+        failure = None
+        record = {'install_confirmed': installed, 'absence_verified': False}
         try:
             was_present = False
             for _ in range(1 if installed else 2):
@@ -298,16 +308,22 @@ def run_with_helper(snapshot, viewport):
                     was_present = True
                     removed = adb('uninstall', SNAPSHOT_APP, timeout=15).decode().strip()
                     assert removed == 'Success', removed
+            record['present_after_install_attempt'] = was_present
             assert not helper_present(), 'Snapshot helper is still installed after cleanup'
-            (OUT / 'snapshot-cleanup.json').write_text(json.dumps({
-                'install_confirmed': installed, 'present_after_install_attempt': was_present,
-                'absence_verified': True})+'\n')
+            record['absence_verified'] = True
         except Exception as cleanup:
-            (OUT / 'snapshot-cleanup.json').write_text(json.dumps({
-                'install_confirmed': installed, 'absence_verified': False, 'cleanup_error': str(cleanup)})+'\n')
+            failure = cleanup
+            record['cleanup_error'] = str(cleanup)
+        try:
+            (OUT / 'snapshot-cleanup.json').write_text(json.dumps(record)+'\n')
+        except OSError as evidence_error:
+            if failure is None:
+                failure = evidence_error
+            print(f'Could not write snapshot cleanup evidence: {evidence_error}; {record!r}', file=sys.stderr)
+        if failure is not None:
             if primary is None:
-                raise
-            print(f'Separate snapshot cleanup failure: {cleanup}', file=sys.stderr)
+                raise failure
+            print(f'Separate snapshot cleanup failure: {failure}', file=sys.stderr)
 
 
 def main():

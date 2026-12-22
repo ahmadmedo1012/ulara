@@ -1,6 +1,7 @@
 """Host-side harness contracts; not Android runtime evidence."""
 import base64
 import importlib.util
+import io
 from pathlib import Path
 import subprocess
 import tempfile
@@ -72,6 +73,36 @@ class SnapshotParser(unittest.TestCase):
             self.assertEqual(present.call_count, 4)
             adb.assert_called_with('uninstall', probe.SNAPSHOT_APP, timeout=15)
             self.assertIn('"absence_verified": true', (Path(directory)/'snapshot-cleanup.json').read_text())
+
+    def test_bad_png_is_never_reported_as_pixel_evidence(self):
+        magic = b'\x89PNG\r\n\x1a\n'
+        with tempfile.TemporaryDirectory() as directory, patch.object(probe, 'OUT', Path(directory)), \
+             patch.object(probe, 'adb', return_value=magic):
+            with self.assertRaisesRegex(probe.CaptureError, 'complete PNG'):
+                probe.screenshot('bad')
+            self.assertFalse((Path(directory) / 'bad.png').exists())
+        from PIL import Image
+        valid = io.BytesIO()
+        Image.new('RGB', (10, 10)).save(valid, format='PNG')
+        with tempfile.TemporaryDirectory() as directory, patch.object(probe, 'OUT', Path(directory)), \
+             patch.object(probe, 'adb', return_value=valid.getvalue()):
+            begin, end = probe.screenshot('good')
+            self.assertLessEqual(begin, end)
+            self.assertTrue((Path(directory) / 'good.png').exists())
+
+    def test_no_cleanup_evidence_path_does_not_mask_original_error(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(probe, 'OUT', Path(directory) / 'missing'), \
+             patch.object(probe, 'helper_present', side_effect=[False, True]), \
+             patch.object(probe, 'characterize_lecture', side_effect=ValueError('original failure')), \
+             patch.object(probe, 'sys') as sys_mock, \
+             patch.object(probe, 'adb', side_effect=[b'Success', b'Failure']):
+            import sys
+            sys_mock.exc_info = sys.exc_info
+            sys_mock.stderr = io.StringIO()
+            with self.assertRaisesRegex(ValueError, 'original failure'):
+                probe.run_with_helper(Path(directory) / 'snapshot.apk', (10,10))
+            self.assertIn('Could not write snapshot cleanup evidence', sys_mock.stderr.getvalue())
+            self.assertIn('Separate snapshot cleanup failure', sys_mock.stderr.getvalue())
 
 
 if __name__ == '__main__':
