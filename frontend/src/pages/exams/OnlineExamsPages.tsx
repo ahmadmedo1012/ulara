@@ -725,6 +725,19 @@ type ExamQuestionCellProps = {
   onTextBlur: (qid: string) => void;
 };
 
+/** The unobscured part of the actual compact exam scrollport. */
+function compactExamReadingBand(paper: HTMLElement) {
+  const rail = paper.querySelector<HTMLElement>('.r321x-taker .oex-bar');
+  const submit = paper.querySelector<HTMLElement>('.r321x-taker .oex-submit-bar');
+  if (!rail || !submit || getComputedStyle(rail).getPropertyValue('--oex-compact-rail').trim() !== '1') return null;
+  const viewport = window.visualViewport;
+  const viewportTop = viewport?.offsetTop ?? 0;
+  const paperRect = paper.getBoundingClientRect();
+  const top = Math.max(rail.getBoundingClientRect().bottom, paperRect.top, viewportTop);
+  const bottom = Math.min(submit.getBoundingClientRect().top, paperRect.bottom, viewportTop + (viewport?.height ?? window.innerHeight));
+  return bottom > top ? { top, bottom } : null;
+}
+
 /* r387 P: one question cell, memoized on its own props. */
 const ExamQuestionCell = memo(function ExamQuestionCell({ q, index: i, total, answer, saving, overCap, saveState, onChoiceChange, onTextChange, onTextBlur }: ExamQuestionCellProps) {
   return (
@@ -889,6 +902,7 @@ export function ExamTakerPage() {
   const mapRef = useRef<HTMLElement>(null);
   // A successful jump is more authoritative than the reading band's
   // intermediate observations during its own programmatic scroll.
+  const compactJumpTarget = useRef<{ attemptId: string; qid: string } | null>(null);
   const jumpSelection = useRef<{ attemptId: string; intent?: { scrollTop: number; expires: number; direction?: number } } | null>(null);
   useEffect(() => {
     const map = mapRef.current;
@@ -1187,6 +1201,32 @@ export function ExamTakerPage() {
     });
     cards.forEach((el) => io.observe(el));
     let frame = 0;
+    let compactFocusFrame = 0;
+    const advanceToAnswer = (event: FocusEvent) => {
+      const focused = event.target;
+      const jump = compactJumpTarget.current;
+      if (!paper || jump?.attemptId !== attempt.attemptId || !(focused instanceof HTMLElement)
+        || focused.closest('.oex-q')?.id !== `exam-q-${jump.qid}`) return;
+      const surface = focused.matches('.oex-answer-field') ? focused
+        : focused.matches('.oex-choice input') ? focused.closest<HTMLElement>('.oex-choice') : null;
+      if (!surface || !compactRail()) return;
+      // A normal Tab into the answer should reveal that answer in the
+      // same band, after the browser's native focus scroll has landed.
+      if (compactFocusFrame) cancelAnimationFrame(compactFocusFrame);
+      compactFocusFrame = requestAnimationFrame(() => {
+        compactFocusFrame = 0;
+        if (document.activeElement !== focused) return;
+        const bounds = compactExamReadingBand(paper);
+        if (!bounds) return;
+        const rect = surface.getBoundingClientRect();
+        const gutter = Math.max(0, Math.min(4, (bounds.bottom - bounds.top - rect.height) / 2));
+        const top = bounds.top + gutter;
+        const bottom = bounds.bottom - gutter;
+        const delta = rect.height > bottom - top || rect.top < top
+          ? rect.top - top : Math.max(0, rect.bottom - bottom);
+        if (delta) paper.scrollBy({ top: delta < 0 ? Math.floor(delta) : Math.ceil(delta), behavior: 'instant' });
+      });
+    };
     let handoffUntil = 0;
     let touchOrigin: { x: number; y: number } | null = null;
     const noteTouchStart = (event: TouchEvent) => {
@@ -1249,16 +1289,19 @@ export function ExamTakerPage() {
     paper?.addEventListener('touchmove', noteIntent, { passive: true });
     paper?.addEventListener('pointerdown', noteIntent, { passive: true });
     paper?.addEventListener('keydown', noteIntent);
+    paper?.addEventListener('focusin', advanceToAnswer);
     paper?.addEventListener('scroll', resumeTracking, { passive: true });
     paper?.addEventListener('scrollend', endHandoff);
     return () => {
       io.disconnect();
       if (frame) cancelAnimationFrame(frame);
+      if (compactFocusFrame) cancelAnimationFrame(compactFocusFrame);
       paper?.removeEventListener('wheel', noteIntent);
       paper?.removeEventListener('touchstart', noteTouchStart);
       paper?.removeEventListener('touchmove', noteIntent);
       paper?.removeEventListener('pointerdown', noteIntent);
       paper?.removeEventListener('keydown', noteIntent);
+      paper?.removeEventListener('focusin', advanceToAnswer);
       paper?.removeEventListener('scroll', resumeTracking);
       paper?.removeEventListener('scrollend', endHandoff);
     };
@@ -1355,9 +1398,24 @@ export function ExamTakerPage() {
   const jumpToQuestion = (qid: string) => {
     const el = document.getElementById(`exam-q-${qid}`);
     if (!el) return;
-    el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-    el.focus({ preventScroll: true });
+    const paper = el.closest<HTMLElement>('.content');
+    const bounds = paper && compactExamReadingBand(paper);
+    const behavior = reducedMotion ? 'instant' : 'smooth';
+    if (paper && bounds) {
+      // Native scrollIntoView combines the shell padding with the card
+      // margin. In short landscape that landing can be offscreen. Seat
+      // the actual prompt in the open paper band instead of its wrapper.
+      el.focus({ preventScroll: true });
+      const prompt = el.querySelector<HTMLElement>('.oex-prompt') ?? el;
+      const rect = prompt.getBoundingClientRect();
+      const gutter = Math.max(0, Math.min(6, (bounds.bottom - bounds.top - rect.height) / 2));
+      paper.scrollTo({ top: Math.round(paper.scrollTop + rect.top - bounds.top - gutter), behavior });
+    } else {
+      el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      el.focus({ preventScroll: true });
+    }
     if (attempt && document.activeElement === el) {
+      compactJumpTarget.current = bounds ? { attemptId: attempt.attemptId, qid } : null;
       jumpSelection.current = { attemptId: attempt.attemptId };
       setCurrentQid(qid);
     }

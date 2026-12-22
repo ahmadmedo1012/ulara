@@ -65,6 +65,18 @@ for (const viewport of [{ width: 740, height: 244 }, { width: 390, height: 844 }
       const jumpScroll = await scrollport.evaluate(el => el.scrollTop);
       await page.keyboard.press('PageUp');
       await expect.poll(() => scrollport.evaluate(el => el.scrollTop)).toBeLessThan(jumpScroll - 40);
+      // A real prompt-aligned jump starts inside Q8, not above its card.
+      // Continue scrolling until another card enters the reading band.
+      for (let i = 0; viewport.height === 244 && i < 5 && await lastDot.getAttribute('aria-current') === 'true'; i++) {
+        const before = await scrollport.evaluate(el => el.scrollTop);
+        await page.keyboard.press('PageUp');
+        await expect.poll(() => scrollport.evaluate(el => el.scrollTop)).toBeLessThan(before - 15);
+        await expect.poll(() => scrollport.evaluate(async el => {
+          const start = el.scrollTop;
+          for (let j = 0; j < 8; j++) await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+          return el.scrollTop === start;
+        })).toBe(true);
+      }
       await expect(lastDot).not.toHaveAttribute('aria-current', 'true');
       await expect(current).toHaveCount(1);
       await expect(roving).toHaveCount(1);
@@ -142,6 +154,10 @@ test.describe('compact RTL touch question map', () => {
       await swipe(x, top, x, bottom);
       await expect.poll(paperTop).toBeLessThan(initialY - 15);
       await settled();
+      for (let i = 0; i < 5 && await last.getAttribute('aria-current') === 'true'; i++) {
+        await swipe(x, top, x, bottom);
+        await settled();
+      }
       await expect(current).toHaveAccessibleName(/السؤال 7 من 8/);
       const awayY = await paperTop();
       // Re-enter the previously selected question by scrolling paper, not by tapping it again.
