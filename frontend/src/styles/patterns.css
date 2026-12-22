@@ -3468,9 +3468,9 @@ a.pf-row-link {
        the painted rail and submit seats, not this padding value. */
     .r321x-taker .oex-bar:has(.oex-save-warn) {
       --oex-focus-seam: 1;
-      padding-block: 1px;
+      padding-block: calc(var(--sp-1) / 4);
     }
-    .r321x-taker .oex-bar .oex-save-warn { padding-block: 1px; }
+    .r321x-taker .oex-bar .oex-save-warn { padding-block: calc(var(--sp-1) / 4); }
     .r321x-taker:has(.oex-save-warn) .oex-choice[data-oex-compact-choice] {
       /* Real one-line labels only; the existing 44px min-block floor
          stays in force and wraps keep their original readable wrapping. */
