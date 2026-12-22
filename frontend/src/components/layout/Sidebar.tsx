@@ -1,5 +1,5 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronsLeft, ChevronsRight, ChevronDown, Grid2X2, Search, X, Compass } from 'lucide-react';
 import { Icon } from '../Icon';
 import { Logo } from '../../brand';
@@ -18,7 +18,8 @@ import { useOnboardingStore } from '../../stores/onboarding.store';
 import { useUiStore } from '../../stores/ui.store';
 import { acquireScrollLock, releaseScrollLock } from '../../lib/scrollLock';
 import { OVERLAY_HISTORY_MARKER, overlayStack } from '../../lib/overlayStack';
-import { useRoleDrawerBand } from './useRoleDrawerBand';
+import { useRoleDrawerBand, useRouteFirstDrawerBand } from './useRoleDrawerBand';
+import { ROUTES } from '../../lib/routes';
 import { NAV_BY_ROLE, displayRoleLabel, type NavGroup } from '../../lib/nav';
 
 interface SidebarProps {
@@ -68,6 +69,31 @@ export function Sidebar({ paletteAbove = false, onOpenDrawerPalette }: SidebarPr
   const drawerBand = useRoleDrawerBand();
   const navigate = useNavigate();
   const pendingPop = useRef<(() => void) | null>(null);
+  const seatFocus = useRef<{
+    action: 'sections' | 'search'; node: HTMLElement; intoFlow: boolean;
+    owner: NonNullable<ReturnType<typeof overlayStack.top>>;
+  } | null>(null);
+  // Sample the live focus owner before React moves the single launcher pair.
+  const captureSeatFocus = useCallback((intoFlow: boolean) => {
+    seatFocus.current = null;
+    const owner = overlayStack.top();
+    if (!owner || owner.id !== drawerId || !useUiStore.getState().sidebarOpen ||
+        sections || paletteAbove || user?.role !== 'STUDENT' ||
+        asideRef.current?.inert || pendingPop.current ||
+        window.history.state?.[OVERLAY_HISTORY_MARKER] !== drawerId) return;
+    const active = document.activeElement;
+    if (!(active instanceof HTMLElement) || !asideRef.current?.contains(active) ||
+        Boolean(active.closest('.sidebar-nav')) === intoFlow) return;
+    const action = active === allSectionsRef.current ? 'sections'
+      : active === drawerSearchRef.current ? 'search' : null;
+    if (action) seatFocus.current = { action, node: active, intoFlow, owner };
+  }, [drawerId, sections, paletteAbove, user?.role]);
+  const routeFirstBand = useRouteFirstDrawerBand(captureSeatFocus);
+  const routeFirst = drawerBand && routeFirstBand && !sections && user?.role === 'STUDENT';
+  useLayoutEffect(() => useUiStore.subscribe((next, previous) => {
+    if (next.sidebarOpen !== previous.sidebarOpen) seatFocus.current = null;
+  }), []);
+
 
   // Navigate from the base drawer marker, including from an index or
   // palette result. Each native Back closes one registered upper step.
@@ -322,6 +348,18 @@ export function Sidebar({ paletteAbove = false, onOpenDrawerPalette }: SidebarPr
     wasSections.current = sidebarOpen && sections;
     wasPaletteAbove.current = paletteAbove;
   }, [drawerBand, sidebarOpen, sections, paletteAbove]);
+  useLayoutEffect(() => {
+    const transfer = seatFocus.current;
+    seatFocus.current = null;
+    if (!transfer || transfer.intoFlow !== routeFirst || !drawerBand ||
+        !sidebarOpen || sections || paletteAbove || asideRef.current?.inert ||
+        pendingPop.current || overlayStack.top() !== transfer.owner ||
+        window.history.state?.[OVERLAY_HISTORY_MARKER] !== drawerId ||
+        document.activeElement !== document.body || transfer.node.isConnected) return;
+    const target = (transfer.action === 'sections' ? allSectionsRef : drawerSearchRef).current;
+    if (target && asideRef.current?.contains(target) &&
+        Boolean(target.closest('.sidebar-nav')) === transfer.intoFlow) target.focus();
+  }, [routeFirst, drawerBand, sidebarOpen, sections, paletteAbove, drawerId]);
   const positionPill = useCallback(() => {
     const nav = navScrollRef.current;
     const pill = pillRef.current;
@@ -363,8 +401,31 @@ export function Sidebar({ paletteAbove = false, onOpenDrawerPalette }: SidebarPr
   const positionFacultyName = me.data?.teacherProfile?.positionFaculty?.name ?? null;
   const roleLabel = displayRoleLabel(user.role, position, positionFacultyName);
 
+  const launcherActions = (
+    <div className="sidebar-launcher-actions">
+      {sections ? (
+        <button type="button" className="sidebar-launcher-action" onClick={() => setSections(false)} aria-label="الرجوع إلى القائمة">
+          <Icon icon={ArrowRight} size={16} /> رجوع
+        </button>
+      ) : (
+        <button type="button" className="sidebar-launcher-action" ref={allSectionsRef} onClick={() => {
+          rootScroll.current = navScrollRef.current?.scrollTop ?? 0;
+          setSections(true);
+        }}>
+          <Icon icon={Grid2X2} size={16} /> كل الأقسام
+        </button>
+      )}
+      {onOpenDrawerPalette && (
+        <button type="button" className="sidebar-launcher-action" ref={drawerSearchRef} onClick={() => onOpenDrawerPalette(navigateFromDrawer, afterDrawerClose)} aria-haspopup="dialog">
+          <Icon icon={Search} size={16} /> البحث والأوامر
+        </button>
+      )}
+    </div>
+  );
+
   const cls = [
     'sidebar',
+    routeFirst && !paletteAbove ? 'sidebar-route-first' : '',
     sidebarOpen ? 'open' : '',
     sidebarCollapsed ? 'collapsed' : '',
     /* r350 (B1): the explicit rail flag — the icon-rail state was only
@@ -417,27 +478,7 @@ export function Sidebar({ paletteAbove = false, onOpenDrawerPalette }: SidebarPr
           </button>
         </div>
 
-        {drawerBand && (
-          <div className="sidebar-launcher-actions">
-            {sections ? (
-              <button type="button" className="sidebar-launcher-action" onClick={() => setSections(false)} aria-label="الرجوع إلى القائمة">
-                <Icon icon={ArrowRight} size={16} /> رجوع
-              </button>
-            ) : (
-              <button type="button" className="sidebar-launcher-action" ref={allSectionsRef} onClick={() => {
-                rootScroll.current = navScrollRef.current?.scrollTop ?? 0;
-                setSections(true);
-              }}>
-                <Icon icon={Grid2X2} size={16} /> كل الأقسام
-              </button>
-            )}
-            {onOpenDrawerPalette && (
-              <button type="button" className="sidebar-launcher-action" ref={drawerSearchRef} onClick={() => onOpenDrawerPalette(navigateFromDrawer, afterDrawerClose)} aria-haspopup="dialog">
-                <Icon icon={Search} size={16} /> البحث والأوامر
-              </button>
-            )}
-          </div>
-        )}
+        {drawerBand && !routeFirst && launcherActions}
 
         {/* 4-A2 P1-2: the nav groups live in their own .sidebar-nav
             scroller so the footer below stays PINNED — the whole
@@ -573,6 +614,9 @@ export function Sidebar({ paletteAbove = false, onOpenDrawerPalette }: SidebarPr
                    renders a fragment (no wrapper DOM), so the NavLink stays
                    a direct .nav-group child and the v16 drawer :nth-child
                    stagger keeps matching. */
+                if (item.to === ROUTES.studentSchedule && drawerBand) {
+                  return <Fragment key={item.to}>{link}{routeFirst && launcherActions}</Fragment>;
+                }
                 return sidebarCollapsed && !drawerBand ? (
                   <Tooltip key={`tip-${item.to}`} content={item.label}>
                     {link}

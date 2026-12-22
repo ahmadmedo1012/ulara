@@ -25,3 +25,29 @@
     z-index: calc(var(--z-menu-drawer) + 1);
   }
 }
+
+/* Student root in the verified short-landscape band only. The normal
+   drawer, index and palette retain their own seats. No CSS order changes. */
+.has-shell > .sidebar.sidebar-route-first {
+  inline-size: min(600px, calc(100dvw - 120px));
+  max-inline-size: min(600px, calc(100dvw - 120px));
+  padding-left: max(var(--sp-3), env(safe-area-inset-left));
+  padding-right: max(var(--sp-3), env(safe-area-inset-right));
+}
+.has-shell .sidebar-route-first .nav-group:first-of-type {
+  flex-flow: row wrap;
+}
+.has-shell .sidebar-route-first .nav-group:first-of-type > :is(.nav-section-label, .nav-item) {
+  flex: 0 0 100%;
+  min-inline-size: 0;
+}
+.has-shell .sidebar-route-first .nav-group:first-of-type >
+  :is([href='/student/dashboard'], [href='/student/schedule']),
+.has-shell .sidebar-route-first .nav-group:first-of-type > .sidebar-launcher-actions > button {
+  flex: 1 0 max-content;
+  max-inline-size: 100%;
+  min-inline-size: var(--w-touch);
+}
+.has-shell .sidebar-route-first .nav-group:first-of-type > .sidebar-launcher-actions {
+  display: contents;
+}
