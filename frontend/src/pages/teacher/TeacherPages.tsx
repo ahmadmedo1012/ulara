@@ -528,7 +528,10 @@ export function AttendancePage() {
           the 7:5 split as [02]/[03]. */}
       <SheetSection title="الجلسة" className="tpg-session">
         <div className="form-row-3">
-          <FormField label="المقرّر">
+          <FormField
+            label="المقرّر"
+            hint={offering ? <>المحدَّد: <bdi dir="ltr">{offering.course.code}</bdi> · <bdi>{offering.term}</bdi></> : undefined}
+          >
             {/* r416: the attendance sheet is one record per (offering,
                 date) — the backend's `@@unique([offeringId, date])` upsert
                 replaces the whole session. Marks picked for another
