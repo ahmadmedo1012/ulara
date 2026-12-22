@@ -482,6 +482,57 @@
     .vpc:not(:fullscreen):not(:-webkit-full-screen) .vpc-time { display: none; }
   }
 
+  /* Keep the original direct actions and their geometry outside the
+     compact band. At 320 the frame is only 280px wide; six 44px
+     targets fit with tight gaps, seven do not. */
+  .vpc-view,
+  .vpc-view-options { display: contents; }
+  .vpc-view .vpc-view-trigger,
+  .vpc-view-label { display: none; }
+
+  .vpc[data-compact-view="true"] .vpc-controls {
+    margin-inline: calc(2px - var(--sp-3));
+    gap: 2px;
+  }
+  .vpc[data-compact-view="true"] .vpc-time { display: none; }
+  .vpc[data-compact-view="true"]:fullscreen .vpc-time,
+  .vpc[data-compact-view="true"]:-webkit-full-screen .vpc-time {
+    display: block;
+    position: absolute;
+    inset-inline-end: var(--sp-3);
+    inset-block-end: calc(100% + var(--sp-2));
+    background: var(--vpc-void);
+  }
+  .vpc[data-compact-view="true"] .vpc-view { display: block; }
+  .vpc[data-compact-view="true"] .vpc-view .vpc-view-trigger { display: grid; }
+  .vpc[data-compact-view="true"] .vpc-view-options { display: none; }
+  .vpc[data-compact-view="true"] .vpc-view[data-open="true"] .vpc-view-options {
+    position: absolute;
+    inset-inline-end: 2px;
+    inset-block-end: calc(44px + 2 * var(--sp-2));
+    z-index: 4;
+    display: grid;
+    max-inline-size: calc(50% - 2px);
+    padding: var(--sp-1);
+    background: var(--vpc-navy);
+    border: 1px solid var(--vpc-hairline);
+    border-radius: var(--r-sm);
+  }
+  .vpc[data-compact-view="true"] .vpc-view-options .vpc-btn {
+    display: flex;
+    inline-size: 100%;
+    min-inline-size: 44px;
+    padding-inline: var(--sp-2);
+    gap: var(--sp-2);
+  }
+  .vpc[data-compact-view="true"] .vpc-view-label { display: inline; text-align: start; overflow-wrap: anywhere; }
+  .vpc[data-compact-view="true"] .vpc-menu {
+    max-block-size: 86px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .vpc[data-compact-view="true"] .vpc-menu-item { flex: none; }
+
   /* ── Touch floor (PP-X2, audit P2-12): the six .vpc-btn controls
      measured 40×40 on phone — under the platform's own 44px mobile
      standard (bottom-nav 62, filter pills 44). min-block/inline-size
@@ -511,4 +562,13 @@
     .vpc-head,
     .vpc-played { transition: none; }
   }
+}
+
+/* The unlayered World focus ring normally sits outside the button. At
+   the 320px player edge it clips; move that same ring inside, only on
+   the compact player controls. System forced colors still choose ink. */
+.vpc[data-compact-view="true"] .vpc-controls .vpc-btn:focus-visible,
+.vpc[data-compact-view="true"] .vpc-menu-item:focus-visible {
+  outline-color: var(--vpc-accent-bright);
+  outline-offset: -2px;
 }

@@ -44,16 +44,17 @@
  * wrap, Home/End, Esc/Tab close — see onSpeedKeyDown).
  */
 import {
-  useCallback, useEffect, useLayoutEffect, useRef, useState,
+  useCallback, useEffect, useId, useLayoutEffect, useRef, useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode, type RefObject,
 } from 'react';
 import {
-  Check, Maximize, Minimize, Pause, PictureInPicture, PictureInPicture2,
+  Check, Ellipsis, Maximize, Minimize, Pause, PictureInPicture, PictureInPicture2,
   Play, RotateCcw, RotateCw, TriangleAlert, Volume2, VolumeX,
 } from 'lucide-react';
 import { Icon } from '../Icon';
+import { useIsNarrowLayout } from '../../hooks/useIsNarrowLayout';
 import { formatMmSs } from '../../lib/format';
 import '../../styles/player.css';
 
@@ -99,6 +100,11 @@ export function VideoPlayerChrome({
   const retryRef = useRef<HTMLButtonElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const rateBtnRef = useRef<HTMLButtonElement | null>(null);
+  const viewMenuId = useId();
+  const viewTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const viewOptionsRef = useRef<HTMLDivElement | null>(null);
+  const fullscreenBtnRef = useRef<HTMLButtonElement | null>(null);
+  const viewResizeFocusRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const scrubbingRef = useRef(false);
 
@@ -120,7 +126,32 @@ export function VideoPlayerChrome({
   const [isPip, setIsPip] = useState(false);
   const [pipSupported, setPipSupported] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const shouldCompactView = useIsNarrowLayout(384);
+  const [compactView, setCompactView] = useState(shouldCompactView);
+  const [viewOpen, setViewOpen] = useState(false);
   const [scrubPct, setScrubPct] = useState<number | null>(null);
+
+  // Keep the old layout until this effect can inspect its live focus.
+  // A CSS media-query display change can otherwise blur a control first.
+  useLayoutEffect(() => {
+    if (compactView !== shouldCompactView) {
+      const active = document.activeElement;
+      if (shouldCompactView && active && viewOptionsRef.current?.contains(active)) {
+        viewResizeFocusRef.current = active as HTMLButtonElement;
+      } else if (!shouldCompactView && active && active === viewTriggerRef.current) {
+        viewResizeFocusRef.current = viewTriggerRef.current;
+      }
+      setViewOpen(false);
+      setCompactView(shouldCompactView);
+      return;
+    }
+    const previous = viewResizeFocusRef.current;
+    viewResizeFocusRef.current = null;
+    if (previous && (document.activeElement === previous || document.activeElement === document.body)) {
+      const next = compactView ? viewTriggerRef.current : fullscreenBtnRef.current;
+      next?.focus({ preventScroll: true });
+    }
+  }, [compactView, shouldCompactView]);
 
   /* ── Mirror the video element's state (all listeners cleaned up) ── */
   useEffect(() => {
@@ -214,6 +245,7 @@ export function VideoPlayerChrome({
       retryRef.current?.focus();
     }
     setMenuOpen(false);
+    setViewOpen(false);
     setMediaError('failed');
   }, [mediaError]);
 
@@ -335,6 +367,14 @@ export function VideoPlayerChrome({
       v.requestPictureInPicture().catch(() => {});
     }
   }, [videoRef]);
+
+  const chooseView = (action: () => void) => {
+    if (viewOpen) {
+      setViewOpen(false);
+      viewTriggerRef.current?.focus({ preventScroll: true });
+    }
+    action();
+  };
 
   const setVideoRate = useCallback((r: number) => {
     const v = videoRef.current;
@@ -520,6 +560,7 @@ export function VideoPlayerChrome({
     <div
       ref={hostRef}
       className={className ? `vpc ${className}` : 'vpc'}
+      data-compact-view={compactView || undefined}
       tabIndex={0}
       role="group"
       aria-label="مشغّل الفيديو"
@@ -669,7 +710,7 @@ export function VideoPlayerChrome({
               ref={rateBtnRef}
               type="button"
               className="vpc-btn vpc-btn-rate"
-              onClick={() => setMenuOpen((o) => !o)}
+              onClick={() => { setViewOpen(false); setMenuOpen((o) => !o); }}
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               aria-label={`سرعة التشغيل ${rateLabel}`}
@@ -707,29 +748,61 @@ export function VideoPlayerChrome({
           >
             <Icon icon={muted ? VolumeX : Volume2} size={20} />
           </button>
-          {pipSupported && (
-            <button
-              type="button"
-              className="vpc-btn"
-              onClick={togglePip}
-              aria-label={isPip ? 'الخروج من نافذة معزولة' : 'نافذة معزولة'}
-              aria-keyshortcuts="I"
-              aria-pressed={isPip}
-              title={isPip ? 'الخروج من النافذة المعزولة' : 'نافذة معزولة (PiP)'}
-            >
-              <Icon icon={isPip ? PictureInPicture2 : PictureInPicture} size={20} />
-            </button>
-          )}
-          <button
-            type="button"
-            className="vpc-btn"
-            onClick={toggleFullscreen}
-            aria-label={isFullscreen ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'}
-            aria-keyshortcuts="F"
-            title={isFullscreen ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'}
+          <div
+            className="vpc-view"
+            data-open={viewOpen || undefined}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) setViewOpen(false);
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== 'Escape' || !viewOpen) return;
+              e.preventDefault();
+              e.stopPropagation();
+              setViewOpen(false);
+              viewTriggerRef.current?.focus({ preventScroll: true });
+            }}
           >
-            <Icon icon={isFullscreen ? Minimize : Maximize} size={20} />
-          </button>
+            <button
+              ref={viewTriggerRef}
+              type="button"
+              className="vpc-btn vpc-view-trigger"
+              onClick={() => { setMenuOpen(false); setViewOpen((open) => !open); }}
+              aria-label="خيارات العرض"
+              aria-expanded={viewOpen}
+              aria-controls={viewMenuId}
+              title="خيارات العرض"
+            >
+              <Icon icon={Ellipsis} size={20} />
+            </button>
+            <div id={viewMenuId} ref={viewOptionsRef} className="vpc-view-options">
+              {pipSupported && (
+                <button
+                  type="button"
+                  className="vpc-btn"
+                  onClick={() => chooseView(togglePip)}
+                  aria-label={isPip ? 'الخروج من نافذة معزولة' : 'نافذة معزولة'}
+                  aria-keyshortcuts="I"
+                  aria-pressed={isPip}
+                  title={isPip ? 'الخروج من النافذة المعزولة' : 'نافذة معزولة (PiP)'}
+                >
+                  <Icon icon={isPip ? PictureInPicture2 : PictureInPicture} size={20} />
+                  <span className="vpc-view-label">{isPip ? 'الخروج من نافذة معزولة' : 'نافذة معزولة'}</span>
+                </button>
+              )}
+              <button
+                ref={fullscreenBtnRef}
+                type="button"
+                className="vpc-btn"
+                onClick={() => chooseView(toggleFullscreen)}
+                aria-label={isFullscreen ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'}
+                aria-keyshortcuts="F"
+                title={isFullscreen ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'}
+              >
+                <Icon icon={isFullscreen ? Minimize : Maximize} size={20} />
+                <span className="vpc-view-label">{isFullscreen ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'}</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
