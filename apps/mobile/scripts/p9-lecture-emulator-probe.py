@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Branch-only P9 lecture chrome characterization on hosted disposable Android."""
+import base64
+import binascii
 import http.server
 import json
 import os
@@ -7,12 +9,12 @@ from pathlib import Path
 import re
 import subprocess
 import threading
+import tempfile
 import time
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = Path.home() / '.maestro/tests/p9-lecture-native'
-OUT.mkdir(parents=True, exist_ok=True)
 DB = 'postgresql://ulara@localhost:5433/ulara'
 APP = 'ly.ulara.app'
 TOGGLE = 'إظهار أو إخفاء أدوات التحكم'
@@ -101,12 +103,50 @@ def seed_media():
     return result
 
 
-def dump():
-    raw = adb('exec-out', 'uiautomator', 'dump', '/dev/tty')
-    match = re.search(rb'<hierarchy\b.*?</hierarchy>', raw, re.S)
-    if match is None:
-        raise RuntimeError('Android returned no accessibility hierarchy')
-    return match.group(), list(ET.fromstring(match.group()).iter('node'))
+SNAPSHOT_APP = 'ly.ulara.ciprobe'
+SNAPSHOT_COMPONENT = f'{SNAPSHOT_APP}/.Snapshot'
+
+
+class CaptureError(RuntimeError):
+    pass
+
+
+def decode_native_snapshot(raw):
+    codes = re.findall(rb'^INSTRUMENTATION_CODE: (-?\d+)\s*$', raw, re.M)
+    frames = re.findall(rb'^INSTRUMENTATION_RESULT: probe_tree_b64=([A-Za-z0-9+/=]+)\r?$', raw, re.M)
+    if codes != [b'-1'] or len(frames) != 1:
+        raise CaptureError('No successful Android native snapshot')
+    try:
+        xml = base64.b64decode(frames[0], validate=True)
+        tree = ET.fromstring(xml)
+    except (ValueError, binascii.Error, ET.ParseError) as exc:
+        raise CaptureError('Malformed Android native snapshot') from exc
+    if tree.tag != 'hierarchy' or len(tree) != 1 or tree[0].get('package') != APP:
+        raise CaptureError('No native lecture app root')
+    nodes = list(tree.iter('node'))
+    if not nodes or any(node.get('package') != APP for node in nodes):
+        raise CaptureError('Native snapshot package is not the lecture app')
+    return xml, nodes
+
+
+def dump(remaining, current_log):
+    try:
+        raw = subprocess.check_output(['adb', 'shell', 'am', 'instrument', '-w', '-r', SNAPSHOT_COMPONENT],
+                                      timeout=remaining, stderr=subprocess.STDOUT)
+    except subprocess.TimeoutExpired as exc:
+        current_log.write_bytes(exc.output or b'')
+        # A timed-out host client does not guarantee the device request was canceled.
+        # Stop only the disposable helper before making another native request.
+        adb('shell', 'am', 'force-stop', SNAPSHOT_APP, timeout=2)
+        raise CaptureError('Android instrumentation exceeded its deadline') from exc
+    except subprocess.CalledProcessError as exc:
+        current_log.write_bytes(exc.output or b'')
+        raise CaptureError('Android instrumentation failed') from exc
+    try:
+        return decode_native_snapshot(raw)
+    except CaptureError:
+        current_log.write_bytes(raw[:4096])
+        raise
 
 
 def node_for(nodes, label):
@@ -138,17 +178,31 @@ def screenshot(name):
 
 def wait_for(name, predicate, seconds):
     end = time.monotonic() + seconds
-    while True:
-        raw, nodes = dump()
+    errors = []
+    attempts = 0
+    while time.monotonic() < end:
+        attempts += 1
+        remaining = end - time.monotonic()
+        if remaining <= 0:
+            break
+        try:
+            raw, nodes = dump(min(remaining, 3), OUT / f'{name}-capture-{attempts}.log')
+        except CaptureError as exc:
+            errors.append(str(exc))
+            time.sleep(min(0.15, max(0, end - time.monotonic())))
+            continue
         (OUT / f'{name}.xml').write_bytes(raw)
         if predicate(nodes):
             screenshot(name)
-            LOG.append({'state': name, 't_monotonic': time.monotonic()})
+            LOG.append({'state': name, 't_monotonic': time.monotonic(), 'attempts': attempts,
+                        'capture_errors': len(errors)})
             (OUT / 'observations.json').write_text(json.dumps(LOG, indent=2) + '\n')
             return nodes
-        if time.monotonic() >= end:
-            screenshot(f'{name}-unexpected')
-            raise AssertionError(f'Did not observe {name} within {seconds}s')
+        time.sleep(min(0.12, max(0, end - time.monotonic())))
+    LOG.append({'state': name, 'attempts': attempts, 'capture_errors': errors, 'passed': False})
+    (OUT / 'observations.json').write_text(json.dumps(LOG, indent=2) + '\n')
+    screenshot(f'{name}-unexpected')
+    raise AssertionError(f'Did not observe {name} within {seconds}s ({len(errors)} capture errors)')
 
 
 def tap(nodes, label):
@@ -165,7 +219,9 @@ def main():
     assert adb('get-serialno').decode().strip().startswith('emulator-')
     assert adb('shell', 'getprop', 'ro.kernel.qemu').decode().strip() == '1'
     assert adb('shell', 'getprop', 'ro.build.version.sdk').decode().strip() == '34'
+    OUT.mkdir(parents=True, exist_ok=True)
     meta = {
+        'hierarchy_backend': 'Android UiAutomation active-window snapshot (visible nodes, no idle wait)',
         'sha': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         'target': {k: adb('shell', 'getprop', k).decode().strip() for k in (
             'ro.build.version.sdk', 'ro.build.version.release', 'ro.product.model',
@@ -176,6 +232,23 @@ def main():
                                       'enabled_accessibility_services').decode().strip(),
     }
     (OUT / 'target.json').write_text(json.dumps(meta, indent=2) + '\n')
+    with tempfile.TemporaryDirectory(prefix='ulara-ci-snapshot-') as work:
+        snapshot = Path(work) / 'snapshot.apk'
+        subprocess.run(['bash', str(Path(__file__).with_name('p9-lecture-snapshot') / 'build-snapshot.sh'),
+                        str(snapshot)], check=True, timeout=100)
+        # The disposable helper package must never already exist here: never overwrite an installed APK.
+        package_list = adb('shell', 'pm', 'list', 'packages', SNAPSHOT_APP).decode()
+        assert f'package:{SNAPSHOT_APP}' not in package_list.splitlines()
+        install = adb('install', str(snapshot), timeout=35).decode().strip()
+        assert install == 'Success', install
+        try:
+            characterize_lecture()
+        finally:
+            removed = adb('uninstall', SNAPSHOT_APP, timeout=15).decode().strip()
+            assert removed == 'Success', f'Could not remove the disposable snapshot APK: {removed}'
+
+
+def characterize_lecture():
     assert SOURCE_MEDIA.is_file() and SOURCE_MEDIA.stat().st_size > 0
     # Seed media is H.264 4:4:4. A compatibility-limited Android decoder
     # should not confound this controls probe. Use a bounded yuv420p clip
