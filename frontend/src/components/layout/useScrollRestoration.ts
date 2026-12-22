@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType, type NavigationType } from 'react-router-dom';
 
 const SCROLL_STORAGE_KEY_PREFIX = 'ulara.scroll:';
@@ -80,27 +80,20 @@ export function useScrollRestoration(scrollRef: React.RefObject<HTMLElement | nu
   const previousKey = useRef<string | null>(null);
   const previousScrollTop = useRef<number>(0);
 
-  // Track the live scroll position so we can persist on key change.
+  const committedKey = useRef(location.key);
+  useLayoutEffect(() => {
+    committedKey.current = location.key;
+  }, [location.key]);
+
+  // The incoming route can emit a scroll before the passive effect has
+  // persisted the departing entry. Do not let that event replace the
+  // departing position; content shrink within one entry is not navigation.
   useEffect(() => {
     const node = scrollRef.current;
     if (!node) return;
 
-    // r412: navigating away commits the new (often shorter) route DOM
-    // BEFORE the persist effect runs, and the browser clamps scrollTop
-    // down in the same frame — that clamp fires a scroll event and
-    // overwrites previousScrollTop with the clamped value (measured:
-    // the user reached 600, the store persisted 274). A scroll event
-    // whose scrollHeight SHRANK is the browser clamping, not the user;
-    // ignoring it keeps previousScrollTop at the position actually
-    // reached, so the outgoing persist writes the real offset.
-    let lastHeight = node.scrollHeight;
     const onScroll = () => {
-      const h = node.scrollHeight;
-      if (h < lastHeight) {
-        lastHeight = h;
-        return; // container shrank — clamp on route commit, not user scroll
-      }
-      lastHeight = h;
+      if (committedKey.current !== previousKey.current) return;
       previousScrollTop.current = node.scrollTop;
     };
 

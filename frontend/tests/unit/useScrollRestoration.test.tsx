@@ -17,9 +17,9 @@
  * observable.
  */
 import { describe, expect, it, vi, beforeAll, afterEach } from 'vitest';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { render, fireEvent, act } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useScrollRestoration } from '../../src/components/layout/useScrollRestoration';
 
 const flushFrame = () =>
@@ -107,6 +107,53 @@ describe('useScrollRestoration', () => {
     await flushFrame();
     expect(scrollerOf().textContent).toContain('list page');
     expect(scrollerOf().scrollTop).toBe(800);
+  });
+
+  it.each([95, 894])('saves the first real scroll to %i after pending content shrinks', (position) => {
+    let height = 1737;
+    const heightRead = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => height);
+    const viewportRead = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(676);
+    try {
+      mount();
+      height = 1570;
+      scrollToPosition(position);
+      fireEvent.click(document.querySelector<HTMLButtonElement>('button')!);
+      expect(sessionStorage.getItem('ulara.scroll:default')).toBe(String(position));
+    } finally {
+      heightRead.mockRestore();
+      viewportRead.mockRestore();
+    }
+  });
+
+  it.each([161, 0])('does not save an incoming scroll of %i to the departing entry', async (incomingTop) => {
+    let height = 1737;
+    const heightRead = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => height);
+    const viewportRead = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(676);
+    function CommitEdge() {
+      const location = useLocation();
+      useLayoutEffect(() => {
+        if (location.pathname !== '/detail') return;
+        // The child hook's layout effect has run, but its passive write
+        // has not. The new geometry either clamps to its end (161) or
+        // emits the WebKit route reset to zero, before PUSH scrollTo.
+        height = 837;
+        scrollToPosition(incomingTop);
+      }, [location.pathname]);
+      return <Harness />;
+    }
+    try {
+      render(<MemoryRouter initialEntries={['/list']}><CommitEdge /></MemoryRouter>);
+      scrollToPosition(600);
+      fireEvent.click(document.querySelector<HTMLButtonElement>('button')!);
+      expect(sessionStorage.getItem('ulara.scroll:default')).toBe('600');
+      height = 1737;
+      fireEvent.click(document.querySelectorAll<HTMLButtonElement>('button')[1]!);
+      await flushFrame();
+      expect(scrollerOf().scrollTop).toBe(600);
+    } finally {
+      heightRead.mockRestore();
+      viewportRead.mockRestore();
+    }
   });
 
   it('a PUSH navigation always lands at the top, never the previous offset', async () => {
