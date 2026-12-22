@@ -410,6 +410,22 @@
     place-items: center;
     background: color-mix(in srgb, var(--vpc-void) 45%, transparent);
   }
+  /* Short-landscape lecture entry: keep the existing explicit intro
+     button in the visible stage while the learner scrolls towards the
+     toolbar. The lecture frame already uses overflow: clip, so the
+     shell content remains the nearest scrollport. */
+  @media (max-width: 920px) and (260px <= height <= 400px) and (orientation: landscape) {
+    .vpc.lecture-video-wrap:where(:not(:fullscreen):not(:-webkit-full-screen)) > .vpc-overlay--intro {
+      padding-block-end: calc(var(--w-touch, 44px) + var(--sp-8));
+    }
+    .vpc.lecture-video-wrap:where(:not(:fullscreen):not(:-webkit-full-screen)) > .vpc-overlay--intro > .vpc-play-big {
+      align-self: start;
+      position: sticky;
+      inset-block-start: var(--sp-4);
+      margin-block-start: var(--sp-4);
+    }
+  }
+
   .vpc-play-big {
     display: grid;
     place-items: center;

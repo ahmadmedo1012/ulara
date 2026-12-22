@@ -614,7 +614,7 @@ export function VideoPlayerChrome({
       {/* Poster gate — before the first play (the video's own poster
           attribute, when present, shows through the scrim). */}
       {!started && !hideFailedControls && !ended && (
-        <div className="vpc-overlay">
+        <div className="vpc-overlay vpc-overlay--intro">
           <button type="button" className="vpc-play-big" onClick={togglePlay} aria-label="تشغيل المحاضرة">
             <Icon icon={Play} size={24} />
           </button>
