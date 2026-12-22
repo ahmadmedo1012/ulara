@@ -333,7 +333,15 @@ function WeeklyActivity({ engagement }: { engagement: Engagement }) {
     <div className="flex-col gap-2">
       <ChartFrame ariaLabel={title} height={220}>
         <Bar key={themeKey} aria-hidden="true" options={options as ChartOptions<'bar'>}
-          data={{ labels, datasets: [{ ...sharedDataset, backgroundColor: cc.accent }] }} />
+          data={{ labels, datasets: [{
+            ...sharedDataset,
+            backgroundColor: cc.accent,
+            // Lime alone is too light against the paper plot. High-contrast
+            // theme ink defines the bar edges without changing their heights.
+            borderColor: cc.strongText,
+            borderWidth: 2,
+            borderSkipped: false,
+          }] }} />
       </ChartFrame>
       <p className="text-sm text-muted">{summary}</p>
       <details className="dash-disclosure">
