@@ -22,13 +22,9 @@
  *     instead of washing to a cool gray beside the warm cream panel), 44px square close, tour label visible, ALL
  *     groups reachable (the scroller contains them — «المصفوفة
  *     التعليمية» never clipped).
- *  3. B1b — the bottom dock: opaque paper (alpha 1), 1px structural
- *     top hairline, square cells + inter-cell hairlines, active =
- *     ink label + 2px accent TOP rule + filled ink icon (no pill),
- *     content padding reserves the dock height.
- *  4. B1b — the avatar: square ink cell (radius 0, mono initials,
- *     on-palette ground — the blue #3b82f6 the fixture user carries
- *     must NOT render).
+ *  3. B1b — the mobile drawer keeps an opaque panel, one visible
+ *     current-route marker and readable active label; the scroller
+ *     uses the viewport without a dock. The avatar retains its pins.
  *
  * WHY A MANUAL CONTEXT: the shared fixture's context factory forwards
  * a fixed option set (viewport/locale/colorScheme/reducedMotion) and
@@ -63,11 +59,8 @@ async function shellSeats(page: Page) {
     const css = getComputedStyle(document.documentElement);
     const expected = {
       rail: resolve('var(--terminal-petrol)'),
-      dock: resolve('var(--terminal-panel)'),
       brand: resolve('transparent'),
       scrim: resolve('color-mix(in srgb, var(--terminal-petrol) 62%, transparent)'),
-      focus: resolve('var(--terminal-focus)'),
-      selected: resolve('var(--terminal-selected)'),
       navControl: css.getPropertyValue('--terminal-radius-control').trim(),
       control: css.getPropertyValue('--r-md').trim(),
     };
@@ -510,99 +503,61 @@ for (const theme of THEMES) {
   });
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   3. B1b — the bottom dock + the avatar
-   ═══════════════════════════════════════════════════════════════ */
+/* B1b: the mobile drawer and avatar keep their material and selected-state contracts. */
 for (const theme of THEMES) {
-  base.describe(`B1b bottom dock + avatar @390 ${theme}`, () => {
-    base(`opaque ink dock, square cells, ink+2px-rule active, square avatar — ${theme}`, async ({ browser }) => {
+  base.describe(`B1b mobile drawer + avatar @390 ${theme}`, () => {
+    base(`opaque rail, accessible current label and visible marker, square avatar — ${theme}`, async ({ browser }) => {
       const { context, page } = await iphoneSuite(browser, theme);
       await page.goto('/student/dashboard');
       await expect(page.locator('h1.pf-page-title')).toBeVisible({ timeout: 20000 });
-      await expect(page.locator('.bottom-nav')).toBeVisible();
+      await expect(page.locator('.bottom-nav')).toHaveCount(0);
+      const content = await page.locator('.content').evaluate(el => ({
+        bottom: el.getBoundingClientRect().bottom,
+        height: innerHeight,
+        margin: parseFloat(getComputedStyle(el).marginBlockEnd),
+        pad: parseFloat(getComputedStyle(el.querySelector('.content-inner')!).paddingBlockEnd),
+      }));
+      expect(content.margin).toBe(0);
+      expect(content.pad).toBeGreaterThanOrEqual(16);
+      expect(Math.abs(content.bottom - content.height)).toBeLessThanOrEqual(1);
 
-      const dock = await page.evaluate(() => {
-        const bar = document.querySelector('.bottom-nav')!;
-        const bs = getComputedStyle(bar);
-        const items = [...bar.querySelectorAll('.bottom-nav-item')];
-        const active = bar.querySelector('.bottom-nav-item.active')!;
-        const icon = active.querySelector('.bottom-nav-icon')!;
-        const label = active.querySelector('.bottom-nav-label')!;
-        const inner = document.querySelector('.content-inner')!;
-        const avatar = document.querySelector('.topbar-user-trigger .avatar')!;
+      await openDrawer(page);
+      const drawer = page.getByRole('navigation', { name: 'القائمة الرئيسية', exact: true });
+      const selected = drawer.locator('a[aria-current="page"]');
+      await expect(selected).toHaveCount(1);
+      await expect(selected).toHaveAttribute('href', '/student/dashboard');
+      await expect(selected.locator('.nav-icon svg')).toBeVisible();
+      await expect(drawer.locator('.sb-pill')).toHaveAttribute('data-state', 'ready');
+      await expect(drawer.locator('.sb-pill')).toHaveCSS('opacity', '1');
+      const state = await page.evaluate(() => {
+        const drawer = document.querySelector('.sidebar.open')!;
+        const chrome = getComputedStyle(drawer);
+        const row = drawer.querySelector('.nav-item[aria-current="page"]')!;
+        const pill = drawer.querySelector('.sb-pill')!;
+        const marker = getComputedStyle(pill, '::before');
+        const avatar = getComputedStyle(document.querySelector('.topbar-user-trigger .avatar')!);
+        const rowBg = getComputedStyle(row).backgroundColor;
         return {
-          bg: bs.backgroundColor,
-          backdrop: bs.backdropFilter,
-          borderTop: { w: bs.borderTopWidth, c: bs.borderTopColor },
-          itemCount: items.length,
-          cellW: items.map((i) => Math.round(i.getBoundingClientRect().width)),
-          itemRadius: getComputedStyle(items[0]!).borderRadius,
-          // logical border getter: inline-start = the separator edge in
-          // BOTH directions (the app is RTL but the assertion stays
-          // direction-honest)
-          cellSep: getComputedStyle(items[1]!).borderInlineStartWidth,
-          barH: bar.getBoundingClientRect().height,
-          active: {
-            color: getComputedStyle(active).color,
-            rule: (() => {
-              const s = getComputedStyle(active, '::before');
-              return { h: s.height, bg: s.backgroundColor, content: s.content };
-            })(),
-            pillBg: getComputedStyle(bar.querySelector('.r404-dock-pill')!).backgroundColor,
-            iconBg: getComputedStyle(icon).backgroundColor,
-            iconColor: getComputedStyle(icon).color,
-            iconRadius: getComputedStyle(icon).borderRadius,
-            labelColor: getComputedStyle(label).color,
-          },
-          contentPadBottom: getComputedStyle(inner).paddingBottom,
-          avatar: (() => {
-            const s = getComputedStyle(avatar);
-            return { radius: s.borderRadius, bg: s.backgroundColor, border: s.borderTopWidth, font: s.fontFamily };
-          })(),
+          bg: chrome.backgroundColor,
+          edge: chrome.borderInlineEndWidth,
+          rows: Array.from(drawer.querySelectorAll('.nav-item')).map(row => row.getBoundingClientRect().height),
+          label: getComputedStyle(row.querySelector('.nav-label')!).color,
+          selectedBg: rowBg === 'rgba(0, 0, 0, 0)' ? getComputedStyle(pill).backgroundColor : rowBg,
+          marker: { width: parseFloat(marker.inlineSize), background: marker.backgroundColor },
+          avatar: { radius: avatar.borderRadius, bg: avatar.backgroundColor, border: avatar.borderTopWidth, font: avatar.fontFamily },
         };
       });
-
-      // OPAQUE rail — alpha 1 (the translucent glass is dead; the r436 C2
-      // rail ground re-keys the r404 §11b ink dock at same specificity)
-      const m = dock.bg.match(/rgba?\(([^)]+)\)/)!;
-      const parts = m[1]!.split(',').map((x) => parseFloat(x));
-      const alpha = parts.length > 3 ? parts[3]! : 1;
-      expect(alpha, `dock bg ${dock.bg} must be alpha 1`).toBe(1);
       const seats = await shellSeats(page);
-      expect(dock.bg, 'the dock uses the opaque Terminal panel').toBe(seats.dock);
-      expect(dock.backdrop).toBe('none');
-
-      // 1px structural top hairline
-      expect(dock.borderTop.w).toBe('1px');
-
-      // five equal square cells separated by 1px hairlines
-      expect(dock.itemCount).toBe(5);
-      const widths = dock.cellW;
-      expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
-      expect(dock.itemRadius, 'dock cells are square').toBe('0px');
-      expect(dock.cellSep).toBe('1px');
-
-      // The shared selection surface, not a second top rule or painted icon tile.
-      expect(dock.active.rule.content).toBe('none');
-      expect(dock.active.pillBg).toBe(seats.selected);
-      expect(dock.active.iconBg).toBe('rgba(0, 0, 0, 0)');
-      expect(dock.active.iconColor).toBe(seats.focus);
-      const activeRatio = await contrast(page, dock.active.labelColor, dock.bg);
-      expect(activeRatio, `active label ${dock.active.labelColor} on ${dock.bg}`).toBeGreaterThanOrEqual(4.5);
-
-      // the dock never overlaps the last content row: the content
-      // column reserves dock height + breathing room
-      const pad = parseFloat(dock.contentPadBottom);
-      expect(pad, `content padding-bottom ${pad} ≥ dock ${dock.barH} + 16`).toBeGreaterThanOrEqual(dock.barH + 16);
-
-      // the avatar: square ink cell — radius 0, hairline, mono face,
-      // on-palette ground (the fixture user's blue #3b82f6 must not
-      // render: the shell stopped forwarding avatarColor)
-      expect(dock.avatar.radius).toBe(seats.control);
-      expect(dock.avatar.border).toBe('1px');
-      expect(dock.avatar.bg).not.toContain('59, 130, 246');
-      expect(dock.avatar.font.toLowerCase()).toContain('mono');
-
+      expect(state.bg).toBe(seats.rail);
+      expect(state.edge).toBe('1px');
+      expect(Math.min(...state.rows)).toBeGreaterThanOrEqual(44);
+      expect(state.marker.width).toBeGreaterThan(0);
+      expect(state.marker.background).not.toBe('rgba(0, 0, 0, 0)');
+      expect(await contrast(page, state.label, state.selectedBg)).toBeGreaterThanOrEqual(4.5);
+      expect(state.avatar.radius).toBe(seats.control);
+      expect(state.avatar.border).toBe('1px');
+      expect(state.avatar.bg).not.toContain('59, 130, 246');
+      expect(state.avatar.font.toLowerCase()).toContain('mono');
       await context.close();
     });
   });

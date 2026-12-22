@@ -14,7 +14,7 @@
  *   <ToastStack /> — the app-wide stack (audit 0-c P1-7/P1-8) mounted
  *     once at the App root; renders the lib/toast.ts store. Fixed to
  *     the bottom / inline-end corner (RTL-aware), safe-area aware,
- *     clears the mobile bottom-nav, pauses auto-dismiss on hover and
+ *     clears managed bottom layers, pauses auto-dismiss on hover and
  *     focus, supports swipe-to-dismiss on touch, and plays a
  *     slide-down-fade exit before unmounting.
  *

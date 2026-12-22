@@ -31,7 +31,7 @@ const AUTH_LANDMARKS = ['.auth-card', '.auth-top', '.auth-bottom'];
 /** Guest colleges chrome: skip link, back link, page header, rows. */
 const GUEST_COLLEGES_LANDMARKS = ['main#main', 'h1.pf-page-title', '.pf-rowlist'];
 /** Shell pages: topbar title + bottom nav + the page header. */
-const SHELL_LANDMARKS = ['.topbar-title', 'h1.pf-page-title', '.bottom-nav'];
+const SHELL_LANDMARKS = ['.topbar-title', 'h1.pf-page-title', '.topbar-mobile-toggle'];
 /* r327 E2 (P5 small screens): the LANDING is the third public route
  * of the no-horizontal-break contract (الرئيسية/الدخول/الكلّيات) but
  * was never in this suite — only auth/404/colleges were. Landmarks are

@@ -19,13 +19,11 @@ for (const themeSeed of ['light', 'dark'] as const) {
       await expect(calendar.locator('.cal-cell')).toHaveCount(42);
       for (const [width, height] of [[390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]] as const) {
         await page.setViewportSize({ width, height });
+        await expect(page.locator('.bottom-nav')).toHaveCount(0);
         await expect.poll(() => page.evaluate(() => [innerWidth, innerHeight])).toEqual([width, height]);
         await expect(async () => {
           const [nextBox, tabsBox, monthControl, calendarBox, counts] = await Promise.all([next.boundingBox(), tabs.boundingBox(), previous.boundingBox(), calendar.boundingBox(), summary.boundingBox()]);
-          const firstFold = await page.evaluate(() => {
-            const nav = document.querySelector<HTMLElement>('.bottom-nav');
-            return nav && nav.offsetHeight ? nav.getBoundingClientRect().top : innerHeight;
-          });
+          const firstFold = await page.locator('.content').evaluate(el => el.getBoundingClientRect().bottom);
           expect(nextBox!.y).toBeLessThan(tabsBox!.y);
           expect(tabsBox!.y).toBeLessThan(calendarBox!.y);
           expect(calendarBox!.y).toBeLessThan(counts!.y);

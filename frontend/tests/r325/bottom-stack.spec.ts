@@ -26,7 +26,7 @@
  *
  * Probe widths: 320 (the mission floor) · 390 · 1440 · 1920, both
  * themes on the landing (the gate's home); the shell probes the
- * toast/FAB/dock triangle at 390 + 1440.
+ * idle and active toast seats at 390 + 1440.
  *
  * The coordination itself is lib/bottomStack.ts (the bottom-stack
  * manager): every layer reads `bottom: calc(var(--app-bottom-stack) +
@@ -52,6 +52,8 @@
  */
 import { expect, test } from '../e2e/fixtures/e2e';
 import type { Page } from '@playwright/test';
+import { FIXED_NOW_ISO, MY_EXAMS } from '../e2e/fixtures/api-fixtures';
+import { installStatefulApi, statefulOk } from '../e2e/fixtures/mock-transport';
 
 /* ── evidence plumbing ─────────────────────────────────────────────── */
 
@@ -87,9 +89,9 @@ function overlaps(a: Box, b: Box): boolean {
 
 /**
  * The managed layers (lib/bottomStack.ts rank: consent → toast)
- * plus the phone dock — probed explicitly wherever they exist.
+ * plus task-owned fixed surfaces, probed explicitly where mounted.
  */
-const MANAGED_LAYERS = ['.cb-banner', '.toast-stack', '.bottom-nav'] as const;
+const MANAGED_LAYERS = ['.cb-banner', '.toast-stack', '.oex-submit-bar', '.wake-pill'] as const;
 
 /**
  * Collect the visible boxes of the bottom-stack layers: the MANAGED
@@ -136,8 +138,7 @@ async function collectBottomBoxes(page: Page): Promise<Array<{ sel: string; box:
 
 /**
  * Assert NO pair of bottom-stack layer boxes intersects. Absent layers
- * (e.g. .bottom-nav on desktop — r351: the FAB is retired) are
- * skipped — the probe pins the layers that actually share the screen.
+ * are ignored: only mounted layers can overlap.
  */
 async function assertBottomStackClear(page: Page): Promise<void> {
   const boxes = await collectBottomBoxes(page);
@@ -180,7 +181,7 @@ async function readInlineStackOffset(page: Page, selector: string): Promise<numb
  * geometry is stable for the whole probe; the dismissal path clicks
  * the card's own close button.
  */
-async function openToast(page: Page): Promise<void> {
+async function openToast(page: Page, withAction = false): Promise<void> {
   await page.locator('.toast-stack').waitFor({ state: 'attached' });
   /* FUNCTION form, deliberately: the shared fixture freezes the wall
    * clock (page.clock.setFixedTime) and a frozen clock makes Playwright
@@ -193,15 +194,21 @@ async function openToast(page: Page): Promise<void> {
    * boundary) — and as a non-literal it also stays invisible to tsc
    * (a literal '/src/…' specifier would fail typecheck:tests with
    * TS2307, the dev-server URL is not a TS module). */
-  const pushed = await page.evaluate(async (specifier: string) => {
+  const pushed = await page.evaluate(async ({ specifier, withAction }) => {
     const mod = (await import(/* @vite-ignore */ specifier)) as {
-      toast: { error: (msg: string, opts?: { title?: string }) => string };
+      toast: { error: (msg: string, opts?: { title?: string; action?: { label: string; onClick: () => void } }) => string };
     };
     return mod.toast.error(
       'رسالة اختبار التكديس السفلي — يجب أن تجلس فوق الحاجز دون أن تحجبه',
-      { title: 'تكديس سفلي' },
+      {
+        title: 'تكديس سفلي',
+        action: withAction ? {
+          label: 'راجع الرسالة',
+          onClick: () => { document.documentElement.dataset.examToastAction = 'used'; },
+        } : undefined,
+      },
     );
-  }, '/src/lib/toast.ts');
+  }, { specifier: '/src/lib/toast.ts', withAction });
   expect(String(pushed)).toContain('toast-');
   await expect(page.locator('.toast-stack .toast').first()).toBeVisible();
   // let the entrance animation (≤400ms token) settle so the measured
@@ -309,12 +316,12 @@ test.describe('Y6 — the bottom stack (consent · toast · FAB)', () => {
       const shot = evidencePath('landing-390-accepted-seat.png');
       if (shot) await page.screenshot({ path: shot, ...SHOT_OPTIONS });
 
-      // natural ≤920 seat: dock floor (72 + 8) — the gate no longer lifts it
+      // Natural mobile seat: the safe area plus 8px breathing room.
       const vh = await page.evaluate(() => window.innerHeight);
       const bottom = await page
         .locator('.toast-stack')
         .evaluate((el) => el.getBoundingClientRect().bottom);
-      expect(Math.abs(vh - bottom - 80)).toBeLessThanOrEqual(2);
+      expect(Math.abs(vh - bottom - 8)).toBeLessThanOrEqual(2);
 
       // with the last layer gone, :root carries no total
       const rootVar = await page.evaluate(() =>
@@ -327,7 +334,7 @@ test.describe('Y6 — the bottom stack (consent · toast · FAB)', () => {
     });
   });
 
-  test.describe('the shell: toast stack vs sticky dock (r351: the FAB is retired)', () => {
+  test.describe('the shell: toast stack and safe-area seat without a dock', () => {
     test.use({ e2eRole: 'STUDENT' });
 
     for (const vp of [
@@ -340,10 +347,10 @@ test.describe('Y6 — the bottom stack (consent · toast · FAB)', () => {
         /* r351 A2 (Q1f): the floating FAB is retired — it intersected
          * content on every measured width. The feedback sheet now opens
          * from the topbar user menu + the ⌘K palette (feedbackSeat.ts).
-         * What stays pinned here: the stack choreography itself (the
-         * dock clears, toasts rise, the toast returns to its seat). */
-        test('toasts rise above the dock and return to their seat', async ({ page }) => {
+         * The toast still returns to its safe-area seat after dismissal. */
+        test('toasts keep their natural seat, dismiss and return without a dock', async ({ page }) => {
           await page.goto('/student/dashboard');
+          await expect(page.locator('.bottom-nav')).toHaveCount(0);
           await openToast(page);
 
           const shot = evidencePath(`shell-${vp.name}-toast-dock.png`);
@@ -353,13 +360,7 @@ test.describe('Y6 — the bottom stack (consent · toast · FAB)', () => {
           await dismissToast(page);
 
           const vh = await page.evaluate(() => window.innerHeight);
-          /* r353 re-pin: the belt's 72/18 seats were the pre-r299 numbers.
-           * notifications.css r299 authored 72+8 = 80px at ≤920 (the
-           * re-skinned dock measures ~78px @390 — 72 sat 2px inside its
-           * top border) and --sp-5 = 20px above it; the spec never
-           * followed, so the belt failed on main from the day the seat
-           * moved. Pinned to the CURRENT authored seats. */
-          const seat = vp.width <= 920 ? 80 : 20; // the authored toast seats (r299: 72+8 clears the ~78px dock; desktop --sp-5)
+          const seat = vp.width <= 920 ? 8 : 20;
           const bottom = await page
             .locator('.toast-stack')
             .evaluate((el) => el.getBoundingClientRect().bottom);
@@ -398,4 +399,84 @@ test.describe('Y6 — the bottom stack (consent · toast · FAB)', () => {
       expect(stack.duration.split(',').map((d) => d.trim())).toContain('0.2s');
     });
   });
+});
+
+
+test.describe('mobile exam feedback and task actions', () => {
+  test.use({ e2eRole: 'STUDENT', reducedMotion: 'reduce' });
+  for (const viewport of [{ width: 390, height: 844 }, { width: 740, height: 320 }, { width: 740, height: 244 }]) {
+    test(`${viewport.width}×${viewport.height}: submit stays clickable and feedback is keyboard-dismissable`, async ({ page }) => {
+      const template = MY_EXAMS[0]!.id;
+      await page.setViewportSize(viewport);
+      let answerSaved = '';
+      await installStatefulApi(page, [{
+        method: 'POST', pattern: `**/api/v1/exams/templates/${template}/start`,
+        fulfill: async ({ route }) => statefulOk(route, {
+          attemptId: 'exam-stack', title: 'اختبار التكديس', durationMin: 15,
+          expiresAt: new Date(Date.parse(FIXED_NOW_ISO) + 15 * 60_000).toISOString(),
+          questions: [{ id: 'short', type: 'SHORT', prompt: 'اكتب مثالاً', choices: null, points: 5 }],
+        }),
+      }, {
+        method: 'POST', pattern: '**/api/v1/exams/attempts/exam-stack/answer',
+        fulfill: async ({ route }) => {
+          answerSaved = (route.request().postDataJSON() as { answerText: string }).answerText;
+          await statefulOk(route, { ok: true });
+        },
+      }]);
+      await page.goto(`/student/online-exams/${template}`);
+      await expect(page.locator('html')).not.toHaveAttribute('style', /--exam-toast-seat/);
+      await page.getByRole('button', { name: 'بدء الاختبار' }).click();
+      const bar = page.locator('.oex-submit-bar');
+      const submit = bar.getByRole('button', { name: 'تسليم الاختبار' });
+      await expect(submit).toBeInViewport({ ratio: 1 });
+      await submit.click({ trial: true });
+      await openToast(page);
+      const dialogAction = page.getByRole('button', { name: 'تسليم نهائي' });
+      const stack = page.locator('.toast-stack');
+      const close = stack.locator('.toast-close').first();
+      await expect.poll(async () => (await stack.boundingBox())!.y + (await stack.boundingBox())!.height <= (await bar.boundingBox())!.y - 7).toBe(true);
+      await assertBottomStackClear(page);
+      const answer = page.getByPlaceholder('اكتب إجابتك هنا…');
+      await answer.focus();
+      await expect(answer).toBeFocused();
+      await answer.evaluate(el => {
+        const scrollport = el.closest('.content')!;
+        const barTop = document.querySelector('.oex-submit-bar')!.getBoundingClientRect().top;
+        const toastTop = document.querySelector('.toast-stack')!.getBoundingClientRect().top;
+        const clearEdge = innerWidth <= 640 ? Math.min(barTop, toastTop) : barTop;
+        const answerBottom = el.getBoundingClientRect().bottom;
+        if (answerBottom > clearEdge - 8) scrollport.scrollTop += answerBottom - clearEdge + 8;
+      });
+      await expect(answer).toBeInViewport({ ratio: 1 });
+      await expect.poll(() => answer.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        // The answer is RTL: assert that the typing edge remains both
+        // visible and directly hittable while the feedback is on screen.
+        return el.contains(document.elementFromPoint(r.right - 12, (r.top + r.bottom) / 2));
+      })).toBe(true);
+      await page.keyboard.insertText('إجابة مع ظهور الرسالة');
+      await expect(answer).toHaveValue('إجابة مع ظهور الرسالة');
+      await expect(close).toBeVisible();
+
+      await submit.click({ trial: true });
+      await close.click({ trial: true });
+      await submit.press('Enter');
+      await expect(dialogAction).toBeVisible();
+      await expect.poll(() => answerSaved).toBe('إجابة مع ظهور الرسالة');
+      await page.getByRole('button', { name: 'مراجعة إجاباتي' }).press('Enter');
+      await expect(dialogAction).toHaveCount(0);
+      await close.press('Enter');
+      await expect(stack.locator('.toast')).toHaveCount(0);
+      await openToast(page, true);
+      const action = stack.getByRole('button', { name: 'راجع الرسالة', exact: true });
+      await action.focus();
+      await expect(action).toBeFocused();
+      await action.click({ trial: true });
+      await action.press('Enter');
+      await expect(page.locator('html')).toHaveAttribute('data-exam-toast-action', 'used');
+      await expect(stack.locator('.toast')).toHaveCount(0);
+      await submit.click({ trial: true });
+      await expect(page.locator('.bottom-nav')).toHaveCount(0);
+    });
+  }
 });

@@ -180,47 +180,11 @@
    width). The user menu's role line clamps in shell/shell.css — the
    same seat family the retired sidebar identity line used. */
 
-/* ═══ §6 — THE PHONE BOTTOM NAV (§R325.a phone band) ══════════════════
-   Verified against the mission pins:
-     · OPAQUE — polish v22's container already paints alpha-1 paper;
-       re-keyed to the grammar's name (--app-bg ≡ --bg, one §2 pair) so
-       an Ink audit is a var() read;
-     · the ORANGE 2px TOP RULE — the ACTIVE CELL's marker (the dock's
-       twin of the sidebar's tick, notifications.css). A permanent
-       signal bar on the container would spend the one signal on chrome
-       AND visually swallow the active cell's own 2px marker — the
-       restrained-signal law (§R325.c) keeps the rule on the state;
-     · targets — the cells already floor at 52px block-size, the
-       five equal 1fr tracks clear 44px inline at 320px;
-     · safe-area — the container's padding-block-end already carries
-       max(--sp-1-5, env(safe-area-inset-bottom)) (polish v22 §F).
-   Motion: the activation pop rode --motion-duration-page (400ms — a
-   §R325.k violator by inheritance); it joins the app page register
-   (--app-t-page 320ms ≤ 350, RM-instant via the same-sheet :root
-   collapse in r325-app.css + notifications.css's own kill). */
-.bottom-nav {
-  background: var(--app-bg);
-  border-block-start-color: var(--app-line);
-  /* r401 A: the ground is opaque paper — the world sheet's blur(14px)
-     glass is a vestigial no-op on an alpha-1 band (and a wasted
-     backdrop root). The dock is a solid paper band. */
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-.bottom-nav-item[aria-current="page"]::before,
-.bottom-nav-item.active::before {
-  background: var(--app-signal);
-}
-.bottom-nav-item.active .bottom-nav-icon {
-  animation-duration: var(--app-t-page);
-}
-
 /* ═══ §7 — PAGE TRANSITIONS (§R325.k): the shell rides --app-t-page ═══
    As-found: the shell's ONE route entrance (PageTransition's keyed
    remount → polish r162's `.content-inner > *` page-enter fade) rode
    --motion-duration-short (200ms) — NOT the 400ms the §R325.a delta
-   note records (that token's shell-side consumer was the bottom-nav
-   pop, retimed in §6). The grammar register is --app-t-page 320ms:
+   note records. The grammar register is --app-t-page 320ms:
    pinned here, shell-scoped, so the guest surfaces' 200ms fade (the
    CollegesLayout mount — the landing's motion tokens stay untouched)
    and the app's 320ms entrance each keep one home. ≤ 350 ✓. RM: the

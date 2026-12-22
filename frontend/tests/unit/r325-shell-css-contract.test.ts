@@ -113,10 +113,11 @@ describe('r325 shell CSS contract — §R325.m/.b/.a/.k seats', () => {
     // defect). The remaining cluster: search · bell · user.
   });
 
-  it('the phone dock paints a solid panel and one selected state', () => {
-    expect(appShell).toMatch(/\.bottom-nav\s*\{[^}]*background:\s*var\(--terminal-panel\)/);
-    expect(appShell).toMatch(/\.r404-dock-pill\s*\{[^}]*background:\s*var\(--terminal-selected\)/);
-    expect(appShell).toMatch(/\.bottom-nav-item:is\([^)]*\)::before\s*\{\s*content:\s*none/);
+  it('the drawer keeps one painted selection and no phone dock style in its shell sheet', () => {
+    expect(appShell).toMatch(/\.has-shell\s+>\s+\.sidebar\s*\{[^}]*background:\s*var\(--app-rail\)/);
+    expect(appShell).toMatch(/\.sb-pill\s*\{[^}]*background:\s*var\(--app-rail-current\)/);
+    expect(appShell).toMatch(/\.sidebar \.nav-item::before,[^{}]*::after\s*\{\s*content:\s*none/);
+    expect(appShell).not.toMatch(/\.bottom-nav|\.r404-dock-pill|--r404-dock-h/);
   });
 
   it('the shell route entrance uses the page token without reanimating its children', () => {

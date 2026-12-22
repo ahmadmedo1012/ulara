@@ -881,37 +881,8 @@
 
 
 
-  /* r397 (W2/T205): while the software keyboard is open the phone dock
-     would float ON TOP of the keyboard (fixed to the layout viewport) —
-     it docks away with a compositor-only transform and the content
-     clearance relaxes to the safe-area rung. useKeyboardDockHide owns
-     the class; restored instantly on keyboard close. */
-  .has-keyboard-open .bottom-nav { transform: translateY(110%); }
-  /* r410: the hide-on-scroll dock FINALLY has a rule — useHideOnScroll
-     (BottomNav) has been toggling `.is-hidden` on scroll direction for
-     zero effect (no stylesheet ever defined it; base.css §499 even
-     admits it). The dock slides fully below the fold (safe-area
-     included) on the same compositor-only transform the keyboard rule
-     uses; the dock's own transition (polish.css §bottom-nav) animates
-     the return on the snappy spring. */
-  .bottom-nav.is-hidden {
-    transform: translateY(calc(100% + env(safe-area-inset-bottom, 0px)));
-  }
-  /* the same selector the 64px clearance rule (below) owns — relaxed to
-     the safe-area rung while the dock is away */
-  /* the same .page selector the 64px clearance rule below owns — relaxed
-     to the safe-area rung while the dock is away */
-  .has-keyboard-open .page {
-    padding-block-end: max(var(--sp-4), env(safe-area-inset-bottom));
-  }
-  /* ╔═══════════════════════════════════════════════════════════════╗
-     ║  MOBILE — bottom-nav safe area + dock clearance                ║
-     ║  920px matches the bottom-nav breakpoint in layout.css         ║
-     ╚═══════════════════════════════════════════════════════════════╝ */
   @media (max-width: 920px) {
-    .page {
-      padding-block-end: calc(64px + env(safe-area-inset-bottom) + var(--sp-4)); /* spacing-gate: allow — fixed bottom-nav clearance (measured dock 78px at 390px; 64px + rung clears it) + safe-area + rung — NOT the topbar (r299 comment fix: the old comment misattributed this to the topbar, whose real height is --topbar-h 60px) */
-    }
+    .has-shell .page { padding-block-end: var(--sp-4); }
   }
 
   /* Tighter tap targets on phone — buttons reach the 44px guideline.
@@ -936,7 +907,6 @@
        where the rule wins; only wrapped labels grow above it.
        No-op at 421–640px (block-size is still fixed 48px there). */
     .btn.lg:not(.icon-btn) { min-block-size: 48px; }
-    .bottom-nav-item { min-block-size: 52px; padding-block: var(--sp-2); }
   }
 
   /* r290: الأرضية تتبع المؤشر لا العرض — الأجهزة اللمسية بين 641–920px
@@ -1440,9 +1410,6 @@
      same grammar as the sidebar's active row), not a floating dot on
      pill chrome. The press scale stays — transform, not color.) */
   @media (max-width: 920px) {
-    .bottom-nav-item { position: relative; }
-    .bottom-nav-item:active { transform: scale(var(--state-nav-pressed-scale)); }
-    .bottom-nav-icon { transition: transform var(--motion-duration-short) var(--ease); }
   }
 
 
@@ -2362,7 +2329,6 @@
     /* D3. Hide app chrome and every overlay portaled over the doc. */
     .sidebar,
     .topbar,
-    .bottom-nav,
     .sidebar-backdrop,
     .landing-progress,
     .modal-overlay,
@@ -2493,68 +2459,12 @@
   .sidebar { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 8%, transparent) transparent; }
 
 
-  /* ╔═══════════════════════════════════════════════════════════════╗
-     ║  F. BOTTOM-NAV — the canonical container (ruling #8)           ║
-     ╚═══════════════════════════════════════════════════════════════╝ */
-  /* Breakpoint rationale: the sidebar disappears at ≤920px (base.css
-     .has-shell), so the dock must span the full 0→920px band — the old
-     640px pages-layer rule (notifications.css) left 641–920px tablet
-     users with no navigation at all. Grid (not flex) keeps the five
-     role items evenly distributed at every width. Complete without
-     layout.css's block, so wave 2 can delete it safely. */
-  .bottom-nav {
-    display: none;
-    position: fixed;
-    inset-block-end: 0;
-    inset-inline: 0;
-    /* R319 (c1-A · B1b): OPAQUE paper — the translucent --topbar-bg
-       chrome glass let page text read through the dock (owner
-       screenshot). alpha 1, no backdrop-filter: the bar is a solid
-       paper band on the 1px structural hairline.
-       R329 (gate:clean): the dock ground is r325-shell.css's unlayered
-       --app-bg seat (and the hairline color its --app-line) — the
-       overrides-layer copies here were inert. */
-    border-block-start: 1px solid var(--rule);
-    z-index: var(--z-dropdown);
-    /* r153h: 6px → --sp-1-5 (both slots). The bottom slot carries the
-       home-indicator safe area (the dock's own footer reserve). Notch
-       insets are physical: each side clears its own env() — applying the
-       left inset to both sides over-pads the right in landscape. */
-    padding-block: var(--sp-1-5) max(var(--sp-1-5), env(safe-area-inset-bottom));
-    padding-inline-start: max(var(--sp-2), env(safe-area-inset-right));
-    padding-inline-end: max(var(--sp-2), env(safe-area-inset-left));
-    /* r385 · L6 (bottom bar): `repeat(5, 1fr)` = `minmax(auto, 1fr)`, so the
-       auto floor let each cell track to its content width — at 280px (fold)
-       the long «الإشعارات» label ate 62px and squeezed «المزيد» to a 43px
-       tap target (detector P1: SMALL_TAP_TARGETS). `minmax(44px, 1fr)`
-       equalises the five cells (52.8px each at 280) and lifts every hit
-       target to ≥44px; the longest label ellipsizes (it already has
-       text-overflow: ellipsis) instead of starving a neighbour's touch
-       area. Equal columns at every width ≥ the 280 floor. */
-    grid-template-columns: repeat(5, minmax(44px, 1fr));
-    transition: transform var(--t-base) var(--ease);
-  }
-  @media (max-width: 920px) {
-    .bottom-nav { display: grid; }
-  }
-  /* r387 · V3-O1 (lane H): at ≤430px the 8px side slots cost the five equal
-     cells 3.2px each and the 76px «المستخدمون» label misses its 78px cell
-     at 390 by the container padding alone. The safe-area env()s still floor
-     each side; the --sp-2 design padding yields only in the band where the
-     equal-track contract and the full label compete for the same pixels. */
-  @media (max-width: 430px) {
-    .bottom-nav {
-      padding-inline-start: max(0px, env(safe-area-inset-right));
-      padding-inline-end: max(0px, env(safe-area-inset-left));
-    }
-  }
   /* Reduced-transparency accommodation re-asserted (v20's non-important
      version would lose to the rule above now that polish owns the
      container): opaque ground whenever the user disables glass. The
      collapsed-topbar guard matches B1's specificities so the tint can't
      go translucent there either. */
   @media (prefers-reduced-transparency: reduce) {
-    .bottom-nav { background: var(--surface); }
     html[data-sidebar-collapsed] .topbar,
     html[dir="rtl"][data-sidebar-collapsed] .topbar { background: var(--surface); }
   }

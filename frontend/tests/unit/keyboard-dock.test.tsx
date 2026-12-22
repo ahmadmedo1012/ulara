@@ -1,54 +1,20 @@
-/* r397 (W2/T205): the dock hides while the software keyboard is open. */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
 
-const listeners: Record<string, ((e?: unknown) => void)[]> = {};
-const vvMock = {
-  height: 844,
-  addEventListener: vi.fn((type: string, fn: (e?: unknown) => void) => { (listeners[type] ??= []).push(fn); }),
-  removeEventListener: vi.fn((type: string, fn: (e?: unknown) => void) => { listeners[type] = (listeners[type] ?? []).filter((f) => f !== fn); }),
-};
+const sourceRoot = resolve(fileURLToPath(import.meta.url), '../../../src');
+const source = (path: string) => readFileSync(resolve(sourceRoot, path), 'utf8');
 
-async function mount() {
-  const { useKeyboardDockHide } = await import('../../src/hooks/useKeyboardDockHide');
-  function Probe() { useKeyboardDockHide(); return null; }
-  const un = render(<Probe />);
-  return un;
-}
-
-describe('useKeyboardDockHide', () => {
-  beforeEach(() => {
-    Object.defineProperty(window, 'visualViewport', { configurable: true, value: vvMock, writable: true });
-    (window as unknown as { innerHeight: number }).innerHeight = 844;
-    document.documentElement.classList.remove('has-keyboard-open');
-  });
-  afterEach(() => {
-    vi.restoreAllMocks();
-    // @ts-expect-error test cleanup
-    delete window.visualViewport;
-    document.documentElement.classList.remove('has-keyboard-open');
+describe('the retired phone dock cannot reappear on a keyboard resize', () => {
+  it('does not mount a dock or a keyboard-triggered dock layout class', () => {
+    expect(source('components/layout/AppShell.tsx')).not.toMatch(/<BottomNav\b|useKeyboardDockHide/);
+    expect(source('styles/polish.css')).not.toContain('.has-keyboard-open');
   });
 
-  it('adds has-keyboard-open when the visual viewport shrinks >150px', async () => {
-    await mount();
-    vvMock.height = 620; // keyboard ≈224px
-    (listeners['resize'] ?? []).forEach((f) => f());
-    expect(document.documentElement.classList.contains('has-keyboard-open')).toBe(true);
-  });
-
-  it('removes the class when the keyboard closes (≤150px delta)', async () => {
-    await mount();
-    vvMock.height = 620;
-    (listeners['resize'] ?? []).forEach((f) => f());
-    vvMock.height = 844;
-    (listeners['resize'] ?? []).forEach((f) => f());
-    expect(document.documentElement.classList.contains('has-keyboard-open')).toBe(false);
-  });
-
-  it('no-ops without visualViewport (old engines)', async () => {
-    // @ts-expect-error removing the API
-    delete window.visualViewport;
-    await mount(); // must not throw
-    expect(document.documentElement.classList.contains('has-keyboard-open')).toBe(false);
+  it('keeps the home indicator in end padding, not in a dock-height margin', () => {
+    const base = source('styles/base.css');
+    expect(base).toMatch(/padding-block-end:\s*calc\(env\(safe-area-inset-bottom,\s*0px\) \+ var\(--sp-4\)\)/);
+    expect(base).not.toMatch(/margin-block-end:\s*calc\(84px\s*\+\s*env/);
   });
 });

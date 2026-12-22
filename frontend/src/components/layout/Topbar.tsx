@@ -286,8 +286,8 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
    * search · bell · user (the ONE identity element; theme + feedback
    * + logout + profile live inside its menu — the r350 «rail + topbar
    * = two identities / two toggles» defect class dies here). The AI
-   * quick-action left the topbar: the sidebar badge, the bottom-nav
-   * slot and the ⌘K palette all reach it, and the freed seat keeps
+   * quick-action left the topbar: the sidebar and ⌘K palette still
+   * reach it, and the freed seat keeps
    * the topbar under budget at every width. */
 
   /* r165d (D2): QUALITY/OWNER point at their PERSONAL notifications
@@ -395,7 +395,7 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
       <div className="topbar-actions">
         {/* r420 P4: the full-screen menu trigger — visible at every
             width (the word folds away ≤920px in fullscreen-menu.css,
-            where the burger + dock already speak). It AUGMENTS the
+            where the drawer is already available). It AUGMENTS the
             sidebar/drawer: same NAV_BY_ROLE routes, whole-viewport
             grouped index. aria-controls carries the dialog id only
             while open, so the attribute never points at nothing. */}
@@ -441,7 +441,7 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
         )}
         {/* r351 A2 (Q1a): the AI quick-action + the standalone theme
             toggle are retired from the actions cluster — the sidebar
-            badge / bottom-nav / ⌘K palette reach AI, and the theme
+            and ⌘K palette reach AI, and the theme
             flip lives in the user menu (the r350 «two toggles on one
             screen» defect dies). Actions budget: search · bell ·
             user (+ the burger on mobile). */}

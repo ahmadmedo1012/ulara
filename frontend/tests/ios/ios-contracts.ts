@@ -390,30 +390,26 @@ export async function touchMedia(page: Page): Promise<{ hoverNone: boolean; coar
 
 /* ─── shell geometry ─────────────────────────────────────────────── */
 
-export interface BarMetrics {
-  bg: string;
-  alpha: number;
-  height: number;
-  y: number;
-  contentPadBottom: number;
-}
-
-/** The bottom dock's computed paint + geometry, and the content reserve. */
-export async function bottomBarMetrics(page: Page): Promise<BarMetrics> {
-  return page.evaluate(() => {
-    const bar = document.querySelector('.bottom-nav')!;
-    const inner = document.querySelector('.content-inner');
-    const cs = getComputedStyle(bar);
-    const bg = cs.backgroundColor;
-    const m = /rgba?\(([^)]+)\)/.exec(bg);
-    const parts = m ? m[1]!.split(',').map((x) => parseFloat(x)) : [];
-    const rect = bar.getBoundingClientRect();
+/** Real phone scroller seat and last-row clearance, sampled at scroll end. */
+export async function mobileContentMetrics(page: Page) {
+  return page.locator('.content').evaluate(content => {
+    const inner = content.querySelector('.content-inner')!;
+    const tail = inner.querySelector('.dash-ai .dash-ai-row[href="/student/ai"]')!;
+    content.scrollTop = content.scrollHeight;
+    const safeAreaProbe = document.createElement('div');
+    safeAreaProbe.style.cssText = 'position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px)';
+    document.body.append(safeAreaProbe);
+    const safeArea = parseFloat(getComputedStyle(safeAreaProbe).paddingBottom);
+    safeAreaProbe.remove();
     return {
-      bg,
-      alpha: parts.length > 3 ? parts[3]! : 1,
-      height: rect.height,
-      y: rect.y,
-      contentPadBottom: inner ? parseFloat(getComputedStyle(inner).paddingBottom) : 0,
+      bottom: content.getBoundingClientRect().bottom,
+      viewport: window.innerHeight,
+      topbar: content.closest('main')!.querySelector('.topbar')!.getBoundingClientRect().bottom,
+      lastActionTop: tail.getBoundingClientRect().top,
+      lastActionBottom: tail.getBoundingClientRect().bottom,
+      margin: parseFloat(getComputedStyle(content).marginBlockEnd),
+      pad: parseFloat(getComputedStyle(inner).paddingBlockEnd),
+      safeArea,
     };
   });
 }
@@ -483,14 +479,14 @@ export interface IosCssScan {
   sheetCount: number;
   ruleCount: number;
   drawerRules: IosCssRule[];
-  barRules: IosCssRule[];
+  contentRules: IosCssRule[];
   tapHighlightRuleCount: number;
 }
 
 /**
  * Walks document.styleSheets (recursing through @media / @layer /
  * @supports / @container grouping rules) and returns every style rule
- * whose selector carries the standalone `.sidebar` / `.bottom-nav`
+ * whose selector carries the standalone `.sidebar` / `.content-inner`
  * class tokens, plus a count of rules that set
  * `-webkit-tap-highlight-color`. Specified values are read via CSSOM —
  * `env()` stays literal there (it only resolves at computed-value time),
@@ -502,12 +498,12 @@ export async function scanIosCss(page: Page): Promise<IosCssScan> {
     (classes) => {
       const drawerRules: { selector: string; media: string; text: string; decls: { p: string; v: string }[] }[] =
         [];
-      const barRules: { selector: string; media: string; text: string; decls: { p: string; v: string }[] }[] = [];
+      const contentRules: { selector: string; media: string; text: string; decls: { p: string; v: string }[] }[] = [];
       const out = {
         sheetCount: 0,
         ruleCount: 0,
         drawerRules,
-        barRules,
+        contentRules,
         tapHighlightRuleCount: 0,
       };
       // `.sidebar` must be a standalone class token — `.sidebar-nav`
@@ -540,8 +536,8 @@ export async function scanIosCss(page: Page): Promise<IosCssScan> {
             if (selHasClass(r.selectorText, classes.drawer)) {
               out.drawerRules.push({ selector: r.selectorText, media, text: r.style.cssText, decls });
             }
-            if (selHasClass(r.selectorText, classes.bar)) {
-              out.barRules.push({ selector: r.selectorText, media, text: r.style.cssText, decls });
+            if (selHasClass(r.selectorText, classes.content)) {
+              out.contentRules.push({ selector: r.selectorText, media, text: r.style.cssText, decls });
             }
           }
           // grouping rules (@media, @layer, @supports, @container — and
@@ -562,7 +558,7 @@ export async function scanIosCss(page: Page): Promise<IosCssScan> {
       }
       return out;
     },
-    { drawer: '.sidebar', bar: '.bottom-nav' },
+    { drawer: '.sidebar', content: '.content-inner' },
   );
 }
 

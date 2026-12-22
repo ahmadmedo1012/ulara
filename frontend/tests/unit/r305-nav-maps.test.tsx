@@ -1,38 +1,6 @@
-/**
- * r305 (task 2-a) — the five role-nav maps + the two nav surfaces contract.
- *
- * The continuation-run audit suite. Where the older owned suites each pin
- * ONE axis (nav-coverage: orphans + student icon uniqueness + the 9-item
- * ceiling; nav-routes-consistency: nav.ts ↔ App.tsx; BottomNav-owner: the
- * OWNER branch; Sidebar-Topbar: drawer/chord chrome), this file pins the
- * r305 audit as a whole, over ALL five roles:
- *
- *   1. every destination in NAV_BY_ROLE *and* BOTTOM_NAV_BY_ROLE resolves
- *      to a real <Route> row in App.tsx (the static-source convention of
- *      nav-routes-consistency.test.tsx — same regexes, wider net: the
- *      bottom-nav destinations were never covered there);
- *   2. unique icons per role for ALL five maps (A4 P3-4) — the
- *      Building2 ×2 admin drift this round fixed is exactly the shape
- *      this catches (nav-coverage pinned the student map only);
- *   3. the r299 mirror contract: bottom-nav glyphs/destinations mirror
- *      the same role's sidebar map (Home + «الرئيسية» is the documented
- *      bottom-bar convention, exempt);
- *   4. every role map RENDERS: NAV_BY_ROLE[role] ↔ the Sidebar DOM
- *      (group labels, link census, ROLE_LABELS account chip);
- *   5. the single active marker: the sidebar writes exactly one
- *      `.nav-item.on` and never the `active` twin (A4 «كل مسار له علامة
- *      جانبية واحدة» — the vocabulary gate nav-active-vocabulary pins
- *      repo-wide, asserted here from the producer side);
- *   6. the r305 markup-pass state hooks on `.nav-group` (data-nav-group /
- *      data-collapsible / data-group-open) mirror the accordion truth —
- *      the selectors 2-d's r305-shell.css styles;
- *   7. BottomNav: data-role attr, first-four destinations + «المزيد»
- *      opens the sidebar drawer, hide-while-drawer-open, the
- *      `bottom-nav-item active` live family.
- */
-
+/** r305: role routes, icon uniqueness, rendered groups and active-state contracts. */
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, within, act } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -45,7 +13,6 @@ vi.mock('../../src/hooks/useAuth', () => ({
 
 import { NAV_BY_ROLE, ROLE_HOME, ROLE_LABELS, type NavGroup } from '../../src/lib/nav';
 import { Sidebar } from '../../src/components/layout/Sidebar';
-import { BottomNav, BOTTOM_NAV_BY_ROLE } from '../../src/components/layout/BottomNav';
 import { useAuthStore, type AppRole, type AuthUser } from '../../src/stores/auth.store';
 import { useUiStore } from '../../src/stores/ui.store';
 
@@ -92,18 +59,6 @@ function renderSidebarAt(pathname: string, role: AppRole) {
   );
 }
 
-function renderBottomNavAt(pathname: string, role: AppRole) {
-  act(() => {
-    useAuthStore.setState({ user: users[role], isHydrated: true });
-    useUiStore.setState({ sidebarOpen: false, sidebarCollapsed: true });
-  });
-  return render(
-    <MemoryRouter initialEntries={[pathname]}>
-      <BottomNav />
-    </MemoryRouter>,
-  );
-}
-
 beforeEach(() => {
   act(() => {
     useUiStore.setState({ sidebarOpen: false, sidebarCollapsed: true });
@@ -134,20 +89,11 @@ describe('r305 nav maps — the route tables are real (App.tsx resolvability)', 
     expect(ROLES).toEqual(['STUDENT', 'TEACHER', 'ADMIN', 'QUALITY', 'OWNER']);
     expect(Object.keys(ROLE_HOME)).toEqual(ROLES);
     expect(Object.keys(ROLE_LABELS)).toEqual(ROLES);
-    expect(Object.keys(BOTTOM_NAV_BY_ROLE)).toEqual(ROLES);
   });
 
   it('every sidebar destination in every role map has a matching <Route> row', () => {
     for (const role of ROLES) {
       for (const item of itemsOf(NAV_BY_ROLE[role])) {
-        expect(ROUTE_PATHS.has(item.to), `${role}: ${item.to}`).toBe(true);
-      }
-    }
-  });
-
-  it('every bottom-nav destination has a matching <Route> row', () => {
-    for (const role of ROLES) {
-      for (const item of BOTTOM_NAV_BY_ROLE[role]) {
         expect(ROUTE_PATHS.has(item.to), `${role}: ${item.to}`).toBe(true);
       }
     }
@@ -170,33 +116,6 @@ describe('r305 nav maps — unique icons per role (A4 P3-4, all five roles)', ()
     }
   });
 
-  it('no bottom-nav set repeats an icon', () => {
-    for (const role of ROLES) {
-      const icons = BOTTOM_NAV_BY_ROLE[role].map((i) => i.icon);
-      expect(new Set(icons).size, role).toBe(icons.length);
-    }
-  });
-
-  it('bottom-nav destinations are a subset of the same role\'s sidebar map (one nav grammar)', () => {
-    for (const role of ROLES) {
-      const dests = new Set(itemsOf(NAV_BY_ROLE[role]).map((i) => i.to));
-      for (const item of BOTTOM_NAV_BY_ROLE[role]) {
-        expect(dests.has(item.to), `${role}: ${item.to}`).toBe(true);
-      }
-    }
-  });
-
-  it('bottom-nav glyphs mirror nav.ts per the r299 rule — Home convention excepted', () => {
-    for (const role of ROLES) {
-      const sidebarByTo = new Map(itemsOf(NAV_BY_ROLE[role]).map((i) => [i.to, i]));
-      for (const item of BOTTOM_NAV_BY_ROLE[role]) {
-        if (item.label === 'الرئيسية') continue; // the uniform bottom-bar house convention
-        const side = sidebarByTo.get(item.to);
-        expect(side, `${role}: ${item.to} mirrored in the sidebar`).toBeDefined();
-        expect(item.icon === side?.icon, `${role}: ${item.to} glyph`).toBe(true);
-      }
-    }
-  });
 });
 
 describe('r305 nav maps — every role map renders (NAV_BY_ROLE ↔ Sidebar DOM)', () => {
@@ -300,52 +219,37 @@ describe('r305 nav maps — accordion state hooks (the 2-d styling surface)', ()
   });
 });
 
-describe('r305 nav maps — BottomNav (destinations, «المزيد», drawer, active family)', () => {
-  it('renders data-role + the first four map destinations + the drawer trigger, all five roles', () => {
+// Includes the fifth legacy map entries, even though the dock only
+// rendered four. Keep their route and active-marker coverage after removal.
+const legacyRoleRoutes: Record<AppRole, string[]> = {
+  STUDENT: ['/student/dashboard', '/student/courses', '/student/ai', '/student/alerts', '/student/profile'],
+  TEACHER: ['/teacher/dashboard', '/teacher/schedule', '/teacher/students', '/teacher/intelligence', '/teacher/profile'],
+  ADMIN: ['/admin/dashboard', '/admin/faculties', '/admin/students', '/admin/teachers', '/admin/reports'],
+  QUALITY: ['/quality/dashboard', '/quality/courses', '/quality/curriculum', '/quality/engagement', '/quality/reports'],
+  OWNER: ['/owner/dashboard', '/owner/users', '/owner/realtime', '/owner/notifications', '/owner/governance'],
+};
+
+describe('legacy shortcuts keep their role routes and single drawer marker', () => {
+  it('has a unique sidebar entry and live route for every former mapping', () => {
+    expect(Object.keys(legacyRoleRoutes)).toEqual(ROLES);
     for (const role of ROLES) {
-      const { unmount } = renderBottomNavAt('/', role);
-      const nav = screen.getByRole('navigation', { name: 'التنقّل السريع' });
-      expect(nav).toHaveAttribute('data-role', role.toLowerCase());
-      const hrefs = within(nav)
-        .getAllByRole('link')
-        .map((l) => l.getAttribute('href'));
-      expect(hrefs, role).toEqual(BOTTOM_NAV_BY_ROLE[role].slice(0, 4).map((i) => i.to));
-      /* r410: aria-haspopup is RETIRED from the «المزيد» trigger — the token
-         announced a *menu* while openSidebar opens the full nav DRAWER (a
-         <nav> sheet, not a menu); SRs announced a menu that never appeared.
-         The accessible label carries the relationship. */
-      const moreBtn = within(nav).getByRole('button', { name: 'المزيد: فتح القائمة الكاملة' });
-      expect(moreBtn).not.toHaveAttribute('aria-haspopup');
-      unmount();
+      const items = itemsOf(NAV_BY_ROLE[role]);
+      for (const to of legacyRoleRoutes[role]) {
+        expect(ROUTE_PATHS.has(to), `${role}: ${to}`).toBe(true);
+        expect(items.filter(item => item.to === to), `${role}: ${to}`).toHaveLength(1);
+      }
     }
   });
 
-  it('«المزيد» opens the sidebar drawer (the fifth curated slot keeps its drawer home)', () => {
-    renderBottomNavAt('/', 'STUDENT');
-    expect(useUiStore.getState().sidebarOpen).toBe(false);
-    fireEvent.click(screen.getByRole('button', { name: 'المزيد: فتح القائمة الكاملة' }));
-    expect(useUiStore.getState().sidebarOpen).toBe(true);
-  });
-
-  it('the bar hides while the drawer is open (no stacking)', () => {
-    act(() => {
-      useAuthStore.setState({ user: users.STUDENT, isHydrated: true });
-      useUiStore.setState({ sidebarOpen: true, sidebarCollapsed: true });
+  for (const role of ROLES) {
+    it(`${role} former shortcut marks exactly the current link`, () => {
+      const to = legacyRoleRoutes[role][2]!;
+      const { container } = renderSidebarAt(to, role);
+      const active = container.querySelectorAll('.nav-item.on[aria-current="page"]');
+      expect(active).toHaveLength(1);
+      expect(active[0]).toHaveAttribute('href', to);
+      expect(container.querySelectorAll('.nav-item.active')).toHaveLength(0);
+      expect(screen.queryByRole('navigation', { name: 'التنقّل السريع' })).toBeNull();
     });
-    render(
-      <MemoryRouter>
-        <BottomNav />
-      </MemoryRouter>,
-    );
-    expect(screen.queryByRole('navigation', { name: 'التنقّل السريع' })).toBeNull();
-  });
-
-  it('the active destination uses the `bottom-nav-item active` live family — one marker', () => {
-    const { container } = renderBottomNavAt('/student/ai', 'STUDENT');
-    const active = container.querySelectorAll('.bottom-nav-item.active');
-    expect(active).toHaveLength(1);
-    expect(active[0]!).toHaveAttribute('href', '/student/ai');
-    // The sidebar twin stays out of the bar's vocabulary.
-    expect(container.querySelectorAll('.bottom-nav-item.on')).toHaveLength(0);
-  });
+  }
 });

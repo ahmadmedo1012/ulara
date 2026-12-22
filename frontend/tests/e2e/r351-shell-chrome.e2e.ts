@@ -195,29 +195,25 @@ test.describe('r351 shell chrome — fixed UI never covers content', () => {
     });
   }
 
-  test.describe('STUDENT dock clearance', () => {
+  test.describe('STUDENT mobile content reachability', () => {
     test.use({ e2eRole: 'STUDENT' });
-    test('the dock may ride @390/360, but the content pad clears it (the last row scrolls above)', async ({ page }) => {
-    for (const width of [390, 360]) {
-      await page.setViewportSize({ width, height: 800 });
-      await page.goto('/student/dashboard');
-      await settleDashboard(page);
-      const clearance = await page.evaluate(() => {
-        const inner = document.querySelector('.content-inner');
-        const dock = document.querySelector('.bottom-nav');
-        if (!inner || !dock) return { pad: -1, dock: -1 };
-        const pad = parseFloat(getComputedStyle(inner).paddingBlockEnd || '0');
-        const dockH = dock.getBoundingClientRect().height
-          + (dock.checkVisibility() ? 0 : 0);
-        const cs = getComputedStyle(dock);
-        const safe = (cs.paddingBlockEnd || '0px').includes('env')
-          ? 0 : parseFloat(cs.paddingBlockEnd || '0px');
-        return { pad, dock: dockH + safe };
-      });
-      // The pad must clear the dock's height (78px authored + safe-area
-      // growth) so the page's LAST row always scrolls above the dock.
-      expect(clearance.pad, `@${width}: content pad ≥ dock height`).toBeGreaterThanOrEqual(clearance.dock - 2);
-    }
+    test('390/360: the last row clears the safe area and the scroller uses the full height', async ({ page }) => {
+      for (const width of [390, 360]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto('/student/dashboard');
+        await settleDashboard(page);
+        await expect(page.locator('.bottom-nav')).toHaveCount(0);
+        await expect.poll(() => page.locator('.content').evaluate(el => {
+          const inner = el.querySelector('.content-inner')!;
+          el.scrollTop = el.scrollHeight;
+          return {
+            margin: parseFloat(getComputedStyle(el).marginBlockEnd),
+            pad: parseFloat(getComputedStyle(inner).paddingBlockEnd),
+            reachesViewport: Math.abs(el.getBoundingClientRect().bottom - innerHeight) <= 1,
+            endVisible: inner.getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom + 1,
+          };
+        })).toEqual({ margin: 0, pad: 16, reachesViewport: true, endVisible: true });
+      }
     });
   });
 });

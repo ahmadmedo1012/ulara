@@ -508,49 +508,6 @@
   background: var(--terminal-inset);
 }
 
-/* Dock remains opaque, with one marker on the current destination. */
-:root { --r404-dock-h: 82px; }
-.has-shell .bottom-nav {
-  background: var(--terminal-panel);
-  backdrop-filter: none;
-  border-block-start: 1px solid var(--terminal-hairline-strong);
-  box-shadow: none;
-}
-.has-shell .bottom-nav-item { border-radius: 0; }
-.has-shell .r404-dock-pill {
-  position: absolute;
-  /* Measured translation uses the dock's physical left edge in both directions. */
-  left: 0;
-  inset-block-start: var(--sp-1);
-  block-size: calc(100% - var(--sp-2));
-  border-radius: var(--terminal-radius-control);
-  background: var(--terminal-selected);
-  transform: translateX(var(--r404-dock-x, 0px));
-  opacity: 0;
-  pointer-events: none;
-}
-.has-shell .r404-dock-pill[data-state='ready'] { opacity: 1; }
-@media (prefers-reduced-motion: no-preference) {
-  .has-shell .r404-dock-pill[data-motion='route'] {
-    transition: transform var(--motion-duration-terminal-panel) var(--terminal-ease);
-  }
-}
-.has-shell .bottom-nav-item:is([aria-current='page'], .active) {
-  --_bg: transparent;
-  --_fg: var(--terminal-ink);
-  background: transparent;
-  color: var(--terminal-ink);
-}
-.has-shell .bottom-nav-item:is([aria-current='page'], .active)::before { content: none; }
-.has-shell .bottom-nav-item:is([aria-current='page'], .active) .bottom-nav-icon {
-  background: transparent;
-  color: var(--terminal-focus);
-}
-.has-shell .bottom-nav-item:is([aria-current='page'], .active) .bottom-nav-label {
-  color: var(--terminal-ink);
-  font-weight: var(--fw-bold);
-}
-
 /* Authenticated actions: quiet controls keep their foreground over a neutral
    seat. Only primary actions use a rising fill, with the same petrol ink over
    both lime shades. No legacy inverse label without an inverse background. */
@@ -644,12 +601,11 @@ html[data-density='compact'] .has-shell .card {
 
 @media (prefers-reduced-motion: reduce) {
   .has-shell .page-transition-inner { animation: none; }
-  .has-shell .sb-pill, .has-shell .r404-dock-pill { transition: none; }
+  .has-shell .sb-pill { transition: none; }
   ::view-transition-new(root) { animation: none; }
 }
 @media (forced-colors: active) {
-  .has-shell .sidebar .nav-item:is(.on, [aria-current='page']),
-  .has-shell .bottom-nav-item:is(.active, [aria-current='page']) {
+  .has-shell .sidebar .nav-item:is(.on, [aria-current='page']) {
     outline: 1px solid Highlight;
     outline-offset: -1px;
   }

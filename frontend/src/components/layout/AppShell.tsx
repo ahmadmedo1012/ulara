@@ -43,14 +43,8 @@ import '../../styles/shared/r359-grammar.css';
 // every ink is currentColor/theme-token, so the instruments are
 // theme-proof and deep-band-proof by construction.
 import '../../styles/shared/indicators.css';
-/* r427 D2 — notifications.css JOINED the shell chunk: its only consumers
-   (NotificationDropdown + Topbar bell + BottomNav) mount here, so the
-   sheet rides this chunk instead of the global render-blocking chain
-   (~8 KB gz off every guest first paint). Cascade-neutral by the R331
-   constitution — @layer pages rules compete by layer, not position;
-   world's unlayered bottom-nav beats it before and after, polish's
-   overrides-layer safe-area rules likewise. Proven computed-neutral by
-   the surface audit drift harness (npm run test:audit:drift). */
+/* Notifications and the bell mount here; keep their styles off the
+   guest entry chunk. */
 import '../../styles/notifications.css';
 // Shared data surfaces keep their proportions; app-shell owns the chrome.
 import '../../styles/landing/r369-app.css';
@@ -58,7 +52,6 @@ import '../../styles/shell/app-shell.css';
 import { SheetFrame } from './SheetFrame';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
-import { BottomNav } from './BottomNav';
 /* R359 (A3) — the live coordinate readout (the sheet-grammar's mono
  * scroll instrument at the sheet's corner). */
 import { CoordReadout } from '../patterns/Sheet';
@@ -282,6 +275,76 @@ export function AppShell({ children }: { children?: ReactNode }) {
      not content. */
   const contentRef = useRef<HTMLDivElement>(null);
 
+  // The toast portal is outside the shell. On the live exam only, give
+  // it the actual fixed action bar bounds (including wrapping and the
+  // home indicator) so feedback cannot take the submit button's seat.
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content || !/^\/student\/online-exams\/[^/]+\/?$/.test(location.pathname)) return;
+    const root = document.documentElement;
+    const media = window.matchMedia('(max-width: 920px)');
+    const visual = window.visualViewport;
+    const header = content.closest('main')?.querySelector('.topbar');
+    let bar: HTMLElement | null = null;
+    let rail: HTMLElement | null = null;
+    let frame = 0;
+    const clear = () => {
+      root.style.removeProperty('--exam-toast-seat');
+      root.style.removeProperty('--exam-toast-room');
+    };
+    const measure = () => {
+      frame = 0;
+      if (!bar || !media.matches) { clear(); return; }
+      const viewportTop = visual?.offsetTop ?? 0;
+      const viewportBottom = viewportTop + (visual?.height ?? window.innerHeight);
+      const headerEnd = header?.getBoundingClientRect().bottom ?? 0;
+      // In the compact rail band the question map shares the only row.
+      // Restrict the toast scrollport so it never paints over that row.
+      const railEnd = rail && getComputedStyle(rail).getPropertyValue('--oex-compact-rail').trim() === '1'
+        ? headerEnd + rail.getBoundingClientRect().height
+        : headerEnd;
+      const start = Math.max(viewportTop, railEnd);
+      const end = Math.min(bar.getBoundingClientRect().top, viewportBottom);
+      root.style.setProperty('--exam-toast-seat', `${Math.max(0, window.innerHeight - end)}px`);
+      root.style.setProperty('--exam-toast-room', `${Math.max(0, end - start)}px`);
+    };
+    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(measure); };
+    const resizing = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+    if (header) resizing?.observe(header);
+    const findBar = () => {
+      const next = content.querySelector<HTMLElement>('.r321x-taker .oex-submit-bar');
+      const nextRail = content.querySelector<HTMLElement>('.r321x-taker .oex-bar');
+      if (next !== bar) {
+        if (bar) resizing?.unobserve(bar);
+        bar = next;
+        if (bar) resizing?.observe(bar);
+      }
+      if (nextRail !== rail) {
+        if (rail) resizing?.unobserve(rail);
+        rail = nextRail;
+        if (rail) resizing?.observe(rail);
+      }
+      schedule();
+    };
+    // Pre-start, active attempt, and results use the same URL.
+    const changes = new MutationObserver(findBar);
+    changes.observe(content, { childList: true, subtree: true });
+    visual?.addEventListener('resize', schedule);
+    visual?.addEventListener('scroll', schedule);
+    window.addEventListener('resize', schedule);
+    findBar();
+    return () => {
+      changes.disconnect();
+      resizing?.disconnect();
+      visual?.removeEventListener('resize', schedule);
+      visual?.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (frame) window.cancelAnimationFrame(frame);
+      clear();
+    };
+  }, [location.pathname]);
+
+
   /* 15-g P2-3: SPA navigations never touched document.title — the
      static <title> from index.html lived forever, so screen-reader
      users (and browser tabs / history entries) got no page-change
@@ -493,7 +556,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
                 {/* Inner Suspense boundary (11-e P1-1): the only boundary
                     used to sit above <Routes>, so the first navigation to
                     each lazy chunk unmounted the whole shell — sidebar,
-                    topbar, bottom-nav state died with it. A boundary here
+                    and topbar state died with it. A boundary here
                     swaps a page-shaped skeleton into the content track
                     while the chrome (and its scroll/dropdown state)
                     persists. The root boundary in App.tsx still covers
@@ -505,7 +568,6 @@ export function AppShell({ children }: { children?: ReactNode }) {
             </PageTransition>
           </div>
         </main>
-        <BottomNav />
         <ServerWakePill />
         <Suspense fallback={null}>
           <OnboardingFlow />

@@ -1084,6 +1084,9 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
 :root[data-theme='dark'] .content-inner .hr-section [class*='meta'] { color: var(--w-ink-2); }
 /* the page's fixed submit bar needs daylight above the last row */
 .content-inner .pf-page:has(.oex-submit-bar) { padding-block-end: 96px; }
+@media (max-width: 920px) {
+  .content-inner .r321x-taker .pf-page:has(.oex-submit-bar) { padding-block-end: 118px; } /* spacing-gate: allow — preserve the measured fixed-bar clearance from patterns.css */
+}
 
 /* The exam TAKER — silent, zero decoration: paper surfaces, quiet
    chrome, the timer as a calm pill, no celebration, no accent noise. */
@@ -1134,14 +1137,6 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
    «orphaned orange dot»). */
 .content-inner .page-header::after { content: none; }
 .content-inner .page-header { position: static; }
-
-/* Mobile: the fixed bottom nav (lane 1's shell) needs real clearance —
-   the page tail clipped beneath it on every phone capture. */
-@media (max-width: 767px) {
-  .content-inner {
-    padding-block-end: calc(var(--page-gutter) + 96px + env(safe-area-inset-bottom, 0px));
-  }
-}
 
 /* key caps — quiet tactile keys */
 .content-inner .kbd {

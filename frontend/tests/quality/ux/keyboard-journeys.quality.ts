@@ -135,7 +135,8 @@ test.describe('keyboard journeys — zero unnamed focusables', () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto('/student/dashboard');
       await page.waitForLoadState('networkidle');
-      await expect(page.locator('.bottom-nav')).toBeVisible({ timeout: 15000 });
+      await expect(page.getByRole('banner').getByRole('button', { name: 'فتح القائمة', exact: true })).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('.bottom-nav')).toHaveCount(0);
       expect(await unnamedFocusables(page)).toEqual([]);
     });
   });

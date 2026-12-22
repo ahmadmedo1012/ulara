@@ -13,13 +13,10 @@
  *     painted under (hover: none) — at rest, after a real programmatic
  *     :hover, and after the tap.
  *
- *   • B2 — THE DASHBOARD SHELL. Opaque bottom dock (computed alpha === 1
- *     — page text never reads through), content padding reserve
- *     (≥ dock height + 8), the drawer list fully reachable (real
- *     scroller, overscroll contained, last group label inside after
- *     scrollIntoView), safe-area padding RULE present (env() resolves to
- *     0 in emulation, so the contract reads the stylesheet), and the
- *     fixed bars do not jump across a drawer open/close round-trip.
+ *   • B2 — THE DASHBOARD SHELL. No dock or reserve, the actual last
+ *     dashboard row fits above the safe area, and the drawer round trip
+ *     does not move the viewport seat. The drawer list is still fully
+ *     reachable in its contained scrollport.
  *
  *   • iOS STATIC CONTRACTS (engine-agnostic stylesheet + computed reads):
  *       (a) the drawer rides the DYNAMIC viewport — a dvh height rule
@@ -67,7 +64,7 @@ import type { Browser } from '@playwright/test';
 import {
   GHOST_ROW_TEXT,
   IPHONE_PROJECTS,
-  bottomBarMetrics,
+  mobileContentMetrics,
   closeDrawer,
   contrastRatio,
   createIphoneContext,
@@ -249,56 +246,34 @@ for (const theme of THEMES) {
    ═══════════════════════════════════════════════════════════════ */
 for (const theme of THEMES) {
   test.describe(`B2 dashboard shell @390 ${theme}`, () => {
-    test(`opaque dock (α=1), padding reserve ≥ bar+8, safe-area rule, no bar jump across the drawer round-trip — ${theme}`, async ({
-      ios,
-    }) => {
+    test(`no dock reserve, opaque drawer and safe-area reachability across its round trip — ${theme}`, async ({ ios }) => {
       const { context, page } = await createIphoneContext(ios, theme);
       await openStudentDashboard(page);
+      await expect(page.locator('.bottom-nav')).toHaveCount(0);
+      const trigger = page.getByRole('banner').getByRole('button', { name: 'فتح القائمة', exact: true });
+      await expect(trigger).toBeVisible();
+      const before = await mobileContentMetrics(page);
+      expect(before.margin).toBe(0);
+      expect(before.pad - before.safeArea).toBe(16);
+      expect(Math.abs(before.bottom - before.viewport)).toBeLessThanOrEqual(1);
+      expect(before.lastActionTop).toBeGreaterThanOrEqual(before.topbar - 1);
+      expect(before.lastActionBottom + before.safeArea).toBeLessThanOrEqual(before.bottom + 1);
+      const tail = page.getByRole('region', { name: 'المساعد الذكي', exact: true }).getByRole('link');
+      await expect(tail).toBeInViewport({ ratio: 1 });
+      await tail.tap({ trial: true });
 
-      const before = await bottomBarMetrics(page);
-      // Page text never reads through the dock's opaque working surface.
-      expect(before.alpha, `dock bg ${before.bg} — alpha must be 1`).toBe(1);
-      expect(before.bg, 'the dock paints the opaque themed panel, not the rail').toBe(
-        await opaqueShellGround(page, '--terminal-panel'),
-      );
-      await expect(page.locator('.bottom-nav')).toHaveCSS('opacity', '1');
-      // the content column reserves the dock height + breathing room
-      expect(
-        before.contentPadBottom,
-        `content padding-bottom ${before.contentPadBottom}px ≥ dock ${before.height}px + 8`,
-      ).toBeGreaterThanOrEqual(before.height + 8);
-
-      // (e) the fixed bars don't jump: identical bbox y across a full
-      // drawer open + close round-trip
       await openDrawer(page);
+      const drawer = page.locator('nav.sidebar.open');
+      await expect(drawer).toHaveCSS('background-color', await opaqueShellGround(page, '--terminal-petrol'));
+      await expect(drawer).toHaveCSS('opacity', '1');
       await closeDrawer(page);
-      const after = await bottomBarMetrics(page);
-      expect(
-        after.y,
-        `bottom bar y identical after drawer open+close (${before.y} → ${after.y})`,
-      ).toBe(before.y);
+      const after = await mobileContentMetrics(page);
+      expect(after).toEqual(before);
+      await tail.tap({ trial: true });
 
-      // safe-area: env() resolves to 0 in emulation, so the contract is
-      // the RULE — the bar's own CSS must carry the home-indicator
-      // reserve (env(safe-area-inset-bottom) in a .bottom-nav rule).
-      // Searched on the rule's cssText: CSSOM item iteration empties
-      // var()/env()-pending shorthand longhands, the specified text
-      // keeps them verbatim (engine-agnostic).
       const css = await scanIosCss(page);
-      const barSafeArea = css.barRules.filter(
-        (r) => r.text.includes('safe-area-inset-bottom'),
-      );
-      expect(
-        barSafeArea.length,
-        `a .bottom-nav rule carries env(safe-area-inset-bottom) padding — found [${barSafeArray(
-          css,
-        )}]`,
-      ).toBeGreaterThan(0);
-
-      test.info().annotations.push({
-        type: 'dock-measurements',
-        description: JSON.stringify({ before, after }),
-      });
+      expect(css.contentRules.some(r => r.text.includes('padding-block-end') && r.text.includes('safe-area-inset-bottom'))).toBe(true);
+      test.info().annotations.push({ type: 'mobile-content-measurements', description: JSON.stringify({ before, after }) });
       // evidence frame — the owner's second screenshot, re-shot (light)
       if (theme === 'light') {
         await shootIos(page, 'dashboard-390.png');
@@ -408,11 +383,3 @@ test('Safari zoom-on-focus guard: every field on the student dashboard computes 
 
   await context.close();
 });
-
-/** Human-readable list of the bar rules that carry the safe-area token. */
-function barSafeArray(css: Awaited<ReturnType<typeof scanIosCss>>): string {
-  return css.barRules
-    .filter((r) => r.text.includes('safe-area-inset-bottom'))
-    .map((r) => r.selector.trim())
-    .join(', ');
-}

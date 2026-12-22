@@ -3348,7 +3348,7 @@ a.pf-row-link {
      one hairline cell on every band (the cover's action-bar register:
      surface-2 band, 1px rule, radius 0) carrying the [nn/nn] mono index
      beside the unanswered prose and the submit verb. On ≤920px the same
-     cell is bottom-sticky above the fixed bottom-nav so a 60-question
+     cell is fixed above the safe area so a 60-question
      paper never hides the way out. */
   .oex-submit-bar {
     display: flex;
@@ -3396,18 +3396,10 @@ a.pf-row-link {
 
   @media (max-width: 920px) {
     .oex-submit-bar {
-      /* r387 P2 (exam-runner scroll p95): the bottom-STICKY pin forced
-         Chromium onto the main-thread scroll path for the whole paper
-         (isolated A/B, phone, 4x CPU, bar visible: sticky 33.3ms p95 /
-         7.0 frames >20ms per 1000px vs static 16.8/1.83 vs fixed
-         16.8/2.17; CPU profile shows the cost as native (program)
-         scroll work, no JS fn >300ms). FIXED to the same edge instead:
-         the shell's .content dock-band margin (base.css, 78px measured
-         dock + safe-area) ends the scroller's box AT the dock's top
-         edge, so bottom = that reserve docks the bar a hairline above
-         the nav exactly where the sticky pin put it. */
+      /* Fixed, not sticky: keep the action clear of the home indicator
+         without putting long-paper scrolling on the main-thread path. */
       position: fixed;
-      bottom: calc(84px + env(safe-area-inset-bottom)); /* spacing-gate: allow — the r350 B1 measured fixed-dock band, same instrument value as base.css .content dock-band margin */
+      inset-block-end: env(safe-area-inset-bottom, 0px);
       inset-inline: var(--page-gutter-mobile);
       z-index: 20;
       margin-block-start: 0;
@@ -3438,13 +3430,61 @@ a.pf-row-link {
     .content-inner > .r321x-taker { animation-fill-mode: backwards; }
   }
 
-  /* ≤640px: same pin line as 641–920 — the dock-band margin owns the
-     clearance, so 0 keeps docking the bar a hairline above the nav
-     (the retired notifications.css scroller-pad idiom is documented at
-     its own seat). */
   @media (max-width: 640px) {
     .oex-qmap { flex-wrap: nowrap; overflow-x: auto; }
     .oex-qmap-dot { min-inline-size: 44px; min-block-size: 44px; }
+  }
+
+  /* A second sticky row can consume the entire paper at short landscape
+     heights. Keep one live timer, warning, and horizontally scrolling
+     map. At 281–320px this is needed only when a save warning opens. */
+  @media (641px <= width <= 920px) and (height <= 280px) {
+    .r321x-taker .oex-bar {
+      --oex-compact-rail: 1;
+      flex-wrap: nowrap;
+      gap: var(--sp-2);
+      padding: var(--sp-1) var(--sp-2);
+    }
+    .r321x-taker .oex-bar .oex-bar-main { flex: .8 1 96px; }
+    .r321x-taker .oex-bar .oex-bar-progress { padding-inline: var(--sp-2); }
+    .r321x-taker .oex-bar .oex-timer { padding: var(--sp-1) var(--sp-2); }
+    .r321x-taker .oex-bar .oex-save-warn {
+      flex: 2 1 200px;
+      min-inline-size: 0;
+      padding-inline: var(--sp-2);
+    }
+    .r321x-taker .oex-bar .oex-qmap {
+      flex: .8 1 96px;
+      min-inline-size: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .r321x-taker .oex-bar .oex-qmap-dot { flex: none; min-inline-size: 44px; min-block-size: 44px; }
+    .r321x-taker .oex-bar .oex-time-rail { position: absolute; inset-inline: var(--sp-2); inset-block-end: 0; }
+  }
+  @media (641px <= width <= 920px) and (280px < height <= 320px) {
+    .r321x-taker .oex-bar:has(.oex-save-warn) {
+      --oex-compact-rail: 1;
+      flex-wrap: nowrap;
+      gap: var(--sp-2);
+      padding: var(--sp-1) var(--sp-2);
+    }
+    .r321x-taker .oex-bar:has(.oex-save-warn) .oex-bar-main { flex: .8 1 96px; }
+    .r321x-taker .oex-bar:has(.oex-save-warn) .oex-bar-progress { padding-inline: var(--sp-2); }
+    .r321x-taker .oex-bar:has(.oex-save-warn) .oex-timer { padding: var(--sp-1) var(--sp-2); }
+    .r321x-taker .oex-bar:has(.oex-save-warn) .oex-save-warn {
+      flex: 2 1 200px;
+      min-inline-size: 0;
+      padding-inline: var(--sp-2);
+    }
+    .r321x-taker .oex-bar:has(.oex-save-warn) .oex-qmap {
+      flex: .8 1 96px;
+      min-inline-size: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .r321x-taker .oex-bar:has(.oex-save-warn) .oex-qmap-dot { flex: none; min-inline-size: 44px; min-block-size: 44px; }
+    .r321x-taker .oex-bar:has(.oex-save-warn) .oex-time-rail { position: absolute; inset-inline: var(--sp-2); inset-block-end: 0; }
   }
 
   /* r290 idiom (polish.css): the touch floor follows the POINTER, not

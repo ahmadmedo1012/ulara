@@ -312,197 +312,6 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   MOBILE BOTTOM NAVIGATION (plan #9)
-   Quick-access strip on phone. Hidden on desktop.
-   ═══════════════════════════════════════════════════════════════ */
-
-.bottom-nav {
-  /* (r151c dead-twin sweep: the container's geometry — display,
-     position, insets, z-index, background, glass, border, padding,
-     align/justify — is owned wholesale by polish v22's overrides-layer
-     .bottom-nav (grid, opaque paper since R319, rule border). What
-     survives here is exactly what polish never sets.) */
-  /* R319 (c1-A · B1b): the five cells sit FLUSH — the inter-cell
-     hairlines below ARE the separation (gap 4px read as broken
-     lines). Equal 1fr tracks + one row = five equal square-cornered
-     cells. */
-  gap: 0;
-  /* R313 override (D3/D16): dock lift shadow retired — depth comes from
-     the rule hairline alone (owner decision — the reference grammar, no
-     decorative shadows anywhere). The polish layer's 1px rule border
-     carries the separation. */
-}
-
-/* R319 (c1-A · B1b): the bottom bar joins the paired-state contract —
-   the wash/press states flip --_bg and --_fg TOGETHER and the base
-   routes both paints through them (same grammar as .nav-item in
-   layout.css; see the B1 root-cause note there). Square cells on the
-   hairline grid — radius 0, no pill chrome. */
-.bottom-nav-item {
-  --_bg: transparent;
-  --_fg: var(--text-subtle);
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-1); /* r157: 4px → --sp-1 */
-  padding: var(--sp-1-5) var(--sp-0-5) var(--sp-1); /* r153h: 6px → --sp-1-5 */
-  border: 0;
-  background: var(--_bg);
-  color: var(--_fg);
-  text-decoration: none;
-  /* r211: the fifth slot is a <button> (المزيد → drawer) — inherit the
-     app font so the UA button font never leaks into the label. */
-  font: inherit;
-  font-weight: var(--fw-semibold); /* r157: 600 → --fw-semibold */
-  /* R319 (c1-A · B1b): radius 0 — the dock is a hairline grid of
-     square cells, no pill. */
-  border-radius: var(--r-md);
-  min-height: 52px;
-  -webkit-tap-highlight-color: transparent;
-  transition: var(--t-clean);
-}
-/* The inter-cell hairlines: 1px quiet row rules between the five
-   cells (the bar's own top edge is the structural --rule hairline
-   in polish.css). */
-.bottom-nav-item + .bottom-nav-item {
-  border-inline-start: 1px solid var(--border);
-}
-@media (hover: hover) and (pointer: fine) {
-  /* R319 (c1-A · B1): guarded fine-pointer wash — ink steps on the
-     constant transparent ground, pair whole. */
-  .bottom-nav-item:hover { --_fg: var(--text); --_bg: transparent; }
-}
-/* R319 (c1-A · B1): the press twin — same pair, always-on (the dock
-   is touch-first; the press must carry the acknowledgment), instant. */
-.bottom-nav-item:active {
-  --_fg: var(--text);
-  --_bg: transparent;
-  transition-duration: var(--motion-duration-micro);
-}
-
-/* Active item — R319 (c1-A · B1b): ONE grammar with the sidebar's
-   active row: the INK label + the 2px accent TOP rule on the cell.
-   The role-accent color twin, the 14% icon wash and the -8px ring
-   (polish.css) are deleted — no pill chrome. */
-.bottom-nav-item[aria-current="page"],
-.bottom-nav-item.active {
-  --_fg: var(--text);
-  --_bg: transparent;
-}
-.bottom-nav-item[aria-current="page"]::before,
-.bottom-nav-item.active::before {
-  content: '';
-  position: absolute;
-  /* the square 2px accent top rule — the dock's twin of the sidebar's
-     2px start rule (R313 WP-F · D16 marker grammar, now mirrored on
-     the bottom band). */
-  inset-block-start: 0;
-  inset-inline: 0;
-  block-size: 2px;
-  /* R329 (gate:clean): the rule ground is r325-shell.css's unlayered
-     --app-signal seat — this pages-layer copy was inert. */
-  animation: polish-bottomnav-rule var(--motion-duration-medium) var(--ease-out);
-}
-@keyframes polish-bottomnav-rule {
-  from { transform: scaleX(0.4); opacity: 0; }
-  to   { transform: scaleX(1);    opacity: 1; }
-}
-
-/* r294 (polish v8 fold): icon scale-up on activate — the single
-   bottom-nav moment; dies under reduced motion. */
-.bottom-nav-item.active .bottom-nav-icon {
-  animation: polish-bottomnav-pop var(--motion-duration-page) var(--ease-out);
-}
-@keyframes polish-bottomnav-pop {
-  0%   { transform: scale(0.92); }
-  60%  { transform: scale(1.08); }
-  100% { transform: scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bottom-nav-item.active .bottom-nav-icon { animation: none; }
-  /* R319 (c1-A · B1b): the 2px accent top rule's entrance dies with
-     the rest of the dock motion (the rule simply IS there). */
-  .bottom-nav-item[aria-current="page"]::before,
-  .bottom-nav-item.active::before { animation: none; }
-}
-
-.bottom-nav-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 28px;
-  /* R319 (c1-A · B1b): radius 0 + the wash ground gone — the icon is
-     the inked glyph itself ("filled" = the theme ink stroke), carried
-     by the item's --_fg pair. will-change: background died with the
-     wash (nothing paints a background here anymore). */
-  border-radius: var(--r-md);
-  transition:
-    transform var(--motion-duration-medium) var(--ease);
-}
-
-.bottom-nav-label {
-  font-size: var(--fs-xxs); /* r157: 11px → --fs-xxs (exact rung) */
-  font-weight: 600;
-  /* 5-C2 (A3 P2-5 / ruling #2): tracking removed (+0.055px rendered on
-     «الرئيسية») — no letter-spacing on Arabic, ever. */
-  letter-spacing: normal;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-  /* 5-C2 (A3 P2-5): was 1.0 — Arabic descenders (ج/ي/ك tails) crowded
-     at 1.0 single-line; 1.3 gives the labels real descender room
-     (bar grows ~3px, well inside the 80px content clearance). */
-  line-height: var(--lh-base);
-  /* Tabular-nums via font feature is on globally; ensures any number
-     in the label aligns. */
-}
-
-.bottom-nav-item.active .bottom-nav-label {
-  /* R319 (c1-A · B1b): the INK label — the active marker is the 2px
-     accent top rule; the label reads as ink like the sidebar's active
-     row (the accent-ink color twin retired with the role-accent
-     system on this surface). */
-  color: var(--text);
-  font-weight: var(--fw-bold); /* r157: 700 → --fw-bold */
-}
-
-/* On tighter phones the labels can be condensed — the icon and gaps
-   shrink instead of the type. 5-C2 (A3 P2-5): the old 10px label size
-   sat below the --fs-xxs 11px scale floor and under any sane Arabic
-   legibility floor — the label now holds 11px at every width and the
-   ≤360 band only buys back space via the smaller icon/padding.
-   (5 items × 11px labels + 32px icons still fit the 320px viewport.) */
-@media (max-width: 360px) {
-  /* (r151c: padding deleted — polish's overrides-layer container owns
-     it. R319 c1-A · B1b: the ≤360 gap tightening retired — the five
-     cells sit FLUSH behind their inter-cell hairlines at every width;
-     only the icon shrinks.) */
-  .bottom-nav-icon { width: 32px; height: 26px; }
-}
-
-@media (max-width: 640px) {
-  /* (r151c: `.bottom-nav { display: flex }` deleted — polish's ≤920px
-     overrides-layer `display: grid` always won.)
-     (r363 P4: the `.content { padding-bottom: max(80px, …) }` dock
-     clearance retired — base.css's ≤920px `.content` margin now
-     reserves the dock band STRUCTURALLY (the scroller's visible box
-     ends at the dock's top edge), so this end-of-scroll pad had become
-     a redundant 80px of scroll daylight that also mis-pinned sticky
-     bottom bars 80px above the dock. The toast stack this pad's gate
-     comment named is a fixed overlay above the dock and never read
-     this padding; the sticky bars (patterns.css .oex-submit-bar) pin
-     against the margin's edge and carry `bottom: 0`.) */
-}
-
-/* (r211: the reduced-motion box-shadow carve-out for the retired
-   active-icon glow went with the glow itself — the active state is
-   flat paint now, nothing to still.) */
-
-/* ═══════════════════════════════════════════════════════════════
    wave 7-a: TOAST STACK — the app-wide passive-feedback region
    (audit 0-c P1-7/P1-8). Rendered by <ToastStack /> (overlays/
    Toast.tsx) from the lib/toast.ts store; the standalone <Toast />
@@ -659,25 +468,27 @@
   .toast-stack { display: none; }
 }
 
-/* Mobile: full-measure toasts, centered stack, above the bottom-nav
-   dock + home-indicator safe area. r148 (AUDIT-3 M2): النطاق كان ≤640px
-   بينما الدوك توسّع إلى ≤920px (polish.css:5277) — في 641–920px كان
-   التوست يرسم فوق الدوك ويحجب نقراته حتى انتهائه. التمديد الكامل
-   يبقى ≤640؛ 641–920 يرفع المكدس فقط فوق الدوك دون تغيير عرضه. */
+/* Keep the mobile stack above the home indicator and managed layers. */
 @media (max-width: 920px) {
   .toast-stack {
-    /* r299: 76px predated the r211 dock re-skin — the measured dock is
-       ~78px (6 + 64.9 + 6 + 1 at 390px), so toasts overlapped its top
-       border by ~2px (live-measured: toast bottom 768 vs dock top
-       766.1). 72 + 8 = 80px clears the dock; both sides keep their own
-       env(safe-area-inset-bottom) growth (the dock pads to it too).
-       Y6: the bottom-stack offset rides on top — the FAB (and the
-       consent gate on the landing) still lift the stack when present. */
     inset-block-end: calc(
-      var(--app-bottom-stack, 0px) + var(--sp-11) + var(--sp-2) +
-        env(safe-area-inset-bottom, 0px)
+      var(--app-bottom-stack, 0px) + var(--sp-2) + env(safe-area-inset-bottom, 0px)
     );
   }
+  /* The exam bar is fixed and can wrap. AppShell publishes its measured
+     seat and the room above it only while a real attempt is open. */
+  body:has(.r321x-taker .oex-submit-bar) .toast-stack {
+    inset-block-end: calc(
+      max(var(--exam-toast-seat, 0px), env(safe-area-inset-bottom, 0px)) +
+      var(--app-bottom-stack, 0px) + var(--sp-2)
+    );
+    max-block-size: max(0px, calc(
+      var(--exam-toast-room, 100dvh) - var(--sp-2) - var(--app-bottom-stack, 0px) * 2
+    ));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  body:has(.r321x-taker .oex-submit-bar) .toast-stack .toast { flex: none; }
 }
 @media (max-width: 640px) {
   .toast-stack {
@@ -870,12 +681,4 @@
     flex-wrap: wrap;
     row-gap: var(--sp-2);
   }
-}
-
-/* r387 · V3-O1 (lane H): paired with the container allowance in polish.css —
-   at ≤430px the 2px cell cheeks are the difference between the 76px
-   «المستخدمون» label fitting its equal cell (78px at 390) and ellipsizing.
-   Block padding and the 44px+ target floor are untouched. */
-@media (max-width: 430px) {
-  .bottom-nav-item { padding-inline: 0; }
 }
