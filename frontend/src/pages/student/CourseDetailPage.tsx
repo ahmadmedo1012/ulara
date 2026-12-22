@@ -126,6 +126,27 @@ function useCountUp(target: number): number {
   return value;
 }
 
+/* Keep the course header's landmarks in the pending geometry, without
+ * mounting a pretend title, breadcrumb link or course action. */
+function CourseHeaderPlaceholder() {
+  return (
+    <div className="pf-page-header course-header-placeholder" aria-hidden="true">
+      <div className="pf-breadcrumbs">
+        <ol><li><span className="course-header-line" /></li><li><span className="course-header-line" /></li></ol>
+      </div>
+      <div className="pf-page-header-main">
+        <span className="page-glyph icon-container icon-container--lg icon-chip icon-duo course-header-glyph" />
+        <div className="pf-page-header-text">
+          <p className="pf-eyebrow"><span className="course-header-line" /></p>
+          <div className="pf-page-title"><span className="course-header-line" /></div>
+          <p className="pf-page-desc"><span className="course-header-line" /><span className="course-header-line" /></p>
+          <div className="pf-page-meta"><span className="course-header-line" /></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function CourseDetailPage() {
   const { offeringId } = useParams<{ offeringId: string }>();
   /* r403 (B2): the destination side of the course shared-element pair
@@ -152,24 +173,21 @@ export default function CourseDetailPage() {
     return (
       <div className="r319s-page student-course-workspace">
       <PageFrame width="default">
-        <Skeleton width={200} height={32} rounded="var(--r-md)" />
-        {/* R305: the pending mirror keeps the rail's exact box (the
-            r305s-next classes included) so the data handoff paints the
-            same copper edge it resolves into. r365 (4-a): the strip's
-            flex anatomy + padding ride the shared utilities so the
-            mirror hands off to the resolved strip CLS-safe. */}
+        <div className="sr-only" role="status">جارٍ تحميل تفاصيل المقرّر</div>
+        <CourseHeaderPlaceholder />
+        {/* Same rail edge and spacing; the actions depend on actual curriculum data. */}
         <div
           className="course-continue r305s-next r305c-continue flex flex-wrap items-center justify-between gap-4"
           style={{ padding: 'var(--sp-4) var(--sp-5)' }}
           aria-busy="true"
-          aria-live="polite"
+          aria-hidden="true"
         >
           <div className="course-continue-progress flex flex-col gap-2" style={{ flex: '1 1 260px' }}>
             <Skeleton width="55%" height={20} />
             <Skeleton width={220} height={8} rounded="var(--r-full)" />
           </div>
         </div>
-        <ListSkeleton rows={3} />
+        <div aria-hidden="true"><ListSkeleton rows={3} /></div>
       </PageFrame>
       </div>
     );

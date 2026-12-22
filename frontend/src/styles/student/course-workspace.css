@@ -21,3 +21,45 @@
   scroll-margin-block-start: var(--w-s9);
   min-inline-size: 0;
 }
+
+/* The pending header uses the same type line boxes and responsive wrap
+   as the real header. Paint the bars inside those boxes, not as fixed
+   heading/copy heights. The real Arabic text remains free to wrap. */
+.student-course-workspace .course-header-placeholder .course-header-line {
+  display: block;
+  position: relative;
+  block-size: 1lh;
+  inline-size: 100%;
+}
+
+.student-course-workspace .course-header-placeholder .course-header-line::after {
+  content: '';
+  position: absolute;
+  inset: 20% 0;
+  border-radius: var(--r-sm);
+  background: var(--terminal-inset);
+}
+
+.student-course-workspace .course-header-placeholder .pf-breadcrumbs li {
+  inline-size: min(12ch, 40%);
+}
+
+.student-course-workspace .course-header-placeholder .pf-page-header-text {
+  flex: 1 1 28em;
+}
+
+.student-course-workspace .course-header-placeholder .course-header-glyph {
+  background: var(--terminal-inset);
+}
+
+.student-course-workspace .course-header-placeholder .course-header-glyph::before { content: none; }
+
+.student-course-workspace .course-header-placeholder .pf-page-title { inline-size: min(20ch, 100%); }
+.student-course-workspace .course-header-placeholder .pf-eyebrow { inline-size: min(12ch, 100%); }
+.student-course-workspace .course-header-placeholder .pf-page-meta { inline-size: min(24ch, 100%); }
+.student-course-workspace .course-header-placeholder .pf-page-desc .course-header-line { inline-size: min(36ch, 100%); }
+.student-course-workspace .course-header-placeholder .pf-page-desc .course-header-line + .course-header-line { inline-size: min(14ch, 100%); }
+
+@media (min-width: 580px) {
+  .student-course-workspace .course-header-placeholder .pf-page-desc .course-header-line + .course-header-line { display: none; }
+}
