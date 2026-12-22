@@ -30,7 +30,7 @@
  * data hooks are stubbed so these tests isolate the shell chrome.
  */
 import { describe, expect, it, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, act, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { isScrollLocked } from '../../src/lib/scrollLock';
 
@@ -273,29 +273,59 @@ describe('Sidebar — drawer focus containment (5-B5, A4 P2-5)', () => {
   });
 
   it('focus lands on the close button on open and returns to the opener on close', async () => {
-    // A real opener element (the burger lives in Topbar, not rendered
-    // in this suite — and jsdom cannot refocus <body> directly, which
-    // is a jsdom quirk, not the contract: the restore must land focus
-    // back on whatever opened the drawer).
     const opener = document.createElement('button');
     opener.textContent = 'الفتّاحة';
     document.body.appendChild(opener);
+    // Only this test opener stands in for a rendered launcher. jsdom
+    // otherwise reports zero rectangles even for visible buttons.
+    const bounds = new DOMRect(8, 8, 44, 44);
+    const rects = vi.spyOn(opener, 'getClientRects').mockReturnValue(
+      Object.assign([bounds], { item: (index: number) => index === 0 ? bounds : null }),
+    );
+    try {
+      opener.focus();
+      renderSidebar();
+      act(() => {
+        useUiStore.getState().openSidebar();
+      });
+      // Initial focus moved INTO the drawer (the Sheet contract).
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'إغلاق القائمة' })).toHaveFocus(),
+      );
+      // The closing commit releases inert before its microtask restores focus.
+      await act(async () => {
+        useUiStore.getState().closeSidebar();
+      });
+      expect(opener).toHaveFocus();
+    } finally {
+      rects.mockRestore();
+      opener.remove();
+    }
+  });
+
+  it('moves focus to the Topbar title when the connected opener loses its rendered rectangle', async () => {
+    renderTopbar();
+    const topbar = screen.getByRole('banner');
+    const opener = within(topbar).getByRole('button', { name: 'فتح القائمة' });
+    const title = topbar.querySelector<HTMLElement>('.topbar-title')!;
+    expect(title).toHaveAttribute('tabindex', '-1');
     opener.focus();
-    renderSidebar();
+    expect(opener).toHaveFocus();
+    const { container } = renderSidebar();
     act(() => {
       useUiStore.getState().openSidebar();
     });
-    // Initial focus moved INTO the drawer (the Sheet contract) — A4
-    // measured activeElement stuck on the burger before.
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'إغلاق القائمة' })).toHaveFocus(),
+      expect(within(container).getByRole('button', { name: 'إغلاق القائمة' })).toHaveFocus(),
     );
-    act(() => {
+
+    opener.hidden = true;
+    expect(opener.isConnected).toBe(true);
+    expect(opener.getClientRects()).toHaveLength(0);
+    await act(async () => {
       useUiStore.getState().closeSidebar();
     });
-    // Restore-on-close: focus returns to the opener.
-    expect(opener).toHaveFocus();
-    opener.remove();
+    expect(title).toHaveFocus();
   });
 
   it('Tab from the last focusable wraps to the first — focus never escapes the scrim', async () => {
