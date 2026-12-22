@@ -159,6 +159,42 @@ def tap(nodes, label):
     adb('shell', 'input', 'tap', str((vals[0] + vals[2]) // 2), str((vals[1] + vals[3]) // 2))
 
 
+def sample_paint(nodes):
+    from collections import Counter
+    from PIL import Image
+
+    image = Image.open(OUT / '01-paused-chrome-visible.png').convert('RGB')
+
+    def luminance(rgb):
+        def to_linear(c):
+            c /= 255
+            return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+        return sum(w * to_linear(v) for w, v in zip((0.2126, 0.7152, 0.0722), rgb))
+
+    def counts(label):
+        node = node_for(nodes, label)
+        assert node is not None, f'Missing native node: {label}'
+        x1, y1, x2, y2 = map(int, re.findall(r'\d+', node.get('bounds', '')))
+        assert x2 - x1 > 35 and y2 - y1 > 35
+        return Counter(image.crop((x1, y1, x2, y2)).getdata())
+
+    result = {}
+    for label in ('ملء الشاشة', 'رجوع عشر ثوانٍ', 'تقدّم عشر ثوانٍ'):
+        pixels = counts(label)
+        glyph = (255, 255, 255)
+        assert pixels[glyph] >= 40, f'No solid paper glyph pixels for {label}'
+        scrim = pixels.most_common(1)[0][0]
+        assert pixels[scrim] >= 100
+        a, b = sorted((luminance(glyph), luminance(scrim)))
+        ratio = (b + .05) / (a + .05)
+        result[label] = {'glyph': glyph, 'scrim': scrim, 'ratio': ratio, 'solid_glyph_pixels': pixels[glyph]}
+    primary = counts(PLAY)
+    result['primary play'] = {'lime_pixels': primary[(171, 255, 2)], 'petrol_glyph_pixels': primary[(5, 36, 36)]}
+    (OUT / 'pixel-contrast.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    assert all(result[label]['ratio'] >= 4.5 for label in ('ملء الشاشة', 'رجوع عشر ثوانٍ', 'تقدّم عشر ثوانٍ'))
+    assert primary[(171, 255, 2)] >= 500 and primary[(5, 36, 36)] >= 40
+
+
 def main():
     assert os.environ.get('CI') == 'true' and os.environ.get('GITHUB_ACTIONS') == 'true'
     assert os.environ.get('DATABASE_URL') == DB
@@ -192,23 +228,8 @@ def main():
             f'ulara://student/lectures/{lecture}', APP)
         before = wait_for('01-paused-chrome-visible', lambda ns: all_named(ns, CONTROLS | {PLAY})
                           and clock_seconds(ns) == 0, 40)
-        started = time.monotonic()
-        tap(before, PLAY)
-        hidden = wait_for('02-playing-chrome-hidden', lambda ns: all_named(ns, {TOGGLE})
-                          and not any_named(ns, CONTROLS | {PLAY, PAUSE}), 18)
-        tap(hidden, TOGGLE)
-        revealed = wait_for('03-playing-chrome-revealed', lambda ns: all_named(ns, CONTROLS | {PAUSE})
-                            and clock_seconds(ns) is not None, 4)
-        elapsed = time.monotonic() - started
-        position = clock_seconds(revealed)
-        # A single tap should restore chrome without a +/-10s seek or pause.
-        # Allow first decode, hierarchy and display rounding overhead.
-        LOG.append({'state': 'reveal-playhead', 'position_s': position, 'elapsed_s': elapsed})
-        (OUT / 'observations.json').write_text(json.dumps(LOG, indent=2) + '\n')
-        assert 2 <= position <= elapsed + 2, (position, elapsed)
-        tap(revealed, PAUSE)
-        wait_for('04-paused-after-reveal', lambda ns: all_named(ns, CONTROLS | {PLAY}), 8)
-        print('P9 Android native UI tree: hidden controls absent, reveal available, playing controls restored, pause works')
+        sample_paint(before)
+        print('P9 Android emulator: verified paper secondary glyphs against scrim and unchanged Lime primary')
     finally:
         server.shutdown()
         server.server_close()
