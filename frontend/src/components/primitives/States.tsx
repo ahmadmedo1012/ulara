@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { Inbox, RefreshCw, ArrowRight } from 'lucide-react';
 import { Icon } from '../Icon';
@@ -187,7 +188,7 @@ export function ErrorState({
    * cannot fix it — PermissionDeniedState's back affordance is the
    * honest action there.
    */
-  onRetry?: () => void;
+  onRetry?: (event: MouseEvent<HTMLButtonElement>) => void;
 }) {
   const apiDetail = extractErrorDetail(error);
   // 15-j P0-1 + r431 — an API refusal whose message isn't Arabic never

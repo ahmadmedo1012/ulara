@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   Play, FileText,
   CheckCircle2, ChevronRight, Presentation, Video, FileArchive, Image,
@@ -152,7 +152,53 @@ export default function CourseDetailPage() {
   /* r403 (B2): the destination side of the course shared-element pair
      — tags the rendered header title (see useCourseVtTitle). */
   const vtTitleRef = useCourseVtTitle(offeringId);
-  const { data, isPending, isError, error, refetch } = useOfferingFull(offeringId);
+  const { key: routeKey } = useLocation();
+  const { data, isPending, isFetching, isError, error, refetch } = useOfferingFull(offeringId);
+  const recoveryFocus = useRef<AbortController | null>(null);
+  useEffect(() => () => {
+    recoveryFocus.current?.abort();
+    recoveryFocus.current = null;
+  }, [offeringId, routeKey]);
+
+  const retryDetails = (event: MouseEvent<HTMLButtonElement>) => {
+    recoveryFocus.current?.abort();
+    recoveryFocus.current = null;
+    // Pointer activation keeps the browser's ordinary focus/scroll behavior.
+    if (event.detail === 0 && event.currentTarget === document.activeElement) {
+      const handoff = new AbortController();
+      recoveryFocus.current = handoff;
+      const cancel = () => {
+        if (recoveryFocus.current === handoff) recoveryFocus.current = null;
+        handoff.abort();
+      };
+      const options = { capture: true, passive: true, signal: handoff.signal };
+      // A real Tab can leave BODY focused until the next Tab. Honor input
+      // during the pending request even when the active node has not moved.
+      for (const type of ['keydown', 'pointerdown', 'touchstart', 'wheel', 'focusin']) {
+        document.addEventListener(type, cancel, options);
+      }
+      window.addEventListener('blur', cancel, { signal: handoff.signal });
+    }
+    void refetch();
+  };
+
+  useEffect(() => {
+    const handoff = recoveryFocus.current;
+    if (!handoff || isFetching || isPending) return;
+    recoveryFocus.current = null;
+    handoff.abort();
+    if (isError || data?.id !== offeringId || document.activeElement !== document.body) return;
+    const title = vtTitleRef.current?.querySelector<HTMLElement>('h1');
+    if (!title) return;
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+    const rect = title.getBoundingClientRect();
+    const scrollport = title.closest('.content')?.getBoundingClientRect();
+    if (scrollport && (rect.top < scrollport.top || rect.bottom > scrollport.bottom)) {
+      const block = rect.height > scrollport.height ? 'start' : 'center';
+      title.scrollIntoView({ block, inline: 'nearest', behavior: 'instant' });
+    }
+  }, [data, isError, isFetching, isPending, offeringId, vtTitleRef]);
   // r183-B6 (A4 P3-4): the tab names the COURSE, not the pattern —
   // null while pending leaves the shell's «تفاصيل المقرّر» in place.
   useEntityPageTitle(data?.course.name ?? null);
@@ -202,7 +248,7 @@ export default function CourseDetailPage() {
           <Icon icon={ChevronRight} size={16} />
           العودة إلى مقرراتي
         </Link>
-        <ErrorState error={error} onRetry={() => refetch()} />
+        <ErrorState error={error} onRetry={retryDetails} />
       </PageFrame>
       </div>
     );
