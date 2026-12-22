@@ -59,6 +59,7 @@ import '../../styles/student/pages.css';
 /* r404 W3 — the learning flow's own sheet (timer ring, map grammar, player springs). */
 import '../../styles/shell/app-learn.css';
 import '../../styles/quality/exam-moderation.css';
+import { ExamFeedbackReview } from './ExamFeedbackReview';
 
 const KIND_LABEL: Record<string, string> = {
   QUIZ: 'اختبار قصير', MIDTERM: 'نصفي', FINAL: 'نهائي', PRACTICE: 'تدريبي',
@@ -2016,6 +2017,7 @@ export function ExamTakerPage() {
             );
           })}
         </nav>
+        <ExamFeedbackReview />
         {/* 5-A6 plan-6 — the time-consumed hairline: the window draining
             from the inline-start edge; color-only urgency below two
             minutes (the documented no-pulse decision stands). */}

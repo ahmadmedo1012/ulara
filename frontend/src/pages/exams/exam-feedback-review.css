@@ -1,0 +1,56 @@
+/* Active exam feedback only. The single global live region keeps its
+   original articles, timers, and handlers. Closed card controls do not
+   enter the tab order or accessibility tree. */
+.oex-feedback-seat { flex: none; }
+.oex-feedback-toggle {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  inline-size: 46px;
+  padding-inline: 0;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+}
+body:has(.r321x-taker[data-oex-feedback="closed"]) > #exam-feedback-review {
+  clip-path: inset(100%);
+}
+body:has(.r321x-taker[data-oex-feedback="closed"]) > #exam-feedback-review .toast {
+  pointer-events: none;
+}
+body:has(.r321x-taker[data-oex-feedback="open"]) > #exam-feedback-review {
+  inset-block: var(--oex-feedback-top) var(--oex-feedback-bottom);
+  inset-inline: max(var(--sp-3), env(safe-area-inset-right), env(safe-area-inset-left));
+  max-block-size: none;
+  max-inline-size: none;
+  overflow: auto;
+  padding: 2px; /* spacing-gate: allow — preserve the full 44px action inside the measured paper band */
+  translate: none;
+  align-items: stretch;
+  pointer-events: auto;
+  background: var(--surface);
+  outline-offset: -2px;
+}
+body:has(.r321x-taker[data-oex-feedback="open"]) > #exam-feedback-review :is(.toast-action, .toast-close) {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+/* Keep card controls on the first readable row; long cards and later
+   messages scroll in this panel, not in the exam paper. */
+body:has(.r321x-taker[data-oex-feedback="open"]) > #exam-feedback-review .toast {
+  min-inline-size: 0;
+  max-inline-size: none;
+  display: grid;
+  grid-template-columns: minmax(min-content, auto) minmax(0, 1fr) auto 44px;
+  align-items: start;
+  gap: var(--sp-1);
+  padding: 1px var(--sp-1); /* spacing-gate: allow — protect the 44px actions without reducing their target */
+  overflow-wrap: anywhere;
+}
+body:has(.r321x-taker[data-oex-feedback="open"]) > #exam-feedback-review .toast-body { display: contents; }
+body:has(.r321x-taker[data-oex-feedback="open"]) > #exam-feedback-review .toast-icon { display: none; }
+body:has(.r321x-taker[data-oex-feedback="open"]) > #exam-feedback-review :is(.toast-desc, .toast-action, .toast-close) { margin: 0; }
+body:has(.r321x-taker[data-oex-feedback="open"]) > #exam-feedback-review .toast-title { grid-column: 1; }
+body:has(.r321x-taker[data-oex-feedback="open"]) > #exam-feedback-review .toast-desc { grid-column: 2; }
+body:has(.r321x-taker[data-oex-feedback="open"]) > #exam-feedback-review .toast-action { grid-column: 3; }
+body:has(.r321x-taker[data-oex-feedback="open"]) > #exam-feedback-review .toast-close { grid-column: 4; }
