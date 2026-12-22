@@ -3478,6 +3478,12 @@ a.pf-row-link {
       align-items: center;
     }
   }
+  @media (prefers-reduced-motion: reduce) and (641px <= width <= 920px) and (height <= 260px) {
+    /* The global 0.01ms duration turns default `all` into real padding
+       transitions. Make the rail height immediate in both warning states
+       so native Tab measures the final reading band on the first frame. */
+    .r321x-taker .oex-bar { transition-property: none; }
+  }
   @media (641px <= width <= 920px) and (280px < height <= 320px) {
     .r321x-taker .oex-bar:has(.oex-save-warn) {
       --oex-compact-rail: 1;
