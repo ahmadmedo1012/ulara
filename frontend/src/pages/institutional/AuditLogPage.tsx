@@ -24,11 +24,15 @@
 import { useState } from 'react';
 import { ScrollText } from 'lucide-react';
 import { KpiBand, SheetSection, DataSheet, PageFrame, PageHeader, type DataSheetColumn } from '../../components/patterns';
+import { FormField } from '../../components/primitives';
 import { TablePaginationFooter } from '../admin/TablePaginationFooter';
 import { InstStates, InstFilters } from '../../components/institutional/kit';
 import { useAuditLogs } from '../../hooks/institutional/queries';
 import { formatDate } from '../../utils/numbers';
 import type { AuditLogEntry } from '../../lib/institutional/types';
+
+// Identifiers in the audit trail are evidence, not text previews.
+const auditIdentifierStyle = { overflowWrap: 'anywhere', whiteSpace: 'normal' } as const;
 
 const AUDIT_UNIT: [string, string, string, string] = ['سجلًا', 'سجلين', 'سجلات', 'سجلًا'];
 
@@ -53,9 +57,11 @@ export function InstitutionAuditLogPage() {
       label: 'الإجراء',
       render: (r) => (
         <span className="sg-cell-stack">
-          <bdi dir="ltr" className="font-mono sg-cell-title">{r.action}</bdi>
+          <bdi dir="ltr" className="font-mono sg-cell-title" style={auditIdentifierStyle}>
+            {r.action.split('.').flatMap((part, index) => index === 0 ? [part] : ['.', <wbr key={index} />, part])}
+          </bdi>
           {r.resourceType ? (
-            <span className="sg-cell-sub font-mono">
+            <span className="sg-cell-sub font-mono" style={auditIdentifierStyle}>
               <bdi dir="ltr">{r.resourceType}{r.resourceId ? ` · ${r.resourceId}` : ''}</bdi>
             </span>
           ) : null}
@@ -69,7 +75,7 @@ export function InstitutionAuditLogPage() {
         r.user ? (
           <span className="sg-cell-stack">
             <span>{`${r.user.firstName} ${r.user.lastName}`.trim()}</span>
-            <span className="sg-cell-sub font-mono"><bdi dir="ltr">{r.user.email}</bdi></span>
+            <span className="sg-cell-sub font-mono" style={auditIdentifierStyle}><bdi dir="ltr">{r.user.email}</bdi></span>
           </span>
         ) : (
           <span className="sg-cell-sub">— النظام —</span>
@@ -136,15 +142,20 @@ export function InstitutionAuditLogPage() {
             onSearch={(v) => { setSearch(v); setPage(1); }}
             trailing={(
               <>
-                <input
-                  type="text"
-                  value={action}
-                  onChange={(e) => { setAction(e.target.value.trim()); setPage(1); }}
-                  placeholder="الإجراء بالضبط. مثل council.document.create"
-                  aria-label="تصفية بالإجراء"
-                  className="inst-action-input font-mono"
-                  dir="ltr"
-                />
+                <FormField
+                  label="تصفية بالإجراء (مطابقة تامّة)"
+                  style={{ flex: '1 1 240px', minInlineSize: 0, maxInlineSize: 340 }}
+                >
+                  <input
+                    type="text"
+                    value={action}
+                    onChange={(e) => { setAction(e.target.value.trim()); setPage(1); }}
+                    placeholder="council.document.create"
+                    className="inst-action-input font-mono"
+                    style={{ flex: 'initial', inlineSize: '100%' }}
+                    dir="ltr"
+                  />
+                </FormField>
                 {(search || action) && (
                   <button
                     type="button"
