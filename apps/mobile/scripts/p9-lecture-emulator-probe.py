@@ -73,7 +73,7 @@ def seed_media():
     # SAFETY: this subprocess starts only after CI, exact engine, explicit
     # workflow fixture DSN and emulator assertions. No generic URL is read.
     query = '''
-      SELECT l.id FROM "Lecture" l
+      SELECT l."offeringId" FROM "Lecture" l
       INNER JOIN "Enrollment" e ON e."offeringId" = l."offeringId"
       INNER JOIN "User" u ON e."studentId" = u.id
       WHERE l."videoUrl" = '/lectures/se301-02-requirements.mp4'
@@ -87,10 +87,12 @@ def seed_media():
         try {
           const r = await c.query(process.argv[2]);
           if (r.rowCount !== 1) throw Error(`Expected one enrolled fixture: ${r.rowCount}`);
-          const id = r.rows[0].id;
-          const u = await c.query('UPDATE "Lecture" SET "videoUrl" = $1 WHERE id = $2 AND "videoUrl" = $3',
-            ['http://10.0.2.2:4187/lecture.mp4', id, '/lectures/se301-02-requirements.mp4']);
-          if (u.rowCount !== 1) throw Error('Fixture changed before write');
+          const id = 'p9-native-chrome-fixture';
+          const u = await c.query(`INSERT INTO "Lecture"
+            (id, "offeringId", title, ordinal, "durationSec", "videoUrl")
+            VALUES ($1, $2, $3, $4, $5, $6)`,
+            [id, r.rows[0].offeringId, 'اختبار تشغيل المحاضرة', 99, 45, 'http://10.0.2.2:4187/lecture.mp4']);
+          if (u.rowCount !== 1) throw Error('Fresh fixture was not created');
           process.stdout.write(id);
         } finally { await c.end() }
       })().catch(e => { console.error(e.message); process.exitCode = 1 })
@@ -117,6 +119,17 @@ def all_named(nodes, labels):
 
 def any_named(nodes, labels):
     return any(node_for(nodes, name) is not None for name in labels)
+
+
+def clock_seconds(nodes):
+    n = node_for(nodes, 'الوقت الحالي')
+    if n is None:
+        return None
+    timecode = n.get('text', '').translate(str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789'))
+    if not re.fullmatch(r'\d{2}:\d{2}', timecode):
+        return None
+    mm, ss = map(int, timecode.split(':'))
+    return 60 * mm + ss
 
 
 def screenshot(name):
@@ -177,12 +190,22 @@ def main():
     try:
         adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d',
             f'ulara://student/lectures/{lecture}', APP)
-        before = wait_for('01-paused-chrome-visible', lambda ns: all_named(ns, CONTROLS | {PLAY}), 40)
+        before = wait_for('01-paused-chrome-visible', lambda ns: all_named(ns, CONTROLS | {PLAY})
+                          and clock_seconds(ns) == 0, 40)
+        started = time.monotonic()
         tap(before, PLAY)
         hidden = wait_for('02-playing-chrome-hidden', lambda ns: all_named(ns, {TOGGLE})
                           and not any_named(ns, CONTROLS | {PLAY, PAUSE}), 18)
         tap(hidden, TOGGLE)
-        revealed = wait_for('03-playing-chrome-revealed', lambda ns: all_named(ns, CONTROLS | {PAUSE}), 4)
+        revealed = wait_for('03-playing-chrome-revealed', lambda ns: all_named(ns, CONTROLS | {PAUSE})
+                            and clock_seconds(ns) is not None, 4)
+        elapsed = time.monotonic() - started
+        position = clock_seconds(revealed)
+        # A single tap should restore chrome without a +/-10s seek or pause.
+        # Allow first decode, hierarchy and display rounding overhead.
+        LOG.append({'state': 'reveal-playhead', 'position_s': position, 'elapsed_s': elapsed})
+        (OUT / 'observations.json').write_text(json.dumps(LOG, indent=2) + '\n')
+        assert 2 <= position <= elapsed + 2, (position, elapsed)
         tap(revealed, PAUSE)
         wait_for('04-paused-after-reveal', lambda ns: all_named(ns, CONTROLS | {PLAY}), 8)
         print('P9 Android native UI tree: hidden controls absent, reveal available, playing controls restored, pause works')
