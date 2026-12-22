@@ -3471,6 +3471,12 @@ a.pf-row-link {
       padding-block: 1px;
     }
     .r321x-taker .oex-bar .oex-save-warn { padding-block: 1px; }
+    .r321x-taker:has(.oex-save-warn) .oex-choice[data-oex-compact-choice] {
+      /* Real one-line labels only; the existing 44px min-block floor
+         stays in force and wraps keep their original readable wrapping. */
+      padding-block: var(--sp-1);
+      align-items: center;
+    }
   }
   @media (641px <= width <= 920px) and (280px < height <= 320px) {
     .r321x-taker .oex-bar:has(.oex-save-warn) {

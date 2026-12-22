@@ -931,17 +931,41 @@ export function ExamTakerPage() {
     if (!failedSaveCount || !taker || !paper || !rail || !submit) return;
     const viewport = window.visualViewport;
     let frame = 0;
+    let compactChoice: HTMLElement | null = null;
+    const releaseChoice = () => {
+      compactChoice?.removeAttribute('data-oex-compact-choice');
+      compactChoice = null;
+    };
     const placeFocusedField = () => {
       if (frame) cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         frame = 0;
-        if (getComputedStyle(rail).getPropertyValue('--oex-focus-seam').trim() !== '1') return;
+        if (getComputedStyle(rail).getPropertyValue('--oex-focus-seam').trim() !== '1') { releaseChoice(); return; }
         // Move the paper, not focus. Correct only when a real focused
         // answer would otherwise be partly covered by exam chrome.
         const focused = document.activeElement;
+        const choice = focused instanceof HTMLElement && taker.contains(focused) && focused.matches('.oex-choice input')
+          ? focused.closest<HTMLElement>('.oex-choice') : null;
+        if (choice !== compactChoice) releaseChoice();
+        // Measure the actual rendered inline lines, not label length.
+        // Block-only padding does not change their wrap or text size.
+        const label = choice?.querySelector<HTMLElement>('.oex-choice-text');
+        if (choice && label) {
+          const text = document.createRange();
+          text.selectNodeContents(label);
+          const lines = new Set(Array.from(text.getClientRects(), box => Math.round(box.top)));
+          if (lines.size === 1 && compactChoice !== choice) {
+            choice.setAttribute('data-oex-compact-choice', '');
+            compactChoice = choice;
+            // Let native scroll anchoring settle the row's size change
+            // before aligning it to the painted reading band.
+            placeFocusedField();
+            return;
+          }
+          if (lines.size !== 1) releaseChoice();
+        }
         if (!(focused instanceof HTMLElement) || !taker.contains(focused)) return;
-        const surface = focused.matches('.oex-answer-field') ? focused
-          : focused.matches('.oex-choice input') ? focused.closest<HTMLElement>('.oex-choice') : null;
+        const surface = focused.matches('.oex-answer-field') ? focused : choice;
         if (!surface) return;
         const ring = getComputedStyle(surface);
         const gutter = Math.max(4, (parseFloat(ring.outlineWidth) || 0) + (parseFloat(ring.outlineOffset) || 0));
@@ -957,6 +981,7 @@ export function ExamTakerPage() {
       });
     };
     taker.addEventListener('focusin', placeFocusedField);
+    taker.addEventListener('focusout', placeFocusedField);
     viewport?.addEventListener('resize', placeFocusedField);
     const sizing = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(placeFocusedField);
     sizing?.observe(rail);
@@ -964,6 +989,8 @@ export function ExamTakerPage() {
     placeFocusedField();
     return () => {
       taker.removeEventListener('focusin', placeFocusedField);
+      taker.removeEventListener('focusout', placeFocusedField);
+      releaseChoice();
       viewport?.removeEventListener('resize', placeFocusedField);
       sizing?.disconnect();
       if (frame) cancelAnimationFrame(frame);

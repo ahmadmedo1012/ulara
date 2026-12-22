@@ -53,6 +53,7 @@ for (const { width, height, failure, touch, theme } of profiles) {
     await expect(answer).toBeFocused();
     await expect(answer).toHaveValue('الإجابة المحلية');
     await expect(page.getByRole('timer')).toHaveCount(1);
+    if (!failure) await expect(page.locator('#exam-q-q8 .sg-flag')).toHaveAttribute('data-tone', 'positive');
     if (isSeam) {
       await expect.poll(() => answer.evaluate(el => {
         const field = el.getBoundingClientRect();
@@ -71,4 +72,72 @@ for (const { width, height, failure, touch, theme } of profiles) {
     }
     await page.screenshot({ path: info.outputPath(`exam-focus-${width}x${height}-${theme}-${touch ? 'touch' : 'keyboard'}.png`), animations: 'disabled' });
   });
+}
+
+for (const spec of [
+  { type: 'TRUE_FALSE', label: 'نعم', wrapped: false, failure: true },
+  { type: 'MCQ', label: 'الاختيار الأول', wrapped: false, failure: true },
+  { type: 'MCQ', label: ('هذا وصف طويل مقصود حتى يلتف نص الاختيار إلى عدة أسطر من غير اختصار أو حجب. ').repeat(4).trim(), wrapped: true, failure: true },
+  { type: 'MCQ', label: 'اختيار في المحاولة السليمة', wrapped: false, failure: false },
+] as const) {
+const { type, label, wrapped, failure } = spec;
+test(`641×244: native ${type} choice, ${wrapped ? 'wrapped' : 'one line'}, ${failure ? 'warning' : 'healthy'}`, async ({ page }, info) => {
+  await page.setViewportSize({ width: 641, height: 244 });
+  const template = MY_EXAMS[0]!.id;
+  await installStatefulApi(page, [{
+    method: 'POST', pattern: `**/api/v1/exams/templates/${template}/start`,
+    fulfill: ({ route }) => statefulOk(route, {
+      attemptId: 'choice-seam', durationMin: 15,
+      expiresAt: new Date(Date.parse(FIXED_NOW_ISO) + 900_000).toISOString(),
+      title: 'اختبار قصير وعنوان طويل في نمط الهاتف',
+      questions: [
+        { id: 'q1', type: 'SHORT', prompt: 'السؤال الأول', choices: null, points: 5 },
+        { id: 'q2', type, prompt: 'اختيار الإجابة', choices: [label, 'لا'], points: 5 },
+      ],
+    }),
+  }, {
+    method: 'POST', pattern: '**/api/v1/exams/attempts/choice-seam/answer',
+    fulfill: ({ route }) => !failure || (route.request().postDataJSON() as { questionId?: string } | null)?.questionId === 'q2'
+      ? statefulOk(route, { ok: true })
+      : route.fulfill({ status: 500, json: { message: 'fixture save failure' } }),
+  }]);
+  await page.goto(`/student/online-exams/${template}`);
+  await page.getByRole('button', { name: 'بدء الاختبار' }).click();
+  const map = page.getByRole('navigation', { name: 'خريطة الأسئلة' });
+  await map.getByRole('button', { name: /السؤال 1 من 2/ }).press('Home');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#exam-q-q1 textarea')).toBeFocused();
+  await page.keyboard.insertText('إجابة لم تُحفظ');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.oex-save-warn')).toHaveCount(failure ? 1 : 0);
+  const choice = page.locator('#exam-q-q2 input[type=radio]').first();
+  await expect(choice).toBeFocused();
+  const rowLabel = page.locator('#exam-q-q2 .oex-choice').first();
+  await expect(rowLabel.locator('.oex-choice-text')).toHaveText(label);
+  if (failure && !wrapped) {
+    await expect(rowLabel).toHaveAttribute('data-oex-compact-choice', '');
+    await expect.poll(() => choice.evaluate(el => {
+    const row = el.closest('label')!;
+    const r = row.getBoundingClientRect();
+    const style = getComputedStyle(row);
+    const gutter = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+    const railEnd = document.querySelector('.oex-bar')!.getBoundingClientRect().bottom;
+    const submitStart = document.querySelector('.oex-submit-bar')!.getBoundingClientRect().top;
+    return (r.height >= 44 && gutter === 4 && r.top - gutter >= railEnd - .5
+      && r.bottom + gutter <= submitStart + .5 && row.contains(document.elementFromPoint(r.left + 15, r.top + r.height / 2)))
+      || { r: [r.top, r.height, r.bottom], gutter, top: railEnd, bottom: submitStart, scroll: el.closest('.content')?.scrollTop, padding: style.paddingBlock };
+    })).toBe(true);
+  } else {
+    await expect(rowLabel).not.toHaveAttribute('data-oex-compact-choice', '');
+    if (wrapped) await expect.poll(() => rowLabel.evaluate(el => {
+      const text = el.querySelector('.oex-choice-text')!;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      return new Set(Array.from(range.getClientRects(), line => Math.round(line.top))).size > 1 && text.scrollHeight <= text.clientHeight + 1;
+    })).toBe(true);
+  }
+  await page.screenshot({ path: info.outputPath(`exam-focus-641x244-${type}-${wrapped ? 'wrapped' : 'one-line'}-${failure ? 'warn' : 'healthy'}.png`), animations: 'disabled' });
+  await page.keyboard.press('Space');
+  await expect(choice).toBeChecked();
+});
 }
