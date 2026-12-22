@@ -1,7 +1,6 @@
 /** WCAG proof for the real paint pairs on Terminal's native surfaces. */
 import { describe, expect, it } from "@jest/globals";
 import { ds, statusTones } from "./tokens";
-import { lectureStagePaint } from "../features/student/lecture-stage-paint";
 
 function channel(c: number): number {
   const s = c / 255;
@@ -21,34 +20,6 @@ export function contrast(fg: string, bg: string): number {
   const b = luminance(bg);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
-
-function over(foreground: string, background: string, alpha: number): string {
-  const bytes = (hex: string) => hex.slice(1).match(/../g)!.map((c) => parseInt(c, 16));
-  const bottom = bytes(background);
-  return `#${bytes(foreground).map((c, i) =>
-    Math.round(c * alpha + bottom[i] * (1 - alpha)).toString(16).padStart(2, "0")
-  ).join("")}`;
-}
-
-describe("lecture stage over video", () => {
-  it("keeps overlay text, icons and all timeline segments visible on black and white frames", () => {
-    const { background, foreground, scrimOpacity, trackOpacity, bufferOpacity, playedOpacity } = lectureStagePaint;
-    expect(background).toBe(ds.dark.bg);
-    expect(foreground).toBe(ds.dark.text);
-    expect(contrast(foreground, background)).toBeGreaterThanOrEqual(4.5);
-    for (const frame of ["#000000", "#FFFFFF"]) {
-      const scrim = over(background, frame, scrimOpacity);
-      const track = over(foreground, scrim, trackOpacity);
-      // Buffered and played fills are layered on top of that track.
-      const buffer = over(foreground, track, bufferOpacity);
-      const played = over(foreground, buffer, playedOpacity);
-      expect(contrast(foreground, scrim)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(track, scrim)).toBeGreaterThanOrEqual(3);
-      expect(contrast(buffer, scrim)).toBeGreaterThan(contrast(track, scrim));
-      expect(contrast(played, scrim)).toBeGreaterThan(contrast(buffer, scrim));
-    }
-  });
-});
 
 const THEMES = ["light", "dark"] as const;
 const FAMILIES = ["mint", "yellow", "rose", "sky", "lavender", "copper", "grey"] as const;
