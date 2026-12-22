@@ -1614,6 +1614,22 @@
   overflow-x: auto;
 }
 
+/* Phone-only Activity ledger: keep the timestamp with its event, but
+   give actor, identifiers and diagnostics the entire text column. */
+@media (max-width: 480px) {
+  .owner-activity .owner-timeline-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'icon time' 'icon body';
+    row-gap: var(--w-s1);
+
+    & > .owner-event-icon { grid-area: icon; }
+    & > .owner-timeline-body { grid-area: body; }
+    & > .owner-timeline-time { grid-area: time; }
+    & .owner-meta-preview { white-space: pre-wrap; overflow-wrap: anywhere; }
+  }
+}
+
 /* ══ r365 (8-a) — the feedback inbox's row register ══════════════════
    The .fb-row family FeedbackInboxPage renders had NO stylesheet —
    rows, chip heads, console blocks, screenshots and verb rows all fell

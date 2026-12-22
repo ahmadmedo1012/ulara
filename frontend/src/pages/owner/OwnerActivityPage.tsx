@@ -345,9 +345,10 @@ export function OwnerActivityPage() {
                       </div>
                     )}
                   </div>
-                  <span className="owner-timeline-time" title={formatDate(event.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}>
+                  <time className="owner-timeline-time" dateTime={event.createdAt}
+                    title={formatDate(event.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}>
                     {formatRelativeAr(event.createdAt)}
-                  </span>
+                  </time>
                 </div>
               ))}
             </div>
