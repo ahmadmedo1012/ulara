@@ -752,17 +752,19 @@ function compactPromptScrollTop(paper: HTMLElement, prompt: DOMRect, band: NonNu
     const gutter = Math.max(0, Math.min(6, (band.bottom - top - prompt.height) / 2));
     return Math.max(0, Math.min(limit, Math.round(scrolled + prompt.top - top - gutter)));
   };
-  if (band.railRect.top <= band.stickyTop) return at(band.top);
+  if (band.railRect.top <= band.stickyTop) return band.bottom > band.top ? at(band.top) : null;
   // From a cold paper, the rail can still be in flow below its sticky
   // inset. Predict the rail at the destination rather than adding its
   // transient offset to the prompt landing. If the move is too short
   // to dock it, use the projected in-flow seat instead.
   const seatedTop = Math.max(band.clipTop, band.stickyTop + band.railRect.height);
+  if (band.bottom <= seatedTop) return null;
   const seatedScroll = at(seatedTop);
   const distanceToDock = band.railRect.top - band.stickyTop;
   if (seatedScroll - scrolled >= distanceToDock) return seatedScroll;
-  const projectedRail = band.railRect.bottom - Math.max(0, seatedScroll - scrolled);
-  return at(Math.max(band.clipTop, projectedRail));
+  const projectedTop = (target: number) => Math.max(band.clipTop, band.railRect.bottom - (target - scrolled));
+  const inFlowScroll = at(projectedTop(seatedScroll));
+  return band.bottom > projectedTop(inFlowScroll) ? inFlowScroll : null;
 }
 
 /* r387 P: one question cell, memoized on its own props. */
@@ -1433,9 +1435,13 @@ export function ExamTakerPage() {
       // Native scrollIntoView combines the shell padding with the card
       // margin. In short landscape that landing can be offscreen. Seat
       // the actual prompt in the open paper band instead of its wrapper.
-      el.focus({ preventScroll: true });
       const prompt = el.querySelector<HTMLElement>('.oex-prompt') ?? el;
-      paper.scrollTo({ top: compactPromptScrollTop(paper, prompt.getBoundingClientRect(), bounds), behavior });
+      const top = compactPromptScrollTop(paper, prompt.getBoundingClientRect(), bounds);
+      // No reading band at either destination: leave focus/current at
+      // the map rather than claiming a question hidden by fixed chrome.
+      if (top == null) return;
+      el.focus({ preventScroll: true });
+      paper.scrollTo({ top, behavior });
     } else {
       el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
       el.focus({ preventScroll: true });

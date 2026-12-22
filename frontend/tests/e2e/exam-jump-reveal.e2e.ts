@@ -136,7 +136,9 @@ for (const failed of [false, true]) for (const reduced of [false, true]) {
       }),
     }, {
       method: 'POST', pattern: '**/api/v1/exams/attempts/cold-home/answer',
-      fulfill: ({ route }) => route.fulfill({ status: 500, json: { message: 'fixture save failure' } }),
+      fulfill: ({ route }) => failed
+        ? route.fulfill({ status: 500, json: { message: 'fixture save failure' } })
+        : statefulOk(route, { ok: true }),
     }]);
     await page.goto(`/student/online-exams/${template}`);
     await page.getByRole('button', { name: 'بدء الاختبار' }).click();
@@ -198,5 +200,62 @@ for (const failed of [false, true]) for (const reduced of [false, true]) {
     await page.screenshot({ path: info.outputPath('cold-home.png'), animations: 'disabled' });
     await page.keyboard.press('Tab');
     await expect(firstAnswer).toBeFocused();
+
+    // Establish Q1 via the real jump, then try to change it to Q8
+    // after a real resize closes the reading band even when seated.
+    await firstAnswer.blur();
+    await first.focus();
+    await page.setViewportSize({ width: 740, height: 154 });
+    const closed = await measure();
+    expect(closed.top).toBeGreaterThanOrEqual(closed.bottom);
+    const last = map.getByRole('button', { name: /السؤال 8 من 8/ });
+    await expect(first).toHaveAttribute('aria-current', 'true');
+    await expect(last).not.toHaveAttribute('aria-current', 'true');
+    await paper.evaluate(el => el.removeAttribute('data-test-paper-placements'));
+    await page.keyboard.press('End');
+    await expect(first).toBeFocused();
+    await expect(paper).not.toHaveAttribute('data-test-paper-placements');
+    expect(await paper.evaluate(el => el.scrollTop)).toBe(closed.scroll);
+    await expect(first).toHaveAttribute('aria-current', 'true');
+    await expect(last).not.toHaveAttribute('aria-current', 'true');
+    await page.setViewportSize({ width: 740, height: 244 });
+    await page.keyboard.press('End');
+    const lastCard = page.locator('#exam-q-q8');
+    await expect(lastCard).toBeFocused();
+    await expect(last).toHaveAttribute('aria-current', 'true');
+    await expect.poll(() => lastCard.locator('.oex-prompt').evaluate(el => {
+      const q = el.getBoundingClientRect();
+      return q.top >= document.querySelector('.oex-bar')!.getBoundingClientRect().bottom - .5 &&
+        q.bottom <= document.querySelector('.oex-submit-bar')!.getBoundingClientRect().top + .5;
+    })).toBe(true);
+    await expect(paper).toHaveAttribute('data-test-paper-placements', '1');
+    await page.keyboard.press('Tab');
+    const lastAnswer = lastCard.locator('textarea');
+    await expect(lastAnswer).toBeFocused();
+
+    // Some resized viewports have no band before the rail docks but
+    // enough room after it docks. That is still a valid, single jump.
+    await lastAnswer.blur();
+    await firstCard.focus();
+    await page.keyboard.press('Control+Home');
+    await expect.poll(() => paper.evaluate(el => el.scrollTop)).toBe(0);
+    await first.focus();
+    const undocked = await measure();
+    const shortHeight = Math.floor(244 - (undocked.bottom - undocked.top) - 1);
+    await page.setViewportSize({ width: 740, height: shortHeight });
+    const preDock = await measure();
+    expect(preDock.scroll).toBe(0);
+    expect(preDock.top).toBeGreaterThanOrEqual(preDock.bottom);
+    await paper.evaluate(el => el.removeAttribute('data-test-paper-placements'));
+    await page.keyboard.press('Home');
+    await expect(firstCard).toBeFocused();
+    await expect.poll(async () => {
+      const m = await measure();
+      return m.scroll > 0 && Math.abs(m.rail - before.seat) < .5 && m.start >= m.top - .5 && m.end <= m.bottom + .5;
+    }).toBe(true);
+    await expect(paper).toHaveAttribute('data-test-paper-placements', '1');
+    const postDock = await measure();
+    await info.attach('resize-band-geometry', { body: JSON.stringify({ closed, preDock, postDock }), contentType: 'application/json' });
+    await page.screenshot({ path: info.outputPath('reopened-band.png'), animations: 'disabled' });
   });
 }
