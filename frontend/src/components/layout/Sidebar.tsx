@@ -1,6 +1,6 @@
-import { NavLink, useLocation } from 'react-router-dom';
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ChevronsLeft, ChevronsRight, ChevronDown, X, Compass } from 'lucide-react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowRight, ChevronsLeft, ChevronsRight, ChevronDown, Grid2X2, Search, X, Compass } from 'lucide-react';
 import { Icon } from '../Icon';
 import { Logo } from '../../brand';
 import { Tooltip } from '../overlays';
@@ -17,20 +17,16 @@ import { useRoleAccent, ROLE_ACCENT_CODES } from '../../hooks/useRoleAccent';
 import { useOnboardingStore } from '../../stores/onboarding.store';
 import { useUiStore } from '../../stores/ui.store';
 import { acquireScrollLock, releaseScrollLock } from '../../lib/scrollLock';
-import { overlayStack } from '../../lib/overlayStack';
+import { OVERLAY_HISTORY_MARKER, overlayStack } from '../../lib/overlayStack';
+import { useRoleDrawerBand } from './useRoleDrawerBand';
 import { NAV_BY_ROLE, displayRoleLabel, type NavGroup } from '../../lib/nav';
 
-const DRAWER_MEDIA = '(max-width: 920px)';
-const drawerMedia = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-  ? window.matchMedia(DRAWER_MEDIA) : null;
-const isDrawerBand = () => drawerMedia()?.matches ?? false;
-function subscribeDrawerBand(onChange: () => void) {
-  const mq = drawerMedia();
-  mq?.addEventListener('change', onChange);
-  return () => mq?.removeEventListener('change', onChange);
+interface SidebarProps {
+  paletteAbove?: boolean;
+  onOpenDrawerPalette?: (onNavigate: (href: string) => void, afterDrawerClose: (action: () => void) => void) => void;
 }
 
-export function Sidebar() {
+export function Sidebar({ paletteAbove = false, onOpenDrawerPalette }: SidebarProps) {
   const user = useAuthStore((s) => s.user);
   const me = useMe();
   const sidebarOpen = useUiStore((s) => s.sidebarOpen);
@@ -48,6 +44,8 @@ export function Sidebar() {
   // The drawer registers in the same layout effect that moves focus, so
   // the first keyboard event and overlay-stack ownership cannot disagree.
   const drawerId = useId();
+  const sectionsId = useId();
+  const [sections, setSections] = useState(false);
 
   // ── Drawer focus containment (5-B5, A4 P2-5) ─────────────────────
   // The mobile drawer is a side sheet (012 elevation-language), so it
@@ -65,35 +63,94 @@ export function Sidebar() {
   const asideRef = useRef<HTMLElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const drawerOpenerRef = useRef<HTMLElement | null>(null);
-  // Read the current band during the open commit, even if the browser
-  // has not delivered the media-query change event after a resize.
-  const drawerBand = useSyncExternalStore(subscribeDrawerBand, isDrawerBand, () => false);
+  const allSectionsRef = useRef<HTMLButtonElement>(null);
+  const drawerSearchRef = useRef<HTMLButtonElement>(null);
+  const drawerBand = useRoleDrawerBand();
+  const navigate = useNavigate();
+  const pendingPop = useRef<(() => void) | null>(null);
 
-  // ── Ghost drawer (r157, 6A4-3) ────────────────────────────
-  // The drawer's CSS only exists inside the ≤920px band. When the
-  // user resizes/rotates past 920px while the drawer is open, the
-  // 'open' class used to survive the band flip: no drawer rendered
-  // (desktop sidebar chrome took over) yet the scroll lock stayed
-  // held, the overlay-stack layer stayed registered (⌘K stayed
-  // inert!), and the burger's aria-expanded kept announcing a drawer
-  // no one could see or close. Close it the moment the band leaves
-  // while open — resizing back re-opens nothing (same as Esc).
-  useEffect(() => {
-    if (drawerBand || !sidebarOpen) return;
+  // Navigate from the base drawer marker, including from an index or
+  // palette result. Each native Back closes one registered upper step.
+  // Replacing only the base marker avoids a duplicate page on Back.
+  const atDrawerEntry = useCallback((finish: (ownsEntry: boolean) => void) => {
+    if (pendingPop.current) return;
+    const check = (remainingFrames = 8) => {
+      const marker = window.history.state?.[OVERLAY_HISTORY_MARKER];
+      const top = overlayStack.top();
+      if (marker === sectionsId && marker !== top?.id && remainingFrames > 0) {
+        requestAnimationFrame(() => check(remainingFrames - 1));
+        return;
+      }
+      if (marker !== drawerId && marker === top?.id &&
+          (marker === sectionsId || top?.kind === 'command-palette')) {
+        const afterBack = () => {
+          pendingPop.current = null;
+          queueMicrotask(() => check());
+        };
+        pendingPop.current = afterBack;
+        window.addEventListener('popstate', afterBack, { once: true });
+        window.history.back();
+        return;
+      }
+      finish(marker === drawerId);
+    };
+    check();
+  }, [drawerId, sectionsId]);
+  useEffect(() => () => {
+    if (pendingPop.current) window.removeEventListener('popstate', pendingPop.current);
+  }, []);
+
+  const dismissDrawer = () => atDrawerEntry(closeSidebar);
+
+  const navigateFromDrawer = (href: string) => atDrawerEntry(ownsEntry => {
+    if (href !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+      navigate(href, { replace: ownsEntry });
+    }
     closeSidebar();
-  }, [drawerBand, sidebarOpen, closeSidebar]);
+  });
+
+  const afterDrawerClose = (action: () => void) => atDrawerEntry(ownsEntry => {
+    if (ownsEntry) {
+      const afterClose = () => {
+        pendingPop.current = null;
+        queueMicrotask(action);
+      };
+      pendingPop.current = afterClose;
+      window.addEventListener('popstate', afterClose, { once: true });
+      closeSidebar();
+    } else {
+      closeSidebar();
+      requestAnimationFrame(action);
+    }
+  });
+
+  // Unwind nested drawer screens before dropping the mobile seat at the
+  // responsive boundary. The normal desktop sidebar is never trapped.
+  useEffect(() => {
+    if (!drawerBand && sidebarOpen) atDrawerEntry(closeSidebar);
+  }, [drawerBand, sidebarOpen, atDrawerEntry, closeSidebar]);
+
+  useLayoutEffect(() => {
+    if (asideRef.current) asideRef.current.inert = paletteAbove || (drawerBand && !sidebarOpen);
+  }, [drawerBand, sidebarOpen, paletteAbove]);
+
+  useLayoutEffect(() => {
+    if (!sidebarOpen || !sections) return;
+    // A separate Back step, not a second trap or scroll lock.
+    overlayStack.register(sectionsId, 'sidebar-drawer');
+    return () => overlayStack.unregister(sectionsId);
+  }, [sections, sectionsId, sidebarOpen]);
 
   useLayoutEffect(() => {
     const drawer = asideRef.current;
-    if (drawer) drawer.inert = drawerBand && !sidebarOpen;
-    if (!sidebarOpen || !drawerBand || !drawer) {
+    if (!sidebarOpen || !drawer) {
       const opener = drawerOpenerRef.current;
       drawerOpenerRef.current = null;
-      // Restore after the closing commit, not during the preceding
-      // cleanup, when the renderer may still restore the old selection.
-      if (opener?.isConnected && (drawerBand || opener.getClientRects().length > 0)) {
-        opener.focus({ preventScroll: true });
-      }
+      if (opener) queueMicrotask(() => {
+        if (useUiStore.getState().sidebarOpen || !opener.isConnected) return;
+        const target = opener.getClientRects().length > 0 ? opener : document.querySelector<HTMLElement>('.topbar-title');
+        target?.focus({ preventScroll: true });
+      });
       return;
     }
     const previousActive = document.activeElement as HTMLElement | null;
@@ -115,10 +172,13 @@ export function Sidebar() {
     };
     const onKey = (e: KeyboardEvent) => {
       // A layer opened above the drawer owns its keyboard events.
-      if (!overlayStack.isTop(drawerId)) return;
+      const inSections = overlayStack.isTop(sectionsId);
+      if (!inSections && !overlayStack.isTop(drawerId)) return;
       if (e.key === 'Escape') {
+        e.preventDefault();
         e.stopImmediatePropagation();
-        closeSidebar();
+        if (inSections) setSections(false);
+        else closeSidebar();
         return;
       }
       if (e.key !== 'Tab') return;
@@ -160,7 +220,7 @@ export function Sidebar() {
     // (r134 lint adoption: the old `eslint-disable-next-line
     // react-hooks/exhaustive-deps` here became an unused directive under
     // the adopted plugin version — removed.)
-  }, [closeSidebar, sidebarOpen, drawerBand, drawerId]);
+  }, [closeSidebar, sidebarOpen, drawerId, sectionsId]);
 
   // Lock body scroll only while the mobile drawer is open. Goes through
   // the shared ref-counted lock (lib/scrollLock, 11-e P2-12) so a drawer
@@ -247,6 +307,21 @@ export function Sidebar() {
      above the active row moves it). */
   const navScrollRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
+  const wasSections = useRef(false);
+  const wasPaletteAbove = useRef(false);
+  const rootScroll = useRef(0);
+  useLayoutEffect(() => {
+    if (sidebarOpen && drawerBand) {
+      if (!paletteAbove && (sections || wasSections.current) && sections !== wasSections.current) {
+        if (navScrollRef.current) navScrollRef.current.scrollTop = sections ? 0 : rootScroll.current;
+        (sections ? drawerSearchRef : allSectionsRef).current?.focus({ preventScroll: true });
+      } else if (!paletteAbove && wasPaletteAbove.current) {
+        drawerSearchRef.current?.focus({ preventScroll: true });
+      }
+    } else if (!sidebarOpen && sections) setSections(false);
+    wasSections.current = sidebarOpen && sections;
+    wasPaletteAbove.current = paletteAbove;
+  }, [drawerBand, sidebarOpen, sections, paletteAbove]);
   const positionPill = useCallback(() => {
     const nav = navScrollRef.current;
     const pill = pillRef.current;
@@ -271,7 +346,7 @@ export function Sidebar() {
   }, []);
   useLayoutEffect(() => {
     positionPill();
-  }, [location.pathname, sidebarCollapsed, sidebarOpen, positionPill]);
+  }, [location.pathname, sidebarCollapsed, sidebarOpen, sections, positionPill]);
   useEffect(() => {
     const nav = navScrollRef.current;
     if (!nav || typeof ResizeObserver === 'undefined') return;
@@ -308,13 +383,15 @@ export function Sidebar() {
           channel consumers read is html[data-sidebar-collapsed],
           written by the useLayoutEffect above; this attr had zero
           readers.) */}
-      <nav ref={asideRef} className={cls} id="app-primary-navigation" aria-label="القائمة الرئيسية">
+      <nav ref={asideRef} className={cls} id="app-primary-navigation"
+        aria-label={drawerBand && sections ? 'كل الأقسام' : 'القائمة الرئيسية'}
+        aria-hidden={(drawerBand && !sidebarOpen) || paletteAbove || undefined}>
         <div className="sidebar-brand">
           <div className="sidebar-brand-mark">
             <Logo variant="mark" size={24} />
           </div>
           <div className="sidebar-brand-text">
-            <div className="sidebar-brand-name">أُلارا</div>
+            <div className="sidebar-brand-name">{drawerBand && sections ? 'كل الأقسام' : 'أُلارا'}</div>
             <div className="sidebar-brand-sub">{roleLabel}</div>
           </div>
           {/* Desktop: collapse / expand */}
@@ -332,13 +409,35 @@ export function Sidebar() {
             ref={closeBtnRef}
             type="button"
             className="sidebar-mobile-close"
-            onClick={closeSidebar}
+            onClick={dismissDrawer}
             aria-label="إغلاق القائمة"
             title="إغلاق"
           >
             <Icon icon={X} size={18} />
           </button>
         </div>
+
+        {drawerBand && (
+          <div className="sidebar-launcher-actions">
+            {sections ? (
+              <button type="button" className="sidebar-launcher-action" onClick={() => setSections(false)} aria-label="الرجوع إلى القائمة">
+                <Icon icon={ArrowRight} size={16} /> رجوع
+              </button>
+            ) : (
+              <button type="button" className="sidebar-launcher-action" ref={allSectionsRef} onClick={() => {
+                rootScroll.current = navScrollRef.current?.scrollTop ?? 0;
+                setSections(true);
+              }}>
+                <Icon icon={Grid2X2} size={16} /> كل الأقسام
+              </button>
+            )}
+            {onOpenDrawerPalette && (
+              <button type="button" className="sidebar-launcher-action" ref={drawerSearchRef} onClick={() => onOpenDrawerPalette(navigateFromDrawer, afterDrawerClose)} aria-haspopup="dialog">
+                <Icon icon={Search} size={16} /> البحث والأوامر
+              </button>
+            )}
+          </div>
+        )}
 
         {/* 4-A2 P1-2: the nav groups live in their own .sidebar-nav
             scroller so the footer below stays PINNED — the whole
@@ -361,8 +460,8 @@ export function Sidebar() {
                desktop ICON-RAIL preference, which DEFAULTS to true —
                so a fresh user never saw the accordion in the drawer
                and the re-cut had no effect (measured 1841px). */
-            const accordion = g.collapsed === true && (drawerBand || !sidebarCollapsed);
-            const groupOpen = groupOverrides[g.label] ?? (!accordion || isGroupActive(g));
+            const accordion = g.collapsed === true && (drawerBand ? !sections : !sidebarCollapsed);
+            const groupOpen = drawerBand && sections ? true : groupOverrides[g.label] ?? (!accordion || isGroupActive(g));
             return (
             <div
               className="nav-group"
@@ -434,18 +533,12 @@ export function Sidebar() {
                   <NavLink
                     key={item.to}
                     to={item.to}
-                    /* r183-B7 (overlay history): while the drawer is
-                       open, a nav click lands on the drawer's own
-                       marker history entry — REPLACE it instead of
-                       pushing above it, so the entry is consumed by
-                       the navigation itself and browser Back returns
-                       to the pre-drawer page (no stranded marker, no
-                       dead back press). The desktop sidebar keeps
-                       normal pushes (sidebarOpen is false there — the
-                       ghost-drawer effect guarantees it). */
-                    replace={sidebarOpen}
                     className={({ isActive }) => `nav-item${isActive ? ' on' : ''}`}
-                    onClick={closeSidebar}
+                    onClick={(event) => {
+                      if (!sidebarOpen || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                      event.preventDefault();
+                      navigateFromDrawer(item.to);
+                    }}
                     /* Collapsed rail a11y (axe link-name, serious): the
                        visible .nav-label is display:none when collapsed and
                        the portaled Tooltip only wires aria-describedby —
@@ -480,7 +573,7 @@ export function Sidebar() {
                    renders a fragment (no wrapper DOM), so the NavLink stays
                    a direct .nav-group child and the v16 drawer :nth-child
                    stagger keeps matching. */
-                return sidebarCollapsed ? (
+                return sidebarCollapsed && !drawerBand ? (
                   <Tooltip key={`tip-${item.to}`} content={item.label}>
                     {link}
                   </Tooltip>
@@ -546,7 +639,10 @@ export function Sidebar() {
           <button
             type="button"
             className="sidebar-tour-trigger"
-            onClick={() => startOnboarding({ replay: true })}
+            onClick={() => {
+              if (drawerBand) afterDrawerClose(() => startOnboarding({ replay: true }));
+              else startOnboarding({ replay: true });
+            }}
             title="إعادة عرض الجولة"
             aria-label="إعادة عرض الجولة"
           >
@@ -559,7 +655,7 @@ export function Sidebar() {
 
       <div
         className={`sidebar-backdrop${sidebarOpen ? ' show' : ''}`}
-        onClick={closeSidebar}
+        onClick={dismissDrawer}
         aria-hidden
       />
     </>

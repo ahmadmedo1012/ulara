@@ -585,7 +585,11 @@ interface PaletteAction {
   run: () => void;
 }
 
-export function CommandPaletteBody({ onClose }: { onClose: () => void }) {
+export function CommandPaletteBody({ onClose, onDrawerNavigate, onDrawerAction }: {
+  onClose: () => void;
+  onDrawerNavigate?: (href: string) => void;
+  onDrawerAction?: (action: () => void) => void;
+}) {
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
   const [activeIdx, setActiveIdx] = useState(0);
@@ -624,6 +628,10 @@ export function CommandPaletteBody({ onClose }: { onClose: () => void }) {
   const results = data ?? null;
 
   const goTo = (href: string) => {
+    if (onDrawerNavigate) {
+      onDrawerNavigate(href);
+      return;
+    }
     onClose();
     /* r183-B7 (overlay history, A4 finding 2): the open palette owns a
        marker history entry (overlayStack pushes one per blocking
@@ -677,13 +685,16 @@ export function CommandPaletteBody({ onClose }: { onClose: () => void }) {
       icon: MessageSquarePlus,
       run: () => {
         pushRecent('action:feedback');
-        onClose();
-        window.setTimeout(() => openFeedback(), 120);
+        if (onDrawerAction) onDrawerAction(openFeedback);
+        else {
+          onClose();
+          window.setTimeout(() => openFeedback(), 120);
+        }
       },
     };
     return [...navItems, theme, feedback];
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- goTo closes over navigate only
-  }, [role, resolvedTheme, setThemeMode, onClose, navigate, pushRecent]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- goTo changes with the navigation callbacks above
+  }, [role, resolvedTheme, setThemeMode, onClose, navigate, onDrawerNavigate, onDrawerAction, pushRecent]);
 
   /* 5-D3 (A10 P3-5): the recents — persisted ids resolved against THIS
    * role's action list; a stale id (another role's route, a renamed

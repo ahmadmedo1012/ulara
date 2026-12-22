@@ -1,4 +1,5 @@
-import { useMemo, useState, useRef } from 'react';
+import { useRoleDrawerBand } from './useRoleDrawerBand';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { Menu, MessageSquarePlus, LogOut, User as UserIcon, Sun, Moon, Search, Building2, Sparkles, Home, ChevronLeft, Rows3, AlignJustify } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../Icon';
@@ -241,6 +242,7 @@ function InstitutionChip() {
 }
 
 export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
+  const drawerBand = useRoleDrawerBand();
   const toggle = useUiStore((s) => s.toggleSidebar);
   // 15-g P2-7: the burger must REFLECT the drawer state — an
   // always-«فتح» label hid the open/closed state from screen readers.
@@ -278,6 +280,7 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
    * the trigger that owns it (aria-expanded never lies); the menu
    * itself owns Esc/Tab/focus-return via useFocusTrap. */
   const [fsmOpen, setFsmOpen] = useState(false);
+  useEffect(() => { if (drawerBand) setFsmOpen(false); }, [drawerBand]);
   /* r404 W1: the density register — boots from localStorage once per
    * topbar mount; the toggle flips html[data-density] + persists. */
   const [density, setDensity] = useState<Density>(() => initDensity());
@@ -393,13 +396,8 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
       <GlobalSearch onOpenCommandPalette={onOpenCommandPalette} />
 
       <div className="topbar-actions">
-        {/* r420 P4: the full-screen menu trigger — visible at every
-            width (the word folds away ≤920px in fullscreen-menu.css,
-            where the drawer is already available). It AUGMENTS the
-            sidebar/drawer: same NAV_BY_ROLE routes, whole-viewport
-            grouped index. aria-controls carries the dialog id only
-            while open, so the attribute never points at nothing. */}
-        {role && (
+        {/* Mobile gets the same coverage from the drawer's All Sections. */}
+        {role && !drawerBand && (
           <button
             type="button"
             className="btn ghost sm topbar-fsm-trigger"
@@ -585,7 +583,7 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
           same NAV_BY_ROLE the sidebar renders; the context line is
           the role's canonical label. Rendered only for a signed-in
           role (the trigger above carries the same gate). */}
-      {role && (
+      {role && !drawerBand && (
         <FullScreenMenu
           open={fsmOpen}
           onClose={() => setFsmOpen(false)}

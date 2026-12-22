@@ -1,0 +1,27 @@
+/* Authenticated mobile drawer only. Desktop and public chrome keep their own controls. */
+@media (max-width: 920px) {
+  .has-shell .sidebar-launcher-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: none;
+    gap: var(--sp-1);
+    margin-block: var(--sp-1);
+    padding-inline: var(--sp-2);
+  }
+  .has-shell .sidebar-launcher-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-1);
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    border: 1px solid var(--app-rail-line);
+    background: var(--app-rail);
+    color: var(--app-rail-ink);
+    padding-inline: var(--sp-1);
+    font: inherit;
+  }
+  .cmd-palette-overlay[data-over-role-drawer] {
+    z-index: calc(var(--z-menu-drawer) + 1);
+  }
+}

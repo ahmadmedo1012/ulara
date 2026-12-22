@@ -49,8 +49,11 @@ import '../../styles/notifications.css';
 // Shared data surfaces keep their proportions; app-shell owns the chrome.
 import '../../styles/landing/r369-app.css';
 import '../../styles/shell/app-shell.css';
+import './mobile-role-launcher.css';
 import { SheetFrame } from './SheetFrame';
 import { Sidebar } from './Sidebar';
+import { useRoleDrawerBand } from './useRoleDrawerBand';
+import { useUiStore } from '../../stores/ui.store';
 import { Topbar } from './Topbar';
 /* R359 (A3) — the live coordinate readout (the sheet-grammar's mono
  * scroll instrument at the sheet's corner). */
@@ -468,6 +471,9 @@ export function AppShell({ children }: { children?: ReactNode }) {
      old ⌘K binding honored (11-e P1-6), now owned in exactly one
      place so the two listeners can never fight over a press. */
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [drawerPalette, setDrawerPalette] = useState<{ navigate: (href: string) => void; afterClose: (action: () => void) => void } | null>(null);
+  const drawerBand = useRoleDrawerBand();
+  const drawerOpen = useUiStore((s) => s.sidebarOpen);
   /* 5-B5 (A4 P2-3): every open remounts the body fresh — the palette's
      delayed unmount kept the previous instance (and its query) alive
      through the exit window, so reopening within it resurrected the
@@ -475,6 +481,12 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const [paletteSeq, setPaletteSeq] = useState(0);
   const closePalette = () => setPaletteOpen(false);
   const openPalette = () => {
+    setDrawerPalette(null);
+    setPaletteSeq((s) => s + 1);
+    setPaletteOpen(true);
+  };
+  const openDrawerPalette = (navigate: (href: string) => void, afterClose: (action: () => void) => void) => {
+    setDrawerPalette({ navigate, afterClose });
     setPaletteSeq((s) => s + 1);
     setPaletteOpen(true);
   };
@@ -501,6 +513,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
         return;
       }
       if (!overlayStack.isEmpty()) return; // another layer owns the screen
+      setDrawerPalette(null);
       setPaletteSeq((s) => s + 1); // fresh body per open (5-B5)
       setPaletteOpen(true);
     };
@@ -527,8 +540,10 @@ export function AppShell({ children }: { children?: ReactNode }) {
             numbered section index on long pages. Reads `.content`; the
             chip rides above the phone dock (shell variant). */}
         <ScrollSpine variant="shell" mode="scroll" targetRef={contentRef} />
-        <Sidebar />
-        <main className="main" id="main" tabIndex={-1}>
+        <Sidebar paletteAbove={paletteOpen && drawerPalette !== null} onOpenDrawerPalette={openDrawerPalette} />
+        <main className="main" id="main" tabIndex={-1}
+          aria-hidden={(drawerBand && drawerOpen) || undefined}
+          ref={node => { if (node) node.inert = drawerBand && drawerOpen; }}>
           {/* r378 WP1: ScrollProgress retired — the ScrollSpine above
               owns the progress line for the .content scroller (one
               rAF-throttled listener, DOM-direct fill). */}
@@ -580,8 +595,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
         <Suspense fallback={null}>
           <FeedbackWidget />
         </Suspense>
-        <CommandPalette open={paletteOpen} onClose={closePalette} ariaLabel="لوحة الأوامر والبحث">
-          <CommandPaletteBody key={paletteSeq} onClose={closePalette} />
+        <CommandPalette open={paletteOpen} onClose={closePalette} ariaLabel="لوحة الأوامر والبحث" overRoleDrawer={drawerPalette !== null}>
+          <CommandPaletteBody key={paletteSeq} onClose={closePalette} onDrawerNavigate={drawerPalette?.navigate} onDrawerAction={drawerPalette?.afterClose} />
         </CommandPalette>
       </div>
     </>

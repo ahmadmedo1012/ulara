@@ -37,6 +37,8 @@ interface CommandPaletteProps {
   /** Accessible name; required by ARIA. */
   ariaLabel: string;
   children: ReactNode;
+  /** The mobile role drawer keeps its own seat behind this palette. */
+  overRoleDrawer?: boolean;
 }
 
 export function CommandPalette({
@@ -46,6 +48,7 @@ export function CommandPalette({
   closeOnEscape = true,
   ariaLabel,
   children,
+  overRoleDrawer = false,
 }: CommandPaletteProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   // Exit window: keep the portal mounted while the CSS exit animations
@@ -60,6 +63,9 @@ export function CommandPalette({
   return createPortal(
     <div
       className="cmd-palette-overlay"
+      data-over-role-drawer={overRoleDrawer || undefined}
+      ref={node => { if (node) node.inert = overRoleDrawer && !open; }}
+      aria-hidden={(overRoleDrawer && !open) || undefined}
       data-closing={!open ? 'true' : undefined}
       onClick={(e) => {
         if (!closeOnOverlayClick) return;
