@@ -357,3 +357,36 @@
   color: var(--text-secondary);
 }
 .cal-day-kindmix .cal-dot { margin-inline-end: var(--sp-1); }
+
+@layer pages {
+  .cal-month-scroll-hint { display: none; }
+
+  @media (max-width: 640px) {
+    .cal-month-seat { container: cal-month / inline-size; }
+    .cal-month-scroll {
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .cal-month-columns {
+      /* Seven touch tracks plus an inline gutter for edge focus rings. */
+      min-inline-size: calc(7 * var(--w-touch) + 2 * var(--sp-1));
+      padding-inline: var(--sp-1);
+    }
+    .cal-month-columns :is(.cal-dow-row, .cal-grid, .cal-grid-skel) {
+      grid-template-columns: repeat(7, minmax(var(--w-touch), 1fr));
+    }
+    .cal-month-columns .cal-grid { overflow: visible; }
+    .cal-month-columns .cal-cell { scroll-margin-inline: var(--sp-1); }
+
+    /* 7 × 44px + 2 × 4px. Container queries cannot read custom properties. */
+    @container cal-month (width < 316px) {
+      .cal-month-scroll-hint {
+        display: block;
+        margin: 0;
+        padding: var(--sp-1) var(--sp-3);
+        font-size: var(--fs-sm);
+        color: var(--text-muted);
+      }
+    }
+  }
+}

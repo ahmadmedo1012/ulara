@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type FocusEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CalendarDays, ChevronLeft, ChevronRight, ListTree, LayoutGrid, Columns3,
@@ -178,24 +178,47 @@ function selectedDayLabel(key: string): string {
   return `${dow} · ${md}`;
 }
 
-/* r299 (final C) → R359: shape-matched pending mirror — the settled
- * page is a pattern header + the framed month sheet; the skeleton
- * holds the weekday row + a 7×6 cell grid of the same footprint inside
- * the same frame (the section head carries the month title — view
- * state, no payload needed). Skeleton cells reuse .cal-cell geometry
- * (aria-hidden). */
+/* Chromium can leave a focused date only partly visible in an overflow
+ * rail. Reveal the complete date and its focus ring without scrolling the
+ * page (or moving the rail on pointer focus). */
+function revealFocusedCalendarDate(event: FocusEvent<HTMLDivElement>) {
+  const rail = event.currentTarget;
+  const date = event.target;
+  if (!date.classList.contains('cal-cell') || !date.matches(':focus-visible') || rail.scrollWidth <= rail.clientWidth) return;
+  const outer = rail.getBoundingClientRect();
+  const inner = date.getBoundingClientRect();
+  const style = getComputedStyle(date);
+  const left = inner.left - parseFloat(style.scrollMarginLeft);
+  const right = inner.right + parseFloat(style.scrollMarginRight);
+  if (left < outer.left) rail.scrollLeft += left - outer.left;
+  else if (right > outer.right) rail.scrollLeft += right - outer.right;
+}
+
+/* The weekday headings and their dates must scroll together in RTL when
+ * the seven touch targets do not fit. Toolbar and day details stay put. */
+function CalendarMonthColumns({ children, pending = false }: { children: ReactNode; pending?: boolean }) {
+  return (
+    <div className="cal-month-seat">
+      {!pending && <p className="cal-month-scroll-hint">مرّر أفقياً لعرض بقية أيام الأسبوع</p>}
+      <div className="cal-month-scroll" onFocus={pending ? undefined : revealFocusedCalendarDate}>
+        <div className="cal-month-columns">
+          <div className="cal-dow-row" aria-hidden>
+            {WEEKDAY_NAMES_AR.map((name) => (
+              <span key={name} className="cal-dow">{pending ? <Skeleton width={28} height={11} /> : name}</span>
+            ))}
+          </div>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* r299 (final C): match the settled month's footprint without mounting
+ * the interactive .cal-grid or date buttons while data is loading. */
 function CalendarSkeleton() {
   return (
-    <>
-      <div className="cal-dow-row">
-        {WEEKDAY_NAMES_AR.map((name) => (
-          <span key={name} className="cal-dow"><Skeleton width={28} height={11} /></span>
-        ))}
-      </div>
-      {/* .cal-grid-skel — deliberately NOT .cal-grid: the pending
-          mirror holds the month's footprint without ever being the
-          interactive grid (the unit pin "no .cal-grid while loading"
-          keeps meaning exactly that). */}
+    <CalendarMonthColumns pending>
       <div className="cal-grid-skel" aria-hidden>
         {Array.from({ length: 42 }).map((_, i) => (
           <span key={i} className="cal-cell-skel">
@@ -203,7 +226,7 @@ function CalendarSkeleton() {
           </span>
         ))}
       </div>
-    </>
+    </CalendarMonthColumns>
   );
 }
 
@@ -683,14 +706,7 @@ export default function StudentCalendarPage() {
           )}
         </div>
 
-        {/* Weekday header — Sunday-first (WEEKDAY_NAMES_AR contract:
-            dayOfWeek 0 = Sunday), flowing RTL so Sunday sits inline-start. */}
-        <div className="cal-dow-row" aria-hidden>
-          {WEEKDAY_NAMES_AR.map((name) => (
-            <span key={name} className="cal-dow">{name}</span>
-          ))}
-        </div>
-
+        <CalendarMonthColumns>
         {/* The 42-cell month grid. Cells are buttons (select a day);
             the day's events render in the detail list below and are
             the actual navigation affordances.
@@ -736,6 +752,7 @@ export default function StudentCalendarPage() {
             );
           })}
         </div>
+        </CalendarMonthColumns>
 
         {/* The selected day's events — every row is a link to the
             event's source page (course / exam taker / broadcast). */}
