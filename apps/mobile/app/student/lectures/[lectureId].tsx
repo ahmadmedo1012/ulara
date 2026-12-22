@@ -62,7 +62,7 @@ import { learningApi } from "@/api/learning";
 import type { CheckpointAnswerFeedback, Lecture, LectureCheckpoint } from "@/api/types";
 import { useSession } from "@/auth/session";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
-import { themeFor, usePalette, useStatusTones } from "@/design/theme";
+import { usePalette, useStatusTones } from "@/design/theme";
 import { sp, touchFloor } from "@/design/tokens";
 import { AppStatusBar } from "@/design/statusbar";
 import { Screen, SectionBar } from "@/components/ui/screen";
@@ -81,6 +81,7 @@ import { humanizeError } from "@/lib/errors";
 import { arabicIndic, latn, sizeLabel, useNumerals, type NumeralsPreference } from "@/lib/format";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { AR_CHOICE_LETTERS, countAr } from "@/features/student/more";
+import { lectureStagePaint as stage } from "@/features/student/lecture-stage-paint";
 import {
   ScrollBody,
   cueClock,
@@ -1132,10 +1133,9 @@ const CHROME_HIDE_MS = 3200;
 const DOUBLE_TAP_MS = 320;
 
 /**
- * The stage chrome always paints light-on-ink (the letterboxed video is
- * dark in BOTH themes), so it reads the FIXED light-theme token pair
- * (ink = .text, glyph = .primaryFg) instead of the user's theme — the
- * play/pause accent stays the theme accent (the ONE orange).
+ * The stage always pairs paper ink with a Petrol scrim over video,
+ * regardless of app theme. The primary play/pause action keeps the
+ * app's Lime accent and its paired Petrol foreground.
  */
 function VideoStage({
   player,
@@ -1159,8 +1159,6 @@ function VideoStage({
   const p = usePalette();
   const reduced = useReduceMotion();
   const { formatNumber: fmt, numerals } = useNumerals();
-  /* Fixed on-ink pair (light theme tokens — see the docblock above). */
-  const stage = themeFor("light").palette;
 
   /* Local 4Hz mirrors — the parent keeps its 1Hz currentSec; this subtree
    * re-renders alone, never the whole screen (audit §2 leaf-isolation). */
@@ -1294,17 +1292,17 @@ function VideoStage({
     >
       {/* Ripple feedback (each half) */}
       <View style={[styles.rippleHalf, { left: 0 }]} pointerEvents="none">
-        <Animated.View style={[styles.ripple, rippleStartStyle, { backgroundColor: stage.text }]}>
-          <RotateCcw size={26} color={stage.primaryFg} />
-          <T variant="sm" weight="bold" style={{ color: stage.primaryFg }}>
+        <Animated.View style={[styles.ripple, rippleStartStyle, { backgroundColor: stage.background }]}>
+          <RotateCcw size={26} color={stage.foreground} />
+          <T variant="sm" weight="bold" style={{ color: stage.foreground }}>
             {`${fmt(10)} ثوانٍ`}
           </T>
         </Animated.View>
       </View>
       <View style={[styles.rippleHalf, { right: 0 }]} pointerEvents="none">
-        <Animated.View style={[styles.ripple, rippleEndStyle, { backgroundColor: stage.text }]}>
-          <RotateCw size={26} color={stage.primaryFg} />
-          <T variant="sm" weight="bold" style={{ color: stage.primaryFg }}>
+        <Animated.View style={[styles.ripple, rippleEndStyle, { backgroundColor: stage.background }]}>
+          <RotateCw size={26} color={stage.foreground} />
+          <T variant="sm" weight="bold" style={{ color: stage.foreground }}>
             {`${fmt(10)} ثوانٍ`}
           </T>
         </Animated.View>
@@ -1322,8 +1320,8 @@ function VideoStage({
       {/* Captions overlay (from the VTT transcript) */}
       {activeCue ? (
         <View pointerEvents="none" style={styles.captionsSeat}>
-          <View style={[styles.captionsBox, { backgroundColor: stage.text }]}>
-            <T variant="sm" style={{ color: stage.primaryFg }} align="center">
+          <View style={[styles.captionsBox, { backgroundColor: stage.background }]}>
+            <T variant="sm" style={{ color: stage.foreground }} align="center">
               {activeCue.text}
             </T>
           </View>
@@ -1333,11 +1331,11 @@ function VideoStage({
       {/* The controls chrome */}
       <Animated.View pointerEvents={chromeVisible ? "auto" : "none"} style={[styles.chrome, chromeStyle]}>
         {/* scrim + content stacked (opacity on the scrim only) */}
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: stage.text, opacity: 0.82 }]} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: stage.background, opacity: stage.scrimOpacity }]} />
         <View style={{ gap: sp[6], paddingTop: sp[8] }}>
           {/* clock row + seek bar */}
           <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10], paddingHorizontal: sp[12] }}>
-            <T variant="sm" style={{ color: stage.primaryFg }} accessibilityLabel="الوقت الحالي">
+            <T variant="sm" style={{ color: stage.foreground }} accessibilityLabel="الوقت الحالي">
               {playerClock(posSec, numerals)}
             </T>
             <SeekBar
@@ -1345,11 +1343,9 @@ function VideoStage({
               durationSec={dur}
               bufferedSec={bufferedSec}
               posSec={posSec}
-              ink={stage.text}
-              glyph={stage.primaryFg}
               onScrubEnd={pokeChrome}
             />
-            <T variant="sm" style={{ color: stage.primaryFg }} accessibilityLabel="الوقت المتبقي">
+            <T variant="sm" style={{ color: stage.foreground }} accessibilityLabel="الوقت المتبقي">
               {remainingClock(posSec, dur, numerals)}
             </T>
           </View>
@@ -1362,9 +1358,9 @@ function VideoStage({
               hitSlop={8}
               style={styles.chip}
             >
-              <RotateCcw size={20} color={stage.primaryFg} />
+              <RotateCcw size={20} color={stage.foreground} />
             </PressableScale>
-            {/* THE one orange — the primary control */}
+            {/* The Lime play/pause control stays distinct. */}
             <PressableScale
               accessibilityRole="button"
               accessibilityLabel={playing ? "إيقاف مؤقت" : "تشغيل"}
@@ -1385,7 +1381,7 @@ function VideoStage({
               hitSlop={8}
               style={styles.chip}
             >
-              <RotateCw size={20} color={stage.primaryFg} />
+              <RotateCw size={20} color={stage.foreground} />
             </PressableScale>
             <View style={{ flex: 1 }} />
             <PressableScale
@@ -1395,7 +1391,7 @@ function VideoStage({
               hitSlop={8}
               style={styles.chip}
             >
-              <T variant="sm" weight="bold" style={{ color: stage.primaryFg }}>
+              <T variant="sm" weight="bold" style={{ color: stage.foreground }}>
                 {rateLabel}
               </T>
             </PressableScale>
@@ -1408,7 +1404,7 @@ function VideoStage({
                 hitSlop={8}
                 style={[styles.chip, captionsOn ? { borderBottomWidth: 2, borderBottomColor: p.accent } : null]}
               >
-                <Captions size={20} color={stage.primaryFg} />
+                <Captions size={20} color={stage.foreground} />
               </PressableScale>
             ) : null}
             <PressableScale
@@ -1418,7 +1414,7 @@ function VideoStage({
               hitSlop={8}
               style={styles.chip}
             >
-              <Maximize size={20} color={stage.primaryFg} />
+              <Maximize size={20} color={stage.foreground} />
             </PressableScale>
           </View>
         </View>
@@ -1437,16 +1433,12 @@ function SeekBar({
   durationSec,
   bufferedSec,
   posSec,
-  ink,
-  glyph,
   onScrubEnd,
 }: {
   player: VideoPlayer;
   durationSec: number;
   bufferedSec: number;
   posSec: number;
-  ink: string;
-  glyph: string;
   onScrubEnd: () => void;
 }) {
   const widthRef = useRef(0);
@@ -1513,7 +1505,7 @@ function SeekBar({
       ]}
       style={{ flex: 1, height: touchFloor, justifyContent: "center" }}
     >
-      <View style={{ height: 4, backgroundColor: ink, opacity: 0.35 }} />
+      <View style={{ height: 4, backgroundColor: stage.foreground, opacity: stage.trackOpacity }} />
       <View
         style={{
           position: "absolute",
@@ -1521,8 +1513,8 @@ function SeekBar({
           top: 20,
           height: 4,
           width: `${buffered * 100}%`,
-          backgroundColor: glyph,
-          opacity: 0.45,
+          backgroundColor: stage.foreground,
+          opacity: stage.bufferOpacity,
         }}
       />
       <View
@@ -1532,8 +1524,8 @@ function SeekBar({
           top: 20,
           height: 4,
           width: `${played * 100}%`,
-          backgroundColor: glyph,
-          opacity: 0.95,
+          backgroundColor: stage.foreground,
+          opacity: stage.playedOpacity,
         }}
       />
       <View
@@ -1545,7 +1537,7 @@ function SeekBar({
           width: 14,
           height: 14,
           borderRadius: 7,
-          backgroundColor: glyph,
+          backgroundColor: stage.foreground,
         }}
       />
     </View>
