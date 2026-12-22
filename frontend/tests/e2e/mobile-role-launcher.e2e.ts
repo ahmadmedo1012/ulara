@@ -171,6 +171,13 @@ test.describe('student nested launcher', () => {
     await page.goBack();
     await expect(page).toHaveURL(/\/student\/dashboard$/);
     await expect.poll(() => marker(page)).toBe(null);
+    await page.goForward();
+    await expect(page).toHaveURL(new RegExp(`${schedule}$`));
+    await expect.poll(() => marker(page)).toBe(null);
+    await expect(page.getByRole('dialog', { name: paletteName })).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/student\/dashboard$/);
+    await expect.poll(() => marker(page)).toBe(null);
     const { search } = await stack(page);
     await search.press('Enter');
     const palette = page.getByRole('dialog', { name: paletteName });
@@ -179,6 +186,13 @@ test.describe('student nested launcher', () => {
     await palette.getByRole('option', { name: 'الجدول الدراسي', exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${schedule}$`));
     await expect.poll(() => marker(page)).toBe(null);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/student\/dashboard$/);
+    await expect.poll(() => marker(page)).toBe(null);
+    await page.goForward();
+    await expect(page).toHaveURL(new RegExp(`${schedule}$`));
+    await expect.poll(() => marker(page)).toBe(null);
+    await expect(page.getByRole('dialog', { name: paletteName })).toHaveCount(0);
     await page.goBack();
     await expect(page).toHaveURL(/\/student\/dashboard$/);
     await expect.poll(() => marker(page)).toBe(null);
@@ -233,6 +247,8 @@ test.describe('student nested launcher', () => {
     await expect.poll(() => marker(page)).toBe(null);
   });
   test('resize out of nested palette does not leave a ghost drawer or change desktop controls', async ({ page }) => {
+    const prior = NAV_BY_ROLE.STUDENT.flatMap(g => g.items).find(item => item.label === 'الجدول الدراسي')!.to;
+    await page.goto(prior);
     const { search } = await stack(page);
     await search.press('Enter');
     await expect(page.getByRole('dialog', { name: paletteName }).getByRole('combobox')).toBeFocused();
@@ -250,6 +266,50 @@ test.describe('student nested launcher', () => {
     await expect(banner.getByRole('button', { name: openName, exact: true })).toBeVisible();
     await expect(page.getByRole('navigation', { name: mainNav, exact: true })).toHaveCount(0);
     await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`${prior}$`));
+    await expect.poll(() => marker(page)).toBe(null);
+    await page.goForward();
+    await expect(page).toHaveURL(/\/student\/dashboard$/);
+    await expect.poll(() => marker(page)).toBe(null);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: mainNav, exact: true })).toHaveCount(0);
+  });
+  test('real browser Back closes the index during nested palette exit', async ({ page }, info) => {
+    const { launcher, all, search, index } = await stack(page);
+    const indexMarker = await marker(page);
+    expect(indexMarker).not.toBe(null);
+    await search.press('Enter');
+    const palette = page.getByRole('dialog', { name: paletteName });
+    await expect(palette.getByRole('combobox')).toBeFocused();
+    const paletteMarker = await marker(page);
+    expect(paletteMarker).not.toBe(indexMarker);
+    // The Escape-triggered marker consume is a real browser pop. Observe
+    // that exact pop and invoke native Back in the same handler turn.
+    // No timer, transient style override or delay before the second Back.
+    await page.evaluate(({ indexMarker }) => {
+      const root = document.documentElement;
+      const onPop = (evt: PopStateEvent) => {
+        if (evt.state?.ularaOverlay !== indexMarker) return;
+        window.removeEventListener('popstate', onPop);
+        const fading = document.querySelector<HTMLElement>('.cmd-palette-overlay[data-closing]');
+        root.dataset.exitBackProof = JSON.stringify({ mounted: !!fading, inert: fading?.inert,
+          hidden: fading?.getAttribute('aria-hidden'), focus: document.activeElement?.textContent?.trim() });
+        window.history.back();
+      };
+      window.addEventListener('popstate', onPop);
+    }, { indexMarker });
+    await page.keyboard.press('Escape');
+    await expect(all).toBeFocused();
+    const proof = JSON.parse(await page.locator('html').getAttribute('data-exit-back-proof') || '{}');
+    expect(proof).toMatchObject({ mounted: true, inert: true, hidden: 'true', focus: searchName });
+    expect(await marker(page)).not.toBe(indexMarker);
+    await expect(index).toHaveCount(0);
+    await expect(palette).toHaveCount(0);
+    await page.goBack();
+    await expect(launcher).toBeFocused();
+    await expect.poll(() => marker(page)).toBe(null);
+    await info.attach('back-during-palette-exit', { body: JSON.stringify(proof), contentType: 'application/json' });
   });
 });
 
