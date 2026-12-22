@@ -173,3 +173,113 @@ test(`641×244: native ${type} choice, ${wrapped ? 'wrapped' : 'one line'}, ${fa
   }
 });
 }
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`641×244 ${theme}: failure arriving between answer focus and paint gives placement to the warning seam`, async ({ page }, info) => {
+    const template = MY_EXAMS[0]!.id;
+    await page.setViewportSize({ width: 641, height: 244 });
+    await page.addInitScript(json => localStorage.setItem('ulara-theme', json), themeStorageJson(theme));
+    let releaseSave!: () => void;
+    const pendingSave = new Promise<void>(resolve => { releaseSave = resolve; });
+    let sawSave!: () => void;
+    const saveStarted = new Promise<void>(resolve => { sawSave = resolve; });
+    await installStatefulApi(page, [{
+      method: 'POST', pattern: `**/api/v1/exams/templates/${template}/start`,
+      fulfill: ({ route }) => statefulOk(route, {
+        attemptId: 'late-warning-seam', durationMin: 15,
+        expiresAt: new Date(Date.parse(FIXED_NOW_ISO) + 900_000).toISOString(),
+        title: 'اختبار قصير وعنوان طويل في نمط الهاتف',
+        questions: Array.from({ length: 8 }, (_, i) => ({ id: `q${i + 1}`,
+          type: i === 7 ? 'MCQ' : 'SHORT', prompt: `نص السؤال ${i + 1} المقروء`,
+          choices: i === 7 ? ['الاختيار الأول', 'الاختيار الثاني'] : null, points: 5 })),
+      }),
+    }, {
+      method: 'POST', pattern: '**/api/v1/exams/attempts/late-warning-seam/answer',
+      fulfill: async ({ route }) => {
+        sawSave();
+        await pendingSave;
+        return route.fulfill({ status: 500, json: { message: 'fixture save failure' } });
+      },
+    }]);
+    try {
+      await page.goto(`/student/online-exams/${template}`);
+      await page.getByRole('button', { name: 'بدء الاختبار' }).click();
+      const map = page.getByRole('navigation', { name: 'خريطة الأسئلة' });
+      const q1 = page.locator('#exam-q-q1 textarea');
+      await q1.fill('مسودة لم تُحفظ بعد');
+      await q1.blur();
+      await saveStarted;
+      await map.getByRole('button', { name: /السؤال 1 من 8/ }).press('End');
+      const target = page.locator('#exam-q-q8');
+      const answer = target.getByRole('radio').first();
+      const paper = page.locator('.content');
+      await expect(target).toBeFocused();
+      await expect.poll(() => paper.evaluate(async el => {
+        const initial = el.scrollTop;
+        for (let i = 0; i < 8; i++) await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        return el.scrollTop === initial;
+      })).toBe(true);
+      const rail = page.locator('.oex-bar');
+      await expect(page.locator('.oex-save-warn')).toHaveCount(0);
+      await paper.evaluate(el => {
+        // Hold application rAF callbacks, not paint, network, React or
+        // the native Tab. This makes the real response ordering exact.
+        const raf = window.requestAnimationFrame.bind(window);
+        const cancel = window.cancelAnimationFrame.bind(window);
+        const pending = new Map<number, FrameRequestCallback>();
+        let seq = 0;
+        window.requestAnimationFrame = callback => { pending.set(--seq, callback); return seq; };
+        window.cancelAnimationFrame = id => { if (id < 0) pending.delete(id); else cancel(id); };
+        const original = el.scrollBy.bind(el);
+        const writes: object[] = [];
+        el.scrollBy = ((x?: number | ScrollToOptions, y?: number) => {
+          writes.push({ delta: typeof x === 'number' ? y : x?.top,
+            warning: !!el.querySelector('.oex-save-warn'),
+            compactChoice: !!el.querySelector('[data-oex-compact-choice]') });
+          el.setAttribute('data-test-focus-writes', JSON.stringify(writes));
+          if (typeof x === 'number') original(x, y ?? 0);
+          else original(x);
+        }) as Element['scrollBy'];
+        el.addEventListener('test-release-focus-frames', () => {
+          window.requestAnimationFrame = raf;
+          window.cancelAnimationFrame = cancel;
+          const resumed = new Map<number, number>();
+          for (const [id, callback] of pending) resumed.set(id, raf(callback));
+          window.cancelAnimationFrame = id => cancel(resumed.get(id) ?? id);
+        }, { once: true });
+      });
+      await page.keyboard.press('Tab');
+      await expect(answer).toBeFocused();
+      await expect(page.locator('.oex-save-warn')).toHaveCount(0);
+      await expect(paper).not.toHaveAttribute('data-test-focus-writes');
+      releaseSave();
+      await expect(page.locator('.oex-save-warn')).toHaveCount(1);
+      await expect.poll(() => rail.evaluate(el => getComputedStyle(el).getPropertyValue('--oex-focus-seam').trim())).toBe('1');
+      await expect(paper).not.toHaveAttribute('data-test-focus-writes');
+      await paper.dispatchEvent('test-release-focus-frames');
+      const row = target.locator('.oex-choice').first();
+      await expect(row).toHaveAttribute('data-oex-compact-choice', '');
+      const geometry = () => row.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        const gutter = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+        const top = document.querySelector('.oex-bar')!.getBoundingClientRect().bottom;
+        const bottom = document.querySelector('.oex-submit-bar')!.getBoundingClientRect().top;
+        return { row: [r.top, r.bottom], top, bottom, gutter, inBand: r.height >= 44 && gutter === 4 && r.top - gutter >= top - .5 && r.bottom + gutter <= bottom + .5 };
+      });
+      await expect.poll(async () => (await geometry()).inBand).toBe(true);
+      await paper.evaluate(async () => {
+        for (let i = 0; i < 10; i++) await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      });
+      const writes = JSON.parse(await paper.getAttribute('data-test-focus-writes') || '[]');
+      expect(writes).toEqual([{ delta: expect.any(Number), warning: true, compactChoice: true }]);
+      await expect(answer).toBeFocused();
+      await expect(map.getByRole('button', { name: /السؤال 8 من 8/ })).toHaveAttribute('aria-current', 'true');
+      await page.getByRole('button', { name: 'تسليم الاختبار' }).click({ trial: true });
+      await info.attach('late-warning-placement', { body: JSON.stringify({ writes, geometry: await geometry() }), contentType: 'application/json' });
+      await page.screenshot({ path: info.outputPath(`late-warning-${theme}.png`), animations: 'disabled' });
+    } finally {
+      releaseSave();
+    }
+  });
+}

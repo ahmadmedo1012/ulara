@@ -6,7 +6,7 @@ test.use({ e2eRole: 'STUDENT' });
 
 for (const viewport of [{ width: 740, height: 244 }, { width: 390, height: 844 }]) {
   for (const warning of [false, true]) {
-    test(`${viewport.width}×${viewport.height}: question jump owns current until a user scrolls (${warning ? 'failed save' : 'healthy'})`, async ({ page }) => {
+    test(`${viewport.width}×${viewport.height}: question jump owns current until a user scrolls (${warning ? 'failed save' : 'healthy'})`, async ({ page }, info) => {
       const template = MY_EXAMS[0]!.id;
       await page.setViewportSize(viewport);
       if (viewport.width === 390 && !warning) {
@@ -44,6 +44,30 @@ for (const viewport of [{ width: 740, height: 244 }, { width: 390, height: 844 }
         await answer.blur();
         await expect(page.locator('.oex-save-warn')).toBeVisible();
       }
+      const scrollport = page.locator('.content');
+      const warningSeam = warning && viewport.height === 244 && await page.locator('.oex-bar').evaluate(el => getComputedStyle(el).getPropertyValue('--oex-focus-seam').trim()) === '1';
+      let warningCaller: string | undefined;
+      if (warningSeam) {
+        // Calibrate the warning-only writer before any map jump can
+        // own placement. Setup puts Q1 just behind submit; no fixture
+        // movement is counted as part of the later native-Tab proof.
+        const q1 = page.locator('#exam-q-q1 textarea');
+        await q1.evaluate(el => {
+          const paper = el.closest<HTMLElement>('.content')!;
+          const submit = paper.querySelector('.oex-submit-bar')!.getBoundingClientRect().top;
+          paper.scrollTop += el.getBoundingClientRect().bottom - submit - 6;
+          const original = paper.scrollBy.bind(paper);
+          paper.scrollBy = ((...args: unknown[]) => {
+            paper.scrollBy = original;
+            paper.dataset.testWarningCaller = (new Error().stack ?? '').split('\n').find(line => line.includes('OnlineExamsPages'))?.trim() ?? '';
+            return Reflect.apply(original, paper, args);
+          }) as Element['scrollBy'];
+          el.focus({ preventScroll: true });
+        });
+        await expect(scrollport).toHaveAttribute('data-test-warning-caller', /OnlineExamsPages/);
+        warningCaller = (await scrollport.getAttribute('data-test-warning-caller'))!;
+        await q1.blur();
+      }
       await map.getByRole('button', { name: /السؤال 1 من 8/ }).press('End');
       await expect(lastQuestion).toBeFocused();
       await expect(lastDot).toHaveAttribute('aria-current', 'true');
@@ -53,7 +77,6 @@ for (const viewport of [{ width: 740, height: 244 }, { width: 390, height: 844 }
       await expect(page.getByRole('timer')).toHaveCount(1);
       // The jump itself (including a smooth scroll) may emit several
       // observation callbacks. Wait for the real viewport motion to settle.
-      const scrollport = page.locator('.content');
       await expect.poll(() => scrollport.evaluate(async el => {
         const start = el.scrollTop;
         for (let i = 0; i < 8; i++) await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
@@ -86,19 +109,68 @@ for (const viewport of [{ width: 740, height: 244 }, { width: 390, height: 844 }
         // compact jump's own paper placement again.
         await scrollport.evaluate(el => {
           const nativeScrollBy = el.scrollBy.bind(el);
-          el.dataset.testPlacementCalls = '0';
+          const calls: object[] = [];
+          el.dataset.testPlacementCalls = '[]';
           el.scrollBy = ((x?: number | ScrollToOptions, y?: number) => {
-            el.dataset.testPlacementCalls = String(Number(el.dataset.testPlacementCalls) + 1);
+            const field = document.activeElement!.getBoundingClientRect();
+            const top = document.querySelector('.oex-bar')!.getBoundingClientRect().bottom;
+            const bottom = document.querySelector('.oex-submit-bar')!.getBoundingClientRect().top;
+            const locate = () => {
+              const cards = [...el.querySelectorAll('.oex-q')].map(card => ({ id: card.id, rect: card.getBoundingClientRect() }));
+              const crossing = cards.filter(({ rect }) => rect.bottom > top && rect.top < bottom);
+              return (crossing.find(({ rect }) => rect.top >= top) ?? crossing[0])?.id;
+            };
+            const nativeOwner = locate();
+            const nativeScroll = el.scrollTop;
+            const caller = (new Error().stack ?? '').split('\n').find(line => line.includes('OnlineExamsPages'))?.trim();
             if (typeof x === 'number') nativeScrollBy(x, y ?? 0);
             else nativeScrollBy(x);
+            calls.push({ caller, delta: typeof x === 'number' ? y : x?.top, field: [field.top, field.bottom], top, bottom,
+              nativeScroll, placedScroll: el.scrollTop, nativeOwner, placedOwner: locate() });
+            el.dataset.testPlacementCalls = JSON.stringify(calls);
           }) as Element['scrollBy'];
         });
         await page.keyboard.press('Tab');
-        await expect(lastQuestion.locator('textarea')).toBeFocused();
+        const oldAnswer = lastQuestion.locator('textarea');
+        await expect(oldAnswer).toBeFocused();
         await scrollport.evaluate(async () => {
-          for (let i = 0; i < 8; i++) await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+          for (let i = 0; i < 12; i++) await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
         });
-        await expect(scrollport).toHaveAttribute('data-test-placement-calls', '0');
+        const calls = JSON.parse((await scrollport.getAttribute('data-test-placement-calls'))!);
+        if (!warningSeam) {
+          expect(calls).toEqual([]);
+        } else {
+          const final = await oldAnswer.evaluate(el => {
+            const r = el.getBoundingClientRect();
+            const style = getComputedStyle(el);
+            const gutter = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+            return { field: [r.top, r.bottom] as const, gutter,
+              top: document.querySelector('.oex-bar')!.getBoundingClientRect().bottom,
+              bottom: document.querySelector('.oex-submit-bar')!.getBoundingClientRect().top };
+          });
+          expect(final.gutter).toBe(4);
+          expect(final.field[0] - final.gutter).toBeGreaterThanOrEqual(final.top - .5);
+          expect(final.field[1] + final.gutter).toBeLessThanOrEqual(final.bottom + .5);
+          // Zero writes if already clear; otherwise exactly one write
+          // from the independently calibrated warning owner, moving
+          // only the measured clipping delta. No semantic re-selection
+          // from that write: the real native position already read Q8.
+          if (calls.length) {
+            expect(calls).toHaveLength(1);
+            const [c] = calls;
+            expect(c.caller).toBe(warningCaller);
+            const raw = c.field[0] < c.top + final.gutter ? c.field[0] - c.top - final.gutter
+              : Math.max(0, c.field[1] + final.gutter - c.bottom);
+            expect(raw).not.toBe(0);
+            expect(c.delta).toBe(raw < 0 ? Math.floor(raw) : Math.ceil(raw));
+            expect(c.placedScroll - c.nativeScroll).toBe(c.delta);
+            expect(c.nativeOwner).toBe('exam-q-q8');
+            expect(c.placedOwner).toBe(c.nativeOwner);
+          }
+          await expect(lastDot).toHaveAttribute('aria-current', 'true');
+          await expect(current).toHaveCount(1);
+          await info.attach('stale-handoff-warning', { body: JSON.stringify({ warningCaller, calls, final }), contentType: 'application/json' });
+        }
       }
     });
   }

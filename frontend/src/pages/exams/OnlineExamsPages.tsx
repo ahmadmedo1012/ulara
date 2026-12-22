@@ -1306,6 +1306,7 @@ export function ExamTakerPage() {
     cards.forEach((el) => io.observe(el));
     let frame = 0;
     let compactFocusFrame = 0;
+    const warningOwnsPlacement = () => rail && getComputedStyle(rail).getPropertyValue('--oex-focus-seam').trim() === '1';
     const advanceToAnswer = (event: FocusEvent) => {
       const focused = event.target;
       const jump = compactJumpTarget.current;
@@ -1313,13 +1314,15 @@ export function ExamTakerPage() {
         || focused.closest('.oex-q')?.id !== `exam-q-${jump.qid}`) return;
       const surface = focused.matches('.oex-answer-field') ? focused
         : focused.matches('.oex-choice input') ? focused.closest<HTMLElement>('.oex-choice') : null;
-      if (!surface || !compactRail() || (rail && getComputedStyle(rail).getPropertyValue('--oex-focus-seam').trim() === '1')) return;
+      if (!surface || !compactRail() || warningOwnsPlacement()) return;
       // A normal Tab into the answer should reveal that answer in the
       // same band, after the browser's native focus scroll has landed.
       if (compactFocusFrame) cancelAnimationFrame(compactFocusFrame);
       compactFocusFrame = requestAnimationFrame(() => {
         compactFocusFrame = 0;
-        if (document.activeElement !== focused || compactJumpTarget.current !== jump) return;
+        // A failed save can add the warning after focusin. Check again
+        // at placement time so only the warning handler can move paper.
+        if (document.activeElement !== focused || compactJumpTarget.current !== jump || warningOwnsPlacement()) return;
         const bounds = compactExamReadingBand(paper);
         if (!bounds || bounds.bottom <= bounds.top) return;
         const rect = surface.getBoundingClientRect();
