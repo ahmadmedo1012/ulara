@@ -921,6 +921,54 @@ export function ExamTakerPage() {
   // for a question retires its "saved" mark until the server answers,
   // so the chip can never claim a stale answer is stored.
   const [savedQids, setSavedQids] = useState<ReadonlySet<string>>(new Set());
+  const takerRef = useRef<HTMLDivElement>(null);
+  const failedSaveCount = failedQids.size;
+  useEffect(() => {
+    const taker = takerRef.current;
+    const paper = taker?.closest<HTMLElement>('.content');
+    const rail = taker?.querySelector<HTMLElement>('.oex-bar');
+    const submit = taker?.querySelector<HTMLElement>('.oex-submit-bar');
+    if (!failedSaveCount || !taker || !paper || !rail || !submit) return;
+    const viewport = window.visualViewport;
+    let frame = 0;
+    const placeFocusedField = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (getComputedStyle(rail).getPropertyValue('--oex-focus-seam').trim() !== '1') return;
+        // Move the paper, not focus. Correct only when a real focused
+        // answer would otherwise be partly covered by exam chrome.
+        const focused = document.activeElement;
+        if (!(focused instanceof HTMLElement) || !taker.contains(focused)) return;
+        const surface = focused.matches('.oex-answer-field') ? focused
+          : focused.matches('.oex-choice input') ? focused.closest<HTMLElement>('.oex-choice') : null;
+        if (!surface) return;
+        const ring = getComputedStyle(surface);
+        const gutter = Math.max(4, (parseFloat(ring.outlineWidth) || 0) + (parseFloat(ring.outlineOffset) || 0));
+        const viewportTop = viewport?.offsetTop ?? 0;
+        const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+        const paperRect = paper.getBoundingClientRect();
+        const top = Math.max(rail.getBoundingClientRect().bottom, paperRect.top, viewportTop) + gutter;
+        const bottom = Math.min(submit.getBoundingClientRect().top, paperRect.bottom, viewportBottom) - gutter;
+        const rect = surface.getBoundingClientRect();
+        if (rect.height > bottom - top) return;
+        const delta = rect.top < top ? rect.top - top : Math.max(0, rect.bottom - bottom);
+        if (delta) paper.scrollBy({ top: delta < 0 ? Math.floor(delta) : Math.ceil(delta), behavior: 'instant' });
+      });
+    };
+    taker.addEventListener('focusin', placeFocusedField);
+    viewport?.addEventListener('resize', placeFocusedField);
+    const sizing = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(placeFocusedField);
+    sizing?.observe(rail);
+    sizing?.observe(submit);
+    placeFocusedField();
+    return () => {
+      taker.removeEventListener('focusin', placeFocusedField);
+      viewport?.removeEventListener('resize', placeFocusedField);
+      sizing?.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [attempt, failedSaveCount]);
   // 5-A6 P2-2 — map jumps scroll smoothly unless the student asked the
   // system for reduced motion (taste floor: fewer and gentler, not zero).
   const reducedMotion = useReducedMotion();
@@ -1503,7 +1551,7 @@ export function ExamTakerPage() {
     const expired = myAttempt?.status === 'EXPIRED';
     const verdict = exam ? attemptVerdictChip(exam) : null;
     return (
-      <div className="r321x-page r321x-taker">
+      <div className="r321x-page r321x-taker" ref={takerRef}>
         <PageFrame width="default">
           <Link to="/student/online-exams" className="back-link">
             <Icon icon={ChevronRight} size={16} />
@@ -1617,7 +1665,7 @@ export function ExamTakerPage() {
   if (!attempt && !result) {
     const win = listedExam ? examWindowState(listedExam) : null;
     return (
-      <div className="r321x-page r321x-taker">
+      <div className="r321x-page r321x-taker" ref={takerRef}>
         <PageFrame width="default">
           <Link to="/student/online-exams" className="back-link">
             <Icon icon={ChevronRight} size={16} />
@@ -1763,7 +1811,7 @@ export function ExamTakerPage() {
     // never render the «لم يجتز» failure the student has not earned.
     const awaitingManual = result.passed === null;
     return (
-      <div className="r321x-page r321x-taker">
+      <div className="r321x-page r321x-taker" ref={takerRef}>
         <PageFrame width="default">
           <Link to="/student/online-exams" className="back-link">
             <Icon icon={ChevronRight} size={16} />
@@ -1844,7 +1892,7 @@ export function ExamTakerPage() {
     .filter((n): n is number => n !== null);
 
   return (
-    <div className="r321x-page r321x-taker">
+    <div className="r321x-page r321x-taker" ref={takerRef}>
     <PageFrame width="default">
       {/* r165a: the one live screen that had NO way out. While a submit
           error keeps the retry path (a network fault — never a terminal

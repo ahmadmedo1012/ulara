@@ -3462,6 +3462,16 @@ a.pf-row-link {
     .r321x-taker .oex-bar .oex-qmap-dot { flex: none; min-inline-size: 44px; min-block-size: 44px; }
     .r321x-taker .oex-bar .oex-time-rail { position: absolute; inset-inline: var(--sp-2); inset-block-end: 0; }
   }
+  @media (641px <= width <= 920px) and (height <= 260px) {
+    /* Recover only passive vertical padding, never the timer, full save
+       warning, touch map, or the submit control. The focus geometry uses
+       the painted rail and submit seats, not this padding value. */
+    .r321x-taker .oex-bar:has(.oex-save-warn) {
+      --oex-focus-seam: 1;
+      padding-block: 1px;
+    }
+    .r321x-taker .oex-bar .oex-save-warn { padding-block: 1px; }
+  }
   @media (641px <= width <= 920px) and (280px < height <= 320px) {
     .r321x-taker .oex-bar:has(.oex-save-warn) {
       --oex-compact-rail: 1;
