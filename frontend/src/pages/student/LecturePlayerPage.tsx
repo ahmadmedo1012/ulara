@@ -640,9 +640,12 @@ export default function LecturePlayerPage() {
   /* R304 — the narrow-bandwidth jump: ≤1024px the contents panel
      re-flows BELOW the player, so the meta block carries the one-chip
      anchor that scrolls it into view (real navigation, not decoration). */
-  const jumpToContents = () => {
+  const jumpToContents = (moveFocus: boolean) => {
     const el = document.getElementById('lecture-contents');
     if (!el) return;
+    // Enter, Space and assistive activation arrive as a click without a pointer count.
+    // Preserve the selected tab and let the existing jump alone position the panel.
+    if (moveFocus) el.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   };
@@ -888,7 +891,7 @@ export default function LecturePlayerPage() {
             <button
               type="button"
               className="btn ghost sm stu-panel-jump"
-              onClick={jumpToContents}
+              onClick={(event) => jumpToContents(event.detail === 0)}
             >
               <Icon icon={ListVideo} size={16} />
               الفصول ونقاط التفاعل
@@ -1132,7 +1135,9 @@ export default function LecturePlayerPage() {
               cards; the keyboard legend lives behind «?» (and the
               inline strip under the panel on fine pointers). */}
           <div className="tabs lecture-tabs" role="tablist" aria-label="أقسام غرفة المحاضرة" onKeyDown={(e) => {
-            const tabs = ['outline', 'transcript', 'notes'] as const;
+            const tabs: LecturePanelTab[] = data.transcriptUrl == null
+              ? ['outline', 'notes']
+              : ['outline', 'transcript', 'notes'];
             const idx = tabs.indexOf(panelTab);
             let target: (typeof tabs)[number] | undefined | null = null;
             if (e.key === 'ArrowLeft') target = tabs[(idx + 1) % tabs.length];
