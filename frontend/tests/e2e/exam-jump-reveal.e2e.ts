@@ -235,16 +235,26 @@ for (const failed of [false, true]) for (const reduced of [false, true]) {
 
     // Some resized viewports have no band before the rail docks but
     // enough room after it docks. That is still a valid, single jump.
+    const lastSave = page.waitForResponse(response => {
+      const request = response.request();
+      return request.method() === 'POST' && response.url().endsWith('/attempts/cold-home/answer')
+        && request.postDataJSON()?.questionId === 'q8';
+    });
     await lastAnswer.blur();
-    await firstCard.focus();
-    await page.keyboard.press('Control+Home');
-    await expect.poll(() => paper.evaluate(el => el.scrollTop)).toBe(0);
+    await lastSave;
+    await expect(lastCard.locator('.sg-flag')).toHaveAttribute('data-tone', failed ? 'danger' : 'positive');
     await first.focus();
+    // Recreate the cold origin after the prior interaction, not as part
+    // of the Home key being tested. The blur-save can still have changed
+    // the rail and triggered native anchoring on the path back to zero.
+    await paper.evaluate(el => { el.scrollTop = 0; });
+    await expect.poll(() => paper.evaluate(el => el.scrollTop)).toBe(0);
     const undocked = await measure();
     const shortHeight = Math.floor(244 - (undocked.bottom - undocked.top) - 1);
     await page.setViewportSize({ width: 740, height: shortHeight });
     const preDock = await measure();
     expect(preDock.scroll).toBe(0);
+    expect(preDock.rail).toBeGreaterThan(before.seat + 1);
     expect(preDock.top).toBeGreaterThanOrEqual(preDock.bottom);
     await paper.evaluate(el => el.removeAttribute('data-test-paper-placements'));
     await page.keyboard.press('Home');
