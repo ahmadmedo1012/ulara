@@ -193,7 +193,12 @@ export function VideoPlayerChrome({
     const onTime = () => setCurrent(v.currentTime);
     const onWaiting = () => setWaiting(true);
     const onPlaying = () => setWaiting(false);
-    const onCanPlay = () => setWaiting(false);
+    const onCanPlay = () => {
+      // A load() reset can pause the media without a pause event. Mirror
+      // that state when media is playable again, not under the error gate.
+      setPlaying(!v.paused && !v.ended);
+      setWaiting(false);
+    };
     const onError = () => {
       setMediaError((state) => state === 'clear' ? 'handoff' : state);
       setWaiting(false);
