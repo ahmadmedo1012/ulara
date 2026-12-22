@@ -321,7 +321,7 @@
   /* ── Playback-speed menu (inline, NOT portaled: must survive
      fullscreen, where only the fullscreened subtree renders) ─────── */
   .vpc-speed {
-    --vpc-rate-menu-gap: 10px;
+    --vpc-rate-menu-gap: var(--sp-2-5);
     position: relative;
   }
   .vpc-btn-rate {
@@ -416,7 +416,7 @@
      shell content remains the nearest scrollport. */
   @media (max-width: 920px) and (260px <= height <= 400px) and (orientation: landscape) {
     .vpc.lecture-video-wrap:where(:not(:fullscreen):not(:-webkit-full-screen)) > .vpc-overlay--intro {
-      padding-block-end: calc(var(--w-touch, 44px) + var(--sp-8));
+      padding-block-end: calc(var(--w-touch) + var(--sp-8));
     }
     .vpc.lecture-video-wrap:where(:not(:fullscreen):not(:-webkit-full-screen)) > .vpc-overlay--intro > .vpc-play-big {
       align-self: start;
@@ -529,8 +529,8 @@
   .vpc-view-label { display: none; }
 
   .vpc[data-compact-view="true"] .vpc-controls {
-    margin-inline: calc(2px - var(--sp-3));
-    gap: 2px;
+    margin-inline: calc(var(--sp-0-5) - var(--sp-3));
+    gap: var(--sp-0-5);
   }
   .vpc[data-compact-view="true"] .vpc-time { display: none; }
   .vpc[data-compact-view="true"]:fullscreen .vpc-time,
