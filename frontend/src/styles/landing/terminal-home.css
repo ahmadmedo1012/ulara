@@ -492,6 +492,33 @@ html:has(.terminal-home) { font-size: 100%; }
   .tl-hero-card { gap: var(--sp-1); }
   .tl-hero-line { font-size: clamp(1.55rem, 6.5vh, 2.5rem); }
 }
+/* Match the phone frame without replacing Terminal's fixed header,
+ * section tones, or native dialog. Keep the existing wrap at large text. */
+@media (max-width: 900px) {
+  .terminal-home {
+    --tl-phone-safe-top: env(safe-area-inset-top, 0px);
+    --tl-phone-frame-height: calc(69px + var(--tl-phone-safe-top));
+  }
+  .terminal-home .tl-header {
+    box-sizing: border-box;
+    inset: 0 0 auto;
+    transform: none;
+    inline-size: 100%;
+    max-inline-size: none;
+    min-block-size: var(--tl-phone-frame-height);
+    padding-block: calc(9px + var(--tl-phone-safe-top)) 9px;
+    padding-left: max(16px, var(--tl-edge), env(safe-area-inset-left, 0px));
+    padding-right: max(16px, var(--tl-edge), env(safe-area-inset-right, 0px));
+    border-radius: 0;
+  }
+  .terminal-home .tl-header > :is(.tl-wordmark, .tl-mobile-cta) {
+    min-block-size: 44px;
+  }
+  .terminal-home .tl-hero-coordinate {
+    /* Keep the existing gap when a taller top inset moves the frame edge. */
+    inset-block-start: max(123px, calc(var(--tl-phone-frame-height) + 26px));
+  }
+}
 @media (forced-colors: active) {
   .terminal-home :where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible { outline-color: Highlight; }
 }
