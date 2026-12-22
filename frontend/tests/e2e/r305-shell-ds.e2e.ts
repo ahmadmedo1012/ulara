@@ -7,8 +7,8 @@
  *  1. لا فيض أفقي على مستوى المستند (documentElement.scrollWidth ≤
  *     innerWidth) — سُلَّم التمرير المتعمَّد ≤640 داخل .table-wrap
  *     وحده مسموح، وهو لا يرفع عرض المستند أصلًا.
- *  2. حالتا القشرة: ≥921 شريط جانبي دائم + ترويسة؛ ≤920 برغر + شريط
- *     سفلي + درجٌ بستارة يفتح ويُغلق (نقرة الستارة وEscape مع إعادة
+ *  2. حالتا القشرة: ≥921 شريط جانبي دائم + ترويسة؛ ≤920 برغر بلا شريط
+ *     سفلي، ودرجٌ بستارة يفتح ويُغلق (نقرة الستارة وEscape مع إعادة
  *     التركيز إلى البرغر).
  *  3. سكة الحاسوب المطموسة/الموسّعة: html[data-sidebar-collapsed]،
  *     عرض 78⇄300، aria-label في المطموس، Ctrl+B، الثبات عبر إعادة
@@ -88,6 +88,11 @@ async function isCollapsed(page: Page): Promise<boolean> {
   return page.evaluate(() => document.documentElement.hasAttribute('data-sidebar-collapsed'));
 }
 
+async function expectNoQuickNav(page: Page): Promise<void> {
+  await expect(page.getByRole('navigation', { name: 'التنقّل السريع', exact: true, includeHidden: true })).toHaveCount(0);
+  await expect(page.locator('.bottom-nav, .r404-dock-pill')).toHaveCount(0);
+}
+
 const BURGER = '.topbar-mobile-toggle';
 const USER_TRIGGER = '.topbar-user-trigger';
 
@@ -124,23 +129,23 @@ for (const width of STUDENT_WIDTHS) {
           await expect(sidebar).toBeVisible();
           await expect(page.locator('header.topbar')).toBeVisible();
           await expect(page.locator(BURGER)).toBeHidden();
-          await expect(page.getByRole('navigation', { name: 'التنقّل السريع' })).toBeHidden();
+          await expectNoQuickNav(page);
         } else {
-          // شريط الجوال: برغر + شريط سفلي ظاهران، الدرج مُغلق حاضرًا.
+          // شريط الجوال: البرغر ظاهر، بلا تنقّل سفلي، والدرج مغلق.
           await expect(page.locator(BURGER)).toBeVisible();
-          const quickNav = page.getByRole('navigation', { name: 'التنقّل السريع' });
-          await expect(quickNav).toBeVisible();
+          await expectNoQuickNav(page);
           await expect(sidebar).toBeHidden();
 
           // فتح الدرج: برغر → درج + ستارة (لقطتا الإثبات في النمط الداكن).
           await page.locator(BURGER).click();
           await expect(sidebar).toBeVisible();
           await expect(page.locator('.sidebar-backdrop.show')).toBeAttached();
+          await expectNoQuickNav(page);
           if (theme === 'dark') {
             if (width === 390) {
               await page.waitForTimeout(450); // slide 380ms — الإطار الحاسم مستقر
               await snap(page, `student-390-dark-drawer-open.png`);
-              // الإطار الثاني (الشريط السفلي) يُلتقط قبل فتح الدرج أدناه.
+              // الإطار الثاني يثبت الحالة المغلقة بلا شريط سفلي.
             }
           }
 
@@ -156,9 +161,9 @@ for (const width of STUDENT_WIDTHS) {
           await expect(page.locator(BURGER)).toBeFocused();
         }
 
-        // إطار «الشريط السفلي» الداكن 390 — قبل أي فتح للدرج (بعد الفحوص).
+        // الإطار الداكن 390: الدرج مغلق ولا شريط سفلي بعد الفحوص.
         if (width === 390 && theme === 'dark') {
-          await snap(page, `student-390-dark-bottom-nav.png`);
+          await snap(page, `student-390-dark-no-dock.png`);
         }
       });
     });
@@ -201,21 +206,22 @@ for (const { role, home } of STAFF_MATRIX) {
             }
           } else {
             await expect(page.locator(BURGER)).toBeVisible();
-            await expect(page.getByRole('navigation', { name: 'التنقّل السريع' })).toBeVisible();
+            await expectNoQuickNav(page);
             await expect(sidebar).toBeHidden();
 
-            // لقطات 390 الداكنة: الشريط السفلي ثم الدرج المفتوح.
+            // لقطات 390 الداكنة: الدرج مغلق بلا شريط سفلي، ثم مفتوح.
+            if (theme === 'dark') await snap(page, `${role.toLowerCase()}-390-dark-no-dock.png`);
+            await page.locator(BURGER).click();
+            await expect(sidebar).toBeVisible();
+            await expect(page.locator('.sidebar-backdrop.show')).toBeAttached();
+            await expectNoQuickNav(page);
             if (theme === 'dark') {
-              await snap(page, `${role.toLowerCase()}-390-dark-bottom-nav.png`);
-              await page.locator(BURGER).click();
-              await expect(sidebar).toBeVisible();
-              await expect(page.locator('.sidebar-backdrop.show')).toBeAttached();
               await page.waitForTimeout(450);
               await snap(page, `${role.toLowerCase()}-390-dark-drawer-open.png`);
-              await page.keyboard.press('Escape');
-              await expect(sidebar).toBeHidden();
-              await expect(page.locator(BURGER)).toBeFocused();
             }
+            await page.keyboard.press('Escape');
+            await expect(sidebar).toBeHidden();
+            await expect(page.locator(BURGER)).toBeFocused();
           }
         });
       });
