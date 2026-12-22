@@ -1204,12 +1204,13 @@ export function ExamTakerPage() {
         target?.closest('input, textarea, select, button, a, [contenteditable]') ||
         !['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)
       )) return;
-      if (event instanceof PointerEvent && event.type === 'pointerdown' && target !== paper) return;
+      if (event.type === 'pointerdown' && target !== paper) return;
       if (event instanceof WheelEvent && Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
       let direction: number | undefined;
-      if (event instanceof TouchEvent) {
-        const touch = event.touches[0];
-        if (!touchOrigin || !touch || event.touches.length !== 1) return;
+      if (event.type === 'touchmove') {
+        const touches = (event as TouchEvent).touches;
+        const touch = touches[0];
+        if (!touchOrigin || !touch || touches.length !== 1) return;
         const dy = touchOrigin.y - touch.clientY;
         if (Math.abs(dy) <= Math.abs(touchOrigin.x - touch.clientX)) return;
         direction = Math.sign(dy);

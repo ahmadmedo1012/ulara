@@ -9,6 +9,14 @@ for (const viewport of [{ width: 740, height: 244 }, { width: 390, height: 844 }
     test(`${viewport.width}×${viewport.height}: question jump owns current until a user scrolls (${warning ? 'failed save' : 'healthy'})`, async ({ page }) => {
       const template = MY_EXAMS[0]!.id;
       await page.setViewportSize(viewport);
+      if (viewport.width === 390 && !warning) {
+        // Some non-touch engines don't expose these globals. The trusted
+        // keyboard path must work independently of both constructors.
+        await page.addInitScript(() => {
+          Object.defineProperty(window, 'TouchEvent', { value: undefined, configurable: true });
+          Object.defineProperty(window, 'PointerEvent', { value: undefined, configurable: true });
+        });
+      }
       await page.emulateMedia({ reducedMotion: warning ? 'reduce' : 'no-preference' });
         await installStatefulApi(page, [{
         method: 'POST', pattern: `**/api/v1/exams/templates/${template}/start`,
