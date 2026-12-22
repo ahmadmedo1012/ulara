@@ -886,6 +886,19 @@ export function ExamTakerPage() {
   // map dot wears a ring). Scroll-tracked via IntersectionObserver; the
   // jump path needs no special casing because a jump scrolls too.
   const [currentQid, setCurrentQid] = useState<string | null>(null);
+  const mapRef = useRef<HTMLElement>(null);
+  // A successful jump is more authoritative than the reading band's
+  // intermediate observations during its own programmatic scroll.
+  const jumpSelection = useRef<{ attemptId: string; intent?: { scrollTop: number; expires: number; direction?: number } } | null>(null);
+  useEffect(() => {
+    const map = mapRef.current;
+    const current = map?.querySelector('[aria-current="true"]');
+    if (!map || !current || map.scrollWidth <= map.clientWidth) return;
+    const view = map.getBoundingClientRect();
+    const item = current.getBoundingClientRect();
+    const delta = item.left < view.left ? item.left - view.left : Math.max(0, item.right - view.right);
+    if (delta) map.scrollBy({ left: delta, behavior: 'instant' });
+  }, [currentQid]);
   // Guards against double auto-submit when the countdown reaches 00:00
   // (the interval may tick once more before it is cleared).
   const autoSubmittedRef = useRef(false);
@@ -1138,17 +1151,27 @@ export function ExamTakerPage() {
     // can never disagree. (jsdom defaults to a 1024px innerWidth, so
     // tests stay on the 120px path.)
     const bandTop = window.innerWidth <= 640 ? 160 : 120;
+    const paper = cards[0]?.closest<HTMLElement>('.content');
+    const rail = paper?.querySelector<HTMLElement>('.r321x-taker .oex-bar');
+    const submit = paper?.querySelector<HTMLElement>('.r321x-taker .oex-submit-bar');
+    const compactRail = () => rail && getComputedStyle(rail).getPropertyValue('--oex-compact-rail').trim() === '1';
     const pickCurrent = () => {
-      const vh = window.innerHeight;
-      const bandBottom = vh * 0.5;
+      if (jumpSelection.current?.attemptId === attempt.attemptId) return;
+      const viewport = window.visualViewport;
+      const viewportTop = viewport?.offsetTop ?? 0;
+      const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+      const compact = compactRail() && rail && submit && paper;
+      const visibleTop = compact ? Math.max(rail.getBoundingClientRect().bottom, paper.getBoundingClientRect().top, viewportTop) : bandTop;
+      const visibleBottom = compact ? Math.min(submit.getBoundingClientRect().top, paper.getBoundingClientRect().bottom, viewportBottom) : window.innerHeight * 0.5;
+      if (visibleBottom <= visibleTop) return;
       let inBand: HTMLElement | null = null;
       let crossing: HTMLElement | null = null;
       let inBandTop = Infinity;
       let crossingTop = Infinity;
       for (const el of cards) {
         const r = el.getBoundingClientRect();
-        if (r.bottom <= bandTop || r.top >= bandBottom) continue; // outside the band
-        if (r.top >= bandTop) {
+        if (r.bottom <= visibleTop || r.top >= visibleBottom) continue; // outside the band
+        if (r.top >= visibleTop) {
           if (r.top < inBandTop) { inBandTop = r.top; inBand = el; }
         } else if (r.top < crossingTop) { crossingTop = r.top; crossing = el; }
       }
@@ -1163,7 +1186,81 @@ export function ExamTakerPage() {
       threshold: 0,
     });
     cards.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    let frame = 0;
+    let handoffUntil = 0;
+    let touchOrigin: { x: number; y: number } | null = null;
+    const noteTouchStart = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      touchOrigin = touch && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+    };
+    const endHandoff = () => { handoffUntil = 0; };
+    const noteIntent = (event: Event) => {
+      const jump = jumpSelection.current;
+      if (!paper || !jump || jump.attemptId !== attempt.attemptId || event.defaultPrevented || !event.isTrusted) return;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      // Map arrows and horizontal scrolling are not paper scrolling.
+      if (target?.closest('.oex-qmap')) return;
+      if (event instanceof KeyboardEvent && (
+        target?.closest('input, textarea, select, button, a, [contenteditable]') ||
+        !['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)
+      )) return;
+      if (event instanceof PointerEvent && event.type === 'pointerdown' && target !== paper) return;
+      if (event instanceof WheelEvent && Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      let direction: number | undefined;
+      if (event instanceof TouchEvent) {
+        const touch = event.touches[0];
+        if (!touchOrigin || !touch || event.touches.length !== 1) return;
+        const dy = touchOrigin.y - touch.clientY;
+        if (Math.abs(dy) <= Math.abs(touchOrigin.x - touch.clientX)) return;
+        direction = Math.sign(dy);
+      } else if (event instanceof WheelEvent) direction = Math.sign(event.deltaY);
+      else if (event instanceof KeyboardEvent) {
+        direction = ['ArrowUp', 'PageUp', 'Home'].includes(event.key) || (event.key === ' ' && event.shiftKey) ? -1 : 1;
+      }
+      // Native smooth keyboard scrolling can yield its first changed
+      // frame after several hundred ms under load. Bound the intent and
+      // require motion in the direction the user requested.
+      jump.intent = { scrollTop: paper.scrollTop, expires: performance.now() + 1_200, direction };
+    };
+    const resumeTracking = () => {
+      const jump = jumpSelection.current;
+      if (!paper) return;
+      if (jump?.attemptId === attempt.attemptId) {
+        if (!jump.intent || jump.intent.expires < performance.now()) return;
+        const direction = Math.sign(paper.scrollTop - jump.intent.scrollTop);
+        if (!direction || (jump.intent.direction !== undefined && direction !== jump.intent.direction)) return;
+        jumpSelection.current = null;
+        handoffUntil = performance.now() + 1_200;
+      }
+      // The compact reading band moves with the actual sticky and fixed
+      // bars; the legacy IntersectionObserver's static rootMargin cannot
+      // trigger it reliably, so use the same measured pick on paper scroll.
+      // Everywhere else, pick only for the handoff gesture, then let the
+      // legacy observer drive subsequent scroll. The timeout is a bound
+      // for older engines without scrollend.
+      if ((performance.now() < handoffUntil || compactRail()) && !frame) frame = requestAnimationFrame(() => {
+        frame = 0;
+        pickCurrent();
+      });
+    };
+    paper?.addEventListener('wheel', noteIntent, { passive: true });
+    paper?.addEventListener('touchstart', noteTouchStart, { passive: true });
+    paper?.addEventListener('touchmove', noteIntent, { passive: true });
+    paper?.addEventListener('pointerdown', noteIntent, { passive: true });
+    paper?.addEventListener('keydown', noteIntent);
+    paper?.addEventListener('scroll', resumeTracking, { passive: true });
+    paper?.addEventListener('scrollend', endHandoff);
+    return () => {
+      io.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      paper?.removeEventListener('wheel', noteIntent);
+      paper?.removeEventListener('touchstart', noteTouchStart);
+      paper?.removeEventListener('touchmove', noteIntent);
+      paper?.removeEventListener('pointerdown', noteIntent);
+      paper?.removeEventListener('keydown', noteIntent);
+      paper?.removeEventListener('scroll', resumeTracking);
+      paper?.removeEventListener('scrollend', endHandoff);
+    };
   }, [attempt]);
 
   // One autosave path for every answer shape. Saves chain per question
@@ -1259,6 +1356,10 @@ export function ExamTakerPage() {
     if (!el) return;
     el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
     el.focus({ preventScroll: true });
+    if (attempt && document.activeElement === el) {
+      jumpSelection.current = { attemptId: attempt.attemptId };
+      setCurrentQid(qid);
+    }
   };
 
   /* r424-F4 — the question map is a single-tab-stop radiogroup-ish
@@ -1726,7 +1827,7 @@ export function ExamTakerPage() {
             save-failed states at a glance, click or keyboard to jump.
             flex-basis 100% wraps it onto its own bar row (the bar already
             wraps at 320px — 5-A5 measured the slot). */}
-        <nav className="oex-qmap" aria-label="خريطة الأسئلة" onKeyDown={onQmapKeyDown}>
+        <nav ref={mapRef} className="oex-qmap" aria-label="خريطة الأسئلة" onKeyDown={onQmapKeyDown}>
           {attempt.questions.map((q, i) => {
             const qFailed = failedQids.has(q.id);
             const qAnswered = isAnswered(q.id);
