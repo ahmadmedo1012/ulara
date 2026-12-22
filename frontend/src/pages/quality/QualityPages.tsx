@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Doughnut, Line } from 'react-chartjs-2';
+import { Bar, Doughnut, Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS, CategoryScale, LinearScale, PointElement,
-  LineElement, BarElement, ArcElement, Filler, Tooltip, Legend,
+  LineElement, BarElement, ArcElement, Filler, Tooltip, Legend, type ChartOptions,
 } from 'chart.js';
 import {
   BookOpen, Activity,
@@ -25,7 +25,7 @@ import { PageHeader } from '../../components/patterns';
  * reference implementation of the authenticated product's new page
  * language (framed sections + the KPI band + the lateral split). */
 import { SheetSection, KpiBand } from '../../components/patterns';
-import { ChartFrame, ULChart } from '../../components/charts';
+import { ChartFrame } from '../../components/charts';
 import { cartesianOptions, radialOptions, chartColors, useChartThemeKey } from '../../lib/chartTheme';
 import { ErrorState, EmptyState, ChartSkeleton, ListSkeleton, TableSkeleton, Skeleton } from '../../components/primitives/States';
 import { useCompactRosterBand } from '../admin/AdminPages'; // R341 deadcode reconciliation — one definition (see the Professor Evaluation note)
@@ -156,7 +156,7 @@ interface Engagement {
   totalStudents: number;
   papersByStatus: Record<string, number>;
   weeklyActive: number[];
-  /** true when the backend filled the curve with its deterministic fallback. */
+  /** True when any value was simulated or scaled from thin samples. */
   weeklyActiveEstimated: boolean;
 }
 const useEngagement = () => {
@@ -294,8 +294,60 @@ const useQualityAlerts = () => {
 // a module-level `cartesianOptions()` would freeze the resolved CSS colours
 // at import time and never follow a light/dark theme switch.
 
-/* WEEKDAY_NAMES_AR (Sunday-first Arabic weekday names) lives in
- * lib/format.ts (13-15 fold). */
+function weeklyActivityStatus(engagement: Engagement) {
+  if (engagement.weeklyActiveEstimated === true) return 'يتضمّن تقديرات';
+  if (engagement.weeklyActiveEstimated === false) return 'مرصود';
+  return 'نوع القياس غير متاح';
+}
+
+function WeeklyActivity({ engagement }: { engagement: Engagement }) {
+  const themeKey = useChartThemeKey();
+  const values = engagement.weeklyActive ?? [];
+  if (values.length === 0) return <p className="text-sm text-muted">لا بيانات نشاط لهذا الأسبوع.</p>;
+
+  // The API returns ordered samples, not named weekdays or timestamps.
+  // Preserve every sample and never invent a calendar date for one.
+  const category = values.length === 7 ? 'اليوم' : 'القراءة';
+  const labels = values.map((_, i) => formatNum(i + 1));
+  const title = `عدد الطلاب النشطين يوميًا دون تكرار · ${weeklyActivityStatus(engagement)}`;
+  const peak = Math.max(...values);
+  const summary = `الذروة: ${countAr(peak, ['طالب واحد', 'طالبان', 'طلاب', 'طالبًا'])}. القراءات من الأقدم إلى الأحدث.`;
+  const cc = chartColors();
+  const base = cartesianOptions();
+  const options = {
+    ...base,
+    scales: {
+      x: {
+        ...base.scales?.x,
+        // Category labels are short ordinals; allow canvas auto-skip at
+        // phone widths while leaving all values in the exact-value table.
+        type: 'category', reverse: true,
+        ticks: { ...base.scales?.x?.ticks, autoSkip: true, maxRotation: 0 },
+      },
+      y: { ...base.scales?.y, type: 'linear', beginAtZero: true, reverse: false, position: 'right', ticks: { ...base.scales?.y?.ticks, precision: 0 } },
+    },
+  } as const;
+  const sharedDataset = { label: 'الطلاب النشطون', data: values };
+
+  return (
+    <div className="flex-col gap-2">
+      <ChartFrame ariaLabel={title} height={220}>
+        <Bar key={themeKey} aria-hidden="true" options={options as ChartOptions<'bar'>}
+          data={{ labels, datasets: [{ ...sharedDataset, backgroundColor: cc.accent }] }} />
+      </ChartFrame>
+      <p className="text-sm text-muted">{summary}</p>
+      <details className="dash-disclosure">
+        <summary>عرض قيم النشاط</summary>
+        <table className="table" aria-label={title}>
+          <thead><tr><th scope="col">{category}</th><th scope="col">الطلاب النشطون</th></tr></thead>
+          <tbody>{values.map((value, i) => (
+            <tr key={i}><th scope="row"><bdi>{labels[i]}</bdi></th><td><bdi>{formatNum(value)}</bdi></td></tr>
+          ))}</tbody>
+        </table>
+      </details>
+    </div>
+  );
+}
 
 /**
  * Read a --motion-duration-* token as milliseconds. Returns 0 when the
@@ -1371,7 +1423,6 @@ export function QualityEngagementPage() {
   const weeklyAvg = weeklyActive.length > 0
     ? Math.round(weeklyActive.reduce((a, b) => a + b, 0) / weeklyActive.length)
     : null;
-  const peak = weeklyActive.length > 0 ? Math.max(...weeklyActive) : null;
 
   return (
     <div className="page">
@@ -1418,7 +1469,7 @@ export function QualityEngagementPage() {
             label: 'متوسط النشاط الأسبوعي',
             value: weeklyAvg ?? '—',
             empty: weeklyAvg === null,
-            delta: 'مستخدم/يوم',
+            delta: weeklyAvg === null ? 'لا قياسات' : `طالب/يوم · ${weeklyActivityStatus(d)}`,
           },
         ]}
       />
@@ -1427,26 +1478,16 @@ export function QualityEngagementPage() {
           section after the tight KPI band. R359 (A3): the row becomes
           the LATERAL SPLIT (7:5 with the full-height hairline) — main
           column = the weekly chart, side rail = the viewing ledger.
-          Charts stay ChartFrame-wrapped with their sr-only tables. */}
+          The chart pairs its compact plot with an exact-value table. */}
       <div className="sg-split">
         <SheetSection
           index="01"
           caption="WEEKLY ACTIVITY"
           title="النشاط الأسبوعي"
           className="qlt-sec"
-          aside={d.weeklyActiveEstimated ? <span className="text-sm text-muted">جلسات يومية · تقديرية</span> : undefined}
+          aside={weeklyAvg !== null ? <span className="text-sm text-muted">{weeklyActivityStatus(d)}</span> : undefined}
         >
-          <ULChart
-            bare
-            values
-            title="النشاط الأسبوعي. عدد الجلسات النشطة يومياً"
-            caption={
-              peak !== null
-                ? `ذروة النشاط ${countAr(peak, ['جلسة نشطة واحدة', 'جلستان نشطتان', 'جلسات نشطة', 'جلسة نشطة'])}.`
-                : 'لا بيانات نشاط لهذا الأسبوع.'
-            }
-            data={WEEKDAY_NAMES_AR.map((day, i) => ({ label: day, value: d.weeklyActive[i] ?? 0, highlight: peak !== null && (d.weeklyActive[i] ?? 0) === peak }))}
-          />
+          <WeeklyActivity engagement={d} />
         </SheetSection>
 
         <SheetSection index="02" caption="VIEWING ANALYSIS" title="تحليل المشاهدة" className="qlt-sec">
