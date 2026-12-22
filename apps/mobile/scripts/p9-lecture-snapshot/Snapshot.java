@@ -33,6 +33,7 @@ public final class Snapshot extends Instrumentation {
                 if (!TARGET.contentEquals(value(root.getPackageName()))) {
                     throw new IllegalStateException("Lecture app is not the active accessibility window");
                 }
+                if (!root.isVisibleToUser()) throw new IllegalStateException("Active app root is not visible");
                 XmlSerializer xml = Xml.newSerializer();
                 xml.setOutput(bytes, "UTF-8");
                 xml.startDocument("UTF-8", true);
@@ -65,11 +66,13 @@ public final class Snapshot extends Instrumentation {
         xml.attribute(null, "clickable", Boolean.toString(node.isClickable()));
         xml.attribute(null, "visible-to-user", Boolean.toString(node.isVisibleToUser()));
         xml.attribute(null, "bounds", bounds.toShortString());
-        for (int index = 0; index < node.getChildCount(); index++) {
+        int expectedChildren = node.getChildCount();
+        for (int index = 0; index < expectedChildren; index++) {
             AccessibilityNodeInfo child = node.getChild(index);
-            if (child == null) continue;
+            if (child == null) throw new IllegalStateException("Child changed while sampling native hierarchy");
             visit(xml, child, depth + 1, false);
         }
+        if (node.getChildCount() != expectedChildren) throw new IllegalStateException("Child count changed while sampling");
         xml.endTag(null, "node");
     }
 
