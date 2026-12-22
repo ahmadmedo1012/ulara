@@ -1209,13 +1209,13 @@ export function ExamTakerPage() {
         || focused.closest('.oex-q')?.id !== `exam-q-${jump.qid}`) return;
       const surface = focused.matches('.oex-answer-field') ? focused
         : focused.matches('.oex-choice input') ? focused.closest<HTMLElement>('.oex-choice') : null;
-      if (!surface || !compactRail()) return;
+      if (!surface || !compactRail() || (rail && getComputedStyle(rail).getPropertyValue('--oex-focus-seam').trim() === '1')) return;
       // A normal Tab into the answer should reveal that answer in the
       // same band, after the browser's native focus scroll has landed.
       if (compactFocusFrame) cancelAnimationFrame(compactFocusFrame);
       compactFocusFrame = requestAnimationFrame(() => {
         compactFocusFrame = 0;
-        if (document.activeElement !== focused) return;
+        if (document.activeElement !== focused || compactJumpTarget.current !== jump) return;
         const bounds = compactExamReadingBand(paper);
         if (!bounds) return;
         const rect = surface.getBoundingClientRect();
@@ -1271,6 +1271,7 @@ export function ExamTakerPage() {
         const direction = Math.sign(paper.scrollTop - jump.intent.scrollTop);
         if (!direction || (jump.intent.direction !== undefined && direction !== jump.intent.direction)) return;
         jumpSelection.current = null;
+        compactJumpTarget.current = null;
         handoffUntil = performance.now() + 1_200;
       }
       // The compact reading band moves with the actual sticky and fixed

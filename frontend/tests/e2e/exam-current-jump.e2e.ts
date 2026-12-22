@@ -80,6 +80,26 @@ for (const viewport of [{ width: 740, height: 244 }, { width: 390, height: 844 }
       await expect(lastDot).not.toHaveAttribute('aria-current', 'true');
       await expect(current).toHaveCount(1);
       await expect(roving).toHaveCount(1);
+      if (viewport.height === 244) {
+        // Revisiting the old jump target after physical handoff may
+        // use the browser's normal focus scroll, but must not run the
+        // compact jump's own paper placement again.
+        await scrollport.evaluate(el => {
+          const nativeScrollBy = el.scrollBy.bind(el);
+          el.dataset.testPlacementCalls = '0';
+          el.scrollBy = ((x?: number | ScrollToOptions, y?: number) => {
+            el.dataset.testPlacementCalls = String(Number(el.dataset.testPlacementCalls) + 1);
+            if (typeof x === 'number') nativeScrollBy(x, y ?? 0);
+            else nativeScrollBy(x);
+          }) as Element['scrollBy'];
+        });
+        await page.keyboard.press('Tab');
+        await expect(lastQuestion.locator('textarea')).toBeFocused();
+        await scrollport.evaluate(async () => {
+          for (let i = 0; i < 8; i++) await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        });
+        await expect(scrollport).toHaveAttribute('data-test-placement-calls', '0');
+      }
     });
   }
 }

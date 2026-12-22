@@ -80,7 +80,7 @@ for (const scenario of [
       await page.screenshot({ path: info.outputPath(`reveal-${width}-${theme}-${n}.png`), animations: 'disabled' });
     }
     const answer = page.locator('#exam-q-q8 textarea');
-    if (touch) {
+    if (touch && width === 740) {
       const devtools = await context.newCDPSession(page);
       const band = await readingBounds();
       const x = width - 70;
@@ -89,7 +89,7 @@ for (const scenario of [
       const points = (y: number) => [{ x, y: Math.round(y), id: 1 }];
       for (let pass = 0; pass < 4; pass++) {
         const field = (await answer.boundingBox())!;
-        if (Math.min(field.y + field.height, band.bottom) - Math.max(field.y, band.top) >= 20) break;
+        if (Math.min(field.y + field.height, band.bottom) - Math.max(field.y, band.top) >= 43.5) break;
         const from = field.y + field.height > band.bottom ? start : end;
         const to = from === start ? end : start;
         await devtools.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points(from) });
