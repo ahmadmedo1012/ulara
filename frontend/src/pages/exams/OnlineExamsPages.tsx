@@ -725,17 +725,44 @@ type ExamQuestionCellProps = {
   onTextBlur: (qid: string) => void;
 };
 
-/** The unobscured part of the actual compact exam scrollport. */
+/** Viewport/scrollport bounds and the actual rail of the short exam. */
 function compactExamReadingBand(paper: HTMLElement) {
   const rail = paper.querySelector<HTMLElement>('.r321x-taker .oex-bar');
   const submit = paper.querySelector<HTMLElement>('.r321x-taker .oex-submit-bar');
-  if (!rail || !submit || getComputedStyle(rail).getPropertyValue('--oex-compact-rail').trim() !== '1') return null;
+  if (!rail || !submit) return null;
+  const railStyle = getComputedStyle(rail);
+  if (railStyle.getPropertyValue('--oex-compact-rail').trim() !== '1') return null;
   const viewport = window.visualViewport;
   const viewportTop = viewport?.offsetTop ?? 0;
   const paperRect = paper.getBoundingClientRect();
-  const top = Math.max(rail.getBoundingClientRect().bottom, paperRect.top, viewportTop);
+  const clipTop = Math.max(paperRect.top, viewportTop);
+  const railRect = rail.getBoundingClientRect();
+  const top = Math.max(railRect.bottom, clipTop);
   const bottom = Math.min(submit.getBoundingClientRect().top, paperRect.bottom, viewportTop + (viewport?.height ?? window.innerHeight));
-  return bottom > top ? { top, bottom } : null;
+  const inset = parseFloat(railStyle.insetBlockStart);
+  const stickyTop = railStyle.position.endsWith('sticky') && Number.isFinite(inset)
+    ? paperRect.top + paper.clientTop + inset : railRect.top;
+  return { top, bottom, clipTop, railRect, stickyTop };
+}
+
+function compactPromptScrollTop(paper: HTMLElement, prompt: DOMRect, band: NonNullable<ReturnType<typeof compactExamReadingBand>>) {
+  const scrolled = paper.scrollTop;
+  const limit = Math.max(0, paper.scrollHeight - paper.clientHeight);
+  const at = (top: number) => {
+    const gutter = Math.max(0, Math.min(6, (band.bottom - top - prompt.height) / 2));
+    return Math.max(0, Math.min(limit, Math.round(scrolled + prompt.top - top - gutter)));
+  };
+  if (band.railRect.top <= band.stickyTop) return at(band.top);
+  // From a cold paper, the rail can still be in flow below its sticky
+  // inset. Predict the rail at the destination rather than adding its
+  // transient offset to the prompt landing. If the move is too short
+  // to dock it, use the projected in-flow seat instead.
+  const seatedTop = Math.max(band.clipTop, band.stickyTop + band.railRect.height);
+  const seatedScroll = at(seatedTop);
+  const distanceToDock = band.railRect.top - band.stickyTop;
+  if (seatedScroll - scrolled >= distanceToDock) return seatedScroll;
+  const projectedRail = band.railRect.bottom - Math.max(0, seatedScroll - scrolled);
+  return at(Math.max(band.clipTop, projectedRail));
 }
 
 /* r387 P: one question cell, memoized on its own props. */
@@ -1217,7 +1244,7 @@ export function ExamTakerPage() {
         compactFocusFrame = 0;
         if (document.activeElement !== focused || compactJumpTarget.current !== jump) return;
         const bounds = compactExamReadingBand(paper);
-        if (!bounds) return;
+        if (!bounds || bounds.bottom <= bounds.top) return;
         const rect = surface.getBoundingClientRect();
         const gutter = Math.max(0, Math.min(4, (bounds.bottom - bounds.top - rect.height) / 2));
         const top = bounds.top + gutter;
@@ -1408,9 +1435,7 @@ export function ExamTakerPage() {
       // the actual prompt in the open paper band instead of its wrapper.
       el.focus({ preventScroll: true });
       const prompt = el.querySelector<HTMLElement>('.oex-prompt') ?? el;
-      const rect = prompt.getBoundingClientRect();
-      const gutter = Math.max(0, Math.min(6, (bounds.bottom - bounds.top - rect.height) / 2));
-      paper.scrollTo({ top: Math.round(paper.scrollTop + rect.top - bounds.top - gutter), behavior });
+      paper.scrollTo({ top: compactPromptScrollTop(paper, prompt.getBoundingClientRect(), bounds), behavior });
     } else {
       el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
       el.focus({ preventScroll: true });
