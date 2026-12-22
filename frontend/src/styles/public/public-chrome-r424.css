@@ -87,5 +87,7 @@
     max-block-size: calc(100svh - 76px - var(--p369-safe-top) - var(--p369-safe-bottom));
     padding-left: var(--p369-safe-left);
     padding-right: var(--p369-safe-right);
+    /* Keep the 2px outline plus its 3px offset visible when Tab scrolls a CTA to the bottom. */
+    scroll-padding-block-end: 5px;
   }
 }
