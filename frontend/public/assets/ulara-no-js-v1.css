@@ -1,0 +1,4 @@
+/* Loaded only without JavaScript. The app cannot dismiss its boot plate in this mode. */
+.ula-boot-plate {
+  display: none;
+}
