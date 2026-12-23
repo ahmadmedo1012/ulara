@@ -476,6 +476,16 @@ export function AttendancePage() {
     );
   }
 
+  // The editor stays usable while saving. A response confirms only the submitted roll call.
+  const savedRollCall = record.isSuccess ? record.variables : undefined;
+  const savedStatuses = new Map(savedRollCall?.records.map(({ studentId, status }) => [studentId, status]));
+  const savedCurrentRollCall = savedRollCall !== undefined
+    && savedRollCall.offeringId === effectiveOfferingId
+    && savedRollCall.date.slice(0, 10) === date
+    && savedRollCall.topic === (topic || undefined)
+    && savedStatuses.size === students.length
+    && students.every(({ studentId }) => savedStatuses.get(studentId) === (statusByStudent[studentId] ?? 'PRESENT'));
+
   const onSave = () => {
     if (!effectiveOfferingId || students.length === 0) return;
     // 15-h P1-6: a cleared <input type="date"> yields '' — new Date('')
@@ -727,7 +737,7 @@ export function AttendancePage() {
               </span>
             </div>
           )}
-          {record.isSuccess && (
+          {savedCurrentRollCall && (
             <div className="form-feedback ok tpg-feedback" role="status">
               <Icon icon={CheckCircle2} size={16} />
               <span>تمّ حفظ سجلّ الحضور لهذا التاريخ.</span>
