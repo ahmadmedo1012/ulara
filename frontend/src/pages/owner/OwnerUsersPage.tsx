@@ -131,10 +131,10 @@ export function OwnerUsersPage() {
    * the governance-document idiom (object URL + anchor + late
    * revoke); failures land in the page's own inline error register. */
   const [exportBusy, setExportBusy] = useState(false);
-  const onExport = async () => {
+  const onExport = async (selectedRole: RoleFilter) => {
     setExportBusy(true);
     try {
-      const role: ExportRole | undefined = roleFilter === 'ALL' ? undefined : (roleFilter as ExportRole);
+      const role: ExportRole | undefined = selectedRole === 'ALL' ? undefined : selectedRole;
       const { blob, filename, rows } = await downloadUsersExport({ role, format: 'csv' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -296,6 +296,30 @@ export function OwnerUsersPage() {
     setPage(1);
   };
 
+  const requestExport = () => {
+    const selectedRole = roleFilter;
+    // The input may have changed before the debounced query catches up.
+    if (!search.trim() && !debouncedSearch) {
+      void onExport(selectedRole);
+      return;
+    }
+    const roleLabel = filterItems.find((item) => item.value === selectedRole)?.label;
+    const scope = selectedRole === 'ALL'
+      ? 'جميع الأدوار'
+      : `فئة «${roleLabel ?? ROLE_LABELS[selectedRole]}» فقط`;
+    setConfirmConfig({
+      title: 'نطاق تصدير CSV',
+      message: `نطاق الملف: ${scope}. لن يُطبَّق البحث النصّي الحالي على التصدير.`,
+      confirmLabel: 'متابعة التصدير',
+      danger: false,
+      onConfirm: async () => {
+        await onExport(selectedRole);
+        setConfirmOpen(false);
+      },
+    });
+    setConfirmOpen(true);
+  };
+
   const hasActiveFilters = roleFilter !== 'ALL' || debouncedSearch !== '';
 
   const meta = ownerUsers.data?.meta;
@@ -354,7 +378,7 @@ export function OwnerUsersPage() {
               <button
                 type="button"
                 className="btn ghost sm"
-                onClick={() => void onExport()}
+                onClick={requestExport}
                 disabled={exportBusy}
                 data-loading={exportBusy ? 'true' : undefined}
                 title="ملف CSV بترميز يفتح العربية صحيحة في Excel"
