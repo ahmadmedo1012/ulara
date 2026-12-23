@@ -67,7 +67,7 @@ const persistScroll = (key: string, scrollTop: number): void => {
 /**
  * useScrollRestoration — saves the content scroll position per history
  * entry, restores it on POP (browser back/forward), scrolls to top on
- * PUSH/REPLACE.
+ * PUSH/REPLACE except for an opted-in same-page search replacement.
  *
  * Pass the ref of the scroll container (the element that actually
  * scrolls — typically `.content` inside the AppShell, NOT window).
@@ -78,6 +78,10 @@ export function useScrollRestoration(scrollRef: React.RefObject<HTMLElement | nu
   const location = useLocation();
   const navigationType: NavigationType = useNavigationType();
   const previousKey = useRef<string | null>(null);
+  const previousPath = useRef(location.pathname);
+  const previousSearch = useRef(location.search);
+  const { pathname, search } = location;
+  const preserveScrollOnReplace = location.state?.preserveScrollOnReplace === true;
   const previousScrollTop = useRef<number>(0);
 
   const committedKey = useRef(location.key);
@@ -117,8 +121,12 @@ export function useScrollRestoration(scrollRef: React.RefObject<HTMLElement | nu
       persistScroll(previousKey.current, previousScrollTop.current);
     }
 
-    // POP restore machinery — owns its own teardown (rAFs + watcher
-    // listener) so a mid-watch navigation cancels it cleanly.
+    const keepOffset = navigationType === 'REPLACE' && preserveScrollOnReplace
+      && previousKey.current !== null && previousKey.current !== location.key
+      && previousPath.current === pathname && previousSearch.current !== search;
+
+    // The same watcher can recover a clamp from short pending results
+    // on an opted-in replacement. A new navigation still cancels it.
     let applyRaf = 0;
     let watchRaf = 0;
     let honored = false;
@@ -192,9 +200,8 @@ export function useScrollRestoration(scrollRef: React.RefObject<HTMLElement | nu
     // the reference to the global `window.top` (measured: NaN writes).
     let top = 0;
 
-    if (navigationType === 'POP') {
-      // Browser back/forward: restore the entry's saved position.
-      top = readStoredScroll(location.key) ?? 0;
+    if (navigationType === 'POP' || keepOffset) {
+      top = keepOffset ? previousScrollTop.current : readStoredScroll(location.key) ?? 0;
       node.addEventListener('scroll', onWatchScroll, { passive: true });
       // Run after layout so the content is in place; the bounded
       // watcher completes the restore if the height arrives late.
@@ -210,7 +217,9 @@ export function useScrollRestoration(scrollRef: React.RefObject<HTMLElement | nu
     }
 
     previousKey.current = location.key;
-    previousScrollTop.current = 0;
+    previousPath.current = pathname;
+    previousSearch.current = search;
+    previousScrollTop.current = keepOffset ? top : 0;
     return () => restoreTeardown?.();
-  }, [location.key, navigationType, scrollRef]);
+  }, [location.key, pathname, search, preserveScrollOnReplace, navigationType, scrollRef]);
 }

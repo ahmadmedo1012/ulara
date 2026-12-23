@@ -50,6 +50,19 @@ function Harness() {
       <button type="button" onClick={() => navigate(-1)}>
         back
       </button>
+      <button type="button" onClick={() => navigate('/list?filter=open', {
+        replace: true, state: { preserveScrollOnReplace: true },
+      })}>
+        replace-view
+      </button>
+      <button type="button" onClick={() => navigate('/detail?filter=open', {
+        replace: true, state: { preserveScrollOnReplace: true },
+      })}>
+        replace-route
+      </button>
+      <button type="button" onClick={() => navigate('/list?filter=closed', { replace: true })}>
+        replace-without-opt-in
+      </button>
       <Routes>
         <Route path="/list" element={<div style={{ height: 2000 }}>list page</div>} />
         <Route path="/detail" element={<div style={{ height: 2000 }}>detail page</div>} />
@@ -162,6 +175,28 @@ describe('useScrollRestoration', () => {
     fireEvent.click(document.querySelector<HTMLButtonElement>('button')!);
     await flushFrame();
     expect(scrollerOf().textContent).toContain('detail page');
+    expect(scrollerOf().scrollTop).toBe(0);
+  });
+
+  it('preserves the offset only for an opted-in same-path search replacement, including on the next Back', async () => {
+    const { getByRole } = mount();
+    scrollToPosition(800);
+    fireEvent.click(getByRole('button', { name: 'replace-view' }));
+    await flushFrame();
+    expect(scrollerOf().scrollTop).toBe(800);
+
+    fireEvent.click(getByRole('button', { name: 'go-detail' }));
+    expect(scrollerOf().scrollTop).toBe(0);
+    fireEvent.click(getByRole('button', { name: 'back' }));
+    await flushFrame();
+    expect(scrollerOf().scrollTop).toBe(800);
+
+    fireEvent.click(getByRole('button', { name: 'replace-without-opt-in' }));
+    await flushFrame();
+    expect(scrollerOf().scrollTop).toBe(0);
+    scrollToPosition(500);
+    fireEvent.click(getByRole('button', { name: 'replace-route' }));
+    await flushFrame();
     expect(scrollerOf().scrollTop).toBe(0);
   });
 

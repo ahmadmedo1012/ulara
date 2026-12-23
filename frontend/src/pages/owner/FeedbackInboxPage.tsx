@@ -6,8 +6,7 @@
  * and the status grammar works the row: open → triage → fixed |
  * dismissed (terminal — the backend owns the transition verdict).
  */
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Inbox, MessageSquarePlus, RefreshCw, Smartphone } from 'lucide-react';
 /* The patterns PageHeader — breadcrumbs brow + meta, the owner pages' seat.
  * R359 (W2-e): the inbox rides the sheet grammar — the KpiBand counts
@@ -239,17 +238,38 @@ function InboxFilters<T extends string | null>({ label, options, selected, onCha
   );
 }
 
+type InboxParam = 'reportStatus' | 'reportPage' | 'mobileReviewed' | 'mobilePage';
+
+function readInboxPage(raw: string | null): number {
+  if (!raw || !/^[1-9]\d*$/.test(raw)) return 1;
+  const page = Number(raw);
+  return Number.isSafeInteger(page) ? page : 1;
+}
+
 export default function FeedbackInboxPage() {
-  const [status, setStatus] = useState<FeedbackRow['status'] | null>(null);
-  const [page, setPage] = useState(1);
+  const [params, setParams] = useSearchParams();
+  const status = FILTERS.find(({ value }) => value === params.get('reportStatus'))?.value ?? null;
+  const page = readInboxPage(params.get('reportPage'));
   const inbox = useFeedbackInbox(page, status);
   const rows = (inbox.data as { data?: FeedbackRow[] } | undefined)?.data ?? [];
   const meta = (inbox.data as { meta?: { total: number; totalPages: number; page: number } } | undefined)?.meta;
-  const [errFilter, setErrFilter] = useState<'no' | 'yes' | 'all'>('no');
-  const [errPage, setErrPage] = useState(1);
+  const errFilter = ERROR_FILTERS.find(({ value }) => value === params.get('mobileReviewed'))?.value ?? 'no';
+  const errPage = readInboxPage(params.get('mobilePage'));
   const errors = useClientErrors(errPage, errFilter);
   const errRows = (errors.data as { data?: ClientErrorRow[] } | undefined)?.data ?? [];
   const errMeta = (errors.data as { meta?: { total: number; totalPages: number; page: number; unreviewed: number } } | undefined)?.meta;
+
+  // Keep the current inbox view in this history entry, without adding Back stops.
+  const updateView = (changes: Partial<Record<InboxParam, string | null>>) => {
+    const next = new URLSearchParams(params);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value == null) next.delete(key);
+      else next.set(key, value);
+    }
+    if (next.toString() !== params.toString()) {
+      setParams(next, { replace: true, state: { preserveScrollOnReplace: true } });
+    }
+  };
 
   return (
     /* r365 (8-a): the ds page-root marker joins the owner family — the
@@ -305,7 +325,7 @@ export default function FeedbackInboxPage() {
             label="تصفية التقارير بحسب الحالة"
             options={FILTERS}
             selected={status}
-            onChange={(value) => { setStatus(value); setPage(1); }}
+            onChange={(value) => updateView({ reportStatus: value, reportPage: null })}
           />
         </div>
 
@@ -336,7 +356,7 @@ export default function FeedbackInboxPage() {
             totalPages={meta.totalPages}
             total={meta.total}
             unit={REPORT_UNIT}
-            onPage={setPage}
+            onPage={(value) => updateView({ reportPage: value === 1 ? null : String(value) })}
           />
         )}
 
@@ -356,7 +376,7 @@ export default function FeedbackInboxPage() {
             label="تصفية أخطاء الجوّال بحسب المراجعة"
             options={ERROR_FILTERS}
             selected={errFilter}
-            onChange={(value) => { setErrFilter(value); setErrPage(1); }}
+            onChange={(value) => updateView({ mobileReviewed: value === 'no' ? null : value, mobilePage: null })}
           />
           <button type="button" className="btn ghost sm" onClick={() => void errors.refetch()}>
             <Icon icon={RefreshCw} size={16} /> تحديث
@@ -387,7 +407,7 @@ export default function FeedbackInboxPage() {
             totalPages={errMeta.totalPages}
             total={errMeta.total}
             unit={ERROR_UNIT}
-            onPage={setErrPage}
+            onPage={(value) => updateView({ mobilePage: value === 1 ? null : String(value) })}
           />
         )}
       </SheetSection>
