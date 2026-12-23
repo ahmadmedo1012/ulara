@@ -1938,9 +1938,14 @@ export function ExamTakerPage() {
     saveSummary.draft > 0 ? `مسودّات غير محفوظة: ${saveSummary.draft}` : '',
   ].filter(Boolean).join(' · ');
   const needsReview = unconfirmed.length > 0;
+  const failedToClearSavedAnswer = attempt.questions.some(({ id }) =>
+    answerState(id) === 'failed' && !isAnswered(id) && savedAnswers[id]?.answerText?.trim(),
+  );
   const unansweredNote = countAr(unanswered, ['سؤال واحد بدون إجابة', 'سؤالان بدون إجابة', 'أسئلة بدون إجابة', 'سؤالاً بدون إجابة']);
   const confirmationCopy = [
-    needsReview ? `لم يتأكّد حفظ بعض الإجابات (${unconfirmed}). قد لا تُحتسب آخر التغييرات. يمكنك مراجعة إجاباتك قبل التسليم.` : '',
+    needsReview ? `لم يتأكّد حفظ بعض الإجابات (${unconfirmed}). قد لا تُحتسب آخر التغييرات.` : '',
+    failedToClearSavedAnswer ? 'إذا مسحت إجابة ولم يُحفظ التغيير، فقد تُصحَّح الإجابة السابقة.' : '',
+    needsReview ? 'يمكنك مراجعة إجاباتك قبل التسليم.' : '',
     unanswered > 0 ? `لديك ${unansweredNote}.` : '',
     finalityNote,
   ].filter(Boolean).join(' ');

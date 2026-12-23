@@ -10,6 +10,7 @@ const prior = 'إجابة محفوظة من المحاولة السابقة';
 const otherAnswer = 'إجابة السؤال الثاني';
 const missingOne = 'سؤال واحد بدون إجابة';
 const unconfirmed = 'لم يتأكّد حفظ بعض الإجابات';
+const priorGradingRisk = 'إذا مسحت إجابة ولم يُحفظ التغيير، فقد تُصحَّح الإجابة السابقة.';
 
 type Payload = { questionId: string; answerText: string };
 
@@ -91,6 +92,7 @@ test('an untouched text field gets a chip only after blank acknowledgement and r
   await f.submit.click();
   await expect(f.dialog).toContainText(missingOne);
   await expect(f.dialog).not.toContainText(unconfirmed);
+  await expect(f.dialog).not.toContainText(priorGradingRisk);
   await expect(f.confirm).toBeEnabled();
   await f.review.click();
   expect(f.submitted()).toBe(0);
@@ -127,14 +129,18 @@ test('restored-to-blank pending and failure are honest alongside a separate save
     await f.submit.click();
     await expect(f.dialog).toContainText('جارٍ الحفظ: 2');
     await expect(f.dialog).toContainText(missingOne);
+    await expect(f.dialog).not.toContainText(priorGradingRisk);
     clearing.release(500);
     await expect(f.dialog).toContainText('تعذَّر الحفظ: 1');
+    await expect(f.dialog).toContainText('قد لا تُحتسب آخر التغييرات.');
+    await expect(f.dialog).toContainText(priorGradingRisk);
     await expect(f.dialog).toContainText('جارٍ الحفظ: 1');
     await expect(firstChip).toHaveAttribute('data-tone', 'danger');
     expect(f.server.get('q1')).toBe(prior);
     other.release(200);
     await expect(f.dialog).not.toContainText('جارٍ الحفظ:');
     await expect(f.dialog).toContainText('تعذَّر الحفظ: 1');
+    await expect(f.dialog).toContainText(priorGradingRisk);
     await expect(f.dialog).toContainText(missingOne);
     await expect(f.confirm).toBeEnabled();
     await expect(secondChip).toHaveAttribute('data-tone', 'positive');
@@ -158,6 +164,7 @@ test('restored-to-blank pending and failure are honest alongside a separate save
     await f.submit.click();
     await expect(f.dialog).toContainText(missingOne);
     await expect(f.dialog).not.toContainText(unconfirmed);
+    await expect(f.dialog).not.toContainText(priorGradingRisk);
     await expect(f.confirm).toBeEnabled();
     expect(f.submitted()).toBe(0);
   } finally {

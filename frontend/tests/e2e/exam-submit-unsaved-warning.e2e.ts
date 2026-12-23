@@ -76,6 +76,7 @@ for (const themeSeed of ['light', 'dark'] as const) {
       await f.submit.click();
       await expect(f.dialog).toContainText(failureNotice);
       await expect(f.dialog).toContainText('قد لا تُحتسب آخر التغييرات');
+      await expect(f.dialog).not.toContainText('فقد تُصحَّح الإجابة السابقة');
       await expect(f.confirm).toBeEnabled();
       await capture(page, `candidate-${themeSeed}-failed-confirm`);
       await f.review.click();
