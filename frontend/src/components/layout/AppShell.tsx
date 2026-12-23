@@ -527,9 +527,10 @@ export function AppShell({ children }: { children?: ReactNode }) {
     <>
       <div className="has-shell">
         {/* Skip-to-content link — WCAG 2.4.1. Visually hidden until focused
-            (styles in base.css + polish.css, class-based). tabIndex on the
-            target lets programmatic focus land after the skip. */}
-        <a href="#main" className="skip-link">
+            (styles in base.css + polish.css, class-based). Target the
+            focusable content after the topbar so the next Tab bypasses
+            the repeated chrome as well as the sidebar. */}
+        <a href="#main-content" className="skip-link">
           تخطَّ إلى المحتوى الرئيسي
         </a>
         <SheetFrame />
@@ -563,6 +564,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
               without a ring (:focus:not(:focus-visible) rule, base.css). */}
           <div
             className="content"
+            id="main-content"
             ref={contentRef}
             tabIndex={0}
             role="region"

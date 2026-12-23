@@ -21,7 +21,7 @@
  *     مفتوحة (تعطيل الأوتار عبر overlayStack).
  *  6. ثبات السمة عبر مبدّل الشريط الجانبي + البقاء بعد إعادة التحميل.
  *  7. المرور بلوحة المفاتيح فقط: رابط التخطي أول وقفة، Enter يقفز إلى
- *     #main، عناصر التنقل قابلة للوصول، حلقة :focus-visible ظاهرة.
+ *     #main-content، عناصر التنقل قابلة للوصول، حلقة :focus-visible ظاهرة.
  *  8. الحركة المخفّضة: الدرج يُفتح ويُغلق فورًا (حزام 0.01ms) وصفر
  *     أنيميشن جارٍ على القشرة.
  *
@@ -479,7 +479,7 @@ test.describe('ثبات السمة', () => {
 test.describe('المرور بلوحة المفاتيح', () => {
   test.use({ e2eRole: 'STUDENT', themeSeed: 'light', viewport: { width: 1440, height: 844 } });
 
-  test('رابط التخطي أول وقفة، Enter يقفز إلى #main، والتنقل يصل بحلقة تركيز ظاهرة', async ({ page }) => {
+  test('رابط التخطي أول وقفة، Enter يقفز إلى #main-content، والتنقل يصل بحلقة تركيز ظاهرة', async ({ page }) => {
     await page.goto('/student/dashboard');
     await expect(page.locator('h1.pf-page-title')).toBeVisible();
 
@@ -487,14 +487,9 @@ test.describe('المرور بلوحة المفاتيح', () => {
     await page.keyboard.press('Tab');
     await expect(page.locator('a.skip-link')).toBeFocused();
 
-    // Enter يقفز إلى #main.
+    // Enter يقفز إلى المحتوى بعد الشريط العلوي.
     await page.keyboard.press('Enter');
-    await expect
-      .poll(() => page.evaluate(() => {
-        const active = document.activeElement;
-        return active != null && (active.id === 'main' || active.contains(document.getElementById('main')));
-      }), { timeout: 3000 })
-      .toBe(true);
+    await expect(page.locator('#main-content')).toBeFocused();
 
     // عناصر التنقل قابلة للوصول بالتبويب، وحلقة :focus-visible ظاهرة.
     await page.reload();
