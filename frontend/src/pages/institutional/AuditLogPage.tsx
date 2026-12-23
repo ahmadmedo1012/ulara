@@ -25,6 +25,7 @@ import { useState } from 'react';
 import { ScrollText } from 'lucide-react';
 import { KpiBand, SheetSection, DataSheet, PageFrame, PageHeader, type DataSheetColumn } from '../../components/patterns';
 import { FormField } from '../../components/primitives';
+import { ErrorState } from '../../components/primitives/States';
 import { TablePaginationFooter } from '../admin/TablePaginationFooter';
 import { InstStates, InstFilters } from '../../components/institutional/kit';
 import { useAuditLogs } from '../../hooks/institutional/queries';
@@ -49,7 +50,9 @@ export function InstitutionAuditLogPage() {
   });
 
   const rows = logsQuery.data?.data ?? [];
-  const meta = logsQuery.data?.meta;
+  const meta = logsQuery.isError ? undefined : logsQuery.data?.meta;
+  // Prior-query placeholders keep the table stable but are not current KPIs.
+  const kpiMeta = logsQuery.isPlaceholderData ? undefined : meta;
 
   const columns: DataSheetColumn<AuditLogEntry>[] = [
     {
@@ -111,15 +114,17 @@ export function InstitutionAuditLogPage() {
             index: '01',
             caption: 'TRAIL',
             label: 'إجمالي السجلات في نطاقك',
-            value: meta?.total ?? 0,
-            delta: 'كل الكتابات المؤسسية',
+            value: kpiMeta?.total,
+            empty: kpiMeta === undefined,
+            delta: kpiMeta ? 'كل الكتابات المؤسسية' : undefined,
           },
           {
             index: '02',
             caption: 'PAGE',
             label: 'الصفحة الحالية',
-            value: meta?.page ?? 1,
-            delta: `من ${meta?.totalPages ?? 1}`,
+            value: kpiMeta?.page,
+            empty: kpiMeta === undefined,
+            delta: kpiMeta ? `من ${kpiMeta.totalPages}` : undefined,
           },
           {
             index: '03',
@@ -131,10 +136,8 @@ export function InstitutionAuditLogPage() {
         ]}
       />
 
-      {/* The trail register: filters + states + DataSheet + the family
-          pagination footer (the same InstStates contract owns the
-          context gate, loading, error, empty — and the honest 403 wall
-          for a member who deep-linked without the grant). */}
+      {/* InstStates keeps the context, loading and empty states. The local
+          error child supplies retry without changing the shared wrapper. */}
       <SheetSection index="01" caption="AUDIT TRAIL" title="سجل العمليات" pad="none">
         <div className="sg-pad-in">
           <InstFilters
@@ -171,8 +174,8 @@ export function InstitutionAuditLogPage() {
         </div>
         <InstStates
           isLoading={logsQuery.isLoading}
-          error={logsQuery.error}
-          isEmpty={rows.length === 0}
+          error={null}
+          isEmpty={!logsQuery.isError && rows.length === 0}
           empty={(
             <div className="inst-state">
               <p className="state-title">لا سجلات في هذا النطاق</p>
@@ -184,11 +187,18 @@ export function InstitutionAuditLogPage() {
             </div>
           )}
         >
-          <DataSheet
-            caption="سجل التدقيق المؤسسي"
-            columns={columns}
-            rows={rows}
-          />
+          {logsQuery.isError ? (
+            <ErrorState
+              error={logsQuery.error}
+              onRetry={() => { void logsQuery.refetch({ cancelRefetch: false }); }}
+            />
+          ) : (
+            <DataSheet
+              caption="سجل التدقيق المؤسسي"
+              columns={columns}
+              rows={rows}
+            />
+          )}
         </InstStates>
         {meta && meta.totalPages > 1 && (
           <div className="sg-pad-in">
