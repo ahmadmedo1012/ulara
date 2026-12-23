@@ -143,7 +143,6 @@ async function installFullApi(page: import('@playwright/test').Page) {
     { method: 'GET', pattern: '**/api/v1/institutional/org-units?**', fulfill: (ctx) => statefulJson(ctx.route, 200, { data: [CS_UNIT, ADMIN_UNIT, LAB_UNIT, WORKSHOP_UNIT], meta: { page: 1, limit: 20, total: 4, totalPages: 1 } }) },
     { method: 'GET', pattern: '**/api/v1/institutional/people?**', fulfill: (ctx) => statefulJson(ctx.route, 200, PEOPLE) },
     { method: 'GET', pattern: '**/api/v1/governance/councils?**', fulfill: (ctx) => statefulJson(ctx.route, 200, COUNCILS) },
-    { method: 'GET', pattern: '**/api/v1/compliance/licenses?**', fulfill: (ctx) => statefulJson(ctx.route, 200, LICENSES) },
     { method: 'GET', pattern: '**/api/v1/catalog/institution-types', fulfill: (ctx) => statefulOk(ctx.route, [
       { id: 't1', code: 'TECHNICAL_COLLEGE', sector: 'TECHNICAL_VOCATIONAL_PROFESSIONAL', nameAr: 'كلية تقنية', nameEn: 'Technical College', isIndependentLegalPersonality: true, legalBasis: 'قانون 21/2023', defaultAuthorityId: 'a-1' },
     ]) },
@@ -173,6 +172,9 @@ async function installFullApi(page: import('@playwright/test').Page) {
     { method: 'GET', pattern: '**/api/v1/research-projects?**', fulfill: (ctx) => statefulJson(ctx.route, 200, EMPTY_PAGED) },
     { method: 'GET', pattern: '**/api/v1/research-outputs?**', fulfill: (ctx) => statefulJson(ctx.route, 200, EMPTY_PAGED) },
     { method: 'GET', pattern: '**/api/v1/institutional/appointments?**', fulfill: (ctx) => statefulJson(ctx.route, 200, EMPTY_PAGED) },
+    // Playwright tries the last matching handler first; this populated
+    // fixture must win over the general compliance fallback above.
+    { method: 'GET', pattern: '**/api/v1/compliance/licenses?**', fulfill: (ctx) => statefulJson(ctx.route, 200, LICENSES) },
   ]);
 }
 
@@ -210,7 +212,22 @@ base.describe('r352 visual capture (dev instrument — not CI)', () => {
       base('every section', async ({ page }) => {
         await installFullApi(page);
         for (const [name, route] of SECTIONS) {
+          const licenseResponse = name === 'licenses'
+            ? page.waitForResponse((response) => response.request().method() === 'GET'
+              && new URL(response.url()).pathname === '/api/v1/compliance/licenses')
+            : null;
           await page.goto(route);
+          if (licenseResponse) {
+            const response = await licenseResponse;
+            expect(response.ok()).toBe(true);
+            const payload = await response.json();
+            expect(payload.data).toHaveLength(2);
+            expect(payload.data).toEqual(LICENSES.data);
+            expect(payload.meta.total).toBe(2);
+            const licenseKpi = page.locator('.sg-kpi')
+              .filter({ hasText: 'التراخيص (الاستعلام الحالي)' }).locator('.sg-kpi-value');
+            await expect(licenseKpi).toHaveText('2');
+          }
           // paint-settle: fonts.ready + two rAF ticks + a beat —
           // headless compositing can otherwise race the first paint
           // after a route mount (measured: intermittent blank frames).
