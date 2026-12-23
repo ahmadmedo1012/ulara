@@ -881,7 +881,8 @@ export function ExamTakerPage() {
   const answer = useSubmitAnswer();
   const finish = useFinishExam();
   const [attempt, setAttempt] = useState<StartedAttempt | null>(null);
-  const [answers, setAnswers] = useState<Record<string, { choiceIndex?: number; answerText?: string }>>({});
+  type AnswerDraft = { choiceIndex?: number; answerText?: string };
+  const [answers, setAnswers] = useState<Record<string, AnswerDraft>>({});
   const [secondsLeft, setSecondsLeft] = useState<number>(0);
   // 15-c P1-1: the backend deliberately reports `passed: null` while
   // manual grading pends (needsManual > 0) — the state is typed
@@ -904,24 +905,22 @@ export function ExamTakerPage() {
   // old global `saveFailed` flag): `pendingSavesRef` holds each
   // question's in-flight save (chained per question) so submitAttempt
   // can flush them before finishing — a blur-time text save must never
-  // be silently excluded from grading. `savingQids` mirrors the
+  // be silently excluded from grading. `savingAnswers` mirrors the
   // in-flight set as state, locking a choice group while its save
   // flies so two quick clicks cannot land out of order and leave the
   // server holding the older choice. `failedQids` is the per-question
   // failure set behind the sticky warning chip: a later success on
   // ANOTHER question must never clear an earlier question's failure.
   const pendingSavesRef = useRef(new Map<string, Promise<void>>());
-  const [savingQids, setSavingQids] = useState<ReadonlySet<string>>(new Set());
+  const [savingAnswers, setSavingAnswers] = useState<Record<string, AnswerDraft>>({});
   /* r176e (D-01): questions whose current text answer exceeds the
    * server's 4000-char bound — the save is skipped with the honest
    * bound message instead of a doomed request. */
   const [overCapQids, setOverCapQids] = useState<ReadonlySet<string>>(new Set());
   const [failedQids, setFailedQids] = useState<ReadonlySet<string>>(new Set());
-  // 5-A6 P2-3 — the positive half of the autosave honesty pair: the
-  // questions whose latest save the server has confirmed. A new save
-  // for a question retires its "saved" mark until the server answers,
-  // so the chip can never claim a stale answer is stored.
-  const [savedQids, setSavedQids] = useState<ReadonlySet<string>>(new Set());
+  // Store the acknowledged payload, not just its question ID: a student
+  // can edit again before a previous text save finishes.
+  const [savedAnswers, setSavedAnswers] = useState<Record<string, AnswerDraft>>({});
   const takerRef = useRef<HTMLDivElement>(null);
   const failedSaveCount = failedQids.size;
   useEffect(() => {
@@ -1073,9 +1072,8 @@ export function ExamTakerPage() {
       autoSubmittedRef.current = false;
       finishingRef.current = false;
       pendingSavesRef.current.clear();
-      setSavingQids(new Set());
+      setSavingAnswers({});
       setFailedQids(new Set());
-      setSavedQids(new Set());
       setUrgentNote(null);
       setConfirming(false);
       setAttempt(r);
@@ -1086,7 +1084,7 @@ export function ExamTakerPage() {
       // starts true for them.
       const restored = r.resumed && r.attempt ? restoreSavedAnswers(r.attempt.answers) : {};
       setAnswers(restored);
-      setSavedQids(new Set(Object.keys(restored)));
+      setSavedAnswers(restored);
       // The timer restores from the attempt's expiresAt — for a resumed
       // attempt that is the ORIGINAL deadline, so the countdown shows
       // the true remaining time, not a fresh durationMin.
@@ -1421,7 +1419,7 @@ export function ExamTakerPage() {
   // question), so an older, slower request can never land after a newer
   // one and overwrite it server-side (15-e P1-2). The tracked tail is
   // what submitAttempt flushes (15-e P0-1).
-  const runAnswerSave = (qid: string, payload: { answerText?: string; choiceIndex?: number }) => {
+  const runAnswerSave = (qid: string, payload: AnswerDraft) => {
     if (!attempt) return;
     /* r176e (D-01): a text answer past the server's 4000-char bound
      * cannot ever save — firing it anyway produces a 400 the chip renders
@@ -1443,10 +1441,9 @@ export function ExamTakerPage() {
         try {
           await answer.mutateAsync({ attemptId, questionId: qid, ...payload });
           setFailedQids((prev) => withQid(prev, qid, false));
-          setSavedQids((prev) => withQid(prev, qid, true));
+          setSavedAnswers((prev) => ({ ...prev, [qid]: payload }));
         } catch {
           setFailedQids((prev) => withQid(prev, qid, true));
-          setSavedQids((prev) => withQid(prev, qid, false));
         }
       })
       .finally(() => {
@@ -1454,14 +1451,15 @@ export function ExamTakerPage() {
         // chained successor has already replaced it in the map.
         if (pendingSavesRef.current.get(qid) === tracked) {
           pendingSavesRef.current.delete(qid);
-          setSavingQids((prev) => withQid(prev, qid, false));
+          setSavingAnswers((prev) => {
+            const next = { ...prev };
+            delete next[qid];
+            return next;
+          });
         }
       });
     pendingSavesRef.current.set(qid, tracked);
-    setSavingQids((prev) => withQid(prev, qid, true));
-    // The new answer is not on the server yet — retire any earlier
-    // «محفوظة» mark for this question until this save resolves (P2-3).
-    setSavedQids((prev) => withQid(prev, qid, false));
+    setSavingAnswers((prev) => ({ ...prev, [qid]: payload }));
   };
 
   const onChoiceChange = (qid: string, idx: number) => {
@@ -1916,6 +1914,34 @@ export function ExamTakerPage() {
   const totalMs = attempt.durationMin * 60_000;
   const consumedFrac = Math.min(1, Math.max(0, (totalMs - secondsLeft * 1000) / totalMs));
   const answeredCount = attempt.questions.length - unanswered;
+  const sameAnswer = (a?: AnswerDraft, b?: AnswerDraft) =>
+    a?.choiceIndex === b?.choiceIndex && (a?.answerText ?? '') === (b?.answerText ?? '');
+  const answerState = (qid: string) => {
+    const current = answers[qid];
+    const saving = savingAnswers[qid];
+    const saved = savedAnswers[qid];
+    if (saving && sameAnswer(current, saving)) return 'saving';
+    if (failedQids.has(qid)) return 'failed';
+    if (saving || (!sameAnswer(current, saved) && (saved || isAnswered(qid)))) return 'draft';
+    return isAnswered(qid) ? 'saved' : null;
+  };
+  const saveSummary = { saved: 0, saving: 0, failed: 0, draft: 0 };
+  for (const q of attempt.questions) {
+    const state = answerState(q.id);
+    if (state) saveSummary[state]++;
+  }
+  const unconfirmed = [
+    saveSummary.failed > 0 ? `تعذَّر الحفظ: ${saveSummary.failed}` : '',
+    saveSummary.saving > 0 ? `جارٍ الحفظ: ${saveSummary.saving}` : '',
+    saveSummary.draft > 0 ? `مسودّات غير محفوظة: ${saveSummary.draft}` : '',
+  ].filter(Boolean).join(' · ');
+  const needsReview = unconfirmed.length > 0;
+  const unansweredNote = countAr(unanswered, ['سؤال واحد بدون إجابة', 'سؤالان بدون إجابة', 'أسئلة بدون إجابة', 'سؤالاً بدون إجابة']);
+  const confirmationCopy = [
+    needsReview ? `لم يتأكّد حفظ بعض الإجابات (${unconfirmed}). قد لا تُحتسب آخر التغييرات. يمكنك مراجعة إجاباتك قبل التسليم.` : '',
+    unanswered > 0 ? `لديك ${unansweredNote}.` : '',
+    finalityNote,
+  ].filter(Boolean).join(' ');
   // Question positions (1-based) whose latest save failed — the chip
   // names them so the student knows exactly what to re-answer.
   const failedNumbers = attempt.questions
@@ -2056,21 +2082,22 @@ export function ExamTakerPage() {
         )}
         {attempt.questions.length > 0 && (
         <div className="oex-qlist">
-        {attempt.questions.map((q, i) => (
-          <ExamQuestionCell
+        {attempt.questions.map((q, i) => {
+          const state = answerState(q.id);
+          return <ExamQuestionCell
             key={q.id}
             q={q}
             index={i}
             total={attempt.questions.length}
             answer={answers[q.id]}
-            saving={savingQids.has(q.id)}
+            saving={!!savingAnswers[q.id]}
             overCap={overCapQids.has(q.id)}
-            saveState={failedQids.has(q.id) ? 'failed' : savingQids.has(q.id) ? 'saving' : savedQids.has(q.id) ? 'saved' : null}
+            saveState={state === 'draft' ? null : state}
             onChoiceChange={stableChoice}
             onTextChange={stableText}
             onTextBlur={stableBlur}
-          />
-        ))}
+          />;
+        })}
         </div>
         )}
       </section>
@@ -2092,13 +2119,13 @@ export function ExamTakerPage() {
             as two instruments ~100px apart at the paper's end). */}
         <div className="oex-submit-lead">
           <bdi className="oex-submit-index font-mono" dir="ltr" aria-hidden="true">
-            [{String(answeredCount).padStart(2, '0')}/{String(attempt.questions.length).padStart(2, '0')}]
+            [{String(saveSummary.saved).padStart(2, '0')}/{String(attempt.questions.length).padStart(2, '0')}]
           </bdi>
-          <span className={`oex-submit-status${unanswered > 0 ? ' warn' : ' ok'}`}>
-            <Icon icon={unanswered > 0 ? AlertTriangle : CheckCircle2} size={14} />
-            {unanswered > 0
-              ? countAr(unanswered, ['سؤال واحد بدون إجابة', 'سؤالان بدون إجابة', 'أسئلة بدون إجابة', 'سؤالاً بدون إجابة'])
-              : 'أُجيب عن كل الأسئلة'}
+          <span className={`oex-submit-status${unanswered > 0 || needsReview ? ' warn' : ' ok'}`}>
+            <Icon icon={unanswered > 0 || needsReview ? AlertTriangle : CheckCircle2} size={14} />
+            {needsReview
+              ? <><span className="visually-hidden">إجابات محفوظة: {saveSummary.saved}. </span>{unconfirmed}</>
+              : unanswered > 0 ? unansweredNote : 'حُفظت كل الإجابات'}
           </span>
         </div>
         <button type="button" className="btn accent hr-cta" onClick={() => setConfirming(true)} disabled={finish.isPending}>
@@ -2111,13 +2138,7 @@ export function ExamTakerPage() {
       <ConfirmDialog
         open={confirming}
         title="تسليم الاختبار"
-        message={
-          unanswered > 0
-            /* 22-c (A4 P2-3) counted-noun convention — the dialog speaks
-               the same «سؤال واحد بدون إجابة» grammar as the sticky bar. */
-            ? `لديك ${countAr(unanswered, ['سؤال واحد بدون إجابة', 'سؤالان بدون إجابة', 'أسئلة بدون إجابة', 'سؤالاً بدون إجابة'])}. ${finalityNote}`
-            : finalityNote
-        }
+        message={confirmationCopy}
         confirmLabel="تسليم نهائي"
         cancelLabel="مراجعة إجاباتي"
         onConfirm={async () => {
