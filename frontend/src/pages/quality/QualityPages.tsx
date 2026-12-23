@@ -1902,6 +1902,9 @@ export function QualityAlertsPage() {
         ? q.data.alerts
         : q.data.alerts.filter((a) => a.severity === severityFilter))
     : [];
+  // The counts cover all computed alerts, not just the returned first slice.
+  const selectedTotal = severityFilter === 'all' ? undefined : severityCounts?.[severityFilter];
+  const hasMoreAtSeverity = selectedTotal !== undefined && selectedTotal > visibleAlerts.length;
 
   return (
     <div className="page">
@@ -2005,11 +2008,18 @@ export function QualityAlertsPage() {
               </button>
             ))}
           </div>
-          {visibleAlerts.length === 0 ? (
-            /* r351 A2 (Q3): trimmed — the severity pills sit directly
-               above; no instruction needed. */
-            <p className="qlt-empty-note hr-note ulara-break">لا تنبيهات بهذه الشدّة.</p>
-          ) : (
+          {hasMoreAtSeverity ? (
+            <p className="qlt-empty-note hr-note ulara-break" role="status">
+              {visibleAlerts.length === 0
+                ? 'تنبيهات هذه الشدّة ليست ضمن القائمة المعروضة.'
+                : `المعروض لهذه الشدّة: ${formatNum(visibleAlerts.length)} من ${formatNum(selectedTotal)}.`}
+            </p>
+          ) : visibleAlerts.length === 0 ? (
+            <p className="qlt-empty-note hr-note ulara-break" role="status">
+              {selectedTotal === 0 ? 'لا تنبيهات بهذه الشدّة.' : 'لا تُعرض تنبيهات بهذه الشدّة.'}
+            </p>
+          ) : null}
+          {visibleAlerts.length > 0 && (
             <>
               {/* 4C-b: oversight rows — leading severity edge (2px inline-start:
                   danger / warning / brand tints — r299: the info edge mirrors
