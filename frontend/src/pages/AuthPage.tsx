@@ -489,7 +489,7 @@ export default function AuthPage() {
                     type="text"
                     dir="ltr"
                     className="input auth-input"
-                    placeholder="البريد الإلكتروني أو الرقم الجامعي"
+                    placeholder="البريد أو رقم القيد"
                     autoComplete="username"
                     inputMode="email"
                     enterKeyHint="next"
