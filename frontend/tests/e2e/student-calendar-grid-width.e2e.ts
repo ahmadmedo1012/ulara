@@ -68,7 +68,7 @@ for (const themeSeed of ['light', 'dark'] as const) {
       await expect(first).toBeFocused();
       await expect(first).toBeInViewport({ ratio: 0.98 });
       expect(Math.round((await calendar.boundingBox())!.width)).toBe(224);
-      await transient.evaluate(el => el.remove());
+      await transient.evaluate(el => { el.parentNode?.removeChild(el); });
       await expect.poll(() => calendar.evaluate(el => Math.round(el.getBoundingClientRect().width))).toBe(280);
       await expect(first).toBeInViewport({ ratio: 0.98 });
       await expect(first).toBeFocused();
