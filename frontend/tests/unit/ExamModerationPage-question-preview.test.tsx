@@ -26,9 +26,10 @@
  *      not the retired MetricCard tiles.
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { api, type ApiRequestConfig } from '../../src/lib/api';
 import { ExamModerationPage } from '../../src/pages/exams/OnlineExamsPages';
 
 const mocks = vi.hoisted(() => ({
@@ -39,17 +40,17 @@ const mocks = vi.hoisted(() => ({
   queuePending: false,
   queueError: false,
   moderate: vi.fn(async () => ({})),
-  template: {
-    data: null as Record<string, unknown> | null,
-    isPending: false,
-    isError: false,
-    error: null as Error | null,
-    refetch: vi.fn(),
-  },
-  templateCalls: vi.fn(),
+  templateData: null as Record<string, unknown> | null,
+  templateError: null as Error | null,
+  templateRequest: vi.fn(async (config: ApiRequestConfig) => {
+    if (mocks.templateError) throw mocks.templateError;
+    return { data: { data: mocks.templateData }, status: 200, config };
+  }),
 }));
 
-vi.mock('../../src/hooks/useResources', () => ({
+vi.mock('../../src/hooks/useResources', async () => ({
+  // Keep the real query's enabled flag and key; only its transport is fake.
+  useExamTemplate: (await import('../../src/hooks/resources/exams')).useExamTemplate,
   useMyExams: () => ({ data: [], isPending: false, isError: false, error: null, refetch: vi.fn() }),
   useStartExam: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useSubmitAnswer: () => ({ mutateAsync: vi.fn(), isPending: false }),
@@ -62,12 +63,6 @@ vi.mock('../../src/hooks/useResources', () => ({
     refetch: vi.fn(),
   }),
   useModerateExam: () => ({ mutateAsync: mocks.moderate, isPending: false }),
-  // r155b: the preview's data source — a spy so the fetched id is
-  // assertable (the page must ask for the OPEN row's template).
-  useExamTemplate: (id: string | undefined) => {
-    mocks.templateCalls(id);
-    return mocks.template;
-  },
   apiErrorMessage: (_e: unknown, fallback: string) => fallback,
 }));
 
@@ -127,45 +122,55 @@ const TEMPLATE_DETAIL = {
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  const view = render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
         <ExamModerationPage />
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  return { ...view, client };
 }
+
+const originalAdapter = api.defaults.adapter;
 
 beforeEach(() => {
   mocks.queue = [QUEUE_ITEM];
   mocks.queuePending = false;
   mocks.queueError = false;
-  mocks.template.data = TEMPLATE_DETAIL;
-  mocks.template.isPending = false;
-  mocks.template.isError = false;
-  mocks.template.error = null;
+  mocks.templateData = TEMPLATE_DETAIL;
+  mocks.templateError = null;
+  api.defaults.adapter = mocks.templateRequest;
 });
 
 afterEach(() => {
   cleanup();
+  api.defaults.adapter = originalAdapter;
   vi.clearAllMocks();
 });
 
 describe('ExamModerationPage — question preview (r155b)', () => {
   it('fetches the OPEN row template by id and renders its questions with the released key', async () => {
-    renderPage();
+    const { client } = renderPage();
 
-    // Closed state: the panel (and its fetch) does not exist yet.
-    expect(mocks.templateCalls).not.toHaveBeenCalled();
+    // The real query is mounted but disabled while no row is open.
+    const review = await screen.findByRole('button', { name: 'مراجعة' });
+    expect(screen.queryByRole('region', { name: `مراجعة ${QUEUE_ITEM.title}` })).not.toBeInTheDocument();
+    const closedQuery = client.getQueryCache().find({ queryKey: ['exams', 'templates'], exact: false });
+    expect(closedQuery?.queryKey.slice(0, 3)).toEqual(['exams', 'templates', undefined]);
+    expect(closedQuery?.state).toMatchObject({ status: 'pending', fetchStatus: 'idle' });
+    expect(mocks.templateRequest).not.toHaveBeenCalled();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'مراجعة' }));
+    fireEvent.click(review);
 
-    // The preview asked for THIS row's template id.
-    expect(mocks.templateCalls).toHaveBeenCalledWith('tpl-1');
+    await waitFor(() => expect(mocks.templateRequest).toHaveBeenCalledTimes(1));
+    expect(mocks.templateRequest).toHaveBeenCalledWith(expect.objectContaining({
+      method: 'get', url: '/exams/templates/tpl-1',
+    }));
 
     // Question rows — the moderation row grammar: prompt, type and
     // difficulty badges, per-question points.
-    expect(screen.getByText('ما أمر SQL الذي يسترجع الصفوف من جدول؟')).toBeInTheDocument();
+    expect(await screen.findByText('ما أمر SQL الذي يسترجع الصفوف من جدول؟')).toBeInTheDocument();
     expect(screen.getByText('اختيار من متعدد')).toBeInTheDocument();
     expect(screen.getByText('صعب')).toBeInTheDocument();
     expect(screen.getByText('عدّد مستويات عزل المعاملات.')).toBeInTheDocument();
@@ -194,8 +199,7 @@ describe('ExamModerationPage — question preview (r155b)', () => {
   });
 
   it('a failed preview is an honest, retryable error — never an empty-as-success list', async () => {
-    mocks.template.isError = true;
-    mocks.template.error = new Error('network');
+    mocks.templateError = new Error('network');
     renderPage();
 
     fireEvent.click(await screen.findByRole('button', { name: 'مراجعة' }));
@@ -204,11 +208,14 @@ describe('ExamModerationPage — question preview (r155b)', () => {
     expect(alert).toHaveTextContent('تعذَّر تحميل أسئلة القالب');
     // The retry is wired to the preview's own query.
     fireEvent.click(screen.getByRole('button', { name: 'إعادة المحاولة' }));
-    expect(mocks.template.refetch).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(mocks.templateRequest).toHaveBeenCalledTimes(2));
+    expect(mocks.templateRequest).toHaveBeenLastCalledWith(expect.objectContaining({
+      method: 'get', url: '/exams/templates/tpl-1',
+    }));
   });
 
   it('a template with no questions says so instead of rendering a silent void', async () => {
-    mocks.template.data = { ...TEMPLATE_DETAIL, questions: [] };
+    mocks.templateData = { ...TEMPLATE_DETAIL, questions: [] };
     renderPage();
 
     fireEvent.click(await screen.findByRole('button', { name: 'مراجعة' }));

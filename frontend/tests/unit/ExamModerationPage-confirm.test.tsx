@@ -8,8 +8,8 @@
  *   - clicking «رفض» opens the dialog and fires NO mutation;
  *   - cancelling keeps the row in the queue (mutation still unfired);
  *   - confirming runs the moderation with approve: false (note intact);
- *   - «اعتماد» stays instant (the safe/default outcome) — approve
- *     fires without any dialog.
+ *   - «اعتماد» fires without a dialog, after the current template
+ *     preview has loaded.
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
@@ -19,6 +19,7 @@ import { ExamModerationPage } from '../../src/pages/exams/OnlineExamsPages';
 
 const mocks = vi.hoisted(() => ({
   queue: [] as Array<Record<string, unknown>>,
+  previewId: null as string | null,
   moderate: vi.fn(async () => ({})),
 }));
 
@@ -35,25 +36,43 @@ vi.mock('../../src/hooks/useResources', () => ({
     refetch: vi.fn(),
   }),
   useModerateExam: () => ({ mutateAsync: mocks.moderate, isPending: false }),
-  // r155b: the panel now previews the template's questions — stubbed
-  // pending-free (pinned in ExamModerationPage-question-preview.test.tsx).
-  useExamTemplate: () => ({ data: undefined, isPending: false, isError: false, error: null, refetch: vi.fn() }),
+  useExamTemplate: (id: string | undefined) => {
+    const previewId = id ? mocks.previewId : null;
+    return {
+      data: previewId ? {
+        id: previewId,
+        questions: [{
+          id: 'eq-1', order: 1, pointsOverride: null,
+          question: { prompt: 'هل الجدول مجموعة صفوف؟', type: 'TRUE_FALSE', difficulty: 'EASY',
+            points: 1, isApproved: true, correctAnswer: true },
+        }],
+      } : undefined,
+      isPending: previewId === null,
+      isSuccess: previewId !== null,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    };
+  },
   apiErrorMessage: (_e: unknown, fallback: string) => fallback,
 }));
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  const page = () => (
     <QueryClientProvider client={client}>
       <MemoryRouter>
         <ExamModerationPage />
       </MemoryRouter>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  const view = render(page());
+  return () => view.rerender(page());
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.previewId = null;
   mocks.queue = [
     {
       id: 'tpl-1',
@@ -113,11 +132,25 @@ describe('ExamModerationPage — reject is confirmed before it fires (A8 P2-3)',
     });
   });
 
-  it('«اعتماد» stays instant — no dialog, direct mutation with approve: true', async () => {
-    renderPage();
+  it('«اعتماد» fires directly only after a successful preview for the open row', async () => {
+    const rerender = renderPage();
 
     fireEvent.click(await screen.findByRole('button', { name: 'مراجعة' }));
-    fireEvent.click(screen.getByRole('button', { name: 'اعتماد' }));
+    const approve = screen.getByRole('button', { name: 'اعتماد' });
+    expect(approve).toBeDisabled();
+    fireEvent.click(approve);
+    expect(mocks.moderate).not.toHaveBeenCalled();
+
+    mocks.previewId = 'tpl-other';
+    rerender();
+    expect(approve).toBeDisabled();
+    fireEvent.click(approve);
+    expect(mocks.moderate).not.toHaveBeenCalled();
+
+    mocks.previewId = 'tpl-1';
+    rerender();
+    expect(approve).toBeEnabled();
+    fireEvent.click(approve);
 
     await waitFor(() => expect(mocks.moderate).toHaveBeenCalledTimes(1));
     expect(mocks.moderate).toHaveBeenCalledWith({ id: 'tpl-1', approve: true, note: undefined });
