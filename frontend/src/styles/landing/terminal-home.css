@@ -109,15 +109,6 @@ html:has(.terminal-home) { font-size: 100%; }
 
 /* Native sticky stage. Clip only the artwork, not the stage or its ancestors. */
 .tl-hero { position: relative; --terminal-progress: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .terminal-home .tl-hero[data-terminal-hero] { min-block-size: 360svh; }
-  @media (max-width: 767px) {
-    .terminal-home .tl-hero[data-terminal-hero] { min-block-size: 310svh; }
-  }
-  @media (max-height: 540px) and (orientation: landscape) {
-    .terminal-home .tl-hero[data-terminal-hero] { min-block-size: 325svh; }
-  }
-}
 .tl-hero-stage { position: sticky; inset-block-start: 0; block-size: 100svh; isolation: isolate; display: grid; }
 .tl-hero-art, .tl-hero-shade { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
 .tl-hero-art > :is(svg, picture, canvas, img, video), .tl-hero-art picture img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
@@ -130,7 +121,7 @@ html:has(.terminal-home) { font-size: 100%; }
 .tl-hero-card:has(.tl-hero-line[data-active='true']) { opacity: 1; }
 .tl-hero-name { color: var(--terminal-white); font-size: clamp(var(--fs-2xl), 5.3vw, var(--fs-display-lg)); font-weight: 600; line-height: 1.35; text-wrap: balance; }
 .tl-hero-card[data-terminal-hero-card='0'] .tl-hero-line { font-size: clamp(var(--fs-base), 2.2vw, var(--fs-h2)); }
-.tl-hero-card[data-terminal-hero-card='0'] .tl-hero-beat-label { display: none; }
+.tl-hero-beat-label[data-terminal-hero-opening] { display: none; }
 .tl-hero-line { font-size: clamp(2.05rem, 4.4vw, 4.45rem); font-weight: 400; line-height: 1.35; text-wrap: balance; }
 .tl-hero-plate { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--terminal-lime); font-size: var(--fs-sm); }
 .tl-hero-plate bdi { padding-inline-end: var(--sp-2); border-inline-end: 1px solid currentColor; }
