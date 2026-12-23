@@ -179,15 +179,16 @@
   /* ── Progress track ──────────────────────────────────────────────
      R313 (WP-E): the reference scrubber — a 2px square rail, ACCENT
      progress, an 8×8 SQUARE handle (no rounded knobs, no glow); the
-     generous block padding keeps the ~24px hit area. Full-bleed
-     (negates the bar's inline padding) so the rail spans the frame. */
+     block padding gives a 24px target. Full-bleed (negates the bar's
+     inline padding) so the rail spans the frame. Extend into the
+     existing gap before the controls without moving the rail or row. */
   .vpc-track {
     position: relative;
     display: block;
     inline-size: calc(100% + var(--sp-6));
     margin-inline: calc(-1 * var(--sp-3));
-    padding-block: var(--sp-2-5);
-    margin-block-end: calc(-1 * var(--sp-0-5));
+    padding-block: var(--sp-2-5) var(--sp-3);
+    margin-block-end: calc(-1 * var(--sp-1));
     cursor: pointer;
     touch-action: none;
   }
