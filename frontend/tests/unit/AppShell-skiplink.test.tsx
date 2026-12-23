@@ -2,8 +2,8 @@
  * T3-F2 — AppShell skip-link unit tests.
  *
  * AppShell must render the skip link ("تخطَّ إلى المحتوى الرئيسي") as the
- * first focusable element, pointing at #main, and the <main> element must
- * carry id="main".
+ * first focusable element, pointing to the focusable page content after the
+ * Topbar within the single <main id="main"> landmark.
  *
  * Heavy layout children (Sidebar / Topbar / BottomNav / onboarding) are
  * stubbed so the test isolates AppShell's own markup.
@@ -12,7 +12,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Link, useLocation } from 'react-router-dom';
 
 // (A ResizeObserver stub used to live here for useLayoutMetrics, which
@@ -86,12 +86,20 @@ function renderShell(content = 'محتوى الصفحة', initialEntry = '/') {
 }
 
 describe('AppShell — skip link', () => {
-  it('renders a skip link pointing at #main with the Arabic label', () => {
+  it('points the Arabic skip link at the focusable content after the topbar', () => {
     renderShell();
     const skip = screen.getByRole('link', { name: 'تخطَّ إلى المحتوى الرئيسي' });
     expect(skip).toBeInTheDocument();
-    expect(skip).toHaveAttribute('href', '#main');
     expect(skip).toHaveClass('skip-link');
+
+    const main = screen.getByRole('main');
+    const target = within(main).getByRole('region', { name: 'المحتوى الرئيسي' });
+    expect(target).toHaveClass('content');
+    expect(target).toHaveAttribute('tabindex', '0');
+    expect(skip).toHaveAttribute('href', '#main-content');
+    const href = skip.getAttribute('href')!;
+    expect(document.getElementById(href.slice(1))).toBe(target);
+    expect(target.previousElementSibling).toBe(screen.getByTestId('topbar'));
   });
 
   it('marks the main element with id="main"', () => {
