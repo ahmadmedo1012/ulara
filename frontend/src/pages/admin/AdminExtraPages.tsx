@@ -276,6 +276,7 @@ export function AdminStudentsPage() {
           value: q,
           onChange: setQ,
           placeholder: 'ابحث بالاسم أو البريد أو رقم القيد…',
+          showInstruction: true,
         }}
         filters={(
           <>

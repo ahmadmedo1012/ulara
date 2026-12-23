@@ -413,6 +413,7 @@ export function OwnerUsersPage() {
             value: search,
             onChange: setSearch,
             placeholder: 'ابحث بالاسم أو البريد الإلكتروني…',
+            showInstruction: true,
           }}
           filters={(
             <div className="owner-filter-pills" role="group" aria-label="تصفية حسب الدور">
