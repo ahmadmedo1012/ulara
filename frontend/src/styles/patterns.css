@@ -630,6 +630,24 @@ a.pf-row-link {
   max-inline-size: 420px;
   min-inline-size: 180px;
 }
+.pf-filterbar-search-stack {
+  display: grid;
+  gap: var(--w-s1);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.pf-filterbar-search-label {
+  color: var(--w-ink);
+  font-size: var(--w-fs-caption);
+  line-height: var(--w-lh-caption);
+  overflow-wrap: anywhere;
+}
+.pf-filterbar-search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
 .pf-filterbar-search-icon {
   position: absolute;
   inset-inline-start: var(--sp-4);

@@ -1,4 +1,4 @@
-import type { FormEvent, ReactNode } from 'react';
+import { useId, type FormEvent, type ReactNode } from 'react';
 import { Search } from 'lucide-react';
 import { Icon } from '../Icon';
 // r405 W1: the 44px hit floor for the filter pills this pattern hosts
@@ -18,6 +18,8 @@ type FilterBarSearch = {
   value: string;
   onChange(v: string): void;
   placeholder?: string;
+  /** Move the same search instruction out of the placeholder into a visible label. */
+  showInstruction?: boolean;
 };
 
 export function FilterBar({
@@ -33,30 +35,44 @@ export function FilterBar({
   trailing?: ReactNode;
   sticky?: boolean;
 }) {
+  const searchId = useId();
   if (search === undefined && filters === undefined && sort === undefined && trailing === undefined) {
     return null;
   }
   const onSearchSubmit = (e: FormEvent) => e.preventDefault();
+  const showInstruction = search?.showInstruction === true;
+  const instruction = search?.placeholder ?? 'بحث';
+  const field = search && (
+    <>
+      <span className="pf-filterbar-search-icon" aria-hidden="true">
+        <Icon icon={Search} size={16} />
+      </span>
+      <input
+        id={showInstruction ? searchId : undefined}
+        type="search"
+        value={search.value}
+        onChange={(e) => search.onChange(e.target.value)}
+        placeholder={showInstruction ? undefined : (search.placeholder ?? 'بحث…')}
+        aria-label={showInstruction ? undefined : instruction}
+        /* r438 C3 touch matrix: the search keyboard — the mobile
+           keyboard shows the magnifier key and skips the password
+           autofill ghost (all FilterBar surfaces share this input). */
+        inputMode="search"
+        enterKeyHint="search"
+        autoComplete="off"
+      />
+    </>
+  );
   return (
     <div className={`pf-filterbar${sticky ? ' sticky' : ''}`}>
       {search !== undefined && (
         <form className="pf-filterbar-search" role="search" onSubmit={onSearchSubmit}>
-          <span className="pf-filterbar-search-icon" aria-hidden="true">
-            <Icon icon={Search} size={16} />
-          </span>
-          <input
-            type="search"
-            value={search.value}
-            onChange={(e) => search.onChange(e.target.value)}
-            placeholder={search.placeholder ?? 'بحث…'}
-            aria-label={search.placeholder ?? 'بحث'}
-            /* r438 C3 touch matrix: the search keyboard — the mobile
-               keyboard shows the magnifier key and skips the password
-               autofill ghost (all FilterBar surfaces share this input). */
-            inputMode="search"
-            enterKeyHint="search"
-            autoComplete="off"
-          />
+          {showInstruction ? (
+            <div className="pf-filterbar-search-stack">
+              <label className="pf-filterbar-search-label" htmlFor={searchId}>{instruction}</label>
+              <div className="pf-filterbar-search-field">{field}</div>
+            </div>
+          ) : field}
         </form>
       )}
       {filters !== undefined && <div className="pf-filterbar-filters">{filters}</div>}
