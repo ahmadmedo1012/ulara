@@ -19,7 +19,7 @@ const ACTS = [
   {
     label: 'تشغيل المقرّر', title: 'هنا يبدأ عمل المقرّر', still: .597,
     detail: 'في الشُّعبة يلتقي المدرّس والطلبة، وتبدأ المحاضرات والواجبات.',
-    drawing: 'من شُعبة واحدة يتفرّع مسار مواعيد المحاضرات والحضور ومسار المواد وتسليم الواجبات. تظهر الامتحانات والدرجات، وتصل نتيجة الطالب إلى سجلّه الأكاديمي.',
+    drawing: 'من شُعبة واحدة يتفرّع مسار مواعيد المحاضرات والحضور ومسار المواد وتسليم الواجبات. تظهر الاختبارات والدرجات، وتصل نتيجة الطالب إلى سجلّه الأكاديمي.',
     flow: 'المحاضرات والواجبات ← التقييم ← السجلّ',
     steps: [
       { at: 0, label: 'من المقرّر إلى الشُّعبة' },
@@ -73,7 +73,8 @@ export function TerminalHero() {
             }
             return <div key={title} data-terminal-hero-card={i} className="tl-hero-card" aria-hidden="true">
               <div className="tl-hero-still"><CampusScene progress={still} still /></div>
-              <p className="tl-hero-plate"><bdi className="tl-mono">0{i + 1} / 03</bdi><span>{i === 0 ? ACTS[2].title : label}</span></p>
+              <p className="tl-hero-plate"><bdi className="tl-mono">0{i + 1} / 03</bdi><span>{label}</span></p>
+              {i === 0 && <p className="tl-hero-name">{ACTS[2].title}</p>}
               <div data-terminal-hero-title data-active={String(i === 0)} className="tl-hero-line">{title}</div>
               <div className="tl-hero-beat" key={step.at}>
                 <p className="tl-hero-beat-label" data-terminal-hero-beat>{step.label}</p>
@@ -84,12 +85,12 @@ export function TerminalHero() {
           })}
         </div>
         <div className="tl-hero-controls">
+          <a className="tl-explore" href="#product">مرّر للاستكشاف <Icon icon={ArrowDown} size={15} /></a>
           <nav className="tl-hero-index" aria-label="فصول عرض أُلارا">
             {ACTS.map(({ label, still }, index) => <button key={label} type="button" aria-label={label} aria-current={active === index ? 'step' : undefined} onClick={() => visitChapter(still)}>
               <bdi className="tl-mono" aria-hidden="true">0{index + 1}</bdi><span aria-hidden="true">{label}</span>
             </button>)}
           </nav>
-          <a className="tl-explore" href="#product">مرّر للاستكشاف <Icon icon={ArrowDown} size={15} /></a>
           <div className="tl-hero-runway" aria-hidden="true"><span /><span /><span /></div>
         </div>
       </div>

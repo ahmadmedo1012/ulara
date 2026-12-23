@@ -1,5 +1,5 @@
 import { useId, useState, type CSSProperties, type FormEvent } from 'react';
-import { ArrowLeft, SlidersHorizontal } from 'lucide-react';
+import { ArrowDown, ArrowLeft, SlidersHorizontal } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../../lib/routes';
 import { TerminalAnimatedNumber } from '../motion';
@@ -26,11 +26,17 @@ export default function TerminalCalculator() {
     <div className="terminal-shell">
       <header className="terminal-interactive-heading terminal-calculator-heading" data-terminal-arrival="rule">
         <div className="terminal-interactive-index"><span aria-hidden="true">S04</span> حاسبة الأثر</div>
-        <h2 id={`${uid}-title`} data-terminal-reveal="dark">كم تكلّف الفوضى جامعتك؟</h2>
+        <h2 id={`${uid}-title`} data-terminal-reveal="dark">قدّر وقت المتابعة في فصل دراسي.</h2>
+        <p className="terminal-estimate-context">سيناريو توضيحي، لا وعد بالتوفير. يبدأ الحساب من نسبة مفترضة بين <bdi>16%–48%</bdi> حسب مستوى العبء.</p>
       </header>
       <div className="terminal-grid terminal-calculator-grid">
         <div className="terminal-calculator-controls">
           <h3><SlidersHorizontal size={22} aria-hidden="true" /> أدخل بيانات فصلٍ دراسي</h3>
+          <a className="terminal-estimate-glance" href="#calculator-result">
+            <span>التقدير حسب المدخلات</span>
+            <strong>{result ? <><bdi>{latinDigits.format(result.saved)}</bdi> ساعة</> : 'البيانات غير مكتملة'}</strong>
+            <ArrowDown size={17} aria-hidden="true" />
+          </a>
           <div className="terminal-interactive-fields">
             {estimateFields.map(field => {
               const error = touched.has(field.key) && parseEstimateField(field, draft[field.key]) === null;
@@ -45,7 +51,7 @@ export default function TerminalCalculator() {
               </label>;
             })}
             <label className="terminal-interactive-field terminal-range-field" htmlFor={`${uid}-intensity`}>
-              <span><span id={`${uid}-intensity-label`}>مستوى الفوضى</span> <b>{intensityLabels[intensity]}</b></span>
+              <span><span id={`${uid}-intensity-label`}>مستوى العبء الإداري</span> <b>{intensityLabels[intensity]}</b></span>
               <input id={`${uid}-intensity`} aria-labelledby={`${uid}-intensity-label`} type="range" min="0" max="4" step="1" value={intensity} aria-valuetext={intensityLabels[intensity]}
                 onChange={event => setIntensity(event.currentTarget.valueAsNumber)} />
               <span className="terminal-range-ends" aria-hidden="true"><span>محدود</span><span>مرتفع جدًا</span></span>
@@ -56,7 +62,7 @@ export default function TerminalCalculator() {
             <p>ساعات العمل في الفصل = عدد المقررات × ساعات المتابعة الأسبوعية لكل مقرر × أسابيع الفصل. نسبة التوفير المفترضة تبدأ من <bdi>16%–48%</bdi> حسب المستوى المختار، وتزيد حتى <bdi>7</bdi> نقاط حسب الطلاب لكل مقرر وحتى <bdi>5</bdi> نقاط حسب المقررات لكل مدرس. يتوزع الناتج على الحضور والدرجات والتنسيق وفق هذه الأحمال، مع تقريب الساعات إلى أقرب عدد صحيح. هذا نموذج توضيحي، لا وعد بنتيجة فعلية.</p>
           </details>
         </div>
-        <div className="terminal-card terminal-estimate-card">
+        <div className="terminal-card terminal-estimate-card" id="calculator-result" tabIndex={-1}>
           <svg className="terminal-estimate-diagram" width="490" height="375" viewBox="0 0 490 375" aria-hidden="true">
             <path d="M0 66H126l48 48h135l29-29h152M0 226h156l46-46h66l35 35h187M0 339h76l58-58h137l33 33h186" fill="none" stroke="currentColor" />
             <circle cx="126" cy="66" r="4" fill="none" stroke="currentColor" /><circle cx="268" cy="180" r="4" fill="none" stroke="currentColor" />

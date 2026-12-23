@@ -25,7 +25,7 @@ function SectionHead({ id, label, children }: { id: string; label?: string; chil
 export function EntryPaths() {
   return <section id="pillars" className="tl-band tl-entries" data-terminal-section="S3" data-terminal-surface="light" aria-labelledby="tl-entry-title">
     <div className="tl-frame">
-      <SectionHead id="tl-entry-title">ابدأ بمشكلة واحدة اليوم. وتوسّع بحسب جدولك.</SectionHead>
+      <SectionHead id="tl-entry-title" label="مسارات البداية">ابدأ من العمل الذي تقوم به.</SectionHead>
       <div className="tl-entry-grid">
         {ROLES.map((role, i) => <article id={role.id === 'admin' ? 'institutions' : `entry-${role.id}`} key={role.id} className="terminal-card tl-entry" data-terminal-arrival="card">
           <p className="tl-kicker tl-mono"><bdi>0{i + 1}</bdi><span>{role.title}</span><span className="tl-entry-cross" aria-hidden="true">+</span></p>
@@ -48,7 +48,7 @@ const introCopy = 'عندما يسجّل الطالب في شُعبة، يجد �
 export function Introduction() {
   return <section id="intro" className="tl-band tl-intro" data-terminal-section="S5" data-terminal-surface="light" aria-labelledby="tl-intro-title">
     <Notch />
-    <div className="tl-frame"><SectionHead id="tl-intro-title" label="لماذا أُلارا">نقدّم منظومة أُلارا الجامعية المتكاملة</SectionHead>
+    <div className="tl-frame tl-intro-layout"><SectionHead id="tl-intro-title" label="سياق أكاديمي مشترك">شُعبة واحدة، وعمل مترابط.</SectionHead>
       <p className="tl-intro-copy" data-terminal-arrival="copy"><span className="tl-visually-hidden">{introCopy}</span><span aria-hidden="true" data-terminal-reveal>{introCopy}</span></p>
     </div>
   </section>;
@@ -90,7 +90,6 @@ export function FeatureSteps() {
   };
   return <section ref={band} id="journey" className="tl-band tl-feature-band" data-terminal-section="S6" data-terminal-surface="light" data-terminal-pins aria-labelledby="tl-feature-title">
     <div className="tl-frame tl-feature-layout">
-      <h2 className="tl-visually-hidden" id="tl-feature-title">خطوات العمل على أُلارا</h2>
       <div className="tl-feature-visual">
         <div className="tl-feature-frames">
           {STEPS.map((item, i) => <div className="tl-feature-frame" key={item.key} data-current={active === i} aria-hidden={active !== i || undefined}>
@@ -99,7 +98,7 @@ export function FeatureSteps() {
         </div>
       </div>
       <div className="tl-feature-copy">
-        <p className="tl-feature-tour-label"><span aria-hidden="true" />جولة في أُلارا</p>
+        <h2 className="tl-feature-tour-label" id="tl-feature-title"><span aria-hidden="true" />خطوات العمل على أُلارا</h2>
         <div className="tl-step-track" role="group" aria-label="الخطوات">{STEPS.map((item, i) => <button key={item.title} type="button" data-terminal-step={i} aria-label={`0${i + 1}، ${item.title}`} aria-pressed={active === i} onClick={() => choose(i)}><bdi>0{i + 1}</bdi><span>{item.short}</span></button>)}</div>
         <div className="tl-feature-progress" aria-hidden="true" style={{ '--tl-step-progress': (active + 1) / STEPS.length } as CSSProperties} />
         {/* Reserve the longest frame at this text size, so the controls do not jump. */}

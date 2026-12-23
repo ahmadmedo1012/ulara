@@ -43,7 +43,12 @@
 
 .terminal-interactive.terminal-calculator { --ix-rule: color-mix(in srgb, var(--terminal-white) 38%, transparent); background: var(--ix-ink); color: var(--ix-paper); }
 .terminal-calculator :is(button,input,summary):focus-visible, .terminal-contact-form :is(button,input,textarea,select):focus-visible { outline-color: var(--ix-lime); }
-.terminal-calculator-heading { margin-block-end: clamp(2.8rem, 7.4vw, 6rem); }
+.terminal-calculator-heading { margin-block-end: clamp(var(--sp-4), 4vw, var(--terminal-space-sm)); }
+.terminal-calculator-heading h2 { line-height: 1.35; }
+.terminal-estimate-context { max-inline-size: 48ch; margin-inline: auto; color: color-mix(in srgb, var(--ix-paper) 84%, var(--ix-ink)); font-size: var(--fs-base); }
+.terminal-estimate-glance { display: none; }
+.terminal-estimate-glance:focus-visible, #calculator-result:focus-visible { outline-color: var(--ix-lime); }
+.terminal-calculator #calculator-result { scroll-margin-block-start: clamp(5rem, 15vh, 9rem); }
 .terminal-calculator-heading .terminal-interactive-index, .terminal-estimate-rate strong { color: var(--ix-lime); }
 .terminal-calculator-controls { grid-column: span 6; min-inline-size: 0; padding-inline-end: clamp(0px, 2.5vw, 2.2rem); }
 .terminal-calculator-controls h3 { display: flex; align-items: center; gap: .6rem; font-size: clamp(1.35rem, 2.55vw, 2.15rem); margin-block-end: 1.5rem; }
@@ -96,7 +101,7 @@
   color: color-mix(in srgb, var(--ix-paper) 84%, var(--ix-ink));
   font-size: .9rem;
 }
-.terminal-interactive .terminal-estimate-card { grid-column: span 6; min-inline-size: 0; position: relative; isolation: isolate; overflow: hidden; background: color-mix(in srgb, var(--ix-ink) 88%, var(--ix-paper)); color: var(--ix-paper); padding: clamp(1.4rem, 3.1vw, 2.65rem); border-radius: 24px; clip-path: polygon(0 0, 35% 0, 39% 14px, 60% 14px, 64% 0, 100% 0, 100% 100%, 0 100%); border: 0; box-shadow: none; }
+.terminal-interactive .terminal-estimate-card { grid-column: span 6; min-inline-size: 0; position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--ix-lime) 9%, transparent), transparent 65%), color-mix(in srgb, var(--ix-ink) 92%, var(--ix-paper)); color: var(--ix-paper); padding: clamp(1.4rem, 3.1vw, 2.65rem); border-radius: var(--terminal-radius-card); border: 1px solid var(--ix-rule); box-shadow: none; }
 .terminal-estimate-card h3 { font-size: clamp(1.2rem, 2vw, 1.7rem); }
 .terminal-estimate-output-label { display: flex; align-items: center; gap: .55rem; color: var(--ix-lime); margin-block: .25rem .75rem; font-size: .85rem; }
 .terminal-estimate-diagram { position: absolute; z-index: -1; inset-block-start: 2rem; inset-inline-start: 0; inline-size: min(100%, 31rem); color: var(--ix-lime); opacity: .14; pointer-events: none; }
@@ -190,6 +195,18 @@
   .terminal-interactive .terminal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 1.7rem; }
   .terminal-calculator-controls, .terminal-interactive .terminal-estimate-card, .terminal-contact-intro, .terminal-interactive .terminal-contact-form, .terminal-faq-heading, .terminal-faq-interaction { grid-column: 1 / -1; }
   .terminal-calculator-controls { padding-inline-end: 0; }
+  .terminal-estimate-context { margin-inline: 0; }
+  .terminal-estimate-glance {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3);
+    min-block-size: 44px; padding: var(--sp-2) var(--sp-3); margin-block-end: var(--sp-4);
+    background: color-mix(in srgb, var(--ix-ink) 90%, var(--ix-paper)); color: var(--ix-paper);
+    border: 1px solid var(--ix-rule); border-inline-start-color: var(--ix-lime);
+    border-radius: var(--terminal-radius-control); text-decoration: none;
+  }
+  .terminal-estimate-glance strong { color: var(--ix-lime); margin-inline-start: auto; }
+  .terminal-estimate-glance bdi { font-family: var(--terminal-font-mono); font-variant-numeric: tabular-nums; }
+  .terminal-estimate-glance svg { flex: none; }
+  .terminal-estimate-glance:is(:hover,:focus-visible) > span { text-decoration: underline; }
   .terminal-interactive-heading { text-align: start; }
   .terminal-estimate-number { font-size: clamp(1.8rem, 8.2vw, 3.3rem); }
   .terminal-contact-notch { inset-block-start: -19px; height: 20px; }

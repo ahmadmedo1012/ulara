@@ -165,7 +165,10 @@ export function TerminalFooter() {
     <div className="tl-footer-cta tl-frame" data-terminal-arrival="copy">
       <p className="tl-mono tl-kicker">الحياة الجامعية في مكان واحد</p>
       <h2 data-terminal-reveal="dark">لنبنِ جامعة المستقبل.</h2>
-      <Link data-terminal-fill className="terminal-button tl-button tl-button--glass" to={ROUTES.authRegister}>ابدأ الآن <Icon icon={ArrowUpLeft} size={19} /></Link>
+      <div className="tl-footer-actions">
+        <Link data-terminal-fill className="terminal-button tl-button tl-button--lime" to={ROUTES.authRegister}>ابدأ الآن <Icon icon={ArrowUpLeft} size={19} /></Link>
+        <a data-terminal-fill className="terminal-button tl-button tl-button--glass" href="#contact">تواصل بشأن جامعتك <Icon icon={ArrowUpLeft} size={19} /></a>
+      </div>
     </div>
     <div className="tl-footer-grid tl-frame">
       <div className="tl-footer-brand"><Wordmark /><p>منصّة عربية للجامعات ومؤسسات التعليم العالي.</p><p className="tl-footer-demo"><span aria-hidden="true">+</span> الأرقام والبيانات في العروض عيّنات توضيحية.</p></div>

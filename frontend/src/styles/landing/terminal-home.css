@@ -110,12 +110,12 @@ html:has(.terminal-home) { font-size: 100%; }
 /* Native sticky stage. Clip only the artwork, not the stage or its ancestors. */
 .tl-hero { position: relative; --terminal-progress: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .terminal-home .tl-hero[data-terminal-hero] { min-block-size: 545svh; }
+  .terminal-home .tl-hero[data-terminal-hero] { min-block-size: 360svh; }
   @media (max-width: 767px) {
-    .terminal-home .tl-hero[data-terminal-hero] { min-block-size: 500svh; }
+    .terminal-home .tl-hero[data-terminal-hero] { min-block-size: 310svh; }
   }
   @media (max-height: 540px) and (orientation: landscape) {
-    .terminal-home .tl-hero[data-terminal-hero] { min-block-size: 520svh; }
+    .terminal-home .tl-hero[data-terminal-hero] { min-block-size: 325svh; }
   }
 }
 .tl-hero-stage { position: sticky; inset-block-start: 0; block-size: 100svh; isolation: isolate; display: grid; }
@@ -124,14 +124,17 @@ html:has(.terminal-home) { font-size: 100%; }
 .tl-hero-shade { background: linear-gradient(180deg, transparent 34%, color-mix(in srgb, var(--terminal-petrol) 24%, transparent) 56%, color-mix(in srgb, var(--terminal-petrol) 93%, transparent) 100%); }
 .tl-hero-coordinate { position: absolute; display: flex; inline-size: calc(100% - 2 * var(--tl-edge)); justify-content: space-between; inset: calc(46px + 78px + 2.5rem) var(--tl-edge) auto; color: var(--terminal-lime); font-size: .64rem; }
 .tl-hero-coordinate > span { padding: 3px 6px; border-radius: 4px; background: color-mix(in srgb, var(--terminal-petrol) 86%, transparent); }
-.tl-hero-overlay { position: absolute; inset: auto 0 25px; display: grid; gap: clamp(.85rem, 3.3vh, 2.35rem); }
+.tl-hero-overlay { position: absolute; inset: auto 0 var(--sp-5); display: grid; gap: var(--sp-4); }
 .tl-hero-titles { position: relative; display: grid; justify-items: center; text-align: center; }
 .tl-hero-card { grid-area: 1 / 1; align-self: end; display: grid; justify-items: center; gap: var(--sp-3); max-inline-size: 57rem; opacity: 0; pointer-events: none; }
 .tl-hero-card:has(.tl-hero-line[data-active='true']) { opacity: 1; }
+.tl-hero-name { color: var(--terminal-white); font-size: clamp(var(--fs-2xl), 5.3vw, var(--fs-display-lg)); font-weight: 600; line-height: 1.35; text-wrap: balance; }
+.tl-hero-card[data-terminal-hero-card='0'] .tl-hero-line { font-size: clamp(var(--fs-base), 2.2vw, var(--fs-h2)); }
+.tl-hero-card[data-terminal-hero-card='0'] .tl-hero-beat-label { display: none; }
 .tl-hero-line { font-size: clamp(2.05rem, 4.4vw, 4.45rem); font-weight: 400; line-height: 1.35; text-wrap: balance; }
 .tl-hero-plate { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--terminal-lime); font-size: var(--fs-sm); }
 .tl-hero-plate bdi { padding-inline-end: var(--sp-2); border-inline-end: 1px solid currentColor; }
-.tl-hero-card[data-terminal-hero-card='0'] .tl-hero-plate { font-weight: 600; }
+.tl-hero-card[data-terminal-hero-card='0'] .tl-hero-plate { padding: var(--sp-1) var(--sp-2); border-radius: var(--terminal-radius-control); background: var(--terminal-petrol); font-weight: 600; }
 .tl-hero-beat { display: grid; justify-items: center; gap: var(--sp-1); }
 .tl-hero-beat-label, .tl-hero-flow { color: var(--terminal-lime); font-size: var(--fs-xs); font-weight: 600; }
 .tl-hero-flow { display: none; }
@@ -190,6 +193,8 @@ html:has(.terminal-home) { font-size: 100%; }
   font-size: .875rem;
   text-decoration: none;
 }
+.terminal-home .tl-explore { background: var(--terminal-lime); color: var(--terminal-petrol); border-color: var(--terminal-lime); font-weight: 600; }
+.terminal-home .tl-explore:hover { background: var(--terminal-white); color: var(--terminal-petrol); }
 .tl-hero-index button { min-inline-size: 44px; }
 .tl-hero-index bdi { color: var(--terminal-lime); }
 .tl-hero-index button:is([aria-current='step'], :focus-visible) { border-color: var(--terminal-lime); }
@@ -230,7 +235,10 @@ html:has(.terminal-home) { font-size: 100%; }
 @media (hover: hover) and (pointer: fine) {
   .tl-entry:hover { border-color: var(--terminal-hairline); }
 }
-.tl-intro-copy { max-inline-size: 48rem; margin: 2rem auto 0; color: var(--tl-copy); font-size: clamp(1.17rem, 2.45vw, 1.9rem); line-height: 1.65; text-align: center; text-wrap: pretty; }
+.tl-intro-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: clamp(var(--sp-5), 6vw, var(--terminal-space-md)); }
+.tl-intro-layout .tl-section-head, .terminal-home .tl-intro-layout .tl-section-head[data-terminal-arrival='rule']::after { margin-inline: 0; text-align: start; }
+.tl-intro-layout .tl-section-head h2 { font-size: clamp(var(--fs-h1), 4.6vw, var(--fs-display-lg)); line-height: 1.35; }
+.tl-intro-copy { max-inline-size: 43ch; margin: 0; padding-inline-start: var(--sp-4); border-inline-start: 1px solid var(--terminal-hairline-strong); color: var(--tl-copy); font-size: clamp(var(--fs-base), 1.75vw, var(--fs-h3)); line-height: 1.65; text-wrap: pretty; }
 
 /* Guide the eye between paper bands without masking their text or controls. */
 .terminal-home :is(.tl-entries, .tl-intro, .terminal-contact, .terminal-faq) {
@@ -325,7 +333,7 @@ html:has(.terminal-home) { font-size: 100%; }
   .tl-feature-copy-step { animation: tl-section-arrival var(--motion-duration-terminal-media) var(--motion-ease-terminal-enter) backwards; }
   .tl-feature-copy:focus-within .tl-feature-copy-step { animation: none; }
 }
-.tl-feature-tour-label { display: flex; align-items: center; gap: var(--sp-2); margin-block-end: var(--sp-2); color: var(--terminal-petrol); font-size: .9rem; font-weight: 600; }
+.tl-feature-tour-label { display: flex; align-items: center; gap: var(--sp-2); margin-block-end: var(--sp-3); color: var(--terminal-petrol); font-size: var(--fs-base); line-height: 1.45; font-weight: 600; }
 .tl-feature-tour-label > span { inline-size: .55em; block-size: .55em; border: 1px solid var(--terminal-petrol); background: var(--terminal-lime); }
 .tl-feature-copy { min-inline-size: 0; container: journey-controls / inline-size; }
 .tl-step-track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-1); margin-block-end: var(--sp-2); }
@@ -344,7 +352,7 @@ html:has(.terminal-home) { font-size: 100%; }
 .tl-feature-copy article > div { grid-area: 1 / 1; min-inline-size: 0; }
 .tl-feature-copy-inactive { visibility: hidden; }
 .tl-step-track button, .tl-feature-actions :is(button, a) { scroll-margin-block-start: clamp(7.75rem, 15vh, 10rem); }
-.tl-feature-copy h3 { color: var(--terminal-petrol); font-size: clamp(1.9rem, 3.65vw, 3.8rem); line-height: 1.17; font-weight: 400; text-wrap: balance; }
+.tl-feature-copy h3 { color: var(--terminal-petrol); font-size: clamp(1.9rem, 3.45vw, 3.6rem); line-height: 1.35; font-weight: 400; text-wrap: balance; }
 .tl-feature-description { margin-block-start: 1rem; color: var(--tl-copy); font-size: 1.12rem; }
 .tl-feature-evidence { display: flex; align-items: baseline; gap: .55rem; margin-block-start: 1.2rem; padding-block-start: .75rem; border-block-start: 1px solid var(--terminal-hairline); color: var(--tl-copy); font-size: .875rem; }
 .tl-feature-actions, .tl-feature-actions > div { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
@@ -412,7 +420,8 @@ html:has(.terminal-home) { font-size: 100%; }
 }
 .tl-footer-cta { text-align: center; }
 .tl-footer-cta h2 { max-inline-size: 56rem; margin-inline: auto; }
-.tl-footer-cta .tl-button { min-inline-size: min(307px, 100%); min-block-size: 58px; margin-block-start: clamp(1.6rem, 5vw, 4rem); }
+.tl-footer-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); margin-block-start: clamp(var(--sp-4), 4vw, var(--terminal-space-sm)); }
+.tl-footer-actions .tl-button { min-inline-size: min(12rem, 100%); min-block-size: 58px; }
 .tl-footer-grid { display: grid; grid-template-columns: minmax(0, 2.17fr) repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2.75vw, 3rem); padding-block: clamp(4.6rem, 14vw, 13rem) clamp(3rem, 9vw, 7rem); }
 .tl-footer-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
 .tl-footer-brand .tl-wordmark { font-size: 2.35rem; }
@@ -452,7 +461,7 @@ html:has(.terminal-home) { font-size: 100%; }
   .tl-hero-line { font-size: clamp(1.82rem, 8.65vw, 3.375rem); }
   .tl-hero-index button, .terminal-home .tl-explore { padding-inline: var(--sp-2); }
   .tl-notch { block-size: 24px; }
-  .tl-entry-grid, .tl-feature-layout { grid-template-columns: 1fr; }
+  .tl-entry-grid, .tl-intro-layout, .tl-feature-layout { grid-template-columns: 1fr; }
   .tl-entry-copy { min-block-size: 0; }
   .tl-entry .tl-button { margin-block-start: .15rem; }
   .tl-feature-copy article { margin-block: 1.65rem; }
@@ -468,6 +477,9 @@ html:has(.terminal-home) { font-size: 100%; }
   .tl-hero-stage { position: relative; block-size: auto; min-block-size: 100svh; gap: var(--sp-5); padding-block: clamp(7rem, 24svh, 13rem) var(--sp-5); align-content: end; }
   .tl-hero-overlay { position: relative; inset: auto; gap: var(--sp-5); }
   .tl-hero-titles { gap: var(--sp-5); }
+  .tl-hero-name { grid-row: 1; }
+  .tl-hero-card[data-terminal-hero-card='0'] { gap: var(--sp-2); }
+  .tl-hero-card[data-terminal-hero-card='0'] .tl-hero-plate { grid-row: 2; }
   .tl-hero-shade { background: linear-gradient(180deg, transparent 4%, color-mix(in srgb, var(--terminal-petrol) 76%, transparent) 24%, color-mix(in srgb, var(--terminal-petrol) 92%, transparent) 100%); }
   .tl-hero-card { grid-area: auto; opacity: 1; }
   .tl-hero-card + .tl-hero-card { border-block-start: 1px solid var(--terminal-hairline); padding-block-start: var(--sp-5); }
@@ -491,6 +503,8 @@ html:has(.terminal-home) { font-size: 100%; }
   .tl-hero-runway { inset-block-start: auto; inset-block-end: calc(100% + var(--sp-1)); }
   .tl-hero-card { gap: var(--sp-1); }
   .tl-hero-line { font-size: clamp(1.55rem, 6.5vh, 2.5rem); }
+  .tl-hero-name { font-size: clamp(var(--fs-h3), 6vh, var(--fs-h1)); }
+  .tl-hero-card[data-terminal-hero-card='0'] .tl-hero-line { font-size: var(--fs-sm); }
 }
 /* Match the phone frame without replacing Terminal's fixed header,
  * section tones, or native dialog. Keep the existing wrap at large text. */
@@ -539,6 +553,35 @@ html:has(.terminal-home) { font-size: 100%; }
   .terminal-home .tl-button { border: 1px solid ButtonText; }
 }
 
+@media (min-width: 1024px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
+  .tl-hero-overlay { inset-inline: var(--tl-edge); grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: end; padding-block-start: var(--sp-4); }
+  .tl-hero-titles { inline-size: 100%; padding: 0; justify-items: start; text-align: start; }
+  .tl-hero-name { font-size: clamp(var(--fs-h2), 4.7vw, var(--fs-display-lg)); }
+  .tl-hero-beat, .tl-hero-card { justify-items: start; }
+  .tl-hero-detail { text-wrap: pretty; }
+  .tl-hero-controls { margin-inline: 0; align-items: end; justify-content: end; justify-self: end; }
+  .tl-hero-runway { inset-inline-start: auto; inline-size: min(100%, 22rem); }
+}
+@media (max-height: 540px) and (orientation: landscape) and (prefers-reduced-motion: no-preference) {
+  .tl-hero-art, .tl-hero-shade { inset-block-start: max(4.5rem, var(--tl-phone-frame-height, 0px)); }
+}
+/* Match the canvas's under-500px compact layout on short desktop and
+ * tablet windows: keep the diagram and copy in separate columns. */
+@media (min-width: 900px) and (500px <= height < 680px) and (orientation: landscape) and (prefers-reduced-motion: no-preference) {
+  .tl-hero-art, .tl-hero-shade { inset-block-start: max(var(--terminal-space-sm), calc(100svh - 480px)); }
+  .tl-hero-coordinate { display: none; }
+  .tl-hero-name { font-size: clamp(var(--fs-h3), 5.2vw, var(--fs-display-md)); }
+  .tl-hero-overlay:has(:is([data-terminal-hero-card='1'], [data-terminal-hero-card='2']) [data-active='true']) {
+    inset-inline-start: var(--tl-edge);
+    inset-inline-end: auto;
+    inline-size: 35vw;
+  }
+  .tl-hero-overlay:has(:is([data-terminal-hero-card='1'], [data-terminal-hero-card='2']) [data-active='true']) :is(.tl-hero-titles, .tl-hero-controls) {
+    inline-size: 100%;
+    margin-inline: 0;
+  }
+  .tl-hero-overlay:has(:is([data-terminal-hero-card='1'], [data-terminal-hero-card='2']) [data-active='true']) .tl-hero-line { font-size: var(--fs-h3); }
+}
 @media (max-height: 540px) and (orientation: landscape) and (prefers-reduced-motion: reduce) {
   .tl-hero-overlay { inset: auto; }
 }
