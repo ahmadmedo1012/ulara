@@ -115,7 +115,7 @@
 .onboarding-flow .onboarding-flow-headline {
   color: var(--text);
   font-family: var(--terminal-font-sans);
-  font-size: clamp(var(--fs-h3), 3vw, var(--fs-h1));
+  font-size: var(--fs-d3);
   font-weight: var(--fw-semibold);
   line-height: 1.25;
   text-wrap: balance;

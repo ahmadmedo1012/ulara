@@ -5,7 +5,7 @@ import { useMe } from '../../hooks/useAuth';
 import { useOnboardingState } from '../../hooks/useOnboardingState';
 import type { AppRole } from '../../stores/auth.store';
 import { Modal } from '../overlays/Modal';
-import { TourArtwork } from './TourArtwork';
+import { TourArtwork } from '../illustrations/TourArtwork';
 import '../../styles/shell/onboarding-tour.css';
 
 const STEPS = ['مساحة العمل', 'جدول اليوم', 'المتابعة', 'دورك'] as const;
