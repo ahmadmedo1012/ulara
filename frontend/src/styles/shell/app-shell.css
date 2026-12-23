@@ -241,6 +241,31 @@
   }
 }
 
+/* The compact landscape drawer needs room for both the institutional
+   link and the role dashboard. Tighten the noninteractive framing, not
+   the 44px controls. The student route-first layout owns its own fit. */
+@media (max-width: 920px) and (max-height: 380px) and (orientation: landscape) {
+  .has-shell .sidebar:not(.sidebar-route-first) .sidebar-brand {
+    padding-block: var(--w-s1);
+  }
+  .has-shell .sidebar:not(.sidebar-route-first) .sidebar-brand-name {
+    font-size: var(--w-fs-body);
+  }
+  .has-shell .sidebar:not(.sidebar-route-first) .sidebar-nav {
+    padding-block-start: var(--w-s1);
+  }
+  .has-shell .sidebar:not(.sidebar-route-first) .nav-group:first-of-type {
+    padding-block-start: var(--w-s1);
+  }
+  .has-shell .sidebar:not(.sidebar-route-first) .nav-section-label:not(button) {
+    padding-block: 0;
+  }
+  .has-shell .sidebar:not(.sidebar-route-first) .sidebar-footer {
+    margin-block-start: 0;
+    padding-block-start: var(--w-s1);
+  }
+}
+
 /* Work band: quiet surface with distinct navigation, scope and controls. */
 .has-shell .topbar {
   min-block-size: var(--app-topbar-h);
