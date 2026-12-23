@@ -604,3 +604,9 @@ html:has(.terminal-home) { font-size: 100%; }
     margin-inline: 0;
   }
 }
+
+/* Make the opening title break intentional on portrait phones. A late
+ * Arabic face swap cannot remove a line and raise the anchored overlay. */
+@media (max-width: 430px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+  .tl-hero-name > span { display: block; }
+}
