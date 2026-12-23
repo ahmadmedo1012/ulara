@@ -24,7 +24,7 @@ import * as instApi from '../../lib/institutional/api';
 import {
   APPOINTMENT_STATUS_LABELS, ORG_UNIT_TYPE_LABELS, POSITION_CATEGORY_LABELS,
 } from '../../lib/institutional/labels';
-import type { Appointment, PositionTemplateRow } from '../../lib/institutional/types';
+import type { Appointment, AppointmentListRow, PositionTemplateRow } from '../../lib/institutional/types';
 import { flattenUnits } from '../../lib/institutional/orgUnitOptions';
 import { useInstitutionScope } from '../../stores/auth.store';
 
@@ -175,18 +175,12 @@ function AppointmentRegister({ scope }: { scope: string | null }) {
     return [...map.entries()];
   }, [eligibleTemplates]);
 
-  const templateById = useMemo(() => {
-    const m = new Map<string, PositionTemplateRow>();
-    for (const t of templatesQuery.data ?? []) m.set(t.id, t);
-    return m;
-  }, [templatesQuery.data]);
-
-  const columns: Array<InstColumn<Appointment>> = [
+  const columns: Array<InstColumn<AppointmentListRow>> = [
     {
       head: 'المنصب',
       cell: (a) => (
         <span className="inst-tree-name ulara-break">
-          {templateById.get(a.positionId)?.titleAr ?? '—'}
+          {a.position?.titleAr.trim() || '—'}
           {a.acting && <span className="inst-tree-kind ulara-break"> (وكالة)</span>}
         </span>
       ),

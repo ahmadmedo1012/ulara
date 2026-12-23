@@ -286,10 +286,17 @@ export interface AppointmentInput {
   acting?: boolean;
 }
 
+type AppointmentPositionSummary = { id: ID; code: string; titleAr: string };
+
+/** GET /institutional/appointments — the joined position is part of each row. */
+export interface AppointmentListRow extends Appointment {
+  position?: AppointmentPositionSummary | null;
+}
+
 /** GET /institutional/appointments/:id — incl. summary relations. */
 export interface AppointmentDetail extends Appointment {
   person?: { id: ID; fullNameAr: string } | null;
-  position?: { id: ID; code: string; titleAr: string } | null;
+  position?: AppointmentPositionSummary | null;
   orgUnit?: { id: ID; nameAr: string; type: OrgUnitType } | null;
 }
 

@@ -14,7 +14,7 @@
 import { effectivePdfMaxBytes, sniffPdfMagicBytes } from '../pdfUpload';
 import { api, unwrap } from '../api';
 import type {
-  AcademicTerm, AccreditationStatus, Appointment, AppointmentDetail, AppointmentInput,
+  AcademicTerm, AccreditationStatus, Appointment, AppointmentDetail, AppointmentInput, AppointmentListRow,
   AwardedCredential, AuthorityRow, ClassificationPatch, ComplianceEvidence, ComplianceFinding,
   CorrectiveAction, Council, CouncilDetail, CouncilDocument, CouncilInput, CouncilMeeting,
   CouncilMembership, CriteriaSetRow, CredentialTypeRow, Equipment, ExternalAccreditation, Facility,
@@ -142,7 +142,7 @@ type AppointmentQuery = {
 };
 
 export const listAppointments = (params: AppointmentQuery) =>
-  getList<Appointment>('/institutional/appointments', cleanParams(params));
+  getList<AppointmentListRow>('/institutional/appointments', cleanParams(params));
 
 export const createAppointment = (input: AppointmentInput) =>
   post<Appointment>('/institutional/appointments', input);

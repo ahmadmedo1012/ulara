@@ -1,11 +1,11 @@
 import { ROUTES } from '../../src/lib/routes';
 import { test, expect } from './fixtures/e2e';
 import { ADMIN_USER, FIXED_NOW_ISO } from './fixtures/api-fixtures';
-import { INSTITUTION_PEOPLE_PAGE, INSTITUTION_POSITIONS_PAGE, MY_INSTITUTION_PROFILE } from './fixtures/institutional-fixtures';
+import { INSTITUTION_PEOPLE_PAGE, MY_INSTITUTION_PROFILE, POSITION_TEMPLATES_CATALOG } from './fixtures/institutional-fixtures';
 import { authStorageJson, installMockApi, installStatefulApi, statefulJson } from './fixtures/mock-transport';
 
 const person = INSTITUTION_PEOPLE_PAGE.data[0]!;
-const position = { ...INSTITUTION_POSITIONS_PAGE.data[0]!, code: 'DEAN' };
+const position = POSITION_TEMPLATES_CATALOG.find(({ code }) => code === 'DEAN')!;
 const { id: institutionId, name, nameEn, slug } = MY_INSTITUTION_PROFILE.institution;
 const institutionA = { id: institutionId, name, nameEn, slug };
 const institutionB = { id: 'registrar_fixture_b', name: 'جامعة الاختبار الثانية', nameEn: 'Second fixture institution', slug: 'registrar-fixture-b' };
