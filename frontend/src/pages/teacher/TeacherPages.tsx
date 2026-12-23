@@ -991,6 +991,7 @@ function SemesterGradeEntry({
    * kind (see the component header comment). */
   const [scaleTouched, setScaleTouched] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, GradeDraft>>({});
+  const [saveScope, setSaveScope] = useState<{ offeringId: string; kind: GradeKindFE } | null>(null);
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   /* r424-F2 — the grid cursor: the [row, col] the keyboard is on.
@@ -998,8 +999,6 @@ function SemesterGradeEntry({
      editable columns; roving focus mirrors the cursor so arrows move
      the real caret (no tabindex black hole). */
   const [cursor, setCursor] = useState<[number, number]>([0, 0]);
-  /* r424-F2 — the pre-save snapshot: an undo toast rides the landed
-     save («تراجع» restores the exact drafts and re-sends nothing). */
   const inputRefs = useRef<Map<string, HTMLInputElement>>(new Map());
 
   const students = useMemo(() => studentsQ.data ?? [], [studentsQ.data]);
@@ -1034,7 +1033,7 @@ function SemesterGradeEntry({
     }
   }, [kind, existingByKind, scaleTouched]);
 
-  const draftKey = (k: GradeKindFE, studentId: string) => `${k}:${studentId}`;
+  const draftKey = (k: GradeKindFE, studentId: string) => `${offeringId}:${k}:${studentId}`;
 
   /* r424-F2 — the per-student sparkline datum: the stored score share
      (score/maxScore) across kinds, oldest kind first — drawn with the
@@ -1118,6 +1117,11 @@ function SemesterGradeEntry({
   const weightInvalid = weight.trim() === '' || Number.isNaN(weightVal)
     || !Number.isInteger(weightVal) || weightVal < 0 || weightVal > 100;
 
+  // A fully cleared row is still an edit, even though it never goes on the wire.
+  const hasViewDrafts = students.some((s) => drafts[draftKey(kind, s.studentId)] !== undefined);
+  const savedInThisView = upsert.isSuccess && saveScope?.offeringId === offeringId
+    && saveScope.kind === kind && !hasViewDrafts;
+
   const onSave = async () => {
     if (maxInvalid) {
       /* r395 round-0c #42 — the range operands ride the bidi isolation
@@ -1165,25 +1169,34 @@ function SemesterGradeEntry({
         feedback: d.feedback.trim() || undefined,
       };
     });
-    const savedDrafts = { ...drafts };
+    const savedDrafts = dirtyRows.map(({ studentId }) => {
+      const key = draftKey(kind, studentId);
+      return [key, drafts[key]!] as const;
+    });
+    setSaveScope({ offeringId, kind });
     try {
       await upsert.mutateAsync({ grades: savedPayload });
-      /* Landed: the drafts clear (the prefills now come from the
-       * invalidated grades read) and the scale adoption re-arms — the
-       * stored rows are the truth again. */
-      setDrafts({});
+      // Remove only the acknowledged drafts, never a different or newer edit.
+      setDrafts((current) => {
+        const next = { ...current };
+        for (const [key, draft] of savedDrafts) if (next[key] === draft) delete next[key];
+        return next;
+      });
       setRowErrors({});
       setFormError(null);
       setScaleTouched(false);
       toast.success('حُفظت الدرجات وستظهر لطلاب المقرّر فوراً.', {
         title: 'تمّ الحفظ',
-        /* r424-F2 — undo to the exact pre-save drafts (re-send is the
-           teacher's verb, «حفظ الدرجات», not a silent second write). */
+        // Restoring a draft does not change the persisted grade or any newer edits.
         action: {
           label: 'تراجع',
           onClick: () => {
-            setDrafts(savedDrafts);
-            toast.info('استُعيدت مسودّة ما قبل الحفظ — لم تُرسَل أيّ تعديلات.', { title: 'تراجع' });
+            setDrafts((current) => {
+              const next = { ...current };
+              for (const [key, draft] of savedDrafts) if (next[key] === undefined) next[key] = draft;
+              return next;
+            });
+            toast.info('استُعيدت المسودّات التي لا توجد لها تعديلات أحدث. لم تُرسَل أيّ تعديلات.', { title: 'تراجع' });
           },
         },
       });
@@ -1409,7 +1422,7 @@ function SemesterGradeEntry({
             </span>
           </div>
         )}
-        {upsert.isSuccess && (
+        {savedInThisView && (
           <div className="form-feedback ok" role="status" style={{ marginBlockStart: 'var(--sp-3)' }}>
             <Icon icon={CheckCircle2} size={16} />
             <span>تمّ حفظ الدرجات المسجَّلة في هذا النوع.</span>
