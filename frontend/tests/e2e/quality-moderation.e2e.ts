@@ -159,3 +159,75 @@ test.describe('مراجعة قوالب الاختبارات', () => {
     expect(moderateBodies).toEqual([{ approve: false, note }]);
   });
 });
+
+test('approval waits for the open template questions, including after retry and a row switch', async ({ page }) => {
+  const [quiz, final] = MODERATION_QUEUE;
+  if (!quiz || !final) throw new Error('Expected two moderation fixtures');
+  const decided = new Set<string>();
+  const decisions: Array<{ approve: boolean; note?: string }> = [];
+  await installStatefulApi(page, qualityRoutes(decided, decisions));
+
+  let releaseQuiz!: () => void;
+  let releaseFinal!: () => void;
+  const quizPending = new Promise<void>((resolve) => { releaseQuiz = resolve; });
+  const finalPending = new Promise<void>((resolve) => { releaseFinal = resolve; });
+  let quizRecovered = false;
+  await page.route(`**/api/v1/exams/templates/${quiz.id}`, async (route) => {
+    await quizPending;
+    if (quizRecovered) await statefulOk(route, MODERATION_TEMPLATES[quiz.id]);
+    else await route.fulfill({ status: 503, json: { error: { code: 'SERVICE_UNAVAILABLE' } } });
+  });
+  await page.route(`**/api/v1/exams/templates/${final.id}`, async (route) => {
+    await finalPending;
+    await statefulOk(route, MODERATION_TEMPLATES[final.id]);
+  });
+
+  try {
+    await page.goto('/quality/exam-moderation');
+    const openReview = async (title: string) => {
+      const row = page.locator('.oex-mod-row', { hasText: title });
+      await row.getByRole('button', { name: 'مراجعة', exact: true }).click();
+      return page.getByRole('region', { name: `مراجعة ${title}`, exact: true });
+    };
+    const quizPanel = await openReview(quiz.title);
+    const quizApprove = quizPanel.getByRole('button', { name: 'اعتماد', exact: true });
+    const quizReject = quizPanel.getByRole('button', { name: 'رفض', exact: true });
+    const draft = quizPanel.getByRole('textbox', { name: 'ملاحظات المراجعة للمؤلف' });
+    const note = 'ملاحظة محفوظة أثناء إعادة التحميل';
+    await draft.fill(note);
+    await expect(quizPanel).toContainText('جارٍ التحميل');
+    await expect(quizApprove).toBeDisabled();
+    await expect(quizReject).toBeEnabled();
+    await quizApprove.evaluate((button) => { if (button instanceof HTMLButtonElement) button.click(); });
+    expect(decisions).toEqual([]);
+
+    releaseQuiz();
+    const loadError = quizPanel.getByRole('alert').filter({ hasText: 'تعذَّر تحميل أسئلة القالب' });
+    await expect(loadError).toBeVisible();
+    await expect(quizApprove).toBeDisabled();
+    await expect(quizReject).toBeEnabled();
+    await quizApprove.evaluate((button) => { if (button instanceof HTMLButtonElement) button.click(); });
+    expect(decisions).toEqual([]);
+    await expect(draft).toHaveValue(note);
+
+    quizRecovered = true;
+    await loadError.getByRole('button', { name: 'إعادة المحاولة', exact: true }).click();
+    await expect(quizPanel).toContainText('الإجابة الصحيحة: O(log n)');
+    await expect(quizApprove).toBeEnabled();
+    await expect(draft).toHaveValue(note);
+
+    const finalPanel = await openReview(final.title);
+    const finalApprove = finalPanel.getByRole('button', { name: 'اعتماد', exact: true });
+    await expect(quizPanel).toHaveCount(0);
+    await expect(finalPanel).toContainText('جارٍ التحميل');
+    await expect(finalApprove).toBeDisabled();
+    await expect(finalPanel.getByRole('button', { name: 'رفض', exact: true })).toBeEnabled();
+    expect(decisions).toEqual([]);
+    releaseFinal();
+    await expect(finalPanel).toContainText('بروتوكول TCP');
+    await expect(finalApprove).toBeEnabled();
+  } finally {
+    releaseQuiz();
+    releaseFinal();
+  }
+});

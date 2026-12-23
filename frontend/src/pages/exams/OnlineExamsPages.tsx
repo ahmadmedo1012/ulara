@@ -2214,8 +2214,7 @@ function answerKeySummary(q: {
  * التحكم يركّب فقط عند فتح اللوحة (الاستعلام يجري عند الفتح، وذاكرة
  * ['exams','templates',id] تخدم الفتح التالي فوراً) — نفس بيانات
  * ExamTemplateDetailPage التي يراها المؤلف. */
-function TemplateQuestionsPreview({ templateId }: { templateId: string }) {
-  const tplQ = useExamTemplate(templateId);
+function TemplateQuestionsPreview({ query: tplQ }: { query: ReturnType<typeof useExamTemplate> }) {
   const questions = tplQ.data?.questions ?? [];
 
   return (
@@ -2310,6 +2309,8 @@ export function ExamModerationPage() {
   const queueQ = useExamModerationQueue();
   const moderate = useModerateExam();
   const [open, setOpen] = useState<string | null>(null);
+  const preview = useExamTemplate(open ?? undefined);
+  const canApprove = preview.isSuccess && preview.data.id === open && preview.data.questions.length > 0;
   const [note, setNote] = useState('');
   // Which row/action is in flight (drives the confirm pulse + labels).
   const [acting, setActing] = useState<{ id: string; approve: boolean } | null>(null);
@@ -2343,6 +2344,7 @@ export function ExamModerationPage() {
   }, [open]);
 
   const runModeration = async (id: string, approve: boolean) => {
+    if (approve && (id !== open || !canApprove)) return;
     setActionError(null);
     setActing({ id, approve });
     try {
@@ -2492,7 +2494,7 @@ export function ExamModerationPage() {
                       {/* r155b: الأسئلة قبل الملاحظة والقرار — المراجع
                           يقرأ ما يعتمده بدل الاعتماد على العنوان والمدة
                           فقط. مسار الاعتماد/الرفض نفسه لم يتغيّر. */}
-                      <TemplateQuestionsPreview templateId={item.id} />
+                      <TemplateQuestionsPreview query={preview} />
                       {/* r165a: the note is capped at the backend's
                           moderateSchema (exams.routes.ts note max 500) —
                           the teacher-side twin (TemplateModerationPanel in
@@ -2514,7 +2516,7 @@ export function ExamModerationPage() {
                           type="button"
                           className={`btn success sm${rowPending && acting?.approve ? ' moderation-pulse' : ''}`}
                           onClick={() => void runModeration(item.id, true)}
-                          disabled={rowPending}
+                          disabled={rowPending || !canApprove}
                         >
                           <Icon icon={CheckCircle2} size={16} />
                           {rowPending && acting?.approve ? 'جارٍ الاعتماد…' : 'اعتماد'}
@@ -2536,6 +2538,7 @@ export function ExamModerationPage() {
                           <button
                             type="button"
                             className="btn ghost sm"
+                            disabled={actionError.approve && !canApprove}
                             onClick={() => void runModeration(actionError.id, actionError.approve)}
                           >
                             إعادة المحاولة
