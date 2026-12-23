@@ -726,21 +726,13 @@
      ever covered authenticated routes. The declarative translation
      (the PageTransition precedent; Barba stays rejected per §H).
 
-     The sweep is VIEWPORT-ANCHORED (a plain 100%→0 bottom inset would
-     cross the fold in 500ms×vh/pageH — a flash on tall pages): 0→70%
-     brings the reveal edge from the sheet top down to the fold (the
-     perceptible sweep), 70→100% opens the below-fold in the paint
-     tail (offscreen). The traveling 1px rule (their --size-line
-     midpoint spike, translated) rides the SAME curve via transform
-     (never layout). ~500ms by design (the R308 funnel lesson: faster
-     than the reference); clip-path is paint-only — CLS 0; RM
-     collapses to the standing page. */
-  /* R313 (D11): the reference's 4-edge inset OPEN (its --mask-percent
-     50%→0%) — a center-out reveal over ~0.7s, sequenced after the
-     ~0.9s cover phase (sheetExit) via --gr-delay = ~1.6s total. */
+     Keep the incoming page readable during the existing transition
+     delay by revealing only its bottom edge. The traveling 1px rule
+     remains viewport-fixed and paint-only. Reduced motion shows the
+     standing page. */
   @keyframes guest-reveal-sweep {
-    0%   { clip-path: inset(50% 50% 50% 50%); }
-    100% { clip-path: inset(0 0 0 0); }
+    0%   { clip-path: inset(0 0 var(--life-rise-sm) 0); }
+    100% { clip-path: inset(0% 0% 0% 0%); }
   }
   @keyframes guest-reveal-line {
     0%   { transform: translateY(0); opacity: 0; }
@@ -2832,5 +2824,16 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .content-inner > * { animation: none; }
+  }
+}
+
+/* The public college shell places two generic entrance fades above
+   GuestReveal. Their initial opacity hides already-painted content.
+   Let the sweep be the only entrance in this composition. Keep this
+   unlayered, like the world route fallback it narrows. */
+@media (prefers-reduced-motion: no-preference) {
+  .p369-main > .content-inner > .guest-reveal,
+  #main.p369-main.w-route-enter:has(> .content-inner > .guest-reveal) {
+    animation: none;
   }
 }
