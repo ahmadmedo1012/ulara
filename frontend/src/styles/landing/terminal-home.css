@@ -109,6 +109,15 @@ html:has(.terminal-home) { font-size: 100%; }
 
 /* Native sticky stage. Clip only the artwork, not the stage or its ancestors. */
 .tl-hero { position: relative; --terminal-progress: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .terminal-home .tl-hero[data-terminal-hero] { min-block-size: 545svh; }
+  @media (max-width: 767px) {
+    .terminal-home .tl-hero[data-terminal-hero] { min-block-size: 500svh; }
+  }
+  @media (max-height: 540px) and (orientation: landscape) {
+    .terminal-home .tl-hero[data-terminal-hero] { min-block-size: 520svh; }
+  }
+}
 .tl-hero-stage { position: sticky; inset-block-start: 0; block-size: 100svh; isolation: isolate; display: grid; }
 .tl-hero-art, .tl-hero-shade { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
 .tl-hero-art > :is(svg, picture, canvas, img, video), .tl-hero-art picture img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
