@@ -35,6 +35,7 @@
 }
 .dline-head-text {
   min-inline-size: 0;
+  max-inline-size: 100%;
 }
 .dline-kicker {
   margin: 0;
@@ -48,6 +49,7 @@
   font-size: var(--w-fs-h3);
   line-height: var(--w-lh-h3);
   color: var(--w-ink);
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 .dline-sub {
