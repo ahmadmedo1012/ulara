@@ -107,7 +107,7 @@ describe('r183-B8 — CollegesLayout skip link (A10 finding 3)', () => {
     expect(fn).toContain('<PublicShell>');
   });
 
-  it('the #main target accepts programmatic focus after the skip (AppShell parity)', () => {
+  it('the public #main target accepts programmatic focus after the skip', () => {
     /* r369 re-key (slice B): PublicShell emits
        <main id="main" tabIndex={-1} className="p369-main"> — pin the
        contract at its source instead of duplicating it here. */

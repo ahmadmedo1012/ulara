@@ -17,7 +17,7 @@
  *   4. Skip links: both emitters (AppShell «تخطَّ إلى المحتوى
  *      الرئيسي», CollegesLayout guest «تخطَّ إلى المحتوى») are the
  *      first Tab stop in their chrome, become visible on focus, and
- *      Enter lands programmatic focus on #main.
+ *      Enter focuses #main-content in AppShell and #main in public chrome.
  */
 import { test, expect } from './fixtures/qa';
 import { VALID_LOGIN } from './fixtures/qa-transport';
@@ -118,7 +118,7 @@ test.describe('لوحة الدخول — لوحة المفاتيح', () => {
 test.describe('رابط التخطّي — هيكل التطبيق', () => {
   test.use({ qaRole: 'STUDENT' });
 
-  test('أول Tab يصل إلى «تخطَّ إلى المحتوى الرئيسي» وEnter ينقل التركيز إلى #main', async ({ page }) => {
+  test('أول Tab يصل إلى «تخطَّ إلى المحتوى الرئيسي» وEnter ينقل التركيز إلى #main-content', async ({ page }) => {
     await page.goto('/training');
     await expect(page.getByRole('heading', { level: 1, name: 'التطوير الذاتي' })).toBeVisible();
 
@@ -129,9 +129,15 @@ test.describe('رابط التخطّي — هيكل التطبيق', () => {
     // transform swap parks it inside the viewport's safe top margin).
     await expect(skipLink).toBeVisible();
 
+    const main = page.getByRole('main');
+    await expect(main).toHaveCount(1);
+    await expect(main).toHaveAttribute('id', 'main');
+    const content = main.getByRole('region', { name: 'المحتوى الرئيسي', exact: true });
+    await expect(content).toHaveAttribute('id', 'main-content');
+    await expect(content).toHaveAttribute('tabindex', '0');
+    await expect(skipLink).toHaveAttribute('href', '#main-content');
     await page.keyboard.press('Enter');
-    const focusOnMain = await page.evaluate(() => document.activeElement?.id ?? '');
-    expect(focusOnMain, 'after skipping, programmatic focus must land on #main').toBe('main');
+    await expect(content).toBeFocused();
   });
 });
 

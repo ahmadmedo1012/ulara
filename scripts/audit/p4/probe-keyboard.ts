@@ -28,7 +28,7 @@
  *       — the shell's notification bell (aria-expanded syncs; the
  *       overlayStack contract returns focus to the trigger);
  *   (d) the SKIP LINK (a.skip-link) is the FIRST Tab stop and Enter
- *       jumps focus to #main (the r305 contract).
+ *       focuses its actual fragment target at or inside a main landmark.
  *
  * SERVING: attach-only ULARA_E2E_BASE_URL + the AUDIT_API_MOCK fixture
  * transport (probe-shared) — DB-less, network-less, like the sweep.
@@ -98,7 +98,7 @@ const steps: StepRec[] = [];
 const ACTIVE_SRC = `(() => {
   const el = document.activeElement;
   if (!el || el === document.body) {
-    return { present: false, key: '', desc: 'no-focused-element', isSkip: false, isMain: false, href: '', expanded: null };
+    return { present: false, key: '', desc: 'no-focused-element', isSkip: false, href: '', expanded: null };
   }
   const cls = typeof el.className === 'string' ? el.className.trim().split(/\\s+/).slice(0, 2).join('.') : '';
   const text = (el.textContent || '').trim().slice(0, 30);
@@ -110,7 +110,6 @@ const ACTIVE_SRC = `(() => {
     key: el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (cls ? '.' + cls : '') + '|' + text + '@' + at,
     desc: el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (cls ? '.' + cls : '') + (text ? ' "' + text + '"' : '') + (href ? ' → ' + href : '') + ' @' + at,
     isSkip: !!(el.closest && el.closest('a.skip-link')),
-    isMain: el.id === 'main',
     href,
     expanded: el.getAttribute('aria-expanded'),
   };
@@ -121,7 +120,6 @@ interface ActiveInfo {
   key: string;
   desc: string;
   isSkip: boolean;
-  isMain: boolean;
   href: string;
   expanded: string | null;
 }
@@ -170,7 +168,7 @@ async function tabUntil(
   return null;
 }
 
-/** (d) first Tab = the skip link; Enter jumps to #main. Assumes the
+/** (d) first Tab = the skip link; Enter focuses its fragment. Assumes the
  *  page just settled with focus near <body>. On a d1 FAIL the probe
  *  does NOT press Enter (the first stop may be a navigation link —
  *  pressing it would hijack the journey) and reports both steps; the
@@ -191,13 +189,21 @@ async function skipLinkContract(page: Page, journey: string): Promise<boolean> {
     steps.push({ journey, step: 'd2-skip-enter-lands-main', ok: false, detail: 'NOT RUN — d1 failed; pressing Enter on a non-skip first stop could navigate away' });
     return false;
   }
+  const fragment = first.href;
+  if (!fragment.startsWith('#') || fragment.length < 2) {
+    steps.push({ journey, step: 'd2-skip-enter-lands-main', ok: false, detail: `NOT RUN — skip link has no local fragment destination (${fragment || 'missing href'})` });
+    return false;
+  }
   await page.keyboard.press('Enter');
   const landed = await page
     .waitForFunction(
       `(() => {
-         const a = document.activeElement;
-         const main = document.getElementById('main');
-         return a != null && main != null && (a === main || (a.contains && a.contains(main)));
+         const fragment = ${JSON.stringify(fragment)};
+         let id = fragment.slice(1);
+         try { id = decodeURIComponent(id); } catch { /* keep a literal id */ }
+         const target = document.getElementById(id);
+         return target !== null && document.activeElement === target &&
+           target.closest('main, [role="main"]') !== null;
        })()`,
       undefined,
       { timeout: 3000 },
@@ -210,8 +216,8 @@ async function skipLinkContract(page: Page, journey: string): Promise<boolean> {
     step: 'd2-skip-enter-lands-main',
     ok: landed,
     detail: landed
-      ? `Enter on the skip link jumped to #main (${at.desc})`
-      : `Enter on the skip link did NOT land focus on #main (got: ${at.desc})`,
+      ? `Enter focused the skip link's ${fragment} target in main (${at.desc})`
+      : `Enter did NOT focus the skip link's ${fragment} target in main (got: ${at.desc})`,
   });
   return landed;
 }

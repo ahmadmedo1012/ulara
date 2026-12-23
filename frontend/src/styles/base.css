@@ -271,7 +271,7 @@
 
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  SKIP-TO-CONTENT LINK                                          ║
-     ║  Forward-compatible: any <a class="skip-link" href="#main">    ║
+     ║  Forward-compatible: any <a class="skip-link"> anchor         ║
      ║  becomes a visible button when focused.                        ║
      ╚═══════════════════════════════════════════════════════════════╝ */
   .skip-link {
@@ -620,9 +620,9 @@
      inherits --fs-body (15px); its raw z-index: 9999 and the ghost
      token --accent-contrast died with it (0-a P1-9). */
 
-  /* When the skip link moves focus to .main (tabindex="-1" — outside
-     the universal ring's [tabindex]:not([tabindex="-1"]) selector),
-     show an inset indicator so the destination is perceivable.
+  /* Keep an inset indicator if .main itself takes keyboard focus.
+     Its tabindex="-1" is outside the universal ring selector. The
+     authenticated skip link focuses the #main-content region instead.
      wave 2-a: color/width now the canonical focus-ring tokens
      (10.29:1 light / 7.87:1 dark — was raw --accent at 3.65:1 in
      light, below the interaction-tokens contract's 4.5:1 bar). */

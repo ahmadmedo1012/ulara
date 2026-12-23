@@ -22,10 +22,9 @@
  *     palette shell-wide, toggles it closed, and stays inert while
  *     overlayStack is non-empty — returning the moment it drains.
  *
- *  4. Skip link target: #main is programmatic-focusable (tabindex=-1)
- *     so the native fragment navigation lands focus on the content
- *     landmark, and the scroll region (tabindex=0) stays keyboard
- *     reachable (r168a contract, behavior-level pin here).
+ *  4. The main landmark remains programmatically focusable (tabindex=-1).
+ *     The skip fragment names the keyboard-focusable #main-content scroll
+ *     region (tabindex=0) inside it.
  *
  * Heavy layout children are stubbed; the Topbar stub keeps the REAL
  * .topbar-title contract (tabindex=-1) that the rescue targets.
@@ -319,7 +318,7 @@ describe('r305 shell — ⌘K chord grammar (4-A2 P2-8, wave 21-a)', () => {
 
 /* ── 4. Skip link + content region focus contract ───────────────── */
 describe('r305 shell — skip link target and scroll-region focus', () => {
-  it('#main accepts programmatic focus (tabindex=-1, native fragment landing)', () => {
+  it('the main landmark still accepts programmatic focus (tabindex=-1)', () => {
     renderShell('/');
     const main = screen.getByRole('main');
     expect(main).toHaveAttribute('id', 'main');
@@ -328,9 +327,13 @@ describe('r305 shell — skip link target and scroll-region focus', () => {
     expect(document.activeElement).toBe(main);
   });
 
-  it('the content scroll region stays keyboard-focusable (r168a, behavior pin)', () => {
+  it('the skip link resolves to the keyboard-focusable content scroll region', () => {
     renderShell('/');
     const region = screen.getByRole('region', { name: 'المحتوى الرئيسي' });
+    const skip = screen.getByRole('link', { name: 'تخطَّ إلى المحتوى الرئيسي' });
+    expect(region).toHaveAttribute('id', 'main-content');
+    expect(skip).toHaveAttribute('href', `#${region.id}`);
+    expect(screen.getByRole('main')).toContainElement(region);
     expect(region).toHaveAttribute('tabindex', '0');
     region.focus();
     expect(document.activeElement).toBe(region);
