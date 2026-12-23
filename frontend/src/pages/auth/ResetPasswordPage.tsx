@@ -86,6 +86,7 @@ export default function ResetPasswordPage() {
    * visitor clicked through manually, navigated away) must not fire a
    * redundant navigate() from a dead page. */
   const redirectTimer = useRef(0);
+  const successHeading = useRef<HTMLHeadingElement>(null);
   /* r424-a · A7 (lead L5 follow-up) — per-route share card, family
      'auth'; the description is this page's own sub copy. The hook
      owns the tab title (single usePageTitle — restore chain). */
@@ -125,6 +126,13 @@ export default function ResetPasswordPage() {
   });
 
   useEffect(() => () => window.clearTimeout(redirectTimer.current), []);
+
+  useEffect(() => {
+    if (!succeeded) return;
+    // The removed form can leave a phone scrolled below the confirmation.
+    successHeading.current?.focus({ preventScroll: true });
+    successHeading.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, [succeeded]);
 
   /* A structurally-absent token never reaches the form: our links carry
    * ?token=<43 chars>; an empty/garbage query is the terminal invalid
@@ -173,7 +181,7 @@ export default function ResetPasswordPage() {
                     <Icon icon={Check} size={22} strokeWidth={2.6} />
                   </span>
                 </span>
-                <h1 className="auth-form-title"><KineticHeading className="kh-cine" text="تمّ تغيير كلمة المرور" /></h1>
+                <h1 className="auth-form-title" ref={successHeading} tabIndex={-1}><KineticHeading className="kh-cine" text="تمّ تغيير كلمة المرور" /></h1>
                 <p className="auth-form-sub">
                   كلمة المرور الجديدة أصبحت سارية، وأُبطلت كل الجلسات المفتوحة على جميع الأجهزة. سجّل الدخول من جديد للمتابعة.
                 </p>
