@@ -423,8 +423,17 @@
     font-size: var(--w-fs-h4);
     color: var(--w-ink);
   }
-  .state .state-title { font-family: var(--terminal-font-sans); font-weight: 500; color: var(--terminal-ink); }
-  .state .state-desc { color: var(--terminal-muted); }
+  .state .state-title {
+    font-family: var(--terminal-font-sans);
+    font-weight: var(--fw-semibold);
+    line-height: var(--w-lh-h4);
+    color: var(--terminal-ink);
+  }
+  .state .state-desc {
+    font-size: var(--w-fs-body);
+    line-height: var(--w-lh-body);
+    color: var(--terminal-muted);
+  }
   .state .state-icon {
     border: 1px solid var(--terminal-hairline-strong);
     border-radius: var(--terminal-radius-media);
@@ -438,6 +447,14 @@
     border-radius: var(--terminal-radius-media);
   }
   .error-state { padding: var(--w-s4); }
+}
+
+/* On the work surface, the failure title and recovery action carry the
+   message. Keep the warning color at the edge, not behind every line. */
+.content-inner .state.state-error {
+  background: var(--w-surface);
+  border-color: var(--w-line);
+  border-inline-start-color: var(--w-danger);
 }
 
 /* reduced-motion twins: shimmer + entries collapse to static */

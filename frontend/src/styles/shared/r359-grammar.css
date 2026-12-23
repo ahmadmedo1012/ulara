@@ -715,7 +715,7 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0; }  /* r410: Arabic joining is s
   font-family: var(--font-display);
   font-size: var(--fs-app-h1);
   font-weight: var(--fw-semibold);
-  line-height: 1.12;
+  line-height: var(--w-lh-masthead);
   letter-spacing: var(--ls-normal);
   max-inline-size: 22ch;
   text-wrap: balance;
