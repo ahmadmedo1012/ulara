@@ -4,7 +4,8 @@
  * pane never mounts and the sheet flow is unchanged.
  */
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { haptics } from "@/haptics";
 import { StyleSheet } from "react-native";
 import { studentApi } from "@/api/student";
 import type { Message } from "@/api/types";
@@ -56,6 +57,7 @@ describe("MessagesUI master-detail", () => {
   afterEach(async () => {
     await cleanup();
     for (const qc of clients.splice(0)) qc.clear();
+    onlineManager.setOnline(true);
     mockWindow.width = 1280;
     mockWindow.height = 900;
     return act(async () => useSession.setState({ user: null, accessToken: null, refreshCookie: null, activeInstitutionId: null, isHydrated: true }));
@@ -89,6 +91,58 @@ describe("MessagesUI master-detail", () => {
     await fireEvent.changeText(field, "ردّ آخر لم أرسله");
     await act(async () => resolve({ id: "sent" } as Message));
     await waitFor(() => expect(r.getByTestId("thread-pane-input")).toHaveProp("value", "ردّ آخر لم أرسله"));
+  });
+
+  it.each([390, 1280])("%i px: offline tap and keyboard submit keep the draft for an explicit connected retry", async (width) => {
+    mockWindow.width = width;
+    const mockSend = jest.mocked(studentApi.sendMessage);
+    mockSend.mockClear();
+    const r = await mount();
+    await fireEvent.press(await r.findByLabelText(/محادثة سارة/));
+    await act(async () => onlineManager.setOnline(false));
+    const editor = r.getByLabelText("نص الرد");
+    const send = () => r.getByLabelText("إرسال الرد");
+    const draft = "رد تجريبي دون اتصال";
+    await fireEvent.changeText(editor, draft);
+    await fireEvent.press(send());
+    const alert = await r.findByRole("alert");
+    expect(alert).toHaveTextContent(/لا يمكن إرسال الرد دون اتصال بالإنترنت/);
+    expect(alert).toHaveProp("accessibilityLiveRegion", "polite");
+    await fireEvent(editor, "submitEditing");
+    expect(r.getByLabelText("نص الرد")).toHaveProp("value", draft);
+    expect(mockSend).not.toHaveBeenCalled();
+    expect(clients.at(-1)?.getMutationCache().getAll()).toHaveLength(0);
+    await act(async () => onlineManager.setOnline(true));
+    expect(mockSend).not.toHaveBeenCalled();
+    await fireEvent.press(send());
+    await waitFor(() => expect(mockSend).toHaveBeenCalledTimes(1));
+    expect(mockSend).toHaveBeenCalledWith({ toUserId: "u-other", body: draft });
+  });
+
+  it("disconnect after the press guard never parks a reply that can post after closing the composer", async () => {
+    mockWindow.width = 390;
+    const mockSend = jest.mocked(studentApi.sendMessage);
+    mockSend.mockClear();
+    const r = await mount();
+    await fireEvent.press(await r.findByLabelText(/محادثة سارة/));
+    const editor = r.getByLabelText("نص الرد");
+    await fireEvent.changeText(editor, "رد تجريبي");
+    const disconnect = jest.spyOn(haptics, "impact").mockImplementationOnce(() => onlineManager.setOnline(false));
+    try {
+      await fireEvent.press(r.getByLabelText("إرسال الرد"));
+      expect(await r.findByRole("alert")).toHaveTextContent(/لا يمكن إرسال الرد دون اتصال بالإنترنت/);
+      expect(r.getByLabelText("نص الرد")).toHaveProp("value", "رد تجريبي");
+      const mutations = clients.at(-1)?.getMutationCache().getAll();
+      expect(mutations).toHaveLength(1);
+      expect(mutations?.[0]?.state).toMatchObject({ status: "error", isPaused: false });
+      expect(mockSend).not.toHaveBeenCalled();
+      await fireEvent.press(r.getByRole("button", { name: "إغلاق" }));
+      expect(r.queryByLabelText("نص الرد")).toBeNull();
+      await act(async () => onlineManager.setOnline(true));
+      expect(mockSend).not.toHaveBeenCalled();
+    } finally {
+      disconnect.mockRestore();
+    }
   });
 
   it("phone: no inline pane ever mounts", async () => {

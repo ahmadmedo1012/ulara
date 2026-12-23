@@ -31,7 +31,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { KeyboardToolbar } from "react-native-keyboard-controller";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { onlineManager, useMutation, useQueryClient } from "@tanstack/react-query";
 import Check from "lucide-react-native/icons/check";
 import CheckCheck from "lucide-react-native/icons/check-check";
 import Send from "lucide-react-native/icons/send";
@@ -63,6 +63,7 @@ import {
 
 const LIMIT = 30;
 const MAX_MESSAGE_LENGTH = 4000;
+const OFFLINE_REPLY = "لا يمكن إرسال الرد دون اتصال بالإنترنت. اتصل أولًا ثم أعد المحاولة.";
 
 type ThreadHistory = {
   hasMore: boolean;
@@ -337,7 +338,14 @@ function useThreadComposer(user: Correspondent) {
   const submitting = useRef(false);
 
   const send = useMutation({
-    mutationFn: (body: string) => studentApi.sendMessage({ toUserId: user.id, body }),
+    // The device-online bridge normally pauses TanStack mutations. Replies
+    // must fail at the transport boundary rather than send later on reconnect.
+    networkMode: "always",
+    retry: false,
+    mutationFn: async (body: string) => {
+      if (!onlineManager.isOnline()) throw new Error(OFFLINE_REPLY);
+      return studentApi.sendMessage({ toUserId: user.id, body });
+    },
     onSuccess: (_result, body) => {
       haptics.notify("success");
       setReply((current) => current.trim() === body ? "" : current);
@@ -354,6 +362,10 @@ function useThreadComposer(user: Correspondent) {
   const canSend = reply.trim().length > 0 && reply.trim().length <= MAX_MESSAGE_LENGTH;
   const onSend = () => {
     if (!canSend || submitting.current) return;
+    if (!onlineManager.isOnline()) {
+      setReplyError(OFFLINE_REPLY);
+      return;
+    }
     submitting.current = true;
     haptics.impact("light");
     setReplyError(null);
@@ -381,8 +393,8 @@ function ComposerStatus({ c }: { c: ThreadComposer }) {
         </View>
       ) : null}
       {c.replyError ? (
-        <T variant="sm" color="danger" accessibilityRole="alert">
-          {`${c.replyError} أعد المحاولة.`}
+        <T variant="sm" color="danger" accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {c.replyError === OFFLINE_REPLY ? OFFLINE_REPLY : `${c.replyError} أعد المحاولة.`}
         </T>
       ) : null}
     </>
@@ -398,6 +410,7 @@ function SendButton({ c }: { c: ThreadComposer }) {
       small
       loading={c.send.isPending}
       disabled={!c.canSend}
+      haptic={false}
       onPress={c.onSend}
       icon={<Send size={14} color={p.accentFg} />}
       accessibilityLabel="إرسال الرد"
