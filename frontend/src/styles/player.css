@@ -603,19 +603,25 @@
   }
 }
 
-/* The unlayered World focus ring normally sits outside the button. At
-   the 320px player edge it clips; move that same ring inside, only on
-   the compact player controls. System forced colors still choose ink. */
-.vpc[data-compact-view="true"] .vpc-controls .vpc-btn:focus-visible,
-.vpc[data-compact-view="true"] .vpc-menu-item:focus-visible {
-  outline-color: var(--vpc-accent-bright);
-  outline-offset: -2px;
+/* The player matte stays dark under both application themes. Use the
+   shared bright brand ink here, without overriding the system ring. */
+@media (forced-colors: none) {
+  .vpc :is(.vpc-track, .vpc-btn, .vpc-menu-item, .vpc-play-big, .vpc-retry):focus-visible {
+    outline-color: var(--terminal-lime);
+  }
 }
 
-/* Keep the keyboard focus ring inside the clipped scrollport. */
+/* The full-bleed track, compact controls and clipped menu cannot keep
+   an external ring inside the matte. Keep the full stroke in bounds,
+   including when the system supplies the color. */
+.vpc .vpc-track:focus-visible,
+.vpc[data-compact-view="true"] .vpc-controls .vpc-btn:focus-visible,
+.vpc[data-compact-view="true"] .vpc-menu-item:focus-visible {
+  outline-offset: calc(-1 * var(--state-focus-ring-width));
+}
+
 @container lecture-stage (max-width: 470px) {
   .vpc:where(:not(:fullscreen):not(:-webkit-full-screen)) .vpc-menu-item:focus-visible {
-    outline-color: var(--vpc-accent-bright);
-    outline-offset: -2px;
+    outline-offset: calc(-1 * var(--state-focus-ring-width));
   }
 }
