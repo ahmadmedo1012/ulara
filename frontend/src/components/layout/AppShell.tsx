@@ -63,6 +63,7 @@ import { CommandPaletteBody } from './GlobalSearch';
 import { CommandPalette } from '../overlays';
 import { useThemeSync } from './ThemeToggle';
 import { useScrollRestoration } from './useScrollRestoration';
+import { useShellFocusVisibility } from './useShellFocusVisibility';
 import { PageTransition } from '../motion';
 import { PageSkeleton } from '../primitives/States';
 import { useAuthStore } from '../../stores/auth.store';
@@ -460,6 +461,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   }, [location.pathname]);
 
   useScrollRestoration(contentRef);
+  useShellFocusVisibility(contentRef, location.key);
 
   /* ── Command palette (4-A2 P2-8 + P1-3, wave 21-a) ──────────────
      ⌘K / Ctrl+K opens the palette shell-wide — every role, every

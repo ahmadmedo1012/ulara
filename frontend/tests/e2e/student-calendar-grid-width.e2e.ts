@@ -40,6 +40,42 @@ for (const themeSeed of ['light', 'dark'] as const) {
       }
     });
 
+    // Keep the resize→native Tab order from the race probe. Hold the
+    // observed 224px width until Tab has scrolled; then allow the real
+    // 280px layout. This makes the vulnerable ordering deterministic.
+    test('keeps a keyboard-focused date visible after the shell finishes resizing', async ({ page }) => {
+      await page.goto(ROUTES.studentCalendar);
+      const rail = page.locator('.cal-month-scroll');
+      const first = rail.getByRole('button').first();
+      const calendar = page.locator('.student-calendar-page');
+      await expect(rail.getByRole('button')).toHaveCount(42);
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      for (const width of [320, 360, 390, 1440]) {
+        await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
+        await expect.poll(() => rail.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(width === 320);
+      }
+      // Keep the browser's own scroll anchoring out of the measured
+      // resize path, so the test starts from the retained scrollTop.
+      await page.addStyleTag({ content: '.content { overflow-anchor: none; }' });
+      const transient = await page.addStyleTag({ content: `
+        @media (max-width: 320px) {
+          .content-inner { max-inline-size: 224px !important; padding-inline: 0 !important; }
+        }
+      ` });
+      await page.locator('.cal-legend-btn').last().focus();
+      await page.setViewportSize({ width: 320, height: 844 });
+      await page.keyboard.press('Tab');
+      await expect(first).toBeFocused();
+      await expect(first).toBeInViewport({ ratio: 0.98 });
+      expect(Math.round((await calendar.boundingBox())!.width)).toBe(224);
+      await transient.evaluate(el => el.remove());
+      await expect.poll(() => calendar.evaluate(el => Math.round(el.getBoundingClientRect().width))).toBe(280);
+      await expect(first).toBeInViewport({ ratio: 0.98 });
+      await expect(first).toBeFocused();
+      await expect.poll(() => first.evaluate(el => el.matches(':focus-visible'))).toBe(true);
+      expect(await rail.evaluate(el => el.scrollLeft)).toBe(0);
+    });
+
     // Start the input journey at its real viewport rather than focusing while
     // the shell is still reflowing from the desktop geometry check above.
     test('keeps both RTL edges reachable by keyboard and touch at 320px', async ({ page, context }) => {
