@@ -218,6 +218,16 @@ interface QualityAlert {
   description: string;
   occurredAt: string;
 }
+const QUALITY_ALERT_CODE = /((?<![\p{L}\p{N}_-])[A-Z]{2,6}-[0-9]{2,4}(?![\p{L}\p{N}_-]))/u;
+
+// Keep short code-shaped tokens together without changing the API title,
+// assigning meaning to the token, or changing how the Arabic prose wraps.
+function qualityAlertPreviewTitle(title: string) {
+  return title.split(QUALITY_ALERT_CODE).map((part, index) =>
+    index % 2 === 0 ? part : <bdi key={index} dir="ltr" style={{ whiteSpace: 'nowrap' }}>{part}</bdi>,
+  );
+}
+
 interface QualityAlertsResponse {
   alerts: QualityAlert[];
   counts: { critical: number; warning: number; info: number; total: number };
@@ -527,7 +537,7 @@ export function QualityDashboardPage() {
      FSI…PDI isolation (the bidi() law, applied to prose). */
   const renderAlert = (a: QualityAlert) => (
     <AlertRow key={a.id} color={SEVERITY_TONE[a.severity]} icon={CATEGORY_ICON[a.category]}
-      title={a.title} description={bidiProse(a.description)} time={formatRelativeArShort(a.occurredAt)} />
+      title={qualityAlertPreviewTitle(a.title)} description={bidiProse(a.description)} time={formatRelativeArShort(a.occurredAt)} />
   );
 
   return (
