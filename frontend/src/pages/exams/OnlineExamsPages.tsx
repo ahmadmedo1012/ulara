@@ -1923,12 +1923,14 @@ export function ExamTakerPage() {
     if (saving && sameAnswer(current, saving)) return 'saving';
     if (failedQids.has(qid)) return 'failed';
     if (saving || (!sameAnswer(current, saved) && (saved || isAnswered(qid)))) return 'draft';
-    return isAnswered(qid) ? 'saved' : null;
+    // The per-question chip acknowledges the current payload, even a blank save.
+    return saved && sameAnswer(current, saved) ? 'saved' : null;
   };
   const saveSummary = { saved: 0, saving: 0, failed: 0, draft: 0 };
   for (const q of attempt.questions) {
     const state = answerState(q.id);
-    if (state) saveSummary[state]++;
+    // A confirmed blank is still unanswered, not a saved substantive answer.
+    if (state && (state !== 'saved' || isAnswered(q.id))) saveSummary[state]++;
   }
   const unconfirmed = [
     saveSummary.failed > 0 ? `تعذَّر الحفظ: ${saveSummary.failed}` : '',
