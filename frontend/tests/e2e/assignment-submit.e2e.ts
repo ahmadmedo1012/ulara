@@ -49,4 +49,63 @@ test.describe('تسليم واجب', () => {
     expect(posts[0]!.url).toMatch(new RegExp(`/offerings/${OFFERING_ID}/assignments/[^/]+/submit$`));
     expect(posts[0]!.body).toEqual({ textAnswer: 'حل الواجب الأول' });
   });
+
+  test('يعلن توقف التسليم دون اتصال ويميّزه عن الإرسال بعد عودة الشبكة', async ({ page, context }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const answer = 'إجابة تجريبية محلية للواجب';
+    const posts: unknown[] = [];
+    const offlineNotice = 'لم يُرسَل الواجب بعد. قد يحاول التطبيق إرساله تلقائيًا عند عودة الاتصال إذا بقيت الصفحة مفتوحة.';
+    let finishSubmit = () => {};
+    const responseGate = new Promise<void>((resolve) => { finishSubmit = resolve; });
+    await installStatefulApi(page, [{
+      method: 'POST',
+      pattern: '**/api/v1/offerings/*/assignments/*/submit',
+      fulfill: async ({ route }) => {
+        posts.push(route.request().postDataJSON());
+        await responseGate;
+        await statefulOk(route, { id: 'sub_e2e_offline', status: 'SUBMITTED', submittedAt: new Date().toISOString() });
+      },
+    }]);
+    await page.goto('/student/courses');
+    await page.getByRole('button', { name: /تسليم/ }).first().click();
+    const modal = page.getByRole('dialog');
+    const draft = modal.getByPlaceholder('اكتب إجابتك هنا…');
+    await draft.fill(answer);
+    await expect(modal.getByText(offlineNotice, { exact: true })).toHaveCount(0);
+
+    try {
+      await context.setOffline(true);
+      await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
+      await modal.getByRole('button', { name: 'تسليم الواجب', exact: true }).click();
+      const pausedStatus = modal.getByRole('status').filter({ hasText: offlineNotice });
+      await expect(pausedStatus).toBeVisible();
+      await expect(pausedStatus).toHaveAttribute('dir', 'rtl');
+      await expect(modal.getByRole('button', { name: 'بانتظار الاتصال…' })).toBeDisabled();
+      await expect(draft).toBeDisabled();
+      await expect(draft).toHaveValue(answer);
+      await expect(modal.getByRole('button', { name: 'إلغاء' })).toBeDisabled();
+      await expect(modal.getByRole('button', { name: 'إغلاق', exact: true })).toBeDisabled();
+      await page.keyboard.press('Escape');
+      await expect(modal).toBeVisible();
+      expect(posts).toEqual([]);
+
+      await context.setOffline(false);
+      await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(true);
+      await expect.poll(() => posts).toEqual([{ textAnswer: answer }]);
+      await expect(modal.getByText(offlineNotice, { exact: true })).toHaveCount(0);
+      await expect(modal.getByRole('button', { name: 'جارٍ التسليم…' })).toBeDisabled();
+      await expect(modal.getByText('تمّ التسليم بنجاح', { exact: true })).toHaveCount(0);
+      finishSubmit();
+      await expect(modal.getByRole('status').getByText('تمّ التسليم بنجاح')).toBeVisible();
+      await context.setOffline(true);
+      await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
+      await context.setOffline(false);
+      await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(true);
+      await expect(modal.getByRole('status').getByText('تمّ التسليم بنجاح')).toBeVisible();
+      expect(posts).toEqual([{ textAnswer: answer }]);
+    } finally {
+      finishSubmit();
+      await context.setOffline(false);
+    }
+  });
 });

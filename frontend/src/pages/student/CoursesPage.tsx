@@ -468,6 +468,7 @@ export function SubmitAssignmentModal({
   };
 
   const late = done?.status === 'LATE';
+  const waitingForConnection = submit.isPending && submit.isPaused && submit.failureCount === 0;
 
   return (
     <Modal
@@ -581,6 +582,9 @@ export function SubmitAssignmentModal({
               />
             </FormField>
 
+            <p role="status" dir="rtl" className="text-xs" style={{ color: 'var(--warning-ink)', marginTop: waitingForConnection ? 'var(--sp-2)' : 0 }}>
+              {waitingForConnection && 'لم يُرسَل الواجب بعد. قد يحاول التطبيق إرساله تلقائيًا عند عودة الاتصال إذا بقيت الصفحة مفتوحة.'}
+            </p>
             {submit.isError && (
               <p role="alert" className="text-xs" style={{ color: 'var(--danger-ink)', marginTop: 'var(--sp-2)' }}>
                 {apiErrorMessage(submit.error, 'تعذَّر تسليم الواجب. تحقّق من اتصالك وحاول مرة أخرى.')}
@@ -600,7 +604,7 @@ export function SubmitAssignmentModal({
             onClick={() => void onSubmit()}
             disabled={submit.isPending}
           >
-            {submit.isPending ? 'جارٍ التسليم…' : 'تسليم الواجب'}
+            {waitingForConnection ? 'بانتظار الاتصال…' : submit.isPending ? 'جارٍ التسليم…' : 'تسليم الواجب'}
           </button>
         )}
       </div>
