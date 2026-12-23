@@ -239,6 +239,7 @@ html:has(.terminal-home) { font-size: 100%; }
 .tl-intro-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: clamp(var(--sp-5), 6vw, var(--terminal-space-md)); }
 .tl-intro-layout .tl-section-head, .terminal-home .tl-intro-layout .tl-section-head[data-terminal-arrival='rule']::after { margin-inline: 0; text-align: start; }
 .tl-intro-layout .tl-section-head h2 { font-size: var(--fs-h1); line-height: 1.35; }
+.tl-intro-layout .tl-section-head .tl-kicker { color: var(--terminal-petrol); }
 .tl-intro-copy { max-inline-size: 43ch; margin: 0; padding-inline-start: var(--sp-4); border-inline-start: 1px solid var(--terminal-hairline-strong); color: var(--tl-copy); font-size: clamp(var(--fs-base), 1.75vw, var(--fs-h3)); line-height: 1.65; text-wrap: pretty; }
 
 /* Guide the eye between paper bands without masking their text or controls. */
