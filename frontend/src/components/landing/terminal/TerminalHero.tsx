@@ -89,9 +89,12 @@ export function TerminalHero() {
         </div>
         <div className="tl-hero-controls">
           <nav className="tl-hero-index" aria-label="فصول عرض أُلارا">
-            {ACTS.map(({ label, still }, index) => <button key={label} type="button" aria-label={label} aria-current={active === index ? 'step' : undefined} onClick={() => visitChapter(still)}>
-              <bdi className="tl-mono" aria-hidden="true">0{index + 1}</bdi><span aria-hidden="true">{label}</span>
-            </button>)}
+            {ACTS.map(({ label, still }, index) => {
+              const number = `0${index + 1}`;
+              return <button key={label} type="button" aria-label={`${number}، ${label}`} aria-current={active === index ? 'step' : undefined} onClick={() => visitChapter(still)}>
+                <bdi className="tl-mono" aria-hidden="true">{number}</bdi><span aria-hidden="true">{label}</span>
+              </button>;
+            })}
           </nav>
           <a className="tl-explore" href="#product">مرّر للاستكشاف <Icon icon={ArrowDown} size={15} /></a>
           <div className="tl-hero-runway" aria-hidden="true"><span /><span /><span /></div>
