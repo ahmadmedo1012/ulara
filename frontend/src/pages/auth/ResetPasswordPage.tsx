@@ -130,8 +130,11 @@ export default function ResetPasswordPage() {
   useEffect(() => {
     if (!succeeded) return;
     // The removed form can leave a phone scrolled below the confirmation.
-    successHeading.current?.focus({ preventScroll: true });
-    successHeading.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const heading = successHeading.current;
+    heading?.focus({ preventScroll: true });
+    if (typeof heading?.scrollIntoView === 'function') {
+      heading.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
   }, [succeeded]);
 
   /* A structurally-absent token never reaches the form: our links carry
