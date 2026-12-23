@@ -59,7 +59,7 @@ test.describe('نقاط التفاعل في مشغّل المحاضرة', () => 
   test('إجابة صحيحة: تصحيح فوري ثم «متابعة المحاضرة» يغلق النموذج', async ({ page }) => {
     await installStatefulApi(page, lectureRoutes());
     await page.goto(`/student/lectures/${CHECKPOINT_LECTURE_ID}`);
-    await expect(page).toHaveTitle('مشغّل المحاضرة · أُلارا');
+    await expect(page).toHaveTitle(`${CHECKPOINT_LECTURE.title} · أُلارا`);
 
     /* المشغّل: العنوان + عنصر الفيديو الحقيقي (المقطع المشترك) + الفصول. */
     await expect(page.getByText('تمارين تفاعلية على الجشع').first()).toBeVisible();
