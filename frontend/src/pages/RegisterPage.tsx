@@ -20,6 +20,7 @@ import { useLegalMeta } from './legal/LegalSheet';
 import { ROLE_HOME } from '../lib/nav';
 import { countAr } from '../lib/format';
 import { readTerminalRegistration } from '../lib/terminalRegistration';
+import { readFromPath } from '../lib/authReturnPath';
 import { authErrorView } from '../lib/authErrors';
 import { isCommonPassword } from '../lib/commonPasswords';
 import { PasswordStrengthHint } from './auth/password-strength';
@@ -185,6 +186,8 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   const { state } = useLocation();
   const prefill = readTerminalRegistration(state);
+  const fromPath = readFromPath(state);
+  const loginReturnState = fromPath ? { from: { pathname: fromPath } } : undefined;
   const register = useRegister();
   /* r178 (multi-institution): the institution step — the public
    * listing (GET /institutions) drives a select that must be answered
@@ -319,13 +322,13 @@ export default function RegisterPage() {
             تغيير نوع الحساب
           </button>
         ) : (
-          <Link to="/auth" className="auth-back-home">
+          <Link to="/auth" state={loginReturnState} className="auth-back-home">
             <Icon icon={ArrowRight} size={16} />
             تسجيل الدخول
           </Link>
         )}
         {role && (
-          <Link to="/auth" className="auth-flowbar-quiet">تسجيل الدخول</Link>
+          <Link to="/auth" state={loginReturnState} className="auth-flowbar-quiet">تسجيل الدخول</Link>
         )}
       </div>
       <div className="auth-center">
@@ -483,7 +486,7 @@ export default function RegisterPage() {
                     no unguarded hovers) — color + underline sweep, the
                     same two channels the fill-wipe submit flips. */}
                 <p className="auth-register-prompt">
-                  لديك حساب بالفعل؟ <Link to="/auth" className="auth-register-link auth-primary-link">سجّل الدخول</Link>
+                  لديك حساب بالفعل؟ <Link to="/auth" state={loginReturnState} className="auth-register-link auth-primary-link">سجّل الدخول</Link>
                 </p>
               </>
             )}

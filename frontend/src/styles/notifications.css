@@ -552,6 +552,13 @@
   /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 
+/* The mobile footer touches the clipped panel edges. Keep the normal
+   keyboard ring inside the link without changing its target or layout. */
+@media (max-width: 920px) {
+  .notif-panel-viewall { --state-focus-ring-offset: calc(0px - var(--sp-2)); }
+}
+
+
 /* ═══════════════════════════════════════════════════════════════════
    UNLAYERED — notification badge (R342-08 contrast repair)
    ═══════════════════════════════════════════════════════════════════

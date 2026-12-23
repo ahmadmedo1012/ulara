@@ -44,7 +44,6 @@ export function InstitutionProgramDetailPage() {
 
   const programQuery = useProgram(id ?? null);
   const [versionId, setVersionId] = useState<string | null>(null);
-  const coursesQueryState = useVersionCourses(versionId);
   const mutations = useInstActions(['programs'], {
     update: (i: { id: string; input: Parameters<typeof instApi.updateProgram>[1] }) =>
       instApi.updateProgram(i.id, i.input),
@@ -76,6 +75,7 @@ export function InstitutionProgramDetailPage() {
   const activeVersion = versionId
     ? versions.find((v) => v.id === versionId)
     : versions.find((v) => v.status === 'ACTIVE') ?? versions[0] ?? null;
+  const coursesQueryState = useVersionCourses(activeVersion?.id ?? null);
 
   const loadCourseOptions = async () => {
     try {
