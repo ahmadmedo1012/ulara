@@ -305,6 +305,12 @@ test.describe('المسار النشط واستعادة التمرير', () => {
     // 2) الرجوع يستعيد التمرير على صفحة طويلة (مراقب POP المحدود ~1s).
     await page.goto('/student/dashboard');
     await expect(page.locator('h1.pf-page-title')).toBeVisible();
+    // The resolved dashboard only: the semester section is absent from the
+    // loading mirror, and exactly one heading is on the page to mark below.
+    const dashRoot = page.locator('.r404-dash');
+    await expect(dashRoot.locator('section.dash-section[aria-label="الفصل الدراسي"]')).toBeVisible();
+    await expect(dashRoot.locator('h1.pf-page-title')).toHaveCount(1);
+    await expect(dashRoot.locator('h1.pf-page-title')).toContainText('لوحة التحكم');
     // اكتمال ارتفاع الصفحة شرط الفحص الحقيقي (بيانات mock بعد Suspense).
     await expect
       .poll(() => page.evaluate(() => {
@@ -330,9 +336,19 @@ test.describe('المسار النشط واستعادة التمرير', () => {
       .poll(() => page.evaluate(() => document.querySelector<HTMLElement>('.content')?.scrollTop ?? -1), { timeout: 10_000 })
       .toBe(y);
 
+    // Mark the one resolved dashboard heading. After Back the old DOM can still
+    // be shown (scrollTop 600) before the destination commits, so the restore
+    // poll below only accepts a heading without the mark.
+    const marked = await page.evaluate(() => {
+      const heads = document.querySelectorAll('.r404-dash h1.pf-page-title');
+      heads.forEach((h) => h.setAttribute('data-pre-nav', '1'));
+      return heads.length;
+    });
+    expect(marked, 'one resolved dashboard heading marked').toBe(1);
     await page.getByRole('link', { name: 'مقرّراتي الدراسية' }).click();
     await expect(page).toHaveURL(/\/student\/courses$/);
     await expect(page.locator('h1.pf-page-title')).toBeVisible();
+    await expect(page.locator('h1.pf-page-title:not([data-pre-nav])')).toContainText('مقرّراتي الدراسية');
 
     await page.goBack();
     await expect(page).toHaveURL(/\/student\/dashboard$/);
@@ -357,12 +373,27 @@ test.describe('المسار النشط واستعادة التمرير', () => {
     // position is unavoidable). Polling survives a starved frame where
     // a single waitForFunction deadlined — the fix is early-height
     // arrival, not a longer timeout.
+    // One atomic check, same +-60 band and 20 s deadline: the dashboard for THIS
+    // Back is resolved (its semester section exists), its heading is fresh (no
+    // pre-nav mark), the scroll range can hold the target, and the scroller is
+    // inside the band. The marked pre-transition 600, a pending skeleton and a
+    // resolved page still at 0 all fail it; real non-restoration fails until
+    // the deadline.
     await expect
-      .poll(() => page.evaluate(() => document.querySelector<HTMLElement>('.content')?.scrollTop ?? -1), { timeout: 20_000 })
-      .toBeGreaterThanOrEqual(y - 60);
-    await expect
-      .poll(() => page.evaluate(() => document.querySelector<HTMLElement>('.content')?.scrollTop ?? -1), { timeout: 20_000 })
-      .toBeLessThanOrEqual(y + 60);
+      .poll(() => page.evaluate((target) => {
+        const root = document.querySelector('.r404-dash');
+        const el = document.querySelector<HTMLElement>('.content');
+        const h1 = root?.querySelector('h1.pf-page-title');
+        const resolved = !!root?.querySelector('section.dash-section[aria-label="الفصل الدراسي"]');
+        const fresh = !!h1 && !h1.hasAttribute('data-pre-nav') && location.pathname === '/student/dashboard';
+        const top = el ? el.scrollTop : -1;
+        return {
+          committed: resolved && fresh,
+          canHold: !!el && el.scrollHeight - el.clientHeight >= target,
+          inBand: top >= target - 60 && top <= target + 60,
+        };
+      }, y), { timeout: 20_000 })
+      .toEqual({ committed: true, canHold: true, inBand: true });
     const restored = await page.evaluate(() => document.querySelector<HTMLElement>('.content')?.scrollTop ?? -1);
     expect(Math.abs(restored - y), `التمرير استُعيد (${restored} ≈ ${y})`).toBeLessThanOrEqual(60);
   });
