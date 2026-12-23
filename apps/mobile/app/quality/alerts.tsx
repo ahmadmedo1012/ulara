@@ -130,6 +130,13 @@ function BoardBranch() {
         />
       ) : (
         <>
+          {list.query.isRefetchError && !refreshing ? (
+            <ErrorState
+              compact
+              message={`تُعرض آخر التنبيهات المتاحة. ${humanizeError(list.query.error)}`}
+              onRetry={onRefresh}
+            />
+          ) : null}
           <RowList>
             <LedgerRow last>
               <StatLine label="تنبيهات حرجة" value={latn(critical)} hint="تستوجب قرارًا" />
