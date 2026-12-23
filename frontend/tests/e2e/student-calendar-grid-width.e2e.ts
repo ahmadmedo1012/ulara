@@ -7,7 +7,7 @@ for (const themeSeed of ['light', 'dark'] as const) {
   test.describe(`student calendar month columns, ${themeSeed}`, () => {
     test.use({ e2eRole: 'STUDENT', themeSeed, reducedMotion: 'reduce', viewport: { width: 320, height: 844 } });
 
-    test('keeps seven aligned weekdays and 42 dates with reachable RTL edges', async ({ page, context }) => {
+    test('keeps seven aligned weekdays and 42 dates across widths', async ({ page }) => {
       await page.goto(ROUTES.studentCalendar);
       const rail = page.locator('.cal-month-scroll');
       const labels = rail.locator('.cal-dow');
@@ -38,8 +38,15 @@ for (const themeSeed of ['light', 'dark'] as const) {
         if (width === 320) await expect(hint).toBeVisible();
         else await expect(hint).toBeHidden();
       }
+    });
 
-      await page.setViewportSize({ width: 320, height: 844 });
+    // Start the input journey at its real viewport rather than focusing while
+    // the shell is still reflowing from the desktop geometry check above.
+    test('keeps both RTL edges reachable by keyboard and touch at 320px', async ({ page, context }) => {
+      await page.goto(ROUTES.studentCalendar);
+      const rail = page.locator('.cal-month-scroll');
+      const dates = rail.getByRole('button');
+      await expect(dates).toHaveCount(42);
       await dates.first().focus();
       await expect(dates.first()).toBeInViewport({ ratio: 0.98 });
       const start = await rail.evaluate((node) => node.scrollLeft);
