@@ -506,6 +506,7 @@
 .has-shell .skeleton {
   border-radius: var(--terminal-radius-control);
   background: var(--terminal-inset);
+  animation: none;
 }
 
 /* Authenticated actions: quiet controls keep their foreground over a neutral
