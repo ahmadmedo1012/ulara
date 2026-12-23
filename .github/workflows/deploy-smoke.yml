@@ -103,44 +103,14 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/sql/deploy-smoke-schema.sql
       - name: Live OpenAPI vs committed contract (no route may disappear)
         run: |
-          # The live site serves the SPA at /openapi.json (the spec is a
-          # committed build artifact, not a served route) — fetch both
-          # candidate URLs, parse defensively, and SKIP (warn) when the
-          # live spec isn't exposed as JSON. The additive-only contract
-          # itself is enforced by the repo's contract tests.
-          curl -sfL --max-time 30 "https://ulara.vercel.app/openapi.json" -o live1.json || true
-          curl -sfL --max-time 30 "$BASE/openapi.json" -o live2.json || true
-          python3 - <<'EOF' || echo "::warning::live openapi not exposed as JSON — skipping (repo contract tests own the gate)"
-          import json, sys
-          live = None
-          for cand in ('live1.json', 'live2.json'):
-              try:
-                  with open(cand) as f:
-                      d = json.load(f)
-                  if isinstance(d, dict) and 'paths' in d:
-                      live = d
-                      break
-              except Exception:
-                  continue
-          if live is None:
-              print('live openapi not exposed as JSON — skipping')
-              sys.exit(1)  # triggers the || warning branch, NOT a job failure
-          committed = json.load(open('docs/api/openapi.json'))
-          def ops(spec):
-              out = set()
-              for p, methods in spec.get('paths', {}).items():
-                  for m, op in methods.items():
-                      if isinstance(op, dict) and 'responses' in op:
-                          out.add(f"{m.upper()} {p}")
-              return out
-          lo, co = ops(live), ops(committed)
-          missing = co - lo
-          print(f"live ops: {len(lo)} · committed ops: {len(co)} · missing from live: {len(missing)}")
-          if missing:
-              for m in sorted(missing): print("MISSING:", m)
-              raise SystemExit(2)  # a REAL failure: a committed op is gone live
-          print("contract holds: every committed op exists live (additive-only)")
-          EOF
+          # A missing public spec is an explicit skip, not a contract pass.
+          # Use fresh files and discard partial downloads; comparator errors
+          # and missing operations propagate out of the step.
+          specs=$(mktemp -d)
+          trap 'rm -rf "$specs"' EXIT
+          curl -sfL --max-time 30 "https://ulara.vercel.app/openapi.json" -o "$specs/root.json" || rm -f "$specs/root.json"
+          curl -sfL --max-time 30 "$BASE/openapi.json" -o "$specs/api.json" || rm -f "$specs/api.json"
+          python3 scripts/compare-live-openapi.py docs/api/openapi.json "$specs/root.json" "$specs/api.json"
 
   smoke-isolated:
     name: Authenticated journeys (isolated disposable environment — no production credentials)
