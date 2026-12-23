@@ -25,7 +25,7 @@ import { Screen } from "@/components/ui/screen";
 import { Card, Hairline } from "@/components/ui/surfaces";
 import { Button } from "@/components/ui/pressables";
 import { ProgressBar } from "@/components/ui/data";
-import { AppSheet, ConfirmSheet } from "@/components/ui/sheet";
+import { AppSheet } from "@/components/ui/sheet";
 import { EmptyState, ErrorState, LoadingScreen } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
 import { PressableScale } from "@/motion";
@@ -417,6 +417,7 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
   const [clock, setClock] = useState<{ expiresAtMs: number; seedMs: number } | null>(null);
   const [answers, setAnswers] = useState<Record<string, AnsEntry>>({});
   const [savedQids, setSavedQids] = useState<ReadonlySet<string>>(new Set());
+  const [draftQids, setDraftQids] = useState<ReadonlySet<string>>(new Set());
   const [savingQids, setSavingQids] = useState<ReadonlySet<string>>(new Set());
   const [failedQids, setFailedQids] = useState<ReadonlySet<string>>(new Set());
   const [queuedQids, setQueuedQids] = useState<ReadonlySet<string>>(new Set());
@@ -447,6 +448,19 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
   const pendingSavesRef = useRef(new Map<string, Promise<void>>());
   const debounceRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const answersRef = useRef<Record<string, AnsEntry>>({});
+  const editRevisionRef = useRef(new Map<string, number>());
+  const flushedRevisionsRef = useRef(new Map<string, number | null>());
+
+  // A restored answer is acknowledged, its next edit is not. Keep the
+  // draft visible as pending immediately, including when the edit blanks it.
+  const markAnswerEdited = useCallback((qid: string) => {
+    const versions = editRevisionRef.current;
+    versions.set(qid, (versions.get(qid) ?? 0) + 1);
+    setDraftQids((prev) => withQid(prev, qid, true));
+    setSavedQids((prev) => withQid(prev, qid, false));
+    setFailedQids((prev) => withQid(prev, qid, false));
+    setQueuedQids((prev) => withQid(prev, qid, false));
+  }, []);
 
   /* ── start on mount (spec: on mount — the payload discriminates) ── */
   useEffect(() => {
@@ -463,6 +477,9 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
         autoSubmittedRef.current = false;
         finishingRef.current = false;
         pendingSavesRef.current.clear();
+        editRevisionRef.current.clear();
+        flushedRevisionsRef.current.clear();
+        setDraftQids(new Set());
         setSavingQids(new Set());
         setFailedQids(new Set());
         setSavedQids(new Set());
@@ -497,11 +514,18 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
   /** Flush the durable queue (single-flight) and reconcile the chips. */
   const flushQueue = useCallback(
     async (attemptId: string, announce: boolean) => {
+      const revisions = new Map(editRevisionRef.current);
       let report: FlushReport;
       try {
-        report = await flushAnswers(sendAnswerViaExamsApi, {
-          shouldDrop: isPermanentAnswerError,
-        });
+        report = await flushAnswers((item) => {
+          if (item.attemptId === attemptId) {
+            const revision = editRevisionRef.current.get(item.questionId);
+            const answer = answersRef.current[item.questionId];
+            const matches = answer?.answerText === item.answerText && answer?.choiceIndex === item.choiceIndex;
+            flushedRevisionsRef.current.set(item.id, matches ? revision ?? null : null);
+          }
+          return sendAnswerViaExamsApi(item);
+        }, { shouldDrop: isPermanentAnswerError });
       } catch (error) {
         if (!(error instanceof QueueStorageError)) throw error;
         // Writeback not durable (slice 6): storage still holds the
@@ -525,15 +549,32 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
         };
       }
       const after = await peekAnswers();
-      const stillQueued = new Set(after.filter((q) => q.attemptId === attemptId).map((q) => q.questionId));
+      const stillQueued = new Set(after.filter((q) => q.attemptId === attemptId &&
+        (editRevisionRef.current.get(q.questionId) === undefined ||
+          (answersRef.current[q.questionId]?.answerText === q.answerText &&
+            answersRef.current[q.questionId]?.choiceIndex === q.choiceIndex))).map((q) => q.questionId));
       setQueuedQids(stillQueued);
+      // A flush report names a question, not the revision. Don't use an
+      // older flush to mark a freshly edited response saved or failed.
+      const sameRevision = (id: string) => {
+        const [qid] = qidsForAttempt([id], attemptId);
+        if (qid === undefined) return false;
+        const latest = editRevisionRef.current.get(qid);
+        return revisions.get(qid) === latest &&
+          (latest === undefined || flushedRevisionsRef.current.get(id) === latest);
+      };
+      const currentReport = {
+        sentQueueIds: report.sentQueueIds.filter(sameRevision),
+        droppedQueueIds: report.droppedQueueIds.filter(sameRevision),
+        exhaustedQueueIds: report.exhaustedQueueIds.filter(sameRevision),
+      };
       // Dropped ≠ saved: ONLY ids the flush actually sent enter the
       // saved set. Ids it dropped (permanent 403/404) enter the failed
       // set and leave saved — a refused answer must never show the
       // «saved» chip. Transient survivors are in neither report list:
       // they stay queued (stillQueued above), chip ladder unchanged.
-      setSavedQids((prev) => savedQidsAfterFlush(prev, report, attemptId));
-      setFailedQids((prev) => failedQidsAfterFlush(prev, report, attemptId));
+      setSavedQids((prev) => savedQidsAfterFlush(prev, currentReport, attemptId));
+      setFailedQids((prev) => failedQidsAfterFlush(prev, currentReport, attemptId));
       if (announce && report.sent > 0) {
         toast.success("تمت مزامنة إجاباتك المحفوظة.", "عاد الاتصال");
       }
@@ -552,7 +593,10 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
   const runAnswerSave = useCallback(
     (qid: string, payload: { answerText?: string; choiceIndex?: number }) => {
       if (!attempt) return;
+      const revision = editRevisionRef.current.get(qid);
+      const isLatestEdit = () => revision === editRevisionRef.current.get(qid);
       if (payload.answerText !== undefined && payload.answerText.length > TEXT_MAX) {
+        setDraftQids((prev) => withQid(prev, qid, false));
         setFailedQids((prev) => withQid(prev, qid, true));
         return;
       }
@@ -562,6 +606,8 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
       // non-durable (QueueStorageError) → failed only (slice 6). A tap
       // that did not persist must never show «queued».
       const settleEnqueue = (outcome: EnqueueOutcome): void => {
+        if (!isLatestEdit()) return;
+        setDraftQids((prev) => withQid(prev, qid, false));
         setFailedQids((prev) => applyEnqueueOutcome(prev, qid, "failed", outcome));
         setQueuedQids((prev) => applyEnqueueOutcome(prev, qid, "queued", outcome));
         setSavedQids((prev) => applyEnqueueOutcome(prev, qid, "saved", outcome));
@@ -583,6 +629,7 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
         .then(async () => {
           try {
             await examsApi.answer(attemptId, { questionId: qid, ...payload });
+            if (!isLatestEdit()) return;
             setFailedQids((prev) => withQid(prev, qid, false));
             setQueuedQids((prev) => withQid(prev, qid, false));
             setSavedQids((prev) => withQid(prev, qid, true));
@@ -608,6 +655,7 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
           }
         });
       pendingSavesRef.current.set(qid, tracked);
+      setDraftQids((prev) => withQid(prev, qid, false));
       setSavingQids((prev) => withQid(prev, qid, true));
       setSavedQids((prev) => withQid(prev, qid, false));
     },
@@ -622,24 +670,22 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
   const onChoice = useCallback(
     (qid: string, idx: number) => {
       if (!attempt) return;
-      setAnswers((a) => {
-        const next = { ...a, [qid]: { choiceIndex: idx } };
-        answersRef.current = next;
-        return next;
-      });
+      markAnswerEdited(qid);
+      const next = { ...answersRef.current, [qid]: { choiceIndex: idx } };
+      answersRef.current = next;
+      setAnswers(next);
       runAnswerSave(qid, { choiceIndex: idx });
     },
-    [attempt, runAnswerSave],
+    [attempt, markAnswerEdited, runAnswerSave],
   );
 
   const onTextChange = useCallback(
     (qid: string, text: string) => {
       if (!attempt) return;
-      setAnswers((a) => {
-        const next = { ...a, [qid]: { answerText: text } };
-        answersRef.current = next;
-        return next;
-      });
+      markAnswerEdited(qid);
+      const next = { ...answersRef.current, [qid]: { answerText: text } };
+      answersRef.current = next;
+      setAnswers(next);
       const existing = debounceRef.current.get(qid);
       if (existing) clearTimeout(existing);
       const t = setTimeout(() => {
@@ -648,7 +694,7 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
       }, TEXT_DEBOUNCE_MS);
       debounceRef.current.set(qid, t);
     },
-    [attempt, runAnswerSave],
+    [attempt, markAnswerEdited, runAnswerSave],
   );
 
   /** Flush a debounced text save now (navigate/submit paths). */
@@ -887,6 +933,32 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
 
   /* ── render: active attempt ────────────────────────────────────── */
   const answeredCount = total - unanswered;
+  let acknowledged = 0;
+  let queued = 0;
+  let pending = 0;
+  let failed = 0;
+  for (const q of questions) {
+    const chip = deriveSaveChip({
+      failed: failedQids.has(q.id) && !draftQids.has(q.id),
+      saving: savingQids.has(q.id) || draftQids.has(q.id),
+      queued: queuedQids.has(q.id),
+      saved: savedQids.has(q.id),
+    });
+    if (chip === "failed") failed += 1;
+    else if (chip === "queued") queued += 1;
+    else if (chip === "saving") pending += 1;
+    else if (isAnswered(q.id)) {
+      if (chip === "saved") acknowledged += 1;
+      else pending += 1;
+    }
+  }
+  const saveSummary = ([
+    [failed, "تعذّر حفظها"],
+    [queued, "محفوظة على الجهاز فقط"],
+    [pending, "بانتظار تأكيد الحفظ"],
+    [acknowledged, "مؤكّدة على الخادم"],
+  ] as const).filter(([count]) => count > 0).map(([count, label]) => `${latn(count)} ${label}`).join(" · ");
+  const unconfirmed = failed + queued + pending;
   const totalMs = (attempt.durationMin || 0) * 60_000 || 1;
   const initialSeconds = Math.max(0, Math.round((clock.expiresAtMs - clock.seedMs) / 1000));
   const failedNumbers = questions.map((q, i) => (failedQids.has(q.id) ? i + 1 : null)).filter((n): n is number => n !== null);
@@ -1077,8 +1149,8 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
 
             {(() => {
               const chip = deriveSaveChip({
-                failed: failedQids.has(current.id),
-                saving: savingQids.has(current.id),
+                failed: failedQids.has(current.id) && !draftQids.has(current.id),
+                saving: savingQids.has(current.id) || draftQids.has(current.id),
                 queued: queuedQids.has(current.id),
                 saved: savedQids.has(current.id),
               });
@@ -1171,19 +1243,16 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
         ) : null}
 
         <Hairline />
-        <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
-          <View style={{ flex: 1 }}>
-            {queuedQids.size > 0 ? (
-              <T variant="sm" style={{ color: tones.yellow.deep }}>
-                {`${countAr(queuedQids.size, ["إجابة واحدة في الانتظار", "إجابتان في الانتظار", "إجابات في الانتظار", "إجابةً في الانتظار"])} — دون اتصال`}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: sp[8] }}>
+          <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 0, gap: sp[4] }}>
+            {unanswered > 0 ? (
+              <T variant="sm" color="danger">{unansweredNoteAr(unanswered)}</T>
+            ) : null}
+            {saveSummary ? (
+              <T variant="sm" color={unconfirmed > 0 ? "danger" : "muted"} accessibilityLiveRegion="polite">
+                {saveSummary}
               </T>
-            ) : (
-              <T variant="sm" color={unanswered > 0 ? "danger" : "muted"}>
-                {unanswered > 0
-                  ? countAr(unanswered, ["سؤال واحد بدون إجابة", "سؤالان بدون إجابة", "أسئلة بدون إجابة", "سؤالاً بدون إجابة"])
-                  : "أُجيب عن كل الأسئلة"}
-              </T>
-            )}
+            ) : null}
           </View>
           <Button haptic={false} label="تسليم الاختبار" kind="primary" loading={submitting} onPress={() => setConfirming(true)} />
         </View>
@@ -1285,18 +1354,24 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
         </AppSheet>
       ) : null}
 
-      {/* submit confirmation — AppSheet preset, destructive styling */}
+      {/* A scrollable confirmation keeps warnings and actions reachable at large text. */}
       {confirmEverOpened ? (
-        <ConfirmSheet
-          open={confirming}
-          onClose={() => setConfirming(false)}
-          title="تأكيد التسليم؟ لا يمكن التراجع."
-          message={unanswered > 0 ? `${unansweredNoteAr(unanswered)} ${finalityNote}` : finalityNote}
-          confirmLabel="تسليم نهائي"
-          destructive
-          loading={submitting}
-          onConfirm={() => void submitAttempt()}
-        />
+        <AppSheet open={confirming} onClose={() => setConfirming(false)} title="تأكيد التسليم؟ لا يمكن التراجع." snap="lg" scrollable>
+          <View style={{ gap: sp[12] }}>
+            {unanswered > 0 ? <T variant="body" color="danger">{unansweredNoteAr(unanswered)}</T> : null}
+            {saveSummary ? <T variant="body" color={unconfirmed > 0 ? "danger" : "secondary"}>{saveSummary}</T> : null}
+            {unconfirmed > 0 ? (
+              <T variant="body" color="danger" accessibilityLiveRegion="polite">
+                قد لا تُحتسب الإجابات غير المؤكّدة عند التسليم.
+              </T>
+            ) : null}
+            <T variant="body" color="secondary">{finalityNote}</T>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: sp[8] }}>
+              <View style={{ flexGrow: 1 }}><Button label="إلغاء" kind="ghost" onPress={() => setConfirming(false)} small /></View>
+              <View style={{ flexGrow: 1 }}><Button label="تسليم نهائي" kind="danger" onPress={() => void submitAttempt()} loading={submitting} small /></View>
+            </View>
+          </View>
+        </AppSheet>
       ) : null}
     </Screen>
   );
@@ -1372,7 +1447,7 @@ export function ExamNetGate({
       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
         <Clock size={14} color={tones.yellow.ink} />
         <T variant="sm" style={{ color: tones.yellow.deep }}>
-          أنت دون اتصال — إجاباتك تُحفظ وستُرسل تلقائياً عند عودة الشبكة.
+          أنت دون اتصال. الإجابات المحفوظة على الجهاز تنتظر عودة الاتصال.
         </T>
       </View>
     </View>
