@@ -5,9 +5,6 @@ import { useTerminalHeroProgress } from '../r453/motion';
 import { terminalStoryBeat } from '../r453/motion/timing';
 import { Icon } from '../../Icon';
 
-const PRODUCT_NAME = 'أُلارا،';
-const PRODUCT_CATEGORY = 'نظام تشغيل الجامعة';
-
 const ACTS = [
   {
     label: 'البنية الأكاديمية', title: 'هكذا تُبنى الجامعة', still: .259,
@@ -31,7 +28,7 @@ const ACTS = [
     ],
   },
   {
-    label: 'الأدوار والصلاحيات', title: `${PRODUCT_NAME} ${PRODUCT_CATEGORY}`, still: .981,
+    label: 'الأدوار والصلاحيات', title: 'أُلارا، نظام تشغيل الجامعة', still: .981,
     detail: 'يتابع الطالب جدوله ونتائجه، ويدير المدرّس شُعبه، وتتابع الإدارة التسجيل والتقارير وفق صلاحياتها.',
     drawing: 'تتفرّع الشُّعبة إلى مسار عمل طالب واحد، وشُعبة مكلّف بها المدرّس، ومؤشّرات مجمّعة للإدارة. لا تتصل نوافذ الأدوار ببعضها.',
     flow: 'الطالب · المدرّس · إدارة الجامعة',
@@ -77,7 +74,7 @@ export function TerminalHero() {
             return <div key={title} data-terminal-hero-card={i} className="tl-hero-card" aria-hidden="true">
               <div className="tl-hero-still"><CampusScene progress={still} still /></div>
               <p className="tl-hero-plate"><bdi className="tl-mono">0{i + 1} / 03</bdi><span>{label}</span></p>
-              {i === 0 && <p className="tl-hero-name"><span>{PRODUCT_NAME}</span>{' '}<span>{PRODUCT_CATEGORY}</span></p>}
+              {i === 0 && <p className="tl-hero-name"><bdi className="tl-hero-name-index tl-mono">01 / 03</bdi><span>{ACTS[2].title}</span></p>}
               <div data-terminal-hero-title data-active={String(i === 0)} className="tl-hero-line">{title}</div>
               <div className="tl-hero-beat" key={step.at}>
                 <p className="tl-hero-beat-label" data-terminal-hero-beat data-terminal-hero-opening={i === 0 && step.at === 0 ? '' : undefined}>{step.label}</p>
