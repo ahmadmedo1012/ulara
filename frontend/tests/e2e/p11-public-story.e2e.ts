@@ -60,3 +60,47 @@ test('تتغير نتيجة الهاتف مع المدخلات وتبقى الا
   await expect(number.locator('.terminal-motion-sr')).toHaveText('504');
   await expect(number.locator('[aria-hidden=true]')).toHaveText('504');
 });
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`تبقى قراءة الرسم والنص ممكنة في نافذة أفقية قصيرة (${reducedMotion})`, async ({ page }) => {
+    await page.setViewportSize({ width: 740, height: 320 });
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/');
+    const hero = page.locator('#hero');
+    const title = hero.locator('.tl-hero-name');
+    const opening = hero.locator('[data-terminal-hero-card="0"]');
+    const explore = hero.getByRole('link', { name: 'مرّر للاستكشاف' });
+    await expect(title).toBeInViewport({ ratio: 1 });
+    if (reducedMotion === 'reduce') {
+      await expect(hero.locator('.tl-hero-art')).toBeHidden();
+      await expect(hero.locator('.tl-hero-index')).toBeHidden();
+      const art = (await opening.locator('.tl-hero-still').boundingBox())!;
+      const name = (await title.boundingBox())!;
+      const copy = (await opening.locator('[data-terminal-hero-title]').boundingBox())!;
+      expect(name.y + name.height).toBeLessThanOrEqual(art.y);
+      expect(art.y + art.height).toBeLessThanOrEqual(copy.y);
+      await explore.scrollIntoViewIfNeeded();
+    } else {
+      const art = (await hero.locator('.tl-hero-art').boundingBox())!;
+      const header = (await page.getByRole('banner').boundingBox())!;
+      expect(art.y).toBeGreaterThanOrEqual(header.y + header.height);
+      for (const node of [title, opening.locator('.tl-hero-plate'), opening.locator('.tl-hero-beat'), explore]) {
+        const box = (await node.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(art.x + art.width - 1);
+        expect(box.y).toBeGreaterThanOrEqual(header.y + header.height);
+        await expect(node).toBeInViewport({ ratio: 1 });
+      }
+      const roles = hero.getByRole('button', { name: 'الأدوار والصلاحيات' });
+      await roles.focus();
+      await page.keyboard.press('Enter');
+      await expect(roles).toHaveAttribute('aria-current', 'step');
+      await expect(roles).toBeFocused();
+      await expect(roles).toBeInViewport({ ratio: 1 });
+    }
+    await expect(explore).toBeInViewport({ ratio: 1 });
+    await explore.focus();
+    await expect(explore).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#product$/);
+  });
+}

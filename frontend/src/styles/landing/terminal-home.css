@@ -585,3 +585,22 @@ html:has(.terminal-home) { font-size: 100%; }
 @media (max-height: 540px) and (orientation: landscape) and (prefers-reduced-motion: reduce) {
   .tl-hero-overlay { inset: auto; }
 }
+
+/* On a shallow landscape phone the opening copy and campus need separate
+ * columns, just like the later acts. Resize the real canvas, not its pixels. */
+@media (min-width: 620px) and (max-height: 375px) and (orientation: landscape) and (prefers-reduced-motion: no-preference) {
+  .tl-hero-stage:has([data-terminal-hero-card='0'] [data-active='true']) :is(.tl-hero-art, .tl-hero-shade) {
+    inset-inline-start: 44%;
+  }
+  .tl-hero-overlay:has([data-terminal-hero-card='0'] [data-active='true']) {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    inline-size: 44%;
+    padding-inline: var(--sp-2);
+    box-sizing: border-box;
+  }
+  .tl-hero-overlay:has([data-terminal-hero-card='0'] [data-active='true']) :is(.tl-hero-titles, .tl-hero-controls) {
+    inline-size: 100%;
+    margin-inline: 0;
+  }
+}
