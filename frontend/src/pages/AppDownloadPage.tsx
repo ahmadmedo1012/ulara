@@ -13,7 +13,7 @@ import '../styles/public/public-editorial.css';
 import '../styles/public/app-download-r424.css';
 import { LegalCell, LegalSectionBar } from './legal/LegalSheet';
 import { formatNum } from '../utils/numbers';
-import { formatDateAr } from '../lib/format';
+import { formatDateAr, formatDateWithYearAr } from '../lib/format';
 import { APK_RELEASE_META } from '../data/apk-release.generated';
 /* r369 slice B — the distribution sheet rides the warm world:
  * PublicShell chrome, the kit's PageHead, circled-number section bars
@@ -37,8 +37,8 @@ import { APK_RELEASE_META } from '../data/apk-release.generated';
  *   · the APK link is the DIRECT-CHANNEL artifact — one URL that always
  *     serves the newest Android build, with a stable signature so new
  *     installs upgrade in place;
- *   · the file facts (size, sha256, version) come from the release
- *     itself — baked in at build time, refreshed with every deploy;
+ *   · exact bytes and sha256 are a build-time snapshot, not a promise
+ *     about the file the rolling link serves today;
  *   · iOS (r424-a): the unsigned SideStore IPA from the rolling
  *     `sidestore-latest` release, with live checksum and build-info links,
  *     honestly labelled unsigned (SideStore re-signs on device);
@@ -56,8 +56,8 @@ import { APK_RELEASE_META } from '../data/apk-release.generated';
  * durable source of truth (history + checksums). */
 const ANDROID_APK_URL =
   'https://github.com/ahmadmedo1012/ulara/releases/latest/download/ulara.apk';
-const BUILDS_PAGE_URL =
-  'https://github.com/ahmadmedo1012/ulara/releases';
+const ANDROID_RELEASE_URL =
+  'https://github.com/ahmadmedo1012/ulara/releases/tag/latest';
 /* The IPA updates independently of this site. Link the release's own
  * build info and checksum instead of embedding an older file's facts. */
 const IOS_RELEASE_URL = 'https://github.com/ahmadmedo1012/ulara/releases/tag/sidestore-latest';
@@ -122,11 +122,8 @@ export function AppDownloadPage() {
     return () => ctrl.abort();
   }, []);
 
-  /* The version seat: /status's own latestAppVersion when the server
-   * publishes it (D15's single source), else the build-time release
-   * value — labelled as such, never guessed. */
-  const liveVersion = statusState === 'ok' ? status?.latestAppVersion ?? null : null;
-  const shownVersion = liveVersion ?? APK_RELEASE_META.version;
+  // The server's advertised version is separate from the APK snapshot.
+  const snapshotDate = formatDateWithYearAr(APK_RELEASE_META.generatedAt);
 
   return (
     <PublicShell>
@@ -139,7 +136,7 @@ export function AppDownloadPage() {
           { id: 'app-qr', label: 'رمز QR' },
           { id: 'app-ios', label: 'نسخة iOS' },
           { id: 'app-updates', label: 'التحديثات' },
-          { id: 'app-min-version', label: 'الحد الأدنى للإصدار' },
+          { id: 'app-min-version', label: 'حالة الإصدارات' },
           { id: 'app-requirements', label: 'المتطلبات' },
         ]}
       />
@@ -154,7 +151,7 @@ export function AppDownloadPage() {
           icon="download"
           kicker="وثيقة التوزيع"
           title={<>تطبيق <Em>أُلارا:</Em> التنزيل والتحديث</>}
-          lead={<>تنزيل أندرويد المباشر مع حجم الملف وبصمته وإصداره، خطوات التثبيت، حالة <bdi dir="ltr">iOS</bdi>، وكيف تصل التحديثات.</>}
+          lead={<>تنزيل أندرويد المباشر، خطوات التثبيت، حالة <bdi dir="ltr">iOS</bdi>، وكيف تصل التحديثات.</>}
           actions={(
             <>
               <a className="w369-btn w369-btn-primary" href={ANDROID_APK_URL} ref={(el) => { primaryRef.current = el; }}>تنزيل <bdi dir="ltr">APK</bdi></a>
@@ -202,20 +199,12 @@ export function AppDownloadPage() {
                 أحدث بناء موقّع تلقائيًا من أحدث شيفرة؛ نفس الرابط دائمًا،
                 والتوقيع ثابت فتُثبَّت التحديثات فوق النسخة السابقة مباشرة.
               </p>
-              <dl className="p369-rail" aria-label="حقائق ملف التنزيل">
-                <div className="p369-rail-row">
-                  <dt className="p369-rail-label">الإصدار</dt>
-                  <dd className="p369-rail-value">
-                    {shownVersion ? (
-                      <span className="lg-mono" dir="ltr">v{shownVersion}</span>
-                    ) : '—'}
-                    {liveVersion ? null : shownVersion ? (
-                      <span className="lg-pending"> (من آخر بناء عند نشر هذه الصفحة)</span>
-                    ) : (
-                      <span className="lg-pending"> (تعذّر قراءته الآن؛ صفحة الإصدارات أدناه هي المرجع)</span>
-                    )}
-                  </dd>
-                </div>
+              <p className="lg-p">
+                الحجم والبصمة أدناه لقطة من وقت بناء هذه الصفحة
+                {snapshotDate ? <> بتاريخ <time dateTime={APK_RELEASE_META.generatedAt}>{snapshotDate}</time></> : null}.
+                قد يتغيّر ملف التنزيل مستقلًا عن الصفحة. صفحة إصدار أندرويد الحالي هي المرجع للتحقّق من الملف.
+              </p>
+              <dl className="p369-rail" aria-label="لقطة حجم ملف أندرويد وبصمته">
                 <div className="p369-rail-row">
                   <dt className="p369-rail-label">حجم الملف</dt>
                   <dd className="p369-rail-value">
@@ -234,7 +223,7 @@ export function AppDownloadPage() {
                       <bdi className="lg-mono p369-rail-sha" dir="ltr">{APK_RELEASE_META.sha256}</bdi>
                     ) : '—'}
                     {APK_RELEASE_META.sha256 ? (
-                      <span className="lg-pending"> (من ملف SHA256SUMS المرفق بالإصدار)</span>
+                      <span className="lg-pending"> (من ملف SHA256SUMS وقت بناء الصفحة)</span>
                     ) : null}
                   </dd>
                 </div>
@@ -243,8 +232,8 @@ export function AppDownloadPage() {
                 <a className="btn primary sm" href={ANDROID_APK_URL} dir="ltr">
                   تنزيل APK
                 </a>
-                <a className="btn ghost sm" href={BUILDS_PAGE_URL} target="_blank" rel="noreferrer noopener" dir="ltr">
-                  صفحة الإصدارات (المرجع الدائم)
+                <a className="btn ghost sm" href={ANDROID_RELEASE_URL} target="_blank" rel="noreferrer noopener">
+                  صفحة إصدار أندرويد الحالي
                 </a>
               </p>
             </LegalCell>
@@ -352,23 +341,27 @@ export function AppDownloadPage() {
             <LegalCell>
               <p className="lg-p">
                 على أندرويد، نزّل النسخة الجديدة من هذه الصفحة وثبّتها فوق نسختك الحالية للاحتفاظ ببياناتك؛
-                الحجم والبصمة أعلاه يحدّثان مع كل نشر لهذه الصفحة.
+                للحجم والبصمة الحاليين، راجع صفحة إصدار أندرويد الحالي أعلاه.
               </p>
             </LegalCell>
           </section>
 
           <section aria-labelledby="app-min-version">
-            <LegalSectionBar index={7} title="الحد الأدنى للإصدار: قراءة حيّة" id="app-min-version" />
+            <LegalSectionBar index={7} title="حالة الإصدارات والحد الأدنى" id="app-min-version" />
             <LegalCell>
               {statusState === 'loading' ? (
                 <p className="lg-p">جارٍ قراءة حالة الخادم…</p>
               ) : statusState === 'error' ? (
                 <p className="lg-p">
-                  تعذّر قراءة الحالة الآن؛ الخادم المجاني قد يكون نائمًا، فحدّث الصفحة بعد لحظات.
-                  كل حقائق الملف أعلاه صحيحة كما نُشرت مع هذه الصفحة.
+                  تعذّر قراءة حالة الإصدارات الآن. حاول مجددًا لاحقًا، أو راجع صفحة إصدار أندرويد الحالي للتحقّق من الملف.
                 </p>
               ) : (
                 <>
+                  <p className="lg-p">
+                    أحدث إصدار يعلنه الخادم: {status?.latestAppVersion ? (
+                      <bdi className="lg-mono" dir="ltr">v{status.latestAppVersion}</bdi>
+                    ) : 'غير معلن حاليًا'}.
+                  </p>
                   <p className="lg-p">
                     {status?.minAppVersion ? (
                       <>

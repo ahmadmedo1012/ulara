@@ -11,7 +11,7 @@
  *      Content-Type application/vnd.android.package-archive. The body is
  *      cancelled right after the headers — the spec never moves 112MB.
  *   2. THE FACTS ARE THERE — exact size, the full SHA-256 fingerprint
- *      and the version render (the build-time facts the page bakes in).
+ *      render as a build-time snapshot, separate from the API version.
  *   3. THE QR IS TRUE — the SVG beside the button really decodes to the
  *      direct APK URL (jsQR over the rendered pixels, not trust).
  *   4. THE SHEET IS CLEAN — one h1, every control ≥44px, zero console
@@ -70,20 +70,16 @@ test.describe('/app — the distribution sheet (Pixel 7 · Android Chrome)', () 
     expect(errors, errors.join(' | ')).toEqual([]);
   });
 
-  test('the file facts render: exact size, the full SHA-256, the version', async ({ page, context }) => {
+  test('the file snapshot is dated, with exact size, full SHA-256 and its current release reference', async ({ page, context }) => {
     await installMockApi(context, { sessionUser: null });
     await page.goto('/app');
 
-    /* the row locators key on the LABEL cell exactly — the value text
-     * also says «الإصدار» inside «المرفق بالإصدار» on the sha row.
-     * r427: the locators scope to the ANDROID facts rail — since r424-a
-     * (78628f71) the page renders a SECOND rail (honest iOS SideStore
-     * facts) whose rows carry the same «الإصدار»/«حجم الملف» labels,
-     * and an unscoped locator resolves to 2 elements (strict violation). */
-    const androidRail = page.locator('dl[aria-label="حقائق ملف التنزيل"]');
-    const versionRow = androidRail.locator('.p369-rail-row').filter({
-      has: page.locator('.p369-rail-label', { hasText: /^الإصدار$/ }),
-    });
+    const android = page.locator('section[aria-labelledby="app-android"]');
+    const androidRail = android.locator('dl[aria-label="لقطة حجم ملف أندرويد وبصمته"]');
+    await expect(android.locator('time')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}T/);
+    await expect(android.getByRole('link', { name: 'صفحة إصدار أندرويد الحالي' })).toHaveAttribute(
+      'href', 'https://github.com/ahmadmedo1012/ulara/releases/tag/latest',
+    );
     const sizeRow = androidRail.locator('.p369-rail-row').filter({
       has: page.locator('.p369-rail-label', { hasText: /^حجم الملف$/ }),
     });
@@ -96,13 +92,11 @@ test.describe('/app — the distribution sheet (Pixel 7 · Android Chrome)', () 
     const sha = await androidRail.locator('.p369-rail-sha').textContent();
     expect(sha?.trim()).toMatch(/^[0-9a-f]{64}$/);
 
-    /* the version seat — the fixture mirrors today's /status (no
-     * latestAppVersion), so the build-time value shows with its honest
-     * «من آخر بناء» label; the facts never invent a number. */
-    await expect(versionRow).toContainText(/v\d+\.\d+\.\d+/);
+    await expect(page.locator('section[aria-labelledby="app-min-version"]'))
+      .toContainText('أحدث إصدار يعلنه الخادم: غير معلن حاليًا');
   });
 
-  test('the live version seat: /status latestAppVersion wins when the server publishes it', async ({ page, context }) => {
+  test('the API-advertised version appears only in the server status section', async ({ page, context }) => {
     const statusRoute: MockRouteDef = {
       method: 'GET',
       path: '/status',
@@ -116,17 +110,9 @@ test.describe('/app — the distribution sheet (Pixel 7 · Android Chrome)', () 
     };
     await installMockApi(context, { sessionUser: null, overrides: [statusRoute] });
     await page.goto('/app');
-    /* r427: scoped to the ANDROID rail (the iOS facts rail shares the
-     * row grammar since r424-a — an unscoped locator matches twice). */
-    const row = page
-      .locator('dl[aria-label="حقائق ملف التنزيل"]')
-      .locator('.p369-rail-row')
-      .filter({
-        has: page.locator('.p369-rail-label', { hasText: /^الإصدار$/ }),
-      });
-    await expect(row).toContainText('v9.9.9');
-    /* the live value carries no «من آخر بناء» hedge — it IS the server's word */
-    await expect(row).not.toContainText('من آخر بناء');
+    const status = page.locator('section[aria-labelledby="app-min-version"]');
+    await expect(status).toContainText('أحدث إصدار يعلنه الخادم: v9.9.9');
+    await expect(page.locator('section[aria-labelledby="app-android"]')).not.toContainText('v9.9.9');
   });
 
   test('the QR really encodes the direct APK URL (decoded from the rendered pixels)', async ({ page, context }) => {
