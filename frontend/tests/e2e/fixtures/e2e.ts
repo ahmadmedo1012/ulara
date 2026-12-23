@@ -119,47 +119,59 @@ export const test = base.extend<E2eOptions>({
       timezoneId: 'UTC',
     });
 
-    // r308 → R313: the entrance loader REPLAYS ON EVERY FULL PAGE LOAD
-    // (the reference parity — the seen-flag no longer suppresses; the loader's
-    // own spec clears the skip key when it needs the entrance to
-    // play). Seed the dedicated skip key BEFORE any app script so
-    // task-focused journeys boot straight into the page.
-    await context.addInitScript(() => {
-      try {
-        sessionStorage.setItem('ulara-intro-skip', '1');
-        /* R318 (§C): the entrance now respects the navigator
-         * environment (saveData/≤2g/≤2-core visitors skip). CI hosts
-         * can be 2-core — stub the reported core count UP so the
-         * loader's own specs (r309-recovery) exercise the FULL
-         * sequence deterministically on any host; the stub lives
-         * here with the skip seed so both knobs sit together. */
+    let setupFailed = false;
+    try {
+      // r308 → R313: the entrance loader REPLAYS ON EVERY FULL PAGE LOAD
+      // (the reference parity — the seen-flag no longer suppresses; the loader's
+      // own spec clears the skip key when it needs the entrance to
+      // play). Seed the dedicated skip key BEFORE any app script so
+      // task-focused journeys boot straight into the page.
+      await context.addInitScript(() => {
         try {
-          Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', {
-            configurable: true,
-            get: () => 8,
-          });
+          sessionStorage.setItem('ulara-intro-skip', '1');
+          /* R318 (§C): the entrance now respects the navigator
+           * environment (saveData/≤2g/≤2-core visitors skip). CI hosts
+           * can be 2-core — stub the reported core count UP so the
+           * loader's own specs (r309-recovery) exercise the FULL
+           * sequence deterministically on any host; the stub lives
+           * here with the skip seed so both knobs sit together. */
+          try {
+            Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', {
+              configurable: true,
+              get: () => 8,
+            });
+          } catch {
+            /* non-configurable engine — the env guard degrades to the host's truth */
+          }
         } catch {
-          /* non-configurable engine — the env guard degrades to the host's truth */
+          /* storage denied — the page stands complete anyway */
         }
-      } catch {
-        /* storage denied — the page stands complete anyway */
+      });
+
+      // Seed localStorage BEFORE any app script; user null = guest
+      // (optionally with a persisted theme, e.g. the toggle spec).
+      const user = userForRole(e2eRole);
+      if (user || themeSeed) {
+        await seedSession(context, user, { theme: themeSeed ?? undefined });
       }
-    });
 
-    // Seed localStorage BEFORE any app script; user null = guest
-    // (optionally with a persisted theme, e.g. the toggle spec).
-    const user = userForRole(e2eRole);
-    if (user || themeSeed) {
-      await seedSession(context, user, { theme: themeSeed ?? undefined });
+      await installMockApi(context, {
+        sessionUser: user,
+        overrides: apiOverrides,
+      });
+
+      await use(context);
+    } catch (error) {
+      setupFailed = true;
+      throw error;
+    } finally {
+      try {
+        await context.close();
+      } catch (closeError) {
+        // Closing a broken context can also fail. Keep the first failure.
+        if (!setupFailed) throw closeError;
+      }
     }
-
-    await installMockApi(context, {
-      sessionUser: user,
-      overrides: apiOverrides,
-    });
-
-    await use(context);
-    await context.close();
   },
 
   page: async ({ page }, use) => {
