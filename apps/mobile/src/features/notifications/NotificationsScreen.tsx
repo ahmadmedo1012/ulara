@@ -39,7 +39,7 @@ import { Badge } from "@/components/ui/surfaces";
 import { Button } from "@/components/ui/pressables";
 import { T, MonoLabel } from "@/components/ui/text";
 import { DataList, makeRow, usePagedList } from "@/components/ui/data";
-import { EmptyState } from "@/components/ui/states";
+import { EmptyState, OfflineState } from "@/components/ui/states";
 import { haptics } from "@/haptics";
 import { humanizeError } from "@/lib/errors";
 import { fromNow, latn } from "@/lib/format";
@@ -112,6 +112,9 @@ function ScopedNotificationsScreen({
   const markAll = useMarkAllRead();
 
   const unread = list.meta?.unread ?? 0;
+  const { isPending, isPaused, data } = list.query;
+  // A paused first fetch is unresolved, not a confirmed empty inbox.
+  const unresolvedOffline = isPending && isPaused && data === undefined;
 
   /** Sticky day sections — recomputed only when the accumulated rows change. */
   const sections = useMemo(
@@ -241,11 +244,13 @@ function ScopedNotificationsScreen({
         emptySlot={
           <>
             <PushActivationCard />
-            <EmptyState
-              room="building"
-              title="لا توجد تنبيهات"
-              message="ستظهر هنا إعلانات المقرّرات والدرجات والرسائل لحظة صدورها."
-            />
+            {unresolvedOffline ? <OfflineState /> : (
+              <EmptyState
+                room="building"
+                title="لا توجد تنبيهات"
+                message="ستظهر هنا إعلانات المقرّرات والدرجات والرسائل لحظة صدورها."
+              />
+            )}
           </>
         }
         contentPadding={{ horizontal: 16, top: 12, bottom: 24 }}
