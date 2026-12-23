@@ -9,6 +9,7 @@ import {
   type Ref,
 } from "react";
 import {
+  Platform,
   Pressable,
   StyleSheet,
   TextInput,
@@ -584,12 +585,20 @@ export function SearchBar({
  * slab's 2dp inset. Returns null until both rects are measured
  * (no guessed slab).
  */
+const SEGMENTED_SLAB_INSET = 2;
+
 export function segmentedSlabGeometry(
   rects: ReadonlyArray<{ x: number; width: number } | undefined>,
   slot: number,
+  physicalAnchorX?: number,
 ): { offset: number; width: number } | null {
   const delta = slotDeltaFromRects(rects, slot);
-  return delta ? { offset: delta.offset, width: delta.width - 4 } : null;
+  const target = rects[slot];
+  if (!delta || !target) return null;
+  return {
+    offset: physicalAnchorX === undefined ? delta.offset : target.x - physicalAnchorX + SEGMENTED_SLAB_INSET,
+    width: delta.width - 2 * SEGMENTED_SLAB_INSET,
+  };
 }
 
 /**
@@ -627,23 +636,28 @@ export function Segmented({
     options.findIndex((o) => o.id === selectedId),
     0,
   );
-  const slabGeom = segmentedSlabGeometry(rects, slot);
+  const web = Platform.OS === "web";
+  const [webAnchorX, setWebAnchorX] = useState<number>();
+  const slabGeom = segmentedSlabGeometry(rects, slot, web ? webAnchorX : undefined);
   const slabTargetX = slabGeom?.offset ?? 0;
   const slabX = useSharedValue(0);
+  const webSlabReady = useSharedValue(false);
   const slabPlaced = useRef(false);
   useEffect(() => {
-    if (!slabGeom) return;
+    if (!slabGeom || (web && webAnchorX === undefined)) return;
     /* First measured frame: place instantly — springing from x=0 would
      * sweep the slab across the control on every mount. */
     if (!slabPlaced.current) {
       slabPlaced.current = true;
       slabX.value = slabTargetX;
+      if (web) webSlabReady.value = true;
       return;
     }
     slabX.value = reduced ? slabTargetX : withSpring(slabTargetX, lifeSpring("snappy"));
-  }, [slabGeom, slabTargetX, reduced, slabX]);
+  }, [slabGeom, slabTargetX, reduced, slabX, web, webAnchorX, webSlabReady]);
   const slabStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: slabX.value }],
+    ...(web ? { opacity: webSlabReady.value ? 1 : 0 } : {}),
   }));
 
   return (
@@ -659,22 +673,23 @@ export function Segmented({
         style,
       ]}
     >
-      {/* the ONE sliding slab — under the labels (first child), 2dp inset.
-          Logical `start: 2` anchor (under options[0] at translate 0) +
-          measured relative offset: correct in RTL and LTR regardless of
-          the JS direction flag (see segmentedSlabGeometry). */}
+      {/* Keep Yoga's logical start anchor on native. React Native Web can
+          localize `start` as LTR while CSS lays out the row as RTL. Use a
+          physical left anchor there and measure it in the same untransformed
+          coordinates as the tabs. Do not paint at the provisional origin. */}
       {slabGeom ? (
         <Animated.View
           testID="segmented-indicator"
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           pointerEvents="none"
+          onLayout={web ? ({ nativeEvent }) => setWebAnchorX(nativeEvent.layout.x) : undefined}
           style={[
             {
               position: "absolute",
-              top: 2,
-              bottom: 2,
-              start: 2,
+              top: SEGMENTED_SLAB_INSET,
+              bottom: SEGMENTED_SLAB_INSET,
+              ...(web ? { left: SEGMENTED_SLAB_INSET } : { start: SEGMENTED_SLAB_INSET }),
               width: slabGeom.width,
               borderRadius: terminalNativeRadius.control,
               backgroundColor: p.primary,

@@ -170,6 +170,16 @@ describe("Segmented — the slab is measured, never direction-flagged (r424-r2 B
     expect(segmentedSlabGeometry([undefined], 0)).toBeNull();
   });
 
+  it("web targets the same physical origin in CSS RTL and LTR, including the row border", () => {
+    const physicalAnchorX = 3; // measured 1px border + 2px left inset
+    const left = { x: 1, width: 140 };
+    const right = { x: 141, width: 140 };
+    expect(segmentedSlabGeometry([right, left], 0, physicalAnchorX)).toEqual({ offset: 140, width: 136 });
+    expect(segmentedSlabGeometry([right, left], 1, physicalAnchorX)).toEqual({ offset: 0, width: 136 });
+    expect(segmentedSlabGeometry([left, right], 0, physicalAnchorX)).toEqual({ offset: 0, width: 136 });
+    expect(segmentedSlabGeometry([left, right], 1, physicalAnchorX)).toEqual({ offset: 140, width: 136 });
+  });
+
   it("the selected label rides the primary slab ink in both themes — never fg-on-surface", async () => {
     const onSelect = jest.fn();
     const tree = await render(
