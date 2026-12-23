@@ -63,6 +63,7 @@ describe('ErrorBoundary — render contract', () => {
     // Two ways out, per the 404-page grammar.
     expect(screen.getByRole('button', { name: 'إعادة تحميل الصفحة' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'العودة إلى الرئيسية' })).toBeInTheDocument();
+    expect(screen.getByText(/قد تفقد ما لم تحفظه أو ترسله/)).toBeInTheDocument();
   });
 
   it('never leaks the raw (Latin) error text into the UI', () => {
@@ -170,6 +171,7 @@ describe('r371 — a chunk-load failure is diagnosed as a network miss', () => {
     );
     expect(screen.getByRole('heading', { level: 1, name: 'تعذّر تحميل هذا القسم' })).toBeInTheDocument();
     expect(screen.queryByText('حدث خطأ غير متوقّع')).toBeNull();
+    expect(screen.getByText(/قد تفقد ما لم تحفظه أو ترسله/)).toBeInTheDocument();
   });
 });
 

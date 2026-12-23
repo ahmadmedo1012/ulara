@@ -134,8 +134,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           <h1 className="nf-title">حدث خطأ غير متوقّع</h1>
           <p className="nf-sub">
             تعطّل عرض هذه الصفحة بسبب خلل غير متوقّع. جرِّب إعادة تحميلها، أو العودة
-            إلى صفحتك الرئيسية والانتقال من جديد — بياناتك محفوظة ولا ضياع لأيّ شيء
-            أدخلته.
+            إلى صفحتك الرئيسية والانتقال من جديد. قد تفقد ما لم تحفظه أو ترسله.
           </p>
           <div className="nf-actions">
             <button type="button" className="btn primary lg" onClick={() => window.location.reload()}>
@@ -174,7 +173,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           <p className="nf-sub">
             {offline
               ? 'هذا القسم يحتاج تحميلاً إضافيّاً من الإنترنت، والاتصال مقطوع حاليّاً. تحقّق من اتصالك — يتفعّل زرّ المحاولة تلقائيّاً فور عودة الاتصال.'
-              : 'تعذّر تنزيل جزء من التطبيق — ربّما تحدّثت المنصّة للتوّ. أعد تحميل الصفحة للحصول على أحدث إصدار ثمّ انتقل إلى قسمك من جديد. لا ضياع لأيّ بيانات أدخلتها.'}
+              : 'تعذّر تنزيل جزء من التطبيق. أعد تحميل الصفحة ثمّ انتقل إلى قسمك من جديد. قد تفقد ما لم تحفظه أو ترسله.'}
           </p>
           <div className="nf-actions">
             {/* Reload while offline would re-crash at the same missing
