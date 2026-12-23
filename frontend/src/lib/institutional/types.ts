@@ -583,7 +583,8 @@ export interface TrainingPlacement {
   id: ID;
   institutionId: ID;
   programEnrollmentId?: ID | null;
-  studentProfileId: ID;
+  learnerProfileId?: ID;
+  studentProfileId: ID | null;
   hostOrgUnitId?: ID | null;
   externalHost?: string | null;
   supervisorPersonId?: ID | null;
@@ -591,7 +592,9 @@ export interface TrainingPlacement {
   endsAt?: string | null;
   status: PlacementStatus;
   evaluationSummary?: string | null;
-  evaluationScore?: number | null;
+  evaluationScore?: number | string | null;
+  learnerProfile?: Pick<LearnerProfileRow, 'id' | 'learnerNumber' | 'fullNameAr' | 'category'> | null;
+  hostOrgUnit?: { id: ID; nameAr: string; type: string } | null;
   student?: { id: ID; firstName: string; lastName: string } | null;
 }
 

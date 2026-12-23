@@ -3,7 +3,7 @@
  * the practical/practicum side of the programs (host unit or external
  * host, supervisor, period, status, evaluation summary + score).
  */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Plus, Briefcase } from 'lucide-react';
 import { PageFrame, PageHeader } from '../../components/patterns';
 import { toast } from '../../lib/toast';
@@ -24,6 +24,25 @@ import type { TrainingPlacement } from '../../lib/institutional/types';
 import { flattenUnits } from '../../lib/institutional/orgUnitOptions';
 
 const PLACE_UNIT: [string, string, string, string] = ['تدريب واحد', 'تدريبان', 'تدريبات', 'تدريب'];
+
+const EVALUATE_FIELDS: InstField[] = [
+  { kind: 'textarea', name: 'evaluationSummary', label: 'خلاصة التقييم', rows: 3, maxLength: 600 },
+  { kind: 'number', name: 'evaluationScore', label: 'درجة التقييم', min: 0, max: 100, step: 0.1 },
+  { kind: 'select', name: 'status', label: 'الحالة', options: Object.entries(PLACEMENT_STATUS_LABELS).map(([value, label]) => ({ value, label })) },
+];
+
+function placementLearnerName(p: TrainingPlacement): string {
+  return p.learnerProfile?.fullNameAr
+    ?? (p.student ? `${p.student.firstName} ${p.student.lastName}` : 'متدرب غير مرتبط');
+}
+
+// Prisma Decimal scores arrive as strings on the wire. Keep zero as a score,
+// not as the empty optional field, and do not turn a blank string into zero.
+function placementScore(value: TrainingPlacement['evaluationScore']): number | undefined {
+  if (value == null || (typeof value === 'string' && value.trim() === '')) return undefined;
+  const score = Number(value);
+  return Number.isFinite(score) ? score : undefined;
+}
 
 /* r416 (role-workspaces audit): the picker's source of truth is the
  * generalized learner register — the StudentsPage contract (this
@@ -56,6 +75,13 @@ export function InstitutionTrainingPage() {
   const [open, setOpen] = useState(false);
   const [evaluateTarget, setEvaluateTarget] = useState<TrainingPlacement | null>(null);
   const [busy, setBusy] = useState(false);
+  // InstFormDialog resets on new defaults. Capture them once per opened row,
+  // not again on a pending write, failed write, or list refresh.
+  const evaluationInitial = useMemo<InstFormValues | undefined>(() => evaluateTarget ? {
+    evaluationSummary: evaluateTarget.evaluationSummary ?? '',
+    evaluationScore: placementScore(evaluateTarget.evaluationScore) ?? '',
+    status: evaluateTarget.status,
+  } : undefined, [evaluateTarget]);
 
   const unitOptions = (treeQuery.data ? flattenUnits(treeQuery.data) : [])
     .filter((u) => u.status === 'ACTIVE')
@@ -79,12 +105,6 @@ export function InstitutionTrainingPage() {
     { kind: 'date', name: 'endsAt', label: 'تاريخ الانتهاء' },
   ];
 
-  const evaluateFields: InstField[] = [
-    { kind: 'textarea', name: 'evaluationSummary', label: 'خلاصة التقييم', rows: 3, maxLength: 600 },
-    { kind: 'number', name: 'evaluationScore', label: 'درجة التقييم', min: 0, max: 100 },
-    { kind: 'select', name: 'status', label: 'الحالة', options: Object.entries(PLACEMENT_STATUS_LABELS).map(([value, label]) => ({ value, label })) },
-  ];
-
   const submit = async (values: InstFormValues): Promise<string | void> => {
     setBusy(true);
     try {
@@ -106,17 +126,29 @@ export function InstitutionTrainingPage() {
   };
 
   const submitEvaluation = async (values: InstFormValues): Promise<string | void> => {
-    if (!evaluateTarget) return;
+    if (!evaluateTarget || !evaluationInitial) return;
+    // The form omits blank fields. An empty summary is a supported PATCH,
+    // but the API has no way to remove a stored score (null/empty coerce to 0).
+    const summary = typeof values.evaluationSummary === 'string' ? values.evaluationSummary.trim() : '';
+    const score = placementScore(values.evaluationScore as string | number | undefined);
+    if (score === undefined && typeof evaluationInitial.evaluationScore === 'number') {
+      return 'لا يمكن حذف درجة محفوظة. أعد الدرجة الحالية أو أدخل درجة بين 0 و100.';
+    }
+    const status = values.status as string | undefined;
+    if (!status) return 'اختر حالة التدريب.';
+    // Prefill is for context, not permission to rewrite untouched fields.
+    const input = {
+      evaluationSummary: summary !== evaluationInitial.evaluationSummary ? summary : undefined,
+      evaluationScore: score !== evaluationInitial.evaluationScore ? score : undefined,
+      status: status !== evaluationInitial.status ? status : undefined,
+    };
+    if (Object.values(input).every((value) => value === undefined)) {
+      setEvaluateTarget(null);
+      return;
+    }
     setBusy(true);
     try {
-      await mutations.update({
-        id: evaluateTarget.id,
-        input: {
-          evaluationSummary: values.evaluationSummary as string | undefined,
-          evaluationScore: values.evaluationScore as number | undefined,
-          status: values.status as string | undefined,
-        },
-      });
+      await mutations.update({ id: evaluateTarget.id, input });
       toast.success('حُفظ تقييم التدريب');
       setEvaluateTarget(null);
     } catch (err) {
@@ -129,14 +161,14 @@ export function InstitutionTrainingPage() {
   const columns: Array<InstColumn<TrainingPlacement>> = [
     {
       head: 'الطالب/المتدرب',
-      cell: (p) => (p.student ? <bdi>{`${p.student.firstName} ${p.student.lastName}`}</bdi> : p.studentProfileId),
+      cell: (p) => <bdi>{placementLearnerName(p)}</bdi>,
     },
-    { head: 'الجهة المستضيفة', cell: (p) => p.externalHost ?? 'داخل المؤسسة' },
+    { head: 'الجهة المستضيفة', cell: (p) => p.externalHost ?? p.hostOrgUnit?.nameAr ?? 'داخل المؤسسة' },
     { head: 'منذ', cell: (p) => formatDate(p.startsAt) },
     { head: 'الحالة', cell: (p) => <StatusFlag value={p.status} labels={PLACEMENT_STATUS_LABELS} /> },
     {
       head: 'التقييم', mobileHidden: true, numeric: true,
-      cell: (p) => (p.evaluationScore != null ? `${formatPctValue(p.evaluationScore)}` : '—'),
+      cell: (p) => formatPctValue(placementScore(p.evaluationScore)) || '—',
     },
     {
       head: 'إجراءات', mobileHidden: true,
@@ -214,8 +246,9 @@ export function InstitutionTrainingPage() {
       {evaluateTarget && (
         <InstFormDialog
           open
-          title={`تقييم التدريب: ${evaluateTarget.student ? `${evaluateTarget.student.firstName} ${evaluateTarget.student.lastName}` : ''}`}
-          fields={evaluateFields}
+          title={`تقييم التدريب: ${placementLearnerName(evaluateTarget)}`}
+          fields={EVALUATE_FIELDS}
+          initialValues={evaluationInitial}
           submitLabel="حفظ التقييم"
           busy={busy}
           onCancel={() => setEvaluateTarget(null)}
