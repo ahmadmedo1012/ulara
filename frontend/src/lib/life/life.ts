@@ -197,36 +197,46 @@ export function revealOnce(
   };
 }
 
-/** Count a number up/down with an ease-out spring-like curve. `format` is the ONE numeral formatter. */
-export function countTo(
-  el: HTMLElement,
+/** Schedule the shared count-up curve and pacing for DOM or React consumers. */
+export function countValues(
   to: number,
-  format: (n: number) => string,
+  update: (value: number, complete: boolean) => void,
   { from = 0, duration = 900 }: { from?: number; duration?: number } = {},
 ): () => void {
-  if (reducedMotion()) {
-    el.textContent = format(to);
+  if (reducedMotion() || !(duration > 0)) {
+    update(to, true);
     return () => undefined;
   }
   let timer: ReturnType<typeof setTimeout> | undefined;
   const t0 = performance.now();
-  /* r440 — the counter is a 20 fps timer, not a per-frame rAF loop:
-     its text write is a layout mutation (~340 text reflows per wheel
-     pass on the landing under 4× CPU throttle), and 8 live counters
-     meant 8 rAF callbacks per frame. 20 fps is visually indistinguishable
-     for a ticking number and the final tick always lands on the exact
-     value. */
+  /* r440 — count at 20 fps rather than writing text at display refresh.
+     Keep the same ease-out curve and always emit the exact final value. */
   const step = () => {
     timer = undefined;
-    const p = Math.min(1, (performance.now() - t0) / duration);
+    const elapsed = performance.now() - t0;
+    const p = Math.min(1, elapsed / duration);
+    if (p >= 1) {
+      update(to, true);
+      return;
+    }
     const e = 1 - Math.pow(1 - p, 4);
-    el.textContent = format(from + (to - from) * e);
-    if (p < 1) timer = setTimeout(step, 50);
+    update(from + (to - from) * e, false);
+    timer = setTimeout(step, Math.min(50, duration - elapsed));
   };
   timer = setTimeout(step, 0);
   return () => {
     if (timer !== undefined) clearTimeout(timer);
   };
+}
+
+/** Count a number up/down; `format` is the consumer's numeral formatter. */
+export function countTo(
+  el: HTMLElement,
+  to: number,
+  format: (n: number) => string,
+  options?: { from?: number; duration?: number },
+): () => void {
+  return countValues(to, (value) => { el.textContent = format(value); }, options);
 }
 
 /**

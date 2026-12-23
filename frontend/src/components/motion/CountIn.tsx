@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from './useReducedMotion';
 import { formatNum } from '../../utils/numbers';
+import { countValues } from '../../lib/life/life';
 
 /**
- * Read a --motion-duration-* token as milliseconds. Returns 0 when the
- * token is missing/unparsable so callers can fall back explicitly.
+ * Read a --motion-duration-* token as milliseconds. Production CSS
+ * can serialize 260ms as .26s; a missing token differs from 0ms.
  */
-function motionTokenMs(token: string): number {
-  if (typeof document === 'undefined') return 0;
+function motionTokenMs(token: string): number | undefined {
+  if (typeof document === 'undefined') return undefined;
   const raw = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
-  if (!raw.endsWith('ms')) return 0;
-  const ms = parseFloat(raw);
-  return Number.isFinite(ms) ? ms : 0;
+  const time = Number.parseFloat(raw);
+  if (!Number.isFinite(time) || time < 0) return undefined;
+  if (raw.endsWith('ms')) return time;
+  return raw.endsWith('s') ? time * 1000 : undefined;
 }
 
 /**
@@ -26,9 +28,9 @@ function motionTokenMs(token: string): number {
  * replication, its header naming this promotion as the plan: "extracting
  * a shared hook would mean touching DashboardPage, which is outside
  * this wave's file scope"). The motion kit is that home — both sheets
- * already import their reduced-motion gate from this barrel. The
- * implementation is the verbatim twin: same contract, same easing.
- * (CourseDetailPage's useCountUp stays local by design — it counts
+ * consumers already import their reduced-motion gate from this barrel.
+ * Counts use LIFE's shared 20 Hz scheduler and the same ease-out curve.
+ * (CourseDetailPage's useCountUp stays local by design: it counts
  * from zero with a different easing curve and integer rounding.)
  */
 export function CountIn({ value, suffix = '' }: { value: number; suffix?: string }) {
@@ -43,28 +45,22 @@ export function CountIn({ value, suffix = '' }: { value: number; suffix?: string
   const seed = reducedMotion || !Number.isFinite(value) ? value : 0;
   const [display, setDisplay] = useState(seed);
   const settled = useRef(false);
+  const previousValue = useRef(value);
 
   useEffect(() => {
-    if (settled.current || reducedMotion || !Number.isFinite(value)) {
+    const changed = !Object.is(previousValue.current, value);
+    previousValue.current = value;
+    if (settled.current || changed || reducedMotion || !Number.isFinite(value)) {
+      settled.current = true;
       setDisplay(value);
-      if (!reducedMotion) settled.current = true;
       return;
     }
-    // Mirrors --motion-duration-stat (700ms); 0 only when the token is
-    // unreadable, in which case the division below settles on frame one.
-    const duration = motionTokenMs('--motion-duration-stat') || 700;
-    let raf = 0;
-    let start = 0;
-    const tick = (t: number) => {
-      if (!start) start = t;
-      const p = Math.min((t - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 4); // exponential ease-out
-      setDisplay(value * eased);
-      if (p < 1) raf = requestAnimationFrame(tick);
-      else settled.current = true;
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    // Keep the legacy fallback when mounted without the stylesheet.
+    const duration = motionTokenMs('--motion-duration-stat') ?? 700;
+    return countValues(value, (sample, complete) => {
+      if (complete) settled.current = true;
+      setDisplay(sample);
+    }, { duration });
   }, [value, reducedMotion]);
 
   // Fractional values (e.g. 87.5%) keep one decimal, integers none —
@@ -72,7 +68,7 @@ export function CountIn({ value, suffix = '' }: { value: number; suffix?: string
   const decimals = Number.isInteger(value) ? 0 : 1;
   return (
     <>
-      {formatNum(display, {
+      {formatNum(reducedMotion ? value : display, {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals,
       })}
