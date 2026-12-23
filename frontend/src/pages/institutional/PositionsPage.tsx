@@ -26,18 +26,52 @@ import {
 } from '../../lib/institutional/labels';
 import type { Appointment, PositionTemplateRow } from '../../lib/institutional/types';
 import { flattenUnits } from '../../lib/institutional/orgUnitOptions';
+import { useInstitutionScope } from '../../stores/auth.store';
 
 const APPT_UNIT: [string, string, string, string] = ['تعيين واحد', 'تعيينان', 'تعيينات', 'تعيين'];
 
+const APPOINTMENT_REGISTER_STATE = 'ularaAppointmentRegister';
+
+type AppointmentRegisterState = { scope: string; status: string; page: number };
+
+function restoreAppointmentRegister(scope: string | null): AppointmentRegisterState | undefined {
+  if (scope === null || typeof window === 'undefined') return;
+  const saved = window.history.state?.[APPOINTMENT_REGISTER_STATE] as AppointmentRegisterState | undefined;
+  if (saved?.scope === scope && Number.isSafeInteger(saved.page) && saved.page >= 1
+    && (saved.status === '' || Object.hasOwn(APPOINTMENT_STATUS_LABELS, saved.status))) return saved;
+}
+
 export function InstitutionPositionsPage() {
+  const scope = useInstitutionScope();
+  // The shell can switch institutions without navigating. Remount only
+  // this register before its first render under the new institution.
+  return <AppointmentRegister key={scope} scope={scope} />;
+}
+
+function AppointmentRegister({ scope }: { scope: string | null }) {
   const navigate = useNavigate();
   const caps = useMyCapabilities();
   const canManage = caps.data?.has('APPOINTMENTS_MANAGE') ?? false;
   const profileQuery = useMyInstitutionProfile();
 
-  const [status, setStatus] = useState('');
-  const [page, setPage] = useState(1);
-  const appointmentsQuery = useAppointments({ status: status || undefined, page, limit: 20 });
+  const previousRegister = restoreAppointmentRegister(scope);
+  const [status, setStatus] = useState(previousRegister?.status ?? '');
+  const [page, setPage] = useState(previousRegister?.page ?? 1);
+
+  const openAppointment = (appointment: Appointment) => {
+    // Save on the register's existing entry, not on the new detail entry.
+    // Leave the router's history fields, the URL and scroll handling alone.
+    if (scope !== null) {
+      try {
+        window.history.replaceState({
+          ...window.history.state,
+          [APPOINTMENT_REGISTER_STATE]: { scope, status, page },
+        }, '');
+      } catch { /* unavailable history storage must not block the detail view */ }
+    }
+    navigate(`/institution/appointments/${appointment.id}`);
+  };
+  const appointmentsQuery = useAppointments({ status: status || undefined, page, limit: 20 }, { checkScopeOnRefetch: true });
 
   const templatesQuery = usePositionTemplates();
   const peopleQuery = usePeople({ limit: 100, status: 'ACTIVE' });
@@ -245,7 +279,7 @@ export function InstitutionPositionsPage() {
         unit={APPT_UNIT}
         onPage={setPage}
         empty={null}
-        onRowClick={(a) => navigate(`/institution/appointments/${a.id}`)}
+        onRowClick={openAppointment}
       />
       </InstSection>
 

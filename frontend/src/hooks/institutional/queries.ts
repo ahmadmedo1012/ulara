@@ -12,9 +12,9 @@
  *  · Toast feedback stays at PAGE call sites (context-specific Arabic
  *    copy); hooks never toast.
  */
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CancelledError, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { useInstitutionScope } from '../../stores/auth.store';
+import { useAuthStore, useInstitutionScope } from '../../stores/auth.store';
 import { withInstitutionScope } from '../../lib/queryClient';
 import * as instApi from '../../lib/institutional/api';
 import type { ID, Paged } from '../../lib/institutional/types';
@@ -30,13 +30,25 @@ function useInstList<T>(
   key: readonly unknown[],
   fetcher: (params: Record<string, unknown>) => Promise<Paged<T>>,
   params: Record<string, unknown> = {},
+  options: { checkScopeOnRefetch?: boolean } = {},
 ) {
   const scope = useInstitutionScope();
+  const scopeIsCurrent = () => scope !== null && useAuthStore.getState().currentInstitution?.id === scope;
   return useQuery({
     queryKey: withInstitutionScope(['inst', ...key, params], scope),
-    queryFn: () => fetcher(params),
+    queryFn: (context) => {
+      // Refetch and scheduled retries can bypass `enabled`. Cancel the
+      // actual retryer for this key so it reverts to idle, without sending
+      // previous-institution criteria under the newly selected session.
+      if (options.checkScopeOnRefetch && (!scopeIsCurrent() || context.signal.aborted)) {
+        void context.client.cancelQueries({ queryKey: context.queryKey, exact: true });
+        throw new CancelledError({ revert: true });
+      }
+      return fetcher(params);
+    },
     placeholderData: (prev) => prev,
-    enabled: scope !== null,
+    // A live predicate blocks ordinary invalidation before React rekeys.
+    enabled: options.checkScopeOnRefetch ? scopeIsCurrent : scope !== null,
   });
 }
 
@@ -209,8 +221,8 @@ export function usePerson(id: ID | null) {
 
 /* ── appointments ───────────────────────────────────────────────── */
 
-export function useAppointments(params: Record<string, unknown>) {
-  return useInstList(['appointments'], instApi.listAppointments, params);
+export function useAppointments(params: Record<string, unknown>, options?: { checkScopeOnRefetch?: boolean }) {
+  return useInstList(['appointments'], instApi.listAppointments, params, options);
 }
 
 /** The standalone appointment record (the detail route): person +
