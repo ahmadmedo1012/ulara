@@ -138,6 +138,7 @@ export function LegalSheet({
   lede,
   updated,
   icon = 'shield',
+  channelSection,
   children,
 }: {
   /** The page's ONE h1 (Arabic, no tashkeel). */
@@ -149,6 +150,7 @@ export function LegalSheet({
   /** r405 · W2 — each document carries its own glyph (the family shared
    * one shield; the pages now read apart at a glance). */
   icon?: GlyphName;
+  channelSection?: { id: string; label: string };
   children: ReactNode;
 }) {
   /* r369 — the T1 article: PublicShell chrome, the kit's head, then the
@@ -170,7 +172,11 @@ export function LegalSheet({
           lead={lede}
           actions={(
             <>
-              <Link to="/contact" className="w369-btn w369-btn-primary">قناة التواصل</Link>
+              {channelSection ? (
+                <a href={`#${channelSection.id}`} className="w369-btn w369-btn-primary">{channelSection.label}</a>
+              ) : (
+                <Link to="/contact" className="w369-btn w369-btn-primary">قناة التواصل</Link>
+              )}
               {/* r405 · W2 — the print affordance the help page promises:
                   a real control that does exactly what it says. */}
               <button
@@ -211,6 +217,7 @@ export function LegalSectionBar({
   index,
   title,
   id,
+  focusOnJump,
 }: {
   /** 1-based — rendered zero-padded 01, 02… */
   index: number;
@@ -220,12 +227,14 @@ export function LegalSectionBar({
   title: ReactNode;
   /** Optional anchor id (aria-labelledby wiring). */
   id?: string;
+  /** Let a native fragment jump focus this heading without adding a Tab stop. */
+  focusOnJump?: boolean;
 }) {
   /* r369 — the circled number replaces the mono-bracket index (the
      drafting grammar is retired); still LTR and decorative, the Arabic
      title still carries the meaning. */
   return (
-    <h2 className="lg-bar p369-article-head" id={id}>
+    <h2 className="lg-bar p369-article-head" id={id} tabIndex={focusOnJump ? -1 : undefined}>
       <span className="lg-bar-index p369-article-num" dir="ltr" aria-hidden="true">
         {String(index).padStart(2, '0')}
       </span>

@@ -482,6 +482,7 @@ export function AppRoutes() {
         </Route>
         {/* /auth is the canonical login route; /login is a legacy alias. */}
         <Route path={ROUTES.login} element={<Navigate to={ROUTES.auth} replace />} />
+        <Route path="/forgot-password" element={<Navigate to="/auth/forgot-password" replace />} />
         {/* R332 W10a — the three stale typed URLs (supervisor §W10: dead
             links → 404 today) get real seats instead: /register mounts at
             /auth/register (the alias rides the canonical page), the

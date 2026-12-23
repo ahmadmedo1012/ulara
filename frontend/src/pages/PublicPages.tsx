@@ -587,6 +587,8 @@ export function HelpPage() {
 
 /* ═══ [C-03] التواصل والتسجيل المبكر ════════════════════════════════ */
 
+const CONTACT_CHANNEL_SECTION = 'contact-channel';
+
 export function ContactPage() {
   useLegalMeta({
     title: 'التواصل والتسجيل المبكر',
@@ -605,8 +607,9 @@ export function ContactPage() {
       title="التواصل والتسجيل المبكر"
       lede="لا نخترع قنوات تواصل. هذه هي القناة المتاحة فعلًا اليوم، مكتوبة كما هي."
       updated={LEGAL_UPDATED}
+      channelSection={{ id: CONTACT_CHANNEL_SECTION, label: 'اطّلع على القناة المتاحة' }}
     >
-      <LegalSectionBar index={1} title="القناة المتاحة" id="contact-channel" />
+      <LegalSectionBar index={1} title="القناة المتاحة" id={CONTACT_CHANNEL_SECTION} focusOnJump />
       <div className="r405-channel-card" data-w2-reveal>
         <div className="r405-channel-copy">
           <p className="lg-p">

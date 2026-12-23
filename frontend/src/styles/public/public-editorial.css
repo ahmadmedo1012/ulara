@@ -12,6 +12,11 @@
   scroll-margin-block-start: 104px;
 }
 
+.w369 .lg-bar[tabindex="-1"]:focus {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
 /* ── StickyToc — the clickable contents rail (≥1280px only) ────────
    Fixed (zero layout shift — the ScrollSpine placement contract),
    inline-end side (the reading column's free margin at 1440 is
