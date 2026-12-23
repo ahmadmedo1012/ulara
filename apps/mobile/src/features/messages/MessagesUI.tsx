@@ -85,6 +85,7 @@ function MutedChip({ label }: { label: string }) {
       accessibilityRole="text"
       accessibilityLabel={label}
       style={{
+        maxWidth: "100%",
         borderWidth: StyleSheet.hairlineWidth,
         borderColor: p.rule,
         paddingHorizontal: sp[8],
@@ -201,8 +202,8 @@ function ScopedMessages({ onBack, myId, scope }: { onBack?: () => void; myId: st
             <ArrowRight size={22} color={p.text} />
           </Pressable>
         ) : null}
-        <View style={{ flex: 1, gap: 0 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: sp[8], rowGap: sp[4] }}>
             <T variant="h4" weight="bold">الرسائل</T>
             {unread > 0 ? <MutedChip label={`${latn(unread > 99 ? 99 : unread)} غير مقروءة`} /> : null}
           </View>
@@ -449,16 +450,23 @@ function ThreadBubbles({
 
 /** Attachment preview — a content-sized sheet (phone and tablet). */
 function ImagePreviewSheet({ url, onClose }: { url: string | null; onClose: () => void }) {
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  // The large detent uses 85% of the window. Reserve chrome and text space
+  // inside it, keep the portrait cap, and let very short sheets scroll.
+  const usableHeight = height - insets.top - insets.bottom;
+  const imageHeight = Math.min(320, Math.max(sp[48], Math.floor(usableHeight * 0.85) - sp[96] - sp[24]));
   if (!url) return null;
   return (
-    <AppSheet open onClose={onClose} title="معاينة الصورة" snap="lg">
+    <AppSheet open onClose={onClose} title="معاينة الصورة" snap="lg" scrollable>
       <Image
+        testID="message-attachment-preview"
         source={{ uri: url }}
         placeholder={GREY_BLURHASH}
         accessibilityLabel="صورة مرفقة بالرسالة"
         contentFit="contain"
         transition={150}
-        style={{ width: "100%", height: 320, borderWidth: StyleSheet.hairlineWidth, borderColor: "transparent" }}
+        style={{ width: "100%", height: imageHeight }}
       />
     </AppSheet>
   );

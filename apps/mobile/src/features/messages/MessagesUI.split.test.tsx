@@ -5,15 +5,16 @@
  */
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { StyleSheet } from "react-native";
 import { studentApi } from "@/api/student";
 import type { Message } from "@/api/types";
 import { useSession } from "@/auth/session";
 import { MessagesUI } from "./MessagesUI";
 
-const mockWidth = { width: 1280 };
+const mockWindow = { width: 1280, height: 900 };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
-  default: jest.fn(() => ({ fontScale: 1, width: mockWidth.width, height: 900, scale: 2 })),
+  default: jest.fn(() => ({ fontScale: 1, ...mockWindow, scale: 2 })),
 }));
 
 const mockMsgs = [
@@ -55,7 +56,8 @@ describe("MessagesUI master-detail", () => {
   afterEach(async () => {
     await cleanup();
     for (const qc of clients.splice(0)) qc.clear();
-    mockWidth.width = 1280;
+    mockWindow.width = 1280;
+    mockWindow.height = 900;
     return act(async () => useSession.setState({ user: null, accessToken: null, refreshCookie: null, activeInstitutionId: null, isHydrated: true }));
   });
 
@@ -90,7 +92,7 @@ describe("MessagesUI master-detail", () => {
   });
 
   it("phone: no inline pane ever mounts", async () => {
-    mockWidth.width = 390;
+    mockWindow.width = 390;
     const r = await mount();
     const row = await waitFor(() => r.getByLabelText(/محادثة سارة/));
     await act(async () => { fireEvent.press(row); });
@@ -98,8 +100,22 @@ describe("MessagesUI master-detail", () => {
     expect(r.queryByTestId("master-detail")).toBeNull();
   });
 
+  it.each([[800, 300, 135], [390, 900, 320]])("%i×%i: fits the attachment to the viewport with a portrait cap", async (width, height, expected) => {
+    mockWindow.width = width;
+    mockWindow.height = height;
+    const body = "راجع الصورة https://example.invalid/lecture.png";
+    const meta = { nextCursor: null, unread: 1, page: 1, limit: 30, total: 1, totalPages: 1 };
+    jest.mocked(studentApi.messagesCursor).mockResolvedValueOnce({ data: [{ ...mockMsgs[0]!, body }], meta });
+    const r = await mount();
+    await fireEvent.press(await r.findByLabelText(/محادثة سارة/));
+    await fireEvent.press(await r.findByLabelText("معاينة صورة مرفقة"));
+    const preview = await r.findByTestId("message-attachment-preview");
+    expect(StyleSheet.flatten(preview.props.style).height).toBe(expected);
+    expect(preview).toHaveProp("contentFit", "contain");
+  });
+
   it.each([390, 1280])("%i px: loads older inbox pages inside the thread, dedupes taps and retries a failed page", async (width) => {
-    mockWidth.width = width;
+    mockWindow.width = width;
     const cursor = jest.mocked(studentApi.messagesCursor);
     cursor.mockClear();
     let rejectPage!: (error: Error) => void;
