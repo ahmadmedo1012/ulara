@@ -27,7 +27,7 @@ import { sp, touchFloor } from "@/design/tokens";
 import { Screen, SectionBar } from "@/components/ui/screen";
 import { BidiText, T } from "@/components/ui/text";
 import { DataList, makeRow } from "@/components/ui/data";
-import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
+import { EmptyState, ErrorState, OfflineState, SkeletonList } from "@/components/ui/states";
 import { FilterSheet } from "@/components/ui/sheet";
 import { PressableScale, RingProgress, pressFeedback } from "@/motion";
 import { haptics } from "@/haptics";
@@ -314,6 +314,8 @@ export default function StudentCourses() {
   const [filterOpen, setFilterOpen] = useState(false);
 
   const filtered = useMemo(() => applyCourseFilters(rows, filters), [rows, filters]);
+  // A paused first request is unresolved, not a confirmed empty enrollment list.
+  const unresolvedOffline = feed.isPending && feed.isPaused && feed.data === undefined;
   const filteredEmpty = rows.length > 0 && filtered.length === 0;
   const activeCount = activeCourseFilterCount(filters);
   const enrolledLabel = countAr(rows.length, ["مقرّر مسجَّل واحد", "مقرّران مسجَّلان", "مقرّرات مسجَّلة", "مقرّراً مسجَّلاً"]);
@@ -341,7 +343,7 @@ export default function StudentCourses() {
       refetch={() => feed.refetch()}
       isRefetching={feed.isRefetching}
       emptySlot={
-        filteredEmpty ? (
+        unresolvedOffline ? <OfflineState /> : filteredEmpty ? (
           <EmptyState
             title="لا توجد مقرّرات تطابق التصفية"
             message="جرّب تخفيف الشروط أو أعد ضبطها لعرض كل مقرّراتك."
@@ -376,7 +378,7 @@ export default function StudentCourses() {
       refetch={() => feed.refetch()}
       isRefetching={feed.isRefetching}
       emptySlot={
-        filteredEmpty ? (
+        unresolvedOffline ? <OfflineState /> : filteredEmpty ? (
           <EmptyState
             title="لا توجد مقرّرات تطابق التصفية"
             message="جرّب تخفيف الشروط أو أعد ضبطها لعرض كل مقرّراتك."
