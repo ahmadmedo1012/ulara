@@ -117,7 +117,7 @@ describe('QualityDashboardPage — real payload, no fabricated KPIs', () => {
     expect(attendance).toHaveAttribute('aria-valuenow', '90');
 
     // completionRate (engagement payload) — 66.5
-    expect(screen.getByRole('progressbar', { name: 'معدل إكمال المحاضرات' }))
+    expect(screen.getByRole('progressbar', { name: 'نسبة مدة الفيديو المُشاهَدة' }))
       .toHaveAttribute('aria-valuenow', '66.5');
 
     // The independent populations are reported as counts, never a ratio.

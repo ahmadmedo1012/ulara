@@ -524,6 +524,11 @@ export function QualityDashboardPage() {
   }
   const d = ov.data;
   const e = eg.data;
+  // The wire field is duration-weighted watch time. Zero can be a
+  // fallback for missing total duration even when watch records exist.
+  const watch = e.videos;
+  const watchTime = watch && Number.isInteger(watch.totalEvents) && watch.totalEvents > 0
+    && Number.isFinite(watch.completionRate) && watch.completionRate > 0 ? watch.completionRate : null;
   // Resolve chart colours/options during render so a theme flip (which
   // remounts the canvases via `key`) picks up fresh values — the old
   // module-level `const chartOpts = cartesianOptions()` froze at import time.
@@ -546,7 +551,7 @@ export function QualityDashboardPage() {
   const dominantAttendance = attendanceDistribution.find((row) => row.rate >= 97);
 
   // KPI bars — every value derives from a real payload field:
-  //   · معدل الحضور / إكمال المحاضرات  ← /quality/engagement
+  //   · معدل الحضور / مدة الفيديو المُشاهَدة  ← /quality/engagement
   //   · البحوث المكتملة                ← /quality/overview papers (GRADED+PUBLISHED ÷ total)
   // (The old hardcoded 68/82/91 bars presented numbers no API provides.)
   const paperTotal = Object.values(d.papers).reduce((s, n) => s + (n ?? 0), 0);
@@ -713,7 +718,7 @@ export function QualityDashboardPage() {
             <SheetSection index="04" caption="القياس" title="مؤشرات الجودة الأساسية" className="qlt-sec">
               <div className="qlt-kpi-ledger">
                 <QualityRateRow value={attendance.total > 0 ? attendance.presentRate : null} label="معدل الحضور التراكمي" color="var(--success)" emptyHint={NO_ATTENDANCE_RECORDS} />
-                <ProgressBar value={e.videos?.completionRate ?? 0} label="معدل إكمال المحاضرات" ariaLabel="معدل إكمال المحاضرات" color="var(--terminal-focus)" />
+                <ProgressBar value={watchTime} label="نسبة مدة الفيديو المُشاهَدة" color="var(--terminal-focus)" />
                 <dl className="qlt-enrollment-counts flex-col gap-2">
                   <div className="progress-head">
                     <dt>{ENROLLMENT_RECORD_COUNT}</dt>
