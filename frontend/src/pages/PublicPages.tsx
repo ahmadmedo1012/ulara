@@ -43,7 +43,6 @@ const ABOUT_TOC = [
   { id: 'about-statement', label: 'البيان' },
   { id: 'about-works', label: 'ما يعمل اليوم' },
   { id: 'about-roles', label: 'الأدوار' },
-  { id: 'about-builders', label: 'من يبنيها' },
   { id: 'about-data', label: 'البيانات والسياسات' },
 ] as const;
 
@@ -54,7 +53,7 @@ export function AboutPage() {
     ogImage: 'product',
     description: 'بيان منصّة أُلارا المستقلّة كما هو، وما يعمل فيها اليوم، وروابط سياساتها.',
   });
-  usePublicFragmentHistory(true, '.p369-main :is(#about-statement, #about-works, #about-roles, #about-builders, #about-data)');
+  usePublicFragmentHistory(true, '.p369-main :is(#about-statement, #about-works, #about-roles, #about-data)');
 
   /* r369 slice B — the about sheet rides the warm world: PublicShell
    * chrome, the kit's PageHead, then the T1 article grammar (circled
@@ -154,19 +153,8 @@ export function AboutPage() {
           </ul>
         </section>
 
-        <section aria-labelledby="about-builders" data-w2-reveal>
-          <LegalSectionBar index={4} title="من يبنيها" id="about-builders" />
-          <LegalCell>
-            <p className="lg-p">
-              ما يمكن نشره عن من يبني أُلارا (الخلفية والفريق والتمويل) يُستكمل قبل الإطلاق؛
-              لا نكتب هنا شيئًا قبل أن يقوله المالك.
-              <PendingTag />
-            </p>
-          </LegalCell>
-        </section>
-
         <section aria-labelledby="about-data" data-w2-reveal>
-          <LegalSectionBar index={5} title="البيانات والسياسات" id="about-data" />
+          <LegalSectionBar index={4} title="البيانات والسياسات" id="about-data" />
           <LinkRowCard
             title="اقرأ السياسات"
             links={[

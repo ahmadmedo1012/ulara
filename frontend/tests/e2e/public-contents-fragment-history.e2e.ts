@@ -16,7 +16,7 @@ test.beforeEach(async ({ context, baseURL }) => {
 });
 
 const sheets = [
-  { route: '/about', ids: ['about-statement', 'about-builders'], railWidth: 1440 },
+  { route: '/about', ids: ['about-statement', 'about-data'], railWidth: 1440 },
   { route: '/capabilities', ids: ['cap-live', 'cap-demo'], railWidth: 1440 },
   { route: '/campus', ids: ['campus-life', 'campus-roles'], railWidth: 1920 },
 ] as const;
