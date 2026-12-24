@@ -23,7 +23,7 @@
 @media (prefers-reduced-motion: reduce) {
   .tl-hero[data-terminal-hero] { min-block-size: 0; }
   .tl-hero .tl-hero-art, .tl-hero .tl-hero-shade { display: none; }
-  .tl-hero .tl-hero-stage { background: var(--terminal-petrol); padding-block-start: clamp(8rem, 17svh, 11rem); }
+  .tl-hero .tl-hero-stage { background: var(--terminal-petrol); padding-block-start: clamp(var(--tl-static-hero-min-top, 8rem), 17svh, 11rem); }
   .tl-hero .tl-hero-coordinate { display: none; }
   .tl-hero .tl-hero-card { inline-size: 100%; }
   .tl-hero .tl-hero-card + .tl-hero-card { border-color: color-mix(in srgb, var(--terminal-white) 18%, transparent); }

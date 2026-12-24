@@ -9,6 +9,8 @@ html:has(.terminal-home) { font-size: 100%; }
   padding: 0;
   --tl-edge: var(--terminal-margin);
   --tl-gutter: var(--terminal-gutter);
+  --tl-desktop-header-top: 46px;
+  --tl-desktop-header-height: 78px;
   --tl-copy: color-mix(in srgb, var(--terminal-petrol) 75%, var(--terminal-white));
   --tl-ease: var(--terminal-ease-expand);
   --tl-focus: var(--terminal-petrol);
@@ -46,10 +48,10 @@ html:has(.terminal-home) { font-size: 100%; }
   --tl-focus: var(--terminal-lime);
   position: fixed;
   z-index: var(--z-header, 90);
-  inset: 46px auto auto 50%;
+  inset: var(--tl-desktop-header-top) auto auto 50%;
   transform: translateX(-50%);
   inline-size: min(906px, calc(100% - 2 * var(--tl-edge)));
-  min-block-size: 78px;
+  min-block-size: var(--tl-desktop-header-height);
   padding: 14px 16px;
   display: flex;
   align-items: center;
@@ -488,6 +490,14 @@ html:has(.terminal-home) { font-size: 100%; }
   .tl-hero-line { font-size: clamp(1.65rem, 5.6vw, 2.625rem); }
   .tl-hero-index, .tl-hero-runway, .tl-hero-beat-label { display: none; }
   .tl-hero-flow { display: block; }
+}
+
+@media (min-width: 1024px) and (height > 540px) and (prefers-reduced-motion: reduce) {
+  /* The Arabic masthead's marks rise above its line box. Clear the fixed
+     header with room for the actual ink, not only the text box. */
+  .terminal-home {
+    --tl-static-hero-min-top: calc(var(--tl-desktop-header-top) + var(--tl-desktop-header-height) + 2rem);
+  }
 }
 
 /* Keep in sync with TERMINAL_FEATURE_STAGE_MEDIA in r453/motion/timing.ts. */
