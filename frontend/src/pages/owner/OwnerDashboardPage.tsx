@@ -34,6 +34,8 @@ import { formatDate, formatNum } from '../../utils/numbers';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
+const PLATFORM_OWNER_GROUP_LABEL = 'مالكو المنصّة';
+
 /* countAr + formatRelativeAr live in lib/format.ts (wave 9-a). */
 
 /* formatRelativeAr (counted-plural relative time) is imported from
@@ -281,6 +283,7 @@ export function OwnerDashboardPage() {
     // Person-group noun — «جودة» alone is the function, not the people
     // (15-j P1-8; matches the aria-label's «فريق جودة» phrasing).
     { label: 'فريق جودة', value: statsData.quality },
+    { label: PLATFORM_OWNER_GROUP_LABEL, value: statsData.owners },
   ] as Array<{ label: string; value: number }>).sort((a, b) => b.value - a.value) : [], [statsData]);
 
   const chartData = useMemo(() => {
@@ -293,7 +296,7 @@ export function OwnerDashboardPage() {
         /* R359 (A3 · the one-signal dataviz law): the composition donut
          * rides the royal + neutral register (hero series royal, the
          * rest grey/ink steps) — no categorical rainbow on the sheet. */
-        backgroundColor: [c.accent, c.grid, c.strongText, c.surfaceMuted],
+        backgroundColor: [c.accent, c.grid, c.strongText, c.surfaceMuted, c.text],
         borderWidth: 0,
         hoverOffset: 6,
       }],
@@ -572,7 +575,7 @@ export function OwnerDashboardPage() {
         <Card title={<>توزيع المستخدمين</>}>
           <ChartFrame
             className="owner-chart-container"
-            ariaLabel="مخطط دائري يوزّع مستخدمي المنصّة على الأدوار: طلاب وأساتذة وإداريّون وفريق جودة"
+            ariaLabel={`مخطط دائري يوزّع مستخدمي المنصّة على الأدوار: طلاب وأساتذة وإداريّون وفريق جودة و${PLATFORM_OWNER_GROUP_LABEL}`}
             summary={chartSummary}
             /* r351 A2 (Q3): the sr-only distribution table retired —
                the chart keeps role=img + aria-label + the summary (the

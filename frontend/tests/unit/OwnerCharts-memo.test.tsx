@@ -189,6 +189,18 @@ afterEach(() => {
 });
 
 describe('OwnerDashboardPage — the polling page (15 s realtime refetch)', () => {
+  it('plots every role in /owner/stats, in descending count order', async () => {
+    FIXTURES['/owner/stats'] = {
+      ...STATS, totalUsers: 31, students: 12, teachers: 4, admins: 3, quality: 2, owners: 10,
+    };
+    renderPage(<OwnerDashboardPage />);
+    await screen.findByTestId('chart-doughnut');
+    expect(last(chartProps.doughnut).data).toMatchObject({
+      labels: ['طلاب', 'مالكو المنصّة', 'أساتذة', 'إداريون', 'فريق جودة'],
+      datasets: [{ data: [12, 10, 4, 3, 2] }],
+    });
+  });
+
   it('passes the same Doughnut data/options objects to every unrelated re-render', async () => {
     const { rerender } = renderPage(<OwnerDashboardPage />);
     // Wait for every query to settle so the captured baseline is the
