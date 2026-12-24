@@ -173,7 +173,9 @@ export default defineConfig(({ command }) => ({
                regression r360-F1's split specifically prevents). */
             {
               name: 'app-common',
-              test: /src[\\/]components[\\/](patterns|primitives|illustrations|error|student|teacher|admin|owner|quality|institutional|community|exams|curriculum|account|charts|pdf|ai)[\\/]/,
+              test: /src[\\/]components[\\/](patterns|primitives|illustrations|error|student|teacher|admin|owner|quality|institutional|community|exams|curriculum|charts|pdf|ai)[\\/]/,
+              // Keep ChangePasswordCard on Settings/Profile, off the
+              // shared shell and Courses cold-start path.
               minShareCount: 2,
               priority: 5,
               /* Keep the entry's own modules (toast, scrollLock,
