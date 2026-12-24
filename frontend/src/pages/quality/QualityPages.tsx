@@ -1183,16 +1183,16 @@ export function QualityProfessorsPage() {
 
   const professors = p.data.data;
   const total = p.data.meta?.total;
-  /* r416: a zero-roster (an institution with no teachers at all) is the
-   * honest '—' seat, never a fabricated «رضا الطلاب 0 من 5.0» band — the
-   * same never-a-fake-zero discipline the sector's own KPI strips follow
-   * ('…' while pending, '—' when there is nothing to average). */
-  const avgSat = professors.length
-    ? professors.reduce((s, t) => s + t.satisfaction, 0) / professors.length
+  // Each measure has its own evidence. Missing flags do not confirm measurement.
+  const measuredSat = professors.filter((t) => t.satisfactionEstimated === false);
+  const measuredResp = professors.filter((t) => t.responseHoursEstimated === false);
+  const avgSat = measuredSat.length
+    ? measuredSat.reduce((s, t) => s + t.satisfaction, 0) / measuredSat.length
     : null;
-  const avgResp = professors.length
-    ? professors.reduce((s, t) => s + t.responseHours, 0) / professors.length
+  const avgResp = measuredResp.length
+    ? measuredResp.reduce((s, t) => s + t.responseHours, 0) / measuredResp.length
     : null;
+  const hasUnverified = measuredSat.length < professors.length || measuredResp.length < professors.length;
   const lowComp = professors.filter((t) => t.compliance < 50).length;
   const visible = lowOnly ? professors.filter((t) => t.compliance < 50) : professors;
   const searching = debouncedQ !== '';
@@ -1208,14 +1208,9 @@ export function QualityProfessorsPage() {
       <PageHeader icon={Star}
         eyebrow="قطاع ضمان الجودة"
         title="تقييم الأساتذة"
-        /* r351 A2 (Q3): the metrics-listing description retired — the
-         * KPI band names its own metrics; the estimated-metrics honesty
-         * note stays (it needs the resolved payload). */
-        description={
-          p.data.data.some((t) => t.satisfactionEstimated || t.responseHoursEstimated)
-            ? 'رضا الطلاب وزمن الاستجابة قيم تقديرية حتى تفعيل قياسها الفعلي.'
-            : undefined
-        }
+        description={hasUnverified
+          ? 'تعتمد المتوسطات على القيم المقاسة فقط؛ ولا تدخل فيها القيم التقديرية أو غير المؤكدة.'
+          : undefined}
         /* R341 D10: the header CTA pair (navigation-only, the D8 grammar). */
         actions={(
           <>
@@ -1239,8 +1234,6 @@ export function QualityProfessorsPage() {
             index: '01',
             caption: 'SATISFACTION',
             label: 'متوسط رضا الطلاب',
-            /* r416: '—' when there is no roster to average (KpiCell
-               renders a string value verbatim). */
             value: avgSat == null ? '—' : Math.round(avgSat * 10) / 10,
             delta: 'من 5.0',
           },
