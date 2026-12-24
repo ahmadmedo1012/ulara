@@ -39,7 +39,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PanResponder, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -98,6 +98,8 @@ const NO_CUES: Awaited<ReturnType<typeof parseVttCues>> = [];
 const NO_MATCH_CUE: VttCue = { start: -1, end: -1, text: "" };
 
 type CheckpointWithAnswers = LectureCheckpoint & { answers?: { checkpointId: string }[] };
+const OFFLINE_CHECKPOINT = "لا يمكن إرسال الإجابة دون اتصال بالإنترنت. اتصل ثم أعد المحاولة.";
+const CHECKPOINT_SEND_ERROR = "تعذّر إرسال الإجابة — تحقّق من اتصالك ثم أعد المحاولة.";
 
 /* ══ Pure player helpers (exported for src/test/lecture-player.test.ts) ══ */
 
@@ -419,7 +421,7 @@ function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | nul
   const [activeCp, setActiveCp] = useState<CheckpointWithAnswers | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const [reveal, setReveal] = useState<CheckpointAnswerFeedback | null>(null);
-  const [answerErr, setAnswerErr] = useState(false);
+  const [answerErr, setAnswerErr] = useState<string | null>(null);
   const checkpointVisit = useRef<symbol | null>(null);
   useEffect(() => () => { checkpointVisit.current = null; }, []);
 
@@ -429,7 +431,7 @@ function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | nul
     setActiveCp(checkpoint);
     setPicked(null);
     setReveal(null);
-    setAnswerErr(false);
+    setAnswerErr(null);
   }, []);
 
   /* Freshest checkpoint context for the timeUpdate listener — updated
@@ -470,8 +472,14 @@ function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | nul
   }, [player, presentCheckpoint]);
 
   const answerCp = useMutation({
-    mutationFn: (input: { cp: CheckpointWithAnswers; idx: number; visit: symbol }) =>
-      learningApi.answerCheckpoint(lecture.id, input.cp.id, input.idx),
+    // A checkpoint choice is immediate, unlike the separate watch-progress reporting.
+    networkMode: "always",
+    retry: false,
+    mutationFn: ({ cp, idx, visit }: { cp: CheckpointWithAnswers; idx: number; visit: symbol }) => {
+      if (checkpointVisit.current !== visit) throw new Error("Checkpoint presentation has closed");
+      if (!onlineManager.isOnline()) throw new Error(OFFLINE_CHECKPOINT);
+      return learningApi.answerCheckpoint(lecture.id, cp.id, idx);
+    },
     onSuccess: (fb, { cp, visit }) => {
       // Acknowledgement belongs to the submitted question. Only its
       // originating presentation may display the verdict or play haptics.
@@ -482,10 +490,10 @@ function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | nul
       setReveal(fb);
       haptics.notify(fb.correct ? "success" : "error");
     },
-    onError: (_error, { visit }) => {
+    onError: (error, { visit }) => {
       if (checkpointVisit.current !== visit) return;
       setPicked(null);
-      setAnswerErr(true);
+      setAnswerErr(error instanceof Error && error.message === OFFLINE_CHECKPOINT ? OFFLINE_CHECKPOINT : CHECKPOINT_SEND_ERROR);
       haptics.notify("error");
     },
   });
@@ -493,9 +501,14 @@ function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | nul
   const submitAnswer = (idx: number) => {
     const visit = checkpointVisit.current;
     if (!activeCp || picked !== null || !visit) return;
+    if (!onlineManager.isOnline()) {
+      setAnswerErr(OFFLINE_CHECKPOINT);
+      haptics.notify("error");
+      return;
+    }
     haptics.selection();
     setPicked(idx);
-    setAnswerErr(false);
+    setAnswerErr(null);
     answerCp.mutate({ cp: activeCp, idx, visit });
   };
 
@@ -505,11 +518,11 @@ function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | nul
     setActiveCp(null);
     setPicked(null);
     setReveal(null);
-    setAnswerErr(false);
+    setAnswerErr(null);
     player.play();
   };
 
-  /** Honest skip: session-local, never counted as answered. */
+  /** Skip is session-local and does not submit an answer. */
   const skipCheckpoint = () => {
     if (!activeCp) return;
     const id = activeCp.id;
@@ -518,7 +531,7 @@ function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | nul
     setActiveCp(null);
     setPicked(null);
     setReveal(null);
-    setAnswerErr(false);
+    setAnswerErr(null);
     player.play();
   };
 
@@ -1103,8 +1116,8 @@ function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | nul
               })}
             </View>
             {answerErr ? (
-              <T variant="sm" color="danger">
-                تعذّر إرسال الإجابة — تحقّق من اتصالك ثم أعد المحاولة.
+              <T variant="sm" color="danger" accessibilityRole="alert" accessibilityLiveRegion="polite">
+                {answerErr}
               </T>
             ) : null}
             {reveal ? (

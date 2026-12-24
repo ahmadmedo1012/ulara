@@ -1,5 +1,5 @@
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { learningApi } from "@/api/learning";
 import type { CheckpointAnswerFeedback, Lecture } from "@/api/types";
@@ -41,6 +41,7 @@ async function mount() {
 
 afterEach(() => {
   delete MOCK_ROUTER_PARAMS.lectureId;
+  onlineManager.setOnline(true);
   jest.restoreAllMocks();
 });
 
@@ -97,5 +98,42 @@ it("ignores an earlier checkpoint failure while the current answer is pending", 
     expect(ui.getByRole("button", { name: /خيار دال/ })).toBeDisabled();
     await act(async () => finishSecond({ ...verdict, explanation: "شرح السؤال الثاني" }));
     expect(await ui.findByText("شرح السؤال الثاني")).toBeTruthy();
+  } finally { await close(); }
+});
+
+it("rejects offline checkpoint choices without locking options or sending them after Skip and reconnect", async () => {
+  const answer = jest.spyOn(learningApi, "answerCheckpoint").mockResolvedValue(verdict);
+  const offline = "لا يمكن إرسال الإجابة دون اتصال بالإنترنت. اتصل ثم أعد المحاولة.";
+  const { client, ui, open, skip, close } = await mount();
+  try {
+    await open(first);
+    const button = await ui.findByRole("button", { name: /خيار ألف/ });
+    await act(async () => onlineManager.setOnline(false));
+    await fireEvent.press(button);
+    expect(ui.getByText(offline)).toBeTruthy();
+    expect(ui.getByRole("button", { name: /خيار ألف/ })).toBeEnabled();
+    expect(client.getMutationCache().getAll()).toHaveLength(0);
+    expect(answer).not.toHaveBeenCalled();
+    await skip();
+    expect(ui.queryByText(offline)).toBeNull();
+    await act(async () => { onlineManager.setOnline(true); await client.resumePausedMutations(); });
+    expect(answer).not.toHaveBeenCalled();
+
+    await open(first);
+    const reopened = await ui.findByRole("button", { name: /خيار ألف/ });
+    const online = jest.spyOn(onlineManager, "isOnline").mockReturnValueOnce(true).mockReturnValue(false);
+    await fireEvent.press(reopened);
+    expect(await ui.findByText(offline)).toBeTruthy();
+    expect(ui.getByRole("button", { name: /خيار ألف/ })).toBeEnabled();
+    expect(client.getMutationCache().getAll().some((mutation) => mutation.state.isPaused)).toBe(false);
+    expect(answer).not.toHaveBeenCalled();
+    online.mockRestore();
+    await act(async () => { await client.resumePausedMutations(); });
+    expect(answer).not.toHaveBeenCalled();
+
+    await fireEvent.press(ui.getByRole("button", { name: /خيار ألف/ }));
+    expect(await ui.findByText(verdict.explanation!)).toBeTruthy();
+    expect(answer.mock.calls).toEqual([[lecture.id, first.id, 0]]);
+    expect(ui.queryByText(offline)).toBeNull();
   } finally { await close(); }
 });
