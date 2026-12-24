@@ -141,6 +141,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
      never stick. Cache freshness + the retry policy come from the
      shared client defaults; a failed fetch renders a retryable error
      row, never a fake "no results". */
+  const queryPending = query.trim() !== debounced;
   const enabled = debounced.length >= 2;
   const { data, isPending, isFetching, isError, refetch } = useQuery({
     queryKey: ['search', 'global', debounced],
@@ -155,8 +156,10 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
      it the empty-state branch would flash for a frame before the
      shimmer. The manual effect had the same gap; the query layer lets
      us close it. */
-  const loading = enabled && (isFetching || isPending);
-  const results = data ?? null;
+  // Hide the old query's options while the input is already showing a
+  // replacement. The same list drives the keyboard, click and ARIA seats.
+  const loading = queryPending ? query.trim().length >= 2 : enabled && (isFetching || isPending);
+  const results = queryPending ? null : data ?? null;
 
   // Flatten for keyboard nav
   const flatHits = useMemo(() => {
@@ -178,11 +181,11 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
      (same predicate as the palette below; one matcher, three
      surfaces). */
   const navActions = useMemo(() => {
-    if (!role || !debounced) return [];
+    if (!role || !debounced || queryPending) return [];
     return NAV_BY_ROLE[role]
       .flatMap((g) => g.items)
       .filter((item) => matchesQueryTokens(item.label, debounced));
-  }, [role, debounced]);
+  }, [role, debounced, queryPending]);
 
   /* One flat keyboard order across both sources — actions first, then
      live results (the palette's order, so ↑/↓ behave identically in
@@ -204,33 +207,9 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
      active row at 0 — the deterministic combobox contract. */
   useEffect(() => { setActiveIdx(0); }, [flatOptions]);
 
-  // ≤920px band: the pill is display:none (layout.css) — a focus() on
-  // the hidden input is a no-op, so the "/" chord must route to the
-  // command palette instead (4-A2 P1-3). matchMedia keeps this in sync
-  // across resizes; jsdom's stub returns matches:false so unit tests
-  // keep exercising the desktop path.
-  const [mobileBand, setMobileBand] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(max-width: 920px)').matches,
-  );
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(max-width: 920px)');
-    const onChange = () => setMobileBand(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  // Global shortcut: "/" focuses the search from anywhere (except text
-  // fields). On the ≤920px band — where the pill isn't rendered — it
-  // opens the command palette, the mobile search surface. ⌘K/Ctrl+K no
-  // longer lives here: the chord opens the command palette and is owned
-  // shell-wide by AppShell (wave 21-a), so the two listeners can never
-  // fight over one press. Both paths stay inert while a focus-trapped
-  // overlay is open (see the guard above) — the chord must not yank
-  // focus behind a scrim.
+  // CSS owns which search surface is visible. Read the pill's display
+  // at the shortcut event instead of maintaining a second breakpoint.
+  // AppShell owns Ctrl+K; neither shortcut may bypass a focus trap.
   const isMac =
     typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
 
@@ -249,7 +228,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
        * without a code. */
       if ((e.code === 'Slash' || e.key === '/') && !inTextField) {
         e.preventDefault();
-        if (mobileBand) {
+        if (containerRef.current && getComputedStyle(containerRef.current).display === 'none') {
           onOpenCommandPalette?.();
           return;
         }
@@ -259,7 +238,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [mobileBand, onOpenCommandPalette]);
+  }, [onOpenCommandPalette]);
 
   // Close on outside click
   useEffect(() => {
@@ -323,7 +302,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
   const sections: Array<keyof SearchResults> = ['courses', 'lectures', 'papers', 'tracks'];
   const totalHits = flatHits.length;
   const totalOptions = flatOptions.length;
-  const showDropdown = open && (loading || enabled);
+  const showDropdown = open && (loading || (!queryPending && enabled));
   /* aria-activedescendant must resolve to a live option — only when the
      listbox is rendered and the active row exists. */
   const activeOptionId =
@@ -333,7 +312,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
      and results share ONE listbox now, so the palette's counted-noun
      grammar («خيارات») applies here too (5-B5, A4 P2-4 consistency). */
   const announcement =
-    !enabled || loading
+    queryPending || !enabled || loading
       ? ''
       : isError && !results
         ? 'تعذَّر إتمام البحث'
@@ -615,6 +594,7 @@ export function CommandPaletteBody({ onClose, onDrawerNavigate, onDrawerAction }
 
   // Identical query to GlobalSearch — the shared queryClient cache is
   // the dedupe layer between the two surfaces.
+  const queryPending = query.trim() !== debounced;
   const enabled = debounced.length >= 2;
   const { data, isPending, isFetching, isError, refetch } = useQuery({
     queryKey: ['search', 'global', debounced],
@@ -624,8 +604,9 @@ export function CommandPaletteBody({ onClose, onDrawerNavigate, onDrawerAction }
         api.get(`/search/global?q=${encodeURIComponent(debounced)}`, { signal }),
       ),
   });
-  const loading = enabled && (isFetching || isPending);
-  const results = data ?? null;
+  // Only the displayed query can supply actionable rows.
+  const loading = queryPending || (enabled && (isFetching || isPending));
+  const results = queryPending ? null : data ?? null;
 
   const goTo = (href: string) => {
     if (onDrawerNavigate) {
@@ -702,12 +683,12 @@ export function CommandPaletteBody({ onClose, onDrawerNavigate, onDrawerAction }
    * query — with a term typed, the same items answer through the
    * filter, and matching against two lists would double-count. */
   const visibleRecents = useMemo(() => {
-    if (debounced) return [];
+    if (queryPending || debounced) return [];
     const byId = new Map(allActions.map((a) => [a.id, a]));
     return recentIds
       .map((id) => byId.get(id))
       .filter((a): a is PaletteAction => a !== undefined);
-  }, [debounced, recentIds, allActions]);
+  }, [debounced, recentIds, allActions, queryPending]);
 
   const actions = useMemo<PaletteAction[]>(() => {
     /* 5-B5 (A4 P2-6): raw includes() missed hamza/diacritic variants —
@@ -727,13 +708,14 @@ export function CommandPaletteBody({ onClose, onDrawerNavigate, onDrawerAction }
        order. The «الأخيرة» strip stays for the EMPTY query only; with a
        term typed, a recently-run match outranks a cold one at the same
        score inside this single ranked list. */
+    if (queryPending) return [];
     if (debounced) return rankPaletteActions(allActions, debounced, recentIds);
     // Empty query: the curated cap, minus the recents already shown in
     // their own section — section sizes stay stable, no row twice.
     return allActions
       .filter((a) => !recentIds.includes(a.id))
       .slice(0, PALETTE_ACTIONS_EMPTY_CAP);
-  }, [allActions, debounced, recentIds]);
+  }, [allActions, debounced, recentIds, queryPending]);
 
   const flatHits = useMemo(() => {
     if (!results) return [];

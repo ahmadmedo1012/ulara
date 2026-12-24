@@ -12,9 +12,8 @@
  *     singleton a direct import sees.
  *
  * Wave 21-a (4-A2 P2-8/P1-3) reshaped the chord ownership:
- *  - "/" still focuses the pill — but ONLY on the desktop band; on the
- *    ≤920px band (matchMedia) the pill is display:none and the chord
- *    opens the command palette via the onOpenCommandPalette prop.
+ *  - "/" focuses the pill if CSS displays it; otherwise the chord opens
+ *    the command palette via the onOpenCommandPalette prop.
  *  - ⌘K/Ctrl+K no longer belongs to GlobalSearch at all — AppShell owns
  *    the chord and opens the command palette. The pill's standalone
  *    behavior is pinned here so the delegation boundary is explicit.
@@ -24,7 +23,7 @@
  * type, so no query ever fires (the debounced key stays under the
  * 2-char gate and disabled).
  */
-import { describe, expect, it, vi, afterEach, beforeEach } from 'vitest';
+import { describe, expect, it, vi, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -46,18 +45,9 @@ const searchInput = () => screen.getByLabelText('بحث');
 const pressSlash = () => fireEvent.keyDown(document, { key: '/' });
 const pressCmdK = () => fireEvent.keyDown(document, { key: 'k', metaKey: true });
 
-/** Replaces the matchMedia stub (tests/setup.ts) for one test. */
-function setMobileBand(matches: boolean) {
-  vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
-    matches: matches && query === '(max-width: 920px)',
-    media: query,
-    onchange: null,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  }));
+function hidePill() {
+  const pill = searchInput().closest<HTMLElement>('.global-search')!;
+  pill.style.display = 'none';
 }
 
 afterEach(() => {
@@ -99,22 +89,21 @@ describe('GlobalSearch — "/" shortcut (desktop band)', () => {
   });
 });
 
-describe('GlobalSearch — "/" on the ≤920px band opens the palette (4-A2 P1-3)', () => {
-  beforeEach(() => setMobileBand(true));
-  afterEach(() => setMobileBand(false));
-
+describe('GlobalSearch — "/" opens the palette when CSS hides the pill', () => {
   it('delegates to onOpenCommandPalette instead of focusing the hidden input', () => {
     const onOpenCommandPalette = vi.fn();
     renderSearch(onOpenCommandPalette);
+    hidePill();
     pressSlash();
     expect(onOpenCommandPalette).toHaveBeenCalledTimes(1);
-    // The pill is display:none on this band — focusing it would be a
+    // The pill is display:none — focusing it would be a
     // silent no-op; the chord must not even try.
     expect(searchInput()).not.toHaveFocus();
   });
 
   it('is a no-op without a palette owner (standalone mounts)', () => {
     renderSearch();
+    hidePill();
     pressSlash();
     expect(searchInput()).not.toHaveFocus();
   });
