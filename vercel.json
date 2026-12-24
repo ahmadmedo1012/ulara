@@ -26,6 +26,10 @@
       "destination": "/about.html"
     },
     {
+      "source": "/auth",
+      "destination": "/auth.html"
+    },
+    {
       "source": "/login",
       "destination": "/login.html"
     },

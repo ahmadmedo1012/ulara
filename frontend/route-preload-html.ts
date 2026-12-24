@@ -102,6 +102,9 @@ const ROUTES: Array<{
      the kh hero paints Reem Kufi 700 — that face is the seat — and NO
      visible auth seat paints Jomhuria (the r427 keep retires), so the
      monumental preload strips and the kh face seats. */
+  // The canonical login route needs the same cold-start preload wave.
+  { route: '/auth', file: 'auth.html', chunkPrefix: 'AuthPage', keepJomhuria: false,
+    preloadFonts: ['/fonts/reem-kufi-arabic-700-normal.woff2'] },
   { route: '/login', file: 'login.html', chunkPrefix: 'AuthPage', keepJomhuria: false,
     preloadFonts: ['/fonts/reem-kufi-arabic-700-normal.woff2'] },
   { route: '/register', file: 'register.html', chunkPrefix: 'RegisterPage', keepJomhuria: false,
