@@ -146,44 +146,36 @@ export default function SocialScreen() {
 
   const [composerOpen, setComposerOpen] = useState(false);
   const [publishOffline, setPublishOffline] = useState(false);
-  /** Session-local optimistic toggles on top of the server's own truth. */
-  const [optimistic, setOptimistic] = useState<Record<string, boolean>>({});
-
-  const react = useMutation({
-    mutationFn: (postId: string) => socialApi.react(postId, "like"),
-    onSuccess: () => {
+  // Only acknowledged toggles persist after the mutation settles. A pending
+  // toggle renders optimistically without overwriting that previous state.
+  const [acknowledged, setAcknowledged] = useState<Record<string, boolean>>({});
+  const reaction = useMutation({
+    mutationFn: ({ postId, liked }: { postId: string; liked: boolean }) =>
+      liked ? socialApi.react(postId, "like") : socialApi.unreact(postId, "like"),
+    onSuccess: (_data, { postId, liked }) => {
+      setAcknowledged((prev) => ({ ...prev, [postId]: liked }));
       void qc.invalidateQueries({ queryKey: ["posts"] });
     },
-    onError: (e) => {
-      toast.error(humanizeError(e), "تعذّر تسجيل الإعجاب");
-    },
-  });
-  const unreact = useMutation({
-    mutationFn: (postId: string) => socialApi.unreact(postId, "like"),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["posts"] });
-    },
-    onError: (e) => {
-      toast.error(humanizeError(e), "تعذّر إلغاء الإعجاب");
+    onError: (e, { liked }) => {
+      toast.error(humanizeError(e), liked ? "تعذّر تسجيل الإعجاب" : "تعذّر إلغاء الإعجاب");
     },
   });
 
   const toggleLike = useCallback(
     (post: Post) => {
-      const serverReacted = post.myReaction === "like";
-      const current = optimistic[post.id] ?? serverReacted;
-      const next = !current;
-      setOptimistic((prev) => ({ ...prev, [post.id]: next }));
-      if (next) react.mutate(post.id);
-      else unreact.mutate(post.id);
+      if (reaction.isPending) return;
+      const current = acknowledged[post.id] ?? (post.myReaction === "like");
+      reaction.mutate({ postId: post.id, liked: !current });
     },
-    [optimistic, react, unreact],
+    [acknowledged, reaction],
   );
 
-  const isReacted = (post: Post) => optimistic[post.id] ?? post.myReaction === "like";
+  const pending = reaction.isPending ? reaction.variables : undefined;
+  const overrideFor = (postId: string) => pending?.postId === postId ? pending.liked : acknowledged[postId];
+  const isReacted = (post: Post) => overrideFor(post.id) ?? (post.myReaction === "like");
   const displayed = (post: Post) => {
     const server = likeCount(post);
-    const override = optimistic[post.id];
+    const override = overrideFor(post.id);
     if (override === undefined) return server;
     const serverReacted = post.myReaction === "like";
     if (override && !serverReacted) return server + 1;
@@ -219,7 +211,7 @@ export default function SocialScreen() {
     create.mutate(payload);
   };
 
-  const likeBusy = react.isPending || unreact.isPending;
+  const likeBusy = reaction.isPending;
 
   return (
     <Screen scroll={false} padded={false}>
@@ -236,7 +228,7 @@ export default function SocialScreen() {
           />
         )}
         keyExtractor={(post) => post.id}
-        extraData={{ optimistic, likeBusy }}
+        extraData={{ acknowledged, pending, likeBusy }}
         isLoading={feed.isLoading}
         isError={feed.isError}
         errorMessage={feed.isError ? humanizeError(feed.error) : null}
