@@ -11,6 +11,7 @@ import { researchApi } from "@/api/research";
 import { learningApi } from "@/api/learning";
 import { pickPdf, uploadRawPdf, validatePdf } from "@/api/pdf";
 import type { ResearchPaper } from "@/api/types";
+import { useSession } from "@/auth/session";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
@@ -27,6 +28,21 @@ import { haptics } from "@/haptics";
 import { PAPER_STATUS_LABEL, PAPER_STATUS_TONE, SectionNote, scanLine } from "@/features/student/more";
 import { PushFrame } from "@/features/student/components";
 
+type ResearchScope = { userId: string | null; epoch: number; scope: string | null };
+type PaperSelection = ResearchScope & { id: string };
+
+const researchFeedKey = ({ userId, epoch, scope }: ResearchScope) =>
+  ["research", "mine", userId, epoch, scope] as const;
+
+function sameResearchScope(a: ResearchScope, b: ResearchScope) {
+  return a.userId === b.userId && a.epoch === b.epoch && a.scope === b.scope;
+}
+
+function currentResearchScope(): ResearchScope {
+  const { user, sessionEpoch } = useSession.getState();
+  return { userId: user?.id ?? null, epoch: sessionEpoch, scope: user?.currentInstitution?.id ?? null };
+}
+
 /**
  * /student/research — بحوثي (web ResearchPage parity): paper rows with the
  * status-flow chips, the declared-simulation scan results, an upload sheet
@@ -36,23 +52,41 @@ import { PushFrame } from "@/features/student/components";
 export default function ResearchScreen() {
   const p = usePalette();
   const scope = useInstitutionScope();
+  const userId = useSession((s) => s.user?.id ?? null);
+  const epoch = useSession((s) => s.sessionEpoch);
+  const context = { userId, epoch, scope };
   const qc = useQueryClient();
   const mine = useQuery({
-    queryKey: ["research", "mine", scope],
+    queryKey: researchFeedKey(context),
     queryFn: () => studentApi.myResearch(),
-    placeholderData: (p) => p,
   });
   const papers = mine.data ?? [];
 
   const [uploadOpen, setUploadOpen] = useState(false);
-  const [detail, setDetail] = useState<ResearchPaper | null>(null);
+  const [selected, setSelected] = useState<PaperSelection | null>(null);
+  const selection = selected && sameResearchScope(selected, context) ? selected : null;
+  if (selected && !selection) setSelected(null);
+  const detail = papers.find((paper) => paper.id === selection?.id) ?? null;
+
   const scan = useMutation({
-    mutationFn: (id: string) => researchApi.scan(id),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["research"] });
+    mutationFn: ({ id }: PaperSelection) => researchApi.scan(id),
+    onSuccess: async (updated, target) => {
+      if (updated.id !== target.id || !sameResearchScope(target, currentResearchScope())) return;
+      const queryKey = researchFeedKey(target);
+      // Don't let a read started before the scan overwrite the acknowledged result.
+      await qc.cancelQueries({ queryKey, exact: true });
+      if (!sameResearchScope(target, currentResearchScope())) return;
+      qc.setQueryData<ResearchPaper[]>(queryKey, (rows) => rows?.map((row) =>
+        row.id === target.id && (row.status === "UPLOADED" || row.status === "SCANNING")
+          ? { ...row, status: updated.status, plagiarismPct: updated.plagiarismPct, aiContentPct: updated.aiContentPct, scannedAt: updated.scannedAt }
+          : row,
+      ));
+      void qc.invalidateQueries({ queryKey, exact: true });
       toast.success("اكتمل الفحص — النتائج معروضة على البحث.", "فحص النزاهة");
     },
-    onError: (e) => toast.error(humanizeError(e), "تعذَّر إجراء الفحص"),
+    onError: (e, target) => {
+      if (sameResearchScope(target, currentResearchScope())) toast.error(humanizeError(e), "تعذَّر إجراء الفحص");
+    },
   });
 
   return (
@@ -85,7 +119,7 @@ export default function ResearchScreen() {
             <LedgerRow
               key={paper.id}
               last={i === papers.length - 1}
-              onPress={() => setDetail(paper)}
+              onPress={() => setSelected({ ...context, id: paper.id })}
               accessibilityLabel={`تفاصيل البحث: ${paper.title}`}
             >
               <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6], flexWrap: "wrap" }}>
@@ -114,9 +148,9 @@ export default function ResearchScreen() {
 
       <DetailSheet
         paper={detail}
-        onClose={() => setDetail(null)}
-        scanning={detail ? scan.isPending && scan.variables === detail.id : false}
-        onScan={() => detail && scan.mutate(detail.id)}
+        onClose={() => setSelected(null)}
+        scanning={Boolean(detail && scan.isPending && scan.variables.id === detail.id && sameResearchScope(scan.variables, context))}
+        onScan={() => selection && detail && scan.mutate(selection)}
       />
 
       <UploadSheet
