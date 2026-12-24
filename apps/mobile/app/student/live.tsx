@@ -1,6 +1,7 @@
-import { useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { View, Linking } from "react-native";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useFocusEffect } from "expo-router";
+import { onlineManager, useMutation, useQuery } from "@tanstack/react-query";
 import ExternalLink from "lucide-react-native/icons/external-link";
 import MonitorPlay from "lucide-react-native/icons/monitor-play";
 import { liveApi } from "@/api/live";
@@ -21,6 +22,7 @@ import { PushFrame } from "@/features/student/components";
 
 /** The backend opens the join window 10 minutes before the scheduled time. */
 const JOIN_WINDOW_MS = 10 * 60 * 1000;
+const OFFLINE_JOIN = "لا يمكن الانضمام دون اتصال بالإنترنت.";
 
 function joinHint(s: LiveSession): string {
   const scheduled = new Date(s.scheduledAt).getTime();
@@ -59,17 +61,46 @@ export default function LiveScreen() {
   const upcoming = list.filter((s) => s.status === "SCHEDULED");
   const ended = list.filter((s) => s.status === "ENDED" || s.status === "CANCELLED").slice(0, 8);
 
+  // A new focus visit must not inherit a pending join from an older visit.
+  const focusedVisit = useRef<symbol | null>(null);
+  useFocusEffect(useCallback(() => {
+    const visit = Symbol();
+    focusedVisit.current = visit;
+    return () => { if (focusedVisit.current === visit) focusedVisit.current = null; };
+  }, []));
+
   const join = useMutation({
-    mutationFn: (id: string) => liveApi.join(id),
-    onSuccess: (res) => {
+    // A Join is an immediate action, never an attendance write queued for later.
+    networkMode: "always",
+    retry: false,
+    mutationFn: ({ id, visit }: { id: string; visit: symbol }) => {
+      if (focusedVisit.current !== visit) throw new Error("لم تعد شاشة الحصص المباشرة نشطة.");
+      if (!onlineManager.isOnline()) throw new Error(OFFLINE_JOIN);
+      return liveApi.join(id);
+    },
+    onSuccess: (res, { visit }) => {
+      if (focusedVisit.current !== visit) return;
       toast.success("سُجّل حضورك.", "تمّ الانضمام");
       const url = res?.session?.joinUrl ?? null;
       if (url) {
-        void Linking.openURL(url).catch(() => toast.error("تعذّر فتح الغرفة الخارجية."));
+        void Linking.openURL(url).catch(() => {
+          if (focusedVisit.current === visit) toast.error("تعذّر فتح الغرفة الخارجية.");
+        });
       }
     },
-    onError: (e) => toast.error(humanizeError(e), "تعذّر الانضمام"),
+    onError: (e, { visit }) => {
+      if (focusedVisit.current === visit) toast.error(humanizeError(e), "تعذّر الانضمام");
+    },
   });
+  const onJoin = (id: string) => {
+    const visit = focusedVisit.current;
+    if (!visit) return;
+    if (!onlineManager.isOnline()) {
+      toast.error(OFFLINE_JOIN, "تعذّر الانضمام");
+      return;
+    }
+    join.mutate({ id, visit });
+  };
 
   return (
     <PushFrame title="الحصص المباشرة" kicker="البث المباشر">
@@ -93,8 +124,8 @@ export default function LiveScreen() {
             sessions={live}
             emptyLabel="لا بثّ مباشرة الآن"
             emptyNote="لا توجد جلسات نشطة لمقرراتك في هذه اللحظة؛ راجع الجلسات القادمة أدناه."
-            onJoin={live.length > 0 ? (id) => join.mutate(id) : undefined}
-            joinPending={join.isPending ? join.variables ?? null : null}
+            onJoin={live.length > 0 ? onJoin : undefined}
+            joinPending={join.isPending ? join.variables?.id ?? null : null}
           />
           <SessionSection
             title="جلسات قادمة"
