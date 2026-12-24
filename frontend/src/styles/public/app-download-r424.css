@@ -18,6 +18,14 @@
 .app-sheet .btn,
 .app-sheet .btn i { border-radius: 0; }
 
+/* The inline downloads keep their lime fill on focus. Pair it with the
+   action ink instead of the shared light-theme wipe foreground. */
+@media (forced-colors: none) {
+  [data-theme="light"] .app-sheet :is([aria-labelledby="app-android"], [aria-labelledby="app-ios"]) .btn.primary:focus-visible {
+    color: var(--terminal-action-ink);
+  }
+}
+
 /* ── install plates ── */
 .r424-plates {
   display: grid;
