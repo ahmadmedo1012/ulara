@@ -18,6 +18,8 @@ import {
   type InstColumn, type InstField, type InstFormValues,
 } from './scaffold';
 import { Award } from 'lucide-react';
+import { TablePaginationFooter } from '../admin/TablePaginationFooter';
+import { useInstitutionScope } from '../../stores/auth.store';
 import { KpiBand } from '../../components/patterns';
 import {
   useAccreditations, useAuthorities, useCriteriaSets,
@@ -32,6 +34,7 @@ import type { ExternalAccreditation, InternalSelfAssessment } from '../../lib/in
 import { flattenUnits } from '../../lib/institutional/orgUnitOptions';
 
 const SA_UNIT: [string, string, string, string] = ['تقييم واحد', 'تقييمان', 'تقييمات', 'تقييم'];
+const EVIDENCE_UNIT: [string, string, string, string] = ['مستند واحد', 'مستندان', 'مستندات', 'مستند'];
 const ACC_UNIT: [string, string, string, string] = ['اعتماد واحد', 'اعتمادان', 'اعتمادات', 'اعتماد'];
 
 /** Accreditation status transitions (contract §9). */
@@ -67,6 +70,7 @@ const SA_TRANSITIONS: Record<string, string[]> = {
 };
 
 export function InstitutionQualityPage() {
+  const scope = useInstitutionScope();
   const caps = useMyCapabilities();
   const canExternal = caps.data?.has('ACCREDITATION_MANAGE') ?? false;
   const canInternal = caps.data?.has('QUALITY_INTERNAL_MANAGE') ?? false;
@@ -76,6 +80,9 @@ export function InstitutionQualityPage() {
   const [accType, setAccType] = useState('');
   const [saPage, setSaPage] = useState(1);
   const [accPage, setAccPage] = useState(1);
+  const [evidenceWindow, setEvidenceWindow] = useState<{ scope: string | null; page: number; previousMeta: { total: number; totalPages: number } }>();
+  const currentEvidenceWindow = evidenceWindow?.scope === scope ? evidenceWindow : undefined;
+  const evidencePage = currentEvidenceWindow?.page ?? 1;
 
   const selfAssessmentsQuery = useSelfAssessments({ status: saStatus || undefined, page: saPage, limit: 10 });
   const accreditationsQuery = useAccreditations({
@@ -84,7 +91,9 @@ export function InstitutionQualityPage() {
   const criteriaSetsQuery = useCriteriaSets();
   const authoritiesQuery = useAuthorities();
   const treeQuery = useOrgUnitTree();
-  const evidenceQuery = useEvidence({ page: 1, limit: 10 });
+  const evidenceQuery = useEvidence({ page: evidencePage, limit: 10 });
+  const evidenceMeta = (evidenceQuery.isPlaceholderData ? undefined : evidenceQuery.data?.meta)
+    ?? currentEvidenceWindow?.previousMeta;
 
   const selfAssessmentMutations = useInstActions(['self-assessments'], {
     create: (i: Parameters<typeof instApi.createSelfAssessment>[0]) => instApi.createSelfAssessment(i),
@@ -329,8 +338,8 @@ export function InstitutionQualityPage() {
             index: '04',
             caption: 'EVIDENCE',
             label: 'مستندات الأدلة (الاستعلام الحالي)',
-            value: evidenceQuery.data?.meta.total ?? 0,
-            empty: evidenceQuery.data == null,
+            value: evidenceMeta?.total ?? 0,
+            empty: evidenceMeta == null,
           },
         ]}
       />
@@ -448,8 +457,9 @@ export function InstitutionQualityPage() {
         ) : null}
       >
         <InstStates
-          isLoading={evidenceQuery.isLoading}
+          isLoading={evidenceQuery.isLoading || evidenceQuery.isPlaceholderData}
           error={evidenceQuery.error}
+          onRetry={() => { void evidenceQuery.refetch(); }}
           isEmpty={(evidenceQuery.data?.data ?? []).length === 0}
         >
           <DetailList
@@ -465,6 +475,15 @@ export function InstitutionQualityPage() {
             }))}
           />
         </InstStates>
+        {evidenceMeta && evidenceMeta.totalPages > 1 && (
+          <TablePaginationFooter
+            page={evidencePage}
+            totalPages={evidenceMeta.totalPages}
+            total={evidenceMeta.total}
+            unit={EVIDENCE_UNIT}
+            onPage={(page) => setEvidenceWindow({ scope, page, previousMeta: evidenceMeta })}
+          />
+        )}
       </InstSection>
 
       <InstFormDialog open={saOpen} title="تقييم ذاتي جديد" fields={saFields} submitLabel="إنشاء" busy={busy} onCancel={() => setSaOpen(false)} onSubmit={submitSa} />

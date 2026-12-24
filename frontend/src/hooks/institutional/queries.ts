@@ -382,7 +382,7 @@ export function useSelfAssessments(params: Record<string, unknown>) {
 
 
 export function useEvidence(params: Record<string, unknown>) {
-  return useInstList(['evidence'], instApi.listEvidence, params);
+  return useInstList(['evidence'], instApi.listEvidence, params, { checkScopeOnRefetch: true });
 }
 
 
