@@ -473,7 +473,7 @@ export function InstitutionOrganizationPage() {
         <>
           <InstSection index="03" caption="دليل الأفراد" title="أفراد الوحدة" pad="none">
             <InstStates
-              isLoading={peopleQuery.isLoading}
+              isLoading={peopleQuery.isLoading || peopleQuery.isPlaceholderData}
               error={peopleQuery.error}
               isEmpty={(peopleQuery.data?.data ?? []).length === 0}
             >
@@ -492,7 +492,7 @@ export function InstitutionOrganizationPage() {
           </InstSection>
           <InstSection index="04" caption="التعيينات" title="تعيينات قيادية في الوحدة" pad="none">
             <InstStates
-              isLoading={appointmentsQuery.isLoading}
+              isLoading={appointmentsQuery.isLoading || appointmentsQuery.isPlaceholderData}
               error={appointmentsQuery.error}
               isEmpty={(appointmentsQuery.data?.data ?? []).length === 0}
             >
@@ -511,7 +511,7 @@ export function InstitutionOrganizationPage() {
           </InstSection>
           <InstSection index="05" caption="البرامج" title="برامج الوحدة" pad="none">
             <InstStates
-              isLoading={programsQuery.isLoading}
+              isLoading={programsQuery.isLoading || programsQuery.isPlaceholderData}
               error={programsQuery.error}
               isEmpty={(programsQuery.data?.data ?? []).length === 0}
             >
