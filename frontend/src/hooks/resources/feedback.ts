@@ -1,7 +1,7 @@
 // feedback.ts — r323 B3.6 — the pilot feedback loop hooks (the
 // floating widget's send + the registrar/owner inbox read/status).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, unwrap } from '../../lib/api';
+import { api, ApiError, unwrap } from '../../lib/api';
 import { withInstitutionScope } from '../../lib/queryClient';
 import { useInstitutionScope } from '../../stores/auth.store';
 
@@ -52,12 +52,18 @@ export function useFeedbackInbox(page: number, status: string | null) {
   });
 }
 
-export function useFeedbackStatus() {
+export function useFeedbackStatus(onConflict: () => void) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, status }: { id: string; status: 'open' | 'triage' | 'fixed' | 'dismissed' }) =>
       api.patch(`/feedback/${id}`, { status }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['feedback-inbox'] }),
+    onError: async (error) => {
+      if (!(error instanceof ApiError) || error.response?.status !== 409) return;
+      onConflict();
+      // Keep this decision pending until the active inbox has reconciled.
+      await qc.invalidateQueries({ queryKey: ['feedback-inbox'] });
+    },
   });
 }
 

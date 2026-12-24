@@ -20,6 +20,7 @@ import { EvidenceDisclosure, EvidenceText } from '../../components/owner/Operati
 import { useFeedbackInbox, useFeedbackStatus, useClientErrors, useClientErrorReview, type FeedbackRow, type ClientErrorRow } from '../../hooks/resources/feedback';
 import { formatDate, formatNum } from '../../utils/numbers';
 import { formatDateTimeAr } from '../../lib/format';
+import { toast } from '../../lib/toast';
 /* r365 (8-a): both paginated feeds ride the canonical windowed footer
  * (TablePaginationFooter — the .table-pagination grammar every other
  * paginated surface renders) replacing the hand-rolled prev/next row;
@@ -83,7 +84,9 @@ function consoleTimestamp(value: number): string {
 }
 
 function FeedbackRowCard({ row, ordinal }: { row: FeedbackRow; ordinal: number }) {
-  const status = useFeedbackStatus();
+  const status = useFeedbackStatus(() => {
+    toast.error('تغيّرت حالة التقرير قبل حفظ الإجراء. تحقّق من حالته الحالية.');
+  });
   const context = rowContext(KIND_LABELS[row.kind], ordinal, row.createdAt);
   // Match the upload contract. Older or unexpected values remain in storage,
   // but never cause an outbound fetch or a non-image document to be opened.
