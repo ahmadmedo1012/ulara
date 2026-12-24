@@ -55,7 +55,7 @@ import {
   WEEKDAY_NAMES_AR,
 } from '../../lib/format';
 import { ASSIGNMENT_KIND_LABEL, MATERIAL_TYPE_LABEL, gradeBand, GRADE_BANDS } from '../../lib/courseMeta';
-import { tripoliWeekday } from '../../lib/calendar';
+import { tripoliDayKey, tripoliWeekday } from '../../lib/calendar';
 import { validatePdfFile, pdfUploadErrorMessage } from '../../lib/pdfUpload';
 import ResearchReviewPage from './ResearchReviewPage';
 import { bidi, formatDate, formatNum, formatPct1, formatPctValue } from '../../utils/numbers';
@@ -2335,36 +2335,33 @@ export function PerformancePage() {
   );
 }
 
-/* Relative due-date copy — module scope so the queue groups and the
- * assignments list share ONE wording (5-B6). */
-/** The elapsed core of an overdue date — «منذ يومين» … — shared by the
- *  assignments-list badge («انتهى منذ يومين») and the queue sub-line's
- *  past-tense label («استحقّ منذ يومين»). */
-function elapsedSince(daysOverdue: number): string {
-  return countAr(daysOverdue, ['منذ يوم', 'منذ يومين', 'منذ أيام', 'منذ يوماً']);
-}
+const DAY_MS = 86_400_000;
 
-function formatDue(iso: string): string {
-  const d = new Date(iso);
-  const days = Math.round((d.getTime() - Date.now()) / 86400000);
-  if (days < 0) return `انتهى ${elapsedSince(-days)}`;
-  if (days === 0) return 'اليوم';
-  if (days === 1) return 'غداً';
-  if (days < 7) return `بعد ${countAr(days, ['يوم', 'يومين', 'أيام', 'يوماً'])}`;
-  return formatDate(d, { dateStyle: 'medium' });
-}
+type AssignmentDeadline = {
+  ledgerLabel: string;
+  queueLabel: string;
+  urgency?: 'overdue' | 'soon';
+  isToday: boolean;
+};
 
-/** The queue group sub-line's due copy. formatDue's overdue wording
- * («انتهى منذ يومين») is correct as a standalone badge but reads as a
- * contradiction under the old present-tense prefix («يستحقّ انتهى منذ
- * يومين»): an overdue group flips the verb to the past — «استحقّ منذ
- * يومين» — while future dates keep «يستحقّ اليوم/غداً/بعد …/التاريخ».
- * Reuses formatDue internally so ONE relative vocabulary stays on the
- * page. Pure + exported for the unit suite. */
-export function queueDueLabel(iso: string): string {
-  const days = Math.round((new Date(iso).getTime() - Date.now()) / 86400000);
-  if (days < 0) return `استحقّ ${elapsedSince(-days)}`;
-  return `يستحقّ ${formatDue(iso)}`;
+/** Urgency follows the exact instant; labels follow the calendar in Tripoli. */
+export function describeAssignmentDeadline(iso: string, now: Date): AssignmentDeadline {
+  const due = new Date(iso);
+  const remainingMs = due.getTime() - now.getTime();
+  if (!Number.isFinite(remainingMs)) return { ledgerLabel: '', queueLabel: '', isToday: false };
+
+  // Parse the day keys as UTC dates only to count calendar boundaries.
+  const days = (Date.parse(tripoliDayKey(due)) - Date.parse(tripoliDayKey(now))) / DAY_MS;
+  const isToday = days === 0;
+  if (remainingMs < 0) {
+    const relative = isToday ? 'اليوم' : countAr(-days, ['منذ يوم', 'منذ يومين', 'منذ أيام', 'منذ يوماً']);
+    return { ledgerLabel: `انتهى ${relative}`, queueLabel: `استحقّ ${relative}`, urgency: 'overdue', isToday };
+  }
+
+  const label = isToday ? 'اليوم' : days === 1 ? 'غداً' : days < 7
+    ? `بعد ${countAr(days, ['يوم', 'يومين', 'أيام', 'يوماً'])}`
+    : formatDate(due, { dateStyle: 'medium' });
+  return { ledgerLabel: label, queueLabel: `يستحقّ ${label}`, urgency: remainingMs <= 3 * DAY_MS ? 'soon' : undefined, isToday };
 }
 
 /* ─── r144: the teaching loop's authoring half ─────────────────────
@@ -2600,12 +2597,15 @@ export function AssignmentsPage() {
     ? pending.find((p) => p.submissionId !== gradeTarget.submissionId) ?? null
     : null;
 
+  const deadlineNow = new Date();
+  const ledgerRows = (q.data ?? []).map((row) => ({ ...row, deadline: describeAssignmentDeadline(row.dueAt, deadlineNow) }));
+
   /* R359 (A3 · W2-c) — the assignments ledger columns: the two-line
    * work cell (kind: title over course · code), the mono ceiling, the
    * flat flag due-date (overdue danger · imminent warning-ink · else
    * positive), the mono submissions fraction, and the pinned .badge
    * ratio whose tone still keys off the deadline (E / 3-a). */
-  const assignmentsColumns: DataSheetColumn<TeacherAssignmentRow>[] = [
+  const assignmentsColumns: DataSheetColumn<TeacherAssignmentRow & { deadline: AssignmentDeadline }>[] = [
     {
       key: 'title',
       label: 'الواجب',
@@ -2631,11 +2631,10 @@ export function AssignmentsPage() {
         /* 5-B6 (A7): the due flag carries its own tone so a teacher
          * scanning the ledger reads urgency without parsing relative
          * dates — the full date rides the title (P3-2). */
-        const days = Math.round((new Date(a.dueAt).getTime() - Date.now()) / 86400000);
-        const dueTone = days < 0 ? 'danger' : days <= 3 ? 'warning' : 'positive';
+        const dueTone = a.deadline.urgency === 'overdue' ? 'danger' : a.deadline.urgency === 'soon' ? 'warning' : 'positive';
         return (
           <span className="sg-flag" data-tone={dueTone} title={formatDateTimeAr(a.dueAt)}>
-            {formatDue(a.dueAt)}
+            {a.deadline.ledgerLabel}
           </span>
         );
       },
@@ -2660,16 +2659,16 @@ export function AssignmentsPage() {
       label: 'نسبة التسليم',
       render: (a) => {
         const ratio = a.enrolled > 0 ? a.submissions / a.enrolled : 0;
-        const days = Math.round((new Date(a.dueAt).getTime() - Date.now()) / 86400000);
+        const atOrPastDueDay = a.deadline.isToday || a.deadline.urgency === 'overdue';
         /* Submission-ratio tone keys off the deadline too: strict
          * green/amber/red only once the deadline is here or past — a
          * future-due assignment with a low ratio is not a problem yet,
          * so it renders NEUTRAL unless more than half already
          * submitted. Overdue keeps the strict mapping; due today
          * counts as urgent. The .badge primitive stays (unit-pinned). */
-        const ratioTone: 'green' | 'amber' | 'red' | undefined = days > 0
-          ? (ratio > 0.5 ? 'green' : undefined)
-          : (ratio > 0.5 ? 'green' : ratio > 0.25 ? 'amber' : 'red');
+        const ratioTone: 'green' | 'amber' | 'red' | undefined = atOrPastDueDay
+          ? (ratio > 0.5 ? 'green' : ratio > 0.25 ? 'amber' : 'red')
+          : (ratio > 0.5 ? 'green' : undefined);
         return <Badge color={ratioTone}>{formatPctValue(ratio * 100, 0)}</Badge>;
       },
     },
@@ -2722,6 +2721,7 @@ export function AssignmentsPage() {
 
       <NeedsReviewCard
         pending={pending}
+        deadlineNow={deadlineNow}
         isPending={pendingQ.isPending}
         isError={pendingQ.isError}
         error={pendingQ.error}
@@ -2742,7 +2742,7 @@ export function AssignmentsPage() {
           <DataSheet
             caption="جميع الواجبات"
             columns={assignmentsColumns}
-            rows={q.data ?? []}
+            rows={ledgerRows}
             loading={q.isPending}
             empty={(
               /* r351 A2 (Q3): empty-state prose retired — the header's
@@ -2867,6 +2867,7 @@ function groupPending(pending: GradeTarget[]): QueueGroup[] {
 
 function NeedsReviewCard({
   pending,
+  deadlineNow,
   isPending,
   isError,
   error,
@@ -2874,6 +2875,7 @@ function NeedsReviewCard({
   onGrade,
 }: {
   pending: GradeTarget[];
+  deadlineNow: Date;
   isPending: boolean;
   isError: boolean;
   error: unknown;
@@ -2969,8 +2971,8 @@ function NeedsReviewCard({
             /* R304: the «what needs me first» edge — overdue queues wear
                the danger rule, due within 3 days the warning rule (same
                inline-start-edge grammar as the quality alerts rows). */
-            const days = g.dueAt ? Math.round((new Date(g.dueAt).getTime() - Date.now()) / 86400000) : null;
-            const dueEdge: 'overdue' | 'soon' | undefined = days === null ? undefined : days < 0 ? 'overdue' : days <= 3 ? 'soon' : undefined;
+            const deadline = g.dueAt ? describeAssignmentDeadline(g.dueAt, deadlineNow) : undefined;
+            const dueEdge = deadline?.urgency;
             return (
             <div key={g.key} className="queue-group tpg-queue-section hr-edge" data-due={dueEdge} data-severity={dueEdge}>
               <div className="queue-group-head tpg-queue-head">
@@ -2982,7 +2984,7 @@ function NeedsReviewCard({
                       {g.dueAt && (
                         <>
                           {g.courseCode ? ' · ' : ''}
-                          <span title={formatDateTimeAr(g.dueAt)}>{queueDueLabel(g.dueAt)}</span>
+                          <span title={formatDateTimeAr(g.dueAt)}>{deadline?.queueLabel}</span>
                         </>
                       )}
                     </div>

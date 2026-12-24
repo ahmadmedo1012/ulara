@@ -27,7 +27,7 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { AttendancePage, AssignmentsPage, MaterialsPage, MessagesPage, GradesPage, StudentsListPage, TeacherSchedulePage, queueDueLabel } from '../../src/pages/teacher/TeacherPages';
+import { AttendancePage, AssignmentsPage, MaterialsPage, MessagesPage, GradesPage, StudentsListPage, TeacherSchedulePage, describeAssignmentDeadline } from '../../src/pages/teacher/TeacherPages';
 import { useAuthStore } from '../../src/stores/auth.store';
 import { useToastStore } from '../../src/lib/toast';
 import type { AuthUser } from '../../src/stores/auth.store';
@@ -1621,21 +1621,38 @@ describe('P3 — MaterialFormModal file mode (direct PDF upload)', () => {
 
 /* ── E (workstream 3-a): the queue sub-line's overdue copy + the
  * assignments ratio badge's deadline awareness ─────────────────── */
-describe('queueDueLabel — the queue sub-line due copy (E / 3-a)', () => {
-  it('flips the verb for an overdue group: «استحقّ منذ يومين» — never the contradictory «يستحقّ انتهى منذ يومين»', () => {
-    const overdue = new Date(Date.now() - 2 * 86_400_000).toISOString();
-    expect(queueDueLabel(overdue)).toBe('استحقّ منذ يومين');
-    expect(queueDueLabel(overdue)).not.toContain('انتهى');
+describe('describeAssignmentDeadline — ledger labels and grading queue urgency', () => {
+  const now = new Date('2026-03-18T21:50:00.000Z'); // 23:50 in Tripoli.
+  const deadline = (iso: string) => describeAssignmentDeadline(iso, now);
+
+  it('uses past tense consistently in the ledger and queue', () => {
+    expect(deadline('2026-03-16T21:50:00Z')).toEqual({
+      ledgerLabel: 'انتهى منذ يومين', queueLabel: 'استحقّ منذ يومين', urgency: 'overdue', isToday: false,
+    });
+    expect(deadline('2026-03-18T21:49:59.999Z')).toEqual({
+      ledgerLabel: 'انتهى اليوم', queueLabel: 'استحقّ اليوم', urgency: 'overdue', isToday: true,
+    });
   });
 
-  it('keeps the present tense for future dates — today, tomorrow, counted days, calendar date', () => {
-    expect(queueDueLabel(new Date().toISOString())).toBe('يستحقّ اليوم');
-    expect(queueDueLabel(new Date(Date.now() + 86_400_000).toISOString())).toBe('يستحقّ غداً');
-    expect(queueDueLabel(new Date(Date.now() + 3 * 86_400_000).toISOString())).toBe('يستحقّ بعد 3 أيام');
-    // ≥7 days out, the calendar date rides the same present-tense prefix.
-    const far = queueDueLabel(new Date(Date.now() + 10 * 86_400_000).toISOString());
+  it('keeps the present tense for current and future deadlines, with Tripoli day labels', () => {
+    expect(deadline(now.toISOString())).toEqual({
+      ledgerLabel: 'اليوم', queueLabel: 'يستحقّ اليوم', urgency: 'soon', isToday: true,
+    });
+    expect(deadline('2026-03-18T22:00:00Z')).toEqual({
+      ledgerLabel: 'غداً', queueLabel: 'يستحقّ غداً', urgency: 'soon', isToday: false,
+    });
+    expect(deadline('2026-03-21T21:50:00Z').queueLabel).toBe('يستحقّ بعد 3 أيام');
+    const far = deadline('2026-03-28T21:50:00Z').queueLabel;
     expect(far.startsWith('يستحقّ ')).toBe(true);
     expect(far).not.toContain('منذ');
+  });
+
+  it('ends the soon window at exactly 72 hours, regardless of the civil-day label', () => {
+    const atLimit = deadline('2026-03-21T21:50:00.000Z');
+    const beyond = deadline('2026-03-21T21:50:00.001Z');
+    expect(atLimit.urgency).toBe('soon');
+    expect(beyond.urgency).toBeUndefined();
+    expect(beyond.ledgerLabel).toBe(atLimit.ledgerLabel);
   });
 });
 
