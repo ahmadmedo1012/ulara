@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Briefcase from "lucide-react-native/icons/briefcase";
 import MapPin from "lucide-react-native/icons/map-pin";
 import { catalogApi } from "@/api/catalog";
@@ -19,6 +19,9 @@ import { toast } from "@/components/ui/toast";
 import { latn } from "@/lib/format";
 import { humanizeError } from "@/lib/errors";
 import { JOB_TYPE_LABEL, SectionNote, countAr } from "@/features/student/more";
+
+const OFFLINE_APPLICATION = "لا يمكن إرسال طلب التقديم دون اتصال بالإنترنت. اتصل ثم أعد المحاولة.";
+const APPLICATION_ERROR = "تعذّر إرسال طلب التقديم";
 
 /** One job row — module scope so FlashList rows stay cheap to re-render. */
 function JobRow({
@@ -94,14 +97,27 @@ export default function JobsScreen() {
   const isApplied = (id: string) => appliedJobIds.has(id) || justApplied[id] === true;
   const appliedCount = rows.filter((job) => isApplied(job.id)).length;
   const apply = useMutation({
-    mutationFn: (jobId: string) => catalogApi.applyJob(jobId),
+    // A deliberate Apply press must not become a deferred submission.
+    networkMode: "always",
+    retry: false,
+    mutationFn: (jobId: string) => {
+      if (!onlineManager.isOnline()) throw new Error(OFFLINE_APPLICATION);
+      return catalogApi.applyJob(jobId);
+    },
     onSuccess: (_res, jobId) => {
       setJustApplied((prev) => ({ ...prev, [jobId]: true }));
       void qc.invalidateQueries({ queryKey: ["jobs"] });
       toast.success("وصل طلبك إلى صاحب الفرصة.", "تمّ التقديم");
     },
-    onError: (e) => toast.error(humanizeError(e), "تعذّر إرسال طلب التقديم"),
+    onError: (e) => toast.error(humanizeError(e), APPLICATION_ERROR),
   });
+  const applyNow = (jobId: string) => {
+    if (!onlineManager.isOnline()) {
+      toast.error(OFFLINE_APPLICATION, APPLICATION_ERROR);
+      return;
+    }
+    apply.mutate(jobId);
+  };
 
   return (
     <Screen scroll={false} padded={false}>
@@ -113,7 +129,7 @@ export default function JobsScreen() {
             job={item}
             applied={isApplied(item.id)}
             busy={apply.isPending && apply.variables === item.id}
-            onApply={(jobId) => apply.mutate(jobId)}
+            onApply={applyNow}
           />
         )}
         keyExtractor={(job) => job.id}
