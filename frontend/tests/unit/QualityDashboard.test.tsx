@@ -120,9 +120,10 @@ describe('QualityDashboardPage — real payload, no fabricated KPIs', () => {
     expect(screen.getByRole('progressbar', { name: 'معدل إكمال المحاضرات' }))
       .toHaveAttribute('aria-valuenow', '66.5');
 
-    // enrollments ÷ totalStudents = 240/300 → 80
-    expect(screen.getByRole('progressbar', { name: 'معدل تسجيل الطلاب في المقرّرات' }))
-      .toHaveAttribute('aria-valuenow', '80');
+    // The independent populations are reported as counts, never a ratio.
+    expect(screen.getByText('عدد سجلات التسجيل').nextElementSibling).toHaveTextContent(/^240$/);
+    expect(screen.getByText('عدد الطلاب').nextElementSibling).toHaveTextContent(/^300$/);
+    expect(screen.queryByRole('progressbar', { name: 'معدل تسجيل الطلاب في المقرّرات' })).toBeNull();
 
     // papers GRADED+PUBLISHED ÷ total = 8/10 → 80
     expect(screen.getByRole('progressbar', { name: 'نسبة البحوث المكتملة التقييم' }))
@@ -192,6 +193,19 @@ describe('QualityDashboardPage — real payload, no fabricated KPIs', () => {
 });
 
 describe('QualityEngagementPage — fabricated interaction bar removed', () => {
+  it.each([
+    { enrollments: 5231, totalStudents: 1042, recordsText: '5,231', studentsText: '1,042' },
+    { enrollments: 0, totalStudents: 0, recordsText: '0', studentsText: '0' },
+  ])('keeps $enrollments enrollment records and $totalStudents students separate', async ({ enrollments, totalStudents, recordsText, studentsText }) => {
+    FIXTURES['/quality/engagement'] = { ...ENGAGEMENT, enrollments, totalStudents };
+    renderPage(<QualityEngagementPage />);
+
+    const recordLabel = await screen.findByText('عدد سجلات التسجيل');
+    expect(recordLabel.previousElementSibling).toHaveTextContent(recordsText);
+    expect(screen.getByText('عدد الطلاب').previousElementSibling).toHaveTextContent(studentsText);
+    expect(screen.queryByText('معدل التسجيل', { exact: true })).toBeNull();
+  });
+
   it('has no "إجابة نقاط التفاعل" progressbar (no API field backs it)', async () => {
     renderPage(<QualityEngagementPage />);
 

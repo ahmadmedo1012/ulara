@@ -403,6 +403,9 @@ function StatStripSkeleton({ cells = 3 }: { cells?: number }) {
 /* ════════════════════════════════════════════════════════════════
    Quality Dashboard
    ════════════════════════════════════════════════════════════════ */
+const ENROLLMENT_RECORD_COUNT = 'عدد سجلات التسجيل';
+const STUDENT_COUNT = 'عدد الطلاب';
+
 export function QualityDashboardPage() {
   const facultyScoped = useAuthStore((state) => Boolean(state.user?.scopeFacultyId));
   const ov = useOverview();
@@ -521,12 +524,8 @@ export function QualityDashboardPage() {
 
   // KPI bars — every value derives from a real payload field:
   //   · معدل الحضور / إكمال المحاضرات  ← /quality/engagement
-  //   · معدل التسجيل                   ← enrollments ÷ totalStudents
   //   · البحوث المكتملة                ← /quality/overview papers (GRADED+PUBLISHED ÷ total)
   // (The old hardcoded 68/82/91 bars presented numbers no API provides.)
-  const enrollmentRate = e.totalStudents > 0
-    ? Math.min(100, (e.enrollments / e.totalStudents) * 100)
-    : 0;
   const paperTotal = Object.values(d.papers).reduce((s, n) => s + (n ?? 0), 0);
   const paperDone = (d.papers.GRADED ?? 0) + (d.papers.PUBLISHED ?? 0);
   const paperProgress = paperTotal > 0 ? (paperDone / paperTotal) * 100 : 0;
@@ -689,17 +688,24 @@ export function QualityDashboardPage() {
             </SheetSection>
           </details>
 
-          {/* 4C-b: the honest KPI ledger — the four payload-derived
-              progressbars as a calm list (hairline rows, mono tabular
-              values, thin rails). Labels/values/aria contract unchanged
-              (WS-F6 pins the four progressbar names). */}
+          {/* The ledger keeps ratios distinct from the separately counted
+              enrollment records and students. */}
           <details className="dash-disclosure">
             <summary>تفصيل المؤشرات</summary>
             <SheetSection index="04" caption="القياس" title="مؤشرات الجودة الأساسية" className="qlt-sec">
               <div className="qlt-kpi-ledger">
                 <ProgressBar value={attendance.presentRate} label="معدل الحضور التراكمي" ariaLabel="معدل الحضور التراكمي" color="var(--success)" />
                 <ProgressBar value={e.videos?.completionRate ?? 0} label="معدل إكمال المحاضرات" ariaLabel="معدل إكمال المحاضرات" color="var(--terminal-focus)" />
-                <ProgressBar value={enrollmentRate} label="معدل تسجيل الطلاب في المقرّرات" ariaLabel="معدل تسجيل الطلاب في المقرّرات" color="var(--terminal-focus)" />
+                <dl className="qlt-enrollment-counts flex-col gap-2">
+                  <div className="progress-head">
+                    <dt>{ENROLLMENT_RECORD_COUNT}</dt>
+                    <dd><bdi className="font-mono">{formatNum(e.enrollments)}</bdi></dd>
+                  </div>
+                  <div className="progress-head">
+                    <dt>{STUDENT_COUNT}</dt>
+                    <dd><bdi className="font-mono">{formatNum(e.totalStudents)}</bdi></dd>
+                  </div>
+                </dl>
                 <ProgressBar value={paperProgress} label="نسبة البحوث المكتملة التقييم" ariaLabel="نسبة البحوث المكتملة التقييم" color="var(--terminal-focus)" />
               </div>
             </SheetSection>
@@ -1433,7 +1439,6 @@ export function QualityEngagementPage() {
     );
   }
   const d = e.data;
-  const enrollmentRate = d.totalStudents > 0 ? Math.min(100, (d.enrollments / d.totalStudents) * 100) : 0;
   // Empty weeklyActive (backend edge) must read as an honest dash,
   // never as NaN (audit 0-e P2-39).
   const weeklyActive = d?.weeklyActive ?? [];
@@ -1460,7 +1465,7 @@ export function QualityEngagementPage() {
           rosters pre-filtered (the KpiBand's to= cells are listitems —
           the drill contract rides the same navigation, one tap on the
           cell). */}
-      <KpiBand
+      <KpiBand className="qlt-engagement-band"
         items={[
           {
             index: '01',
@@ -1486,14 +1491,18 @@ export function QualityEngagementPage() {
           },
           {
             index: '03',
-            caption: 'ENROLLMENT',
-            label: 'معدل التسجيل',
-            value: Math.round(enrollmentRate),
-            unit: '٪',
-            delta: countAr(d.enrollments, ['تسجيل واحد', 'تسجيلان', 'تسجيلات', 'تسجيلاً']),
+            caption: 'ENROLLMENT RECORDS',
+            label: ENROLLMENT_RECORD_COUNT,
+            value: formatNum(d.enrollments),
           },
           {
             index: '04',
+            caption: 'STUDENTS',
+            label: STUDENT_COUNT,
+            value: formatNum(d.totalStudents),
+          },
+          {
+            index: '05',
             caption: 'WEEKLY AVG',
             label: 'متوسط النشاط الأسبوعي',
             value: weeklyAvg ?? '—',

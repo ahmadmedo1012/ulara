@@ -5076,6 +5076,16 @@ a.list-row:active {
     gap: var(--sp-4);
   }
 
+  .hr-scope .qlt-enrollment-counts,
+  .hr-scope .qlt-enrollment-counts dd {
+    margin: 0;
+  }
+  @media (max-width: 639px) {
+    .hr-scope .qlt-engagement-band > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
   /* ── 2 · Section rhythm ────────────────────────────────────────
      5-A8 §6 step 6: the page's primary board takes the breath after
      the stat strip (the desktop .page gap + this rung ≈ the 88px
@@ -5087,7 +5097,7 @@ a.list-row:active {
      rail. Stacks to one column at ≤1024 (charts full-width). */
 
   /* ── 4 · KPI ledger (dashboard main column) ────────────────────
-     The four payload-derived progressbars as a calm ledger list:
+     The payload-derived ratios and counts as a calm ledger list:
      hairline row separators, 13px labels, mono tabular values at the
      inline-end, thin 4px rails (--sp-1). */
 
