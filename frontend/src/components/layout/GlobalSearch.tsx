@@ -262,15 +262,25 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
     return () => document.removeEventListener('mousedown', onClick);
   }, [open]);
 
+  const dismissSearch = () => {
+    setOpen(false);
+    // Reset the term so the next search starts fresh (5-B5, A4 P2-3).
+    setQuery('');
+    setDebounced('');
+  };
+
+  const onRecoveryKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopPropagation();
+    // Return focus before dismissal removes the focused recovery button.
+    inputRef.current?.focus({ preventScroll: true });
+    dismissSearch();
+  };
+
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') {
-      setOpen(false);
-      /* 5-B5 (A4 P2-3): clear the term too — Escape used to leave the
-         stale query behind, so the next "/" refocus reopened the
-         dropdown with the old results and fresh typing concatenated
-         onto the old term (measured «هندسةاختبار»). */
-      setQuery('');
-      setDebounced('');
+      dismissSearch();
       inputRef.current?.blur();
       return;
     }
@@ -422,7 +432,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
           {showRetry && (
             <div className="search-empty" role="presentation">
               <div className="search-empty-title">تعذَّر إتمام البحث</div>
-              <div className="search-empty-tips">
+              <div className="search-empty-tips" onKeyDown={onRecoveryKeyDown}>
                 <button type="button" className="search-tip-pill" onClick={() => {
                   // Refetch replaces this button with loading feedback.
                   inputRef.current?.focus({ preventScroll: true });
@@ -479,7 +489,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
                 <MkIllustration name="empty-search" size={120} />
               </div>
               <div className="search-empty-title">لم نعثر على نتائج لـ«{debounced}»</div>
-              <div className="search-empty-tips">
+              <div className="search-empty-tips" onKeyDown={onRecoveryKeyDown}>
                 جرّب: <button type="button" className="search-tip-pill" onClick={() => runSuggestedQuery('هندسة')}>هندسة</button>
                 <button type="button" className="search-tip-pill" onClick={() => runSuggestedQuery('بحث')}>بحث</button>
                 <button type="button" className="search-tip-pill" onClick={() => runSuggestedQuery('برمجة')}>برمجة</button>
