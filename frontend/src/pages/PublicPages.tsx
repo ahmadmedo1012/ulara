@@ -11,7 +11,7 @@
  * register form IS the channel today, stated plainly.
  */
 import { Link } from 'react-router-dom';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Children, isValidElement, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Glyph } from '../components/icons';
 import { normalizeArabicSearch } from '../lib/search';
 import { LIVE_CAPABILITIES, LIVE_COUNT } from '../data/landing-ledger';
@@ -325,6 +325,15 @@ const faqs = (showPilotAccounts: boolean): ReadonlyArray<{ q: string; cat: strin
   },
 ];
 
+/** Index the same children the answer renders, including text inside links and fragments. */
+function faqAnswerText(answer: ReactNode): string {
+  return Children.toArray(answer).map((child) => {
+    if (typeof child === 'string' || typeof child === 'number' || typeof child === 'bigint') return String(child);
+    if (isValidElement<{ children?: ReactNode }>(child)) return faqAnswerText(child.props.children);
+    return '';
+  }).join('');
+}
+
 export function HelpPage() {
   useLegalMeta({
     title: 'المساعدة والأسئلة الشائعة',
@@ -339,7 +348,7 @@ export function HelpPage() {
    * answers. */
   const showPilotAccounts =
     import.meta.env.DEV || import.meta.env.VITE_PILOT_HELP_ACCOUNTS === '1';
-  const faqList = faqs(showPilotAccounts);
+  const faqList = useMemo(() => faqs(showPilotAccounts), [showPilotAccounts]);
 
   /* r405 · W2 — the help sheet gets reader agency: a client-side search
    * over the SAME nine answers (normalized Arabic, the lib/search fold),
@@ -355,7 +364,7 @@ export function HelpPage() {
     return faqList.filter((f) => {
       if (cat !== 'الكل' && f.cat !== cat) return false;
       if (!q) return true;
-      const answerText = typeof f.a === 'string' ? f.a : '';
+      const answerText = faqAnswerText(f.a);
       return norm(f.q).includes(q) || norm(f.cat).includes(q) || norm(answerText).includes(q);
     });
   }, [faqList, query, cat]);
