@@ -268,10 +268,10 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
       inputRef.current?.blur();
       return;
     }
-    /* Tab still dismisses the result listbox. A failed lookup is
-       different: its Retry button must stay in the Tab sequence. */
+    /* Tab dismisses ordinary results, but leaves Retry and empty-search
+       suggestions in the Tab sequence until focus leaves the search. */
     if (e.key === 'Tab') {
-      if (showDropdown && !showRetry) setOpen(false);
+      if (showDropdown && !hasRecoveryControls) setOpen(false);
       return;
     }
     if (!showDropdown || !flatOptions.length) return;
@@ -302,9 +302,17 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
     navigate(href);
   };
 
+  const runSuggestedQuery = (term: string) => {
+    // The empty-state buttons disappear as soon as the query changes.
+    inputRef.current?.focus({ preventScroll: true });
+    setQuery(term);
+  };
+
   const sections: Array<keyof SearchResults> = ['courses', 'lectures', 'papers', 'tracks'];
   const totalHits = flatHits.length;
   const totalOptions = flatOptions.length;
+  const showEmptySuggestions = !queryPending && enabled && !loading && !isError && totalOptions === 0;
+  const hasRecoveryControls = showRetry || showEmptySuggestions;
   const showDropdown = open && (loading || (!queryPending && enabled));
   /* aria-activedescendant must resolve to a live option — only when the
      listbox is rendered and the active row exists. */
@@ -330,7 +338,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
       onBlur={(event) => {
         // In the recovery state Tab can move within the search controls.
         // Dismiss once it actually leaves; clicks outside also dismiss.
-        if (showRetry && event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) {
+        if (hasRecoveryControls && event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) {
           setOpen(false);
         }
       }}
@@ -456,7 +464,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
             </div>
           )}
 
-          {!loading && !isError && enabled && totalOptions === 0 && (
+          {showEmptySuggestions && (
             <div className="search-empty" role="presentation">
               {/* r280: the mk-ill kit's empty-search piece (the palette's
                   no-results moment — wiring guide §5 "Search-no-results
@@ -466,10 +474,10 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
               </div>
               <div className="search-empty-title">لم نعثر على نتائج لـ«{debounced}»</div>
               <div className="search-empty-tips">
-                جرّب: <button type="button" className="search-tip-pill" onClick={() => setQuery('هندسة')}>هندسة</button>
-                <button type="button" className="search-tip-pill" onClick={() => setQuery('بحث')}>بحث</button>
-                <button type="button" className="search-tip-pill" onClick={() => setQuery('برمجة')}>برمجة</button>
-                <button type="button" className="search-tip-pill" onClick={() => setQuery('كلية علوم الحاسوب')}>كلية علوم الحاسوب</button>
+                جرّب: <button type="button" className="search-tip-pill" onClick={() => runSuggestedQuery('هندسة')}>هندسة</button>
+                <button type="button" className="search-tip-pill" onClick={() => runSuggestedQuery('بحث')}>بحث</button>
+                <button type="button" className="search-tip-pill" onClick={() => runSuggestedQuery('برمجة')}>برمجة</button>
+                <button type="button" className="search-tip-pill" onClick={() => runSuggestedQuery('كلية علوم الحاسوب')}>كلية علوم الحاسوب</button>
               </div>
               <div className="search-empty-hint">
                 البحث يشمل المقرّرات والمحاضرات والبحوث المنشورة ومسارات التدريب.
