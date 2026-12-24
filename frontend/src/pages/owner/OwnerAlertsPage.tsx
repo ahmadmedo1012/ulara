@@ -78,18 +78,17 @@ export function OwnerAlertsPage() {
    * from the dialog's confirm (the toast stays the success channel). */
   const [resolveTarget, setResolveTarget] = useState<OperationalAlert | null>(null);
 
-  // Toast confirms the resolve actually landed (the card disappears
-  // silently otherwise — no inline success surface on this page).
-  const resolve = (id: string) => {
-    resolveAlert.mutate(id, {
-      onSuccess: () => toast.success('أُغلق التنبيه وسُجّلت العمليّة في سجلّ النشاط.', { title: 'تمّ حلّ التنبيه' }),
-    });
-  };
+  // The card disappears after a successful refresh. Keep the receipt the
+  // same whether the owner confirmed in the dialog or retried inline.
+  const showResolved = () => toast.success('أُغلق التنبيه وسُجّلت العمليّة في سجلّ النشاط.', { title: 'تمّ حلّ التنبيه' });
+
   /** Dialog confirm — awaits the mutation so the dialog's in-flight
    *  lock holds until the server answers, then closes. */
   const confirmResolve = async (alert: OperationalAlert) => {
     try {
-      await resolveAlert.mutateAsync(alert.id);
+      await resolveAlert.mutateAsync(alert.id, { onSuccess: showResolved });
+    } catch {
+      // The mutation already exposes the error and retry on this alert's row.
     } finally {
       setResolveTarget(null);
     }
@@ -241,7 +240,7 @@ export function OwnerAlertsPage() {
                             type="button"
                             className="btn ghost sm"
                             aria-label={`إعادة محاولة حلّ التنبيه: ${context}`}
-                            onClick={() => resolve(alert.id)}
+                            onClick={() => resolveAlert.mutate(alert.id, { onSuccess: showResolved })}
                             disabled={resolveAlert.isPending}
                           >
                             <Icon icon={RefreshCw} size={16} />
