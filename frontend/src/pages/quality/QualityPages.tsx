@@ -26,7 +26,7 @@ import { PageHeader } from '../../components/patterns';
  * language (framed sections + the KPI band + the lateral split). */
 import { SheetSection, KpiBand } from '../../components/patterns';
 import { ChartFrame } from '../../components/charts';
-import { cartesianOptions, radialOptions, chartColors, useChartThemeKey } from '../../lib/chartTheme';
+import { cartesianOptions, radialOptions, chartColors, chartPalette, useChartThemeKey } from '../../lib/chartTheme';
 import { ErrorState, EmptyState, ChartSkeleton, ListSkeleton, TableSkeleton, Skeleton } from '../../components/primitives/States';
 import { useCompactRosterBand } from '../admin/AdminPages'; // R341 deadcode reconciliation — one definition (see the Professor Evaluation note)
 import { Icon } from '../../components/Icon';
@@ -504,15 +504,20 @@ export function QualityDashboardPage() {
   const cc = chartColors();
   const opts = cartesianOptions();
 
-  // 5-A8 P2-4 (chart honesty): a 100/0/0 distribution renders a solid
-  // ring with zero analytical signal — degenerate distributions get
-  // the honest ProgressBar form instead of the doughnut.
   const attendance = e?.attendance ?? { presentRate: 0, lateRate: 0, absentRate: 0, total: 0 };
-  const attendanceDominant = Math.max(
-    attendance.presentRate,
-    attendance.lateRate,
-    attendance.absentRate,
-  ) >= 97;
+  // Use one overview snapshot for the distribution. Engagement rates keep
+  // driving the existing KPI, but omit EXCUSED from that response's shape.
+  const attendanceStatuses = [
+    { label: 'حضور', count: d.attendance?.PRESENT ?? 0, color: cc.accent },
+    { label: 'تأخر', count: d.attendance?.LATE ?? 0, color: cc.grid },
+    { label: 'غياب', count: d.attendance?.ABSENT ?? 0, color: cc.strongText },
+    { label: 'بعذر', count: d.attendance?.EXCUSED ?? 0, color: chartPalette()[2] ?? cc.warning },
+  ];
+  const distributionTotal = attendanceStatuses.reduce((sum, row) => sum + row.count, 0);
+  const attendanceDistribution = attendanceStatuses.map((row) => ({
+    ...row, rate: distributionTotal > 0 ? (row.count / distributionTotal) * 100 : 0,
+  }));
+  const dominantAttendance = attendanceDistribution.find((row) => row.rate >= 97);
 
   // KPI bars — every value derives from a real payload field:
   //   · معدل الحضور / إكمال المحاضرات  ← /quality/engagement
@@ -702,52 +707,46 @@ export function QualityDashboardPage() {
           <details className="dash-disclosure">
             <summary>توزيع الحضور</summary>
             <SheetSection index="05" caption="الحضور" title="توزيع الحضور" className="qlt-sec">
-            {/* Degenerate distribution (5-A8 P2-4): one ProgressBar + the
-                honest note beats a solid ring that carries no signal. */}
-            {attendanceDominant ? (
-              <div className="flex-col gap-4">
-                <ProgressBar value={attendance.presentRate} label="حضور" ariaLabel="نسبة الحضور" color="var(--success)" />
-                <p className="text-sm text-muted">
-                  تأخير <bdi>{formatPctValue(attendance.lateRate, 0)}</bdi> · غياب <bdi>{formatPctValue(attendance.absentRate, 0)}</bdi>
-                </p>
-                <p className="text-xs text-subtle">
-                  كل السجلات تقريباً بوضع واحد؛ يظهر المخطط الدائريّ فور تنوّع حالات الحضور.
-                </p>
-              </div>
-            ) : (
-            <ChartFrame
-              ariaLabel={`توزيع الحضور: حضور ${Math.round(attendance.presentRate)}% وتأخر ${Math.round(attendance.lateRate)}% وغياب ${Math.round(attendance.absentRate)}%`}
-              table={{
-                caption: 'توزيع الحضور',
-                columns: ['الحالة', 'النسبة'],
-                rows: [
-                  ['حضور', Math.round(attendance.presentRate)],
-                  ['تأخر', Math.round(attendance.lateRate)],
-                  ['غياب', Math.round(attendance.absentRate)],
-                ],
-              }}
-              height={220}
-            >
-              <Doughnut
-                key={themeKey}
-                aria-hidden="true"
-                data={{
-                  labels: ['حضور', 'تأخر', 'غياب'],
-                  datasets: [{
-                    data: [attendance.presentRate, attendance.lateRate, attendance.absentRate],
-                    /* R359 (A3 · the one-signal law): the mix rides the
-                     * chart dataviz register — royal for the hero series
-                     * (حضور), the hairline grey + ink neutrals for the
-                     * rest; no green/gold/red rainbow on the sheet. */
-                    backgroundColor: [cc.accent, cc.grid, cc.strongText],
-                    borderColor: cc.surface,
-                    borderWidth: 2,
-                  }],
-                }}
-                options={radialOptions({ legend: true, cutout: '65%' })}
-              />
-            </ChartFrame>
-            )}
+              {distributionTotal === 0 ? (
+                <p className="text-sm text-muted">لا توجد سجلات حضور لعرض توزيعها.</p>
+              ) : dominantAttendance ? (
+                <div className="flex-col gap-4">
+                  <ProgressBar value={dominantAttendance.rate} label={dominantAttendance.label} color={dominantAttendance.color} />
+                  <p className="text-sm text-muted">
+                    {attendanceDistribution.filter((row) => row !== dominantAttendance).map((row, index) => (
+                      <span key={row.label}>{index > 0 && ' · '}{row.label} <bdi>{formatPctValue(row.rate, 1)}</bdi></span>
+                    ))}
+                  </p>
+                  <p className="text-xs text-subtle">
+                    كل السجلات تقريباً بوضع واحد؛ يظهر المخطط الدائريّ فور تنوّع حالات الحضور.
+                  </p>
+                </div>
+              ) : (
+                <ChartFrame
+                  ariaLabel={`توزيع الحضور: ${attendanceDistribution.map((row) => `${row.label} ${formatPctValue(row.rate, 1)}`).join('، ')}`}
+                  table={{
+                    caption: 'توزيع الحضور',
+                    columns: ['الحالة', 'عدد السجلات', 'النسبة'],
+                    rows: attendanceDistribution.map((row) => [row.label, row.count, formatPctValue(row.rate, 1)]),
+                  }}
+                  height={220}
+                >
+                  <Doughnut
+                    key={themeKey}
+                    aria-hidden="true"
+                    data={{
+                      labels: attendanceDistribution.map((row) => `${row.label} ${formatPctValue(row.rate, 1)}`),
+                      datasets: [{
+                        data: attendanceDistribution.map((row) => row.rate),
+                        backgroundColor: attendanceDistribution.map((row) => row.color),
+                        borderColor: cc.surface,
+                        borderWidth: 2,
+                      }],
+                    }}
+                    options={radialOptions({ legend: true, cutout: '65%' })}
+                  />
+                </ChartFrame>
+              )}
             </SheetSection>
           </details>
       </div>
