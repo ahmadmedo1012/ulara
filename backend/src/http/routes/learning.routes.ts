@@ -2416,6 +2416,8 @@ router.get('/quality/curriculum', requireCapability('QUALITY_VIEW'), async (req,
       include: {
         departments: {
           include: {
+            // Count the full relation without hydrating beyond the bounded slice.
+            _count: { select: { courses: true } },
             courses: {
               take: 25,
               orderBy: { code: 'asc' },

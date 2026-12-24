@@ -175,6 +175,7 @@ interface FacultyTree {
   departments: Array<{
     id: string;
     name: string;
+    _count?: { courses: number };
     courses: Array<{
       id: string;
       name: string;
@@ -1609,8 +1610,40 @@ export function QualityEngagementPage() {
    Curriculum Review — completion heatmap
    ════════════════════════════════════════════════════════════════ */
 
-type CurriculumCourse = FacultyTree['departments'][number]['courses'][number];
+type CurriculumDepartment = FacultyTree['departments'][number];
+type CurriculumCourse = CurriculumDepartment['courses'][number];
 type CurriculumLevel = 'strong' | 'weak' | 'poor';
+
+// Match the bounded department slice in GET /quality/curriculum. Older
+// responses below the cap are complete; at the cap the total is unknown.
+const CURRICULUM_DEPARTMENT_LIMIT = 25;
+const CURRICULUM_TOTAL_UNKNOWN = 'الإجمالي غير متاح';
+type CurriculumCoverage = { shown: number; total: number | null };
+
+function departmentCoverage(department: CurriculumDepartment): CurriculumCoverage {
+  const shown = department.courses.length;
+  const count = department._count?.courses;
+  const total = typeof count === 'number' && Number.isSafeInteger(count) && count >= shown
+    ? count : shown < CURRICULUM_DEPARTMENT_LIMIT && count === undefined ? shown : null;
+  return { shown, total };
+}
+
+function sumCurriculumCoverage(items: CurriculumCoverage[]): CurriculumCoverage {
+  return items.reduce<CurriculumCoverage>((sum, item) => ({
+    shown: sum.shown + item.shown,
+    total: sum.total === null || item.total === null ? null : sum.total + item.total,
+  }), { shown: 0, total: 0 });
+}
+
+function curriculumCoverageNote({ shown, total }: CurriculumCoverage): string | undefined {
+  if (total === null) return `المعروض: ${formatNum(shown)} · ${CURRICULUM_TOTAL_UNKNOWN}`;
+  return total > shown ? `يُعرض ${formatNum(shown)} من ${formatNum(total)}` : undefined;
+}
+
+function curriculumCourseCount(coverage: CurriculumCoverage): string {
+  return curriculumCoverageNote(coverage)
+    ?? countAr(coverage.shown, ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً']);
+}
 
 /** Content-completion score per course (lectures/materials/concepts). */
 function courseCompletion(co: CurriculumCourse): number {
@@ -1700,14 +1733,23 @@ export function QualityCurriculumPage() {
     );
   }
 
-  // Real per-level counts across the whole tree (drives the pills).
+  const faculties = c.data.map((faculty) => ({
+    faculty,
+    coverage: sumCurriculumCoverage(faculty.departments.map(departmentCoverage)),
+  }));
+  const catalogue = sumCurriculumCoverage(faculties.map(({ coverage }) => coverage));
+  const coverageNote = curriculumCoverageNote(catalogue);
+  const partialCatalogue = coverageNote !== undefined;
+  const levelHint = (key: CurriculumLevel) => partialCatalogue ? 'ضمن المعروض' : LEVEL_LEGEND[key];
+
+  // Levels describe the displayed rows, never unreturned courses.
   const levelCounts: Record<CurriculumLevel, number> = { strong: 0, weak: 0, poor: 0 };
   for (const f of c.data) {
     for (const d of f.departments) {
       for (const co of d.courses) levelCounts[completionLevel(courseCompletion(co))] += 1;
     }
   }
-  const total = levelCounts.strong + levelCounts.weak + levelCounts.poor;
+  const shown = catalogue.shown;
 
   return (
     <div className="page qlt-curriculum">
@@ -1719,10 +1761,13 @@ export function QualityCurriculumPage() {
           the at-a-glance register, the pills highlight a level). */}
       <KpiBand
         items={[
-          { index: '01', caption: 'COURSES', label: 'إجمالي المقرّرات', value: total },
-          { index: '02', caption: 'COMPLETE', label: 'مقرّرات مكتملة المحتوى', value: levelCounts.strong, delta: LEVEL_LEGEND.strong },
-          { index: '03', caption: 'PARTIAL', label: 'مقرّرات جزئيّة', value: levelCounts.weak, delta: LEVEL_LEGEND.weak },
-          { index: '04', caption: 'BEHIND', label: 'مقرّرات متأخّرة', value: levelCounts.poor, deltaTone: levelCounts.poor > 0 ? 'warning' : undefined, delta: LEVEL_LEGEND.poor },
+          {
+            index: '01', caption: 'COURSES', label: catalogue.total === null ? 'المقرّرات المعروضة' : 'إجمالي المقرّرات',
+            value: catalogue.total ?? shown, delta: catalogue.total === null ? CURRICULUM_TOTAL_UNKNOWN : coverageNote,
+          },
+          { index: '02', caption: 'COMPLETE', label: 'مقرّرات مكتملة المحتوى', value: levelCounts.strong, delta: levelHint('strong') },
+          { index: '03', caption: 'PARTIAL', label: 'مقرّرات جزئيّة', value: levelCounts.weak, delta: levelHint('weak') },
+          { index: '04', caption: 'BEHIND', label: 'مقرّرات متأخّرة', value: levelCounts.poor, deltaTone: levelCounts.poor > 0 ? 'warning' : undefined, delta: levelHint('poor') },
         ]}
       />
 
@@ -1737,7 +1782,7 @@ export function QualityCurriculumPage() {
             onClick={() => setLevel('all')}
           >
             {LEVEL_LABEL.all}
-            <span className="filter-pill-count">{total}</span>
+            <span className="filter-pill-count">{shown}</span>
           </button>
           {(['strong', 'weak', 'poor'] as const).map((key) => (
             <button
@@ -1755,8 +1800,8 @@ export function QualityCurriculumPage() {
         </div>
         <p className="qlt-curriculum-status text-sm text-muted" role="status">
           {level === 'all'
-            ? 'اختر مستوىً لتمييز مقرّراته مع إبقاء الشجرة كاملة.'
-            : `المقرّرات المميّزة: ${formatNum(levelCounts[level])} من ${formatNum(total)}. تبقى كلّ المقرّرات ظاهرة.`}
+            ? (partialCatalogue ? 'اختر مستوىً لتمييزه ضمن المقرّرات المعروضة.' : 'اختر مستوىً لتمييز مقرّراته مع إبقاء الشجرة كاملة.')
+            : `المقرّرات المميّزة: ${formatNum(levelCounts[level])} من ${formatNum(shown)}. ${partialCatalogue ? 'تبقى كلّ المقرّرات المعروضة ظاهرة.' : 'تبقى كلّ المقرّرات ظاهرة.'}`}
         </p>
         <div className="heat-legend">
           {(['strong', 'weak', 'poor'] as const).map((key) => (
@@ -1774,16 +1819,17 @@ export function QualityCurriculumPage() {
           own rung inside the frame with its counted subtitle. */}
       <SheetSection index="02" caption="CURRICULUM TREE" title="شجرة المناهج" className="qlt-sec">
       <div className="flex-col gap-4">
-        {c.data.map((f) => (
+        {faculties.map(({ faculty: f, coverage }) => (
           <section key={f.id} aria-label={f.name}>
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 'var(--sp-3)', flexWrap: 'wrap', marginBlockEnd: 'var(--sp-2)' }}>
               <h3 className="section-title" style={{ margin: 0 }}>{f.name}</h3>
               <span className="text-xs text-muted">
-                {countAr(f.departments.length, ['قسم واحد', 'قسمان', 'أقسام', 'قسماً'])} · {countAr(f.departments.reduce((s, d) => s + d.courses.length, 0), ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'])}
+                {countAr(f.departments.length, ['قسم واحد', 'قسمان', 'أقسام', 'قسماً'])} · {curriculumCourseCount(coverage)}
               </span>
             </div>
             <div className="flex-col gap-4">
               {f.departments.map((d) => {
+                const deptCoverage = departmentCoverage(d);
                 const completions = d.courses.map((co) => courseCompletion(co));
                 const deptAvg = completions.length > 0
                   ? Math.round(completions.reduce((s, v) => s + v, 0) / completions.length)
@@ -1796,8 +1842,8 @@ export function QualityCurriculumPage() {
                     ) : (
                       <>
                         <div className="q-dept-stat">
-                          <span>{countAr(d.courses.length, ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'])}</span>
-                          <span>متوسط الاكتمال <bdi>{formatPctValue(deptAvg, 0)}</bdi></span>
+                          <span>{curriculumCourseCount(deptCoverage)}</span>
+                          <span>{deptCoverage.total === deptCoverage.shown ? 'متوسط الاكتمال' : 'متوسط اكتمال المعروض'} <bdi>{formatPctValue(deptAvg, 0)}</bdi></span>
                         </div>
                         {/* 4C-b: the heatmap retires for oversight ROWS —
                             identity leading (name + mono code), the honest
