@@ -340,8 +340,15 @@ async function installInstitutionalApi(page: Page, caps: string[]) {
     },
     {
       method: 'GET',
-      pattern: '**/api/v1/governance/councils/council-sci/meetings',
-      fulfill: (ctx) => statefulOk(ctx.route, MEETINGS),
+      pattern: '**/api/v1/governance/councils/council-sci/meetings?**',
+      fulfill: ({ route, url }) => {
+        expect(url.searchParams.get('page')).toBe('1');
+        expect(url.searchParams.get('limit')).toBe('20');
+        return statefulJson(route, 200, {
+          data: MEETINGS,
+          meta: { page: 1, limit: 20, total: MEETINGS.length, totalPages: 1 },
+        });
+      },
     },
     {
       method: 'GET',
