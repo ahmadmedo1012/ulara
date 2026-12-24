@@ -17,9 +17,8 @@
  *    roles with stable ids, and a visually-hidden live region announcing
  *    the Arabic result count once loading settles
  *  - Keyboard nav: ↑/↓ to move, Enter to open, Esc to close
- *  - "/" focuses the input from anywhere on the page — except on the
- *    ≤920px band where the pill is display:none: there the chord opens
- *    the command palette, the mobile search surface (4-A2 P1-3).
+ *  - "/" focuses the search pill when CSS displays it; otherwise it
+ *    opens the command palette (4-A2 P1-3).
  *    ⌘K/Ctrl+K opens the command palette shell-wide (AppShell owns the
  *    chord — wave 21-a wiring of 4-A2 P2-8).
  */
@@ -32,8 +31,9 @@ import { Icon } from '../Icon';
 import { EmojiIcon } from '../EmojiIcon';
 import { Illustration as MkIllustration } from '../illustrations/Illustration';
 import { api, unwrap } from '../../lib/api';
+import { withInstitutionScope } from '../../lib/queryClient';
 import { matchesQueryTokens, rankPaletteActions } from '../../lib/search';
-import { useAuthStore } from '../../stores/auth.store';
+import { useAuthStore, useInstitutionScope } from '../../stores/auth.store';
 import { useThemeStore, resolveTheme } from '../../stores/theme.store';
 import { gateCollegeAccent } from '../../lib/theme';
 import { useUiStore } from '../../stores/ui.store';
@@ -140,11 +140,13 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
      clearing the query disables the query outright, so `loading` can
      never stick. Cache freshness + the retry policy come from the
      shared client defaults; a failed fetch renders a retryable error
-     row, never a fake "no results". */
+     row, never a fake "no results". Institution-scoped hits must not
+     reuse another institution's cache entry when a refetch fails. */
+  const institutionScope = useInstitutionScope();
   const queryPending = query.trim() !== debounced;
   const enabled = debounced.length >= 2;
   const { data, isPending, isFetching, isError, refetch } = useQuery({
-    queryKey: ['search', 'global', debounced],
+    queryKey: withInstitutionScope(['search', 'global', debounced], institutionScope),
     enabled,
     queryFn: ({ signal }) =>
       unwrap<SearchResults>(
@@ -594,10 +596,11 @@ export function CommandPaletteBody({ onClose, onDrawerNavigate, onDrawerAction }
 
   // Identical query to GlobalSearch — the shared queryClient cache is
   // the dedupe layer between the two surfaces.
+  const institutionScope = useInstitutionScope();
   const queryPending = query.trim() !== debounced;
   const enabled = debounced.length >= 2;
   const { data, isPending, isFetching, isError, refetch } = useQuery({
-    queryKey: ['search', 'global', debounced],
+    queryKey: withInstitutionScope(['search', 'global', debounced], institutionScope),
     enabled,
     queryFn: ({ signal }) =>
       unwrap<SearchResults>(
