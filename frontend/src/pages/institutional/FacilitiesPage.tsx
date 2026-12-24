@@ -19,7 +19,7 @@ import { TablePaginationFooter } from '../admin/TablePaginationFooter';
 import { useInstitutionScope } from '../../stores/auth.store';
 import {
   useEquipment, useFacilities, useFacility, useMyCapabilities,
-  useOrgUnitTree, usePrograms, useReservations, useSafetyIncidents, useWorkOrders, useInstActions } from '../../hooks/institutional/queries';
+  useOrgUnitTree, useReservations, useSafetyIncidents, useWorkOrders, useInstActions } from '../../hooks/institutional/queries';
 import * as instApi from '../../lib/institutional/api';
 import {
   EQUIPMENT_CONDITION_LABELS, EQUIPMENT_STATUS_LABELS, FACILITY_STATUS_LABELS,
@@ -28,6 +28,7 @@ import {
 } from '../../lib/institutional/labels';
 import type { Equipment, Facility } from '../../lib/institutional/types';
 import { flattenUnits } from '../../lib/institutional/orgUnitOptions';
+import { EquipmentProgramDialog, type EquipmentProgramTarget } from './EquipmentProgramDialog';
 
 const FAC_UNIT: [string, string, string, string] = ['منشأة واحدة', 'منشأتان', 'منشآت', 'منشأة'];
 const EQ_UNIT: [string, string, string, string] = ['جهازًا واحدًا', 'جهازين', 'أجهزة', 'جهاز'];
@@ -271,10 +272,6 @@ export function InstitutionFacilityDetailPage() {
   const canManage = caps.data?.has('FACILITIES_MANAGE') ?? false;
 
   const facilityQuery = useFacility(id ?? null);
-  // Programs for the equipment↔program linkage (the PR handoff's
-  // documented follow-up: TVET equipment serves specific programs).
-  const programsQuery = usePrograms({ page: 1, limit: 100, status: 'ACTIVE' });
-
   const workOrderMutations = useInstActions(['work-orders'], {
     create: (i: Parameters<typeof instApi.createWorkOrder>[0]) => instApi.createWorkOrder(i),
   });
@@ -298,45 +295,21 @@ export function InstitutionFacilityDetailPage() {
   const [woOpen, setWoOpen] = useState(false);
   const [resOpen, setResOpen] = useState(false);
   const [incidentOpen, setIncidentOpen] = useState(false);
-  // Equipment↔program linkage: which equipment row, and which mode
-  // (link vs unlink — the DELETE takes the program id the caller
-  // selects; the list endpoint exposes programLinkCount only).
-  const [linkTarget, setLinkTarget] = useState<Equipment | null>(null);
-  const [linkMode, setLinkMode] = useState<'link' | 'unlink'>('link');
   const [busy, setBusy] = useState(false);
 
-  const programOptions = (programsQuery.data?.data ?? []).map((p) => ({
-    value: p.id, label: `${p.nameAr}${p.code ? ` (${p.code})` : ''}`,
-  }));
-
-  const linkFields: InstField[] = [
-    {
-      kind: 'select', name: 'programId', label: 'البرنامج', required: true,
-      options: programOptions,
-      hint: linkMode === 'link'
-        ? 'الربط يوثّق أن هذا الجهاز يخدم البرنامج المحدد (معايير التدريب العملي).'
-        : 'يفصل الجهاز عن البرنامج المحدد. اختر البرنامج الذي تعرفه مربوطًا (الخادم يرفض غير المربوط).',
-    },
-  ];
-
-  const submitLink = async (values: InstFormValues): Promise<string | void> => {
-    if (!linkTarget) return;
+  const submitLink = async (target: EquipmentProgramTarget, programId: string): Promise<string | void> => {
     setBusy(true);
     try {
-      if (linkMode === 'link') {
-        await equipmentProgramMutations.linkProgram({
-          equipmentId: linkTarget.id, programId: String(values.programId),
-        });
+      const input = { equipmentId: target.equipment.id, programId };
+      if (target.mode === 'link') {
+        await equipmentProgramMutations.linkProgram(input);
         toast.success('رُبط الجهاز بالبرنامج');
       } else {
-        await equipmentProgramMutations.unlinkProgram({
-          equipmentId: linkTarget.id, programId: String(values.programId),
-        });
+        await equipmentProgramMutations.unlinkProgram(input);
         toast.success('فُصل الجهاز عن البرنامج');
       }
-      setLinkTarget(null);
     } catch (err) {
-      return serverError(err, linkMode === 'link' ? 'تعذّر الربط.' : 'تعذّر الفصل.');
+      return serverError(err, target.mode === 'link' ? 'تعذّر الربط.' : 'تعذّر الفصل.');
     } finally {
       setBusy(false);
     }
@@ -477,7 +450,8 @@ export function InstitutionFacilityDetailPage() {
               facilityId={facility.id}
               canManage={canManage}
               busy={busy}
-              onSelect={(equipment, mode) => { setLinkMode(mode); setLinkTarget(equipment); }}
+              scope={scope}
+              onSave={submitLink}
             />
 
             <FacilityMaintenanceLedger
@@ -509,82 +483,80 @@ export function InstitutionFacilityDetailPage() {
       <InstFormDialog open={woOpen} title="أمر صيانة جديد" fields={woFields} submitLabel="إنشاء" busy={busy} onCancel={() => setWoOpen(false)} onSubmit={submitWo} />
       <InstFormDialog open={resOpen} title="طلب حجز المنشأة" description="أدخل التاريخ والوقت بتوقيت طرابلس." fields={RESERVATION_FIELDS} submitLabel="طلب" busy={busy} onCancel={() => setResOpen(false)} onSubmit={submitRes} />
       <InstFormDialog open={incidentOpen} title="تسجيل حادث/تفتيش سلامة" fields={incidentFields} submitLabel="تسجيل" busy={busy} onCancel={() => setIncidentOpen(false)} onSubmit={submitIncident} />
-
-      {/* Equipment↔program linkage (the documented follow-up). */}
-      <InstFormDialog
-        open={linkTarget !== null}
-        title={linkMode === 'link'
-          ? `ربط «${linkTarget?.nameAr ?? ''}» ببرنامج`
-          : `فصل «${linkTarget?.nameAr ?? ''}» عن برنامج`}
-        fields={linkFields}
-        submitLabel={linkMode === 'link' ? 'ربط' : 'فصل'}
-        busy={busy}
-        onCancel={() => setLinkTarget(null)}
-        onSubmit={submitLink}
-      />
     </PageFrame>
   );
 }
 
-function FacilityEquipmentLedger({ facilityId, canManage, busy, onSelect }: {
+function FacilityEquipmentLedger({ facilityId, canManage, busy, scope, onSave }: {
   facilityId: string;
   canManage: boolean;
   busy: boolean;
-  onSelect: (equipment: Equipment, mode: 'link' | 'unlink') => void;
+  scope: string | null;
+  onSave: (target: EquipmentProgramTarget, programId: string) => Promise<string | void>;
 }) {
+  const [target, setTarget] = useState<EquipmentProgramTarget>();
   const [{ page, previousMeta }, setWindow] = useState<HistoryWindow>({ page: 1 });
   const equipmentQuery = useEquipment({ facilityId, page, limit: 50 });
   const rows = equipmentQuery.data?.data ?? [];
   const meta = (equipmentQuery.isPlaceholderData ? undefined : equipmentQuery.data?.meta) ?? previousMeta;
   return (
-    <InstSection
-      index="02"
-      caption="EQUIPMENT"
-      title="أجهزة المنشأة"
-      description="جرد المنشأة. كل جهاز يوثّق البرامج التي يخدمها (معايير التدريب العملي)."
-    >
-      <InstStates
-        isLoading={equipmentQuery.isLoading || equipmentQuery.isPlaceholderData}
-        error={equipmentQuery.error}
-        isEmpty={rows.length === 0}
-        onRetry={() => { void equipmentQuery.refetch({ cancelRefetch: false }); }}
+    <>
+      <InstSection
+        index="02"
+        caption="EQUIPMENT"
+        title="أجهزة المنشأة"
+        description="جرد المنشأة. كل جهاز يوثّق البرامج التي يخدمها (معايير التدريب العملي)."
       >
-        <DetailList
-          items={rows.map((e) => ({
-            label: (
-              <span className="inst-actions">
-                {e.nameAr}
-                {typeof e.programLinkCount === 'number' && e.programLinkCount > 0 && (
-                  <EnumChip value="LINKED" labels={{ LINKED: `برامج: ${e.programLinkCount}` }} />
-                )}
-              </span>
-            ),
-            value: (
-              <span className="inst-actions">
-                <EnumChip value={e.status} labels={EQUIPMENT_STATUS_LABELS} />
-                <EnumChip value={e.condition} labels={EQUIPMENT_CONDITION_LABELS} />
-                {e.responsiblePerson && <span className="inst-tree-kind ulara-break">{e.responsiblePerson.fullNameAr}</span>}
-                {canManage && (
-                  <>
-                    <button type="button" className="btn ghost sm" disabled={busy} onClick={() => onSelect(e, 'link')}>ربط ببرنامج</button>
-                    <button type="button" className="btn ghost sm" disabled={busy} onClick={() => onSelect(e, 'unlink')}>فصل عن برنامج</button>
-                  </>
-                )}
-              </span>
-            ),
-          }))}
-        />
-      </InstStates>
-      {meta && meta.totalPages > 1 && (
-        <TablePaginationFooter
-          page={page}
-          totalPages={meta.totalPages}
-          total={meta.total}
-          unit={EQ_UNIT}
-          onPage={(next) => setWindow({ page: next, previousMeta: meta })}
-        />
-      )}
-    </InstSection>
+        <InstStates
+          isLoading={equipmentQuery.isLoading || equipmentQuery.isPlaceholderData}
+          error={equipmentQuery.error}
+          isEmpty={rows.length === 0}
+          onRetry={() => { void equipmentQuery.refetch({ cancelRefetch: false }); }}
+        >
+          <DetailList
+            items={rows.map((e) => ({
+              label: (
+                <span className="inst-actions">
+                  {e.nameAr}
+                  {typeof e.programLinkCount === 'number' && e.programLinkCount > 0 && (
+                    <EnumChip value="LINKED" labels={{ LINKED: `برامج: ${e.programLinkCount}` }} />
+                  )}
+                </span>
+              ),
+              value: (
+                <span className="inst-actions">
+                  <EnumChip value={e.status} labels={EQUIPMENT_STATUS_LABELS} />
+                  <EnumChip value={e.condition} labels={EQUIPMENT_CONDITION_LABELS} />
+                  {e.responsiblePerson && <span className="inst-tree-kind ulara-break">{e.responsiblePerson.fullNameAr}</span>}
+                  {canManage && (
+                    <>
+                      <button type="button" className="btn ghost sm" disabled={busy} onClick={() => setTarget({ equipment: e, mode: 'link' })}>ربط ببرنامج</button>
+                      <button type="button" className="btn ghost sm" disabled={busy} onClick={() => setTarget({ equipment: e, mode: 'unlink' })}>فصل عن برنامج</button>
+                    </>
+                  )}
+                </span>
+              ),
+            }))}
+          />
+        </InstStates>
+        {meta && meta.totalPages > 1 && (
+          <TablePaginationFooter
+            page={page}
+            totalPages={meta.totalPages}
+            total={meta.total}
+            unit={EQ_UNIT}
+            onPage={(next) => setWindow({ page: next, previousMeta: meta })}
+          />
+        )}
+      </InstSection>
+      <EquipmentProgramDialog
+        scope={scope}
+        target={canManage ? target : undefined}
+        busy={busy}
+        onClose={() => setTarget(undefined)}
+        onSave={onSave}
+      />
+    </>
   );
 }
 

@@ -197,6 +197,13 @@ describe('r352 institution-scoped paths (contract §2–§11)', () => {
     ]);
   });
 
+  it('sends the equipment program search, active filter, and page unchanged', async () => {
+    await instApi.listPrograms({ q: 'AUDIT-101', status: 'ACTIVE', page: 2, limit: 100 });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ method: 'get', url: '/academic/programs' });
+    expect(calls[0]!.params).toEqual({ q: 'AUDIT-101', status: 'ACTIVE', page: 2, limit: 100 });
+  });
+
   it('sends research output project search and paging without a register status', async () => {
     await instApi.listResearchProjects({ q: 'SERIES', page: 2, limit: 25 });
     expect(calls).toHaveLength(1);

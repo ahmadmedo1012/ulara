@@ -332,6 +332,13 @@ export function usePrograms(params: Record<string, unknown>) {
   return useInstList(['programs'], instApi.listPrograms, params);
 }
 
+/** Active program choices are loaded only for the open equipment dialog. */
+export function useEquipmentProgramOptions(page: number, search: string, open: boolean) {
+  return useInstList(['programs', 'equipment-options'], instApi.listPrograms, {
+    page, limit: 100, q: search || undefined, status: 'ACTIVE',
+  }, { enabled: open, checkScopeOnRefetch: true });
+}
+
 export function useProgram(id: ID | null) {
   return useInstItem(['programs', 'detail', id], () => instApi.getProgram(id!), id !== null);
 }

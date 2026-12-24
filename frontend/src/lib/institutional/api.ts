@@ -321,7 +321,7 @@ export const listTerms = () => getOne<AcademicTerm[]>('/academic/terms');
 export const createTerm = (input: { code: string; startsAt: string; endsAt?: string; isCurrent?: boolean }) =>
   post<AcademicTerm>('/academic/terms', input);
 
-type ProgramQuery = { kind?: string; status?: string; orgUnitId?: ID; page?: number; limit?: number };
+type ProgramQuery = { q?: string; kind?: string; status?: string; orgUnitId?: ID; page?: number; limit?: number };
 
 /* ── the generalized learner domain (r352 hardening §5) ────────── */
 
