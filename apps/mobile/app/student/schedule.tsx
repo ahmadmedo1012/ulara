@@ -28,7 +28,7 @@ import { T, MonoLabel } from "@/components/ui/text";
 import { Screen } from "@/components/ui/screen";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { DataList, makeRow } from "@/components/ui/data";
-import { EmptyState } from "@/components/ui/states";
+import { EmptyState, OfflineState } from "@/components/ui/states";
 import { AR_DAYS, dayName, latn } from "@/lib/format";
 import { humanizeError } from "@/lib/errors";
 import { haptics } from "@/haptics";
@@ -199,6 +199,16 @@ export default function ScheduleScreen() {
     if (id !== selected) haptics.selection();
     setSelected(id);
   };
+
+  // A paused first load has not established whether the student has a schedule.
+  if (feed.isPending && feed.isPaused) {
+    return (
+      <Screen scroll={false} padded={false}>
+        <StackHeader title="الجدول الأسبوعي" />
+        <OfflineState />
+      </Screen>
+    );
+  }
 
   const nothingAtAll = !feed.isLoading && !feed.isError && daysWithItems.length === 0;
 
