@@ -2544,16 +2544,6 @@ export function AssignmentsPage() {
   const [gradeTarget, setGradeTarget] = useState<GradeTarget | null>(null);
   const [creating, setCreating] = useState(false);
 
-  /* The queue group header carries the assignment's due date (VLM
-   * residue, re-measured valid): urgency context per group, from the
-   * same assignment rows the fallback ceiling lookup uses. */
-  const dueFor = useCallback((title: string, courseCode?: string) => {
-    const match = (q.data ?? []).find(
-      (a) => a.title === title && (!courseCode || a.course.code === courseCode),
-    );
-    return match?.dueAt;
-  }, [q.data]);
-
   const pending = useMemo(
     () => queueToPending(pendingQ.data ?? []),
     [pendingQ.data],
@@ -2693,7 +2683,6 @@ export function AssignmentsPage() {
         isError={pendingQ.isError}
         error={pendingQ.error}
         onRetry={() => pendingQ.refetch()}
-        dueFor={dueFor}
         onGrade={(target) => setGradeTarget(target)}
       />
 
@@ -2747,6 +2736,7 @@ interface GradeTarget {
   courseCode?: string;
   maxScore?: number;
   submittedAt: string;
+  dueAt: string;
   /** LATE submissions (the queue row's status) — drives the «متأخر» chip
    *  on the row. Never folded into assignmentTitle: groupPending keys
    *  by title. */
@@ -2773,6 +2763,7 @@ function queueToPending(rows: PendingSubmissionRow[]): GradeTarget[] {
     courseCode: r.assignment.offering.course.code,
     maxScore: r.assignment.maxScore,
     submittedAt: r.submittedAt,
+    dueAt: r.assignment.dueAt,
     late: r.status === 'LATE',
     textAnswer: r.textAnswer,
     fileUrl: r.fileUrl,
@@ -2795,21 +2786,21 @@ interface QueueGroup {
   rows: GradeTarget[];
 }
 
-function groupPending(pending: GradeTarget[], dueFor: (title: string, courseCode?: string) => string | undefined): QueueGroup[] {
+function groupPending(pending: GradeTarget[]): QueueGroup[] {
   const groups: QueueGroup[] = [];
   for (const p of pending) {
-    const key = `${p.assignmentTitle}·${p.courseCode ?? ''}`;
+    // The feed has no stable assignment ID. Separate rows by the assignment facts it does return.
+    const key = JSON.stringify([p.assignmentTitle, p.courseCode, p.dueAt, p.maxScore]);
     const existing = groups.find((g) => g.key === key);
     if (existing) {
       existing.rows.push(p);
-      existing.maxScore = existing.maxScore ?? p.maxScore;
     } else {
       groups.push({
         key,
         assignmentTitle: p.assignmentTitle,
         courseCode: p.courseCode,
         maxScore: p.maxScore,
-        dueAt: dueFor(p.assignmentTitle, p.courseCode),
+        dueAt: p.dueAt,
         rows: [p],
       });
     }
@@ -2823,7 +2814,6 @@ function NeedsReviewCard({
   isError,
   error,
   onRetry,
-  dueFor,
   onGrade,
 }: {
   pending: GradeTarget[];
@@ -2831,10 +2821,9 @@ function NeedsReviewCard({
   isError: boolean;
   error: unknown;
   onRetry: () => void;
-  dueFor: (title: string, courseCode?: string) => string | undefined;
   onGrade: (target: GradeTarget) => void;
 }) {
-  const groups = useMemo(() => groupPending(pending, dueFor), [pending, dueFor]);
+  const groups = useMemo(() => groupPending(pending), [pending]);
 
   /* R359 (A3 · W2-c) — the queue LEDGER columns. The old card was "a
    * half-built table" (the VLM verdict): orphaned تصحيح buttons,
