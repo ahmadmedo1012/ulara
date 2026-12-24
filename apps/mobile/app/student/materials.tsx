@@ -31,7 +31,7 @@ import { StackHeader } from "@/components/shell/AppTopBar";
 import { Badge } from "@/components/ui/surfaces";
 import { Button } from "@/components/ui/pressables";
 import { DataList, LedgerRow, makeRow } from "@/components/ui/data";
-import { EmptyState } from "@/components/ui/states";
+import { EmptyState, OfflineState } from "@/components/ui/states";
 import { FilterSheet } from "@/components/ui/sheet";
 import { haptics } from "@/haptics";
 import { humanizeError } from "@/lib/errors";
@@ -219,13 +219,15 @@ export default function MaterialsScreen() {
           onRetry={() => feed.refetch()}
           refetch={feed.refetch}
           isRefetching={feed.isRefetching}
-          emptySlot={
+          emptySlot={feed.isPending && feed.isPaused ? (
+            <OfflineState />
+          ) : (
             <EmptyState
               room="library"
               title="لا توجد ملفات"
               message="ستظهر هنا فور رفع موادّ في أيٍّ من مقرّراتك المسجَّلة."
             />
-          }
+          )}
           contentPadding={{ horizontal: 20, bottom: 24 }}
           extraData={{ course, type }}
         />
