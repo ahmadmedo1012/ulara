@@ -1437,7 +1437,14 @@ export function QualityEngagementPage() {
   // never as NaN (audit 0-e P2-39).
   const weeklyActive = d?.weeklyActive ?? [];
   const attendance = d?.attendance ?? { presentRate: 0, lateRate: 0, absentRate: 0, total: 0 };
-  const videos = d?.videos ?? { completionRate: 0, completedLectures: 0 };
+  const { completionRate: watchTimeRate, totalEvents: watchRecords, completedLectures: completedWatchRecords } = d.videos;
+  // Despite its wire name, completedLectures counts completed WatchEvent
+  // rows (one per student and lecture), not distinct lectures.
+  const hasWatchRecords = Number.isInteger(watchRecords) && watchRecords > 0;
+  // The API also returns zero when total duration is zero. A row count
+  // cannot distinguish that fallback from a measured watch-time zero.
+  const hasWatchTime = hasWatchRecords && Number.isFinite(watchTimeRate) && watchTimeRate > 0;
+  const completedWatchRecordRate = hasWatchRecords ? (completedWatchRecords / watchRecords) * 100 : null;
   const weeklyAvg = weeklyActive.length > 0
     ? Math.round(weeklyActive.reduce((a, b) => a + b, 0) / weeklyActive.length)
     : null;
@@ -1466,11 +1473,14 @@ export function QualityEngagementPage() {
           },
           {
             index: '02',
-            caption: 'COMPLETION',
-            label: 'إكمال المحاضرات',
-            value: Math.round(videos.completionRate),
-            unit: '٪',
-            delta: countAr(videos.completedLectures, ['محاضرة مكتملة', 'محاضرتان مكتملتان', 'محاضرات مكتملة', 'محاضرة مكتملة']),
+            caption: 'WATCH TIME',
+            label: 'نسبة مدة الفيديو المُشاهَدة',
+            value: hasWatchTime ? Math.round(watchTimeRate) : '—',
+            unit: hasWatchTime ? '٪' : undefined,
+            empty: !hasWatchTime,
+            delta: hasWatchRecords
+              ? countAr(completedWatchRecords, ['سجلّ مشاهدة مكتمل', 'سجلّا مشاهدة مكتملان', 'سجلات مشاهدة مكتملة', 'سجلّ مشاهدة مكتمل'])
+              : watchRecords === 0 ? 'لا سجلات مشاهدة' : 'عدد سجلات المشاهدة غير متاح',
             to: '/quality/courses?metric=completion',
           },
           {
@@ -1511,8 +1521,8 @@ export function QualityEngagementPage() {
         <SheetSection index="02" caption="VIEWING ANALYSIS" title="تحليل المشاهدة" className="qlt-sec">
           {/* 4C-b: the payload-derived bars as a calm ledger list. */}
           <div className="qlt-progress-list">
-            <ProgressBar value={d.videos.completionRate} label="معدل الإكمال" ariaLabel="معدل إكمال المحاضرات" color="var(--accent)" />
-            <ProgressBar value={(d.videos.completedLectures / Math.max(d.videos.totalLectures, 1)) * 100} label="نسبة المحاضرات المكتملة" ariaLabel="نسبة المحاضرات المكتملة" color="var(--success)" />
+            <ProgressBar value={hasWatchTime ? watchTimeRate : null} label="نسبة مدة الفيديو المُشاهَدة" color="var(--accent)" />
+            <ProgressBar value={completedWatchRecordRate} label="نسبة سجلات المشاهدة المكتملة" color="var(--success)" />
             <ProgressBar value={d.attendance.absentRate} label="نسبة الغياب" ariaLabel="نسبة الغياب" color="var(--danger)" />
           </div>
         </SheetSection>
