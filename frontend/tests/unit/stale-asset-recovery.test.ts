@@ -18,9 +18,13 @@ const css = () => new Response('body {}', { headers: { 'content-type': 'text/css
 const js = () => new Response('export {}', { headers: { 'content-type': 'application/javascript; charset=utf-8' } });
 const missing = () => new Response('not found', { status: 404 });
 
+function withUrl(response: Response, pathname: string) {
+  return Object.defineProperty(response, 'url', { value: origin + pathname });
+}
+
 type FetchEvent = { request: { method: string; mode: string; url: string }; respondWith: (response: Promise<Response>) => void };
 function worker(fetch: (req: { url: string }, init?: RequestInit) => Promise<Response>) {
-  const handlers = new Map<string, (event: FetchEvent) => void>();
+  const handlers = new Map<string, (event: FetchEvent | { waitUntil: (done: Promise<void>) => void }) => void>();
   const store = new Map<string, Map<string, Response>>();
   function cache(name: string) {
     if (!store.has(name)) store.set(name, new Map());
@@ -30,18 +34,35 @@ function worker(fetch: (req: { url: string }, init?: RequestInit) => Promise<Res
     return typeof req === 'string' ? req : new URL(req.url).pathname;
   }
   vm.runInNewContext(workerSource, {
-    self: { location: { origin }, addEventListener: (name: string, handler: (event: FetchEvent) => void) => handlers.set(name, handler) },
+    self: {
+      location: { origin },
+      clients: { claim: async () => {}, matchAll: async () => [] },
+      addEventListener: (name: string, handler: (event: FetchEvent | { waitUntil: (done: Promise<void>) => void }) => void) => handlers.set(name, handler),
+    },
     fetch,
     Response,
     URL,
-    caches: { open: async (name: string) => ({
-      match: async (req: string | { url: string }) => cache(name).get(key(req))?.clone(),
-      put: async (req: string | { url: string }, res: Response) => { cache(name).set(key(req), res); },
-      delete: async (req: string | { url: string }) => cache(name).delete(key(req)),
-    }) },
+    caches: {
+      keys: async () => [...store.keys()],
+      delete: async (name: string) => store.delete(name),
+      open: async (name: string) => ({
+        keys: async () => [...cache(name).keys()],
+        match: async (req: string | { url: string }) => {
+          const response = cache(name).get(key(req));
+          return response && Object.defineProperty(response.clone(), 'url', { value: response.url });
+        },
+        put: async (req: string | { url: string }, res: Response) => { cache(name).set(key(req), res); },
+        delete: async (req: string | { url: string }) => cache(name).delete(key(req)),
+      }),
+    },
   });
   return {
     cache,
+    activate() {
+      let done: Promise<void> | undefined;
+      handlers.get('activate')?.({ waitUntil: (result) => { done = result; } });
+      return done;
+    },
     request(path: string, mode = 'cors') {
       let result: Promise<Response> | undefined;
       handlers.get('fetch')?.({
@@ -100,5 +121,39 @@ describe('stale hashed assets after a release', () => {
     expect((await sw.request(nextJs))?.status).toBe(502);
     expect(sw.cache(assetCache).has(nextJs)).toBe(false);
     expect(fetch.mock.calls).toHaveLength(4);
+  });
+});
+
+describe('standalone offline document is not the app shell', () => {
+  const shellKey = '/__ulara_shell__';
+  const standalone = '/offline.html';
+  const staticCache = 'ulara-static-ulara-3';
+
+  it('serves a direct visit to the offline plate without replacing or deleting the warmed shell', async () => {
+    let online = true;
+    const sw = worker(async () => {
+      if (!online) throw new Error('offline');
+      return new Response('offline plate over the network', { headers: { 'content-type': 'text/html' } });
+    });
+    sw.cache(shellCache).set(shellKey, withUrl(html(), '/about'));
+    expect(await (await sw.request(`${standalone}?preview=1`, 'navigate'))?.text()).toBe('offline plate over the network');
+    expect(sw.cache(shellCache).get(shellKey)?.url).toBe(origin + '/about');
+    online = false;
+    expect(await (await sw.request('/about', 'navigate'))?.text()).toContain('<title>shell</title>');
+    await sw.activate();
+    expect(sw.cache(shellCache).get(shellKey)?.url).toBe(origin + '/about');
+  });
+
+  it('drops only the old clobbered shell on activate, then falls back to the precached plate', async () => {
+    const sw = worker(async () => { throw new Error('offline'); });
+    sw.cache(shellCache).set(shellKey, withUrl(html(), `${standalone}?preview=1`));
+    sw.cache(shellCache).set('/', withUrl(html(), '/'));
+    sw.cache(assetCache).set(nextJs, js());
+    sw.cache(staticCache).set(standalone, new Response('original precached offline plate'));
+    await sw.activate();
+    expect(sw.cache(shellCache).has(shellKey)).toBe(false);
+    expect(sw.cache(shellCache).has('/')).toBe(true);
+    expect(sw.cache(assetCache).has(nextJs)).toBe(true);
+    expect(await (await sw.request('/about', 'navigate'))?.text()).toBe('original precached offline plate');
   });
 });

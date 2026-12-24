@@ -37,6 +37,10 @@ const ASSET_CACHE = `ulara-assets-${VERSION}`;
 const SHELL_CACHE = `ulara-shell-${VERSION}`;
 const SHELL_KEY = '/__ulara_shell__';
 
+function isOfflineDocument(url) {
+  return url !== '' && new URL(url).pathname === '/offline.html';
+}
+
 /** Cap for the hashed-build-assets cache. A full build emits ~120
  *  chunk files; a visitor touches a fraction of them. 120 keeps a
  *  whole session's working set while bounding long-lived litter. */
@@ -100,6 +104,11 @@ self.addEventListener('activate', (event) => {
           await assets.delete(key);
         }
       }
+      // Old workers could store the standalone fallback under the shell
+      // key. Drop only that copy; keep a valid warmed shell and its assets.
+      const shell = await caches.open(SHELL_CACHE);
+      const cachedShell = await shell.match(SHELL_KEY);
+      if (cachedShell && isOfflineDocument(cachedShell.url)) await shell.delete(SHELL_KEY);
       await self.clients.claim();
       const clients = await self.clients.matchAll({ type: 'window' });
       for (const client of clients) client.postMessage({ type: 'CONTENTS_UPDATED', version: VERSION });
@@ -150,15 +159,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigations: network-first; every online hit refreshes the one shell
-  // entry, so an offline boot gets the CURRENT chunk graph. Offline order:
-  // the shell (the real app, per-screen error states) → the offline card.
+  // Navigations: network-first; an online app document refreshes the one
+  // shell entry. The standalone offline card must not replace that shell.
+  // Offline order: the cached app shell, then the standalone offline card.
   if (req.mode === 'navigate') {
     event.respondWith(
       (async () => {
         try {
           const res = await fetch(req);
-          if (res.ok && (res.headers.get('content-type') ?? '').includes('text/html')) {
+          if (res.ok && !isOfflineDocument(req.url) && !isOfflineDocument(res.url) &&
+              (res.headers.get('content-type') ?? '').includes('text/html')) {
             const shell = await caches.open(SHELL_CACHE);
             await shell.put(SHELL_KEY, res.clone());
           }
@@ -166,7 +176,7 @@ self.addEventListener('fetch', (event) => {
         } catch {
           const shell = await caches.open(SHELL_CACHE);
           const cached = await shell.match(SHELL_KEY);
-          if (cached) return cached;
+          if (cached && !isOfflineDocument(cached.url)) return cached;
           const cache = await caches.open(STATIC_CACHE);
           return (await cache.match('/offline.html')) ?? new Response('offline', { status: 503 });
         }

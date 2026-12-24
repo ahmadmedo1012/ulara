@@ -43,7 +43,7 @@ describe('r327 E2 — the honest pilot service worker contract', () => {
     expect(sw).toContain("new Response('offline', { status: 503 })");
   });
 
-  it('the shell cache is versioned, purged with the others, and refreshed on every online navigation', () => {
+  it('the shell cache is versioned, purged with the others, and refreshed by online app documents', () => {
     expect(sw).toContain('const SHELL_CACHE = `ulara-shell-${VERSION}`');
     expect(sw).toContain('const keep = new Set([STATIC_CACHE, ASSET_CACHE, SHELL_CACHE])');
     // only a real HTML document is ever stored as the shell — an API
