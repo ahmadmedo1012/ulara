@@ -175,13 +175,18 @@ async function bumpBadge(): Promise<void> {
   }
 }
 
-/** Clear the launcher badge — call when the inbox is fully read. */
-export async function clearPushBadge(): Promise<void> {
+/** Reconcile the launcher badge with a server-confirmed unread count. */
+export async function setPushBadgeCount(unread: number): Promise<void> {
   try {
-    await Notifications.setBadgeCountAsync(0);
+    await Notifications.setBadgeCountAsync(unread);
   } catch {
     /* best-effort */
   }
+}
+
+/** Clear the launcher badge — call when the inbox is fully read. */
+export function clearPushBadge(): Promise<void> {
+  return setPushBadgeCount(0);
 }
 
 /**

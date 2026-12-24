@@ -5,7 +5,8 @@ import * as hooks from "./useNotifications";
 import { useMarkRead, safeDeepLink } from "./useNotifications";
 
 const mockPatch = jest.fn();
-jest.mock("@/api/client", () => ({ get: jest.fn(), post: jest.fn(), del: jest.fn(), patch: (...a: unknown[]) => mockPatch(...a) }));
+jest.mock("@/api/client", () => ({ getPaged: jest.fn(), post: jest.fn(), del: jest.fn(),
+  patch: (...a: unknown[]) => mockPatch(...a), registerAuthBridge: jest.fn() }));
 jest.mock("@/lib/push", () => ({ clearPushBadge: jest.fn() }));
 const mockToastError = jest.fn();
 jest.mock("@/components/ui/toast", () => ({ toast: { error: (...a: unknown[]) => mockToastError(...a) } }));
