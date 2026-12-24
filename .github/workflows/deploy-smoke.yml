@@ -81,6 +81,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # Resolve the live short build ID to its full Git commit.
       - name: Health
         run: curl -sf --max-time 30 "$BASE/health" | tee /dev/stderr | grep -q '"ok":true'
       - name: The PUBLIC schema-drift probe (the r352 P2022 signal)
@@ -101,16 +103,8 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.ULARA_DB_URL }}
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/sql/deploy-smoke-schema.sql
-      - name: Live OpenAPI vs committed contract (no route may disappear)
-        run: |
-          # A missing public spec is an explicit skip, not a contract pass.
-          # Use fresh files and discard partial downloads; comparator errors
-          # and missing operations propagate out of the step.
-          specs=$(mktemp -d)
-          trap 'rm -rf "$specs"' EXIT
-          curl -sfL --max-time 30 "https://ulara.vercel.app/openapi.json" -o "$specs/root.json" || rm -f "$specs/root.json"
-          curl -sfL --max-time 30 "$BASE/openapi.json" -o "$specs/api.json" || rm -f "$specs/api.json"
-          python3 scripts/compare-live-openapi.py docs/api/openapi.json "$specs/root.json" "$specs/api.json"
+      - name: Live revision OpenAPI vs committed contract (required)
+        run: bash scripts/check-live-openapi.sh "$BASE" "$GITHUB_SHA"
 
   smoke-isolated:
     name: Authenticated journeys (isolated disposable environment — no production credentials)

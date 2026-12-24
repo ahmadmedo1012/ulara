@@ -58,7 +58,21 @@ const REPO_ROOT = path.resolve(BACKEND_ROOT, '..');
 const APP_TS = path.join(BACKEND_ROOT, 'src', 'app.ts');
 const ERRORS_TS = path.join(BACKEND_ROOT, 'src', 'lib', 'errors.ts');
 const SNAPSHOT_JSON = path.join(BACKEND_ROOT, 'tests', 'contract', 'snapshot.json');
-const OUT_JSON = path.join(REPO_ROOT, 'docs', 'api', 'openapi.json');
+const args = process.argv.slice(2);
+const releaseRevision = args[0] === '--release' ? args[1] : undefined;
+if (args.length && (args.length !== 2 || !releaseRevision || !/^[0-9a-f]{40}$/.test(releaseRevision))) {
+  throw new Error('usage: generate-openapi.ts [--release <40-character commit SHA>]');
+}
+const OUT_JSON = releaseRevision
+  ? path.join(REPO_ROOT, 'frontend', 'dist', 'assets', `openapi-${releaseRevision}.json`)
+  : path.join(REPO_ROOT, 'docs', 'api', 'openapi.json');
+
+// Keep the source mapping for schema annotations, but take the deployed
+// operation inventory from the compiled app and its compiled routers.
+function appModule(source: string): string {
+  if (!releaseRevision) return source;
+  return path.join(BACKEND_ROOT, 'dist', path.relative(path.join(BACKEND_ROOT, 'src'), source).replace(/\.ts$/, '.js'));
+}
 
 // ── Types ────────────────────────────────────────────────────────
 type JsonSchema = Record<string, unknown>;
@@ -485,7 +499,7 @@ async function main(): Promise<void> {
   for (const { spec, names, defaults } of importSpecs.values()) {
     if (!/routes\.js$|\/router\.js$/.test(spec)) continue; // middleware/lib imports
     const abs = path.join(BACKEND_ROOT, 'src', spec.endsWith('.js') ? `${spec.slice(0, -3)}.ts` : spec);
-    const url = pathToFileURL(abs).href;
+    const url = pathToFileURL(appModule(abs)).href;
     const mod = (await import(url)) as Record<string, unknown>;
     moduleExports.push({ file: abs, mod });
     for (const name of defaults) {
@@ -500,7 +514,7 @@ async function main(): Promise<void> {
   }
 
   // 2. Build the app and walk the real route table.
-  const { createApp } = (await import(pathToFileURL(path.join(BACKEND_ROOT, 'src', 'app.ts')).href)) as {
+  const { createApp } = (await import(pathToFileURL(appModule(APP_TS)).href)) as {
     createApp: () => { _router?: { stack: any[] }; router?: { stack: any[] } };
   };
   const app = createApp();
@@ -884,9 +898,10 @@ async function main(): Promise<void> {
         ...componentSchemas,
       },
     },
+    ...(releaseRevision ? { 'x-ulara-build-revision': releaseRevision } : {}),
     'x-generator': {
       tool: 'backend/scripts/generate-openapi.ts (hand-rolled: express-stack walk + zod-v3 walker)',
-      generatedAt: new Date().toISOString(),
+      ...(releaseRevision ? {} : { generatedAt: new Date().toISOString() }),
       operationCount: Object.values(paths).reduce((n, p) => n + Object.keys(p).length, 0),
       pathCount: Object.keys(paths).length,
       contractSnapshotCovered: snapshotCovered.length,
@@ -904,7 +919,7 @@ async function main(): Promise<void> {
   writeFileSync(OUT_JSON, `${JSON.stringify(doc, null, 2)}\n`, 'utf8');
 
   const opCount = (doc as any)['x-generator'].operationCount as number;
-  console.log(`✅ docs/api/openapi.json — ${opCount} operations across ${Object.keys(paths).length} paths`);
+  console.log(`✅ ${path.relative(REPO_ROOT, OUT_JSON)} — ${opCount} operations across ${Object.keys(paths).length} paths`);
   console.log(`   contract snapshot covered: ${snapshotCovered.length} operation(s)`);
   const warns = (doc as any)['x-generator'].warnings as string[];
   if (warns.length > 0) {

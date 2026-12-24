@@ -20,6 +20,14 @@
 #      silently produced nothing is a failure, not a success.
 set -euo pipefail
 
+release_sha=${VERCEL_GIT_COMMIT_SHA:-${GIT_SHA:-}}
+if [[ ${VERCEL_ENV:-} == production || -n $release_sha ]]; then
+  if [[ ! $release_sha =~ ^[0-9a-f]{40}$ ]]; then
+    echo '[vercel-build] a full commit SHA is required for the release contract' >&2
+    exit 1
+  fi
+fi
+
 if [ "${VERCEL_ENV:-}" = "production" ]; then
   echo "[vercel-build] production build — running migrations (migrate-deploy: direct candidates only + advisory lock)"
   npm --prefix backend run prisma:deploy
@@ -32,4 +40,10 @@ npm run build -w frontend
 npm run build -w backend
 
 node -e "if(!require('fs').existsSync('backend/dist/app.js')){console.error('[vercel-build] backend/dist/app.js missing — build produced no artifact');process.exit(1)}"
+if [[ -n $release_sha ]]; then
+  # Only compiled code, local schema sources and checked-in fixtures feed
+  # this generator. Do not pass production data, secrets or dotenv files.
+  env -i PATH="$PATH" NODE_ENV=production DOTENV_CONFIG_PATH=/dev/null \
+    ./node_modules/.bin/tsx backend/scripts/generate-openapi.ts --release "$release_sha"
+fi
 echo "[vercel-build] done"

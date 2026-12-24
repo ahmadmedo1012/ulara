@@ -12,7 +12,7 @@ COMPARATOR = Path(__file__).resolve().with_name("compare-live-openapi.py")
 OPERATION = {"responses": {"200": {"description": "OK"}}}
 
 def spec(paths):
-    return {"openapi": "3.1.0", "paths": paths}
+    return {"openapi": "3.1.0", "info": {"title": "Test API", "version": "1.0.0"}, "paths": paths}
 
 
 class CompareOpenAPITest(unittest.TestCase):
@@ -48,18 +48,40 @@ class CompareOpenAPITest(unittest.TestCase):
         self.assertEqual(0, result.returncode)
         self.assertIn("PASS:", result.stdout)
 
-    def test_html_and_non_spec_json_report_skip_not_pass(self):
+    def test_html_and_json_error_fail_closed(self):
         self.root.write_text("<html>SPA fallback</html>", encoding="utf-8")
-        self.put(self.api, {"error": "UNAUTHORIZED"})
+        self.put(self.api, {"error": {"code": "UNAUTHENTICATED"}})
         result = self.compare()
-        self.assertEqual(0, result.returncode)
-        self.assertIn("comparison skipped", result.stdout)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(f"Live spec file {self.root}: not UTF-8 JSON", result.stderr)
+        self.assertIn(f"Live spec file {self.api}: JSON is not an OpenAPI document", result.stderr)
+        self.assertIn("no usable live OpenAPI spec", result.stderr)
         self.assertNotIn("PASS:", result.stdout)
 
-    def test_missing_downloads_report_skip(self):
+    def test_missing_downloads_fail_closed(self):
         result = self.compare()
-        self.assertEqual(0, result.returncode)
-        self.assertIn("comparison skipped", result.stdout)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(f"Live spec file {self.root}: unavailable", result.stderr)
+        self.assertIn("no usable live OpenAPI spec", result.stderr)
+
+    def test_malformed_json_fails_closed(self):
+        self.root.write_text('{"openapi":', encoding="utf-8")
+        result = self.compare()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(f"Live spec file {self.root}: not UTF-8 JSON", result.stderr)
+        self.assertIn("no usable live OpenAPI spec", result.stderr)
+
+    def test_paths_without_version_cannot_pose_as_valid_spec(self):
+        self.put(self.root, {"paths": spec({})["paths"]})
+        result = self.compare()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("version marker", result.stderr)
+
+    def test_version_present_but_missing_info_is_malformed(self):
+        self.put(self.root, {"openapi": "3.1.0", "paths": {}})
+        result = self.compare()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("info.title and info.version", result.stderr)
 
     def test_valid_spec_missing_method_fails(self):
         self.put(self.root, spec({"/health": {"get": OPERATION}, "/items": {"get": OPERATION}}))

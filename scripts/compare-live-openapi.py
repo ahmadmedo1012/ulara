@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -10,7 +11,21 @@ HTTP_METHODS = {"get", "put", "post", "delete", "options", "head", "patch", "tra
 
 
 def operations(spec):
-    if not isinstance(spec, dict) or not isinstance(spec.get("paths"), dict):
+    # Check the document envelope, then compare operation presence. This
+    # is not a full OpenAPI schema validator.
+    if not isinstance(spec, dict):
+        raise ValueError("expected an OpenAPI document object")
+    version = spec.get("openapi")
+    openapi3 = isinstance(version, str) and re.fullmatch(r"3\.[0-9]+\.[0-9]+", version) and "swagger" not in spec
+    swagger2 = spec.get("swagger") == "2.0" and "openapi" not in spec
+    if not (openapi3 or swagger2):
+        raise ValueError("expected an OpenAPI 3.x or Swagger 2.0 version marker")
+    info = spec.get("info")
+    if not isinstance(info, dict) or not all(
+        isinstance(info.get(key), str) and info[key].strip() for key in ("title", "version")
+    ):
+        raise ValueError("expected nonempty OpenAPI info.title and info.version")
+    if not isinstance(spec.get("paths"), dict):
         raise ValueError("expected an OpenAPI paths object")
     result = set()
     for path, item in spec["paths"].items():
@@ -32,19 +47,29 @@ def operations(spec):
     return result
 
 
-def find_live(paths):
+def find_live(paths, expected_revision):
     for path in paths:
         try:
             spec = json.loads(path.read_text(encoding="utf-8"))
-        except (FileNotFoundError, UnicodeError, json.JSONDecodeError):
-            continue  # failed fetch, HTML, or an otherwise unusable response
+        except FileNotFoundError:
+            print(f"Live spec file {path}: unavailable", file=sys.stderr)
+            continue
+        except (UnicodeError, json.JSONDecodeError):
+            print(f"Live spec file {path}: not UTF-8 JSON", file=sys.stderr)
+            continue
         if isinstance(spec, dict) and {"paths", "openapi", "swagger"}.intersection(spec):
-            return operations(spec)  # a recognizable but broken spec must not pass
-    return None
-
+            try:
+                if expected_revision is not None and spec.get("x-ulara-build-revision") != expected_revision:
+                    raise ValueError("release contract revision does not match the verified live deployment")
+                return operations(spec)
+            except ValueError as exc:
+                raise ValueError(f"live spec file {path}: {exc}") from exc
+        print(f"Live spec file {path}: JSON is not an OpenAPI document", file=sys.stderr)
+    raise ValueError("no usable live OpenAPI spec; the required comparison did not run")
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--expect-revision", help="require the artifact to declare this verified commit")
     parser.add_argument("committed", type=Path)
     parser.add_argument("live", nargs="+", type=Path)
     args = parser.parse_args()
@@ -52,14 +77,10 @@ def main():
         expected = operations(json.loads(args.committed.read_text(encoding="utf-8")))
         if not expected:
             raise ValueError("committed contract has no operations")
-        live = find_live(args.live)
+        live = find_live(args.live, args.expect_revision)
     except (OSError, UnicodeError, ValueError) as exc:
         print(f"FAIL: OpenAPI comparison could not complete: {exc}", file=sys.stderr)
         return 1
-
-    if live is None:
-        print("::notice title=Live OpenAPI comparison skipped::No usable live OpenAPI spec; committed contract tests are separate.")
-        return 0
 
     missing = sorted(expected - live)
     print(f"Live operations: {len(live)}; committed operations: {len(expected)}")

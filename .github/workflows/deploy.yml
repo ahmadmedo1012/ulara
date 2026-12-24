@@ -26,6 +26,8 @@ on:
       - 'api/**'
       - 'shared/**'
       - 'vercel.json'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/deploy.yml'
       # r380: Vercel's free plan caps deployments per day (100). Changes
       # that cannot alter the shipped web/API bundle do not deploy:
@@ -37,6 +39,12 @@ on:
       - '!frontend/vitest.config.ts'
       - '!backend/vitest*.config.ts'
       - '!**/*.md'
+      # Release-contract build inputs ship even though most tools/tests do not.
+      - '.vercelignore'
+      - 'scripts/deploy-input-diff.sh'
+      - 'scripts/vercel-build.sh'
+      - 'backend/scripts/generate-openapi.ts'
+      - 'backend/tests/contract/snapshot.json'
   workflow_dispatch:
 
 permissions:
@@ -85,7 +93,7 @@ jobs:
           LIVE=$(curl -sf --max-time 20 https://ulara.vercel.app/api/v1/status | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["buildId"])' 2>/dev/null || echo "")
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "deploy=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ -n "$LIVE" ] && git cat-file -e "$LIVE^{commit}" 2>/dev/null; then
-            if git diff --quiet "$LIVE" HEAD -- backend frontend api shared vercel.json ':!frontend/tests' ':!backend/tests' ':!backend/scripts' ':!frontend/playwright.config.ts' ':!frontend/vitest.config.ts' ':!backend/vitest*.config.ts' ':!*.md'; then
+            if bash scripts/deploy-input-diff.sh "$LIVE" HEAD; then
               echo "::notice::live build $LIVE already serves every shipped file at HEAD; deploy skipped"
               echo "deploy=false" >> "$GITHUB_OUTPUT"; exit 0
             fi
