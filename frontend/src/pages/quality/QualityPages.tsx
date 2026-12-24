@@ -31,7 +31,7 @@ import { ErrorState, EmptyState, ChartSkeleton, ListSkeleton, TableSkeleton, Ske
 import { useCompactRosterBand } from '../admin/AdminPages'; // R341 deadcode reconciliation — one definition (see the Professor Evaluation note)
 import { Icon } from '../../components/Icon';
 import { api, unwrap } from '../../lib/api';
-import { formatRelativeArShort, WEEKDAY_NAMES_AR, countAr } from '../../lib/format';
+import { formatRelativeArShort, countAr } from '../../lib/format';
 import '../../styles/training.css'; // .filter-pill family (D11 css split, 12-15)
 import '../../styles/quality/rosters.css';
 import { bidiProse, formatDate, formatNum, formatPctValue } from '../../utils/numbers';
@@ -535,6 +535,11 @@ export function QualityDashboardPage() {
   // module-level `const chartOpts = cartesianOptions()` froze at import time.
   const cc = chartColors();
   const opts = cartesianOptions();
+  // Engagement returns ordered samples, not weekday names or dates.
+  const weeklyValues = e.weeklyActive ?? [];
+  const weeklyReadings = weeklyValues.map((value, i) => ({ label: formatNum(i + 1), value }));
+  const weeklyStatus = weeklyActivityStatus(e);
+  const weeklyTitle = 'عدد الطلاب النشطين يوميًا دون تكرار';
 
   const attendance = e?.attendance ?? { presentRate: 0, lateRate: 0, absentRate: 0, total: 0 };
   // Use one overview snapshot for the distribution. Engagement rates keep
@@ -672,43 +677,55 @@ export function QualityDashboardPage() {
               disclosure still opens in place from its summary. */}
           <details className="dash-disclosure">
             <summary>النشاط الأسبوعي</summary>
-            <SheetSection index="03" caption="النشاط" title="النشاط الأسبوعي" className="qlt-sec">
-              <ChartFrame
-                ariaLabel={`مخطط خطّي للنشاط الأسبوعي. جلسات نشطة يومياً${e.weeklyActiveEstimated ? ' (منحنى تقديري)' : ''}`}
-                summary={
-                  e.weeklyActive.length > 0
-                    ? `الذروة ${countAr(Math.max(...e.weeklyActive), ['جلسة واحدة', 'جلستان', 'جلسات', 'جلسة'])}`
-                    : 'لا بيانات نشاط لهذا الأسبوع.'
-                }
-                table={{
-                  caption: 'النشاط الأسبوعي. جلسات نشطة يومياً',
-                  columns: ['اليوم', 'جلسات'],
-                  rows: WEEKDAY_NAMES_AR.map((day, i) => [day, e.weeklyActive[i] ?? 0]),
-                }}
-                height={220}
-              >
-                <Line
-                  key={themeKey}
-                  aria-hidden="true"
-                  data={{
-                    labels: WEEKDAY_NAMES_AR,
-                    datasets: [{
-                      label: 'مستخدم نشط',
-                      data: e.weeklyActive,
-                      borderColor: cc.accent,
-                      backgroundColor: `color-mix(in srgb, ${cc.accent} 12%, transparent)`,
-                      tension: 0.4,
-                      fill: true,
-                      borderWidth: 2,
-                      pointRadius: 3,
-                      pointHoverRadius: 5,
-                      pointBackgroundColor: cc.accent,
-                      ...(e.weeklyActiveEstimated ? { showLine: false, fill: false, pointRadius: 5, pointHoverRadius: 7 } : {}),
-                    }],
-                  }}
-                  options={opts as unknown as never}
-                />
-              </ChartFrame>
+            <SheetSection index="03" caption="النشاط" title="النشاط الأسبوعي" className="qlt-sec"
+              aside={weeklyValues.length > 0 ? <span className="text-sm text-muted">{weeklyStatus}</span> : undefined}
+            >
+              {weeklyValues.length === 0 ? (
+                <p className="text-sm text-muted">لا بيانات نشاط لهذا الأسبوع.</p>
+              ) : (
+                <>
+                  <p className="text-sm text-muted">{weeklyTitle} · القراءات من الأقدم إلى الأحدث.</p>
+                  <ChartFrame
+                    ariaLabel={`${weeklyTitle} · ${weeklyStatus}`}
+                    summary={`الذروة: ${countAr(Math.max(...weeklyValues), ['طالب واحد', 'طالبان', 'طلاب', 'طالبًا'])}. القراءات من الأقدم إلى الأحدث.`}
+                    table={{
+                      caption: `${weeklyTitle} · ${weeklyStatus}`,
+                      columns: ['القراءة', 'الطلاب النشطون'],
+                      rows: weeklyReadings.map(({ label, value }) => [label, formatNum(value)]),
+                    }}
+                    height={220}
+                  >
+                    <Line
+                      key={themeKey}
+                      aria-hidden="true"
+                      data={{
+                        labels: weeklyReadings.map(({ label }) => label),
+                        datasets: [{
+                          label: 'الطلاب النشطون',
+                          data: weeklyValues,
+                          borderColor: cc.accent,
+                          backgroundColor: `color-mix(in srgb, ${cc.accent} 12%, transparent)`,
+                          tension: 0.4,
+                          fill: true,
+                          borderWidth: 2,
+                          pointRadius: 3,
+                          pointHoverRadius: 5,
+                          pointBackgroundColor: cc.accent,
+                          ...(e.weeklyActiveEstimated ? { showLine: false, fill: false, pointRadius: 5, pointHoverRadius: 7 } : {}),
+                        }],
+                      }}
+                      options={{
+                        ...opts,
+                        scales: {
+                          ...opts.scales,
+                          x: { ...opts.scales?.x, reverse: true },
+                          y: { ...opts.scales?.y, reverse: false },
+                        },
+                      } as ChartOptions<'line'>}
+                    />
+                  </ChartFrame>
+                </>
+              )}
             </SheetSection>
           </details>
 
