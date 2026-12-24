@@ -1,0 +1,95 @@
+"""Credential-free guest HTTP probes against exact owned runner loopback ports."""
+import http.server
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import threading
+import time
+
+TARGETS = ((4000, '/api/v1/status'), (4001, '/status'))
+
+
+def canary(marker, ready):
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def do_GET(self):
+            expected = dict(TARGETS)[self.server.server_port]
+            if self.path != expected:
+                self.send_error(404)
+                return
+            body = f'{marker}:{self.server.server_port}'.encode()
+            self.send_response(200)
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    servers = [http.server.ThreadingHTTPServer(('127.0.0.1', port), Handler) for port, _ in TARGETS]
+    for server in servers:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+    Path(ready).touch(exist_ok=False)
+    while True:
+        time.sleep(30)
+
+
+def http_body(raw):
+    headers, sep, body = raw.partition(b'\r\n\r\n')
+    if not sep or not re.match(rb'^HTTP/1\.[01] 200(?: |\r\n)', headers):
+        raise RuntimeError('guest did not receive HTTP 200')
+    transfer = re.search(rb'^Transfer-Encoding:\s*([a-zA-Z-]+)\s*$', headers, re.M | re.I)
+    if transfer:
+        raise RuntimeError('unexpected canary transfer encoding')
+    length = re.findall(rb'^Content-Length:\s*(\d+)\s*$', headers, re.M | re.I)
+    if len(length) != 1 or int(length[0]) != len(body) or not body:
+        raise RuntimeError('guest received an incomplete HTTP body')
+    return body
+
+
+def guest_http(adb, port, path):
+    # Fixed owned destinations; HTTP/1.0 asks Node and Express to close cleanly.
+    if (port, path) not in TARGETS:
+        raise RuntimeError('not an owned guest transport target')
+    request = (f"printf 'GET {path} HTTP/1.0\\r\\nHost: 10.0.2.2\\r\\nConnection: close\\r\\n\\r\\n' "
+               f"| toybox nc -w 5 10.0.2.2 {port}")
+    run = subprocess.run([adb, '-s', 'emulator-5554', 'exec-out', request],
+                         capture_output=True, timeout=12, check=False)
+    if run.returncode:
+        raise RuntimeError('guest request failed')
+    return http_body(run.stdout)
+
+
+def verify(mode, marker=''):
+    adb = str(Path(os.environ['ANDROID_HOME']) / 'platform-tools/adb')
+    for port, path in TARGETS:
+        body = guest_http(adb, port, path)
+        if mode == 'guest-canary':
+            good = body == f'{marker}:{port}'.encode()
+        elif port == 4000:
+            data = json.loads(body)['data']
+            good = (data.get('ok') is True and data.get('db', {}).get('ok') is True and
+                    data.get('storageDriver') == 'local' and data.get('aiMode') == 'local' and data.get('mailProvider') == 'none')
+        else:
+            good = body == b'ready'
+        if not good:
+            raise RuntimeError('guest response did not match its expected local service')
+    print(json.dumps({'mode': mode, 'device': 'emulator-5554', 'backendLoopback': True, 'mediaLoopback': True,
+                      'guestAddress': '10.0.2.2', 'credentialsUsed': False}))
+
+
+if __name__ == '__main__':
+    try:
+        if len(sys.argv) == 4 and sys.argv[1] == 'serve' and re.fullmatch('[0-9a-f]{32}', sys.argv[2]):
+            canary(sys.argv[2], sys.argv[3])
+        elif len(sys.argv) == 3 and sys.argv[1] == 'guest-canary' and re.fullmatch('[0-9a-f]{32}', sys.argv[2]):
+            verify(sys.argv[1], sys.argv[2])
+        elif sys.argv[1:] == ['guest-services']:
+            verify('guest-services')
+        else:
+            raise RuntimeError('invalid credential-free transport mode')
+    except Exception as error:
+        print(f'Credential-free transport failed ({type(error).__name__})', file=sys.stderr)
+        raise SystemExit(1) from None

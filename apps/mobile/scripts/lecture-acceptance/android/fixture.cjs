@@ -49,7 +49,7 @@ async function main() {
   } finally { await pg.end(); }
 
   const server = http.createServer((req, res) => {
-    if (req.url === '/status' && req.method === 'GET') return res.writeHead(200).end('ready');
+    if (req.url === '/status' && req.method === 'GET') return res.writeHead(200, { 'Content-Length': 5 }).end('ready');
     if (req.url !== MEDIA || !['GET', 'HEAD'].includes(req.method)) return res.writeHead(404).end();
     const range = parseRange(req.headers.range, bytes.length);
     if (!range) return res.writeHead(416, { 'Content-Range': `bytes */${bytes.length}` }).end();
