@@ -41,6 +41,9 @@ export function InstitutionCouncilsPage() {
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const councilsQuery = useCouncils({ type: type || undefined, status: status || undefined, page, limit: 20 });
+  // A prior page can remain cached while the new filters or page load.
+  const councilsData = councilsQuery.isPlaceholderData || councilsQuery.isError ? undefined : councilsQuery.data;
+  const councilsLoading = councilsQuery.isLoading || councilsQuery.isPlaceholderData;
   const treeQuery = useOrgUnitTree();
   const [formOpen, setFormOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -197,15 +200,15 @@ export function InstitutionCouncilsPage() {
               index: '01',
               caption: 'COUNCILS',
               label: 'المجالس واللجان (الاستعلام الحالي)',
-              value: councilsQuery.data?.meta.total ?? 0,
-              empty: councilsQuery.data == null,
+              value: councilsData?.meta.total ?? 0,
+              empty: councilsData == null,
             },
             {
               index: '02',
               caption: 'RESULTS',
               label: 'نتائج الصفحة الحاليّة',
-              value: councilsQuery.data?.data.length ?? 0,
-              empty: councilsQuery.data == null,
+              value: councilsData?.data.length ?? 0,
+              empty: councilsData == null,
             },
             {
               index: '03',
@@ -243,22 +246,22 @@ export function InstitutionCouncilsPage() {
         <InstStates
           isLoading={false}
           error={councilsQuery.error}
-          isEmpty={!councilsQuery.isLoading && (councilsQuery.data?.data ?? []).length === 0}
+          isEmpty={!councilsLoading && (councilsData?.data ?? []).length === 0}
         >
           <DataSheet
             caption="سجلّ المجالس واللجان"
             columns={columns}
-            rows={councilsQuery.data?.data ?? []}
+            rows={councilsData?.data ?? []}
             rowTone={(c) => rowToneFromStatus(c.status)}
-            loading={councilsQuery.isLoading}
+            loading={councilsLoading}
           />
         </InstStates>
-        {councilsQuery.data && councilsQuery.data.meta.totalPages > 1 && (
+        {councilsData && councilsData.meta.totalPages > 1 && (
           <div className="sg-pad-in">
             <TablePaginationFooter
-              page={councilsQuery.data.meta.page}
-              totalPages={councilsQuery.data.meta.totalPages}
-              total={councilsQuery.data.meta.total}
+              page={councilsData.meta.page}
+              totalPages={councilsData.meta.totalPages}
+              total={councilsData.meta.total}
               unit={COUNCIL_UNIT}
               onPage={setPage}
             />
