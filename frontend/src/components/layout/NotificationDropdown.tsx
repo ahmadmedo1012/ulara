@@ -241,6 +241,16 @@ function NotificationPanelContent({
 }) {
   const listQ = useNotifications();
   const items = (listQ.data ?? []).slice(0, 6);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const listRetryRef = useRef<HTMLButtonElement | null>(null);
+  const setListRetryRef = useCallback((button: HTMLButtonElement | null) => {
+    // A successful refetch removes Retry. Hand focus to the stable control
+    // before removal, but only if Retry still owns it.
+    if (!button && listRetryRef.current === document.activeElement) {
+      closeButtonRef.current?.focus({ preventScroll: true });
+    }
+    listRetryRef.current = button;
+  }, []);
   const markRead = useMarkNotifRead();
   // 15-d P1-2: one bulk POST /notifications/read-all covers EVERY
   // unread row (the per-item path below only ever reaches the 6
@@ -280,6 +290,7 @@ function NotificationPanelContent({
         <button
           type="button"
           className="notif-panel-close"
+          ref={closeButtonRef}
           onClick={onClose}
           aria-label="إغلاق"
         >
@@ -315,7 +326,7 @@ function NotificationPanelContent({
         <div className="notif-empty" role="alert">
           <div className="notif-empty-icon"><Icon icon={AlertTriangle} size={20} /></div>
           <p className="notif-empty-text">تعذّر تحميل الإشعارات</p>
-          <button type="button" className="btn ghost sm" onClick={() => void listQ.refetch()}>
+          <button ref={setListRetryRef} type="button" className="btn ghost sm" onClick={() => void listQ.refetch()}>
             <Icon icon={RefreshCw} size={16} />
             <span>إعادة المحاولة</span>
           </button>
