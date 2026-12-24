@@ -1,4 +1,4 @@
-import { useMemo, useState, type FocusEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type FocusEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CalendarDays, ChevronLeft, ChevronRight, ListTree, LayoutGrid, Columns3,
@@ -21,6 +21,8 @@ import {
   monthGrid,
   monthTitleAr,
   tripoliToday,
+  tripoliDayKey,
+  tripoliTime,
   civilKeyOf,
   civilDayParts,
   classEventsFromSchedule,
@@ -153,19 +155,57 @@ export function visibleEventsByKind(
   return kind === 'all' ? [...events] : events.filter((ev) => ev.kind === kind);
 }
 
-/** The nearest upcoming event at/after `fromKey` (day-bucketed;
- * timed events sort before untimed ones within the day). Null when
- * the 30-day horizon holds nothing. */
+const UPCOMING_HORIZON_DAYS = 30;
+
+/** A wall-clock minute in Tripoli, independent of the date being browsed. */
 export function nextUpcomingEvent(
   events: readonly CalendarEvent[],
-  fromKey: string,
+  now: Date,
 ): CalendarEvent | null {
-  const sorted = [...events]
-    .filter((ev) => ev.dayKey >= fromKey)
-    .sort((a, b) => (a.dayKey === b.dayKey
-      ? (a.time ?? '').localeCompare(b.time ?? '')
-      : a.dayKey < b.dayKey ? -1 : 1));
-  return sorted[0] ?? null;
+  const today = tripoliDayKey(now);
+  const minute = tripoliTime(now);
+  const horizon = shiftDayKey(today, UPCOMING_HORIZON_DAYS);
+  return events
+    .filter((ev) => ev.dayKey >= today && ev.dayKey <= horizon
+      && (ev.dayKey !== today || ev.time === null || ev.time >= minute))
+    .sort((a, b) => {
+      const dayOrder = a.dayKey.localeCompare(b.dayKey);
+      if (dayOrder !== 0) return dayOrder;
+      if (a.time === null) return b.time === null ? 0 : 1;
+      return b.time === null ? -1 : a.time.localeCompare(b.time);
+    })[0] ?? null;
+}
+
+/** Expand recurring commitments across the actual next window, not the viewport month. */
+function upcomingScheduleCells(today: string): CalendarCell[] {
+  const parts = civilDayParts(today);
+  if (!parts) return [];
+  const start = Date.UTC(parts.year, parts.month, parts.day, 12);
+  return Array.from({ length: UPCOMING_HORIZON_DAYS + 1 }, (_, i) => {
+    const date = new Date(start + i * 86_400_000);
+    const key = date.toISOString().slice(0, 10);
+    return { key, dow: date.getUTCDay(), day: date.getUTCDate(), inMonth: true };
+  });
+}
+
+function useUpcomingClock() {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    let timer: number | undefined;
+    const tick = () => {
+      const instant = Date.now();
+      setNow(instant);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(tick, 60_000 - instant % 60_000);
+    };
+    tick();
+    window.addEventListener('focus', tick);
+    return () => {
+      window.removeEventListener('focus', tick);
+      window.clearTimeout(timer);
+    };
+  }, []);
+  return now;
 }
 
 /** «الأربعاء · 14 يناير» for a selected civil day key. */
@@ -255,6 +295,8 @@ export default function StudentCalendarPage() {
   /* r425 FS5 — the legend filter (month view): null = كل الأنواع. */
   const [kindFilter, setKindFilter] = useState<CalendarEventKind | 'all'>('all');
   const [weekAnchor, setWeekAnchor] = useState(todayKey);
+  const upcomingNow = useUpcomingClock();
+  const upcomingToday = tripoliDayKey(new Date(upcomingNow));
 
   const cells = useMemo<CalendarCell[]>(() => monthGrid(view.year, view.month), [view]);
   /* r405 W1 — the displayed week's seven columns (the selected day's
@@ -262,21 +304,15 @@ export default function StudentCalendarPage() {
   const weekCells = useMemo(() => weekCellsOf(weekAnchor), [weekAnchor]);
   const weekTitle = useMemo(() => weekTitleAr(weekCells), [weekCells]);
 
-  // The four sources, merged per audience-calendar day. The schedule
-  // expansion is grid-scoped (recurring); the dated/exam sources are
-  // bucketed wherever their instants land — cells outside the visible
-  // month simply never render them.
-  const events = useMemo<CalendarEvent[]>(() => {
-    if (!enrollments.data || !dash.data || !exams.data) return [];
+  const scheduleSources = useMemo(() => (enrollments.data ?? []).map((e) => ({
+    offeringId: e.offering.id,
+    courseName: e.offering.course.name,
+    slots: e.offering.schedule,
+  })), [enrollments.data]);
+
+  const datedCommitments = useMemo<CalendarEvent[]>(() => {
+    if (!dash.data || !exams.data) return [];
     return [
-      ...classEventsFromSchedule(
-        enrollments.data.map((e) => ({
-          offeringId: e.offering.id,
-          courseName: e.offering.course.name,
-          slots: e.offering.schedule,
-        })),
-        cells,
-      ),
       ...datedEvents(
         (dash.data?.agenda?.assignments ?? []).map((a) => ({
           id: a.id,
@@ -304,7 +340,15 @@ export default function StudentCalendarPage() {
         'live',
       ),
     ];
-  }, [cells, enrollments.data, dash.data, exams.data]);
+  }, [dash.data, exams.data]);
+
+  // Month/week/agenda keep their existing browsable footprint and history.
+  const events = useMemo(() => [
+    ...classEventsFromSchedule(scheduleSources, cells), ...datedCommitments,
+  ], [scheduleSources, cells, datedCommitments]);
+  const upcomingCommitments = useMemo(() => [
+    ...classEventsFromSchedule(scheduleSources, upcomingScheduleCells(upcomingToday)), ...datedCommitments,
+  ], [scheduleSources, datedCommitments, upcomingToday]);
 
   const byDay = useMemo(() => eventsByDay(events), [events]);
   /* r405 W1 — the week + agenda derivations (the same events, grouped
@@ -479,7 +523,7 @@ export default function StudentCalendarPage() {
   /* r425 FS5 — the day detail narrows to the legend's chosen kind
    * (dots stay unfiltered: they name the day's contents honestly). */
   const filteredSelectedEvents = visibleEventsByKind(selectedEvents, kindFilter);
-  const nextEvent = nextUpcomingEvent(events, todayKey);
+  const nextEvent = nextUpcomingEvent(upcomingCommitments, new Date(upcomingNow));
 
   /* r405 W1 — the mode switcher row: the tablist (three views) + the
    * view controls docked directly onto the calendar sheet. */
@@ -556,14 +600,13 @@ export default function StudentCalendarPage() {
 
       {/* r425 FS5 — «التالي»: the nearest upcoming commitment as one
           calm link row (Google Calendar's next-event read). Honest
-          absence when the horizon holds nothing (agendaDays already
-          computed the 30-day window above). Tapping lands on the
+          absence when the independent current window holds nothing. Tapping lands on the
           event's own page (ev.to), never a dead chip. */}
       {nextEvent && (
         <Link to={nextEvent.to} className="cal-next-strip" aria-label={`الحدث التالي: ${nextEvent.title}`}>
           <span className="cal-next-eyebrow">التالي</span>
           <span className="cal-next-when">
-            {nextEvent.dayKey === todayKey ? 'اليوم' : selectedDayLabel(nextEvent.dayKey)}
+            {nextEvent.dayKey === upcomingToday ? 'اليوم' : selectedDayLabel(nextEvent.dayKey)}
             {nextEvent.time ? <> · <bdi>{nextEvent.time}</bdi></> : null}
           </span>
           <span className="cal-next-title">{nextEvent.title}</span>

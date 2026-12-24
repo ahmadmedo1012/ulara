@@ -7,7 +7,7 @@ for (const themeSeed of ['light', 'dark'] as const) {
 
     test('the real commitment and month navigation precede the supporting counts at all required sizes', async ({ page }) => {
       await page.goto(ROUTES.studentCalendar);
-      const next = page.getByRole('link', { name: 'الحدث التالي: مقدمة في الخوارزميات' });
+      const next = page.getByRole('link', { name: 'الحدث التالي: قواعد البيانات المتقدمة' });
       const tabs = page.getByRole('tablist', { name: 'أوضاع التقويم' });
       const summary = page.getByRole('group', { name: 'ملخّص التقويم' });
       const calendar = page.locator('main #cal-mode-panel');
