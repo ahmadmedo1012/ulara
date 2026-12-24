@@ -39,6 +39,9 @@ beforeEach(() => {
     const body = config.url === '/institutional/org-units/tree'
       ? [{ unit: { id: 'unit-1', nameAr: 'كلية الاختبار' }, children: [] }]
       : { echoed: true };
+    if (config.url === '/governance/councils/c-1/meetings') {
+      return Promise.resolve({ ...ok(config, [{ id: 'meeting-later' }]), data: { data: [{ id: 'meeting-later' }], meta: { page: 2, limit: 20, total: 21, totalPages: 2 } } });
+    }
     return Promise.resolve(ok(config, body));
   };
 });
@@ -89,7 +92,9 @@ describe('r352 institution-scoped paths (contract §2–§11)', () => {
     await instApi.addCouncilMember('c-1', {
       personId: 'p-1', role: 'CHAIR', startDate: '2026-01-01',
     });
-    await instApi.listMeetings('c-1');
+    const meetings = await instApi.listMeetings('c-1', { page: 2, limit: 20 });
+    expect(meetings).toEqual({ data: [{ id: 'meeting-later' }], meta: { page: 2, limit: 20, total: 21, totalPages: 2 } });
+    expect(calls[3]!.params).toEqual({ page: 2, limit: 20 });
     await instApi.getMeeting('m-1');
     await instApi.saveAttendance('m-1', [{ personId: 'p-1', status: 'PRESENT' }]);
     await instApi.getMinutes('m-1');

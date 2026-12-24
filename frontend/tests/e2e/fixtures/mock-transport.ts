@@ -469,10 +469,10 @@ export function standardRoutes(): MockRouteDef[] {
       memberships: [{ id: 'membership_1', councilId: 'council_1', personId: 'person_1',
         role: 'CHAIR', status: 'ACTIVE', startDate: '2024-01-01', person: INSTITUTION_PEOPLE_PAGE.data[0] }],
     }) },
-    { method: 'GET', path: '/governance/councils/council_1/meetings', json: ok([{
+    { method: 'GET', path: '/governance/councils/council_1/meetings', json: { data: [{
       id: 'meeting_1', councilId: 'council_1', seqNumber: 1, status: 'HELD',
       scheduledAt: '2026-11-10T10:00:00Z', location: 'قاعة المجلس',
-    }]) },
+    }], meta: { page: 1, limit: 20, total: 1, totalPages: 1 } } },
     { method: 'GET', path: '/governance/meetings/meeting_1', json: ok({
       meeting: { id: 'meeting_1', councilId: 'council_1', seqNumber: 1, status: 'HELD', scheduledAt: '2026-11-10T10:00:00Z', location: 'قاعة المجلس' },
       agendaItems: [], attendance: [], resolutions: [], minutes: null, documents: [],

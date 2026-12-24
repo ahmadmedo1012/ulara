@@ -177,8 +177,8 @@ export const addCouncilMember = (councilId: ID, input: {
 export const endCouncilMembership = (membershipId: ID, body: { endDate?: string; reason?: string }) =>
   post<CouncilMembership>(`/governance/council-memberships/${membershipId}/end`, body);
 
-export const listMeetings = (councilId: ID) =>
-  getOne<CouncilMeeting[]>(`/governance/councils/${councilId}/meetings`);
+export const listMeetings = (councilId: ID, params: { page: number; limit: number }) =>
+  getList<CouncilMeeting>(`/governance/councils/${councilId}/meetings`, params);
 
 export const createMeeting = (councilId: ID, input: {
   scheduledAt: string; location?: string; seqNumber?: number; agendaSummary?: string;

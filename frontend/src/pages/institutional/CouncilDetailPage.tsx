@@ -51,6 +51,8 @@ function MeetingScheduleTime({ value }: { value: string }) {
 
 /* ── council detail (/institution/councils/:id) ─────────────────── */
 
+const MEETING_UNIT: [string, string, string, string] = ['اجتماع واحد', 'اجتماعان', 'اجتماعات', 'اجتماعًا'];
+
 /** The meeting endpoints map — one home for the council detail (adds
  *  create) and the meeting detail (the shared tail). Was a literal
  *  twin, jscpd-counted. */
@@ -82,7 +84,14 @@ export function InstitutionCouncilDetailPage() {
   const canManage = caps.data?.has('COUNCILS_MANAGE') ?? false;
 
   const councilQuery = useCouncil(id ?? null);
-  const meetingsQuery = useMeetings(id ?? null);
+  const scope = useInstitutionScope();
+  const ledgerKey = JSON.stringify([scope, id]);
+  const [meetingWindow, setMeetingWindow] = useState<{ key: string; page: number; previousMeta: { totalPages: number; total: number } }>();
+  const currentWindow = meetingWindow?.key === ledgerKey ? meetingWindow : undefined;
+  const meetingPage = currentWindow?.page ?? 1;
+  const meetingsQuery = useMeetings(id ?? null, { page: meetingPage, limit: 20 });
+  const meetingRows = meetingsQuery.data?.data ?? [];
+  const meetingMeta = (meetingsQuery.isPlaceholderData ? undefined : meetingsQuery.data?.meta) ?? currentWindow?.previousMeta;
   const peopleQuery = usePeople({ limit: 100, status: 'ACTIVE' });
   const mutations = useInstActions(['councils'], {
     addMember: (i: { councilId: string; input: Parameters<typeof instApi.addCouncilMember>[1] }) =>
@@ -288,7 +297,8 @@ export function InstitutionCouncilDetailPage() {
               <InstStates
                 isLoading={false}
                 error={meetingsQuery.error}
-                isEmpty={!meetingsQuery.isLoading && (meetingsQuery.data ?? []).length === 0}
+                isEmpty={!(meetingsQuery.isLoading || meetingsQuery.isPlaceholderData) && meetingRows.length === 0}
+                onRetry={() => { void meetingsQuery.refetch({ cancelRefetch: false }); }}
                 empty={(
                   <SheetEmpty
                     code="NO MEETINGS"
@@ -308,11 +318,20 @@ export function InstitutionCouncilDetailPage() {
                     { key: 'location', label: 'المكان', render: (m) => m.location ?? '—' },
                     { key: 'status', label: 'الحالة', render: (m) => <StatusFlag value={m.status} labels={MEETING_STATUS_LABELS} /> },
                   ]}
-                  rows={meetingsQuery.data ?? []}
+                  rows={meetingRows}
                   onRowClick={(m) => navigate(`/institution/councils/${id}/meetings/${m.id}`)}
-                  loading={meetingsQuery.isLoading}
+                  loading={meetingsQuery.isLoading || meetingsQuery.isPlaceholderData}
                 />
               </InstStates>
+              {meetingMeta && meetingMeta.totalPages > 1 && (
+                <TablePaginationFooter
+                  page={meetingPage}
+                  totalPages={meetingMeta.totalPages}
+                  total={meetingMeta.total}
+                  unit={MEETING_UNIT}
+                  onPage={(page) => setMeetingWindow({ key: ledgerKey, page, previousMeta: meetingMeta })}
+                />
+              )}
             </InstSection>
 
             {/* R359 final · D-6 — the council documents seat: the real

@@ -31,7 +31,7 @@ function useInstList<T>(
   key: readonly unknown[],
   fetcher: (params: Record<string, unknown>) => Promise<Paged<T>>,
   params: Record<string, unknown> = {},
-  options: { checkScopeOnRefetch?: boolean } = {},
+  options: { checkScopeOnRefetch?: boolean; enabled?: boolean } = {},
 ) {
   const scope = useInstitutionScope();
   const scopeIsCurrent = () => scope !== null && useAuthStore.getState().currentInstitution?.id === scope;
@@ -41,7 +41,7 @@ function useInstList<T>(
       // Refetch and scheduled retries can bypass `enabled`. Cancel the
       // actual retryer for this key so it reverts to idle, without sending
       // previous-institution criteria under the newly selected session.
-      if (options.checkScopeOnRefetch && (!scopeIsCurrent() || context.signal.aborted)) {
+      if (options.checkScopeOnRefetch && (!scopeIsCurrent() || options.enabled === false || context.signal.aborted)) {
         void context.client.cancelQueries({ queryKey: context.queryKey, exact: true });
         throw new CancelledError({ revert: true });
       }
@@ -49,7 +49,7 @@ function useInstList<T>(
     },
     placeholderData: (prev) => prev,
     // A live predicate blocks ordinary invalidation before React rekeys.
-    enabled: options.checkScopeOnRefetch ? scopeIsCurrent : scope !== null,
+    enabled: options.enabled !== false && (options.checkScopeOnRefetch ? scopeIsCurrent : scope !== null),
   });
 }
 
@@ -310,9 +310,10 @@ export function useCouncil(id: ID | null) {
   return useInstItem(['councils', 'detail', id], () => instApi.getCouncil(id!), id !== null);
 }
 
-export function useMeetings(councilId: ID | null) {
-  return useInstItem(['councils', 'meetings', councilId], () =>
-    instApi.listMeetings(councilId!), councilId !== null);
+export function useMeetings(councilId: ID | null, params: { page: number; limit: number }) {
+  // Share the mutation family so new/updated meetings don't leave cached ledger pages stale.
+  return useInstList(['meetings', 'council', councilId], () => instApi.listMeetings(councilId!, params), params,
+    { checkScopeOnRefetch: true, enabled: councilId !== null });
 }
 
 export function useMeeting(id: ID | null) {
