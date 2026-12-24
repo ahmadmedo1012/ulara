@@ -28,6 +28,24 @@ import type { Program } from '../../lib/institutional/types';
 
 const PROGRAM_UNIT: [string, string, string, string] = ['برنامج واحد', 'برنامجان', 'برامج', 'برنامج'];
 
+// Keep the draft when service options or submit state change.
+const PROGRAM_FIELDS: InstField[] = [
+  { kind: 'text', name: 'code', label: 'رمز البرنامج', required: true, maxLength: 40 },
+  { kind: 'text', name: 'nameAr', label: 'اسم البرنامج', required: true, maxLength: 160 },
+  {
+    kind: 'select', name: 'kind', label: 'طبيعة البرنامج', required: true,
+    options: Object.entries(PROGRAM_KIND_LABELS).map(([value, label]) => ({ value, label })),
+  },
+  {
+    kind: 'select', name: 'credentialTypeCode', label: 'الشهادة الممنوحة',
+    options: [],
+    hint: 'أنواع الشهادات تعرضها كما يعيدها دليل الخدمة. لا قائمة محلية.',
+  },
+  { kind: 'number', name: 'durationMonths', label: 'المدة (بالأشهر)', min: 1, max: 96 },
+  { kind: 'number', name: 'totalCreditHours', label: 'إجمالي الساعات المعتمدة', min: 0, max: 999 },
+  { kind: 'text', name: 'approvalRef', label: 'مرجع الاعتماد', maxLength: 120 },
+];
+
 export function InstitutionProgramsPage() {
   const navigate = useNavigate();
   const caps = useMyCapabilities();
@@ -48,23 +66,6 @@ export function InstitutionProgramsPage() {
   const [programOpen, setProgramOpen] = useState(false);
   const [termOpen, setTermOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-
-  const programFields: InstField[] = [
-    { kind: 'text', name: 'code', label: 'رمز البرنامج', required: true, maxLength: 40 },
-    { kind: 'text', name: 'nameAr', label: 'اسم البرنامج', required: true, maxLength: 160 },
-    {
-      kind: 'select', name: 'kind', label: 'طبيعة البرنامج', required: true,
-      options: Object.entries(PROGRAM_KIND_LABELS).map(([value, label]) => ({ value, label })),
-    },
-    {
-      kind: 'select', name: 'credentialTypeCode', label: 'الشهادة الممنوحة',
-      options: (credentialTypesQuery.data ?? []).map((c) => ({ value: c.code, label: c.nameAr })),
-      hint: 'أنواع الشهادات تعرضها كما يعيدها دليل الخدمة. لا قائمة محلية.',
-    },
-    { kind: 'number', name: 'durationMonths', label: 'المدة (بالأشهر)', min: 1, max: 96 },
-    { kind: 'number', name: 'totalCreditHours', label: 'إجمالي الساعات المعتمدة', min: 0, max: 999 },
-    { kind: 'text', name: 'approvalRef', label: 'مرجع الاعتماد', maxLength: 120 },
-  ];
 
   const termFields: InstField[] = [
     { kind: 'text', name: 'code', label: 'رمز الفصل (مثال 2027-SPRING)', required: true, maxLength: 40 },
@@ -224,7 +225,18 @@ export function InstitutionProgramsPage() {
         </InstStates>
       </InstSection>
 
-      <InstFormDialog open={programOpen} title="برنامج جديد" fields={programFields} submitLabel="إنشاء" busy={busy} onCancel={() => setProgramOpen(false)} onSubmit={submitProgram} />
+      <InstFormDialog
+        open={programOpen}
+        title="برنامج جديد"
+        fields={PROGRAM_FIELDS}
+        selectOverrides={{ credentialTypeCode: {
+          options: (credentialTypesQuery.data ?? []).map((c) => ({ value: c.code, label: c.nameAr })),
+        } }}
+        submitLabel="إنشاء"
+        busy={busy}
+        onCancel={() => setProgramOpen(false)}
+        onSubmit={submitProgram}
+      />
       <InstFormDialog open={termOpen} title="فصل دراسي جديد" fields={termFields} submitLabel="إنشاء" busy={busy} onCancel={() => setTermOpen(false)} onSubmit={submitTerm} />
     </PageFrame>
   );
