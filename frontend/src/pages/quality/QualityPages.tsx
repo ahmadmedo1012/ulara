@@ -304,6 +304,29 @@ const useQualityAlerts = () => {
 // a module-level `cartesianOptions()` would freeze the resolved CSS colours
 // at import time and never follow a light/dark theme switch.
 
+const NO_ATTENDANCE_RECORDS = 'لا سجلات حضور';
+const NO_RESEARCH_PAPERS = 'لا بحوث بعد';
+
+function qualityAttendanceKpi(attendance: Engagement['attendance']) {
+  const measured = attendance.total > 0;
+  return {
+    caption: 'ATTENDANCE',
+    label: 'معدل الحضور',
+    value: measured ? Math.round(attendance.presentRate) : '—',
+    unit: measured ? '٪' : undefined,
+    empty: !measured,
+    delta: measured ? countAr(attendance.total, ['سجل واحد', 'سجلان', 'سجلات', 'سجلاً']) : NO_ATTENDANCE_RECORDS,
+    deltaTone: !measured ? 'neutral' : attendance.presentRate >= 75 ? 'positive' : attendance.presentRate >= 60 ? 'neutral' : 'danger',
+    to: '/quality/courses?metric=attendance',
+  } as const;
+}
+
+function QualityRateRow({ value, label, color, emptyHint }: { value: number | null; label: string; color: string; emptyHint: string }) {
+  return value === null ? (
+    <div className="progress-head"><span>{label}</span><span>{emptyHint}</span></div>
+  ) : <ProgressBar value={value} label={label} color={color} />;
+}
+
 function weeklyActivityStatus(engagement: Engagement) {
   if (engagement.weeklyActiveEstimated === true) return 'يتضمّن تقديرات';
   if (engagement.weeklyActiveEstimated === false) return 'مرصود';
@@ -528,7 +551,7 @@ export function QualityDashboardPage() {
   // (The old hardcoded 68/82/91 bars presented numbers no API provides.)
   const paperTotal = Object.values(d.papers).reduce((s, n) => s + (n ?? 0), 0);
   const paperDone = (d.papers.GRADED ?? 0) + (d.papers.PUBLISHED ?? 0);
-  const paperProgress = paperTotal > 0 ? (paperDone / paperTotal) * 100 : 0;
+  const paperProgress = paperTotal > 0 ? (paperDone / paperTotal) * 100 : null;
 
   // Preserve the dashboard's three-alert preview. Keep critical alerts in
   // the overview; the reader can expand other recent alerts in place.
@@ -619,20 +642,15 @@ export function QualityDashboardPage() {
             },
             {
               index: '04',
-              caption: 'ATTENDANCE',
-              label: 'معدل الحضور',
-              value: Math.round(attendance.presentRate),
-              unit: '٪',
-              delta: countAr(attendance.total, ['سجل واحد', 'سجلان', 'سجلات', 'سجلاً']),
-              deltaTone: attendance.presentRate >= 75 ? 'positive' : attendance.presentRate >= 60 ? 'neutral' : 'danger',
-              to: '/quality/courses?metric=attendance',
+              ...qualityAttendanceKpi(attendance),
             },
             {
               index: '05',
               caption: 'RESEARCH',
               label: 'بحوث مكتملة',
-              value: formatPctValue(paperProgress, 0),
-              delta: paperTotal > 0 ? `${formatNum(paperDone)} من ${formatNum(paperTotal)} بحثًا` : 'لا بحوث بعد',
+              value: paperProgress === null ? '—' : formatPctValue(paperProgress, 0),
+              empty: paperProgress === null,
+              delta: paperProgress === null ? NO_RESEARCH_PAPERS : `${formatNum(paperDone)} من ${formatNum(paperTotal)} بحثًا`,
             },
           ]}
         />
@@ -694,7 +712,7 @@ export function QualityDashboardPage() {
             <summary>تفصيل المؤشرات</summary>
             <SheetSection index="04" caption="القياس" title="مؤشرات الجودة الأساسية" className="qlt-sec">
               <div className="qlt-kpi-ledger">
-                <ProgressBar value={attendance.presentRate} label="معدل الحضور التراكمي" ariaLabel="معدل الحضور التراكمي" color="var(--success)" />
+                <QualityRateRow value={attendance.total > 0 ? attendance.presentRate : null} label="معدل الحضور التراكمي" color="var(--success)" emptyHint={NO_ATTENDANCE_RECORDS} />
                 <ProgressBar value={e.videos?.completionRate ?? 0} label="معدل إكمال المحاضرات" ariaLabel="معدل إكمال المحاضرات" color="var(--terminal-focus)" />
                 <dl className="qlt-enrollment-counts flex-col gap-2">
                   <div className="progress-head">
@@ -706,7 +724,7 @@ export function QualityDashboardPage() {
                     <dd><bdi className="font-mono">{formatNum(e.totalStudents)}</bdi></dd>
                   </div>
                 </dl>
-                <ProgressBar value={paperProgress} label="نسبة البحوث المكتملة التقييم" ariaLabel="نسبة البحوث المكتملة التقييم" color="var(--terminal-focus)" />
+                <QualityRateRow value={paperProgress} label="نسبة البحوث المكتملة التقييم" color="var(--terminal-focus)" emptyHint={NO_RESEARCH_PAPERS} />
               </div>
             </SheetSection>
           </details>
@@ -1469,13 +1487,7 @@ export function QualityEngagementPage() {
         items={[
           {
             index: '01',
-            caption: 'ATTENDANCE',
-            label: 'معدل الحضور',
-            value: Math.round(attendance.presentRate),
-            unit: '٪',
-            delta: countAr(attendance.total, ['سجل واحد', 'سجلان', 'سجلات', 'سجلاً']),
-            deltaTone: attendance.presentRate >= 75 ? 'positive' : attendance.presentRate >= 60 ? 'neutral' : 'danger',
-            to: '/quality/courses?metric=attendance',
+            ...qualityAttendanceKpi(attendance),
           },
           {
             index: '02',
@@ -1533,7 +1545,7 @@ export function QualityEngagementPage() {
           <div className="qlt-progress-list">
             <ProgressBar value={hasWatchTime ? watchTimeRate : null} label="نسبة مدة الفيديو المُشاهَدة" color="var(--accent)" />
             <ProgressBar value={completedWatchRecordRate} label="نسبة سجلات المشاهدة المكتملة" color="var(--success)" />
-            <ProgressBar value={d.attendance.absentRate} label="نسبة الغياب" ariaLabel="نسبة الغياب" color="var(--danger)" />
+            <QualityRateRow value={attendance.total > 0 ? attendance.absentRate : null} label="نسبة الغياب" color="var(--danger)" emptyHint={NO_ATTENDANCE_RECORDS} />
           </div>
         </SheetSection>
       </div>

@@ -24,8 +24,8 @@ for (const width of [390, 1440]) {
         ]);
         await page.goto('/quality/dashboard');
         const kpi = page.locator('.sg-kpi').filter({ hasText: 'معدل الحضور' });
-        await expect(kpi.locator('.sg-kpi-value')).toContainText(String(presentRate));
-        if (total > 0) await expect(kpi).toContainText('100 سجل');
+        await expect(kpi.locator('.sg-kpi-value')).toHaveText(total > 0 ? `${presentRate}٪` : '—');
+        await expect(kpi).toContainText(total > 0 ? '100 سجل' : 'لا سجلات حضور');
         await page.locator('summary').getByText('توزيع الحضور', { exact: true }).click();
         const table = page.getByRole('table', { name: 'توزيع الحضور', exact: true });
         if (scenario.name === 'mixed') {
