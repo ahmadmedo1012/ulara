@@ -162,6 +162,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
   // replacement. The same list drives the keyboard, click and ARIA seats.
   const loading = queryPending ? query.trim().length >= 2 : enabled && (isFetching || isPending);
   const results = queryPending ? null : data ?? null;
+  const showRetry = !queryPending && enabled && !loading && isError && !results;
 
   // Flatten for keyboard nav
   const flatHits = useMemo(() => {
@@ -266,11 +267,10 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
       inputRef.current?.blur();
       return;
     }
-    /* r410 (ARIA combobox pattern): Tab dismisses the open listbox — it
-       used to stay open under the tab path (only outside-click closed
-       it); the palette twin is owned by its focus trap. */
+    /* Tab still dismisses the result listbox. A failed lookup is
+       different: its Retry button must stay in the Tab sequence. */
     if (e.key === 'Tab') {
-      if (showDropdown) setOpen(false);
+      if (showDropdown && !showRetry) setOpen(false);
       return;
     }
     if (!flatOptions.length) return;
@@ -323,7 +323,17 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
   let runningIdx = 0;
 
   return (
-    <div className="global-search" ref={containerRef}>
+    <div
+      className="global-search"
+      ref={containerRef}
+      onBlur={(event) => {
+        // In the recovery state Tab can move within the search controls.
+        // Dismiss once it actually leaves; clicks outside also dismiss.
+        if (showRetry && event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false);
+        }
+      }}
+    >
       <label
         className={`topbar-search${query ? ' has-clear' : ' has-shortcut'}`}
         onClick={() => setOpen(true)}
@@ -394,11 +404,15 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
           {/* Fetch failure ≠ "no results" (15-d P2-8) — a retryable
               error row; stale cached hits (refetch failed on a term
               already in the cache) stay rendered below instead. */}
-          {!loading && isError && !results && (
+          {showRetry && (
             <div className="search-empty" role="presentation">
               <div className="search-empty-title">تعذَّر إتمام البحث</div>
               <div className="search-empty-tips">
-                <button type="button" className="search-tip-pill" onClick={() => refetch()}>
+                <button type="button" className="search-tip-pill" onClick={() => {
+                  // Refetch replaces this button with loading feedback.
+                  inputRef.current?.focus({ preventScroll: true });
+                  void refetch();
+                }}>
                   إعادة المحاولة
                 </button>
               </div>
@@ -423,6 +437,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
                     type="button"
                     role="option"
                     aria-selected={isActive}
+                    tabIndex={showRetry ? -1 : undefined}
                     className={`search-row${isActive ? ' active' : ''}`}
                     onMouseEnter={() => setActiveIdx(idx)}
                     onClick={() => goTo(item.to)}
@@ -610,6 +625,7 @@ export function CommandPaletteBody({ onClose, onDrawerNavigate, onDrawerAction }
   // Only the displayed query can supply actionable rows.
   const loading = queryPending || (enabled && (isFetching || isPending));
   const results = queryPending ? null : data ?? null;
+  const showRetry = !queryPending && enabled && !loading && isError && !results;
 
   const goTo = (href: string) => {
     if (onDrawerNavigate) {
@@ -856,11 +872,15 @@ export function CommandPaletteBody({ onClose, onDrawerNavigate, onDrawerAction }
           </div>
         )}
 
-        {!loading && isError && !results && (
+        {showRetry && (
           <div className="search-empty" role="presentation">
             <div className="search-empty-title">تعذَّر إتمام البحث</div>
             <div className="search-empty-tips">
-              <button type="button" className="search-tip-pill" onClick={() => refetch()}>
+              <button type="button" className="search-tip-pill" onClick={() => {
+                // Refetch replaces this button with loading feedback.
+                inputRef.current?.focus({ preventScroll: true });
+                void refetch();
+              }}>
                 إعادة المحاولة
               </button>
             </div>
