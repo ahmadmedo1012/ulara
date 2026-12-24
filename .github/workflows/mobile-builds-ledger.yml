@@ -58,61 +58,151 @@ jobs:
           echo "id=$RUN_ID" >> "$GITHUB_OUTPUT"
 
       - name: Append the record to the rolling ledger asset
+        env:
+          LEDGER_RUN_ID: ${{ steps.run.outputs.id }}
         run: |
           set -euo pipefail
-          RUN_ID="${{ steps.run.outputs.id }}"
-          mkdir -p /tmp/ledger && cd /tmp/ledger
+          node <<'LEDGER_NODE'
+          const { execFileSync } = require('node:child_process');
+          const { mkdtempSync, readFileSync, rmSync, writeFileSync, appendFileSync } = require('node:fs');
+          const { tmpdir } = require('node:os');
+          const { join } = require('node:path');
 
-          # The run's metadata (name, sha, conclusion) + its artifacts
-          # (gh run view --json has NO artifacts field — the REST API
-          # carries them; validated locally against run 45311500808).
-          if ! gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json databaseId,workflowName,headSha,headBranch,conclusion,status,displayTitle,createdAt,url > run.json; then
-            echo "::error::Could not read source run $RUN_ID in $GITHUB_REPOSITORY; ledger not updated"
-            exit 1
-          fi
-          if ! gh api "repos/${{ github.repository }}/actions/runs/$RUN_ID/artifacts" --paginate > artifacts.json; then
-            echo '[ ]' > artifacts.json
-          fi
+          const repo = process.env.GITHUB_REPOSITORY;
+          const tag = process.env.LEDGER_TAG;
+          const id = Number(process.env.LEDGER_RUN_ID);
+          if (!Number.isSafeInteger(id) || id <= 0) throw new Error('Invalid source run ID');
+          const canonical = 'builds-ledger.json';
+          const pending = 'builds-ledger-pending.json';
+          const recovery = 'builds-ledger-recovery.json';
+          const work = mkdtempSync(join(tmpdir(), 'mobile-ledger-'));
+          const validId = (value) => Number.isSafeInteger(value) && value > 0;
+          const gh = (...args) => execFileSync('gh', args, { cwd: work, stdio: ['ignore', 'pipe', 'pipe'] });
+          const api = (path, ...args) => gh('api', `repos/${repo}/${path}`, ...args);
+          const byName = (rows, name, key = 'name') => {
+            const matches = rows.filter(row => row[key] === name);
+            if (matches.length > 1) throw new Error(`Ambiguous ${key}: ${name}`);
+            return matches[0];
+          };
+          function list(path, key) {
+            const pages = JSON.parse(api(`${path}?per_page=100`, '--paginate', '--slurp'));
+            if (!Array.isArray(pages) || !pages.length || !pages.every(Array.isArray)) {
+              throw new Error(`Incomplete or invalid listing: ${path}`);
+            }
+            const rows = pages.flat();
+            if (!rows.every(row => row && validId(row.id) && typeof row[key] === 'string' && row[key])) {
+              throw new Error(`Invalid metadata in listing: ${path}`);
+            }
+            return rows;
+          }
+          function download(name, file) {
+            gh('release', 'download', tag, '--repo', repo, '-p', name, '-O', file);
+            return readFileSync(join(work, file));
+          }
+          function verify(name, expected, file) {
+            if (!download(name, file).equals(expected)) throw new Error(`Downloaded bytes differ: ${name}`);
+          }
+          function history(bytes) {
+            const rows = JSON.parse(bytes);
+            if (!Array.isArray(rows) || !rows.every(row => row && typeof row === 'object' && validId(row.runId))) {
+              throw new Error('Canonical ledger history must be an array of run records');
+            }
+            return rows;
+          }
+          function rename(asset, name) {
+            const updated = JSON.parse(api(`releases/assets/${asset.id}`, '-X', 'PATCH', '-f', `name=${name}`));
+            if (updated.id !== asset.id || updated.name !== name) throw new Error(`Could not verify rename to ${name}`);
+          }
+          function remove(asset) {
+            api(`releases/assets/${asset.id}`, '-X', 'DELETE', '--silent');
+          }
+          function recoveryHint(assets) {
+            const backup = byName(assets, recovery);
+            const staged = byName(assets, pending);
+            return `Recovery asset ${backup?.id ?? 'not listed'} (${recovery}); staged asset ${staged?.id ?? 'not listed'} (${pending}). Inspect both before continuing.`;
+          }
 
-          # Current ledger (release asset) or a fresh array.
-          if gh release view "$LEDGER_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release download "$LEDGER_TAG" --repo "$GITHUB_REPOSITORY" -p builds-ledger.json -O builds-ledger.json --clobber || echo '[]' > builds-ledger.json
-          else
-            echo '[]' > builds-ledger.json
-          fi
-
-          # Append: newest first, one record per run id, cap 200.
-          node -e '
-            const fs = require("fs");
-            const run = JSON.parse(fs.readFileSync("run.json", "utf8"));
-            let artifacts = []; try {
-              const pages = JSON.parse(fs.readFileSync("artifacts.json", "utf8"));
-              // --paginate emits either one object or JSONL objects.
-              artifacts = Array.isArray(pages)
-                ? pages.flatMap((p) => p.artifacts || [])
-                : pages.artifacts || [];
-            } catch {}
-            let led = []; try { led = JSON.parse(fs.readFileSync("builds-ledger.json", "utf8")); } catch {}
-            const rec = {
+          try {
+            const run = JSON.parse(gh('run', 'view', String(id), '--repo', repo, '--json', 'databaseId,workflowName,headSha,headBranch,conclusion,status,displayTitle,createdAt,url'));
+            if (run.databaseId !== id) throw new Error('Source run ID mismatch');
+            // Build artifacts are optional metadata, not the source of ledger history.
+            let artifacts = [];
+            try {
+              const pages = JSON.parse(api(`actions/runs/${id}/artifacts?per_page=100`, '--paginate', '--slurp'));
+              artifacts = pages.flatMap(page => page.artifacts || []);
+            } catch { console.warn('Could not list source-run artifacts'); }
+            const record = {
               at: run.createdAt, workflow: run.workflowName, runId: run.databaseId, runUrl: run.url,
               sha: run.headSha, ref: run.headBranch, title: run.displayTitle,
               status: run.status, conclusion: run.conclusion,
-              artifacts: (artifacts || []).map(a => ({ name: a.name, sizeBytes: a.size_in_bytes })),
+              artifacts: artifacts.map(asset => ({ name: asset.name, sizeBytes: asset.size_in_bytes })),
             };
-            const out = [rec, ...led.filter(x => x.runId !== rec.runId)].slice(0, 200);
-            fs.writeFileSync("new.json", JSON.stringify(out, null, 2));
-            console.log(`ledger now ${out.length} records (cap 200)`);
-          '
-
-          # Publish (create the release on the first record; prerelease = internal
-          # ledger). The #rename lives on `gh release upload` (create ignores
-          # it — validated live: the first record must land as
-          # builds-ledger.json, so create is bare and the upload renames).
-          if ! gh release view "$LEDGER_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$LEDGER_TAG" --repo "$GITHUB_REPOSITORY" --prerelease \
-              --title "سجلّ البنيات الأصلية — native builds ledger" \
-              --notes "Machine-maintained rolling ledger of every native build (r359 A4). Rollback reference: RELEASE.md §mobile. Read-out: \`gh release download builds-ledger -p builds-ledger.json -O -\`"
-          fi
-          gh release upload "$LEDGER_TAG" --repo "$GITHUB_REPOSITORY" new.json#builds-ledger.json --clobber
-          echo "## Ledger updated" >> "$GITHUB_STEP_SUMMARY"
-          echo "Run recorded: $RUN_ID" >> "$GITHUB_STEP_SUMMARY"
+            let release = byName(list('releases', 'tag_name'), tag, 'tag_name');
+            if (!release) {
+              gh('release', 'create', tag, '--repo', repo, '--prerelease', '--title',
+                'سجلّ البنيات الأصلية — native builds ledger', '--notes',
+                'Machine-maintained rolling ledger of every native build (r359 A4). Rollback reference: RELEASE.md §mobile. Read-out: `gh release download builds-ledger -p builds-ledger.json -O -`');
+              release = byName(list('releases', 'tag_name'), tag, 'tag_name');
+              if (!release) throw new Error('New ledger release not found');
+            }
+            const assets = () => list(`releases/${release.id}/assets`, 'name');
+            const before = assets();
+            if (byName(before, pending) || byName(before, recovery)) {
+              throw new Error(`Unfinished ledger transaction; no changes made. ${recoveryHint(before)}`);
+            }
+            const previous = byName(before, canonical);
+            // Only the absence of a canonical asset from a successful listing can bootstrap.
+            const priorBytes = previous ? download(canonical, 'canonical-before.json') : null;
+            const rows = priorBytes ? history(priorBytes) : [];
+            const next = [record, ...rows.filter(row => row.runId !== id)].slice(0, 200);
+            const nextBytes = Buffer.from(JSON.stringify(next, null, 2));
+            writeFileSync(join(work, pending), nextBytes);
+            // Never --clobber: the canonical ID remains live until a replacement is staged and verified.
+            gh('release', 'upload', tag, '--repo', repo, pending);
+            const stage = byName(assets(), pending);
+            if (!stage || stage.id === previous?.id) throw new Error('Could not identify staged asset');
+            verify(pending, nextBytes, 'pending-check.json');
+            console.log(`Verified staged asset ${stage.id}; prior asset ${previous?.id ?? 'none'}`);
+            try {
+              if (previous) {
+                rename(previous, recovery);
+                verify(recovery, priorBytes, 'recovery-check.json');
+              }
+              rename(stage, canonical);
+              verify(canonical, nextBytes, 'canonical-after.json');
+            } catch (error) {
+              try {
+                const live = assets();
+                const current = byName(live, canonical);
+                const backup = byName(live, recovery);
+                if (previous && !current && backup?.id === previous.id) {
+                  rename(backup, canonical);
+                  verify(canonical, priorBytes, 'restored-check.json');
+                  console.error(`Restored and verified canonical history (asset ${previous.id})`);
+                  if (byName(live, pending)?.id === stage.id) remove(stage);
+                } else if (previous && current?.id === previous.id) {
+                  verify(canonical, priorBytes, 'preserved-check.json');
+                  console.error(`Prior canonical history is intact (asset ${previous.id})`);
+                  if (byName(live, pending)?.id === stage.id) remove(stage);
+                } else {
+                  console.error(`Cannot safely restore automatically. ${recoveryHint(live)}`);
+                }
+              } catch (restoreError) {
+                console.error(`Recovery not verified. Prior asset ID: ${previous?.id ?? 'none'}; recovery name: ${recovery}; staged ID: ${stage.id}. ${restoreError.message}`);
+              }
+              throw error;
+            }
+            // Only retire the prior asset after verifying the canonical replacement.
+            if (previous) {
+              const published = assets();
+              if (byName(published, canonical)?.id !== stage.id || byName(published, recovery)?.id !== previous.id) {
+                throw new Error(`Canonical/recovery state changed before cleanup. ${recoveryHint(published)}`);
+              }
+              remove(previous);
+            }
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Ledger updated\nRun recorded: ${id}\nRecords: ${next.length} (cap 200)\n`);
+            console.log(`Ledger updated and verified: ${next.length} records`);
+          } finally {
+            rmSync(work, { recursive: true, force: true });
+          }
+          LEDGER_NODE
