@@ -366,7 +366,7 @@ export function HelpPage() {
      the field advertises its shortcut instead of hiding it). */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyK' || e.key.toLowerCase() === 'k')) {
         e.preventDefault();
         const el = document.getElementById(searchId);
         if (el instanceof HTMLInputElement) { el.focus(); el.select(); }
@@ -471,8 +471,8 @@ export function HelpPage() {
                 replaces it then (the native webkit × is suppressed in
                 CSS so one clear affordance exists in every engine). */}
             {!query && (
-              <span className="r405-help-kbd" aria-hidden="true" dir="ltr">
-                <kbd>Ctrl</kbd><kbd>K</kbd>
+              <span className="r405-help-kbd" aria-hidden="true">
+                <bdi dir="ltr"><kbd>Ctrl</kbd><kbd>K</kbd></bdi>
               </span>
             )}
             {query && (

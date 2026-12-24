@@ -404,8 +404,8 @@
 .w369 .r405-help-search input {
   inline-size: 100%;
   min-block-size: 48px;
-  /* r424-a · A12: the end padding reserves the shortcut-hint /
-     clear cluster (44px seat) so typed text never slides under it. */
+  /* The clear button needs 44px. The empty field reserves more room
+     for both keys, including their padding, gap and inset. */
   padding-inline: calc(var(--sp-4) * 2 + 8px) calc(var(--sp-4) + 48px);
   border-radius: 0;
   border: 1px solid var(--rule);
@@ -413,6 +413,9 @@
   color: var(--text);
   font-size: var(--fs-body);
   font-family: inherit;
+}
+.w369 .r405-help-search input:placeholder-shown {
+  padding-inline-end: calc(var(--sp-3) + var(--sp-2) * 4 + var(--sp-1) * 2 + 4px + var(--fs-xs) * 3);
 }
 .w369 .r405-help-search input::placeholder { color: var(--text-muted); }
 /* r424-a · A12: the native webkit clear × is suppressed — the
@@ -455,9 +458,12 @@
      the same disease A8 cured for the search icon). */
   z-index: 3;
   inset-inline-end: var(--sp-3);
+  pointer-events: none;
+}
+/* Only the keys are LTR; the positioned wrapper follows the field direction. */
+.w369 .r405-help-kbd bdi {
   display: inline-flex;
   gap: var(--sp-1);
-  pointer-events: none;
 }
 .w369 .r405-help-kbd kbd {
   font-family: inherit;
