@@ -2380,7 +2380,8 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
   const [dueAt, setDueAt] = useState('');
   const [weight, setWeight] = useState('10');
   const [maxScore, setMaxScore] = useState('100');
-  const [validationError, setValidationError] = useState<string | null>(null);
+  type ValidationError = { field: 'offering' | 'title' | 'dueAt' | 'weight' | 'maxScore'; message: string };
+  const [validationError, setValidationError] = useState<ValidationError | null>(null);
 
   const dirty = title.trim() !== '' || description.trim() !== '' || dueAt !== ''
     || weight !== '10' || maxScore !== '100';
@@ -2396,15 +2397,17 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
   const loadingOfferings = !canSelectOffering && (offerings.isPending || offerings.isFetching);
   const failedOfferings = !canSelectOffering && !loadingOfferings && offerings.isError;
   const emptyOfferings = !canSelectOffering && !loadingOfferings && offerings.isSuccess;
+  const invalidWeight = Number(weight) < 0 || Number(weight) > 100;
+  const invalidMaxScore = Number(maxScore) <= 0;
 
   const onSubmit = async () => {
-    const err =
-      !effectiveOfferingId ? 'اختر المقرّر أولاً.' :
-      title.trim().length < 2 ? 'العنوان حرفان على الأقل.' :
-      !dueAt ? 'حدّد الموعد النهائي للتسليم.' :
-      Number.isNaN(Date.parse(dueAt)) ? 'قيمة الموعد النهائي غير صالحة.' :
-      Number(weight) < 0 || Number(weight) > 100 ? 'الوزن بين 0 و100.' :
-      Number(maxScore) <= 0 ? 'الدرجة العظمى أكبر من صفر.' :
+    const err: ValidationError | null =
+      !effectiveOfferingId ? { field: 'offering', message: 'اختر المقرّر أولاً.' } :
+      title.trim().length < 2 ? { field: 'title', message: 'العنوان حرفان على الأقل.' } :
+      !dueAt ? { field: 'dueAt', message: 'حدّد الموعد النهائي للتسليم.' } :
+      Number.isNaN(Date.parse(dueAt)) ? { field: 'dueAt', message: 'قيمة الموعد النهائي غير صالحة.' } :
+      invalidWeight ? { field: 'weight', message: 'الوزن بين 0 و100.' } :
+      invalidMaxScore ? { field: 'maxScore', message: 'الدرجة العظمى أكبر من صفر.' } :
       null;
     setValidationError(err);
     if (err) return;
@@ -2474,7 +2477,10 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
             </button>
           )}
 
-          <FormField label="العنوان" error={validationError && title.trim().length < 2 ? validationError : undefined}>
+          <FormField
+            label="العنوان"
+            error={validationError?.field === 'title' && title.trim().length < 2 ? validationError.message : undefined}
+          >
             <input
               className="input"
               value={title}
@@ -2508,7 +2514,7 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
               becomes an echo the author can verify against. */}
           <FormField
             label="الموعد النهائي للتسليم"
-            error={validationError && !dueAt ? validationError : undefined}
+            error={validationError?.field === 'dueAt' && !dueAt ? validationError.message : undefined}
             hint={dueAt
               ? `المحدَّد: ${formatDateTimeAr(dueAt)}`
               : 'اختر من تقويم الحقل. ترتيب الصيغة داخله يتبع إعدادات المتصفح.'}
@@ -2524,13 +2530,19 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
           </FormField>
 
           <div className="flex gap-3" style={{ gap: 'var(--sp-3)' }}>
-            <FormField label="الوزن (% من الدرجات)">
+            <FormField
+              label="الوزن (% من الدرجات)"
+              error={validationError?.field === 'weight' && invalidWeight ? validationError.message : undefined}
+            >
               <input
                 type="number" className="input input-narrow" min={0} max={100} step={1}
                 value={weight} onChange={(e) => setWeight(e.target.value)} disabled={create.isPending}
               />
             </FormField>
-            <FormField label="الدرجة العظمى">
+            <FormField
+              label="الدرجة العظمى"
+              error={validationError?.field === 'maxScore' && invalidMaxScore ? validationError.message : undefined}
+            >
               <input
                 type="number" className="input input-narrow" min={1} step={1}
                 value={maxScore} onChange={(e) => setMaxScore(e.target.value)} disabled={create.isPending}
