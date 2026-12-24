@@ -498,7 +498,7 @@ export function OwnerDashboardPage() {
           {
             label: 'المقرّرات الدراسية',
             value: <bdi>{formatNum(data.totalCourses)}</bdi>,
-            hint: `${formatNum(data.totalOfferings)} شعبة فاعلة`,
+            hint: `${formatNum(data.totalOfferings)} شعبة دراسية إجمالًا`,
           },
           {
             label: 'إجمالي التسجيلات',
