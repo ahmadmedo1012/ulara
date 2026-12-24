@@ -271,7 +271,6 @@ export function InstitutionFacilityDetailPage() {
   const canManage = caps.data?.has('FACILITIES_MANAGE') ?? false;
 
   const facilityQuery = useFacility(id ?? null);
-  const equipmentQuery = useEquipment({ facilityId: id ?? undefined, limit: 50 });
   // Programs for the equipment↔program linkage (the PR handoff's
   // documented follow-up: TVET equipment serves specific programs).
   const programsQuery = usePrograms({ page: 1, limit: 100, status: 'ACTIVE' });
@@ -473,44 +472,13 @@ export function InstitutionFacilityDetailPage() {
               />
             </InstSection>
 
-            <InstSection
-              index="02"
-              caption="EQUIPMENT"
-              title="أجهزة المنشأة"
-              description="جرد المنشأة. كل جهاز يوثّق البرامج التي يخدمها (معايير التدريب العملي)."
-            >
-              <InstStates
-                isLoading={equipmentQuery.isLoading}
-                error={equipmentQuery.error}
-                isEmpty={(equipmentQuery.data?.data ?? []).length === 0}
-              >
-                <DetailList
-                  items={(equipmentQuery.data?.data ?? []).map((e) => ({
-                    label: (
-                      <span className="inst-actions">
-                        {e.nameAr}
-                        {typeof e.programLinkCount === 'number' && e.programLinkCount > 0 && (
-                          <EnumChip value="LINKED" labels={{ LINKED: `برامج: ${e.programLinkCount}` }} />
-                        )}
-                      </span>
-                    ),
-                    value: (
-                      <span className="inst-actions">
-                        <EnumChip value={e.status} labels={EQUIPMENT_STATUS_LABELS} />
-                        <EnumChip value={e.condition} labels={EQUIPMENT_CONDITION_LABELS} />
-                        {e.responsiblePerson && <span className="inst-tree-kind ulara-break">{e.responsiblePerson.fullNameAr}</span>}
-                        {canManage && (
-                          <>
-                            <button type="button" className="btn ghost sm" disabled={busy} onClick={() => { setLinkMode('link'); setLinkTarget(e); }}>ربط ببرنامج</button>
-                            <button type="button" className="btn ghost sm" disabled={busy} onClick={() => { setLinkMode('unlink'); setLinkTarget(e); }}>فصل عن برنامج</button>
-                          </>
-                        )}
-                      </span>
-                    ),
-                  }))}
-                />
-              </InstStates>
-            </InstSection>
+            <FacilityEquipmentLedger
+              key={JSON.stringify([scope, facility.id, 'equipment'])}
+              facilityId={facility.id}
+              canManage={canManage}
+              busy={busy}
+              onSelect={(equipment, mode) => { setLinkMode(mode); setLinkTarget(equipment); }}
+            />
 
             <FacilityMaintenanceLedger
               key={JSON.stringify([scope, facility.id, 'maintenance'])}
@@ -555,6 +523,68 @@ export function InstitutionFacilityDetailPage() {
         onSubmit={submitLink}
       />
     </PageFrame>
+  );
+}
+
+function FacilityEquipmentLedger({ facilityId, canManage, busy, onSelect }: {
+  facilityId: string;
+  canManage: boolean;
+  busy: boolean;
+  onSelect: (equipment: Equipment, mode: 'link' | 'unlink') => void;
+}) {
+  const [{ page, previousMeta }, setWindow] = useState<HistoryWindow>({ page: 1 });
+  const equipmentQuery = useEquipment({ facilityId, page, limit: 50 });
+  const rows = equipmentQuery.data?.data ?? [];
+  const meta = (equipmentQuery.isPlaceholderData ? undefined : equipmentQuery.data?.meta) ?? previousMeta;
+  return (
+    <InstSection
+      index="02"
+      caption="EQUIPMENT"
+      title="أجهزة المنشأة"
+      description="جرد المنشأة. كل جهاز يوثّق البرامج التي يخدمها (معايير التدريب العملي)."
+    >
+      <InstStates
+        isLoading={equipmentQuery.isLoading || equipmentQuery.isPlaceholderData}
+        error={equipmentQuery.error}
+        isEmpty={rows.length === 0}
+        onRetry={() => { void equipmentQuery.refetch({ cancelRefetch: false }); }}
+      >
+        <DetailList
+          items={rows.map((e) => ({
+            label: (
+              <span className="inst-actions">
+                {e.nameAr}
+                {typeof e.programLinkCount === 'number' && e.programLinkCount > 0 && (
+                  <EnumChip value="LINKED" labels={{ LINKED: `برامج: ${e.programLinkCount}` }} />
+                )}
+              </span>
+            ),
+            value: (
+              <span className="inst-actions">
+                <EnumChip value={e.status} labels={EQUIPMENT_STATUS_LABELS} />
+                <EnumChip value={e.condition} labels={EQUIPMENT_CONDITION_LABELS} />
+                {e.responsiblePerson && <span className="inst-tree-kind ulara-break">{e.responsiblePerson.fullNameAr}</span>}
+                {canManage && (
+                  <>
+                    <button type="button" className="btn ghost sm" disabled={busy} onClick={() => onSelect(e, 'link')}>ربط ببرنامج</button>
+                    <button type="button" className="btn ghost sm" disabled={busy} onClick={() => onSelect(e, 'unlink')}>فصل عن برنامج</button>
+                  </>
+                )}
+              </span>
+            ),
+          }))}
+        />
+      </InstStates>
+      {meta && meta.totalPages > 1 && (
+        <TablePaginationFooter
+          page={page}
+          totalPages={meta.totalPages}
+          total={meta.total}
+          unit={EQ_UNIT}
+          onPage={(next) => setWindow({ page: next, previousMeta: meta })}
+        />
+      )}
+    </InstSection>
   );
 }
 
