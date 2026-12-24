@@ -25,7 +25,7 @@
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import { TEST_ACCOUNTS, TEST_ACCOUNT_GROUPS } from '@shared/testAccounts';
@@ -99,6 +99,31 @@ describe('R320 §C — the test-account login panel', () => {
     expect(screen.getAllByText(TEST_ACCOUNTS[0]!.password)).toHaveLength(TEST_ACCOUNTS.length);
   });
 
+  async function assertOneQuickLogin(
+    job: string,
+    credentials: { email: string; password: string },
+    checkFilled?: () => void,
+  ) {
+    // The test exercises dispatch, not a successful login. A settled 401
+    // ends the submit; a bare mock resolves undefined and starts a retry.
+    const mutateAsync = vi.fn().mockRejectedValue({ response: { status: 401 } });
+    loginState.current.mutateAsync = mutateAsync;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'] });
+    try {
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: `دخول سريع بحساب ${job}` }));
+        await vi.advanceTimersByTimeAsync(50);
+      });
+      checkFilled?.();
+      expect(mutateAsync).toHaveBeenCalledWith(credentials);
+      await act(async () => { await vi.advanceTimersByTimeAsync(8000); });
+      expect(mutateAsync).toHaveBeenCalledTimes(1);
+      expect(loginState.current.reset).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  }
+
   it('«دخول سريع» fills BOTH fields AND submits them — one tap, the documented fast path', async () => {
     renderPage();
 
@@ -106,30 +131,16 @@ describe('R320 §C — the test-account login panel', () => {
     const password = screen.getByLabelText('كلمة المرور') as HTMLInputElement;
     const student = TEST_ACCOUNTS.find((a) => a.email === 'student@test.ly')!;
 
-    fireEvent.click(screen.getByRole('button', { name: 'دخول سريع بحساب طالب' }));
-    await waitFor(() => {
+    await assertOneQuickLogin('طالب', { email: student.email, password: student.password }, () => {
       expect(email.value).toBe(student.email);
       expect(password.value).toBe(student.password);
-    });
-    // The single tap SUBMITS — the fast path is one tap, not two.
-    await waitFor(() => {
-      expect(loginState.current.mutateAsync).toHaveBeenCalledWith({
-        email: student.email,
-        password: student.password,
-      });
     });
   });
 
   it('quick login submits the filled credentials for ANY row (registrar)', async () => {
     renderPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'دخول سريع بحساب المسجل العام' }));
-    await waitFor(() => {
-      expect(loginState.current.mutateAsync).toHaveBeenCalledWith({
-        email: 'registrar@test.ly',
-        password: '12345678',
-      });
-    });
+    await assertOneQuickLogin('المسجل العام', { email: 'registrar@test.ly', password: '12345678' });
   });
 
   it('VITE_SHOW_TEST_ACCOUNTS=0 hides the panel AND its reopen chip', () => {

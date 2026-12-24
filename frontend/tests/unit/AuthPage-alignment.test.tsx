@@ -16,7 +16,7 @@
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -240,18 +240,25 @@ describe('AuthPage — journey alignment (imm-5)', () => {
     const email = screen.getByLabelText('البريد الإلكتروني أو رقم القيد') as HTMLInputElement;
     const password = screen.getByLabelText('كلمة المرور') as HTMLInputElement;
 
-    fireEvent.click(screen.getByRole('button', { name: 'دخول سريع بحساب طالب' }));
-    await waitFor(() => {
+    // A settled 401 exercises the submit without leaving a success beat
+    // or cold-start retry running after this test unmounts the form.
+    const mutateAsync = vi.fn().mockRejectedValue({ response: { status: 401 } });
+    loginState.current.mutateAsync = mutateAsync;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'] });
+    try {
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'دخول سريع بحساب طالب' }));
+        await vi.advanceTimersByTimeAsync(50);
+      });
       expect(email.value).toBe('student@test.ly');
       expect(password.value).toBe('12345678');
-    });
-    // The single tap SUBMITS — the fast path is one tap, not two.
-    await waitFor(() => {
-      expect(loginState.current.mutateAsync).toHaveBeenCalledWith({
-        email: 'student@test.ly',
-        password: '12345678',
-      });
-    });
+      expect(mutateAsync).toHaveBeenCalledWith({ email: 'student@test.ly', password: '12345678' });
+      await act(async () => { await vi.advanceTimersByTimeAsync(8000); });
+      expect(mutateAsync).toHaveBeenCalledTimes(1);
+      expect(loginState.current.reset).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
 
     // The panel is dismissible (and the quiet reopen chip returns).
     fireEvent.click(screen.getByRole('button', { name: 'إخفاء لوحة الحسابات' }));
