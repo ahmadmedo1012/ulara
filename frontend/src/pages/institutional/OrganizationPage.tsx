@@ -418,6 +418,16 @@ export function InstitutionOrganizationPage() {
       {/* the unit detail panel — R359 final · W3: the flat file
           register; its sub-registers are flat siblings (no nested
           frames — the grammar law). */}
+      {activeId && !detailQuery.data && (
+        <InstSection index="02" caption="ملف الوحدة" title="ملف الوحدة المحددة">
+          <InstStates
+            isLoading={detailQuery.isLoading}
+            error={detailQuery.error}
+            isEmpty
+            onRetry={() => { void detailQuery.refetch({ cancelRefetch: false }); }}
+          >{null}</InstStates>
+        </InstSection>
+      )}
       {activeId && detailQuery.data ? (
         (() => { const detail = detailQuery.data; return (
         <InstSection
