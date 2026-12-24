@@ -420,6 +420,17 @@ function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | nul
   const [picked, setPicked] = useState<number | null>(null);
   const [reveal, setReveal] = useState<CheckpointAnswerFeedback | null>(null);
   const [answerErr, setAnswerErr] = useState(false);
+  const checkpointVisit = useRef<symbol | null>(null);
+  useEffect(() => () => { checkpointVisit.current = null; }, []);
+
+  const presentCheckpoint = useCallback((checkpoint: CheckpointWithAnswers) => {
+    // Even reopening the same question creates a new presentation.
+    checkpointVisit.current = Symbol();
+    setActiveCp(checkpoint);
+    setPicked(null);
+    setReveal(null);
+    setAnswerErr(false);
+  }, []);
 
   /* Freshest checkpoint context for the timeUpdate listener — updated
    * after every render (an EXTERNAL event callback cannot see render
@@ -451,27 +462,28 @@ function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | nul
         );
         if (due) {
           player.pause();
-          setActiveCp(due);
-          setPicked(null);
-          setReveal(null);
-          setAnswerErr(false);
+          presentCheckpoint(due);
         }
       }
     });
     return () => timeSub.remove();
-  }, [player]);
+  }, [player, presentCheckpoint]);
 
   const answerCp = useMutation({
-    mutationFn: (input: { cp: CheckpointWithAnswers; idx: number }) =>
+    mutationFn: (input: { cp: CheckpointWithAnswers; idx: number; visit: symbol }) =>
       learningApi.answerCheckpoint(lecture.id, input.cp.id, input.idx),
-    onSuccess: (fb) => {
-      setReveal(fb);
-      /* The verdict moment — success/error haptics (throttled by @/haptics). */
-      haptics.notify(fb.correct ? "success" : "error");
+    onSuccess: (fb, { cp, visit }) => {
+      // Acknowledgement belongs to the submitted question. Only its
+      // originating presentation may display the verdict or play haptics.
+      setLiveAnswered((prev) => prev.has(cp.id) ? prev : new Set(prev).add(cp.id));
       qc.invalidateQueries({ queryKey: ["me", "gaps", scope] });
       qc.invalidateQueries({ queryKey: ["me", "matrix", scope] });
+      if (checkpointVisit.current !== visit) return;
+      setReveal(fb);
+      haptics.notify(fb.correct ? "success" : "error");
     },
-    onError: () => {
+    onError: (_error, { visit }) => {
+      if (checkpointVisit.current !== visit) return;
       setPicked(null);
       setAnswerErr(true);
       haptics.notify("error");
@@ -479,17 +491,17 @@ function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | nul
   });
 
   const submitAnswer = (idx: number) => {
-    if (!activeCp || picked !== null) return;
+    const visit = checkpointVisit.current;
+    if (!activeCp || picked !== null || !visit) return;
     haptics.selection();
     setPicked(idx);
     setAnswerErr(false);
-    answerCp.mutate({ cp: activeCp, idx });
+    answerCp.mutate({ cp: activeCp, idx, visit });
   };
 
   const closeCheckpoint = () => {
     if (!activeCp) return;
-    const id = activeCp.id;
-    setLiveAnswered((prev) => new Set(prev).add(id));
+    checkpointVisit.current = null;
     setActiveCp(null);
     setPicked(null);
     setReveal(null);
@@ -501,6 +513,7 @@ function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | nul
   const skipCheckpoint = () => {
     if (!activeCp) return;
     const id = activeCp.id;
+    checkpointVisit.current = null;
     setSkippedIds((prev) => new Set(prev).add(id));
     setActiveCp(null);
     setPicked(null);
@@ -519,10 +532,7 @@ function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | nul
       next.delete(cp.id);
       return next;
     });
-    setActiveCp(cp);
-    setPicked(null);
-    setReveal(null);
-    setAnswerErr(false);
+    presentCheckpoint(cp);
   };
 
   const seekTo = useCallback(
