@@ -10,8 +10,8 @@ import type { FilterState } from '../pages/colleges/filter-colleges';
  * invented campuses — the hook now binds ONLY the search query.
  *
  * Reads are constant-time via useSearchParams().
- * Search-input writes are debounced 100 ms before they hit the URL
- * to avoid history-spam on every keystroke.
+ * Search edits stay on the same history entry so updating a shareable
+ * filter does not reset the scroll position. Typing is debounced 100 ms.
  */
 
 const DEBOUNCE_MS = 100;
@@ -48,7 +48,7 @@ export function useUrlQueryState(): {
         if (liveQuery.trim() === '') next.delete('q');
         else next.set('q', liveQuery);
         return next;
-      });
+      }, { replace: true });
     }, DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [liveQuery, urlQuery, setSearchParams]);
@@ -63,7 +63,7 @@ export function useUrlQueryState(): {
       const next = new URLSearchParams(prev);
       next.delete('q');
       return next;
-    });
+    }, { replace: true });
   }, [setSearchParams]);
 
   const state = useMemo<FilterState>(
