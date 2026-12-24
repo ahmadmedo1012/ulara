@@ -74,6 +74,8 @@ type RowItemProps = {
    * both a link and a disclosure would trap its toggle inside a link.
    */
   to?: string;
+  /** Optional history state for the whole-row link. */
+  linkState?: unknown;
   /**
    * r403 (lane B recorded request): a pass-through style seat for the
    * row element — shared-element (`view-transition-name`) tagging and
@@ -94,6 +96,7 @@ export function RowItem({
   defaultExpanded = false,
   expandLabel = 'التفاصيل',
   to,
+  linkState,
   style,
   vtName,
 }: RowItemProps) {
@@ -124,7 +127,7 @@ export function RowItem({
   if (to !== undefined && !expandable) {
     return (
       <div className={`pf-row${open ? ' open' : ''}`} style={rowStyle}>
-        <Link to={to} className="pf-row-line pf-row-link">
+        <Link to={to} state={linkState} className="pf-row-line pf-row-link">
           {lineContent}
         </Link>
       </div>

@@ -1,5 +1,5 @@
-import { Link, useParams, useLocation } from 'react-router-dom';
-import { useEffect, useMemo, useState } from 'react';
+import { Link, useParams, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Building2, Users, BookOpen, GraduationCap, Trophy, Megaphone, ShieldCheck,
@@ -284,6 +284,7 @@ export function CollegesIndexPage() {
     staleTime: 5 * 60_000,
   });
 
+  const { search } = useLocation();
   const { state, setQuery, clear } = useUrlQueryState();
 
   const result = useMemo(
@@ -445,6 +446,7 @@ export function CollegesIndexPage() {
                     <RowItem
                       key={c.id}
                       to={`/colleges/${c.id}`}
+                      linkState={{ collegeGallerySearch: search }}
                       leading={
                         <span aria-hidden>
                           {/* allow-emoji: data-default for admin-chosen icon */}
@@ -518,6 +520,16 @@ export function CollegesIndexPage() {
 
 export function CollegeDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  const gallerySearch = (state as { collegeGallerySearch?: unknown } | null)?.collegeGallerySearch;
+  const fromGallery = typeof gallerySearch === 'string' && (gallerySearch === '' || gallerySearch.startsWith('?'));
+  const galleryReturn = { pathname: '/colleges', search: fromGallery ? gallerySearch : '' };
+  const onGalleryReturn = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!fromGallery || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    navigate(-1);
+  };
   // Rules of hooks: this subscription used to sit BELOW the loading /
   // error early-returns — the first render mounted 2 hooks and
   // returned early, then the resolved query rendered a 3rd hook →
@@ -621,7 +633,7 @@ export function CollegeDetailPage() {
       {/* Back to the gallery (A14 P2-3): the one detail page in the app
           without a back affordance — copies the CourseDetail idiom
           (ghost button, ChevronRight = the RTL back direction). */}
-      <Link to="/colleges" className="btn ghost sm" style={{ alignSelf: 'flex-start' }}>
+      <Link to={galleryReturn} onClick={onGalleryReturn} className="btn ghost sm" style={{ alignSelf: 'flex-start' }}>
         <Icon icon={ChevronRight} size={16} />
         الكليات
       </Link>
