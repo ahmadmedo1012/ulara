@@ -11,6 +11,7 @@
  * register form IS the channel today, stated plainly.
  */
 import { Link } from 'react-router-dom';
+import { usePublicFragmentHistory } from '../hooks/usePublicFragmentHistory';
 import { Children, isValidElement, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Glyph } from '../components/icons';
 import { normalizeArabicSearch } from '../lib/search';
@@ -53,6 +54,7 @@ export function AboutPage() {
     ogImage: 'product',
     description: 'بيان منصّة أُلارا المستقلّة كما هو، وما يعمل فيها اليوم، وروابط سياساتها.',
   });
+  usePublicFragmentHistory(true, '.p369-main :is(#about-statement, #about-works, #about-roles, #about-builders, #about-data)');
 
   /* r369 slice B — the about sheet rides the warm world: PublicShell
    * chrome, the kit's PageHead, then the T1 article grammar (circled

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { usePublicFragmentHistory } from '../../hooks/usePublicFragmentHistory';
 import { LIVE_CAPABILITIES, LIVE_COUNT, VISION_STATUS } from '../../data/landing-ledger';
 import { Glyph } from '../../components/icons';
 import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
@@ -46,6 +47,7 @@ export function CapabilitiesPage() {
     description:
       'سجلّ صادق لقدرات أُلارا: ما يعمل اليوم، وما هو تجريبي، وما هو قيد التطوير. بلا تجميل ولا وعود.',
   });
+  usePublicFragmentHistory(true, '.p369-main :is(#cap-live, #cap-next, #cap-demo)');
   /* the count of non-live statuses is derived from the same table the
      section renders — no invented numbers */
   const notLive = VISION_STATUS.filter((s) => !s.live).length;

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { usePublicFragmentHistory } from '../../hooks/usePublicFragmentHistory';
 import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
 import { Em, PageHead, BandSection } from '../../components/landing/r369/pages/sections';
 import { DashboardSeat, LibrarySeat, PlayerSeat, MatrixSeat } from '../../components/campus/SurfaceShowcase';
@@ -40,6 +41,7 @@ export function CampusLifePage() {
     description:
       'واجهات المنصّة نفسها مرسومة حيّة من مكوّناتها، وبيئة كل مؤسسة تُبنى من بياناتها بعد انضمامها.',
   });
+  usePublicFragmentHistory(true, '.p369-main :is(#campus-life, #campus-surfaces, #campus-roles)');
   return (
     <PublicShell presentation="terminal-showcase">
       <StickyToc
