@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { get, patch, post } from "@/api/client";
-import type { AppNotification, Paginated } from "@/api/types";
+import { getPaged, patch, post } from "@/api/client";
+import type { AppNotification } from "@/api/types";
 import { clearPushBadge } from "@/lib/push";
 import { toast } from "@/components/ui/toast";
 import { humanizeError } from "@/lib/errors";
@@ -17,7 +17,7 @@ export function useUnreadCount(enabled = true) {
     queryKey: ["notifications", "unread"],
     enabled,
     queryFn: async () => {
-      const res = await get<Paginated<AppNotification>>("/notifications", { limit: 1 });
+      const res = await getPaged<AppNotification>("/notifications", { limit: 1 });
       return res.meta?.unread ?? 0;
     },
     staleTime: 60_000,
