@@ -149,6 +149,20 @@ class LiveOpenAPITest(unittest.TestCase):
         self.assertIn(f"comparing live commit {self.live}; checked-out reference is {self.expected}", result.stdout)
         self.assertIn("PASS:", result.stdout)
 
+    def test_contract_snapshot_and_lock_are_shipping_inputs_but_contract_tests_are_not(self):
+        for filename, status in (
+            ("backend/contracts/openapi-response-snapshot.json", 1),
+            ("backend/contracts/openapi-response-snapshot.lock.json", 1),
+            ("backend/tests/contract/api-contract.test.ts", 0),
+        ):
+            with self.subTest(filename=filename):
+                self.write(filename, "fixture")
+                change = self.commit(filename)
+                result = subprocess.run(["bash", "scripts/deploy-input-diff.sh", self.live, change],
+                                        cwd=self.repo, check=False, capture_output=True)
+                self.assertEqual(result.returncode, status, result.stderr)
+                self.live = change
+
     def test_shipping_change_cannot_compare_previous_live_commit(self):
         self.write("backend/scripts/generate-openapi.ts", "changed release input")
         self.expected = self.commit("ship")

@@ -44,6 +44,7 @@ if [[ -n $release_sha ]]; then
   # Only compiled code, local schema sources and checked-in fixtures feed
   # this generator. Do not pass production data, secrets or dotenv files.
   env -i PATH="$PATH" NODE_ENV=production DOTENV_CONFIG_PATH=/dev/null \
-    ./node_modules/.bin/tsx backend/scripts/generate-openapi.ts --release "$release_sha"
+    ./node_modules/.bin/tsx backend/scripts/generate-openapi.ts --release "$release_sha" \
+      --response-snapshot backend/contracts/openapi-response-snapshot.json
 fi
 echo "[vercel-build] done"

@@ -8,7 +8,7 @@ if git diff --quiet "$1" "$2" -- backend frontend api shared vercel.json \
   ':!backend/vitest*.config.ts' ':!*.md'; then
   git diff --quiet "$1" "$2" -- .vercelignore .github/workflows/deploy.yml \
     scripts/deploy-input-diff.sh scripts/vercel-build.sh package.json package-lock.json \
-    backend/scripts/generate-openapi.ts backend/tests/contract/snapshot.json
+    backend/scripts/generate-openapi.ts
 else
   exit "$?"
 fi

@@ -1,0 +1,18 @@
+{
+  "sha256": "59abe5afc6aadb2124eefa09992ab5aa827c491b666dff2faeb185bb96183569",
+  "coveredOperations": [
+    "GET /api/v1/ai/config",
+    "GET /api/v1/announcements/feed",
+    "GET /api/v1/auth/me",
+    "GET /api/v1/colleges",
+    "GET /api/v1/courses",
+    "GET /api/v1/enrollments/me",
+    "GET /api/v1/health",
+    "GET /api/v1/me/dashboard",
+    "GET /api/v1/me/theme",
+    "GET /api/v1/notifications",
+    "GET /api/v1/teacher/dashboard",
+    "GET /api/v1/teacher/me/offerings",
+    "POST /api/v1/auth/logout"
+  ]
+}

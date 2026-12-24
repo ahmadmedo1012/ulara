@@ -5,9 +5,9 @@
 # not enter the upload. Patterns are gitignore-style; the negated lines
 # below re-include the two scripts the root hooks run plus the Vercel
 # buildCommand entry (scripts/vercel-build.sh) that must ship with the
-# upload — without it the build has no build script at all. The single
-# backend contract snapshot supplies already-published response shapes
-# to the release OpenAPI generator; no test code enters the upload.
+# upload — without it the build has no build script at all. The pinned
+# response snapshot inputs live in backend/contracts, so backend tests
+# can be excluded as a whole.
 node_modules
 backend/node_modules
 frontend/node_modules
@@ -15,9 +15,6 @@ frontend/node_modules
 frontend/test-results
 frontend/tests
 backend/tests/*
-!backend/tests/contract/
-backend/tests/contract/*
-!backend/tests/contract/snapshot.json
 docs
 apps
 scripts/*

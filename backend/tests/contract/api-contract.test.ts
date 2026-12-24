@@ -12,7 +12,7 @@
  * production dispatch.
  *
  * For each covered route the suite asserts, against the committed
- * `snapshot.json`:
+ * `backend/contracts/openapi-response-snapshot.json`:
  *   1. the response STATUS is unchanged, and
  *   2. every snapshot-recorded TOP-LEVEL field is still present at the
  *      three levels a mobile client actually consumes:
@@ -44,7 +44,7 @@ import { prisma } from '../../src/db';
 import { createApp } from '../../src/app';
 
 // ── Snapshot file + shape grammar (shared with generate-openapi.ts) ──
-const SNAPSHOT_PATH = path.resolve(__dirname, 'snapshot.json');
+const SNAPSHOT_PATH = path.resolve(__dirname, '../../contracts/openapi-response-snapshot.json');
 
 /** Recursive observed shape: 'string' | 'number' | 'boolean' | 'null' |
  *  'empty' | nested object | { '[]': elementShape } — generated from a

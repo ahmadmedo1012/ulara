@@ -44,7 +44,6 @@ on:
       - 'scripts/deploy-input-diff.sh'
       - 'scripts/vercel-build.sh'
       - 'backend/scripts/generate-openapi.ts'
-      - 'backend/tests/contract/snapshot.json'
   workflow_dispatch:
 
 permissions:

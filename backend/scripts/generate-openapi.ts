@@ -25,7 +25,7 @@
  *   3. RESPONSE SHAPES — handlers build `{ data: … }` inline (no zod),
  *      so static derivation is impossible; instead the generator
  *      merges the OBSERVED top-level shapes recorded by the contract
- *      suite (backend/tests/contract/snapshot.json, additive-only)
+ *      suite (backend/contracts/openapi-response-snapshot.json, additive-only)
  *      into each covered operation's 2xx schema
  *      (additionalProperties: true everywhere — additions allowed).
  *
@@ -38,6 +38,7 @@
  * Usage (from repo root):  npm run api:openapi
  * Output:                  docs/api/openapi.json (committed)
  */
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -57,11 +58,15 @@ const BACKEND_ROOT = path.resolve(__dirname, '..');
 const REPO_ROOT = path.resolve(BACKEND_ROOT, '..');
 const APP_TS = path.join(BACKEND_ROOT, 'src', 'app.ts');
 const ERRORS_TS = path.join(BACKEND_ROOT, 'src', 'lib', 'errors.ts');
-const SNAPSHOT_JSON = path.join(BACKEND_ROOT, 'tests', 'contract', 'snapshot.json');
+const CONTRACTS_ROOT = path.join(BACKEND_ROOT, 'contracts');
+const SNAPSHOT_JSON = path.join(CONTRACTS_ROOT, 'openapi-response-snapshot.json');
+const SNAPSHOT_LOCK = path.join(CONTRACTS_ROOT, 'openapi-response-snapshot.lock.json');
 const args = process.argv.slice(2);
 const releaseRevision = args[0] === '--release' ? args[1] : undefined;
-if (args.length && (args.length !== 2 || !releaseRevision || !/^[0-9a-f]{40}$/.test(releaseRevision))) {
-  throw new Error('usage: generate-openapi.ts [--release <40-character commit SHA>]');
+const releaseSnapshotPath = args[3];
+if (args.length && (args.length !== 4 || !releaseRevision || !/^[0-9a-f]{40}$/.test(releaseRevision)
+  || args[2] !== '--response-snapshot' || !releaseSnapshotPath)) {
+  throw new Error('usage: generate-openapi.ts [--release <40-character commit SHA> --response-snapshot <path>]');
 }
 const OUT_JSON = releaseRevision
   ? path.join(REPO_ROOT, 'frontend', 'dist', 'assets', `openapi-${releaseRevision}.json`)
@@ -444,6 +449,41 @@ function zodToJsonSchema(schema: any, depth = 0): JsonSchema {
 
 // ── Contract-snapshot merge (observed response shapes) ───────────
 
+type ResponseSnapshot = { routes?: Record<string, { status?: number; shape?: unknown }> };
+type ReleaseSnapshotLock = { sha256: string; coveredOperations: string[] };
+
+function readRequiredJson(file: string): { bytes: Buffer; json: unknown } {
+  let bytes: Buffer;
+  try { bytes = readFileSync(file); } catch (cause) {
+    throw new Error(`cannot read required release OpenAPI snapshot input: ${path.relative(REPO_ROOT, file)}`, { cause });
+  }
+  try { return { bytes, json: JSON.parse(bytes.toString('utf8')) }; } catch (cause) {
+    throw new Error(`invalid JSON in release OpenAPI snapshot input: ${path.relative(REPO_ROOT, file)}`, { cause });
+  }
+}
+
+function readResponseSnapshot(): { snapshot?: ResponseSnapshot; expectedCoverage?: string[] } {
+  if (!releaseSnapshotPath) {
+    try { return { snapshot: JSON.parse(readFileSync(SNAPSHOT_JSON, 'utf8')) }; }
+    catch { return {}; } // keep the non-release, local docs command optional
+  }
+  const { bytes, json } = readRequiredJson(path.resolve(REPO_ROOT, releaseSnapshotPath));
+  const snapshot = json as ResponseSnapshot | null;
+  if (!snapshot?.routes || typeof snapshot.routes !== 'object' || Array.isArray(snapshot.routes)) {
+    throw new Error('release OpenAPI snapshot must contain a routes object');
+  }
+  const lock = readRequiredJson(SNAPSHOT_LOCK).json as ReleaseSnapshotLock | null;
+  if (!lock || !/^[0-9a-f]{64}$/.test(lock.sha256) || !Array.isArray(lock.coveredOperations)
+      || lock.coveredOperations.length === 0 || !lock.coveredOperations.every((key) => typeof key === 'string' && key.length > 0)
+      || new Set(lock.coveredOperations).size !== lock.coveredOperations.length) {
+    throw new Error('invalid release OpenAPI snapshot lock: expected a SHA-256 and unique covered operation keys');
+  }
+  if (createHash('sha256').update(bytes).digest('hex') !== lock.sha256) {
+    throw new Error('release OpenAPI snapshot SHA-256 does not match its committed lock');
+  }
+  return { snapshot, expectedCoverage: lock.coveredOperations };
+}
+
 function shapeToJsonSchema(shape: any): JsonSchema {
   if (shape === 'empty' || shape == null) return {};
   if (typeof shape === 'string') {
@@ -472,6 +512,7 @@ function pascal(s: string): string {
 }
 
 async function main(): Promise<void> {
+  const { snapshot, expectedCoverage } = readResponseSnapshot();
   // 1. Discover every router module app.ts mounts (statically) so each
   //    walked router instance can be traced back to its declaring file.
   const appSrc = readFileSync(APP_TS, 'utf8');
@@ -718,13 +759,7 @@ async function main(): Promise<void> {
     }
   }
 
-  // 4. Contract snapshot (observed response shapes) — optional merge.
-  let snapshot: { routes?: Record<string, { status?: number; shape?: unknown }> } | undefined;
-  if (existsSync(SNAPSHOT_JSON)) {
-    try { snapshot = JSON.parse(readFileSync(SNAPSHOT_JSON, 'utf8')); } catch { snapshot = undefined; }
-  }
-
-  // 5. Error envelope from the real ErrorCode union (parsed, not copied).
+  // 4. Error envelope from the real ErrorCode union (parsed, not copied).
   const errorsSrc = existsSync(ERRORS_TS) ? readFileSync(ERRORS_TS, 'utf8') : '';
   const errorCodes = [...errorsSrc.matchAll(/^\s*\|\s*'([A-Z_]+)'\s*$/gm)].map((x) => x[1]!);
   const errorEnvelope: JsonSchema = {
@@ -743,7 +778,7 @@ async function main(): Promise<void> {
     required: ['error'],
   };
 
-  // 6. Assemble the document.
+  // 5. Assemble the document.
   const backendPkg = JSON.parse(readFileSync(path.join(BACKEND_ROOT, 'package.json'), 'utf8'));
   const componentSchemas: Record<string, JsonSchema> = {
     ErrorEnvelope: errorEnvelope,
@@ -822,10 +857,10 @@ async function main(): Promise<void> {
     const successSchema: JsonSchema = snapRoute?.shape
       ? { allOf: [{ $ref: '#/components/schemas/SuccessEnvelope' }, shapeToJsonSchema(snapRoute.shape)] }
       : { $ref: '#/components/schemas/SuccessEnvelope' };
-    if (snapRoute?.shape) snapshotCovered.push(key);
     if (route.successStatus === 204) {
       op.responses['204'] = { description: 'No content' };
     } else {
+      if (snapRoute?.shape) snapshotCovered.push(key);
       op.responses[String(route.successStatus)] = {
         description: `Success envelope \`{ data }${snapRoute?.shape ? ' — top-level fields observed by the contract suite' : ''}\``,
         content: { 'application/json': { schema: successSchema } },
@@ -846,6 +881,17 @@ async function main(): Promise<void> {
 
     item[route.method] = op;
     if (route.warnings.length > 0) op['x-warnings'] = route.warnings;
+  }
+
+  if (expectedCoverage) {
+    const covered = new Set(snapshotCovered);
+    const expected = new Set(expectedCoverage);
+    const missing = expectedCoverage.filter((key) => !covered.has(key));
+    const unexpected = snapshotCovered.filter((key) => !expected.has(key));
+    if (missing.length || unexpected.length) {
+      throw new Error(`release OpenAPI snapshot coverage mismatch (${covered.size}/${expected.size}); `
+        + `missing: ${missing.join(', ') || 'none'}; unexpected: ${unexpected.join(', ') || 'none'}`);
+    }
   }
 
   const doc = {
