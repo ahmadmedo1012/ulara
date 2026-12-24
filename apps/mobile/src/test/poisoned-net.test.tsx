@@ -5,7 +5,8 @@
  *
  *   a route may show a skeleton, an empty state, or a structured Arabic
  *   error with «إعادة المحاولة» — it may NEVER throw, and it may NEVER
- *   render a tree with no text (the white-screen class the owner saw).
+ *   render a screen with no text (the white-screen class the owner saw).
+ *   A declared redirect-only route must point to its exact destination.
  *
  * This is the CI half of the M1 proof; the device half is Maestro on EAS
  * (A1). Runs alongside the baseline render net — same walk, hostile feeds.
@@ -14,6 +15,7 @@ import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import React from "react";
 import { render, act } from "@testing-library/react-native";
+import type { Href } from "expo-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { POISON, type PoisonKind } from "./poison";
@@ -48,6 +50,12 @@ expect(routes.length).toBeGreaterThan(100);
 
 const POISONS: PoisonKind[] = ["null-data", "missing-fields", "empty-list", "401", "500"];
 
+// Keep redirect contracts explicit. A normal screen that starts rendering
+// nothing still fails the text assertion, even if a mock Redirect is present.
+const REDIRECT_DESTINATIONS: ReadonlyMap<string, Href> = new Map([
+  ["student/announcements", { pathname: "/community", params: { tab: "announcements" } }],
+]);
+
 /* Every route module is required at FILE scope, not inside test bodies:
    the first tests of the walk otherwise pay the whole app-graph require
    (expo modules, reanimated/worklets, every shared screen) inside jest's
@@ -72,7 +80,7 @@ async function flushAsyncWork(rounds = 3): Promise<void> {
   }
 }
 
-async function mountAndFlush(Component: React.ComponentType): Promise<void> {
+async function mountAndFlush(Component: React.ComponentType) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false, gcTime: 0 },
@@ -86,9 +94,13 @@ async function mountAndFlush(Component: React.ComponentType): Promise<void> {
       </SafeAreaProvider>
     </QueryClientProvider>,
   );
-  // Let the poisoned queries resolve and re-render with error/empty states —
+  // Let the poisoned queries resolve and re-render with error/empty states,
   // the async crash window the baseline net does not cover.
   await flushAsyncWork();
+  return tree;
+}
+
+function expectScreenText(tree: Awaited<ReturnType<typeof mountAndFlush>>) {
   // The white-screen contract: SOME text renders (a label, a skeleton
   // caption, an Arabic error with retry). A tree with zero text nodes is
   // exactly the post-login white screen this gate exists to kill.
@@ -121,15 +133,27 @@ describe("every route survives hostile API responses (the poisoned net)", () => 
   test.each(routes.flatMap((r) => POISONS.map((k) => [r.name, k] as const)))(
     "route %s × poison %s",
     async (route, kind) => {
-       
       const Component = ROUTE_COMPONENTS.get(route);
       expect(typeof Component).toBe("function");
       POISON.kind = kind;
       const spy = jest.spyOn(console, "error").mockImplementation(() => undefined);
       const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+      const destination = REDIRECT_DESTINATIONS.get(route);
+      const redirect = destination === undefined ? undefined : jest.spyOn(
+        jest.requireMock<typeof import("expo-router")>("expo-router"), "Redirect",
+      );
       try {
-        await mountAndFlush(Component as React.ComponentType);
+        const tree = await mountAndFlush(Component as React.ComponentType);
+        if (redirect) {
+          // The router mock renders no host views for Redirect. Verify the
+          // component was called with the exact href before accepting null.
+          expect(redirect.mock.calls.map(([props]) => props.href)).toEqual([destination]);
+          expect(tree.toJSON()).toBeNull();
+        } else {
+          expectScreenText(tree);
+        }
       } finally {
+        redirect?.mockRestore();
         spy.mockRestore();
         warnSpy.mockRestore();
         POISON.kind = "ok";
