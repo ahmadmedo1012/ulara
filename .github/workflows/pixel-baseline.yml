@@ -13,6 +13,13 @@ on:
         description: 'Regenerate baselines (true) or only check (false)'
         type: boolean
         default: true
+      scope:
+        description: 'Baseline selection (Owner Users 768 includes light and dark only)'
+        type: choice
+        options:
+          - full
+          - owner-users-768
+        default: full
 
 permissions:
   contents: read
@@ -30,13 +37,113 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
+      - name: Reject unknown scope
+        if: ${{ inputs.scope != 'full' && inputs.scope != 'owner-users-768' }}
+        run: exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
       - run: npm ci
+      - name: Record the scoped build inputs
+        if: ${{ inputs.scope == 'owner-users-768' }}
+        shell: bash
+        run: |
+          scope_dir=$(mktemp -d "$RUNNER_TEMP/pixel-owner-users-768.XXXXXX")
+          cat > "$scope_dir/guard.cjs" <<'JS'
+          const assert = require('node:assert/strict');
+          const { execFileSync } = require('node:child_process');
+          const { createHash } = require('node:crypto');
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const git = (...args) => execFileSync('git', args, {
+            cwd: process.env.GITHUB_WORKSPACE, encoding: 'utf8',
+          });
+          const gitPaths = (...args) => git(...args).split('\0').filter(Boolean).sort();
+          const workspace = fs.realpathSync(process.env.GITHUB_WORKSPACE);
+          const state = path.join(__dirname, 'state.json');
+          const apk = 'frontend/src/data/apk-release.generated.ts';
+          const baselineDir = 'frontend/tests/pixel/__baselines__/';
+          const pair = ['light', 'dark'].map(theme => `${baselineDir}owner-users-768-${theme}.png`);
+          const buildOutput = ['frontend/dist/', 'frontend/tsconfig.tsbuildinfo'];
+          const phase = process.argv[2];
+
+          function fingerprint(file) {
+            const full = path.resolve(workspace, file);
+            const stat = fs.lstatSync(full);
+            assert(stat.isFile() && fs.realpathSync(full) === full,
+              `Expected a regular non-symlink file: ${file}`);
+            const hash = createHash('sha256').update(fs.readFileSync(full)).digest('hex');
+            return { hash, mode: stat.mode & 0o777 };
+          }
+
+          function buildFingerprint() {
+            const output = createHash('sha256');
+            function visit(file) {
+              const full = path.resolve(workspace, file);
+              if (fs.lstatSync(full).isDirectory() && fs.realpathSync(full) === full) {
+                output.update(JSON.stringify([file, 'directory']));
+                for (const child of fs.readdirSync(full).sort()) visit(path.join(file, child));
+              } else {
+                output.update(JSON.stringify([file, fingerprint(file)]));
+              }
+            }
+            buildOutput.forEach(visit);
+            return output.digest('hex');
+          }
+
+          const head = git('rev-parse', 'HEAD').trim();
+          const index = gitPaths('diff', '--cached', '--name-only', '--no-renames', '-z', 'HEAD', '--');
+          const worktree = gitPaths('diff', '--name-only', '--no-renames', '-z', '--');
+          const untracked = gitPaths('ls-files', '--others', '--exclude-standard', '-z', '--');
+          const ignored = gitPaths('ls-files', '--others', '--ignored', '--exclude-standard', '--directory', '-z', '--');
+          assert.deepEqual(index, [], 'Unexpected index changes');
+          assert.deepEqual(untracked, [], 'Unexpected untracked files');
+          assert.deepEqual(gitPaths('ls-files', '--others', '-z', '--', baselineDir), [],
+            'Unexpected untracked baseline files, including ignored files');
+          assert.deepEqual(gitPaths('ls-files', '-z', '--', ...pair), [...pair].sort(),
+            'Expected both scoped paths to be tracked');
+          pair.forEach(fingerprint);
+          const apkBytes = fingerprint(apk);
+
+          if (phase === 'prebuild') {
+            assert.deepEqual(worktree, [], 'Expected a clean checkout before building');
+            assert(buildOutput.every(file => !ignored.includes(file)), 'Expected no existing build output');
+            fs.writeFileSync(state, JSON.stringify({ head, ignored, apkBytes }));
+          } else {
+            const saved = JSON.parse(fs.readFileSync(state, 'utf8'));
+            assert.equal(head, saved.head, 'Checkout changed');
+            if (phase === 'postbuild') {
+              assert.deepEqual(worktree.filter(file => file !== apk), [], 'Unexpected tracked build writes');
+              assert.equal(apkBytes.mode, saved.apkBytes.mode, 'APK metadata file mode changed');
+              assert.deepEqual(saved.ignored.filter(file => !ignored.includes(file)), [], 'Ignored paths removed by build');
+              assert.deepEqual(ignored.filter(file => !saved.ignored.includes(file) && !buildOutput.includes(file)), [],
+                'Unexpected ignored build output');
+              const apkRewritten = worktree.includes(apk);
+              assert.equal(apkRewritten, apkBytes.hash !== saved.apkBytes.hash,
+                'Git and raw APK metadata change disagree');
+              console.log(`APK metadata ${apkRewritten ? 'rewritten' : 'unchanged'}; SHA-256 ${apkBytes.hash}`);
+              console.log(`Build worktree inventory: ${JSON.stringify({ tracked: worktree, newIgnored: ignored.filter(file => !saved.ignored.includes(file)) })}`);
+              fs.writeFileSync(state, JSON.stringify({ head, ignored, apkBytes, apkRewritten, buildBytes: buildFingerprint() }));
+            } else {
+              assert(['check', 'generate'].includes(phase));
+              assert.deepEqual(apkBytes, saved.apkBytes, 'Frozen APK metadata changed after build');
+              assert.deepEqual(ignored, saved.ignored, 'Unexpected ignored path changes after build');
+              assert.equal(buildFingerprint(), saved.buildBytes, 'Production build output changed after build');
+              const allowed = new Set(phase === 'generate' ? pair : []);
+              if (saved.apkRewritten) allowed.add(apk);
+              assert.deepEqual(worktree.filter(file => !allowed.has(file)), [], 'Unexpected tracked worktree changes');
+              assert.equal(worktree.includes(apk), saved.apkRewritten, 'Build metadata status changed');
+            }
+          }
+          JS
+          node "$scope_dir/guard.cjs" prebuild
+          echo "PIXEL_SCOPE_DIR=$scope_dir" >> "$GITHUB_ENV"
       - run: npm --prefix frontend run build
+      - name: Verify the scoped build worktree
+        if: ${{ inputs.scope == 'owner-users-768' }}
+        run: node "$PIXEL_SCOPE_DIR/guard.cjs" postbuild
       # r441 N8: cache the browser bytes (ci.yml's version-keyed pattern).
       # Baseline determinism is untouched: the key derives from the SAME
       # package-lock that pins the playwright version, and the generator's
@@ -65,30 +172,114 @@ jobs:
           echo "PREVIEW_PID=$!" >> "$GITHUB_ENV"
           sleep 5
       - name: Generate baselines
-        if: ${{ inputs.update }}
+        if: ${{ inputs.scope == 'full' && inputs.update }}
         working-directory: frontend
         env:
           ULARA_E2E_BASE_URL: http://localhost:4173
         run: npx playwright test --project=pixel --update-snapshots --workers=2
       - name: Determinism check 1
+        if: ${{ inputs.scope == 'full' }}
         working-directory: frontend
         env:
           ULARA_E2E_BASE_URL: http://localhost:4173
         run: npx playwright test --project=pixel --workers=2
       - name: Determinism check 2
+        if: ${{ inputs.scope == 'full' }}
         working-directory: frontend
         env:
           ULARA_E2E_BASE_URL: http://localhost:4173
         run: npx playwright test --project=pixel --workers=2
+      - name: Generate and verify Owner Users 768 only
+        if: ${{ inputs.scope == 'owner-users-768' }}
+        working-directory: frontend
+        env:
+          ULARA_E2E_BASE_URL: http://localhost:4173
+          UPDATE_SNAPSHOTS: ${{ inputs.update }}
+        shell: bash
+        run: |
+          args=(test tests/pixel/pages.pixel.ts --project=pixel --workers=2
+                --grep 'owner-users · 768 · (light|dark) pixel$' --reporter=json
+                --output "$PIXEL_SCOPE_DIR/results")
+          snapshots=(tests/pixel/__baselines__/owner-users-768-{light,dark}.png)
+          report=$(mktemp)
+          trap 'rm -f "$report"' EXIT
+
+          assert_cases() {
+            node - "$report" "$1" <<'JS'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          const cases = [];
+          function visit(suite, parents = []) {
+            const titles = [...parents, suite.title];
+            for (const spec of suite.specs) {
+              for (const test of spec.tests) {
+                assert.equal(test.expectedStatus, 'passed');
+                cases.push([spec.file, test.projectName, ...titles.slice(1), spec.title].join('|'));
+              }
+            }
+            for (const child of suite.suites ?? []) visit(child, titles);
+          }
+          for (const suite of report.suites) visit(suite);
+          assert.deepEqual(cases.sort(), ['dark', 'light'].map(theme =>
+            `tests/pixel/pages.pixel.ts|pixel|owner-users · 768 · ${theme}|pixel`));
+          assert.deepEqual(report.errors, []);
+          if (process.argv[3] === 'run') {
+            const { expected, unexpected, flaky, skipped } = report.stats;
+            assert.deepEqual({ expected, unexpected, flaky, skipped },
+              { expected: 2, unexpected: 0, flaky: 0, skipped: 0 });
+          }
+          JS
+          }
+
+          run_pair() {
+            if ! npx playwright "${args[@]}" "$@" > "$report"; then
+              cat "$report"
+              return 1
+            fi
+          }
+
+          node "$PIXEL_SCOPE_DIR/guard.cjs" check
+          run_pair --list
+          assert_cases list
+          node "$PIXEL_SCOPE_DIR/guard.cjs" check
+          mode=check
+          if [[ "$UPDATE_SNAPSHOTS" == true ]]; then
+            echo '::group::Generate the two validated baselines'
+            run_pair --update-snapshots
+            assert_cases run
+            mode=generate
+            echo '::endgroup::'
+          fi
+          node "$PIXEL_SCOPE_DIR/guard.cjs" "$mode"
+          generated=$(sha256sum -- "${snapshots[@]}")
+          for pass in 1 2; do
+            echo "::group::Independent determinism check $pass"
+            run_pair --update-snapshots=none
+            assert_cases run
+            node "$PIXEL_SCOPE_DIR/guard.cjs" "$mode"
+            test "$(sha256sum -- "${snapshots[@]}")" = "$generated"
+            echo '::endgroup::'
+          done
       - name: Stop the preview server
         if: always()
         run: kill "$PREVIEW_PID" || true
       - name: Upload baselines
-        if: always()
+        if: ${{ always() && inputs.scope == 'full' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pixel-baselines
           path: |
             frontend/tests/pixel/__baselines__/
             frontend/test-results/
+          retention-days: 14
+      - name: Upload only verified Owner Users 768 baselines
+        if: ${{ success() && inputs.scope == 'owner-users-768' && inputs.update }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pixel-baselines-owner-users-768
+          path: |
+            frontend/tests/pixel/__baselines__/owner-users-768-light.png
+            frontend/tests/pixel/__baselines__/owner-users-768-dark.png
+          if-no-files-found: error
           retention-days: 14
