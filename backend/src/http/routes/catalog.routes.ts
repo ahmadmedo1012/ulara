@@ -478,12 +478,22 @@ export interface PostFeedRow {
  * GET /posts list item — the feed row plus the additive `viewerReacted`
  * flag (audit 15-d P2-13-reaction): the FE heart used to be session-local
  * state, so a reload un-liked the UI while the server reaction persisted.
- * True when the viewer has ANY reaction row (like or save) on the post;
- * the raw rows are stripped from the item.
+ * True when the viewer has ANY reaction row (like or save) on the post.
+ * `viewerLiked` and `likeCount` describe likes alone; the legacy aggregate
+ * and flag stay unchanged. The raw viewer rows stay private.
  */
-export function postFeedItem(row: PostFeedRow): Omit<PostFeedRow, 'reactions'> & { viewerReacted: boolean } {
-  const { reactions: _viewerRows, ...post } = row;
-  return { ...post, viewerReacted: _viewerRows.length > 0 };
+export function postFeedItem(row: PostFeedRow, likeCount: number): Omit<PostFeedRow, 'reactions'> & {
+  viewerReacted: boolean;
+  viewerLiked: boolean;
+  likeCount: number;
+} {
+  const { reactions: viewerRows, ...post } = row;
+  return {
+    ...post,
+    viewerReacted: viewerRows.length > 0,
+    viewerLiked: viewerRows.some(({ kind }) => kind === 'like'),
+    likeCount,
+  };
 }
 
 router.get('/posts', validate(cursorPaginationSchema, 'query'), async (req, res, next) => {
@@ -514,7 +524,15 @@ router.get('/posts', validate(cursorPaginationSchema, 'query'), async (req, res,
       prisma.post.count({ where }),
     ]);
     const paged = pageResult(data, { page, limit, cursor }, total);
-    res.json({ data: paged.rows.map(postFeedItem), meta: paged.meta });
+    // Count likes for the returned page in one query, without replacing
+    // the legacy all-reactions count or loading other viewers' rows.
+    const likes = paged.rows.length === 0 ? [] : await prisma.postReaction.groupBy({
+      by: ['postId'],
+      where: { postId: { in: paged.rows.map(({ id }) => id) }, kind: 'like' },
+      _count: { _all: true },
+    });
+    const likeCounts = new Map(likes.map(({ postId, _count }) => [postId, _count._all]));
+    res.json({ data: paged.rows.map((row) => postFeedItem(row, likeCounts.get(row.id) ?? 0)), meta: paged.meta });
   } catch (e) {
     next(e);
   }

@@ -27,12 +27,20 @@ type PostDraft = { body: string; hashtags?: string[] };
 const OFFLINE_PUBLISH = "لا يمكن نشر المنشور دون اتصال بالإنترنت. أعد المحاولة عند عودة الاتصال.";
 const OFFLINE_PUBLISH_ERROR = new Error(OFFLINE_PUBLISH);
 
-/** Reactions arrive as a counter map or a reaction rows list — read the like count honestly. */
+/** Prefer the feed's like-only count; keep the older mobile shapes as a fallback. */
 function likeCount(post: Post): number {
+  if (typeof post.likeCount === "number") return post.likeCount;
   const r = post.reactions;
   if (!r) return 0;
   if (!Array.isArray(r)) return Number((r as { like?: number }).like ?? 0);
   return r.filter((x) => (x as { kind?: string }).kind === "like").length;
+}
+
+// Adapt the explicit viewer flag only for the student heart, not other feeds.
+function studentHeartPosts(posts: Post[]): Post[] {
+  return posts.map((post) => typeof post.viewerLiked === "boolean"
+    ? { ...post, myReaction: post.viewerLiked ? "like" : null }
+    : post);
 }
 
 /** Feed card gap — DataList ItemSeparator (cards no longer sit in a gap View). */
@@ -140,6 +148,7 @@ export default function SocialScreen() {
   const feed = useQuery({
     queryKey: ["posts", scope],
     queryFn: () => socialApi.posts(),
+    select: studentHeartPosts,
     placeholderData: (prev) => prev,
   });
   const posts = feed.data ?? [];

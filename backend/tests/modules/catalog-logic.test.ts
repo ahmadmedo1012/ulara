@@ -315,20 +315,24 @@ const feedRow = (overrides?: Partial<PostFeedRow>): PostFeedRow => ({
 
 describe('postFeedItem', () => {
   it('viewer with a like row → viewerReacted true', () => {
-    expect(postFeedItem(feedRow({ reactions: [{ kind: 'like' }] })).viewerReacted).toBe(true);
+    expect(postFeedItem(feedRow({ reactions: [{ kind: 'like' }] }), 3)).toMatchObject({
+      viewerReacted: true, viewerLiked: true, likeCount: 3, _count: { comments: 2, reactions: 5 },
+    });
   });
 
   it('any reaction kind counts — a save also marks the post reacted', () => {
-    expect(postFeedItem(feedRow({ reactions: [{ kind: 'save' }] })).viewerReacted).toBe(true);
+    expect(postFeedItem(feedRow({ reactions: [{ kind: 'save' }] }), 2)).toMatchObject({
+      viewerReacted: true, viewerLiked: false, likeCount: 2, _count: { comments: 2, reactions: 5 },
+    });
   });
 
   it('viewer with no reaction rows → false', () => {
-    expect(postFeedItem(feedRow()).viewerReacted).toBe(false);
+    expect(postFeedItem(feedRow(), 0)).toMatchObject({ viewerReacted: false, viewerLiked: false, likeCount: 0 });
   });
 
   it('strips the viewer-rows helper and passes every existing field through unchanged', () => {
     const row = feedRow({ reactions: [{ kind: 'like' }] });
-    const item = postFeedItem(row);
+    const item = postFeedItem(row, 3);
     expect('reactions' in item).toBe(false);
     expect(item).toEqual({
       id: 'p1',
@@ -340,6 +344,8 @@ describe('postFeedItem', () => {
       author: row.author,
       _count: { comments: 2, reactions: 5 },
       viewerReacted: true,
+      viewerLiked: true,
+      likeCount: 3,
     });
   });
 });

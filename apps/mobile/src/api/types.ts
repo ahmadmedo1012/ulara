@@ -447,6 +447,8 @@ export interface Post {
   createdAt: string;
   reactions?: { like: number; save: number } | { kind: string }[] | null;
   myReaction?: string | null;
+  viewerLiked?: boolean;
+  likeCount?: number;
 }
 
 export interface CampusEvent {
