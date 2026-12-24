@@ -63,6 +63,10 @@ export function InstitutionLicensesPage() {
   const licensesQuery = useLicenses({ status: licStatus || undefined, kind: licKind || undefined, page: licPage, limit: 10 });
   const inspectionsQuery = useInspections({ status: inspStatus || undefined, page: inspPage, limit: 10 });
   const findingsQuery = useFindings({ status: findStatus || undefined, severity: findSev || undefined, page: findPage, limit: 10 });
+  // Keep the count, actions, plans and pager tied to the same settled page.
+  const findingsData = findingsQuery.isPlaceholderData || findingsQuery.isError ? undefined : findingsQuery.data;
+  const findingRows = findingsData?.data ?? [];
+  const correctiveFindings = findingRows.filter((finding) => (finding.correctiveActions ?? []).length > 0);
   const authoritiesQuery = useAuthorities();
   const peopleQuery = usePeople({ limit: 100, status: 'ACTIVE' });
 
@@ -346,11 +350,11 @@ export function InstitutionLicensesPage() {
           {
             index: '03',
             caption: 'OPEN FINDINGS',
-            label: 'ملاحظات مفتوحة (الاستعلام الحالي)',
-            value: (findingsQuery.data?.data ?? []).filter(
+            label: 'ملاحظات مفتوحة في الصفحة الحالية',
+            value: findingRows.filter(
               (f) => f.status !== 'RESOLVED' && f.status !== 'CLOSED',
             ).length,
-            empty: findingsQuery.data == null,
+            empty: findingsData == null,
           },
         ]}
       />
@@ -412,33 +416,30 @@ export function InstitutionLicensesPage() {
         </InstFilters>
         </div>
         <InstPagedTable
-          query={findingsQuery}
+          query={{ data: findingsData, isLoading: findingsQuery.isLoading || findingsQuery.isPlaceholderData, error: findingsQuery.error }}
           columns={findColumns}
           rowKey={(f) => f.id}
           ariaLabel="سجل الملاحظات"
           unit={FIND_UNIT}
           onPage={setFindPage}
         />
-        {/* corrective plans render inside the findings rows' expandable
-            body when the API returns them; the add-flow is the dialog */}
-        {(findingsQuery.data?.data ?? []).filter((f) => (f.correctiveActions ?? []).length > 0).length > 0 && (
+        {/* Render the corrective plans returned for the current findings page. */}
+        {correctiveFindings.length > 0 && (
           <div className="sg-pad-in">
           <DetailList
-            items={(findingsQuery.data?.data ?? [])
-              .filter((f) => (f.correctiveActions ?? []).length > 0)
-              .map((f) => ({
-                label: `خطط معالجة: ${f.titleAr}`,
-                value: (
-                  <ul className="inst-minutes-body ulara-break" style={{ margin: 0, paddingInlineStart: 'var(--sp-5)' }}>
-                    {(f.correctiveActions ?? []).map((ca) => (
-                      <li key={ca.id}>
-                        {ca.planText} — <EnumChip value={ca.status} labels={CORRECTIVE_STATUS_LABELS} />
-                        {ca.targetDate && <span className="inst-tree-kind ulara-break"> (بحلول {formatDate(ca.targetDate)})</span>}
-                      </li>
-                    ))}
-                  </ul>
-                ),
-              }))}
+            items={correctiveFindings.map((f) => ({
+              label: `خطط معالجة: ${f.titleAr}`,
+              value: (
+                <ul className="inst-minutes-body ulara-break" style={{ margin: 0, paddingInlineStart: 'var(--sp-5)' }}>
+                  {(f.correctiveActions ?? []).map((ca) => (
+                    <li key={ca.id}>
+                      {ca.planText} — <EnumChip value={ca.status} labels={CORRECTIVE_STATUS_LABELS} />
+                      {ca.targetDate && <span className="inst-tree-kind ulara-break"> (بحلول {formatDate(ca.targetDate)})</span>}
+                    </li>
+                  ))}
+                </ul>
+              ),
+            }))}
           />
           </div>
         )}
