@@ -13,7 +13,7 @@ import {
   type InstFormValues,
 } from './scaffold';
 import { Wrench } from 'lucide-react';
-import { tripoliDayKey, tripoliTime } from '../../lib/calendar';
+import { tripoliTime, tripoliWallTimeInstant } from '../../lib/calendar';
 import { KpiBand } from '../../components/patterns';
 import { TablePaginationFooter } from '../admin/TablePaginationFooter';
 import { useInstitutionScope } from '../../stores/auth.store';
@@ -38,17 +38,6 @@ const RESERVATION_FIELDS: InstField[] = [
   { kind: 'datetime-local', name: 'startsAt', label: 'تاريخ ووقت البدء', required: true },
   { kind: 'datetime-local', name: 'endsAt', label: 'تاريخ ووقت الانتهاء', required: true },
 ];
-
-/** Convert the announced facility wall time to a wire instant, not browser-local time. */
-function reservationInstant(value: unknown): Date | undefined {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return undefined;
-  const guess = new Date(`${value}:00Z`);
-  if (Number.isNaN(guess.getTime()) || guess.toISOString().slice(0, 16) !== value) return undefined;
-  const wall = (d: Date) => `${tripoliDayKey(d)}T${tripoliTime(d)}`;
-  const offset = Date.parse(`${wall(guess)}:00Z`) - guess.getTime();
-  const instant = new Date(guess.getTime() - offset);
-  return Number.isFinite(instant.getTime()) && wall(instant) === value ? instant : undefined;
-}
 
 function reservationStamp(value: string): string {
   const instant = new Date(value);
@@ -407,8 +396,8 @@ export function InstitutionFacilityDetailPage() {
 
   const submitRes = async (values: InstFormValues): Promise<string | void> => {
     if (!facility) return;
-    const startsAt = reservationInstant(values.startsAt);
-    const endsAt = reservationInstant(values.endsAt);
+    const startsAt = tripoliWallTimeInstant(values.startsAt);
+    const endsAt = tripoliWallTimeInstant(values.endsAt);
     if (!startsAt || !endsAt) return 'أدخل تاريخًا ووقتًا صالحين للبدء والانتهاء.';
     if (endsAt <= startsAt) return 'نهاية الحجز يجب أن تكون بعد بدايته.';
     setBusy(true);

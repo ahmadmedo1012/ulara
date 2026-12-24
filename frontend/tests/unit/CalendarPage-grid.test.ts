@@ -19,6 +19,7 @@ import { describe, expect, it } from 'vitest';
 import {
   tripoliDayKey,
   tripoliTime,
+  tripoliWallTimeInstant,
   tripoliToday,
   civilKeyOf,
   civilDayParts,
@@ -29,6 +30,16 @@ import {
   examEvents,
   eventsByDay,
 } from '../../src/lib/calendar';
+
+describe('tripoliWallTimeInstant', () => {
+  it('uses Tripoli civil time and preserves cross-midnight and leap-day instances', () => {
+    expect(tripoliWallTimeInstant('2026-12-28T00:35')?.toISOString()).toBe('2026-12-27T22:35:00.000Z');
+    expect(tripoliWallTimeInstant('2028-02-29T18:20')?.toISOString()).toBe('2028-02-29T16:20:00.000Z');
+  });
+  it.each([undefined, '2026-12-28', '2026-12-28T24:00', '2026-02-29T18:20', '2026-12-28T00:35Z'])('rejects non-form or invalid civil value %s', (value) => {
+    expect(tripoliWallTimeInstant(value)).toBeUndefined();
+  });
+});
 
 describe('tripoliDayKey — the audience-calendar mirror (backend dates.test.ts parity)', () => {
   it('maps the same instants the backend suite pins (UTC+2, no DST)', () => {

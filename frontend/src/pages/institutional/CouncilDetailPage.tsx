@@ -25,6 +25,7 @@ import { TablePaginationFooter } from '../admin/TablePaginationFooter';
 import { StatusFlag } from '../../components/institutional/kit';
 import { DataSheet, SheetEmpty } from '../../components/patterns';
 import { formatInt } from '../../utils/numbers';
+import { tripoliTime, tripoliWallTimeInstant } from '../../lib/calendar';
 import {
   useCouncil, useMyCapabilities, useMeeting, useMeetings, usePeople, useInstActions,
   useAttendancePeople,
@@ -41,6 +42,12 @@ import {
   RESOLUTION_KIND_LABELS, RESOLUTION_STATUS_LABELS, MEMBERSHIP_STATUS_LABELS,
 } from '../../lib/institutional/labels';
 import type { AttendanceStatus, MeetingDetail } from '../../lib/institutional/types';
+
+function MeetingScheduleTime({ value }: { value: string }) {
+  const instant = new Date(value);
+  if (Number.isNaN(instant.getTime())) return '—';
+  return <time dateTime={value}>{formatDate(instant)}، <bdi>{tripoliTime(instant)}</bdi></time>;
+}
 
 /* ── council detail (/institution/councils/:id) ─────────────────── */
 
@@ -111,7 +118,7 @@ export function InstitutionCouncilDetailPage() {
   ];
 
   const meetingFields: InstField[] = [
-    { kind: 'date', name: 'scheduledAt', label: 'تاريخ الاجتماع', required: true, hint: 'الوقت يُدخل كتاريخ؛ الخادم يقبل ISO الكامل.' },
+    { kind: 'datetime-local', name: 'scheduledAt', label: 'تاريخ ووقت الاجتماع (بتوقيت طرابلس)', required: true },
     { kind: 'text', name: 'location', label: 'المكان', maxLength: 120 },
     { kind: 'number', name: 'seqNumber', label: 'الرقم التسلسلي', min: 1, hint: 'اختياري. فريد داخل المجلس.' },
     { kind: 'textarea', name: 'agendaSummary', label: 'ملخص جدول الأعمال', rows: 2, maxLength: 400 },
@@ -148,12 +155,14 @@ export function InstitutionCouncilDetailPage() {
 
   const submitMeeting = async (values: InstFormValues): Promise<string | void> => {
     if (!id) return;
+    const scheduledAt = tripoliWallTimeInstant(values.scheduledAt);
+    if (!scheduledAt) return 'أدخل تاريخًا ووقتًا صالحين بتوقيت طرابلس.';
     setBusy(true);
     try {
       const created = await meetingMutations.create({
         councilId: id,
         input: {
-          scheduledAt: values.scheduledAt as string,
+          scheduledAt: scheduledAt.toISOString(),
           location: values.location as string | undefined,
           seqNumber: values.seqNumber as number | undefined,
           agendaSummary: values.agendaSummary as string | undefined,
@@ -265,6 +274,7 @@ export function InstitutionCouncilDetailPage() {
               index="03"
               caption="MEETINGS"
               title="الاجتماعات"
+              description="مواعيد الاجتماعات بتوقيت طرابلس."
               actions={canManage ? (
                 <button type="button" className="btn primary sm" onClick={() => setMeetingOpen(true)}>
                   <Icon icon={Plus} size={16} /> جدولة اجتماع
@@ -294,7 +304,7 @@ export function InstitutionCouncilDetailPage() {
                       key: 'seq', label: '#', mono: true,
                       render: (m) => (m.seqNumber != null ? formatInt(m.seqNumber) : '—'),
                     },
-                    { key: 'date', label: 'التاريخ', render: (m) => formatDate(m.scheduledAt) },
+                    { key: 'date', label: 'التاريخ والوقت', render: (m) => <MeetingScheduleTime value={m.scheduledAt} /> },
                     { key: 'location', label: 'المكان', render: (m) => m.location ?? '—' },
                     { key: 'status', label: 'الحالة', render: (m) => <StatusFlag value={m.status} labels={MEETING_STATUS_LABELS} /> },
                   ]}
@@ -553,7 +563,9 @@ export function InstitutionMeetingDetailPage() {
       <PageHeader icon={UsersRound}
         title={`اجتماع ${council?.nameAr ?? 'المجلس'}${meeting?.meeting.seqNumber ? ` — رقم ${formatInt(meeting.meeting.seqNumber)}` : ''}`}
         eyebrow="المجالس واللجان"
-        description={meeting ? `${formatDate(meeting.meeting.scheduledAt)}${meeting.meeting.location ? ` · ${meeting.meeting.location}` : ''}` : undefined}
+        description={meeting ? (
+          <><MeetingScheduleTime value={meeting.meeting.scheduledAt} /> بتوقيت طرابلس{meeting.meeting.location ? ` · ${meeting.meeting.location}` : ''}</>
+        ) : undefined}
         meta={meeting ? <StatusFlag value={meeting.meeting.status} labels={MEETING_STATUS_LABELS} /> : null}
         breadcrumbs={[
           { label: 'المجالس واللجان', to: '/institution/councils' },

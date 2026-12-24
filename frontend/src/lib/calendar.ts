@@ -55,6 +55,17 @@ export function tripoliTime(input: Date | string): string {
   return tripoliTimeFormatter.format(typeof input === 'string' ? new Date(input) : input);
 }
 
+/** Convert a minute-precision Africa/Tripoli form value to a UTC instant without using the device timezone. */
+export function tripoliWallTimeInstant(value: unknown): Date | undefined {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return undefined;
+  const guess = new Date(`${value}:00Z`);
+  if (Number.isNaN(guess.getTime()) || guess.toISOString().slice(0, 16) !== value) return undefined;
+  const wall = (d: Date) => `${tripoliDayKey(d)}T${tripoliTime(d)}`;
+  const offset = Date.parse(`${wall(guess)}:00Z`) - guess.getTime();
+  const instant = new Date(guess.getTime() - offset);
+  return Number.isFinite(instant.getTime()) && wall(instant) === value ? instant : undefined;
+}
+
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
 /** A civil date in the audience calendar (month is 0-based, Date-style). */
