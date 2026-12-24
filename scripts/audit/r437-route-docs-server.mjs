@@ -20,7 +20,7 @@ import { extname, join, normalize } from 'node:path';
 const PORT = Number(process.argv[2] ?? 5391);
 const DIST = process.argv[3] ?? new URL('../../frontend/dist', `file://${process.cwd()}`).pathname;
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 
 /* vercel.json rewrites (exact, ahead of the catch-all) */
 /* r441 — `/` maps to index.html because Vercel serves the filesystem
@@ -44,7 +44,12 @@ async function serve(pathname) {
       if (s.isFile()) file = candidate;
       else if (s.isDirectory()) file = join(candidate, 'index.html');
     } catch { /* fall through */ }
-    if (!file && !extname(pathname)) file = join(DIST, 'spa.html'); // SPA catch-all (r441: the pristine doc — vercel.json's destination)
+    // /document/:filename is a viewer page, not a static PDF fetch. Keep
+    // the exception to one flat PDF filename, like the client route gate.
+    const viewerFilename = pathname.startsWith('/document/') ? pathname.slice('/document/'.length) : '';
+    const isPdfViewerPath = viewerFilename.toLowerCase().endsWith('.pdf') &&
+      !viewerFilename.includes('..') && !/[\\/]/.test(viewerFilename);
+    if (!file && (!extname(pathname) || isPdfViewerPath)) file = join(DIST, 'spa.html');
   }
   if (!file) return { code: 404, type: 'text/plain', body: Buffer.from('not found') };
   let body = await readFile(file);
