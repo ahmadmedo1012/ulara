@@ -197,6 +197,13 @@ describe('r352 institution-scoped paths (contract §2–§11)', () => {
     ]);
   });
 
+  it('sends research output project search and paging without a register status', async () => {
+    await instApi.listResearchProjects({ q: 'SERIES', page: 2, limit: 25 });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ method: 'get', url: '/research-projects' });
+    expect(calls[0]!.params).toEqual({ q: 'SERIES', page: 2, limit: 25 });
+  });
+
   it('builds the permissions family exactly (contract §12 — the hardened capability surface)', async () => {
     await instApi.getMyPermissions();
     await instApi.getMyUnitCapabilities();

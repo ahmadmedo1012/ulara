@@ -23,7 +23,7 @@
  *    the cancel verb (the owner ConfirmDialog's own law).
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -35,6 +35,8 @@ const mocks = vi.hoisted(() => ({
   projects: { data: [] as Array<Record<string, unknown>>, meta: { page: 1, limit: 20, total: 0, totalPages: 1 } },
   outputs: { data: [] as Array<Record<string, unknown>>, meta: { page: 1, limit: 10, total: 0, totalPages: 1 } },
   outputsCalls: [] as Array<Record<string, unknown>>,
+  projectOptions: { data: [] as Array<Record<string, unknown>>, meta: { page: 1, limit: 25, total: 0, totalPages: 1 } },
+  projectOptionsCalls: [] as Array<{ params: Record<string, unknown>; enabled: boolean }>,
   tree: [] as Array<Record<string, unknown>>,
   unitDetail: null as Record<string, unknown> | null,
   unitCalls: [] as Array<unknown>,
@@ -57,6 +59,10 @@ vi.mock('../../src/hooks/institutional/queries', () => ({
   usePrograms: () => ({ data: { data: [], meta: { page: 1, limit: 10, total: 0, totalPages: 1 } }, isPending: false, isError: false, error: null, refetch: vi.fn() }),
   usePlacements: () => ({ data: { data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 1 } }, isPending: false, isError: false, error: null, refetch: vi.fn() }),
   useResearchProjects: () => ({ data: mocks.projects, isPending: false, isError: false, error: null, refetch: vi.fn() }),
+  useResearchProjectOptions: (params: Record<string, unknown>, enabled: boolean) => {
+    mocks.projectOptionsCalls.push({ params, enabled });
+    return { data: enabled ? mocks.projectOptions : undefined, isPending: !enabled, isError: false, error: null, refetch: vi.fn() };
+  },
   useResearchOutputs: (params: Record<string, unknown>) => {
     mocks.outputsCalls.push(params);
     return { data: mocks.outputs, isPending: false, isError: false, error: null, refetch: vi.fn() };
@@ -101,6 +107,8 @@ beforeEach(() => {
   mocks.updateUnit.mockClear().mockResolvedValue(undefined);
   mocks.unitCalls.length = 0;
   mocks.outputsCalls.length = 0;
+  mocks.projectOptionsCalls.length = 0;
+  mocks.projectOptions = { data: [], meta: { page: 1, limit: 25, total: 0, totalPages: 1 } };
 });
 
 /* ── 1. Training placements — the register-sourced picker ─────────── */
@@ -142,8 +150,12 @@ describe('r416 — the training-placement picker (O-D1)', () => {
 describe('r416 — the research-outputs register (O-D2/O-D3)', () => {
   it('pages for real (page 2 reaches the query) and the project select links the wire', async () => {
     mocks.projects = {
-      data: [{ id: 'prj1', titleAr: 'مشروع الشبكات المتقدمة' }],
+      data: [{ id: 'register-only', titleAr: 'مشروع السجل' }],
       meta: { page: 1, limit: 20, total: 1, totalPages: 1 },
+    };
+    mocks.projectOptions = {
+      data: [{ id: 'prj1', titleAr: 'مشروع الشبكات المتقدمة' }],
+      meta: { page: 1, limit: 25, total: 1, totalPages: 1 },
     };
     mocks.outputs = {
       data: [
@@ -162,8 +174,8 @@ describe('r416 — the research-outputs register (O-D2/O-D3)', () => {
       expect(mocks.outputsCalls.some((c) => c.page === 2)).toBe(true);
     });
 
-    // The project select ships the register's projects and the wire
-    // carries projectId.
+    // Only opening the dialog enables its own, unfiltered query.
+    expect(mocks.projectOptionsCalls.some((call) => call.enabled)).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'مخرج بحثي' }));
     const dialog = await screen.findByRole('dialog', { name: 'مخرج بحثي جديد' });
     const typeSelect = within(dialog).getByLabelText(/نوع المخرج/);
@@ -172,6 +184,8 @@ describe('r416 — the research-outputs register (O-D2/O-D3)', () => {
     const projectSelect = screen.getByLabelText('المشروع');
     const options = within(projectSelect).getAllByRole('option').map((o) => o.textContent);
     expect(options).toContain('مشروع الشبكات المتقدمة');
+    expect(options).not.toContain('مشروع السجل');
+    expect(mocks.projectOptionsCalls.at(-1)).toEqual({ params: { q: undefined, page: 1, limit: 25 }, enabled: true });
     fireEvent.change(projectSelect, { target: { value: 'prj1' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'تسجيل' }));
 
@@ -181,6 +195,31 @@ describe('r416 — the research-outputs register (O-D2/O-D3)', () => {
     expect(mocks.addOutput).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'PUBLICATION', title: 'نشرة جديدة', projectId: 'prj1' }),
     );
+  });
+
+  it('closes the project draft on an institution switch and starts fresh there', async () => {
+    mocks.projectOptions = {
+      data: [{ id: 'old-project', titleAr: 'مشروع المؤسسة الأولى' }],
+      meta: { page: 1, limit: 25, total: 1, totalPages: 1 },
+    };
+    renderAt('/x', <InstitutionResearchPage />);
+    const trigger = () => screen.getByRole('button', { name: 'مخرج بحثي' });
+    const projectSelect = () => within(screen.getByRole('dialog')).getByRole('combobox', { name: 'المشروع' });
+    fireEvent.click(trigger());
+    fireEvent.change(projectSelect(), { target: { value: 'old-project' } });
+    expect(projectSelect()).toHaveValue('old-project');
+
+    mocks.projectOptions = {
+      data: [{ id: 'new-project', titleAr: 'مشروع المؤسسة الثانية' }],
+      meta: { page: 1, limit: 25, total: 1, totalPages: 1 },
+    };
+    act(() => useAuthStore.setState({ currentInstitution: { id: 'i2', name: 'الجامعة الأخرى', slug: 'other' } }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(mocks.projectOptionsCalls.at(-1)?.enabled).toBe(false);
+    fireEvent.click(trigger());
+    expect(projectSelect()).toHaveValue('');
+    expect(within(projectSelect()).queryByRole('option', { name: 'مشروع المؤسسة الأولى' })).not.toBeInTheDocument();
+    expect(within(projectSelect()).getByRole('option', { name: 'مشروع المؤسسة الثانية' })).toBeInTheDocument();
   });
 });
 

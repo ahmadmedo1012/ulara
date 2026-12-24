@@ -428,6 +428,11 @@ export function useResearchProjects(params: Record<string, unknown>) {
   return useInstList(['research'], instApi.listResearchProjects, params);
 }
 
+/** Separate cache and live scope guard for the optional output-project selector. */
+export function useResearchProjectOptions(params: { q?: string | undefined; page: number; limit: number }, enabled: boolean) {
+  return useInstList(['research', 'output-project-options'], instApi.listResearchProjects, params, { enabled, checkScopeOnRefetch: true });
+}
+
 export function useResearchProject(id: ID | null) {
   return useInstItem(['research', 'detail', id], () => instApi.getResearchProject(id!), id !== null);
 }

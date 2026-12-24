@@ -543,7 +543,7 @@ export const createSafetyIncident = (input: {
 
 /* ── §11 research ───────────────────────────────────────────────── */
 
-export const listResearchProjects = (params: { status?: string; page?: number; limit?: number }) =>
+export const listResearchProjects = (params: { q?: string; status?: string; page?: number; limit?: number }) =>
   getList<ResearchProject>('/research-projects', cleanParams(params));
 
 export const createResearchProject = (input: {

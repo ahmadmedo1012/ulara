@@ -14,10 +14,14 @@ import {
   type InstField, type InstFormValues,
 } from './scaffold';
 import { Microscope } from 'lucide-react';
+import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { formatPctValue } from '../../utils/numbers';
 import { KpiBand } from '../../components/patterns';
+import { useAuthStore, useInstitutionScope } from '../../stores/auth.store';
+import { TablePaginationFooter } from '../admin/TablePaginationFooter';
 import {
-  useMyCapabilities, useOrgUnitTree, usePeople, useResearchOutputs, useResearchProject, useResearchProjects, useInstActions } from '../../hooks/institutional/queries';
+  useMyCapabilities, useOrgUnitTree, usePeople, useResearchOutputs, useResearchProject, useResearchProjectOptions, useResearchProjects, useInstActions } from '../../hooks/institutional/queries';
 import * as instApi from '../../lib/institutional/api';
 import {
   RESEARCH_MEMBER_ROLE_LABELS, RESEARCH_OUTPUT_LABELS, RESEARCH_STATUS_LABELS,
@@ -52,6 +56,7 @@ const researchEndpoints = () => ({
 
 export function InstitutionResearchPage() {
   const navigate = useNavigate();
+  const scope = useInstitutionScope();
   const caps = useMyCapabilities();
   const canManage = caps.data?.has('RESEARCH_PROJECTS_MANAGE') ?? false;
 
@@ -70,7 +75,6 @@ export function InstitutionResearchPage() {
   const mutations = useInstActions(['research'], researchEndpoints());
 
   const [projOpen, setProjOpen] = useState(false);
-  const [outOpen, setOutOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const unitOptions = (treeQuery.data ? flattenUnits(treeQuery.data) : [])
@@ -88,27 +92,6 @@ export function InstitutionResearchPage() {
     { kind: 'text', name: 'fundingSource', label: 'مصدر التمويل', maxLength: 160 },
     { kind: 'number', name: 'budget', label: 'الميزانية', min: 0 },
     { kind: 'text', name: 'ethicsApprovalRef', label: 'مرجع الموافقة الأخلاقية', maxLength: 120 },
-  ];
-
-  const outFields: InstField[] = [
-    {
-      kind: 'select', name: 'type', label: 'نوع المخرج', required: true,
-      options: Object.entries(RESEARCH_OUTPUT_LABELS).map(([value, label]) => ({ value, label })),
-    },
-    { kind: 'text', name: 'title', label: 'العنوان', required: true, maxLength: 240 },
-    /* r416: the project link ships real options (the register already
-     * holds the projects query) and rides the wire — the old field was
-     * options: [] and submitOutput never sent projectId, so UI-created
-     * outputs could never be linked and the «المشروع» column read '—'
-     * for every one of them. */
-    {
-      kind: 'select', name: 'projectId', label: 'المشروع',
-      options: (projectsQuery.data?.data ?? []).map((p) => ({ value: p.id, label: p.titleAr })),
-    },
-    { kind: 'select', name: 'personId', label: 'الباحث', options: peopleOptions },
-    { kind: 'text', name: 'doi', label: 'DOI', maxLength: 120 },
-    { kind: 'text', name: 'referenceUrl', label: 'رابط المرجع', maxLength: 300 },
-    { kind: 'date', name: 'publishedAt', label: 'تاريخ النشر' },
   ];
 
   const submitProject = async (values: InstFormValues): Promise<string | void> => {
@@ -149,7 +132,6 @@ export function InstitutionResearchPage() {
         publishedAt: values.publishedAt as string | undefined,
       });
       toast.success('سُجِّل المخرج البحثي');
-      setOutOpen(false);
     } catch (err) {
       return serverError(err, 'تعذَّر التسجيل.');
     } finally {
@@ -180,7 +162,7 @@ export function InstitutionResearchPage() {
         description="مشاريع مراكز البحث وفرقها ومخرجاتها من منشورات وبراءات، إلى جانب دورة البحوث القائمة."
         meta={canManage ? (
           <span className="inst-actions">
-            <button type="button" className="btn ghost sm" onClick={() => setOutOpen(true)}><Icon icon={Plus} size={16} /> مخرج بحثي</button>
+            {scope && <ResearchOutputAction key={scope} scope={scope} peopleOptions={peopleOptions} busy={busy} onSave={submitOutput} />}
             <button type="button" className="btn primary sm" onClick={() => setProjOpen(true)}><Icon icon={Plus} size={16} /> مشروع بحثي</button>
           </span>
         ) : null}
@@ -251,8 +233,110 @@ export function InstitutionResearchPage() {
       </InstSection>
 
       <InstFormDialog open={projOpen} title="مشروع بحثي جديد" fields={projFields} submitLabel="تسجيل" busy={busy} wide onCancel={() => setProjOpen(false)} onSubmit={submitProject} />
-      <InstFormDialog open={outOpen} title="مخرج بحثي جديد" fields={outFields} submitLabel="تسجيل" busy={busy} wide onCancel={() => setOutOpen(false)} onSubmit={submitOutput} />
     </PageFrame>
+  );
+}
+
+const OUTPUT_FIELDS: InstField[] = [
+  {
+    kind: 'select', name: 'type', label: 'نوع المخرج', required: true,
+    options: Object.entries(RESEARCH_OUTPUT_LABELS).map(([value, label]) => ({ value, label })),
+  },
+  { kind: 'text', name: 'title', label: 'العنوان', required: true, maxLength: 240 },
+  { kind: 'search', name: 'projectSearch', label: 'البحث عن مشروع', placeholder: 'ابحث بالاسم أو الرمز…', maxLength: 120 },
+  { kind: 'select', name: 'projectId', label: 'المشروع', placeholder: 'بدون مشروع', options: [] },
+  { kind: 'select', name: 'personId', label: 'الباحث', options: [] },
+  { kind: 'text', name: 'doi', label: 'DOI', maxLength: 120 },
+  { kind: 'text', name: 'referenceUrl', label: 'رابط المرجع', maxLength: 300 },
+  { kind: 'date', name: 'publishedAt', label: 'تاريخ النشر' },
+];
+
+type ProjectWindow = { q: string; page: number; previousMeta?: { totalPages: number; total: number } };
+const FIRST_PROJECT_WINDOW: ProjectWindow = { q: '', page: 1 };
+
+function ResearchOutputAction({ scope, peopleOptions, busy, onSave }: {
+  scope: string;
+  peopleOptions: Array<{ value: string; label: string }>;
+  busy: boolean;
+  onSave: (values: InstFormValues) => Promise<string | void>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [{ q, page, previousMeta }, setResults] = useState(FIRST_PROJECT_WINDOW);
+  const [picked, setPicked] = useState<ResearchProject>();
+  useEffect(() => {
+    if (!open || search === q) return;
+    const timeout = setTimeout(() => setResults({ q: search, page: 1 }), 250);
+    return () => clearTimeout(timeout);
+  }, [open, search, q]);
+
+  const projectQuery = useResearchProjectOptions({ q: q || undefined, page, limit: 25 }, open);
+  const loading = search !== q || projectQuery.isPending || projectQuery.isPlaceholderData;
+  const projects = loading || projectQuery.isError ? [] : projectQuery.data?.data ?? [];
+  const options = picked && !projects.some((project) => project.id === picked.id) ? [picked, ...projects] : projects;
+  const meta = search === q ? (projectQuery.isPlaceholderData ? undefined : projectQuery.data?.meta) ?? previousMeta : undefined;
+
+  const close = () => {
+    setOpen(false);
+    setSearch('');
+    setPicked(undefined);
+    setResults(FIRST_PROJECT_WINDOW);
+  };
+
+  return (
+    <>
+      <button type="button" className="btn ghost sm" onClick={() => setOpen(true)}><Icon icon={Plus} size={16} /> مخرج بحثي</button>
+      {createPortal(
+        <InstFormDialog
+          open={open}
+          title="مخرج بحثي جديد"
+          fields={OUTPUT_FIELDS}
+          selectOverrides={{
+            personId: { options: peopleOptions },
+            projectId: {
+              options: options.map((project) => ({ value: project.id, label: project.code ? `${project.titleAr} (${project.code})` : project.titleAr })),
+              status: (
+                <>
+                  {loading ? <p className="inst-hint" role="status">جارٍ تحميل قائمة المشاريع…</p>
+                    : projectQuery.isError ? (
+                      <div className="inst-filters" role="alert">
+                        <p className="inst-hint">تعذَّر تحميل قائمة المشاريع.</p>
+                        <button type="button" className="btn ghost sm" onClick={() => { void projectQuery.refetch({ cancelRefetch: false }); }}>إعادة المحاولة</button>
+                      </div>
+                    ) : projects.length === 0 ? <p className="inst-hint" role="status">لا مشاريع في نتائج البحث.</p> : null}
+                  {meta && meta.totalPages > 1 && (
+                    <TablePaginationFooter
+                      page={page}
+                      totalPages={meta.totalPages}
+                      total={meta.total}
+                      unit={PROJ_UNIT}
+                      onPage={(next) => setResults({ q, page: next, previousMeta: meta })}
+                    />
+                  )}
+                </>
+              ),
+            },
+          }}
+          submitLabel="تسجيل"
+          busy={busy}
+          wide
+          onFieldChange={(name, value) => {
+            if (name === 'projectSearch') setSearch(String(value).trim());
+            if (name === 'projectId') setPicked(options.find((project) => project.id === value));
+          }}
+          onCancel={close}
+          onSubmit={async (values) => {
+            if (useAuthStore.getState().currentInstitution?.id !== scope || (values.projectId && picked?.id !== values.projectId)) {
+              return 'اختر مشروعًا من مؤسستك الحالية أو اتركه فارغًا.';
+            }
+            const error = await onSave(values);
+            if (!error) close();
+            return error;
+          }}
+        />,
+        document.body,
+      )}
+    </>
   );
 }
 
