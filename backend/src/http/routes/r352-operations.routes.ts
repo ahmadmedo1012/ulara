@@ -687,12 +687,22 @@ router.patch(
         }
       }
       const updated = await prisma.$transaction(async (tx) => {
+        // Only commit a decision if the reservation is still in the state
+        // that passed the transition check. A losing decision never audits.
         const row = await tx.facilityReservation.update({
-          where: { id: reservation.id },
+          where: {
+            id: reservation.id,
+            ...(input.status !== undefined ? { status: reservation.status } : {}),
+          },
           data: {
             ...(input.status !== undefined ? { status: input.status, decidedById: req.user!.id, decidedAt: new Date() } : {}),
             ...(input.notes !== undefined ? { notes: input.notes } : {}),
           },
+        }).catch((error: unknown) => {
+          if (input.status !== undefined && error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+            throw new AppError('RESERVATION_STALE_DECISION', 'تغيّرت حالة الحجز. حدّث القائمة قبل اتخاذ قرار آخر.', 409);
+          }
+          throw error;
         });
         await audit(tx, req.user!.id, institutionId, 'reservation.update', 'FacilityReservation', reservation.id, { changes: input });
         return row;

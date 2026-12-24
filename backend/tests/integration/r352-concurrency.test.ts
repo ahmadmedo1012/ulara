@@ -117,6 +117,61 @@ describe('r352 concurrency belts (§6)', () => {
     expect(live).toBe(1);
   });
 
+  it('rejects the losing decision when two writes checked the same requested reservation', async () => {
+    const institution = await seedInstitution();
+    await classifyInstitution(institution.id, 'UNIVERSITY');
+    const admin = await seedUser({ role: Role.ADMIN });
+    await seedMembership(admin.id, institution.id, Role.ADMIN);
+    const auth = bearer(admin.id, Role.ADMIN, institution.id);
+    const facility = await api('POST', '/api/v1/operations/facilities', {
+      nameAr: `ورشة القرارات ${uniqueSuffix()}`, type: 'WORKSHOP',
+    }, auth);
+    expect(facility.status).toBe(201);
+    const reservation = await api('POST', '/api/v1/operations/reservations', {
+      facilityId: facility.body.data.id, purpose: 'حجز ينتظر القرار',
+      startsAt: '2026-07-04T09:00:00Z', endsAt: '2026-07-04T11:00:00Z',
+    }, auth);
+    expect(reservation.status).toBe(201);
+    expect(reservation.body.data.status).toBe('REQUESTED');
+    const id = reservation.body.data.id as string;
+
+    const attempts: Array<Promise<Awaited<ReturnType<typeof api>>>> = [];
+    await db().$transaction(async (tx) => {
+      // Hold the row until both HTTP requests have passed their state check
+      // and reached a blocked UPDATE. This proves they used the same pre-state
+      // rather than relying on two Promise calls to win a scheduling race.
+      await tx.$queryRaw`SELECT id FROM "FacilityReservation" WHERE id = ${id} FOR UPDATE`;
+      attempts.push(
+        api('PATCH', `/api/v1/operations/reservations/${id}`, { status: 'APPROVED' }, auth),
+        api('PATCH', `/api/v1/operations/reservations/${id}`, { status: 'REJECTED' }, auth),
+      );
+      const deadline = Date.now() + 8_000;
+      let waiting = 0;
+      while (waiting < 2 && Date.now() < deadline) {
+        const rows = await db().$queryRaw<Array<{ waiting: number }>>`
+          SELECT COUNT(*)::int AS waiting FROM pg_stat_activity
+          WHERE datname = current_database() AND wait_event_type = 'Lock'
+            AND query LIKE '%UPDATE%FacilityReservation%'
+        `;
+        waiting = rows[0]?.waiting ?? 0;
+        if (waiting < 2) await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+      // Assert that actual database concurrency happened before releasing.
+      expect(waiting).toBe(2);
+    }, { timeout: 12_000 });
+
+    const results = await Promise.all(attempts);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    const winner = results.find((r) => r.status === 200)!;
+    const loser = results.find((r) => r.status === 409)!;
+    expect(loser.body.error.code).toBe('RESERVATION_STALE_DECISION');
+    const final = await db().facilityReservation.findUniqueOrThrow({ where: { id } });
+    expect(final.status).toBe(winner.body.data.status);
+    const audit = await db().auditLog.findMany({ where: { resourceId: id, action: 'reservation.update' } });
+    expect(audit).toHaveLength(1);
+    expect(audit[0]?.metadata).toMatchObject({ changes: { status: final.status } });
+  });
+
   it('§6.3b — a forced SQLSTATE-40P01 deadlock loser still answers the honest 409', async () => {
     // CI run 45055598165 (post-PR#39) witnessed the §6.3 race resolve
     // as a genuine deadlock: each INSERT's exclusion-constraint check
