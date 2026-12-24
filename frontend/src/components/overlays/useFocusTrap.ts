@@ -154,4 +154,6 @@ export function useFocusTrap({
     document.addEventListener('keydown', onKey, true);
     return () => document.removeEventListener('keydown', onKey, true);
   }, [open, closeOnEscape, onClose, containerRef, overlayId]);
+
+  return overlayId;
 }

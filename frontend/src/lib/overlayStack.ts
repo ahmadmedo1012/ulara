@@ -138,6 +138,7 @@ const HISTORY_PARTICIPATING_KINDS: ReadonlySet<string> = new Set([
   'command-palette',
   'lightbox',
   'sidebar-drawer',
+  'fullscreen-menu',
   /* F-1 (ux-a11y 2026-12-11): the print-doc preview host is a blocking
    * aria-modal dialog (PrintDocHost) and rides the shared focus trap —
    * it owns a history entry like its modal/sheet siblings. */

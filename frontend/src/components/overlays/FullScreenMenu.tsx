@@ -25,12 +25,13 @@
  * flow in the document direction and the close seat sits at the
  * inline-end.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import { Icon } from '../Icon';
 import type { NavGroup } from '../../lib/nav';
+import { OVERLAY_HISTORY_MARKER } from '../../lib/overlayStack';
 import { useFocusTrap } from './useFocusTrap';
 import { useDelayedUnmount } from './useDelayedUnmount';
 import '../../styles/shell/fullscreen-menu.css';
@@ -55,7 +56,42 @@ export function FullScreenMenu({
   onOpenCommandPalette,
 }: FullScreenMenuProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
-  useFocusTrap({ open, containerRef: cardRef, closeOnEscape: true, onClose, overlayKind: 'fullscreen-menu' });
+  const overlayId = useFocusTrap({ open, containerRef: cardRef, closeOnEscape: true, onClose, overlayKind: 'fullscreen-menu' });
+  const navigate = useNavigate();
+  const pendingSearchPop = useRef<(() => void) | null>(null);
+  useEffect(() => () => {
+    if (pendingSearchPop.current) window.removeEventListener('popstate', pendingSearchPop.current);
+  }, []);
+
+  const ownsEntry = () => window.history.state?.[OVERLAY_HISTORY_MARKER] === overlayId;
+  const followLink = (event: MouseEvent<HTMLAnchorElement>, to: string) => {
+    // Leave modified clicks and other native link actions to the browser.
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    const { pathname, search, hash } = window.location;
+    // Replace the marker, not the page beneath it. Closing on the
+    // current route instead lets the overlay consume its own marker.
+    if (to !== pathname + search + hash) navigate(to, { replace: ownsEntry() });
+    onClose();
+  };
+
+  const openSearch = () => {
+    if (!onOpenCommandPalette || pendingSearchPop.current) return;
+    if (!ownsEntry()) {
+      onClose();
+      onOpenCommandPalette();
+      return;
+    }
+    // Let the menu's close pop its entry first. Otherwise the palette
+    // pushes another marker over it and leaves a dead Back step.
+    const afterClose = () => {
+      pendingSearchPop.current = null;
+      onOpenCommandPalette();
+    };
+    pendingSearchPop.current = afterClose;
+    window.addEventListener('popstate', afterClose, { once: true });
+    onClose();
+  };
 
   // wave 7-a (audit 0-c P2-1): stay mounted through the exit fade,
   // then unmount — the safety-net timeout inside the hook covers
@@ -126,7 +162,7 @@ export function FullScreenMenu({
                     <NavLink
                       to={item.to}
                       className={({ isActive }) => (isActive ? 'fsm-link is-active' : 'fsm-link')}
-                      onClick={onClose}
+                      onClick={(event) => followLink(event, item.to)}
                     >
                       <span className="fsm-link-icon" aria-hidden="true">
                         <Icon icon={item.icon} size={20} />
@@ -149,7 +185,7 @@ export function FullScreenMenu({
           <button
             type="button"
             className="fsm-search"
-            onClick={() => { onClose(); onOpenCommandPalette(); }}
+            onClick={openSearch}
           >
             <Icon icon={Search} size={18} />
             البحث والأوامر
