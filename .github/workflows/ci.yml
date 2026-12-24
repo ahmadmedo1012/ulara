@@ -347,19 +347,39 @@ jobs:
         working-directory: frontend
         run: npx playwright install chromium
       - name: E2E journeys (shard ${{ matrix.shard }}/9)
-        run: npm --prefix frontend run test:e2e -- --shard=${{ matrix.shard }}/9
+        run: npm --prefix frontend run test:e2e -- --shard=${{ matrix.shard }}/9 --output=test-results/journeys
       # r305-final: the A9 cross-route QA belt (frontend/tests/r305/*.e2e.ts),
       # same hermetic model (own qa-transport page.route mocks).
       - name: r305 QA belt (shard ${{ matrix.shard }}/9)
-        run: npm --prefix frontend run test:r305 -- --shard=${{ matrix.shard }}/9
-      # Traces / screenshots / videos are retained-on-failure by
-      # playwright.config.ts — publish them for post-mortem only then.
-      - name: Upload failure artifacts
-        if: failure()
+        run: npm --prefix frontend run test:r305 -- --shard=${{ matrix.shard }}/9 --output=test-results/r305
+      # Playwright cleans each output directory on startup. Keep the two
+      # suites separate and publish only its retained failure media, even
+      # when a retry recovers and the shard exits successfully.
+      - name: Collect retained Playwright failure evidence
+        id: retained
+        if: ${{ !cancelled() }}
+        run: |
+          if [ ! -d frontend/test-results ] || [ -L frontend ] || [ -L frontend/test-results ]; then
+            exit 0
+          fi
+          cd frontend/test-results
+          dest=$(mktemp -d "$RUNNER_TEMP/playwright-retained.XXXXXX")
+          for suite in journeys r305; do
+            if [ -d "$suite" ] && [ ! -L "$suite" ]; then
+              find -P "$suite" -regextype posix-extended -path '*/.*' -prune -o \
+                -type f -size +0c -regex '.*/(trace[.]zip|test-failed-[0-9]+[.]png|video(-[0-9]+)?[.]webm)' \
+                -exec cp --parents -t "$dest" -- {} +
+            fi
+          done
+          if [ -n "$(find "$dest" -type f -print -quit)" ]; then
+            echo "path=$dest" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload retained Playwright failure evidence
+        if: ${{ !cancelled() && steps.retained.outputs.path != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-e2e-failures-${{ matrix.shard }}
-          path: frontend/test-results/
+          path: ${{ steps.retained.outputs.path }}
           retention-days: 7
 
   a11y-gate:
