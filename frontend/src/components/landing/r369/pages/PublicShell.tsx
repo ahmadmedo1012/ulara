@@ -40,6 +40,40 @@ const PAGE_LINKS = [
   { to: '/help', label: 'المساعدة' },
 ] as const;
 
+const MOBILE_ACTIONS = '(max-width: 900px)';
+const HEADER_ACTIONS = '.w369-nav-actions';
+const MENU_ACTIONS = '#p369-mobile-menu[data-state="open"] .w369-mobile-cta';
+
+// CSS swaps the action links at 900px. Recover only focus lost because the
+// current action disappeared, not a Tab, click or explicit focus elsewhere.
+function restoreResizedAction(header: HTMLElement, source: EventTarget, burger: HTMLButtonElement | null) {
+  if (!(source instanceof HTMLAnchorElement) || source.getClientRects().length) return;
+  const route = source.getAttribute('href');
+  if (route !== ROUTES.auth && route !== ROUTES.authRegister) return;
+  const mobile = window.matchMedia(MOBILE_ACTIONS);
+  const narrowed = mobile.matches;
+  if (!source.closest(narrowed ? HEADER_ACTIONS : MENU_ACTIONS)) return;
+
+  // Let the existing blur handler finish closing the menu before choosing
+  // an exposed destination. Do not override newer focus or a second resize.
+  const pending = new AbortController();
+  const invalidate = () => pending.abort();
+  const options = { capture: true, signal: pending.signal };
+  document.addEventListener('focusin', invalidate, options);
+  document.addEventListener('pointerdown', invalidate, options);
+  document.addEventListener('keydown', invalidate, options);
+  window.requestAnimationFrame(() => {
+    const stale = pending.signal.aborted;
+    pending.abort();
+    if (stale || !header.isConnected || document.activeElement !== document.body || mobile.matches !== narrowed) return;
+    const selector = narrowed ? MENU_ACTIONS : HEADER_ACTIONS;
+    const equivalent = [...header.querySelectorAll<HTMLAnchorElement>(`${selector} a`)]
+      .find((link) => link.getAttribute('href') === route && link.getClientRects().length && !link.closest('[inert]'));
+    const target = equivalent ?? (narrowed ? burger : null);
+    if (target?.getClientRects().length) target.focus({ preventScroll: true });
+  });
+}
+
 function PublicNav() {
   const { open, mounted, toggle, burgerRef, state } = useMobileMenu();
   return (
@@ -50,6 +84,7 @@ function PublicNav() {
           // Do not cover the newly focused content with the exit animation.
           toggle(false, true);
         }
+        if (!event.relatedTarget) restoreResizedAction(event.currentTarget, event.target, burgerRef.current);
       }}
     >
       <div className="w369-nav-inner">

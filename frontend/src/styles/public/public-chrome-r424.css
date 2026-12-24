@@ -44,6 +44,18 @@
   }
 }
 
+/* PublicShell auth seats and their compact-menu entry use the same
+ * focus ring as the public page-head actions. */
+.w369.p369 > .p369-nav :is(.w369-nav-actions > a, .w369-mobile-cta > a, .w369-nav-burger):focus-visible {
+  outline: var(--state-focus-ring-width) solid var(--state-focus-ring-color);
+  outline-offset: var(--state-focus-ring-offset);
+}
+@media (forced-colors: active) {
+  .w369.p369 > .p369-nav :is(.w369-nav-actions > a, .w369-mobile-cta > a, .w369-nav-burger):focus-visible {
+    outline-color: Highlight;
+  }
+}
+
 /* Public page-head actions without their own presentation-level ring. */
 .w369.p369:not([data-public-presentation]) .p369-head-actions > .w369-btn:focus-visible {
   outline: var(--state-focus-ring-width) solid var(--state-focus-ring-color);
