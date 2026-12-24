@@ -72,6 +72,8 @@ interface StatusShape {
   buildId?: string | null;
   minAppVersion?: string | null;
   latestAppVersion?: string | null;
+  minVersionCode?: number | null;
+  latestVersionCode?: number | null;
   updateUrl?: string | null;
 }
 
@@ -121,6 +123,9 @@ export function AppDownloadPage() {
       .catch(() => setStatusState('error'));
     return () => ctrl.abort();
   }, []);
+
+  const minBuild = status?.minVersionCode ?? null;
+  const latestBuild = status?.latestVersionCode ?? null;
 
   // The server's advertised version is separate from the APK snapshot.
   const snapshotDate = formatDateWithYearAr(APK_RELEASE_META.generatedAt);
@@ -357,24 +362,43 @@ export function AppDownloadPage() {
                 </p>
               ) : (
                 <>
-                  <p className="lg-p">
-                    أحدث إصدار يعلنه الخادم: {status?.latestAppVersion ? (
-                      <bdi className="lg-mono" dir="ltr">v{status.latestAppVersion}</bdi>
-                    ) : 'غير معلن حاليًا'}.
-                  </p>
-                  <p className="lg-p">
-                    {status?.minAppVersion ? (
-                      <>
-                        الخادم يفرض الآن حدًا أدنى{' '}
-                        <span className="lg-mono" dir="ltr">{status.minAppVersion}</span>؛ إن كان
-                        تطبيقك أقدم يعيدك إلى هذه الصفحة حتى تُحدّث.
-                      </>
-                    ) : (
-                      <>
-                        لا حدّ أدنى مفروض حاليًا؛ عند فرضه مستقبلًا تظهر قيمته هنا فورًا.
-                      </>
-                    )}
-                  </p>
+                  {(status?.latestAppVersion || latestBuild === null) && (
+                    <p className="lg-p">
+                      أحدث إصدار يعلنه الخادم: {status?.latestAppVersion ? (
+                        <bdi className="lg-mono" dir="ltr">v{status.latestAppVersion}</bdi>
+                      ) : 'غير معلن حاليًا'}.
+                    </p>
+                  )}
+                  {latestBuild !== null && (
+                    <p className="lg-p">
+                      أحدث رقم بناء يعلنه الخادم: <bdi className="lg-mono" dir="ltr">{latestBuild}</bdi>.
+                    </p>
+                  )}
+                  {minBuild !== null && (
+                    <p className="lg-p">
+                      الحد الأدنى لرقم البناء: <bdi className="lg-mono" dir="ltr">{minBuild}</bdi>.
+                    </p>
+                  )}
+                  {status?.minAppVersion ? (
+                    <p className="lg-p">
+                      {minBuild === null ? (
+                        <>
+                          الخادم يفرض الآن حدًا أدنى{' '}
+                          <bdi className="lg-mono" dir="ltr">{status.minAppVersion}</bdi>؛ إن كان
+                          تطبيقك أقدم يعيدك إلى هذه الصفحة حتى تُحدّث.
+                        </>
+                      ) : (
+                        <>
+                          الحد الأدنى لإصدار التطبيق عند تعذّر مقارنة رقم البناء:{' '}
+                          <bdi className="lg-mono" dir="ltr">{status.minAppVersion}</bdi>.
+                        </>
+                      )}
+                    </p>
+                  ) : minBuild === null && (
+                    <p className="lg-p">
+                      لا حدّ أدنى مفروض حاليًا؛ عند فرضه مستقبلًا تظهر قيمته هنا فورًا.
+                    </p>
+                  )}
                   <p className="lg-p lg-p-note">
                     إصدار الخادم الحالي: <span className="lg-mono" dir="ltr">{status?.buildId ?? '—'}</span>
                     {status?.updateUrl ? (
