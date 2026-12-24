@@ -215,34 +215,41 @@ export function useActiveSection(select: () => HTMLElement[]): number {
 
 /**
  * A scroller's geometry for “is this surface long enough to need a
- * spine?” — measured once per effect run (mount + resize), never per
- * frame. A null target measures the WINDOW (the public pages' own
+ * spine?” — measured on mount and size changes, never per scroll frame. A null target measures the WINDOW (the public pages' own
  * scroller). Returns null before the first measure (jsdom without
  * layout: the consumer hides the gated UI, never guesses).
  */
-export function useScrollGeometry(target: HTMLElement | null): {
+export function useScrollGeometry(
+  target: HTMLElement | null,
+  { selector, routeKey }: { selector?: string; routeKey?: string } = {},
+): {
   scrollHeight: number;
   clientHeight: number;
 } | null {
   const [geo, setGeo] = useState<{ scrollHeight: number; clientHeight: number } | null>(null);
   useEffect(() => {
     const read = () => {
-      if (target) setGeo({ scrollHeight: target.scrollHeight, clientHeight: target.clientHeight });
-      else setGeo({
-        scrollHeight: document.documentElement.scrollHeight,
-        clientHeight: window.innerHeight,
-      });
+      const scrollHeight = target?.scrollHeight ?? document.documentElement.scrollHeight;
+      const clientHeight = target?.clientHeight ?? window.innerHeight;
+      setGeo(previous => previous?.scrollHeight === scrollHeight && previous.clientHeight === clientHeight
+        ? previous : { scrollHeight, clientHeight });
     };
     read();
     const ro = target && typeof ResizeObserver !== 'undefined'
       ? new ResizeObserver(read)
       : null;
-    if (ro && target) ro.observe(target);
+    if (ro && target) {
+      ro.observe(target);
+      // A fixed viewport won't resize when the content inside grows.
+      // Reattach to the shell's keyed content wrapper on route changes.
+      const body = selector ? target.querySelector(selector) : null;
+      if (body) ro.observe(body);
+    }
     window.addEventListener('resize', read, { passive: true });
     return () => {
       ro?.disconnect();
       window.removeEventListener('resize', read);
     };
-  }, [target]);
+  }, [target, selector, routeKey]);
   return geo;
 }

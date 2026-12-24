@@ -185,7 +185,11 @@ export function ScrollSpine({
   const attachFill = useRailFill(target);
 
   const indexed = sections.length >= minSections;
-  const geometry = useScrollGeometry(target);
+  // The signed-in viewport can stay the same size while its lazy route
+  // or data response grows the page inside it.
+  const geometry = useScrollGeometry(target, variant === 'shell'
+    ? { selector: '.content-inner', routeKey }
+    : undefined);
   const span = geometry ? geometry.scrollHeight / Math.max(1, geometry.clientHeight) : 0;
   const showChip = indexed && span >= minSpan;
   const showRail = mode === 'scroll' || indexed;
