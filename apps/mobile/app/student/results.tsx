@@ -18,7 +18,7 @@ import { SectionBar } from "@/components/ui/screen";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { Button } from "@/components/ui/pressables";
 import { KpiCard, LedgerRow, ProgressBar, RowList } from "@/components/ui/data";
-import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
+import { EmptyState, ErrorState, OfflineState, SkeletonList } from "@/components/ui/states";
 import { CountUp, RingProgress } from "@/motion";
 import { humanizeError } from "@/lib/errors";
 import { frac, latn, num, pct } from "@/lib/format";
@@ -78,7 +78,9 @@ export default function ResultsScreen() {
       refreshing={feed.isFetching && !feed.isLoading}
       onRefresh={() => void feed.refetch()}
     >
-      {feed.isLoading ? (
+      {feed.isPending && feed.isPaused ? (
+        <OfflineState />
+      ) : feed.isLoading ? (
         <SkeletonList rows={6} rowHeight={72} />
       ) : feed.isError ? (
         <ErrorState message={humanizeError(feed.error)} onRetry={() => void feed.refetch()} />
