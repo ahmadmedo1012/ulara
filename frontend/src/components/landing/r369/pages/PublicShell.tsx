@@ -149,6 +149,27 @@ export function PublicShell({ children, presentation }: { children: React.ReactN
      collapses it to none). */
   const { pathname } = useLocation();
   useEffect(() => {
+    // On a route entry the browser may try the fragment before this lazy
+    // public page mounts. Same-page links still use native fragment handling.
+    const hash = window.location.hash;
+    if (!hash) return undefined;
+    let id: string;
+    try {
+      id = decodeURIComponent(hash.slice(1));
+    } catch {
+      return undefined;
+    }
+    const main = mainRef.current;
+    const target = document.getElementById(id);
+    if (!target || !main?.contains(target)) return undefined;
+    const frame = requestAnimationFrame(() => {
+      if (target.isConnected && window.location.pathname === pathname && window.location.hash === hash) {
+        target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
+  useEffect(() => {
     const el = mainRef.current;
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     el.classList.remove('w-route-enter');
