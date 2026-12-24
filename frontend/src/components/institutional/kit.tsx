@@ -391,7 +391,7 @@ export function InstSelect({
 /* ── the form dialog (config-driven) ────────────────────────────── */
 
 export type InstField =
-  | { kind: 'text'; name: string; label: string; required?: boolean; placeholder?: string; maxLength?: number; hint?: string }
+  | { kind: 'text' | 'search'; name: string; label: string; required?: boolean; placeholder?: string; maxLength?: number; hint?: string }
   | { kind: 'textarea'; name: string; label: string; required?: boolean; rows?: number; placeholder?: string; maxLength?: number; hint?: string }
   | { kind: 'number'; name: string; label: string; required?: boolean; min?: number; max?: number; step?: number; placeholder?: string; hint?: string }
   | { kind: 'date' | 'datetime-local'; name: string; label: string; required?: boolean; placeholder?: string; hint?: string }
@@ -408,7 +408,7 @@ export type InstFormValues = Record<string, string | number | boolean | undefine
  * catches the obvious before the round-trip).
  */
 export function InstFormDialog({
-  open, title, fields, submitLabel = 'حفظ', onCancel, onSubmit, busy, serverError, description, wide, onFieldChange, initialValues, pendingContent,
+  open, title, fields, submitLabel = 'حفظ', onCancel, onSubmit, busy, serverError, description, wide, onFieldChange, initialValues, pendingContent, selectOverrides,
 }: {
   open: boolean;
   title: string;
@@ -429,6 +429,8 @@ export function InstFormDialog({
   initialValues?: InstFormValues;
   /** Temporary load/error content in place of the fields. Cancel stays available. */
   pendingContent?: ReactNode;
+  /** Dynamic choices and status without rebuilding the form's field schema or resetting its draft. */
+  selectOverrides?: Record<string, { options: Array<{ value: string; label: string }>; status?: ReactNode }>;
 }) {
   const initial = useMemo(() => {
     const v: InstFormValues = {};
@@ -566,6 +568,7 @@ export function InstFormDialog({
         >
           {pendingContent ?? fields.map((f, i) => {
             const common = { id: `inst-f-${f.name}` };
+            const selectOverride = f.kind === 'select' ? selectOverrides?.[f.name] : undefined;
             if (f.kind === 'checkbox') {
               return (
                 <label key={f.name} className="inst-check" htmlFor={common.id}>
@@ -604,7 +607,7 @@ export function InstFormDialog({
                     onChange={(e) => set(f.name, e.target.value)}
                   >
                     <option value="">{f.placeholder ?? '. اختر. '}</option>
-                    {f.options.map((o) => (
+                    {(selectOverride?.options ?? f.options).map((o) => (
                       <option key={o.value} value={o.value}>{o.label}</option>
                     ))}
                   </select>
@@ -612,11 +615,12 @@ export function InstFormDialog({
                   <input
                     ref={i === 0 ? (el) => { if (el) firstInputRef.current = el; } : undefined}
                     {...common}
-                    type={f.kind === 'number' || f.kind === 'date' || f.kind === 'datetime-local' ? f.kind : 'text'}
+                    type={f.kind}
                     dir={f.kind === 'datetime-local' ? 'ltr' : undefined}
                     value={String(values[f.name] ?? '')}
                     placeholder={f.placeholder}
-                    maxLength={f.kind === 'text' ? (f.maxLength ?? 200) : undefined}
+                    maxLength={f.kind === 'text' || f.kind === 'search' ? (f.maxLength ?? 200) : undefined}
+                    onKeyDown={f.kind === 'search' ? (event) => { if (event.key === 'Enter') event.preventDefault(); } : undefined}
                     min={f.kind === 'number' ? f.min : undefined}
                     max={f.kind === 'number' ? f.max : undefined}
                     step={f.kind === 'number' ? f.step : undefined}
@@ -627,6 +631,7 @@ export function InstFormDialog({
                   />
                 )}
                 {f.hint && <p className="inst-hint">{f.hint}</p>}
+                {selectOverride?.status}
               </div>
             );
           })}

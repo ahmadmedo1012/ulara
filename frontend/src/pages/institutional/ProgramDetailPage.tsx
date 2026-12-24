@@ -4,14 +4,16 @@
  * course links (add/remove existing institution courses — the course
  * entity itself belongs to the existing courses surfaces).
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { CancelledError, useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { Plus, Trash2, Compass } from 'lucide-react';
 import { PageFrame, PageHeader, DataSheet, SheetEmpty, type DataSheetColumn } from '../../components/patterns';
 import { toast } from '../../lib/toast';
 import { formatDate, formatInt } from '../../utils/numbers';
 import { api, unwrap } from '../../lib/api';
-import { useCurrentInstitutionSlug } from '../../hooks/useResources';
+import { withInstitutionScope } from '../../lib/queryClient';
+import { useAuthStore, useInstitutionScope } from '../../stores/auth.store';
 import { serverError,
   DetailList, InstFormDialog, InstSection, InstStates, StatusFlag,
   type InstField, type InstFormValues,
@@ -39,6 +41,8 @@ interface CourseOption { id: string; name: string; code: string }
 
 export function InstitutionProgramDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const scope = useInstitutionScope();
+  const institutionSlug = useAuthStore((s) => s.currentInstitution?.slug);
   const caps = useMyCapabilities();
   const canManage = caps.data?.has('PROGRAMS_MANAGE') ?? false;
 
@@ -58,17 +62,8 @@ export function InstitutionProgramDetailPage() {
   });
 
   const [versionOpen, setVersionOpen] = useState(false);
-  const [courseOpen, setCourseOpen] = useState(false);
+  const [courseTarget, setCourseTarget] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [courseOptions, setCourseOptions] = useState<CourseOption[]>([]);
-  /* r416: the catalog request is INSTITUTION-SCOPED and its failure is
-   * named — the old loader sent no institutionSlug (GET /courses only
-   * scopes when it is present, courses.routes.ts), so the plan-course
-   * picker offered OTHER institutions' courses while its hint claimed
-   * «المقررات المعروضة من مقررات مؤسستك», and a failed request fell
-   * into the same empty list as an empty catalog. */
-  const institutionSlug = useCurrentInstitutionSlug();
-  const [coursesError, setCoursesError] = useState(false);
 
   const program = programQuery.data;
   const versions = program?.versions ?? [];
@@ -77,42 +72,12 @@ export function InstitutionProgramDetailPage() {
     : versions.find((v) => v.status === 'ACTIVE') ?? versions[0] ?? null;
   const coursesQueryState = useVersionCourses(activeVersion?.id ?? null);
 
-  const loadCourseOptions = async () => {
-    try {
-      setCoursesError(false);
-      // The existing courses surface's catalog endpoint — the same data
-      // the admin courses page consumes, scoped to THIS institution.
-      const rows = await unwrap<{ id: string; name: string; code: string }[]>(
-        api.get('/courses', { params: { limit: 100, institutionSlug } }),
-      );
-      setCourseOptions(rows);
-    } catch {
-      setCoursesError(true);
-      setCourseOptions([]);
-      toast.error('تعذّر تحميل قائمة المقرّرات — أغلق النافذة وافتحها من جديد للمحاولة.');
-    }
-  };
+  const courseDialogKey = JSON.stringify([scope, activeVersion?.id]);
 
   const versionFields: InstField[] = [
     { kind: 'text', name: 'label', label: 'وسم الإصدار', required: true, maxLength: 60, hint: 'مثال: خطة 2027.' },
     { kind: 'date', name: 'effectiveFrom', label: 'ساري من' },
     { kind: 'text', name: 'approvalRef', label: 'مرجع الاعتماد', maxLength: 120 },
-  ];
-
-  const courseFields: InstField[] = [
-    {
-      kind: 'select', name: 'courseId', label: 'المقرر', required: true,
-      options: courseOptions.map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` })),
-      hint: coursesError
-        ? 'تعذّر تحميل المقرّرات — أغلق النافذة وافتحها من جديد للمحاولة.'
-        : 'المقررات المعروضة من مقررات مؤسستك القائمة. لا تُنشأ نسخ مكررة هنا.',
-    },
-    { kind: 'number', name: 'termNo', label: 'الفصل داخل الخطة', min: 1, max: 16 },
-    {
-      kind: 'select', name: 'kind', label: 'الصنف داخل الخطة', required: true,
-      options: Object.entries(PROGRAM_COURSE_KIND_LABELS).map(([value, label]) => ({ value, label })),
-    },
-    { kind: 'number', name: 'creditHours', label: 'الساعات المعتمدة', min: 0, max: 30 },
   ];
 
   const submitVersion = async (values: InstFormValues): Promise<string | void> => {
@@ -137,7 +102,7 @@ export function InstitutionProgramDetailPage() {
   };
 
   const submitCourse = async (values: InstFormValues): Promise<string | void> => {
-    if (!activeVersion) return 'اختر إصدار الخطة أولًا.';
+    if (!activeVersion || !scope || useAuthStore.getState().currentInstitution?.id !== scope) return 'اختر إصدار الخطة في مؤسستك الحالية أولًا.';
     setBusy(true);
     try {
       await mutations.addCourse({
@@ -150,7 +115,7 @@ export function InstitutionProgramDetailPage() {
         },
       });
       toast.success('أُضيف المقرر إلى الخطة');
-      setCourseOpen(false);
+      setCourseTarget(null);
     } catch (err) {
       return serverError(err, 'تعذَّر إضافة المقرر (تأكد أنه من مقررات مؤسستك).');
     } finally {
@@ -321,7 +286,7 @@ export function InstitutionProgramDetailPage() {
                 title={`مقررات الخطة: ${activeVersion.label}`}
                 description="ربط المقررات القائمة بالخطة. المقرر نفسه يُدار من إدارة المقررات."
                 actions={canManage && (
-                  <button type="button" className="btn primary sm" onClick={() => { void loadCourseOptions(); setCourseOpen(true); }}>
+                  <button type="button" className="btn primary sm" onClick={() => setCourseTarget(courseDialogKey)}>
                     <Icon icon={Plus} size={16} /> ربط مقرر
                   </button>
                 )}
@@ -356,7 +321,96 @@ export function InstitutionProgramDetailPage() {
       </InstStates>
 
       <InstFormDialog open={versionOpen} title="إصدار خطة جديد" fields={versionFields} submitLabel="إنشاء" busy={busy} onCancel={() => setVersionOpen(false)} onSubmit={submitVersion} />
-      <InstFormDialog open={courseOpen} title="ربط مقرر بالخطة" fields={courseFields} submitLabel="ربط" busy={busy} onCancel={() => setCourseOpen(false)} onSubmit={submitCourse} />
+      {activeVersion && scope && institutionSlug && (
+        <PlanCourseDialog
+          key={courseDialogKey}
+          open={courseTarget === courseDialogKey}
+          scope={scope}
+          institutionSlug={institutionSlug}
+          busy={busy}
+          onCancel={() => setCourseTarget(null)}
+          onSave={submitCourse}
+        />
+      )}
     </PageFrame>
+  );
+}
+
+const PLAN_COURSE_FIELDS: InstField[] = [
+  { kind: 'search', name: 'search', label: 'البحث في مقررات المؤسسة', placeholder: 'اسم المقرر أو رمزه…', maxLength: 120 },
+  { kind: 'select', name: 'courseId', label: 'المقرر', required: true, options: [] },
+  { kind: 'number', name: 'termNo', label: 'الفصل داخل الخطة', min: 1, max: 16 },
+  {
+    kind: 'select', name: 'kind', label: 'الصنف داخل الخطة', required: true,
+    options: Object.entries(PROGRAM_COURSE_KIND_LABELS).map(([value, label]) => ({ value, label })),
+  },
+  { kind: 'number', name: 'creditHours', label: 'الساعات المعتمدة', min: 0, max: 30 },
+];
+
+function PlanCourseDialog({ open, scope, institutionSlug, busy, onCancel, onSave }: {
+  open: boolean;
+  scope: string;
+  institutionSlug: string;
+  busy: boolean;
+  onCancel: () => void;
+  onSave: (values: InstFormValues) => Promise<string | void>;
+}) {
+  const [search, setSearch] = useState('');
+  const [q, setQ] = useState('');
+  const [picked, setPicked] = useState<CourseOption>();
+  useEffect(() => {
+    if (!open || q === search) return;
+    const timer = setTimeout(() => setQ(search), 250);
+    return () => clearTimeout(timer);
+  }, [open, q, search]);
+
+  const scopeIsCurrent = () => {
+    const current = useAuthStore.getState().currentInstitution;
+    return current?.id === scope && current?.slug === institutionSlug;
+  };
+  const catalog = useQuery({
+    queryKey: withInstitutionScope(['inst', 'plan-course-catalog', institutionSlug, q], scope),
+    enabled: () => open && scopeIsCurrent(),
+    queryFn: ({ signal }) => {
+      if (!scopeIsCurrent() || signal.aborted) throw new CancelledError({ revert: true });
+      return unwrap<CourseOption[]>(api.get('/courses', { params: { limit: 100, institutionSlug, q: q || undefined }, signal }));
+    },
+  });
+  const loading = search !== q || catalog.isPending;
+  // Don't offer a previous search's rows, but hold on to a deliberate choice in this dialog.
+  const results = !loading && !catalog.isError ? catalog.data ?? [] : [];
+  const options = picked && !results.some((course) => course.id === picked.id) ? [picked, ...results] : results;
+  const reset = () => { setSearch(''); setQ(''); setPicked(undefined); };
+
+  return (
+    <InstFormDialog
+      open={open}
+      title="ربط مقرر بالخطة"
+      description="ابحث بالاسم أو الرمز في مقررات مؤسستك. تُعرض حتى 100 نتيجة في كل بحث."
+      fields={PLAN_COURSE_FIELDS}
+      selectOverrides={{ courseId: {
+        options: options.map((course) => ({ value: course.id, label: `${course.code} — ${course.name}` })),
+        status: loading ? <p className="inst-hint" role="status">جارٍ تحميل قائمة المقررات…</p>
+          : catalog.isError ? (
+            <div role="alert" className="inst-filters">
+              <p className="inst-hint">تعذَّر تحميل قائمة المقررات.</p>
+              <button type="button" className="btn ghost sm" onClick={() => { void catalog.refetch({ cancelRefetch: false }); }}>إعادة المحاولة</button>
+            </div>
+          ) : results.length === 0 ? <p className="inst-hint" role="status">لا مقررات تطابق البحث.</p> : null,
+      } }}
+      submitLabel="ربط"
+      busy={busy}
+      onFieldChange={(name, value) => {
+        if (name === 'search') setSearch(String(value).trim());
+        if (name === 'courseId') setPicked(options.find((course) => course.id === value));
+      }}
+      onCancel={() => { reset(); onCancel(); }}
+      onSubmit={async (values) => {
+        if (!scopeIsCurrent() || !options.some((course) => course.id === values.courseId)) return 'اختر مقررًا من مقررات مؤسستك الحالية.';
+        const error = await onSave(values);
+        if (!error) reset();
+        return error;
+      }}
+    />
   );
 }
