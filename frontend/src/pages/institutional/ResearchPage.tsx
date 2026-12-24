@@ -70,6 +70,9 @@ export function InstitutionResearchPage() {
   const [outPage, setOutPage] = useState(1);
   const projectsQuery = useResearchProjects({ status: status || undefined, page, limit: 20 });
   const outputsQuery = useResearchOutputs({ type: outType || undefined, page: outPage, limit: 10 });
+  const outputRegister = outputsQuery.isPlaceholderData
+    ? { data: undefined, isLoading: true, error: null }
+    : outputsQuery;
   const treeQuery = useOrgUnitTree();
   const peopleQuery = usePeople({ limit: 100, status: 'ACTIVE' });
   const mutations = useInstActions(['research'], researchEndpoints());
@@ -192,8 +195,8 @@ export function InstitutionResearchPage() {
             index: '02',
             caption: 'OUTPUTS',
             label: 'المخرجات البحثية (الاستعلام الحالي)',
-            value: outputsQuery.data?.meta.total ?? 0,
-            empty: outputsQuery.data == null,
+            value: outputRegister.data?.meta.total ?? 0,
+            empty: outputRegister.data == null,
           },
         ]}
       />
@@ -217,13 +220,13 @@ export function InstitutionResearchPage() {
             ariaLabel="تصفية بنوع المخرج"
             anyLabel="كل الأنواع"
             value={outType}
-            onChange={(v) => setOutType(v)}
+            onChange={(v) => { setOutType(v); setOutPage(1); }}
             options={Object.entries(RESEARCH_OUTPUT_LABELS).map(([value, label]) => ({ value, label }))}
           />
         </InstFilters>
         </div>
         <InstPagedTable
-          query={outputsQuery}
+          query={outputRegister}
           columns={outColumns}
           rowKey={(o) => o.id}
           ariaLabel="المخرجات البحثية"
