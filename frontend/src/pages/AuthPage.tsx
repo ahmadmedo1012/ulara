@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -279,8 +279,16 @@ export default function AuthPage() {
   // ULARA 1-A: wakingAttempt > 0 while a silent cold-start retry sleeps
   // (drives the button label + the polite status line — never an error).
   const [wakingAttempt, setWakingAttempt] = useState(0);
+  const retryVisit = useRef<{ left: boolean } | null>(null);
+  useLayoutEffect(() => {
+    const visit = { left: false };
+    retryVisit.current = visit;
+    // End this visit at route commit, before a queued backoff can dispatch.
+    return () => { visit.left = true; };
+  }, []);
 
   const onLogin = loginForm.handleSubmit(async (values) => {
+    const visit = retryVisit.current;
     const payload = {
       ...values,
       ...(ambiguitySlug ? { institutionSlug: ambiguitySlug } : {}),
@@ -289,6 +297,7 @@ export default function AuthPage() {
       if (attempt > 0) {
         setWakingAttempt(attempt);
         await new Promise((r) => setTimeout(r, COLD_RETRY_DELAYS_MS[attempt - 1]));
+        if (visit?.left) return;
       }
       try {
         const result = await login.mutateAsync(payload);
@@ -306,6 +315,7 @@ export default function AuthPage() {
           setWakingAttempt(0);
           return;
         }
+        if (visit?.left) return; // a dispatched request may finish, but cannot start another
         login.reset(); // keep the retry SILENT — no error flash between attempts
       }
     }
