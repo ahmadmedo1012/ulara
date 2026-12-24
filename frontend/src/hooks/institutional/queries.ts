@@ -214,6 +214,10 @@ export function usePeople(params: Record<string, unknown>) {
   return useInstList(['people'], instApi.listPeople, params);
 }
 
+export function useAttendancePeople(params: { q?: string; page: number; limit: number; status: 'ACTIVE' }) {
+  return useInstList(['people', 'attendance'], instApi.listPeople, params, { checkScopeOnRefetch: true });
+}
+
 export function usePerson(id: ID | null) {
   return useInstItem(['people', 'detail', id], () => instApi.getPerson(id!), id !== null);
 }

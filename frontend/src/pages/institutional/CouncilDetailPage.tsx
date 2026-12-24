@@ -19,12 +19,16 @@ import {
   InstFormDialog, InstSection, InstStates, type InstField,
   type InstFormValues,
 } from './scaffold';
-import { UsersRound } from 'lucide-react';
+import { Search, UsersRound } from 'lucide-react';
+import { useInstitutionScope } from '../../stores/auth.store';
+import { TablePaginationFooter } from '../admin/TablePaginationFooter';
 import { StatusFlag } from '../../components/institutional/kit';
 import { DataSheet, SheetEmpty } from '../../components/patterns';
 import { formatInt } from '../../utils/numbers';
 import {
-  useCouncil, useMyCapabilities, useMeeting, useMeetings, usePeople, useInstActions} from '../../hooks/institutional/queries';
+  useCouncil, useMyCapabilities, useMeeting, useMeetings, usePeople, useInstActions,
+  useAttendancePeople,
+} from '../../hooks/institutional/queries';
 
 import * as instApi from '../../lib/institutional/api';
 /* R359 final · D-6 — the governance documents register + the PDF
@@ -36,7 +40,7 @@ import {
   COUNCIL_TYPE_LABELS, MEETING_STATUS_LABELS, MINUTES_STATUS_LABELS,
   RESOLUTION_KIND_LABELS, RESOLUTION_STATUS_LABELS, MEMBERSHIP_STATUS_LABELS,
 } from '../../lib/institutional/labels';
-import type { AttendanceStatus } from '../../lib/institutional/types';
+import type { AttendanceStatus, MeetingDetail } from '../../lib/institutional/types';
 
 /* ── council detail (/institution/councils/:id) ─────────────────── */
 
@@ -46,7 +50,7 @@ import type { AttendanceStatus } from '../../lib/institutional/types';
 const meetingEndpoints = () => ({
   update: (i: { id: string; input: Parameters<typeof instApi.updateMeeting>[1] }) =>
     instApi.updateMeeting(i.id, i.input),
-  saveAttendance: (i: { meetingId: string; records: Array<{ personId: string; status: string }> }) =>
+  saveAttendance: (i: { meetingId: string; records: Parameters<typeof instApi.saveAttendance>[1] }) =>
     instApi.saveAttendance(i.meetingId, i.records),
   addAgendaItem: (i: { meetingId: string; input: Parameters<typeof instApi.addAgendaItem>[1] }) =>
     instApi.addAgendaItem(i.meetingId, i.input),
@@ -373,11 +377,7 @@ export function InstitutionMeetingDetailPage() {
   const [minutesText, setMinutesText] = useState('');
   const [minutesEditing, setMinutesEditing] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [attendanceDraft, setAttendanceDraft] = useState<Record<string, string>>({});
-  // §7.3/D18: عضو (MEMBER — verified against ACTIVE memberships) vs
-  // ضيف (GUEST — documented external participant of the institution).
-  const [attendeeKindDraft, setAttendeeKindDraft] = useState<Record<string, 'MEMBER' | 'GUEST'>>({});
-
+  const scope = useInstitutionScope();
   const meeting = meetingQuery.data;
   const council = councilQuery.data;
   const peopleOptions = (peopleQuery.data?.data ?? []).map((p) => ({ value: p.id, label: p.fullNameAr }));
@@ -456,22 +456,16 @@ export function InstitutionMeetingDetailPage() {
     }
   };
 
-  const saveAttendance = async () => {
-    if (!meetingId) return;
-    const records = Object.entries(attendanceDraft).map(([personId, status]) => ({
-      personId,
-      status,
-      attendeeKind: attendeeKindDraft[personId] ?? 'MEMBER',
-    }));
-    if (records.length === 0) { toast.warning('لم تحدد أي حالة حضور بعد.'); return; }
+  const saveAttendance = async (records: Parameters<typeof instApi.saveAttendance>[1]) => {
+    if (!meetingId) return false;
     setBusy(true);
     try {
       await mutations.saveAttendance({ meetingId, records });
       toast.success('حُفظ الحضور');
-      setAttendanceDraft({});
-      setAttendeeKindDraft({});
+      return true;
     } catch (err) {
       toast.error(serverError(err, 'تعذَّر حفظ الحضور.'));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -651,46 +645,12 @@ export function InstitutionMeetingDetailPage() {
                 />
               )}
               {canManage && meeting.meeting.status === 'HELD' && (
-                <>
-                  <div className="inst-filters">
-                    <span className="inst-section-desc ulara-break">تحديد الحضور الجديد/التعديل:</span>
-                  </div>
-                  {(peopleQuery.data?.data ?? []).slice(0, 25).map((p) => (
-                    <div key={p.id} className="inst-attend-row">
-                      <span className="inst-attend-name ulara-break">{p.fullNameAr}</span>
-                      <span className="inst-attend-opts" role="group" aria-label={`صنف المشاركة: ${p.fullNameAr}`}>
-                        {(['MEMBER', 'GUEST'] as const).map((k) => (
-                          <button
-                            key={k}
-                            type="button"
-                            className="inst-attend-opt"
-                            aria-pressed={(attendeeKindDraft[p.id] ?? 'MEMBER') === k}
-                            onClick={() => setAttendeeKindDraft((prev) => ({ ...prev, [p.id]: k }))}
-                            title={k === 'MEMBER' ? 'عضو. يُتحقق من عضوية نشطة في المجلس' : 'ضيف. مشارك خارجي موثّق من المؤسسة'}
-                          >
-                            {k === 'MEMBER' ? 'عضو' : 'ضيف'}
-                          </button>
-                        ))}
-                      </span>
-                      <span className="inst-attend-opts" role="group" aria-label={`حضور ${p.fullNameAr}`}>
-                        {ATTENDANCE_OPTIONS.map((o) => (
-                          <button
-                            key={o.value}
-                            type="button"
-                            className="inst-attend-opt"
-                            aria-pressed={attendanceDraft[p.id] === o.value}
-                            onClick={() => setAttendanceDraft((prev) => ({ ...prev, [p.id]: o.value }))}
-                          >
-                            {o.label}
-                          </button>
-                        ))}
-                      </span>
-                    </div>
-                  ))}
-                  <button type="button" className="btn primary sm" disabled={busy} onClick={saveAttendance}>
-                    حفظ الحضور
-                  </button>
-                </>
+                <MeetingAttendanceEditor
+                  key={`${scope}:${meeting.meeting.id}`}
+                  attendance={meeting.attendance}
+                  busy={busy}
+                  onSave={saveAttendance}
+                />
               )}
               {meeting.meeting.status === 'SCHEDULED' && (
                 <p className="inst-cap-note ulara-break">سجل الانعقاد أولًا لتفعيل تحرير الحضور (قاعدة الخادم).</p>
@@ -844,5 +804,117 @@ export function InstitutionMeetingDetailPage() {
       <InstFormDialog open={agendaOpen} title="بند جديد في جدول الأعمال" fields={agendaFields} submitLabel="إضافة البند" busy={busy} onCancel={() => setAgendaOpen(false)} onSubmit={submitAgenda} />
       <InstFormDialog open={resolutionOpen} title="قرار/توصية جديدة" fields={resolutionFields} submitLabel="تسجيل" busy={busy} onCancel={() => setResolutionOpen(false)} onSubmit={submitResolution} />
     </PageFrame>
+  );
+}
+
+// The attendance API rejects a bulk save above this limit.
+const MAX_ATTENDANCE_BATCH = 200;
+const ATTENDEE_UNIT: [string, string, string, string] = ['شخص واحد', 'شخصان', 'أشخاص', 'شخصًا'];
+
+function MeetingAttendanceEditor({ attendance, busy, onSave }: {
+  attendance: MeetingDetail['attendance'];
+  busy: boolean;
+  onSave: (records: Parameters<typeof instApi.saveAttendance>[1]) => Promise<boolean>;
+}) {
+  const [search, setSearch] = useState('');
+  const [{ q, page, previousMeta }, setResults] = useState<{ q: string; page: number; previousMeta?: { total: number; totalPages: number } }>({ q: '', page: 1 });
+  const peopleQuery = useAttendancePeople({ q: q || undefined, page, limit: 25, status: 'ACTIVE' });
+  const people = peopleQuery.data?.data ?? [];
+  const meta = (peopleQuery.isPlaceholderData ? undefined : peopleQuery.data?.meta) ?? previousMeta;
+  // The draft belongs to this meeting/institution, not to the current result page.
+  const [attendanceDraft, setAttendanceDraft] = useState<Record<string, AttendanceStatus>>({});
+  const [attendeeKindDraft, setAttendeeKindDraft] = useState<Record<string, 'MEMBER' | 'GUEST'>>({});
+  const batchFull = Object.keys(attendanceDraft).length >= MAX_ATTENDANCE_BATCH;
+  const attendeeKindFor = (personId: string) => attendeeKindDraft[personId]
+    ?? attendance.find((record) => record.personId === personId)?.attendeeKind
+    ?? 'MEMBER';
+
+  const save = async () => {
+    const records = Object.entries(attendanceDraft).map(([personId, status]) => ({ personId, status, attendeeKind: attendeeKindFor(personId) }));
+    if (records.length === 0) { toast.warning('لم تحدد أي حالة حضور بعد.'); return; }
+    if (await onSave(records)) {
+      setAttendanceDraft({});
+      setAttendeeKindDraft({});
+    }
+  };
+
+  return (
+    <>
+      <p className="inst-section-desc ulara-break">تحديد الحضور الجديد/التعديل:</p>
+      <form className="inst-filters" role="search" aria-label="البحث عن مشارك في الحضور" onSubmit={(event) => {
+        event.preventDefault();
+        const next = search.trim();
+        if (next !== q || page !== 1) setResults({ q: next, page: 1 });
+      }}>
+        <div className="inst-search">
+          <Icon icon={Search} size={16} />
+          <input type="search" aria-label="البحث عن مشارك في الحضور" placeholder="ابحث بالاسم أو الرقم الوظيفي…" maxLength={120} value={search} onChange={(event) => setSearch(event.target.value)} />
+        </div>
+        <button type="submit" className="btn ghost sm">بحث</button>
+      </form>
+      <InstStates
+        isLoading={peopleQuery.isLoading || peopleQuery.isPlaceholderData}
+        error={peopleQuery.error}
+        isEmpty={people.length === 0}
+        empty={<SheetEmpty code="NO PEOPLE" title="لا أشخاص في هذه النتائج" />}
+        onRetry={() => { void peopleQuery.refetch(); }}
+      >
+        {people.map((p) => (
+          <div key={p.id} className="inst-attend-row">
+            <span className="inst-attend-name ulara-break">{p.fullNameAr}</span>
+            <span className="inst-attend-opts" role="group" aria-label={`صنف المشاركة: ${p.fullNameAr}`}>
+              {(['MEMBER', 'GUEST'] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  disabled={busy}
+                  className="inst-attend-opt"
+                  aria-pressed={attendeeKindFor(p.id) === k}
+                  onClick={() => setAttendeeKindDraft((prev) => ({ ...prev, [p.id]: k }))}
+                  title={k === 'MEMBER' ? 'عضو. يُتحقق من عضوية نشطة في المجلس' : 'ضيف. مشارك خارجي موثّق من المؤسسة'}
+                >
+                  {k === 'MEMBER' ? 'عضو' : 'ضيف'}
+                </button>
+              ))}
+            </span>
+            <span className="inst-attend-opts" role="group" aria-label={`حضور ${p.fullNameAr}`}>
+              {ATTENDANCE_OPTIONS.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  disabled={busy || (batchFull && attendanceDraft[p.id] === undefined)}
+                  className="inst-attend-opt"
+                  aria-pressed={attendanceDraft[p.id] === o.value}
+                  onClick={() => setAttendanceDraft((prev) => (
+                    prev[p.id] === undefined && Object.keys(prev).length >= MAX_ATTENDANCE_BATCH
+                      ? prev
+                      : { ...prev, [p.id]: o.value }
+                  ))}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </span>
+          </div>
+        ))}
+      </InstStates>
+      {meta && meta.totalPages > 1 && (
+        <TablePaginationFooter
+          page={page}
+          totalPages={meta.totalPages}
+          total={meta.total}
+          unit={ATTENDEE_UNIT}
+          onPage={(next) => setResults({ q, page: next, previousMeta: meta })}
+        />
+      )}
+      {batchFull && (
+        <p role="status" className="inst-section-desc ulara-break">
+          بلغت الحد الأقصى ({MAX_ATTENDANCE_BATCH}) لهذه الدفعة. احفظ الحضور قبل تحديد حالات إضافية.
+        </p>
+      )}
+      <button type="button" className="btn primary sm" disabled={busy} onClick={save}>
+        حفظ الحضور
+      </button>
+    </>
   );
 }
