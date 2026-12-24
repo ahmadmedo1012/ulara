@@ -195,7 +195,8 @@ describe('QualityEngagementPage — fabricated interaction bar removed', () => {
   it('has no "إجابة نقاط التفاعل" progressbar (no API field backs it)', async () => {
     renderPage(<QualityEngagementPage />);
 
-    await screen.findByRole('progressbar', { name: 'معدل إكمال المحاضرات' });
+    expect(await screen.findByRole('progressbar', { name: 'نسبة مدة الفيديو المُشاهَدة' }))
+      .toHaveAttribute('aria-valuenow', '66.5');
     expect(screen.queryByRole('progressbar', { name: 'إجابة نقاط التفاعل' })).toBeNull();
     // The remaining bars are all payload-derived.
     expect(screen.getByRole('progressbar', { name: 'نسبة الغياب' }))
