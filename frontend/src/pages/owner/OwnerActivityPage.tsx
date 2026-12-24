@@ -60,6 +60,13 @@ function classifyAction(action: string): { category: keyof typeof TYPE_CONFIG; l
   // Enrollment audit actions the backend actually writes (15-a P1-4:
   // without the branch these fell through to the raw-English fallback).
   if (action.startsWith('ENROLLMENT_')) return { category: 'content', label: 'تسجيل في مقرّر' };
+  // Catalogue writes emit uppercase audit actions. Match the three live
+  // writers explicitly so unknown actions keep their existing fallback.
+  switch (action) {
+    case 'COURSE_CREATED': return { category: 'content', label: 'إنشاء مقرّر' };
+    case 'COURSE_UPDATED': return { category: 'content', label: 'تحديث مقرّر' };
+    case 'COURSE_DELETED': return { category: 'content', label: 'حذف مقرّر' };
+  }
   if (action.startsWith('material.') || action.startsWith('course.') || action.startsWith('paper.') || action.startsWith('announcement.') || action.startsWith('competition.')) {
     return { category: 'content', label: 'تعديل محتوى' };
   }
