@@ -200,17 +200,23 @@ export function classEventsFromSchedule(
   sources: readonly ScheduleSourceInput[],
   cells: readonly CalendarCell[],
 ): CalendarEvent[] {
+  return classEventsOnDays(sources, cells.filter((cell) => cell.inMonth));
+}
+
+function classEventsOnDays(
+  sources: readonly ScheduleSourceInput[],
+  days: ReadonlyArray<Pick<CalendarCell, 'key' | 'dow'>>,
+): CalendarEvent[] {
   const events: CalendarEvent[] = [];
-  for (const cell of cells) {
-    if (!cell.inMonth) continue;
+  for (const day of days) {
     for (const src of sources) {
       for (const slot of src.slots) {
-        if (slot.dayOfWeek !== cell.dow) continue;
+        if (slot.dayOfWeek !== day.dow) continue;
         events.push({
           kind: 'class',
-          id: `c-${src.offeringId}-${cell.key}`,
+          id: `c-${src.offeringId}-${day.key}`,
           title: src.courseName,
-          dayKey: cell.key,
+          dayKey: day.key,
           time: slot.startTime,
           to: `/student/courses/${src.offeringId}`,
         });
@@ -218,6 +224,19 @@ export function classEventsFromSchedule(
     }
   }
   return events;
+}
+
+/** The week owns all of its displayed days, including both sides of a
+ * month boundary. Restrict dated commitments to the same seven keys so
+ * the summary count and the rendered rows come from one set of events. */
+export function eventsForDisplayedWeek(
+  sources: readonly ScheduleSourceInput[],
+  days: ReadonlyArray<Pick<CalendarCell, 'key' | 'dow'>>,
+  dated: readonly CalendarEvent[],
+): { byDay: Map<string, CalendarEvent[]>; total: number } {
+  const keys = new Set(days.map(({ key }) => key));
+  const events = [...classEventsOnDays(sources, days), ...dated.filter(({ dayKey }) => keys.has(dayKey))];
+  return { byDay: eventsByDay(events), total: events.length };
 }
 
 /** Structural input of datedEvents — one wire row with an instant. */

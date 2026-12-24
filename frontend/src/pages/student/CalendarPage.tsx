@@ -29,6 +29,7 @@ import {
   datedEvents,
   examEvents,
   eventsByDay,
+  eventsForDisplayedWeek,
   type CalendarCell,
   type CalendarEvent,
   type CalendarEventKind,
@@ -351,11 +352,9 @@ export default function StudentCalendarPage() {
   ], [scheduleSources, datedCommitments, upcomingToday]);
 
   const byDay = useMemo(() => eventsByDay(events), [events]);
-  /* r405 W1 — the week + agenda derivations (the same events, grouped
-   * by the active view's own window). */
-  const weekEventTotal = useMemo(
-    () => weekCells.reduce((n, c) => n + (byDay.get(c.key)?.length ?? 0), 0),
-    [weekCells, byDay],
+  const week = useMemo(
+    () => eventsForDisplayedWeek(scheduleSources, weekCells, datedCommitments),
+    [scheduleSources, weekCells, datedCommitments],
   );
   const agendaDays = useMemo(() => {
     const horizon = shiftDayKey(todayKey, 30);
@@ -649,7 +648,7 @@ export default function StudentCalendarPage() {
              row in the cal-event grammar. Today inks; quiet days say so. */
           <div className="cal-week" id="cal-mode-panel" role="tabpanel" aria-label={`أسبوع ${weekTitle}`}>
             {weekCells.map((c) => {
-              const evs = byDay.get(c.key) ?? [];
+              const evs = week.byDay.get(c.key) ?? [];
               const isToday = c.key === todayKey;
               const isWeekend = c.dow === 5 || c.dow === 6;
               return (
@@ -908,7 +907,7 @@ export default function StudentCalendarPage() {
               : mode === 'week'
                 ? 'مواعيد في الأسبوع المعروض'
                 : 'مواعيد في الأجندة',
-            value: mode === 'month' ? monthEventTotal : mode === 'week' ? weekEventTotal : agendaEventTotal,
+            value: mode === 'month' ? monthEventTotal : mode === 'week' ? week.total : agendaEventTotal,
             delta: mode === 'month' && monthEventCount > 0
               ? countAr(monthEventCount, ['يوم واحد له مواعيد', 'يومان لهما مواعيد', 'أيام لها مواعيد', 'يوماً له مواعيد'])
               : undefined,

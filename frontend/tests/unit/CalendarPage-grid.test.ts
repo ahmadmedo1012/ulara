@@ -29,6 +29,7 @@ import {
   datedEvents,
   examEvents,
   eventsByDay,
+  eventsForDisplayedWeek,
 } from '../../src/lib/calendar';
 
 describe('tripoliWallTimeInstant', () => {
@@ -182,5 +183,34 @@ describe('the four event sources → audience-day buckets', () => {
     expect([...byDay.keys()]).toEqual(['2026-01-15', '2026-01-16']);
     expect(byDay.get('2026-01-15')!.map((e) => e.id)).toEqual(['a', 'c', 'b']); // 09:00, 09:00 (id tiebreak), 14:00
     expect(byDay.get('2026-01-16')!.map((e) => e.id)).toEqual(['d']);
+  });
+});
+
+
+describe('the displayed week projects classes and counts from its own days', () => {
+  const timetable = [{ offeringId: 'off1', courseName: 'شبكات الحاسوب', slots: [
+    { dayOfWeek: 0, startTime: '09:00' }, { dayOfWeek: 3, startTime: '11:00' },
+  ] }];
+
+  it.each([2, 3])('includes both sides of 29 March to 4 April with view month index %d', (month) => {
+    const days = monthGrid(2026, month).filter((day) => day.key >= '2026-03-29' && day.key <= '2026-04-04');
+    const dated = datedEvents([
+      { id: 'in', title: 'In the week', at: '2026-04-01T08:00:00Z', to: '/x' },
+      { id: 'out', title: 'Next week', at: '2026-04-05T08:00:00Z', to: '/x' },
+    ], 'assignment');
+    expect(days).toHaveLength(7);
+    const week = eventsForDisplayedWeek(timetable, days, dated);
+    expect(week.byDay.get('2026-03-29')?.map((event) => event.kind)).toEqual(['class']);
+    expect(week.byDay.get('2026-04-01')?.map((event) => event.kind)).toEqual(['assignment', 'class']);
+    expect(week.byDay.has('2026-04-05')).toBe(false);
+    expect(week.total).toBe(3);
+    expect(classEventsFromSchedule(timetable, days)).toHaveLength(1);
+  });
+
+  it('expands both slots on a week wholly within one month', () => {
+    const days = monthGrid(2026, 3).filter((day) => day.key >= '2026-04-05' && day.key <= '2026-04-11');
+    const week = eventsForDisplayedWeek(timetable, days, []);
+    expect([...week.byDay.keys()]).toEqual(['2026-04-05', '2026-04-08']);
+    expect(week.total).toBe(2);
   });
 });
