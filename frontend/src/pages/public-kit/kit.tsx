@@ -33,19 +33,41 @@ export function StickyToc({ items, label = 'محتويات الصفحة' }: { it
       .map((it) => document.getElementById(it.id))
       .filter((el): el is HTMLElement => Boolean(el));
     if (targets.length === 0) return undefined;
-    /* one IO at 38% of the viewport decides the current section — the
-       ScrollSpine's own quantisation rule (never a scroll handler) */
-    const io = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setCurrent(visible.target.id);
-      },
-      { rootMargin: '-38% 0px -52% 0px', threshold: [0, 0.25, 0.6] },
-    );
-    targets.forEach((t) => io.observe(t));
-    return () => io.disconnect();
+    // Keep in sync with the contents rail's desktop breakpoint.
+    const shown = window.matchMedia('(min-width: 1280px)');
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * .38;
+      // The previous heading stays current through its body. A jump can
+      // place the target above the reading line without crossing it.
+      let active: string | null = null;
+      let nearest = -Infinity;
+      for (const target of targets) {
+        const top = target.getBoundingClientRect().top;
+        if (top <= line && top > nearest) {
+          active = target.id;
+          nearest = top;
+        }
+      }
+      setCurrent(active);
+    };
+    const schedule = () => { if (shown.matches && !frame) frame = requestAnimationFrame(update); };
+    schedule();
+    shown.addEventListener('change', schedule);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    const size = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
+    const main = navRef.current?.closest('main');
+    if (main) size?.observe(main);
+    targets.forEach(target => size?.observe(target));
+    return () => {
+      size?.disconnect();
+      shown.removeEventListener('change', schedule);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      cancelAnimationFrame(frame);
+    };
   }, [items]);
 
   if (items.length < 2) return null;
