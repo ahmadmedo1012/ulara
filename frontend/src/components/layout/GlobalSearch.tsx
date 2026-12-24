@@ -159,9 +159,10 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
      shimmer. The manual effect had the same gap; the query layer lets
      us close it. */
   // Hide the old query's options while the input is already showing a
-  // replacement. The same list drives the keyboard, click and ARIA seats.
+  // replacement, or while loading hides cached rows. The same list
+  // drives the keyboard, click and ARIA seats.
   const loading = queryPending ? query.trim().length >= 2 : enabled && (isFetching || isPending);
-  const results = queryPending ? null : data ?? null;
+  const results = queryPending || loading ? null : data ?? null;
   const showRetry = !queryPending && enabled && !loading && isError && !results;
 
   // Flatten for keyboard nav
@@ -184,11 +185,11 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
      (same predicate as the palette below; one matcher, three
      surfaces). */
   const navActions = useMemo(() => {
-    if (!role || !debounced || queryPending) return [];
+    if (!role || !debounced || queryPending || loading) return [];
     return NAV_BY_ROLE[role]
       .flatMap((g) => g.items)
       .filter((item) => matchesQueryTokens(item.label, debounced));
-  }, [role, debounced, queryPending]);
+  }, [role, debounced, queryPending, loading]);
 
   /* One flat keyboard order across both sources — actions first, then
      live results (the palette's order, so ↑/↓ behave identically in
@@ -273,7 +274,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
       if (showDropdown && !showRetry) setOpen(false);
       return;
     }
-    if (!flatOptions.length) return;
+    if (!showDropdown || !flatOptions.length) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       const len = flatOptions.length;
@@ -421,7 +422,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
           )}
 
           {/* 5-B5 (A4 P2-4): quick actions first — the palette's order. */}
-          {!loading && navActions.length > 0 && (
+          {navActions.length > 0 && (
             <div
               className="search-section"
               role="group"
@@ -476,7 +477,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
             </div>
           )}
 
-          {!loading && results && totalHits > 0 && sections.map((section) => {
+          {results && totalHits > 0 && sections.map((section) => {
             const items = results[section];
             if (items.length === 0) return null;
             const sectionLabelId = `${listboxId}-sec-${section}`;
@@ -622,9 +623,10 @@ export function CommandPaletteBody({ onClose, onDrawerNavigate, onDrawerAction }
         api.get(`/search/global?q=${encodeURIComponent(debounced)}`, { signal }),
       ),
   });
-  // Only the displayed query can supply actionable rows.
+  // Local quick actions stay visible during fetches; indexed results
+  // are actionable only when the rendered palette shows them.
   const loading = queryPending || (enabled && (isFetching || isPending));
-  const results = queryPending ? null : data ?? null;
+  const results = queryPending || loading ? null : data ?? null;
   const showRetry = !queryPending && enabled && !loading && isError && !results;
 
   const goTo = (href: string) => {
@@ -902,7 +904,7 @@ export function CommandPaletteBody({ onClose, onDrawerNavigate, onDrawerAction }
           </div>
         )}
 
-        {!loading && results && sections.map((section) => {
+        {results && sections.map((section) => {
           const items = results[section];
           if (items.length === 0) return null;
           const sectionLabelId = `${listboxId}-sec-${section}`;
