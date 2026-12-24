@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Bar, Doughnut, Line } from 'react-chartjs-2';
 import {
@@ -233,6 +233,13 @@ interface QualityAlertsResponse {
   counts: { critical: number; warning: number; info: number; total: number };
 }
 
+interface QualityAlertsPageEnvelope {
+  data: QualityAlertsResponse;
+  meta?: { nextCursor: string | null };
+}
+
+const QUALITY_ALERT_PAGE_SIZE = 20;
+
 const SEVERITY_TONE: Record<QualityAlert['severity'], 'red' | 'amber' | 'brand'> = {
   critical: 'red',
   warning: 'amber',
@@ -295,9 +302,30 @@ const useQualityAlerts = () => {
     /* r180: /quality/* is institution-scoped server-side — scoped key. */
     queryKey: withInstitutionScope(['quality', 'alerts'], inst),
     queryFn: () => unwrap<QualityAlertsResponse>(api.get('/quality/alerts')),
-  staleTime: 60_000,
+    staleTime: 60_000,
   });
 };
+
+function useQualityAlertsPages() {
+  const inst = useInstitutionScope();
+  return useInfiniteQuery({
+    // Keep the dashboard's unpaginated preview on its own cache entry.
+    queryKey: withInstitutionScope(['quality', 'alerts', 'pages'], inst),
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }) => (await api.get<QualityAlertsPageEnvelope>('/quality/alerts', {
+      params: pageParam === null ? undefined : { cursor: pageParam, limit: QUALITY_ALERT_PAGE_SIZE },
+    })).data,
+    getNextPageParam: (lastPage, _pages, lastPageParam, pageParams) => {
+      // Only the original first slice lacks pagination metadata. The
+      // service accepts the last row the caller holds as a continuation.
+      const next = lastPageParam === null
+        ? (lastPage.data.alerts.length < lastPage.data.counts.total ? lastPage.data.alerts.at(-1)?.id : undefined)
+        : lastPage.meta?.nextCursor;
+      return next && !pageParams.includes(next) ? next : undefined;
+    },
+    staleTime: 60_000,
+  });
+}
 
 /* ─── Shared chart/table helpers ────────────────────────────── */
 // NOTE: chart options must be built during render (see components below) —
@@ -1945,21 +1973,26 @@ export function QualityReportsPage() {
    ════════════════════════════════════════════════════════════════ */
 
 export function QualityAlertsPage() {
-  const q = useQualityAlerts();
+  const q = useQualityAlertsPages();
   /* R304: severity is the page's one scan axis — a read-only client-side
    * view control (the .filter-pill grammar the professors roster uses)
    * so the queue answers «ما الحرج الآن؟» without touching the wire.
    * Default = الكل (every pinned row contract stays in view). */
   const [severityFilter, setSeverityFilter] = useState<'all' | QualityAlert['severity']>('all');
-  const severityCounts = q.data?.counts;
-  const visibleAlerts = q.data
-    ? (severityFilter === 'all'
-        ? q.data.alerts
-        : q.data.alerts.filter((a) => a.severity === severityFilter))
-    : [];
-  // The counts cover all computed alerts, not just the returned first slice.
+  const pages = q.data?.pages ?? [];
+  const severityCounts = pages.at(-1)?.data.counts;
+  // A refreshed derived queue can overlap an earlier page. Keep one row
+  // per alert while preserving the order it first appeared in the list.
+  const loadedAlerts = Array.from(new Map(
+    pages.flatMap((page) => page.data.alerts.map((alert) => [alert.id, alert] as const)),
+  ).values());
+  const visibleAlerts = severityFilter === 'all'
+    ? loadedAlerts
+    : loadedAlerts.filter((alert) => alert.severity === severityFilter);
+  // Counts cover the whole computed queue, not just the loaded pages.
   const selectedTotal = severityFilter === 'all' ? undefined : severityCounts?.[severityFilter];
   const hasMoreAtSeverity = selectedTotal !== undefined && selectedTotal > visibleAlerts.length;
+  const canLoadMore = q.hasNextPage && (severityFilter === 'all' || hasMoreAtSeverity);
 
   return (
     <div className="page">
@@ -1976,9 +2009,9 @@ export function QualityAlertsPage() {
          * itself. */
         actions={(
           <>
-            {q.data && q.data.counts && q.data.counts.critical > 0 && (
+            {severityCounts && severityCounts.critical > 0 && (
               /* R305 DS (§D): the critical count rides the chip lexicon. */
-              <span className="hr-chip" data-tone="danger">{countAr(q.data.counts.critical, ['تنبيه حرج', 'تنبيهان حرجان', 'تنبيهات حرجة', 'تنبيهاً حرجاً'])}</span>
+              <span className="hr-chip" data-tone="danger">{countAr(severityCounts.critical, ['تنبيه حرج', 'تنبيهان حرجان', 'تنبيهات حرجة', 'تنبيهاً حرجاً'])}</span>
             )}
             <ReadOnlyBadge />
             {/* R341 D10: the header CTA pair (navigation-only, the D8 grammar). */}
@@ -1995,11 +2028,11 @@ export function QualityAlertsPage() {
         <SheetSection index="01" caption="ALERTS QUEUE" title="تنبيهات نشطة" className="qlt-sec">
           <ListSkeleton rows={4} />
         </SheetSection>
-      ) : q.isError ? (
+      ) : q.isError && !q.isFetchNextPageError ? (
         /* r299 (E item 9): the sector's ONE page-level error grammar —
            bare ErrorState with a specific message, under the header. */
         <ErrorState message="تعذّر تحميل التنبيهات" error={q.error} onRetry={() => q.refetch()} />
-      ) : !q.data || q.data.alerts.length === 0 ? (
+      ) : !severityCounts || loadedAlerts.length === 0 ? (
         <SheetSection index="01" caption="ALERTS QUEUE" title="تنبيهات نشطة" className="qlt-sec">
           {/* r299 (E item 4): the shared EmptyState primitive (the
               dashboard alerts card's own convention) — the hand-rolled
@@ -2022,16 +2055,10 @@ export function QualityAlertsPage() {
           caption="ALERTS QUEUE"
           title="تنبيهات نشطة"
           className="qlt-sec"
-          aside={q.data.counts.total > q.data.alerts.length
-            /* r299 (E item 3): the honest cap disclosure — the backend
-               slices 20 rows server-side while counts.total stays the
-               TRUE uncapped count (learning.routes.ts); the rosters'
-               own grammar (countAr total · «تُعرض أول N»), so the
-               truncation is visible, never silent. R305 DS (§D):
-               the count rides the §0 section-count chip. */
+          aside={severityCounts.total > loadedAlerts.length
             ? (
               <span className="hr-section-count">
-                {`${countAr(q.data.counts.total, ['تنبيه واحد', 'تنبيهان', 'تنبيهات', 'تنبيهاً'])} · تُعرض أول ${q.data.alerts.length}`}
+                {`${countAr(severityCounts.total, ['تنبيه واحد', 'تنبيهان', 'تنبيهات', 'تنبيهاً'])} · تُعرض أول ${loadedAlerts.length}`}
               </span>
             )
             : undefined}
@@ -2048,7 +2075,7 @@ export function QualityAlertsPage() {
               onClick={() => setSeverityFilter('all')}
             >
               الكل
-              <span className="filter-pill-count">{formatNum(q.data.alerts.length)}</span>
+              <span className="filter-pill-count">{formatNum(loadedAlerts.length)}</span>
             </button>
             {(['critical', 'warning', 'info'] as const).map((sev) => (
               <button
@@ -2099,6 +2126,23 @@ export function QualityAlertsPage() {
                 ))}
               </div>
             </>
+          )}
+          {canLoadMore && (
+            <div className="flex-col gap-2" style={{ alignItems: 'center', marginTop: 'var(--sp-2)' }}>
+              <div className={q.isFetchNextPageError ? 'form-feedback fail' : 'sr-only'} role="status">
+                {q.isFetchNextPageError ? 'تعذّر تحميل المزيد من التنبيهات.' : ''}
+              </div>
+              <button
+                type="button"
+                className="btn ghost sm"
+                aria-disabled={q.isFetching || undefined}
+                onClick={() => {
+                  if (!q.isFetching) void q.fetchNextPage({ cancelRefetch: false });
+                }}
+              >
+                {q.isFetchingNextPage ? 'جارٍ تحميل المزيد…' : q.isFetchNextPageError ? 'إعادة محاولة تحميل المزيد' : 'عرض المزيد من التنبيهات'}
+              </button>
+            </div>
           )}
         </SheetSection>
       )}
