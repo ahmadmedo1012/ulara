@@ -44,7 +44,51 @@ trap 'exit 143' TERM
 # at a host resolver service or inherit proxies or action credentials.
 printf 'nameserver 127.0.0.1\noptions attempts:1 timeout:1\n' > "$private/resolv.conf"
 awk 'BEGIN {replaced=0} /^hosts:/ {print "hosts: files dns"; replaced=1; next} {print} END {if (!replaced) print "hosts: files dns"}' /etc/nsswitch.conf > "$private/nsswitch.conf"
-/usr/bin/sudo -n /usr/bin/mkdir "$ns_dir"
+# iproute2 does not guarantee /etc/netns exists on a fresh runner. Open both
+# parents without following symlinks, and only create our unique child.
+/usr/bin/sudo -n /usr/bin/python3 -I - "$ns" <<'ULARA_NS_CONFIG_PY'
+import os
+import re
+import stat
+import sys
+
+
+def prepare_namespace_config(etc, namespace, owner_uid):
+    if not re.fullmatch(r"ulara-lecture-[0-9]+-[0-9]+-[A-Za-z0-9]+", namespace):
+        raise ValueError("invalid namespace config name")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+
+    def require_trusted(fd, label):
+        info = os.fstat(fd)
+        if info.st_uid != owner_uid or stat.S_IMODE(info.st_mode) & 0o022:
+            raise ValueError(f"{label} must be owner-controlled and not group/other-writable")
+
+    etc_fd = os.open(etc, flags)
+    try:
+        require_trusted(etc_fd, "/etc")
+        try:
+            os.mkdir("netns", mode=0o755, dir_fd=etc_fd)
+        except FileExistsError:
+            pass  # Validate the existing entry rather than changing it.
+        netns_fd = os.open("netns", flags, dir_fd=etc_fd)
+        try:
+            require_trusted(netns_fd, "/etc/netns")
+            # No exist_ok: a collision must never acquire or clean up another child.
+            os.mkdir(namespace, mode=0o755, dir_fd=netns_fd)
+        finally:
+            os.close(netns_fd)
+    finally:
+        os.close(etc_fd)
+
+
+if __name__ == "__main__":
+    try:
+        prepare_namespace_config("/etc", sys.argv[1], owner_uid=0)
+    except ValueError as error:
+        sys.exit(f"Namespace config refused: {error}")
+    except OSError as error:
+        sys.exit(f"Namespace config could not create a safe unique runner directory (errno {error.errno})")
+ULARA_NS_CONFIG_PY
 created_config=true
 /usr/bin/sudo -n /usr/bin/install -m 0644 "$private/resolv.conf" "$private/nsswitch.conf" "$ns_dir/"
 /usr/bin/sudo -n /usr/bin/mkdir -m 0755 "$guard_dir"
