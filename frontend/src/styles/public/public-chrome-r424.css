@@ -44,6 +44,17 @@
   }
 }
 
+/* Public page-head actions without their own presentation-level ring. */
+.w369.p369:not([data-public-presentation]) .p369-head-actions > .w369-btn:focus-visible {
+  outline: var(--state-focus-ring-width) solid var(--state-focus-ring-color);
+  outline-offset: var(--state-focus-ring-offset);
+}
+@media (forced-colors: active) {
+  .w369.p369:not([data-public-presentation]) .p369-head-actions > .w369-btn:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
 /* ── public topbar lifts on scroll ─────────────────────────────────── */
 @keyframes p369-nav-lift {
   from { box-shadow: 0 0 0 transparent; }
