@@ -65,12 +65,13 @@ export function FullScreenMenu({
   // Any navigation while open closes the menu — a link click closes
   // instantly via its onClick, and a programmatic navigation (guard
   // bounce, palette jump) closes here instead of stranding the trap.
-  const location = useLocation();
-  const firstPath = useRef(location.pathname);
+  const { pathname } = useLocation();
+  const previousPath = useRef(pathname);
   useEffect(() => {
-    if (firstPath.current === location.pathname) return;
-    onClose();
-  }, [location.pathname, onClose]);
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
+    if (open) onClose();
+  }, [pathname, open, onClose]);
 
   if (!rendered) return null;
 
