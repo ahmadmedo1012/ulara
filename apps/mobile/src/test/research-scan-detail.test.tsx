@@ -10,6 +10,7 @@ import { toast } from "@/components/ui/toast";
 import ResearchScreen from "../../app/student/research";
 
 const baseUser = useSession.getState().user;
+const baseEpoch = useSession.getState().sessionEpoch;
 const first: ResearchPaper = { id: "paper-a", studentId: "fixture-student", title: "البحث التجريبي الأول", status: "UPLOADED" };
 const second: ResearchPaper = { ...first, id: "paper-b", title: "البحث التجريبي الثاني", status: "UPLOADED" };
 const scanned: ResearchPaper = { ...first, status: "CHECKS_PASSED", plagiarismPct: 7, aiContentPct: 11, scannedAt: "2026-12-24T09:01:00Z" };
@@ -53,7 +54,29 @@ async function mount() {
   return { view, feed, notice, reply, open, start, dismiss, close };
 }
 
-afterEach(() => { jest.restoreAllMocks(); toast.hideAll(); useSession.setState({ user: baseUser }); });
+afterEach(() => { jest.restoreAllMocks(); toast.hideAll(); useSession.setState({ user: baseUser, sessionEpoch: baseEpoch }); });
+
+it("does not start a signed-out feed, including after the session epoch changes", async () => {
+  useSession.setState({ user: null });
+  const feed = jest.spyOn(studentApi, "myResearch").mockResolvedValue([]);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const view = await render(<QueryClientProvider client={client}><SafeAreaProvider><RootSheetModalProvider><ResearchScreen /></RootSheetModalProvider></SafeAreaProvider></QueryClientProvider>);
+  try {
+    expect(await view.findByText("سجّل الدخول لعرض بحوثك.")).toBeTruthy();
+    expect(view.queryByText("لم ترفع أي بحث بعد")).toBeNull();
+    expect(view.queryByRole("button", { name: "رفع بحث جديد" })).toBeNull();
+    await act(() => useSession.setState({ sessionEpoch: baseEpoch + 1 }));
+    expect(feed).not.toHaveBeenCalled();
+    feed.mockResolvedValue([first]);
+    await act(() => setInstitution("institution-a"));
+    expect(await view.findByText(first.title)).toBeTruthy();
+    expect(feed).toHaveBeenCalledTimes(1);
+    await act(() => useSession.setState({ user: null, sessionEpoch: baseEpoch + 2 }));
+    expect(await view.findByText("سجّل الدخول لعرض بحوثك.")).toBeTruthy();
+    expect(view.queryByText(first.title)).toBeNull();
+    expect(feed).toHaveBeenCalledTimes(1);
+  } finally { await view.unmount(); client.clear(); }
+});
 
 it("reconciles the confirmed result in the open detail before a slow refresh, then follows newer feed state", async () => {
   const { view, feed, notice, reply, start, close } = await mount();

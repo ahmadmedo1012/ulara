@@ -59,6 +59,9 @@ export default function ResearchScreen() {
   const mine = useQuery({
     queryKey: researchFeedKey(context),
     queryFn: () => studentApi.myResearch(),
+    // A terminal 401 clears the session and advances its epoch. Do not
+    // let that new key launch another unauthenticated Research request.
+    enabled: userId !== null,
   });
   const papers = mine.data ?? [];
 
@@ -88,6 +91,14 @@ export default function ResearchScreen() {
       if (sameResearchScope(target, currentResearchScope())) toast.error(humanizeError(e), "تعذَّر إجراء الفحص");
     },
   });
+
+  if (userId === null) {
+    return (
+      <PushFrame title="بحوثي" kicker="البحوث العلمية">
+        <ErrorState message="سجّل الدخول لعرض بحوثك." />
+      </PushFrame>
+    );
+  }
 
   return (
     <PushFrame title="بحوثي" kicker="البحوث العلمية">
