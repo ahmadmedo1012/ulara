@@ -1275,7 +1275,19 @@ export function VideoStage({
     pokeChrome();
   };
 
-  const handleTap = (x: number) => {
+  const revealChrome = () => {
+    if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+    tapTimerRef.current = null;
+    lastTapRef.current = null;
+    pokeChrome();
+  };
+
+  const handleTap = (x: number | undefined) => {
+    // Android sends non-pointer activation as a click without a position.
+    if (x === undefined || !Number.isFinite(x)) {
+      revealChrome();
+      return;
+    }
     const now = Date.now();
     const last = lastTapRef.current;
     if (last && now - last.t <= DOUBLE_TAP_MS && Math.abs(x - last.x) < 72) {
@@ -1337,8 +1349,9 @@ export function VideoStage({
       <Pressable
         style={StyleSheet.absoluteFill}
         accessibilityRole="button"
-        accessibilityLabel="إظهار أو إخفاء أدوات التحكم"
-        accessibilityHint="نقرتان على أحد جانبي الفيديو يرجع أو يتقدّم عشر ثوانٍ"
+        accessibilityLabel="إظهار أدوات التحكم"
+        accessibilityHint="يُظهر أدوات التحكم في تشغيل المحاضرة"
+        onAccessibilityTap={revealChrome}
         onPress={(e) => handleTap(e.nativeEvent.locationX)}
       />
 
