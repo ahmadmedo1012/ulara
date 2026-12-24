@@ -393,7 +393,7 @@ export type InstField =
   | { kind: 'text'; name: string; label: string; required?: boolean; placeholder?: string; maxLength?: number; hint?: string }
   | { kind: 'textarea'; name: string; label: string; required?: boolean; rows?: number; placeholder?: string; maxLength?: number; hint?: string }
   | { kind: 'number'; name: string; label: string; required?: boolean; min?: number; max?: number; step?: number; placeholder?: string; hint?: string }
-  | { kind: 'date'; name: string; label: string; required?: boolean; placeholder?: string; hint?: string }
+  | { kind: 'date' | 'datetime-local'; name: string; label: string; required?: boolean; placeholder?: string; hint?: string }
   | { kind: 'select'; name: string; label: string; required?: boolean; options: Array<{ value: string; label: string }>; hint?: string; placeholder?: string }
   | { kind: 'checkbox'; name: string; label: string; required?: boolean; hint?: string };
 
@@ -604,14 +604,18 @@ export function InstFormDialog({
                   <input
                     ref={i === 0 ? (el) => { if (el) firstInputRef.current = el; } : undefined}
                     {...common}
-                    type={f.kind === 'number' ? 'number' : f.kind === 'date' ? 'date' : 'text'}
+                    type={f.kind === 'number' || f.kind === 'date' || f.kind === 'datetime-local' ? f.kind : 'text'}
+                    dir={f.kind === 'datetime-local' ? 'ltr' : undefined}
                     value={String(values[f.name] ?? '')}
                     placeholder={f.placeholder}
                     maxLength={f.kind === 'text' ? (f.maxLength ?? 200) : undefined}
                     min={f.kind === 'number' ? f.min : undefined}
                     max={f.kind === 'number' ? f.max : undefined}
                     step={f.kind === 'number' ? f.step : undefined}
-                    onChange={(e) => set(f.name, e.target.value)}
+                    onChange={(e) => {
+                      if (f.kind === 'datetime-local') setClientError(null);
+                      set(f.name, e.target.value);
+                    }}
                   />
                 )}
                 {f.hint && <p className="inst-hint">{f.hint}</p>}

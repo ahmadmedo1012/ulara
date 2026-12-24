@@ -13,6 +13,7 @@ import {
   type InstFormValues,
 } from './scaffold';
 import { Wrench } from 'lucide-react';
+import { tripoliDayKey, tripoliTime } from '../../lib/calendar';
 import { KpiBand } from '../../components/patterns';
 import {
   useEquipment, useFacilities, useFacility, useMyCapabilities,
@@ -28,6 +29,28 @@ import { flattenUnits } from '../../lib/institutional/orgUnitOptions';
 
 const FAC_UNIT: [string, string, string, string] = ['منشأة واحدة', 'منشأتان', 'منشآت', 'منشأة'];
 const EQ_UNIT: [string, string, string, string] = ['جهازًا واحدًا', 'جهازين', 'أجهزة', 'جهاز'];
+
+const RESERVATION_FIELDS: InstField[] = [
+  { kind: 'text', name: 'purpose', label: 'الغرض من الحجز', required: true, maxLength: 160 },
+  { kind: 'datetime-local', name: 'startsAt', label: 'تاريخ ووقت البدء', required: true },
+  { kind: 'datetime-local', name: 'endsAt', label: 'تاريخ ووقت الانتهاء', required: true },
+];
+
+/** Convert the announced facility wall time to a wire instant, not browser-local time. */
+function reservationInstant(value: unknown): Date | undefined {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return undefined;
+  const guess = new Date(`${value}:00Z`);
+  if (Number.isNaN(guess.getTime()) || guess.toISOString().slice(0, 16) !== value) return undefined;
+  const wall = (d: Date) => `${tripoliDayKey(d)}T${tripoliTime(d)}`;
+  const offset = Date.parse(`${wall(guess)}:00Z`) - guess.getTime();
+  const instant = new Date(guess.getTime() - offset);
+  return Number.isFinite(instant.getTime()) && wall(instant) === value ? instant : undefined;
+}
+
+function reservationStamp(value: string): string {
+  const instant = new Date(value);
+  return Number.isNaN(instant.getTime()) ? '—' : `${formatDate(instant)}، ${tripoliTime(instant)}`;
+}
 
 export function InstitutionFacilitiesPage() {
   const navigate = useNavigate();
@@ -349,12 +372,6 @@ export function InstitutionFacilityDetailPage() {
     { kind: 'date', name: 'scheduledDate', label: 'التاريخ المخطط' },
   ];
 
-  const resFields: InstField[] = [
-    { kind: 'text', name: 'purpose', label: 'الغرض من الحجز', required: true, maxLength: 160 },
-    { kind: 'date', name: 'startsAt', label: 'من', required: true },
-    { kind: 'date', name: 'endsAt', label: 'إلى', required: true },
-  ];
-
   const incidentFields: InstField[] = [
     {
       kind: 'select', name: 'kind', label: 'النوع', required: true,
@@ -391,13 +408,17 @@ export function InstitutionFacilityDetailPage() {
 
   const submitRes = async (values: InstFormValues): Promise<string | void> => {
     if (!facility) return;
+    const startsAt = reservationInstant(values.startsAt);
+    const endsAt = reservationInstant(values.endsAt);
+    if (!startsAt || !endsAt) return 'أدخل تاريخًا ووقتًا صالحين للبدء والانتهاء.';
+    if (endsAt <= startsAt) return 'نهاية الحجز يجب أن تكون بعد بدايته.';
     setBusy(true);
     try {
       await reservationMutations.create({
         facilityId: facility.id,
         purpose: values.purpose as string,
-        startsAt: values.startsAt as string,
-        endsAt: values.endsAt as string,
+        startsAt: startsAt.toISOString(),
+        endsAt: endsAt.toISOString(),
       });
       toast.success('طُلب الحجز');
       setResOpen(false);
@@ -532,6 +553,7 @@ export function InstitutionFacilityDetailPage() {
 
             <InstSection
               title="الحجوزات"
+              description="جميع مواعيد الحجز بتوقيت طرابلس."
               actions={
                 <button type="button" className="btn ghost sm" onClick={() => setResOpen(true)}>
                   <Icon icon={Plus} size={16} /> طلب حجز
@@ -549,7 +571,7 @@ export function InstitutionFacilityDetailPage() {
                     value: (
                       <span className="inst-actions">
                         <EnumChip value={r.status} labels={RESERVATION_STATUS_LABELS} />
-                        <span className="inst-tree-kind ulara-break">{formatDate(r.startsAt)} ← {formatDate(r.endsAt)}</span>
+                        <span className="inst-tree-kind ulara-break">من <bdi>{reservationStamp(r.startsAt)}</bdi> إلى <bdi>{reservationStamp(r.endsAt)}</bdi></span>
                         {canManage && r.status === 'REQUESTED' && (
                           <>
                             <button type="button" className="btn ghost sm" disabled={busy} onClick={() => advanceReservation(r.id, 'APPROVED')}>اعتماد</button>
@@ -593,7 +615,7 @@ export function InstitutionFacilityDetailPage() {
       </InstStates>
 
       <InstFormDialog open={woOpen} title="أمر صيانة جديد" fields={woFields} submitLabel="إنشاء" busy={busy} onCancel={() => setWoOpen(false)} onSubmit={submitWo} />
-      <InstFormDialog open={resOpen} title="طلب حجز المنشأة" fields={resFields} submitLabel="طلب" busy={busy} onCancel={() => setResOpen(false)} onSubmit={submitRes} />
+      <InstFormDialog open={resOpen} title="طلب حجز المنشأة" description="أدخل التاريخ والوقت بتوقيت طرابلس." fields={RESERVATION_FIELDS} submitLabel="طلب" busy={busy} onCancel={() => setResOpen(false)} onSubmit={submitRes} />
       <InstFormDialog open={incidentOpen} title="تسجيل حادث/تفتيش سلامة" fields={incidentFields} submitLabel="تسجيل" busy={busy} onCancel={() => setIncidentOpen(false)} onSubmit={submitIncident} />
 
       {/* Equipment↔program linkage (the documented follow-up). */}
