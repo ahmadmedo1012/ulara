@@ -639,8 +639,8 @@ export function QualityDashboardPage() {
             },
             {
               index: '03',
-              caption: 'COURSES',
-              label: 'مقرّرات نشطة',
+              caption: 'OFFERINGS',
+              label: 'الشُّعَب الدراسية',
               value: d.offerings,
               delta: countAr(d.lectures, ['محاضرة واحدة', 'محاضرتان', 'محاضرات', 'محاضرة']),
               to: '/quality/courses',
