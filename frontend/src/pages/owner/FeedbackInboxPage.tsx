@@ -206,7 +206,7 @@ function ClientErrorCard({ row, ordinal }: { row: ClientErrorRow; ordinal: numbe
           className="btn ghost sm"
           aria-label={`${reviewLabel}، ${context}`}
           disabled={review.isPending}
-          onClick={() => review.mutate({ id: row.id })}
+          onClick={() => review.mutate({ id: row.id, reviewed: row.reviewedAt === null })}
         >
           {reviewLabel}
         </button>

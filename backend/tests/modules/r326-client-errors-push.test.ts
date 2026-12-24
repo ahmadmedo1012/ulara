@@ -160,6 +160,49 @@ describe('PATCH /api/v1/client-errors/:id/reviewed', () => {
     expect(res.status).toBe(200);
   });
 
+  it('keeps the timestamp when an explicit mark arrives after another review', async () => {
+    const reviewedAt = new Date('2026-03-01T10:00:00Z');
+    vi.mocked(prisma.clientError.findUnique).mockResolvedValue({ id: 'ce-1', reviewedAt } as never);
+    const update = vi.mocked(prisma.clientError.update);
+    update.mockClear();
+    const res = await fetch(`${baseUrl}/api/v1/client-errors/ce-1/reviewed`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${OWNER_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reviewed: true }),
+    });
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toMatchObject({ data: { reviewedAt: reviewedAt.toISOString() } });
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])('writes the requested reviewed state %s', async (reviewed) => {
+    const now = new Date('2026-03-01T10:00:00Z');
+    vi.mocked(prisma.clientError.findUnique).mockResolvedValue({ id: 'ce-1', reviewedAt: reviewed ? null : now } as never);
+    const update = vi.mocked(prisma.clientError.update);
+    update.mockClear().mockResolvedValue({ id: 'ce-1', reviewedAt: reviewed ? now : null } as never);
+    const res = await fetch(`${baseUrl}/api/v1/client-errors/ce-1/reviewed`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${OWNER_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reviewed }),
+    });
+    expect(res.status).toBe(200);
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      where: { id: 'ce-1' }, data: { reviewedAt: reviewed ? expect.any(Date) : null },
+    });
+  });
+
+  it('rejects a non-boolean desired state without writing', async () => {
+    const update = vi.mocked(prisma.clientError.update);
+    update.mockClear();
+    const res = await fetch(`${baseUrl}/api/v1/client-errors/ce-1/reviewed`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${OWNER_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reviewed: 'false' }),
+    });
+    expect(res.status).toBe(400);
+    expect(update).not.toHaveBeenCalled();
+  });
+
   it('404s an unknown id', async () => {
     vi.mocked(prisma.clientError.findUnique).mockResolvedValue(null as never);
     const res = await fetch(`${baseUrl}/api/v1/client-errors/nope/reviewed`, {

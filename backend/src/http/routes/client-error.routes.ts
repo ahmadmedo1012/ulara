@@ -6,7 +6,7 @@
  *                                 10/hour/IP — telemetry, not a channel)
  *   GET   /client-errors        — the OWNER inbox (paginated, kind +
  *                                 reviewed filters, counts)
- *   PATCH /client-errors/:id/reviewed — mark reviewed (OWNER)
+ *   PATCH /client-errors/:id/reviewed — set reviewed state (OWNER; bodyless toggles still work)
  *
  * Storage: prisma ClientError (userId optional — the anonymous case is the
  * norm for pre-auth crashes). Payload mirrors the mobile telemetry module
@@ -126,10 +126,13 @@ router.get(
   },
 );
 
+const reviewBody = z.object({ reviewed: z.boolean().optional() }).strict().optional();
+
 router.patch(
   '/client-errors/:id/reviewed',
   authMiddleware,
   requireRole(Role.OWNER),
+  validate(reviewBody),
   async (req, res, next) => {
     try {
       const existing = await prisma.clientError.findUnique({ where: { id: req.params.id! } });
@@ -137,11 +140,20 @@ router.patch(
         res.status(404).json({ error: { code: 'NOT_FOUND', message: 'غير موجود' } });
         return;
       }
+      const requested = (req.body as z.infer<typeof reviewBody>)?.reviewed;
+      const wasReviewed = existing.reviewedAt !== null;
+      // An explicit repeat is a no-op, preserving the original review date.
+      // Requests without a desired state retain the legacy toggle behavior.
+      if (requested === wasReviewed) {
+        res.json({ data: existing });
+        return;
+      }
+      const reviewed = requested ?? !wasReviewed;
       const updated = await prisma.clientError.update({
         where: { id: existing.id },
-        data: { reviewedAt: existing.reviewedAt ? null : new Date() },
+        data: { reviewedAt: reviewed ? new Date() : null },
       });
-      logger.info({ id: updated.id, reviewed: Boolean(updated.reviewedAt) }, 'client-error review toggled');
+      logger.info({ id: updated.id, reviewed }, 'client-error review updated');
       res.json({ data: updated });
     } catch (e) {
       next(e);

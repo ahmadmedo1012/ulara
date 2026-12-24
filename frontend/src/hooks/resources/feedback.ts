@@ -99,7 +99,8 @@ export function useClientErrors(page: number, reviewed: 'no' | 'yes' | 'all') {
 export function useClientErrorReview() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id }: { id: string }) => api.patch(`/client-errors/${id}/reviewed`),
+    mutationFn: ({ id, reviewed }: { id: string; reviewed: boolean }) =>
+      api.patch(`/client-errors/${id}/reviewed`, { reviewed }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['client-errors'] }),
   });
 }
