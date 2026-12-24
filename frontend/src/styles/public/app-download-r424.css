@@ -26,6 +26,13 @@
   }
 }
 
+/* Match the public button hover media gate without changing its motion. */
+@media (forced-colors: none) and (hover: hover) and (pointer: fine) {
+  [data-theme="light"] .app-sheet :is([aria-labelledby="app-android"], [aria-labelledby="app-ios"]) .btn.primary:hover {
+    color: var(--terminal-action-ink);
+  }
+}
+
 /* ── install plates ── */
 .r424-plates {
   display: grid;

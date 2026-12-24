@@ -1,4 +1,4 @@
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures/e2e';
 
 async function labelContrast(control: Locator) {
@@ -40,6 +40,10 @@ const downloads = [
   { section: 'app-ios', name: 'تنزيل IPA', file: 'ipa' },
 ] as const;
 
+const inlineDownloads = (page: Page) => downloads.map(({ section, name }) =>
+  page.locator(`section[aria-labelledby="${section}"]`).getByRole('link', { name }),
+);
+
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`${theme} app sheet`, () => {
     test.use({ themeSeed: theme, colorScheme: theme });
@@ -48,9 +52,7 @@ for (const theme of ['light', 'dark'] as const) {
         await page.setViewportSize({ width, height: 844 });
         await page.goto('/app');
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-        const controls = downloads.map(({ section, name }) =>
-          page.locator(`section[aria-labelledby="${section}"]`).getByRole('link', { name }),
-        );
+        const controls = inlineDownloads(page);
         for (const control of controls) {
           await expect(control).toBeVisible({ timeout: 30_000 });
           expect(await labelContrast(control)).toBeGreaterThanOrEqual(4.5);
@@ -64,6 +66,59 @@ for (const theme of ['light', 'dark'] as const) {
           expect.soft(await labelContrast(control), `${downloads[index]!.file} focused label contrast`).toBeGreaterThanOrEqual(4.5);
         }
       });
+
+      test(`the inline download labels stay legible under pointer hover at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto('/app');
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        expect(await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)).toBe(true);
+        for (const [index, control] of inlineDownloads(page).entries()) {
+          await expect(control).toBeVisible({ timeout: 30_000 });
+          expect(await labelContrast(control)).toBeGreaterThanOrEqual(4.5);
+          await control.hover();
+          expect(await control.evaluate(el => el.matches(':hover') && !el.matches(':focus-visible'))).toBe(true);
+          expect.soft(await labelContrast(control), `${downloads[index]!.file} hovered label contrast`).toBeGreaterThanOrEqual(4.5);
+        }
+      });
     }
   });
 }
+
+test.describe('light app sheet on a touchscreen', () => {
+  test.use({ themeSeed: 'light', colorScheme: 'light', isMobile: true, hasTouch: true });
+
+  test('a tap leaves each inline label legible without a fine pointer', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/app');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    expect(await page.evaluate(() => matchMedia('(hover: none) and (pointer: coarse)').matches)).toBe(true);
+    for (const control of inlineDownloads(page)) {
+      await expect(control).toBeVisible({ timeout: 30_000 });
+      const idle = await labelContrast(control);
+      expect(idle).toBeGreaterThanOrEqual(4.5);
+      // Exercise native touch behavior without triggering the file download.
+      await control.evaluate(el => el.addEventListener('click', event => event.preventDefault(), { once: true }));
+      await control.tap();
+      expect(await labelContrast(control)).toBeCloseTo(idle);
+    }
+  });
+});
+
+test.describe('light app sheet in forced colors', () => {
+  test.use({ themeSeed: 'light', colorScheme: 'light', forcedColors: 'active' });
+
+  test('fine-pointer hover keeps the system label colors', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 844 });
+    await page.goto('/app');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    expect(await page.evaluate(() => matchMedia('(forced-colors: active) and (hover: hover) and (pointer: fine)').matches)).toBe(true);
+    for (const control of inlineDownloads(page)) {
+      await expect(control).toBeVisible({ timeout: 30_000 });
+      const idle = await labelContrast(control);
+      expect(idle).toBeGreaterThanOrEqual(4.5);
+      await control.hover();
+      expect(await control.evaluate(el => el.matches(':hover') && !el.matches(':focus-visible'))).toBe(true);
+      expect(await labelContrast(control)).toBeCloseTo(idle);
+    }
+  });
+});
