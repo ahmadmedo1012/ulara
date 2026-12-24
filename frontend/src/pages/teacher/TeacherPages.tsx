@@ -1498,7 +1498,13 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
   const [progress, setProgress] = useState(0);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const pending = mode === 'file' ? uploadMaterial.isPending : create.isPending;
+  const submissionInFlight = useRef(false);
+  const pending = uploadMaterial.isPending || create.isPending;
+  const changeMode = (next: typeof mode) => {
+    if (pending || submissionInFlight.current) return;
+    setMode(next);
+    setValidationError(null);
+  };
   const dirty = mode === 'file'
     ? name.trim() !== '' || description.trim() !== '' || file !== null
     : name.trim() !== '' || url.trim() !== '' || description.trim() !== '';
@@ -1530,7 +1536,7 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  const onSubmit = async () => {
+  const saveMaterial = async () => {
     if (mode === 'file') {
       /* P3: honest client-side caps (PDF only, 20MB) BEFORE any request
        * leaves the browser — the mirror of the server's guards. Early
@@ -1582,6 +1588,18 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
     }
   };
 
+  const onSubmit = async () => {
+    // Guard the event itself as well as the disabled controls: two submit
+    // events can arrive before the mutation's pending render commits.
+    if (pending || submissionInFlight.current) return;
+    submissionInFlight.current = true;
+    try {
+      await saveMaterial();
+    } finally {
+      submissionInFlight.current = false;
+    }
+  };
+
   return (
     <Modal
       open
@@ -1601,22 +1619,27 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
       </div>
       <form onSubmit={(e) => { e.preventDefault(); void onSubmit(); }} noValidate>
         <div className="modal-body">
-          <div className="flex items-center gap-2" role="group" aria-label="طريقة إضافة المادة">
+          <fieldset
+            className="flex items-center gap-2"
+            aria-label="طريقة إضافة المادة"
+            disabled={pending}
+            style={{ border: 0, margin: 0, padding: 0, minInlineSize: 0 }}
+          >
             <Pill
               on={mode === 'file'}
               icon={FileText}
-              onClick={() => { setMode('file'); setValidationError(null); }}
+              onClick={() => changeMode('file')}
             >
               ملف PDF
             </Pill>
             <Pill
               on={mode === 'link'}
               icon={ExternalLink}
-              onClick={() => { setMode('link'); setValidationError(null); }}
+              onClick={() => changeMode('link')}
             >
               رابط خارجي
             </Pill>
-          </div>
+          </fieldset>
 
           <FormField label="المقرّر" error={list.length === 0 ? 'لا توجد مقرّرات مرتبطة بحسابك. تواصل مع المسجل العام.' : undefined}>
             <select
