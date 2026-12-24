@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { usePageTitle } from '../../hooks/usePageTitle';
+import { usePublicFragmentHistory } from '../../hooks/usePublicFragmentHistory';
 import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
 import { PageHead } from '../../components/landing/r369/pages/sections';
 import { Glyph, type GlyphName } from '../../components/icons';
@@ -160,6 +161,7 @@ export function LegalSheet({
    * clickable with scroll-spy (the ScrollSpine chip keeps the progress
    * story on every viewport; the rail gives agency on wide screens). */
   const sections = usePageSections();
+  usePublicFragmentHistory(true, '.p369-main .lg h2.lg-bar[id]');
   return (
     <PublicShell>
       <StickyToc items={sections} label="محتويات الوثيقة" />
