@@ -3,7 +3,7 @@
 // placeholderData and invalidation is byte-identical to the
 // original sections; the public surface is frozen by the barrel.
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, unwrap } from '../../lib/api';
 
 /* r179 (phase-5) scope classification (mirrors
@@ -132,13 +132,19 @@ interface CompleteLessonResult {
   level: { level: number; tier: Tier; toNext: number; pctIntoLevel: number };
   newBadges: Array<{ slug: string; title: string; iconEmoji: string }>;
 }
-export function useCompleteLesson() {
+export function useCompleteLesson(lessonId: string | undefined) {
   const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ lessonId, quizAnswer }: { lessonId: string; quizAnswer?: string }) =>
-      unwrap<CompleteLessonResult>(
+  const mutationKey = ['training', 'complete-lesson', lessonId] as const;
+  // A route remount drops the mutation observer, not the in-flight request.
+  const isPending = useIsMutating({ mutationKey, exact: true }) > 0;
+  const { mutateAsync } = useMutation({
+    mutationKey,
+    mutationFn: ({ quizAnswer }: { quizAnswer?: string }) => {
+      if (!lessonId) throw new Error('Lesson ID is required');
+      return unwrap<CompleteLessonResult>(
         api.post(`/training/lessons/${lessonId}/complete`, { quizAnswer }),
-      ),
+      );
+    },
     onSuccess: () => {
       // 15-d P2-4: lesson completion awards XP / level / badges, so the
       // XP leaderboard, the achievements list and the student dashboard
@@ -150,6 +156,7 @@ export function useCompleteLesson() {
       qc.invalidateQueries({ queryKey: ['me', 'dashboard'] });
     },
   });
+  return { mutateAsync, isPending };
 }
 
 interface TrainingMeSummary {

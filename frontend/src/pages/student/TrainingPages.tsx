@@ -530,7 +530,7 @@ export function TrainingLessonPage() {
   const trackQ = useTrainingTrack(slug);
   // r183-B6 (A4 P3-4): the tab names the LESSON, not «درس تدريبي».
   useEntityPageTitle(trackQ.data?.lessons.find((l) => l.id === lessonId)?.title ?? null);
-  const complete = useCompleteLesson();
+  const complete = useCompleteLesson(lessonId);
   const [quizAnswer, setQuizAnswer] = useState('');
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string; reward?: { points: number; level: number; tier: Tier; badges: Array<{ slug: string; title: string; iconEmoji: string }> } } | null>(null);
 
@@ -579,10 +579,10 @@ export function TrainingLessonPage() {
   const next = track.lessons[idx + 1];
 
   const onComplete = async () => {
+    if (complete.isPending || lesson.isCompleted) return;
     setFeedback(null);
     try {
       const res = await complete.mutateAsync({
-        lessonId: lesson.id,
         quizAnswer: lesson.quizQuestion ? quizAnswer : undefined,
       });
       if (res.newlyCompleted) {
