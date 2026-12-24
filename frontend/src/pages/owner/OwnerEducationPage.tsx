@@ -163,12 +163,13 @@ export function OwnerEducationPage() {
     { key: 'enrolled', label: 'المسجَّلون', numeric: true, render: (c) => formatNum(c.enrolled) },
   ];
 
+  // The API groups all stored offerings by teacher, with no term filter.
   const buckets: Array<{ label: string; n: number; color: string; aria: string }> = [
-    { label: 'بدون عرض هذا الفصل', n: workloadBuckets.idle, color: 'var(--neutral-400)', aria: 'نسبة الأساتذة بدون عرض هذا الفصل' },
-    { label: 'عرض واحد', n: workloadBuckets.one, color: c.accent, aria: 'نسبة الأساتذة بعرض واحد هذا الفصل' },
-    { label: 'عرضان', n: workloadBuckets.two, color: c.success, aria: 'نسبة الأساتذة بعرضين هذا الفصل' },
-    { label: '3 عروض', n: workloadBuckets.three, color: c.gold, aria: 'نسبة الأساتذة بثلاثة عروض هذا الفصل' },
-    { label: '4 فأكثر', n: workloadBuckets.fourPlus, color: c.warning, aria: 'نسبة الأساتذة بأربعة عروض فأكثر هذا الفصل' },
+    { label: 'دون شُعَب مسندة', n: workloadBuckets.idle, color: 'var(--neutral-400)', aria: 'نسبة الأساتذة دون شُعَب مسندة' },
+    { label: 'شعبة واحدة', n: workloadBuckets.one, color: c.accent, aria: 'نسبة الأساتذة المسندة إليهم شعبة واحدة' },
+    { label: 'شعبتان', n: workloadBuckets.two, color: c.success, aria: 'نسبة الأساتذة المسندة إليهم شعبتان' },
+    { label: '3 شُعَب', n: workloadBuckets.three, color: c.gold, aria: 'نسبة الأساتذة المسندة إليهم ثلاث شُعَب' },
+    { label: '4 شُعَب فأكثر', n: workloadBuckets.fourPlus, color: c.warning, aria: 'نسبة الأساتذة المسندة إليهم أربع شُعَب فأكثر' },
   ];
 
   return (
@@ -204,7 +205,7 @@ export function OwnerEducationPage() {
         items={[
           { index: '01', caption: 'COURSES', label: 'إجمالي المقرّرات', value: totals.totalCourses },
           { index: '02', caption: 'TEACHERS', label: 'عدد الأساتذة', value: totals.teachers },
-          { index: '03', caption: 'OFFERINGS', label: 'العروض النشطة', value: totals.totalOfferings },
+          { index: '03', caption: 'OFFERINGS', label: 'إجمالي الشُّعَب الدراسيّة', value: totals.totalOfferings },
           { index: '04', caption: 'AVG ENROLMENT', label: 'متوسط التسجيل في العرض', value: totals.avgEnrolment },
         ]}
       />
@@ -249,8 +250,7 @@ export function OwnerEducationPage() {
         index="03"
         caption="WORKLOAD"
         title="توزيع حِمل أعضاء هيئة التدريس"
-        /* r351 A2 (Q3): subtitle retired — the bucket labels below
-         * name the offering counts. */
+        aside={<span className="sg-label">عبر جميع الفصول</span>}
       >
         {totalTeachers === 0 ? (
           /* r351 A2 (Q3): empty-state prose retired — the title speaks. */
