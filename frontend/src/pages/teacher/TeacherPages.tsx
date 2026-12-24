@@ -2394,7 +2394,11 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
   });
 
   const list = offerings.data ?? [];
-  const effectiveOfferingId = offeringId || list[0]?.id || '';
+  const canSelectOffering = list.length > 0;
+  const effectiveOfferingId = canSelectOffering ? (offeringId || list[0]?.id || '') : '';
+  const loadingOfferings = !canSelectOffering && (offerings.isPending || offerings.isFetching);
+  const failedOfferings = !canSelectOffering && !loadingOfferings && offerings.isError;
+  const emptyOfferings = !canSelectOffering && !loadingOfferings && offerings.isSuccess;
 
   const onSubmit = async () => {
     const err =
@@ -2443,12 +2447,17 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
       <div className="hr-scope">
       <form onSubmit={(e) => { e.preventDefault(); void onSubmit(); }} noValidate>
         <div className="modal-body">
-          <FormField label="المقرّر" error={list.length === 0 ? 'لا توجد مقرّرات مرتبطة بحسابك. تواصل مع المسجل العام.' : undefined}>
+          <FormField
+            label="المقرّر"
+            hint={loadingOfferings ? <span role="status">جارٍ تحميل المقرّرات…</span> : undefined}
+            error={failedOfferings ? 'تعذّر تحميل المقرّرات.' : emptyOfferings
+              ? 'لا توجد مقرّرات مرتبطة بحسابك. تواصل مع المسجل العام.' : undefined}
+          >
             <select
               className="input"
               value={effectiveOfferingId}
               onChange={(e) => setOfferingId(e.target.value)}
-              disabled={create.isPending || list.length === 0}
+              disabled={create.isPending || !canSelectOffering}
             >
               {list.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -2461,6 +2470,12 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
               ))}
             </select>
           </FormField>
+
+          {failedOfferings && (
+            <button type="button" className="btn ghost sm" onClick={() => void offerings.refetch()}>
+              إعادة تحميل المقرّرات
+            </button>
+          )}
 
           <FormField label="العنوان" error={validationError && title.trim().length < 2 ? validationError : undefined}>
             <input
@@ -2545,7 +2560,7 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
           <button type="button" className="btn ghost" onClick={requestClose} disabled={create.isPending}>
             إلغاء
           </button>
-          <button type="submit" className="btn primary hr-cta" disabled={create.isPending}>
+          <button type="submit" className="btn primary hr-cta" disabled={create.isPending || !canSelectOffering}>
             {create.isPending ? 'جارٍ الإنشاء…' : 'إنشاء الواجب'}
           </button>
         </div>
