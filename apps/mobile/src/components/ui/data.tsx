@@ -374,6 +374,8 @@ export interface DataListProps<T> {
 
   /* ── FlashList passthroughs ────────────────────────────────────────── */
   ListHeaderComponent?: FlashListProps<T>["ListHeaderComponent"];
+  /** Keep the header in the scroll list while its body renders a first-load state. */
+  keepHeaderInFallback?: boolean;
   ItemSeparatorComponent?: FlashListProps<T>["ItemSeparatorComponent"];
 
   style?: StyleProp<ViewStyle>;
@@ -436,6 +438,7 @@ export function DataList<T>(props: DataListProps<T>) {
     rtl = true,
     windowing,
     ListHeaderComponent,
+    keepHeaderInFallback,
     ItemSeparatorComponent,
     style,
     contentStyle,
@@ -446,48 +449,47 @@ export function DataList<T>(props: DataListProps<T>) {
   const rows = data ?? [];
   const padX = contentPadding?.horizontal !== undefined ? sp[contentPadding.horizontal] : undefined;
 
-  /* ── first-load tri-state (rows empty) — mirrors every screen today ── */
-  if (isLoading && rows.length === 0) {
-    return (
-      <View style={[{ paddingHorizontal: padX ?? sp[16], paddingTop: sp[8] }, style]} testID={testID}>
-        {loadingSlot ?? <SkeletonList rows={6} />}
-      </View>
-    );
-  }
-  if (isError && rows.length === 0) {
-    return (
-      <View style={[{ paddingHorizontal: padX ?? sp[16], paddingTop: sp[8] }, style]} testID={testID}>
-        {errorSlot ?? <ErrorState message={errorMessage ?? undefined} onRetry={onRetry} />}
-      </View>
-    );
-  }
-  if (rows.length === 0) {
-    const empty =
-      emptySlot ?? <EmptyState title={emptyTitle ?? "لا توجد بيانات بعد"} message={emptyMessage} />;
-    if (!refetch) {
+  const keepHeader = keepHeaderInFallback && ListHeaderComponent != null;
+  const emptyFallback = rows.length === 0 ? (
+    isLoading ? (loadingSlot ?? <SkeletonList rows={6} />)
+      : isError ? (errorSlot ?? <ErrorState message={errorMessage ?? undefined} onRetry={onRetry} />)
+        : (emptySlot ?? <EmptyState title={emptyTitle ?? "لا توجد بيانات بعد"} message={emptyMessage} />)
+  ) : null;
+
+  /* Default first-load states stay outside the virtualized list. */
+  if (!keepHeader && rows.length === 0) {
+    if (isLoading || isError || !refetch) {
       return (
-        <View style={[{ paddingHorizontal: padX ?? sp[16] }, style]} testID={testID}>
-          {empty}
+        <View
+          style={[{ paddingHorizontal: padX ?? sp[16], paddingTop: isLoading || isError ? sp[8] : undefined }, style]}
+          testID={testID}
+        >
+          {emptyFallback}
         </View>
       );
     }
-    // Empty + refreshable: the pull gesture still works (the wrapper is
-    // states.tsx `Refreshable`, reused as-is).
+    // Empty + refreshable: the pull gesture still works in the default branch.
     return (
       <View style={[{ flex: 1 }, style]} testID={testID}>
         <Refreshable refreshing={!!isRefetching} onRefresh={refetch}>
-          {empty}
+          {emptyFallback}
         </Refreshable>
       </View>
     );
   }
+
+  /* Opt-in headers and fallbacks share the same scroller as loaded rows. */
+  const listFallback = keepHeader && rows.length === 0 ? (
+    <View style={isLoading || isError ? { paddingTop: sp[8] } : undefined}>{emptyFallback}</View>
+  ) : undefined;
+  const endReached = rows.length === 0 || hasNextPage === false ? undefined : onEndReached;
 
   /* ── the list itself ────────────────────────────────────────────────── */
   const refreshControl = refetch ? (
     <RefreshControl refreshing={!!isRefetching} onRefresh={refetch} tintColor={p.accentStrong} colors={[p.accentStrong]} progressBackgroundColor={p.surface} />
   ) : undefined;
 
-  const footer: FlashListProps<T>["ListFooterComponent"] =
+  const footer: FlashListProps<T>["ListFooterComponent"] = rows.length === 0 ? undefined : (
     loadMoreError ? (
       <View style={{ paddingVertical: sp[8] }}>
         <ErrorState
@@ -498,7 +500,8 @@ export function DataList<T>(props: DataListProps<T>) {
       </View>
     ) : isFetchingNextPage ? (
       <LoadMoreFooter />
-    ) : undefined;
+    ) : undefined
+  );
 
   const contentContainerStyle: StyleProp<ViewStyle> = [
     // r396 — the same reading column the shells cap to, so a list on a
@@ -528,9 +531,10 @@ export function DataList<T>(props: DataListProps<T>) {
         windowSize={windowing?.windowSize}
         updateCellsBatchingPeriod={windowing?.updateCellsBatchingPeriod}
         refreshControl={refreshControl}
-        onEndReached={hasNextPage === false ? undefined : onEndReached}
+        onEndReached={endReached}
         onEndReachedThreshold={onEndReachedThreshold}
         ListHeaderComponent={ListHeaderComponent as FlatListProps<T>["ListHeaderComponent"]}
+        ListEmptyComponent={listFallback}
         ListFooterComponent={footer}
         ItemSeparatorComponent={ItemSeparatorComponent as FlatListProps<T>["ItemSeparatorComponent"]}
         stickyHeaderIndices={stickyHeaderIndices ? [...stickyHeaderIndices] : undefined}
@@ -549,9 +553,10 @@ export function DataList<T>(props: DataListProps<T>) {
       keyExtractor={keyExtractor}
       extraData={extraData}
       refreshControl={refreshControl}
-      onEndReached={hasNextPage === false ? undefined : onEndReached}
+      onEndReached={endReached}
       onEndReachedThreshold={onEndReachedThreshold}
       ListHeaderComponent={ListHeaderComponent}
+      ListEmptyComponent={listFallback}
       ListFooterComponent={footer}
       ItemSeparatorComponent={ItemSeparatorComponent}
       stickyHeaderIndices={stickyHeaderIndices}

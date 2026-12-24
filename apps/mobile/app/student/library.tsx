@@ -363,6 +363,7 @@ function BooksTab() {
         )}
         keyExtractor={(b) => b.id}
         ListHeaderComponent={header}
+        keepHeaderInFallback
         extraData={{ borrowing: borrow.isPending ? borrow.variables : null, availability }}
         isLoading={books.isLoading}
         isError={books.isError}
