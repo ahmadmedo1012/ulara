@@ -14,7 +14,7 @@ module.exports = {
   roots: ["<rootDir>/src", "<rootDir>/app"],
   setupFilesAfterEnv: ["<rootDir>/src/test/setup.ts"],
   transformIgnorePatterns: [
-    "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/.*|native-base|react-native-svg|zustand.*|@tanstack/.*|lucide-react-native|@shopify/.*|@gorhom/.*))",
+    "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/.*|native-base|react-native-svg|zustand.*|@tanstack/.*|lucide-react-native|@shopify/.*|@gorhom/.*|standard-navigation/.*))",
   ],
   // R327 C4 — the app imports icons via the ./icons/* subpath (Metro rides
   // the ESM "react-native" condition); jest resolves the same subpath to

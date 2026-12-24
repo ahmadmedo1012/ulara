@@ -1,6 +1,6 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { View } from "react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Bookmark from "lucide-react-native/icons/bookmark";
 import CalendarDays from "lucide-react-native/icons/calendar-days";
@@ -65,7 +65,9 @@ const SCOPE_TONE: Record<string, "copper" | "mint" | "lavender" | "sky"> = {
  * Screen scroll (bounded, admin/authored rows — TODO only if they grow).
  */
 export default function Community() {
-  const [tab, setTab] = useState<Tab>("posts");
+  const { tab: requestedTab } = useLocalSearchParams<{ tab?: string | string[] }>();
+  const tab: Tab = requestedTab === "announcements" || requestedTab === "events" || requestedTab === "rooms"
+    ? requestedTab : "posts";
 
   const header = (
     <>
@@ -82,8 +84,9 @@ export default function Community() {
         ]}
         selectedId={tab}
         onSelect={(id) => {
-          if (id !== tab) haptics.selection();
-          setTab(id as Tab);
+          if (id === tab) return;
+          haptics.selection();
+          router.setParams({ tab: id });
         }}
       />
     </>
