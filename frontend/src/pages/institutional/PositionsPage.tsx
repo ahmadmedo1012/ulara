@@ -30,6 +30,20 @@ import { useInstitutionScope } from '../../stores/auth.store';
 
 const APPT_UNIT: [string, string, string, string] = ['تعيين واحد', 'تعيينان', 'تعيينات', 'تعيين'];
 
+// Option and hint updates must not recreate the form schema and reset the draft.
+const APPOINTMENT_FIELDS: InstField[] = [
+  { kind: 'select', name: 'personId', label: 'الفرد (شاغل المنصب)', required: true, options: [] },
+  { kind: 'select', name: 'positionCode', label: 'المنصب', required: true, options: [] },
+  { kind: 'select', name: 'orgUnitId', label: 'الوحدة (نطاق التعيين)', options: [] },
+  { kind: 'text', name: 'appointedByAuthority', label: 'جهة التعيين', maxLength: 120, hint: 'مثال: وزارة التعليم العالي، مجلس الجامعة.' },
+  { kind: 'text', name: 'decisionNumber', label: 'رقم القرار', maxLength: 80 },
+  { kind: 'date', name: 'decisionDate', label: 'تاريخ القرار' },
+  { kind: 'date', name: 'startDate', label: 'تاريخ بدء المباشرة', required: true },
+  { kind: 'date', name: 'endDate', label: 'تاريخ الانتهاء (اختياري)' },
+  { kind: 'number', name: 'termMonths', label: 'مدة النيابة (بالأشهر)', min: 1, max: 96, hint: 'اختياري. للمناصب ذات المدة القانونية.' },
+  { kind: 'checkbox', name: 'acting', label: 'تكليف بالوكالة', hint: 'الوكالة لا تحجز المقصود الأصلي للمنصب.' },
+];
+
 const APPOINTMENT_REGISTER_STATE = 'ularaAppointmentRegister';
 
 type AppointmentRegisterState = { scope: string; status: string; page: number };
@@ -116,29 +130,20 @@ function AppointmentRegister({ scope }: { scope: string | null }) {
   };
 
   const [templateChoice, setTemplateChoice] = useState('');
+  const [unitChoice, setUnitChoice] = useState('');
   const template = (templatesQuery.data ?? []).find((t) => t.code === templateChoice);
   const unitOptions = unitOptionsFor(templateChoice);
-
-  const apptFields: InstField[] = [
-    { kind: 'select', name: 'personId', label: 'الفرد (شاغل المنصب)', required: true, options: peopleOptions },
-    {
-      kind: 'select', name: 'positionCode', label: 'المنصب', required: true,
-      options: eligibleTemplates.map((t) => ({ value: t.code, label: t.titleAr })),
-      hint: template?.scopeRequirement
-        ? `هذا المنصب يتطلب وحدة من نوع: ${ORG_UNIT_TYPE_LABELS[template.scopeRequirement]}.`
-        : 'المناصب المعروضة مؤهلة لنوع مؤسستك حسب الدليل.',
-    },
-    { kind: 'select', name: 'orgUnitId', label: 'الوحدة (نطاق التعيين)', options: unitOptions },
-    { kind: 'text', name: 'appointedByAuthority', label: 'جهة التعيين', maxLength: 120, hint: 'مثال: وزارة التعليم العالي، مجلس الجامعة.' },
-    { kind: 'text', name: 'decisionNumber', label: 'رقم القرار', maxLength: 80 },
-    { kind: 'date', name: 'decisionDate', label: 'تاريخ القرار' },
-    { kind: 'date', name: 'startDate', label: 'تاريخ بدء المباشرة', required: true },
-    { kind: 'date', name: 'endDate', label: 'تاريخ الانتهاء (اختياري)' },
-    { kind: 'number', name: 'termMonths', label: 'مدة النيابة (بالأشهر)', min: 1, max: 96, hint: 'اختياري. للمناصب ذات المدة القانونية.' },
-    { kind: 'checkbox', name: 'acting', label: 'تكليف بالوكالة', hint: 'الوكالة لا تحجز المقصود الأصلي للمنصب.' },
-  ];
+  const unitIsAvailable = (id: string | number | boolean) => unitOptions.some((unit) => unit.value === id);
+  const incompatibleUnit = unitChoice !== '' && !unitIsAvailable(unitChoice);
+  const closeAppointmentForm = () => {
+    setFormOpen(false);
+    setTemplateChoice('');
+    setUnitChoice('');
+  };
 
   const submitAppointment = async (values: InstFormValues): Promise<string | void> => {
+    // A previous unit can still be in the draft even when the new menu no longer offers it.
+    if (values.orgUnitId && !unitIsAvailable(values.orgUnitId)) return;
     setBusy(true);
     try {
       await mutations.create({
@@ -154,8 +159,7 @@ function AppointmentRegister({ scope }: { scope: string | null }) {
         acting: Boolean(values.acting),
       });
       toast.success('سُجِّل التعيين');
-      setFormOpen(false);
-      setTemplateChoice('');
+      closeAppointmentForm();
     } catch (err) {
       return serverError(err, 'تعذَّر تسجيل التعيين.');
     } finally {
@@ -316,14 +320,28 @@ function AppointmentRegister({ scope }: { scope: string | null }) {
         open={formOpen}
         title="تعيين جديد"
         description="يتحقق الخادم من أهلية المنصب لنوع المؤسسة، ونوع الوحدة المطلوبة، وعدم تعارض التعيين مع تعيين قائم."
-        fields={apptFields}
+        fields={APPOINTMENT_FIELDS}
+        selectOverrides={{
+          personId: { options: peopleOptions },
+          positionCode: {
+            options: eligibleTemplates.map((t) => ({ value: t.code, label: t.titleAr })),
+            status: <p className="inst-hint">{template?.scopeRequirement
+              ? `هذا المنصب يتطلب وحدة من نوع: ${ORG_UNIT_TYPE_LABELS[template.scopeRequirement]}.`
+              : 'المناصب المعروضة مؤهلة لنوع مؤسستك حسب الدليل.'}</p>,
+          },
+          orgUnitId: {
+            options: unitOptions,
+            status: incompatibleUnit && <p className="inst-hint" role="alert">اختر وحدة تناسب المنصب المحدد.</p>,
+          },
+        }}
         submitLabel="تسجيل التعيين"
         busy={busy}
         wide
         onFieldChange={(name, value) => {
           if (name === 'positionCode') setTemplateChoice(String(value));
+          if (name === 'orgUnitId') setUnitChoice(String(value));
         }}
-        onCancel={() => { setFormOpen(false); setTemplateChoice(''); }}
+        onCancel={closeAppointmentForm}
         onSubmit={submitAppointment}
       />
 
