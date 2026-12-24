@@ -12,10 +12,10 @@ export function useMobileMenu() {
   const [mounted, setMounted] = useState(false);
   const burgerRef = useRef<HTMLButtonElement | null>(null);
   const closeTimer = useRef(0);
-  const toggle = useCallback((next: boolean) => {
+  const toggle = useCallback((next: boolean, immediate = false) => {
     window.clearTimeout(closeTimer.current);
     setOpen(next);
-    if (next) setMounted(true);
+    if (next || immediate) setMounted(next);
     else closeTimer.current = window.setTimeout(() => setMounted(false), CLOSE_MS);
   }, []);
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);

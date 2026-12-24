@@ -43,7 +43,15 @@ const PAGE_LINKS = [
 function PublicNav() {
   const { open, mounted, toggle, burgerRef, state } = useMobileMenu();
   return (
-    <header className="w369-nav p369-nav">
+    <header
+      className="w369-nav p369-nav"
+      onBlur={(event) => {
+        if (open && !event.currentTarget.contains(event.relatedTarget)) {
+          // Do not cover the newly focused content with the exit animation.
+          toggle(false, true);
+        }
+      }}
+    >
       <div className="w369-nav-inner">
         <Link to={ROUTES.root} className="w369-brand" aria-label="أُلارا — الصفحة الرئيسية">
           <span className="w369-brand-mark" aria-hidden="true"><Logo variant="mark" size={36} /></span>
