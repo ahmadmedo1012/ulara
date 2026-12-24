@@ -173,13 +173,27 @@ async function runRoute(browser: Browser, def: ThrottleRoute, args: Args): Promi
     const remaining = args.paintBudgetMs - (Date.now() - t0);
     const painted = remaining > 0 && await page
       .waitForFunction((selector) => {
-        const title = document.querySelector(selector);
+        const title = document.querySelector<HTMLElement>(selector);
         if (!title) return false;
         const style = getComputedStyle(title);
         const { left, top, width, height } = title.getBoundingClientRect();
         if (width <= 0 || height <= 0 || style.visibility === 'hidden' || Number(style.opacity) < .8) return false;
-        const point = document.elementFromPoint(left + width / 2, top + height / 2);
-        return !!point && !point.closest('.ula-boot-plate:not(.is-done), .mdk-splash, [data-fullscreen-layer="splash"]');
+        // The visual Landing card intentionally has pointer-events:none.
+        // Opt only this title into the hit test, then restore the original
+        // inline style synchronously. This does not alter the painted page.
+        const inlineStyle = title.getAttribute('style');
+        const wasPointerTransparent = style.pointerEvents === 'none';
+        if (wasPointerTransparent) title.style.setProperty('pointer-events', 'auto', 'important');
+        try {
+          const point = document.elementFromPoint(left + width / 2, top + height / 2);
+          return !!point && title.contains(point) &&
+            !point.closest('.ula-boot-plate:not(.is-done), .mdk-splash, [data-fullscreen-layer="splash"]');
+        } finally {
+          if (wasPointerTransparent) {
+            if (inlineStyle === null) title.removeAttribute('style');
+            else title.setAttribute('style', inlineStyle);
+          }
+        }
       }, def.titleSel, { timeout: remaining })
       .then(() => true)
       .catch(() => false);
