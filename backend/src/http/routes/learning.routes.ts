@@ -2372,7 +2372,8 @@ async function weeklyActiveDailyBuckets(institutionId: string | null): Promise<A
     // Share of total video length actually watched across all watch
     // events (a watch-time ratio — the number of fully completed
     // lectures is reported separately as completedLectures).
-    const completionRate = totalDuration > 0 ? (totalWatched / totalDuration) * 100 : 0;
+    const watchTimeMeasured = totalDuration > 0;
+    const completionRate = watchTimeMeasured ? (totalWatched / totalDuration) * 100 : 0;
 
     // Weekly active: unique students per day for the last 7 days, from the
     // SQL day-buckets (r176d). Falls back to a deterministic pseudo-curve
@@ -2390,6 +2391,7 @@ async function weeklyActiveDailyBuckets(institutionId: string | null): Promise<A
           totalLectures: lectures,
           totalEvents: watchTotals._count._all,
           completionRate,
+          watchTimeMeasured,
           completedLectures,
         },
         enrollments,

@@ -151,7 +151,7 @@ const useProfessors = (q?: string) => {
 
 interface Engagement {
   attendance: { presentRate: number; lateRate: number; absentRate: number; total: number };
-  videos: { totalLectures: number; totalEvents: number; completionRate: number; completedLectures: number };
+  videos: { totalLectures: number; totalEvents: number; completionRate: number; completedLectures: number; watchTimeMeasured?: boolean };
   enrollments: number;
   totalStudents: number;
   papersByStatus: Record<string, number>;
@@ -159,6 +159,14 @@ interface Engagement {
   /** True when any value was simulated or scaled from thin samples. */
   weeklyActiveEstimated: boolean;
 }
+function qualityWatchTime(videos: Engagement['videos'] | undefined): number | null {
+  if (!videos || !Number.isInteger(videos.totalEvents) || videos.totalEvents <= 0) return null;
+  const { completionRate, watchTimeMeasured } = videos;
+  if (!Number.isFinite(completionRate) || completionRate < 0) return null;
+  // Legacy zero did not distinguish missing duration from a measured zero.
+  return (watchTimeMeasured ?? (completionRate > 0)) ? completionRate : null;
+}
+
 const useEngagement = () => {
   const inst = useInstitutionScope(); // r180: scoped key
   return useQuery({
@@ -554,11 +562,7 @@ export function QualityDashboardPage() {
   }
   const d = ov.data;
   const e = eg.data;
-  // The wire field is duration-weighted watch time. Zero can be a
-  // fallback for missing total duration even when watch records exist.
-  const watch = e.videos;
-  const watchTime = watch && Number.isInteger(watch.totalEvents) && watch.totalEvents > 0
-    && Number.isFinite(watch.completionRate) && watch.completionRate > 0 ? watch.completionRate : null;
+  const watchTime = qualityWatchTime(e.videos);
   // Resolve chart colours/options during render so a theme flip (which
   // remounts the canvases via `key`) picks up fresh values — the old
   // module-level `const chartOpts = cartesianOptions()` froze at import time.
@@ -1513,13 +1517,11 @@ export function QualityEngagementPage() {
   // never as NaN (audit 0-e P2-39).
   const weeklyActive = d?.weeklyActive ?? [];
   const attendance = d?.attendance ?? { presentRate: 0, lateRate: 0, absentRate: 0, total: 0 };
-  const { completionRate: watchTimeRate, totalEvents: watchRecords, completedLectures: completedWatchRecords } = d.videos;
+  const { totalEvents: watchRecords, completedLectures: completedWatchRecords } = d.videos;
   // Despite its wire name, completedLectures counts completed WatchEvent
   // rows (one per student and lecture), not distinct lectures.
   const hasWatchRecords = Number.isInteger(watchRecords) && watchRecords > 0;
-  // The API also returns zero when total duration is zero. A row count
-  // cannot distinguish that fallback from a measured watch-time zero.
-  const hasWatchTime = hasWatchRecords && Number.isFinite(watchTimeRate) && watchTimeRate > 0;
+  const watchTime = qualityWatchTime(d.videos);
   const completedWatchRecordRate = hasWatchRecords ? (completedWatchRecords / watchRecords) * 100 : null;
   const weeklyAvg = weeklyActive.length > 0
     ? Math.round(weeklyActive.reduce((a, b) => a + b, 0) / weeklyActive.length)
@@ -1545,9 +1547,9 @@ export function QualityEngagementPage() {
             index: '02',
             caption: 'WATCH TIME',
             label: 'نسبة مدة الفيديو المُشاهَدة',
-            value: hasWatchTime ? Math.round(watchTimeRate) : '—',
-            unit: hasWatchTime ? '٪' : undefined,
-            empty: !hasWatchTime,
+            value: watchTime !== null ? Math.round(watchTime) : '—',
+            unit: watchTime !== null ? '٪' : undefined,
+            empty: watchTime === null,
             delta: hasWatchRecords
               ? countAr(completedWatchRecords, ['سجلّ مشاهدة مكتمل', 'سجلّا مشاهدة مكتملان', 'سجلات مشاهدة مكتملة', 'سجلّ مشاهدة مكتمل'])
               : watchRecords === 0 ? 'لا سجلات مشاهدة' : 'عدد سجلات المشاهدة غير متاح',
@@ -1595,7 +1597,7 @@ export function QualityEngagementPage() {
         <SheetSection index="02" caption="VIEWING ANALYSIS" title="تحليل المشاهدة" className="qlt-sec">
           {/* 4C-b: the payload-derived bars as a calm ledger list. */}
           <div className="qlt-progress-list">
-            <ProgressBar value={hasWatchTime ? watchTimeRate : null} label="نسبة مدة الفيديو المُشاهَدة" color="var(--accent)" />
+            <ProgressBar value={watchTime} label="نسبة مدة الفيديو المُشاهَدة" color="var(--accent)" />
             <ProgressBar value={completedWatchRecordRate} label="نسبة سجلات المشاهدة المكتملة" color="var(--success)" />
             <QualityRateRow value={attendance.total > 0 ? attendance.absentRate : null} label="نسبة الغياب" color="var(--danger)" emptyHint={NO_ATTENDANCE_RECORDS} />
           </div>
