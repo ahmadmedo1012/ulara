@@ -11,9 +11,9 @@
  *     GuestSheetChrome frame + grain, the colophon + آخر تحديث stamp;
  *   · the title pattern «<سياق> · أُلارا» + useLegalMeta's head tags
  *     (set on mount, RESTORED on unmount);
- *   · the honesty markers — every page that states an unknown legal
- *     fact renders [يُستكمل قبل الإطلاق] ≥1, and LEGAL-TODO.md mirrors
- *     each marker with its row (18 rows + the §4 build note);
+ *   · the honesty markers — every page that displays a pending fact
+ *     renders [يُستكمل قبل الإطلاق] ≥1; the matrix mirrors what is
+ *     public, excluding About’s unpublished Builders section;
  *   · the REAL facts per page (argon2, Vercel+Neon, the cookie
  *     attributes, the 12-72 policy, the demo-platform honesty…) and
  *     the REAL 9-key storage ledger verbatim, with a source-agreement
@@ -67,7 +67,7 @@ interface PageSpec {
   /** the corner line's family word (the capabilities [C-02] register) */
   label: string;
   Component: () => JSX.Element;
-  /** pages whose facts are NOT fully known carry the honest marker */
+  /** Whether this page publishes a pending fact with an honesty marker. */
   hasPending: boolean;
 }
 
@@ -79,7 +79,8 @@ const PAGES: PageSpec[] = [
   { key: 'security', path: '/legal/security', title: 'الأمن والإفصاح المسؤول', label: 'LEGAL SHEET', Component: SecurityPage, hasPending: true },
   { key: 'data', path: '/legal/data', title: 'البيانات وبيانات العرض', label: 'LEGAL SHEET', Component: DataPage, hasPending: true },
   { key: 'contact', path: '/contact', title: 'التواصل والتسجيل المبكر', label: 'CONTACT SHEET', Component: ContactPage, hasPending: true },
-  { key: 'about', path: '/about', title: 'عن أُلارا', label: 'ABOUT SHEET', Component: AboutPage, hasPending: true },
+  // Builders is unpublished until launch, so About has no public marker.
+  { key: 'about', path: '/about', title: 'عن أُلارا', label: 'ABOUT SHEET', Component: AboutPage, hasPending: false },
   { key: 'help', path: '/help', title: 'المساعدة والأسئلة الشائعة', label: 'HELP SHEET', Component: HelpPage, hasPending: false },
 ];
 
@@ -220,21 +221,13 @@ describe('R320 §D — honesty markers + the LEGAL-TODO mirror', () => {
     },
   );
 
-  it('the fully-known pages (cookies + help) render ZERO pending markers', () => {
-    const { rerender } = render(
-      <MemoryRouter>
-        <CookiesPage />
-      </MemoryRouter>,
-    );
-    expect(screen.queryByText('[يُستكمل قبل الإطلاق]')).toBeNull();
-    rerender(
-      <MemoryRouter>
-        <HelpPage />
-      </MemoryRouter>,
-    );
-    expect(screen.queryByText('[يُستكمل قبل الإطلاق]')).toBeNull();
-  });
-
+  it.each(PAGES.filter((p) => !p.hasPending))(
+    '$path renders no public pending marker',
+    ({ Component }) => {
+      renderPage(Component);
+      expect(screen.queryByText('[يُستكمل قبل الإطلاق]')).toBeNull();
+    },
+  );
 
   it('LEGAL_UPDATED is a real ISO date (the build stamp, row 9’s interim rule)', () => {
     expect(LEGAL_UPDATED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
