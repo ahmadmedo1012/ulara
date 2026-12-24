@@ -83,7 +83,8 @@ export function OwnerEducationPage() {
       tension: 0.4,
       pointRadius: 4,
       pointBackgroundColor: c.success,
-      spanGaps: true,
+      // The API uses null for months with no attendance records.
+      spanGaps: false,
     }],
   }), [edu, c]);
 
