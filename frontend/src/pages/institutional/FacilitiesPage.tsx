@@ -15,6 +15,8 @@ import {
 import { Wrench } from 'lucide-react';
 import { tripoliDayKey, tripoliTime } from '../../lib/calendar';
 import { KpiBand } from '../../components/patterns';
+import { TablePaginationFooter } from '../admin/TablePaginationFooter';
+import { useInstitutionScope } from '../../stores/auth.store';
 import {
   useEquipment, useFacilities, useFacility, useMyCapabilities,
   useOrgUnitTree, usePrograms, useReservations, useSafetyIncidents, useWorkOrders, useInstActions } from '../../hooks/institutional/queries';
@@ -29,6 +31,7 @@ import { flattenUnits } from '../../lib/institutional/orgUnitOptions';
 
 const FAC_UNIT: [string, string, string, string] = ['منشأة واحدة', 'منشأتان', 'منشآت', 'منشأة'];
 const EQ_UNIT: [string, string, string, string] = ['جهازًا واحدًا', 'جهازين', 'أجهزة', 'جهاز'];
+const RES_UNIT: [string, string, string, string] = ['حجزًا واحدًا', 'حجزين', 'حجوزات', 'حجزًا'];
 
 const RESERVATION_FIELDS: InstField[] = [
   { kind: 'text', name: 'purpose', label: 'الغرض من الحجز', required: true, maxLength: 160 },
@@ -274,13 +277,13 @@ export function InstitutionFacilitiesPage() {
 
 export function InstitutionFacilityDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const scope = useInstitutionScope();
   const caps = useMyCapabilities();
   const canManage = caps.data?.has('FACILITIES_MANAGE') ?? false;
 
   const facilityQuery = useFacility(id ?? null);
   const equipmentQuery = useEquipment({ facilityId: id ?? undefined, limit: 50 });
   const workOrdersQuery = useWorkOrders({ facilityId: id ?? undefined, limit: 50 });
-  const reservationsQuery = useReservations({ facilityId: id ?? undefined, limit: 20 });
   const incidentsQuery = useSafetyIncidents({ facilityId: id ?? undefined, limit: 20 });
   // Programs for the equipment↔program linkage (the PR handoff's
   // documented follow-up: TVET equipment serves specific programs).
@@ -533,9 +536,13 @@ export function InstitutionFacilityDetailPage() {
                 </button>
               ) : null}
             >
-              {workOrders.length === 0 ? (
-                <p className="inst-section-desc ulara-break">لا أوامر صيانة مسجلة لهذه المنشأة.</p>
-              ) : (
+              <InstStates
+                isLoading={workOrdersQuery.isLoading}
+                error={workOrdersQuery.error}
+                isEmpty={workOrders.length === 0}
+                empty={<p className="inst-section-desc ulara-break">لا أوامر صيانة مسجلة لهذه المنشأة.</p>}
+                onRetry={() => { void workOrdersQuery.refetch({ cancelRefetch: false }); }}
+              >
                 <DetailList
                   items={workOrders.map((w) => ({
                     label: w.titleAr,
@@ -548,42 +555,17 @@ export function InstitutionFacilityDetailPage() {
                     ),
                   }))}
                 />
-              )}
-            </InstSection>
-
-            <InstSection
-              title="الحجوزات"
-              description="جميع مواعيد الحجز بتوقيت طرابلس."
-              actions={
-                <button type="button" className="btn ghost sm" onClick={() => setResOpen(true)}>
-                  <Icon icon={Plus} size={16} /> طلب حجز
-                </button>
-              }
-            >
-              <InstStates
-                isLoading={reservationsQuery.isLoading}
-                error={reservationsQuery.error}
-                isEmpty={(reservationsQuery.data?.data ?? []).length === 0}
-              >
-                <DetailList
-                  items={(reservationsQuery.data?.data ?? []).map((r) => ({
-                    label: r.purpose,
-                    value: (
-                      <span className="inst-actions">
-                        <EnumChip value={r.status} labels={RESERVATION_STATUS_LABELS} />
-                        <span className="inst-tree-kind ulara-break">من <bdi>{reservationStamp(r.startsAt)}</bdi> إلى <bdi>{reservationStamp(r.endsAt)}</bdi></span>
-                        {canManage && r.status === 'REQUESTED' && (
-                          <>
-                            <button type="button" className="btn ghost sm" disabled={busy} onClick={() => advanceReservation(r.id, 'APPROVED')}>اعتماد</button>
-                            <button type="button" className="btn ghost sm" disabled={busy} onClick={() => advanceReservation(r.id, 'REJECTED')}>رفض</button>
-                          </>
-                        )}
-                      </span>
-                    ),
-                  }))}
-                />
               </InstStates>
             </InstSection>
+
+            <FacilityReservationLedger
+              key={JSON.stringify([scope, facility.id])}
+              facilityId={facility.id}
+              canManage={canManage}
+              busy={busy}
+              onRequest={() => setResOpen(true)}
+              onDecision={advanceReservation}
+            />
 
             <InstSection
               title="سجلات السلامة والحوادث"
@@ -593,9 +575,13 @@ export function InstitutionFacilityDetailPage() {
                 </button>
               ) : null}
             >
-              {incidents.length === 0 ? (
-                <p className="inst-section-desc ulara-break">لا سجلات سلامة لهذه المنشأة.</p>
-              ) : (
+              <InstStates
+                isLoading={incidentsQuery.isLoading}
+                error={incidentsQuery.error}
+                isEmpty={incidents.length === 0}
+                empty={<p className="inst-section-desc ulara-break">لا سجلات سلامة لهذه المنشأة.</p>}
+                onRetry={() => { void incidentsQuery.refetch({ cancelRefetch: false }); }}
+              >
                 <DetailList
                   items={incidents.map((i) => ({
                     label: i.titleAr,
@@ -608,7 +594,7 @@ export function InstitutionFacilityDetailPage() {
                     ),
                   }))}
                 />
-              )}
+              </InstStates>
             </InstSection>
           </>
         )}
@@ -631,5 +617,64 @@ export function InstitutionFacilityDetailPage() {
         onSubmit={submitLink}
       />
     </PageFrame>
+  );
+}
+
+function FacilityReservationLedger({ facilityId, canManage, busy, onRequest, onDecision }: {
+  facilityId: string;
+  canManage: boolean;
+  busy: boolean;
+  onRequest: () => void;
+  onDecision: (id: string, status: 'APPROVED' | 'REJECTED') => void;
+}) {
+  const [{ page, previousMeta }, setWindow] = useState<{ page: number; previousMeta?: { totalPages: number; total: number } }>({ page: 1 });
+  const reservationsQuery = useReservations({ facilityId, page, limit: 20 });
+  const rows = reservationsQuery.data?.data ?? [];
+  // Keep the back path usable if a later-page request fails. Never show
+  // a previous page's reservation rows or actions as the requested page.
+  const meta = reservationsQuery.data?.meta ?? previousMeta;
+  return (
+    <InstSection
+      title="الحجوزات"
+      description="جميع مواعيد الحجز بتوقيت طرابلس."
+      actions={
+        <button type="button" className="btn ghost sm" onClick={onRequest}>
+          <Icon icon={Plus} size={16} /> طلب حجز
+        </button>
+      }
+    >
+      <InstStates
+        isLoading={reservationsQuery.isLoading || reservationsQuery.isPlaceholderData}
+        error={reservationsQuery.error}
+        isEmpty={rows.length === 0}
+      >
+        <DetailList
+          items={rows.map((r) => ({
+            label: r.purpose,
+            value: (
+              <span className="inst-actions">
+                <EnumChip value={r.status} labels={RESERVATION_STATUS_LABELS} />
+                <span className="inst-tree-kind ulara-break">من <bdi>{reservationStamp(r.startsAt)}</bdi> إلى <bdi>{reservationStamp(r.endsAt)}</bdi></span>
+                {canManage && r.status === 'REQUESTED' && (
+                  <>
+                    <button type="button" className="btn ghost sm" disabled={busy} onClick={() => onDecision(r.id, 'APPROVED')}>اعتماد</button>
+                    <button type="button" className="btn ghost sm" disabled={busy} onClick={() => onDecision(r.id, 'REJECTED')}>رفض</button>
+                  </>
+                )}
+              </span>
+            ),
+          }))}
+        />
+      </InstStates>
+      {meta && meta.totalPages > 1 && (
+        <TablePaginationFooter
+          page={page}
+          totalPages={meta.totalPages}
+          total={meta.total}
+          unit={RES_UNIT}
+          onPage={(next) => setWindow({ page: next, previousMeta: meta })}
+        />
+      )}
+    </InstSection>
   );
 }

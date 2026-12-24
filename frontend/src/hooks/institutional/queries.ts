@@ -405,7 +405,7 @@ export function useWorkOrders(params: Record<string, unknown>) {
 }
 
 export function useReservations(params: Record<string, unknown>) {
-  return useInstList(['reservations'], instApi.listReservations, params);
+  return useInstList(['reservations'], instApi.listReservations, params, { checkScopeOnRefetch: true });
 }
 
 export function useSafetyIncidents(params: Record<string, unknown>) {

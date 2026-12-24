@@ -134,18 +134,19 @@ export function ModuleHiddenState({ reason }: { reason: string }) {
 
 /** List state wrapper: skeleton / error / empty / rows. */
 export function InstStates({
-  isLoading, error, isEmpty, empty, children,
+  isLoading, error, isEmpty, empty, children, onRetry,
 }: {
   isLoading: boolean;
   error: unknown;
   isEmpty: boolean;
   empty?: ReactNode;
   children: ReactNode;
+  onRetry?: () => void;
 }) {
   const scope = useInstitutionScope();
   if (scope === null) return <ContextRequiredState />;
   if (isLoading) return <ListSkeleton rows={5} />;
-  if (error) return <ErrorState error={error} />;
+  if (error) return <ErrorState error={error} onRetry={onRetry} />;
   if (isEmpty) return <div className="inst-state">{empty ?? <EmptyState />}</div>;
   return <>{children}</>;
 }
