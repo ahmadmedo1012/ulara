@@ -1,5 +1,5 @@
 import { Link, useParams, useLocation, useNavigate } from 'react-router-dom';
-import { useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Building2, Users, BookOpen, GraduationCap, Trophy, Megaphone, ShieldCheck,
@@ -286,6 +286,13 @@ export function CollegesIndexPage() {
 
   const { search } = useLocation();
   const { state, setQuery, clear } = useUrlQueryState();
+  const searchRef = useRef<HTMLInputElement>(null);
+  const clearSearch = () => {
+    clear();
+    // Both reset buttons disappear when the filter clears. Put the
+    // reader back at the field so the next query can start immediately.
+    searchRef.current?.focus();
+  };
 
   const result = useMemo(
     () => filterColleges(q.data ?? [], state),
@@ -380,9 +387,9 @@ export function CollegesIndexPage() {
               التمرير حتى تبقى التصفية مرئية في القائمة الطويلة. */}
           <FilterBar
             sticky
-            search={{ value: state.query, onChange: setQuery, placeholder: 'ابحث بالاسم أو المدينة الظاهرة…' }}
+            search={{ value: state.query, onChange: setQuery, inputRef: searchRef, placeholder: 'ابحث بالاسم أو المدينة الظاهرة…' }}
             trailing={hasActiveFilters ? (
-              <button type="button" className="gallery-clear" onClick={clear}>
+              <button type="button" className="gallery-clear" onClick={clearSearch}>
                 <Icon icon={X} size={16} />
                 <span>إعادة تعيين</span>
               </button>
@@ -401,7 +408,7 @@ export function CollegesIndexPage() {
               title="لم نعثر على نتائج"
               description=""
               action={
-                <button type="button" className="btn primary" onClick={clear}>
+                <button type="button" className="btn primary" onClick={clearSearch}>
                   <Icon icon={X} size={16} />
                   مسح الفلترة
                 </button>

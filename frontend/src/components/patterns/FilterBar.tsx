@@ -1,4 +1,4 @@
-import { useId, type FormEvent, type ReactNode } from 'react';
+import { useId, type FormEvent, type ReactNode, type Ref } from 'react';
 import { Search } from 'lucide-react';
 import { Icon } from '../Icon';
 // r405 W1: the 44px hit floor for the filter pills this pattern hosts
@@ -18,6 +18,7 @@ type FilterBarSearch = {
   value: string;
   onChange(v: string): void;
   placeholder?: string;
+  inputRef?: Ref<HTMLInputElement>;
   /** Move the same search instruction out of the placeholder into a visible label. */
   showInstruction?: boolean;
 };
@@ -48,6 +49,7 @@ export function FilterBar({
         <Icon icon={Search} size={16} />
       </span>
       <input
+        ref={search.inputRef}
         id={showInstruction ? searchId : undefined}
         type="search"
         value={search.value}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import type { FilterState } from '../pages/colleges/filter-colleges';
 
 /**
@@ -22,49 +22,61 @@ export function useUrlQueryState(): {
   clear: () => void;
 } {
   const [searchParams, setSearchParams] = useSearchParams();
-
-  // The "live" search value (what the input shows) is local;
-  // the URL is the eventually-consistent debounced source of truth.
+  const navigation = useNavigationType();
+  const { key } = useLocation();
   const urlQuery = searchParams.get('q') ?? '';
+  const [liveQuery, setLiveQuery] = useState(urlQuery);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const writes = useRef<string[]>([]);
+  const requested = useRef(urlQuery);
 
-  const [liveQuery, setLiveQuery] = useState<string>(urlQuery);
-
-  // Keep liveQuery in sync if the URL changes outside our control
-  // (e.g., browser back/forward).
-  const lastUrlQueryRef = useRef(urlQuery);
-  useEffect(() => {
-    if (urlQuery !== lastUrlQueryRef.current) {
-      lastUrlQueryRef.current = urlQuery;
-      setLiveQuery(urlQuery);
-    }
-  }, [urlQuery]);
-
-  // Debounce the URL write for the search query.
-  useEffect(() => {
-    if (liveQuery === urlQuery) return;
-    const timer = setTimeout(() => {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        if (liveQuery.trim() === '') next.delete('q');
-        else next.set('q', liveQuery);
-        return next;
-      }, { replace: true });
-    }, DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [liveQuery, urlQuery, setSearchParams]);
-
-  const setQuery = useCallback((q: string) => {
-    setLiveQuery(q);
+  const cancelWrite = useCallback(() => {
+    clearTimeout(timer.current);
+    timer.current = undefined;
   }, []);
 
-  const clear = useCallback(() => {
-    setLiveQuery('');
+  useEffect(() => cancelWrite, [cancelWrite]);
+  useEffect(() => {
+    const acknowledged = navigation === 'REPLACE' ? writes.current.lastIndexOf(urlQuery) : -1;
+    if (acknowledged !== -1) {
+      // React Router may commit our clear after the reader has started
+      // typing again. Acknowledging it must not overwrite the newer edit.
+      writes.current.splice(0, acknowledged + 1);
+      return;
+    }
+    writes.current.length = 0;
+    requested.current = urlQuery;
+    cancelWrite();
+    setLiveQuery(urlQuery);
+  }, [cancelWrite, key, navigation, urlQuery]);
+
+  const write = useCallback((value: string) => {
+    const query = value.trim() ? value : '';
+    if (query === requested.current) return;
+    requested.current = query;
+    writes.current.push(query);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      next.delete('q');
+      if (query) next.set('q', query);
+      else next.delete('q');
       return next;
     }, { replace: true });
   }, [setSearchParams]);
+
+  const setQuery = useCallback((value: string) => {
+    setLiveQuery(value);
+    cancelWrite();
+    timer.current = setTimeout(() => {
+      timer.current = undefined;
+      write(value);
+    }, DEBOUNCE_MS);
+  }, [cancelWrite, write]);
+
+  const clear = useCallback(() => {
+    cancelWrite();
+    setLiveQuery('');
+    write('');
+  }, [cancelWrite, write]);
 
   const state = useMemo<FilterState>(
     () => ({ query: liveQuery }),
