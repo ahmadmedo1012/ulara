@@ -14,6 +14,7 @@ export default function TerminalContact() {
   const [nameError, setNameError] = useState(false);
   const [topic, setTopic] = useState('');
   const [copyState, setCopyState] = useState('');
+  const copyVersion = useRef(0);
   const navigate = useNavigate();
 
   function openRegistration(event: FormEvent<HTMLFormElement>) {
@@ -30,8 +31,21 @@ export default function TerminalContact() {
     });
   }
 
+  function invalidateCopyFeedback() {
+    copyVersion.current += 1;
+    setCopyState('');
+  }
+
+  function selectTopic(value: string) {
+    if (topic === value) return;
+    setTopic(value);
+    invalidateCopyFeedback();
+  }
+
   async function copyBrief() {
     if (!form.current) return;
+    // Only the latest copy of the current draft can report an outcome.
+    const version = ++copyVersion.current;
     const data = new FormData(form.current);
     const lines = Object.entries(formLabels).flatMap(([field, label]) => {
       const value = String(data.get(field) ?? '').trim();
@@ -40,9 +54,9 @@ export default function TerminalContact() {
     if (lines.length === 0) { setCopyState('أضف تفاصيل الطلب قبل نسخها.'); return; }
     try {
       await navigator.clipboard.writeText(lines.join('\n'));
-      setCopyState('نُسخ ملخص الطلب. لم تُرسل بياناتك.');
+      if (version === copyVersion.current) setCopyState('نُسخ ملخص الطلب. لم تُرسل بياناتك.');
     } catch {
-      setCopyState('تعذّر النسخ. يمكنك تحديد النص ونسخه يدويًا.');
+      if (version === copyVersion.current) setCopyState('تعذّر النسخ. يمكنك تحديد النص ونسخه يدويًا.');
     }
   }
 
@@ -60,14 +74,14 @@ export default function TerminalContact() {
           <p>اختر موضوعًا ليظهر في مسوّدة طلبك. ويمكنك إضافة احتياج جامعتك وتفاصيله.</p>
           <div className="terminal-contact-chips" aria-label="طرق بدء الحوار">
             {([{ text: 'جلسة تعريف بالمنصّة', value: 'جلسة تعريف', icon: Clock3 }, { text: 'عرض المنصّة', value: 'عرض المنصة', icon: ScanSearch }, { text: 'تجربة داخل الجامعة', value: 'تجربة تشغيلية في جامعتك', icon: Gauge }]).map(({ text, value, icon: Icon }) => (
-              <button className="terminal-contact-chip" key={value} type="button" aria-pressed={topic === value} onClick={() => setTopic(value)}>
+              <button className="terminal-contact-chip" key={value} type="button" aria-pressed={topic === value} onClick={() => selectTopic(value)}>
                 <Icon size={17} aria-hidden="true" />{text}
               </button>
             ))}
           </div>
           <a className="terminal-contact-about" data-terminal-underline href="/contact">القنوات المتاحة حاليًا <ArrowLeft size={15} aria-hidden="true" /></a>
         </div>
-        <form className="terminal-card terminal-contact-form" data-terminal-arrival="panel" ref={form} aria-labelledby={`${uid}-draft`} aria-describedby={`${uid}-handoff`} onSubmit={openRegistration}>
+        <form className="terminal-card terminal-contact-form" data-terminal-arrival="panel" ref={form} aria-labelledby={`${uid}-draft`} aria-describedby={`${uid}-handoff`} onSubmit={openRegistration} onChange={invalidateCopyFeedback}>
           <h3 className="terminal-contact-draft" id={`${uid}-draft`}>مسوّدة طلب التواصل</h3>
           <div className="terminal-interactive-fields">
             <label className="terminal-interactive-field">
