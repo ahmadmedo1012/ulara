@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import FlaskConical from "lucide-react-native/icons/flask-conical";
 import Microscope from "lucide-react-native/icons/microscope";
 import { catalogApi } from "@/api/catalog";
@@ -21,6 +21,9 @@ import { SectionNote, countAr } from "@/features/student/more";
 import { PushFrame } from "@/features/student/components";
 
 type LabRow = Awaited<ReturnType<typeof catalogApi.labs>>[number];
+const RECORD_ERROR = "تعذَّر تسجيل الجلسة";
+const OFFLINE_RECORD = "لا يمكن تسجيل الجلسة دون اتصال بالإنترنت. أعد المحاولة عند عودة الاتصال.";
+const OFFLINE_RECORD_ERROR = new Error(OFFLINE_RECORD);
 
 /**
  * /student/labs — المعامل الافتراضية (web LabsPage parity, mobile-honest):
@@ -46,17 +49,37 @@ export default function LabsScreen() {
 
   const [labSheet, setLabSheet] = useState<LabRow | null>(null);
   const [expSheet, setExpSheet] = useState<{ lab: LabRow; name: string } | null>(null);
+  const [recordOffline, setRecordOffline] = useState(false);
 
   const record = useMutation({
-    mutationFn: ({ labId, name }: { labId: string; name: string }) => studentApi.recordLab(labId, name),
+    // Confirmation must not turn into a deferred history write.
+    networkMode: "always",
+    retry: false,
+    mutationFn: ({ labId, name }: { labId: string; name: string }) => {
+      if (!onlineManager.isOnline()) throw OFFLINE_RECORD_ERROR;
+      return studentApi.recordLab(labId, name);
+    },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["me", "lab-sessions"] });
       toast.success("سُجّلت جلسة المعمل في سجلّك.", "تمّ تسجيل الجلسة");
       setExpSheet(null);
       setLabSheet(null);
     },
-    onError: (e) => toast.error(humanizeError(e), "تعذَّر تسجيل الجلسة"),
+    onError: (e) => {
+      if (e === OFFLINE_RECORD_ERROR) setRecordOffline(true);
+      else toast.error(humanizeError(e), RECORD_ERROR);
+    },
   });
+  const recordNow = () => {
+    const name = expSheet?.name.trim();
+    if (!expSheet || !name || record.isPending) return;
+    if (!onlineManager.isOnline()) {
+      setRecordOffline(true);
+      return;
+    }
+    setRecordOffline(false);
+    record.mutate({ labId: expSheet.lab.id, name });
+  };
 
   return (
     <PushFrame title="المعامل الافتراضية" kicker="المعامل والتقنيات">
@@ -154,7 +177,10 @@ export default function LabsScreen() {
                       label="بدء تجربة"
                       kind="ghost"
                       small
-                      onPress={() => setExpSheet({ lab: labSheet, name: exp.name })}
+                      onPress={() => {
+                        setRecordOffline(false);
+                        setExpSheet({ lab: labSheet, name: exp.name });
+                      }}
                     />
                   </LedgerRow>
                 ))}
@@ -186,7 +212,7 @@ export default function LabsScreen() {
             kind="primary"
             loading={record.isPending}
             disabled={!expSheet || expSheet.name.trim().length === 0}
-            onPress={() => expSheet && record.mutate({ labId: expSheet.lab.id, name: expSheet.name.trim() })}
+            onPress={recordNow}
           />
         }
       >
@@ -200,6 +226,11 @@ export default function LabsScreen() {
             onChangeText={(t) => setExpSheet((prev) => (prev ? { ...prev, name: t } : prev))}
             hint="يُسجَّل اسم التجربة كما تكتبه في سجلّ جلساتك."
           />
+          {recordOffline ? (
+            <View accessibilityRole="alert" accessibilityLiveRegion="polite">
+              <T variant="sm" weight="bold">{OFFLINE_RECORD}</T>
+            </View>
+          ) : null}
         </View>
       </Sheet>
 
