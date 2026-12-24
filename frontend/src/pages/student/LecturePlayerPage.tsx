@@ -20,6 +20,7 @@ import { Icon } from '../../components/Icon';
 import { Modal } from '../../components/overlays/Modal';
 import { VideoPlayerChrome } from '../../components/player/VideoPlayerChrome';
 import { formatCueClock, parseVttCues, type VttCue } from '../../lib/vtt';
+import { checkpointAnswerKey, updateCheckpointAnswers, type CheckpointAnswerAction, type CheckpointAnswers } from '../../lib/checkpointAnswers';
 import { readLectureNotes, writeLectureNotes, type LectureNote } from '../../lib/lectureNotes';
 import { OfferingMaterialsCard } from '../../components/player/OfferingMaterialsCard';
 import { useLecture, useOfferingLectures, useReportWatch, useAnswerCheckpoint, type LectureCheckpoint } from '../../hooks/useResources';
@@ -237,9 +238,18 @@ export default function LecturePlayerPage() {
    * DESIGN: skip ≠ answer, so nothing goes to the server and an
    * unanswered checkpoint honestly re-fires in the NEXT session. */
   const [skippedCheckpointIds, setSkippedCheckpointIds] = useState<Set<string>>(new Set());
-  const [pickedIndex, setPickedIndex] = useState<number | null>(null);
-  const [revealResult, setRevealResult] = useState<{ correct: boolean; correctIndex: number; explanation?: string } | null>(null);
-  const [answerError, setAnswerError] = useState(false);
+  const [answerReviews, setAnswerReviews] = useState<CheckpointAnswers>(() => new Map());
+  // The ref claims an attempt synchronously, before a second click can
+  // run against the same render. React renders the same immutable snapshot.
+  const answerReviewsRef = useRef(answerReviews);
+  const changeAnswerReviews = (action: CheckpointAnswerAction) => {
+    const previous = answerReviewsRef.current;
+    const next = updateCheckpointAnswers(previous, action);
+    if (next === previous) return false;
+    answerReviewsRef.current = next;
+    setAnswerReviews(next);
+    return true;
+  };
   // Set when the video ENDS — drives the next-lecture pulse (below).
   const [pulseNext, setPulseNext] = useState(false);
   /* r403 (A5 · lane B) — the completion moment: one calm reward beat
@@ -276,9 +286,8 @@ export default function LecturePlayerPage() {
     setActiveCheckpoint(null);
     setAnsweredCheckpointIds(new Set());
     setSkippedCheckpointIds(new Set());
-    setPickedIndex(null);
-    setRevealResult(null);
-    setAnswerError(false);
+    answerReviewsRef.current = new Map();
+    setAnswerReviews(answerReviewsRef.current);
     setPulseNext(false);
     setFailedReport(null);
     /* r403 (A5): the moment belongs to the lecture that ended —
@@ -418,9 +427,6 @@ export default function LecturePlayerPage() {
     );
     if (due) {
       setActiveCheckpoint(due);
-      setPickedIndex(null);
-      setRevealResult(null);
-      setAnswerError(false);
       videoRef.current?.pause();
     }
   }, [currentSec, data, activeCheckpoint, answeredCheckpointIds, skippedCheckpointIds]);
@@ -567,36 +573,35 @@ export default function LecturePlayerPage() {
 
   seekToRef.current = seekTo;
 
+  const activeReview = activeCheckpoint
+    ? answerReviews.get(checkpointAnswerKey(data.id, activeCheckpoint.id))
+    : undefined;
+  const pickedIndex = activeReview && activeReview.status !== 'failed'
+    ? activeReview.attempt.answerIndex
+    : null;
+  const revealResult = activeReview?.status === 'revealed' ? activeReview.result : null;
+
   const submitAnswer = async (index: number) => {
-    if (!activeCheckpoint || pickedIndex !== null) return;
-    setPickedIndex(index);
-    setAnswerError(false);
+    if (!activeCheckpoint) return;
+    const attempt = { lectureId: data.id, checkpointId: activeCheckpoint.id, answerIndex: index };
+    if (!changeAnswerReviews({ type: 'start', attempt })) return;
     try {
-      const result = await answerCheckpoint.mutateAsync({
-        lectureId: data.id,
-        checkpointId: activeCheckpoint.id,
-        answerIndex: index,
-      });
-      setRevealResult(result);
+      const result = await answerCheckpoint.mutateAsync(attempt);
+      changeAnswerReviews({ type: 'reveal', attempt, result });
       // Refresh gaps + matrix on next focus.
       void qc.invalidateQueries({ queryKey: ['me', 'gaps'] });
       void qc.invalidateQueries({ queryKey: ['me', 'matrix'] });
     } catch {
-      // Recoverable transport failure (not a wrong answer): re-enable
-      // the options so the student can retry, and say what happened —
-      // error states are first-class (orchestrator ruling #14).
-      setPickedIndex(null);
-      setAnswerError(true);
+      // Re-enable the options for this question only, including on revisit.
+      changeAnswerReviews({ type: 'fail', attempt });
     }
   };
 
   const closeCheckpoint = () => {
-    if (!activeCheckpoint) return;
+    if (!activeCheckpoint || activeReview?.status !== 'revealed') return;
+    changeAnswerReviews({ type: 'consume', attempt: activeReview.attempt });
     setAnsweredCheckpointIds((prev) => new Set(prev).add(activeCheckpoint.id));
     setActiveCheckpoint(null);
-    setPickedIndex(null);
-    setRevealResult(null);
-    setAnswerError(false);
     void videoRef.current?.play();
   };
 
@@ -610,9 +615,6 @@ export default function LecturePlayerPage() {
     if (!activeCheckpoint) return;
     setSkippedCheckpointIds((prev) => new Set(prev).add(activeCheckpoint.id));
     setActiveCheckpoint(null);
-    setPickedIndex(null);
-    setRevealResult(null);
-    setAnswerError(false);
     void videoRef.current?.play();
   };
 
@@ -632,9 +634,6 @@ export default function LecturePlayerPage() {
     videoRef.current?.pause();
     if (videoRef.current) videoRef.current.currentTime = Math.max(0, cp.triggerSec);
     setActiveCheckpoint(cp);
-    setPickedIndex(null);
-    setRevealResult(null);
-    setAnswerError(false);
   };
 
   /* R304 — the narrow-bandwidth jump: ≤1024px the contents panel
@@ -1176,6 +1175,9 @@ export default function LecturePlayerPage() {
                   <div className="cp-list flex flex-col">
                   {data.checkpoints.map((c) => {
                     const answered = answeredCheckpointIds.has(c.id);
+                    // A lecture refetch may acknowledge the POST before the
+                    // student has read its feedback. Keep it reopenable until Continue.
+                    const hasFeedback = answerReviews.get(checkpointAnswerKey(data.id, c.id))?.status === 'revealed';
                     return (
                       <button
                         key={c.id}
@@ -1185,7 +1187,7 @@ export default function LecturePlayerPage() {
                           textAlign: 'start',
                           borderBlockEnd: '1px solid var(--surface-divider)',
                         }}
-                        onClick={() => (answered ? seekTo(c.triggerSec) : openCheckpoint(c))}
+                        onClick={() => (answered && !hasFeedback ? seekTo(c.triggerSec) : openCheckpoint(c))}
                         aria-label={answered
                           ? `راجع نقطة التفاعل عند ${formatMmSs(c.triggerSec)}: ${c.question}`
                           : `أجب عن نقطة التفاعل عند ${formatMmSs(c.triggerSec)}: ${c.question}`}
@@ -1512,7 +1514,11 @@ export default function LecturePlayerPage() {
             })}
           </div>
 
-          {answerError && (
+          {activeReview?.status === 'pending' && (
+            <div className="text-sm text-muted" role="status">جارٍ إرسال الإجابة…</div>
+          )}
+
+          {activeReview?.status === 'failed' && (
             <div className="checkpoint-error" role="alert">
               تعذّر إرسال الإجابة — تحقّق من اتصالك ثم أعد المحاولة.
             </div>
