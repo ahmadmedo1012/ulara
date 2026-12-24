@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { readFromPath } from '../../lib/authReturnPath';
 import {
   AlertCircle, ArrowLeft, ArrowRight, Check,
 } from 'lucide-react';
@@ -65,6 +66,9 @@ export default function ForgotPasswordPage() {
     ogImage: 'auth',
     description: 'أدخل البريد الإلكتروني الذي تستخدمه للدخول لطلب رابط الاستعادة.',
   });
+  const { state } = useLocation();
+  const returnPath = readFromPath(state);
+  const loginReturnState = returnPath ? { from: { pathname: returnPath } } : undefined;
   const requestReset = useRequestPasswordReset();
   /** Keep the response for the after-submit state and optional test link. */
   const [sent, setSent] = useState<ForgotPasswordResponse | null>(null);
@@ -91,7 +95,7 @@ export default function ForgotPasswordPage() {
     <PublicShell>
       <div className="p369-t5" data-auth-entry>
       <div className="auth-flowbar">
-        <Link to="/auth" className="auth-back-home">
+        <Link to="/auth" state={loginReturnState} className="auth-back-home">
           <Icon icon={ArrowRight} size={16} />
           العودة إلى تسجيل الدخول
         </Link>
@@ -240,7 +244,7 @@ export default function ForgotPasswordPage() {
             )}
 
             <p className="auth-register-prompt">
-              تذكّرت كلمة المرور؟ <Link to="/auth" className="auth-register-link">عد إلى تسجيل الدخول</Link>
+              تذكّرت كلمة المرور؟ <Link to="/auth" state={loginReturnState} className="auth-register-link">عد إلى تسجيل الدخول</Link>
             </p>
           </form>
         </div>

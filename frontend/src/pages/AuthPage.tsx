@@ -174,6 +174,8 @@ export default function AuthPage() {
   const SHOW_TEST_ACCOUNTS = showTestAccounts();
   const navigate = useNavigate();
   const location = useLocation();
+  const returnPath = readFromPath(location.state);
+  const recoveryReturnState = returnPath ? { from: { pathname: returnPath } } : undefined;
   const login = useLogin();
   const selectInstitution = useSelectInstitution();
   const [showPassword, setShowPassword] = useState(false);
@@ -255,7 +257,7 @@ export default function AuthPage() {
   // After login, resume the deep link the visitor came for (e.g. a college
   // page from the landing popover) — fall back to the role home.
   const navigateAfterLogin = (role: AppRole) => {
-    navigate(readFromPath(location.state) ?? ROLE_HOME[role], { replace: true });
+    navigate(returnPath ?? ROLE_HOME[role], { replace: true });
   };
 
   // r180 (REG_NUMBER_AMBIGUOUS recovery): the same reg-number can be
@@ -465,7 +467,7 @@ export default function AuthPage() {
                   keeps the platform pitch. readFromPath keeps the
                   condition honest: only a real in-app from-path (the
                   exact thing navigateAfterLogin will resume) counts. */}
-              {readFromPath(location.state)
+              {returnPath
                 ? 'سجّل الدخول للمتابعة إلى الصفحة التي طلبها.'
                 : 'سجِّل دخولك للوصول إلى مقرَّراتك ومواردك الأكاديمية.'}
             </p>
@@ -555,7 +557,7 @@ export default function AuthPage() {
                       T-6 «راجع مرشدك» notice is retired — the real
                       flow (/auth/forgot-password) owns the door now. */}
                   <div className="auth-forgot-row">
-                    <Link to="/auth/forgot-password" className="auth-forgot">
+                    <Link to="/auth/forgot-password" state={recoveryReturnState} className="auth-forgot">
                       نسيت كلمة المرور؟
                     </Link>
                   </div>
