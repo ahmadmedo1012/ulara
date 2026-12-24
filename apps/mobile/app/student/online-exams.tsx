@@ -197,15 +197,26 @@ function MetaBit({ icon, text }: { icon: "clock" | "check" | "cal"; text: string
   );
 }
 
-/** Refresh cadence for «يفتح بعد …» chips — a calm 30s, only while needed. */
-const UPGRADE_TICK_MS = 30_000;
+/** Keep countdown copy fresh without polling the feed. */
+const COUNTDOWN_TICK_MS = 30_000;
+
+function nextExamTickAt(exams: readonly ExamTemplateRow[], now: number): number {
+  let next = Infinity;
+  for (const exam of exams) {
+    const opensAt = exam.openAt ? Date.parse(exam.openAt) : NaN;
+    // The server accepts a start at closeAt itself, but not a millisecond later.
+    const closesAfter = exam.closeAt ? Date.parse(exam.closeAt) + 1 : NaN;
+    if (opensAt > now) next = Math.min(next, opensAt, now + COUNTDOWN_TICK_MS);
+    if (closesAfter > now) next = Math.min(next, closesAfter);
+  }
+  return next;
+}
 
 /**
  * /student/online-exams — student exam list (web OnlineExamsPage parity):
  * startable window rule, ONE status chip per row (semantic tones, accent
  * reserved for act-now), DataList (FlashList v2) with tri-state defaults,
- * exam-hall empty state, and a 30s refresh tick that only runs while an
- * upcoming exam is listed (timer-to-start).
+ * exam-hall empty state, and one clock for window transitions and countdowns.
  */
 export default function OnlineExamsScreen() {
   const scope = useInstitutionScope();
@@ -220,8 +231,8 @@ export default function OnlineExamsScreen() {
   const exams = useMemo(() => feed.data ?? [], [feed.data]);
 
   const available = useMemo(
-    () => exams.filter((e) => examStartable(e) && examWindowState(e) === "open"),
-    [exams],
+    () => exams.filter((e) => examStartable(e) && examWindowState(e, nowTick) === "open"),
+    [exams, nowTick],
   );
   const taken = useMemo(
     () => exams.filter((e) => e.myAttempt && e.myAttempt.status !== "IN_PROGRESS" && e.kind !== "PRACTICE"),
@@ -229,12 +240,13 @@ export default function OnlineExamsScreen() {
   );
   const visible = filter === "available" ? available : filter === "taken" ? taken : exams;
 
-  const hasUpcoming = exams.some((e) => examWindowState(e) === "upcoming" && e.openAt);
+  const nextTickAt = nextExamTickAt(exams, nowTick);
   useEffect(() => {
-    if (!hasUpcoming) return;
-    const id = setInterval(() => setNowTick(Date.now()), UPGRADE_TICK_MS);
-    return () => clearInterval(id);
-  }, [hasUpcoming]);
+    if (!Number.isFinite(nextTickAt)) return;
+    const delay = Math.min(2_147_483_647, Math.max(0, nextTickAt - Date.now()));
+    const id = setTimeout(() => setNowTick(Date.now()), delay);
+    return () => clearTimeout(id);
+  }, [nextTickAt, nowTick]);
 
   return (
     <Screen scroll={false} padded={false}>
