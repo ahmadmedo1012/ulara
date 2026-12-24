@@ -11,7 +11,7 @@ name: Pixel check
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'wip/cycle-noscript-boot-plate']
     paths:
       - 'frontend/src/**'
       - 'frontend/public/**'
