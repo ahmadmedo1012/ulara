@@ -783,6 +783,7 @@ export function QualityCoursesPage() {
     return () => clearTimeout(t);
   }, [q]);
   const clearSearch = () => {
+    appliedQ.current = '';
     setQ('');
     setDebouncedQ('');
   };
@@ -1045,6 +1046,7 @@ export function QualityProfessorsPage() {
     return () => clearTimeout(t);
   }, [q]);
   const clearSearch = () => {
+    appliedQ.current = '';
     setQ('');
     setDebouncedQ('');
   };
