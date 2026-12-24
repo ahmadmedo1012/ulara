@@ -51,7 +51,6 @@ const researchEndpoints = () => ({
     instApi.addResearchMember(i.projectId, i.input),
   removeMember: (i: { projectId: string; personId: string }) =>
     instApi.removeResearchMember(i.projectId, i.personId),
-  addOutput: (i: Parameters<typeof instApi.createResearchOutput>[0]) => instApi.createResearchOutput(i),
 });
 
 export function InstitutionResearchPage() {
@@ -76,6 +75,7 @@ export function InstitutionResearchPage() {
   const treeQuery = useOrgUnitTree();
   const peopleQuery = usePeople({ limit: 100, status: 'ACTIVE' });
   const mutations = useInstActions(['research'], researchEndpoints());
+  const outputMutations = useInstActions(['research'], { addOutput: instApi.createResearchOutput }, [['research-outputs']]);
 
   const [projOpen, setProjOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -125,7 +125,7 @@ export function InstitutionResearchPage() {
   const submitOutput = async (values: InstFormValues): Promise<string | void> => {
     setBusy(true);
     try {
-      await mutations.addOutput({
+      await outputMutations.addOutput({
         type: String(values.type),
         title: values.title as string,
         projectId: values.projectId as string | undefined,
