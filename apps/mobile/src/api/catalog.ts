@@ -1,6 +1,9 @@
 /** Catalog: institutions, faculties, courses, library, mooc, jobs, labs, leaderboard. */
-import { ApiError, get, getPaged, post } from "./client";
-import type { Book, Faculty, Institution, JobPost, MoocCourse } from "./types";
+import { api, ApiError, get, getPaged, post } from "./client";
+import type { Book, Faculty, Institution, JobPost, MoocCourse, Paginated } from "./types";
+
+type JobsEnvelope = Paginated<JobPost> & { appliedJobIds?: string[] };
+type JobsFeed = { rows: JobPost[]; appliedJobIds: string[] };
 
 export const catalogApi = {
   institutions: () => get<Institution[]>("/institutions"),
@@ -13,7 +16,15 @@ export const catalogApi = {
   borrow: (bookId: string) => post<unknown>("/library/loans", { bookId }),
   returnBook: (loanId: string) => post<unknown>(`/library/loans/${loanId}/return`),
   mooc: (limit = 50) => get<MoocCourse[]>("/mooc", { limit }),
-  jobs: (limit = 50) => get<JobPost[]>("/jobs", { limit }),
+  async jobs(limit = 50): Promise<JobsFeed> {
+    // Viewer application IDs live beside `data` and `meta`, not on the rows.
+    const body = await api<JobsEnvelope | JobPost[] | null>("/jobs", { method: "GET", query: { limit }, paged: true });
+    if (Array.isArray(body)) return { rows: body, appliedJobIds: [] };
+    return {
+      rows: Array.isArray(body?.data) ? body.data : [],
+      appliedJobIds: Array.isArray(body?.appliedJobIds) ? body.appliedJobIds : [],
+    };
+  },
   applyJob: (jobId: string) => post<unknown>(`/jobs/${jobId}/apply`),
   labs: () => get<{ id: string; name: string; discipline?: string; description?: string | null; iconEmoji?: string | null; experiments?: { id: string; name: string }[] }[]>("/labs"),
   arExperiences: () => get<{ id: string; title: string; type: string; contentUrl?: string | null; description?: string | null }[]>("/ar-experiences"),

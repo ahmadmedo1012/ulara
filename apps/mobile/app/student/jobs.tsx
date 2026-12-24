@@ -76,7 +76,7 @@ function JobRow({
 /**
  * /student/jobs — وظائف (web JobsPage parity): the open-opportunities board
  * with the type labels, the honest salary run, and the server-truth
- * application chip (myApplication) plus the optimistic session toggle.
+ * application chip (appliedJobIds) plus the immediate post-success update.
  */
 export default function JobsScreen() {
   const p = usePalette();
@@ -87,9 +87,12 @@ export default function JobsScreen() {
     queryFn: () => catalogApi.jobs(),
     placeholderData: (prev) => prev,
   });
-  const rows = feed.data ?? [];
+  const rows = feed.data?.rows ?? [];
 
   const [justApplied, setJustApplied] = useState<Record<string, boolean>>({});
+  const appliedJobIds = new Set(feed.data?.appliedJobIds);
+  const isApplied = (id: string) => appliedJobIds.has(id) || justApplied[id] === true;
+  const appliedCount = rows.filter((job) => isApplied(job.id)).length;
   const apply = useMutation({
     mutationFn: (jobId: string) => catalogApi.applyJob(jobId),
     onSuccess: (_res, jobId) => {
@@ -108,13 +111,13 @@ export default function JobsScreen() {
         renderItem={({ item }) => (
           <JobRow
             job={item}
-            applied={!!item.myApplication || !!justApplied[item.id]}
+            applied={isApplied(item.id)}
             busy={apply.isPending && apply.variables === item.id}
             onApply={(jobId) => apply.mutate(jobId)}
           />
         )}
         keyExtractor={(job) => job.id}
-        extraData={{ justApplied, pendingId: apply.isPending ? apply.variables ?? null : null }}
+        extraData={{ appliedJobIds, justApplied, pendingId: apply.isPending ? apply.variables ?? null : null }}
         isLoading={feed.isLoading}
         isError={feed.isError}
         errorMessage={feed.isError ? humanizeError(feed.error) : null}
@@ -148,7 +151,7 @@ export default function JobsScreen() {
           }}
         >
           <T variant="xs" color="faint">
-            {`${countAr(rows.length, ["فرصة واحدة مفتوحة", "فرصتان مفتوحتان", "فرص مفتوحة", "فرصة مفتوحة"])} · ${latn(rows.filter((j) => j.myApplication).length)} قدّمت عليها`}
+            {`${countAr(rows.length, ["فرصة واحدة مفتوحة", "فرصتان مفتوحتان", "فرص مفتوحة", "فرصة مفتوحة"])} · ${latn(appliedCount)} قدّمت عليها`}
           </T>
         </View>
       ) : null}
