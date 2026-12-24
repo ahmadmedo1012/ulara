@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 import { router } from "expo-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import FileText from "lucide-react-native/icons/file-text";
 import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal";
 import Star from "lucide-react-native/icons/star";
@@ -36,6 +36,14 @@ type PublishedPaper = ResearchPaper & {
 type SearchHit = { paper: PublishedPaper; matchedIn: "title" | "abstract" | "body"; snippet: string | null };
 
 const BOOKS_PAGE_SIZE = 20;
+const OFFLINE_LOAN = "لا يمكن تنفيذ العملية دون اتصال بالإنترنت. اتصل ثم أعد المحاولة.";
+const BORROW_ERROR = "تعذَّرت الاستعارة";
+const RETURN_ERROR = "تعذّر الإرجاع";
+
+function loanActionError(error: unknown, title: string) {
+  haptics.notify("error");
+  toast.error(humanizeError(error), title);
+}
 const LOAN_STATUS: Record<string, { label: string; tone: "mint" | "rose" | "grey" }> = {
   ACTIVE: { label: "نشطة", tone: "mint" },
   OVERDUE: { label: "متأخر الإرجاع", tone: "rose" },
@@ -231,8 +239,14 @@ function BooksTab() {
     queryFn: () => studentApi.loans(),
   });
 
+  // A library loan changes inventory; it must not replay on reconnect.
   const borrow = useMutation({
-    mutationFn: (bookId: string) => catalogApi.borrow(bookId),
+    networkMode: "always",
+    retry: false,
+    mutationFn: (bookId: string) => {
+      if (!onlineManager.isOnline()) throw new Error(OFFLINE_LOAN);
+      return catalogApi.borrow(bookId);
+    },
     onSuccess: (res) => {
       void qc.invalidateQueries({ queryKey: ["library"] });
       haptics.notify("success");
@@ -242,23 +256,30 @@ function BooksTab() {
         "تمّت الاستعارة",
       );
     },
-    onError: (e) => {
-      haptics.notify("error");
-      toast.error(humanizeError(e), "تعذَّرت الاستعارة");
-    },
+    onError: (e) => loanActionError(e, BORROW_ERROR),
   });
   const returnBook = useMutation({
-    mutationFn: (loanId: string) => catalogApi.returnBook(loanId),
+    networkMode: "always",
+    retry: false,
+    mutationFn: (loanId: string) => {
+      if (!onlineManager.isOnline()) throw new Error(OFFLINE_LOAN);
+      return catalogApi.returnBook(loanId);
+    },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["library"] });
       haptics.notify("success");
       toast.success("أُعيد الكتاب إلى المكتبة.", "تمّ الإرجاع");
     },
-    onError: (e) => {
-      haptics.notify("error");
-      toast.error(humanizeError(e), "تعذّر الإرجاع");
-    },
+    onError: (e) => loanActionError(e, RETURN_ERROR),
   });
+  const borrowNow = (id: string) => {
+    if (!onlineManager.isOnline()) return loanActionError(OFFLINE_LOAN, BORROW_ERROR);
+    borrow.mutate(id);
+  };
+  const returnNow = (id: string) => {
+    if (!onlineManager.isOnline()) return loanActionError(OFFLINE_LOAN, RETURN_ERROR);
+    returnBook.mutate(id);
+  };
 
   const allRows = books.items;
   const rows = useMemo(
@@ -318,7 +339,7 @@ function BooksTab() {
                 key={l.id}
                 item={l}
                 last={i === openLoans.length - 1}
-                onReturn={(id) => returnBook.mutate(id)}
+                onReturn={returnNow}
                 returningId={returnBook.isPending ? returnBook.variables : null}
               />
             ))}
@@ -336,7 +357,7 @@ function BooksTab() {
           <BookRow
             item={item}
             last={index === rows.length - 1}
-            onBorrow={borrow.mutate}
+            onBorrow={borrowNow}
             borrowingId={borrow.isPending ? borrow.variables : null}
           />
         )}
