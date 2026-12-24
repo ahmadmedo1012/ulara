@@ -62,11 +62,14 @@ const CONTRACTS_ROOT = path.join(BACKEND_ROOT, 'contracts');
 const SNAPSHOT_JSON = path.join(CONTRACTS_ROOT, 'openapi-response-snapshot.json');
 const SNAPSHOT_LOCK = path.join(CONTRACTS_ROOT, 'openapi-response-snapshot.lock.json');
 const args = process.argv.slice(2);
+const preflight = args[0] === '--preflight-snapshot';
 const releaseRevision = args[0] === '--release' ? args[1] : undefined;
-const releaseSnapshotPath = args[3];
-if (args.length && (args.length !== 4 || !releaseRevision || !/^[0-9a-f]{40}$/.test(releaseRevision)
-  || args[2] !== '--response-snapshot' || !releaseSnapshotPath)) {
-  throw new Error('usage: generate-openapi.ts [--release <40-character commit SHA> --response-snapshot <path>]');
+const releaseSnapshotPath = preflight ? args[1] : args[3];
+const validPreflight = preflight && args.length === 2 && Boolean(releaseSnapshotPath);
+const validRelease = args.length === 4 && Boolean(releaseRevision && /^[0-9a-f]{40}$/.test(releaseRevision))
+  && args[2] === '--response-snapshot' && Boolean(releaseSnapshotPath);
+if (args.length && !validPreflight && !validRelease) {
+  throw new Error('usage: generate-openapi.ts [--preflight-snapshot <path> | --release <40-character commit SHA> --response-snapshot <path>]');
 }
 const OUT_JSON = releaseRevision
   ? path.join(REPO_ROOT, 'frontend', 'dist', 'assets', `openapi-${releaseRevision}.json`)
@@ -513,6 +516,14 @@ function pascal(s: string): string {
 
 async function main(): Promise<void> {
   const { snapshot, expectedCoverage } = readResponseSnapshot();
+  if (preflight) {
+    // Input-only: check the pinned bytes and declared shapes without loading
+    // the app. The release step must still check what the compiled routes emit.
+    const missing = expectedCoverage?.filter((key) => !snapshot?.routes?.[key]?.shape) ?? [];
+    if (missing.length) throw new Error(`release OpenAPI snapshot missing pinned shapes: ${missing.join(', ')}`);
+    console.log('Release OpenAPI snapshot preflight passed');
+    return;
+  }
   // 1. Discover every router module app.ts mounts (statically) so each
   //    walked router instance can be traced back to its declaring file.
   const appSrc = readFileSync(APP_TS, 'utf8');

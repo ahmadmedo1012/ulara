@@ -26,6 +26,10 @@ if [[ ${VERCEL_ENV:-} == production || -n $release_sha ]]; then
     echo '[vercel-build] a full commit SHA is required for the release contract' >&2
     exit 1
   fi
+  # Verify local release inputs before any production migration can start.
+  env -i PATH="$PATH" NODE_ENV=production DOTENV_CONFIG_PATH=/dev/null \
+    ./node_modules/.bin/tsx backend/scripts/generate-openapi.ts \
+      --preflight-snapshot backend/contracts/openapi-response-snapshot.json
 fi
 
 if [ "${VERCEL_ENV:-}" = "production" ]; then
