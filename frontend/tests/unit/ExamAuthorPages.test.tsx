@@ -1128,6 +1128,8 @@ describe('GradeAttemptModal — verdicts → payload → finalize', () => {
     fireEvent.click(within(g1).getByRole('button', { name: 'صحيحة' }));
     fireEvent.click(within(g2).getByRole('button', { name: 'خاطئة' }));
     const submit = within(dialog).getByRole('button', { name: 'حفظ التصحيح واعتماد الدرجة' });
+    const note = within(dialog).getByRole('textbox', { name: 'ملاحظة على إجابة السؤال 1' });
+    fireEvent.change(note, { target: { value: 'ملاحظة أصلية' } });
     fireEvent.click(submit);
     // The first click's POST rides a microtask — wait for it, then prove
     // the second click cannot ride twice (loading disables the control).
@@ -1138,6 +1140,10 @@ describe('GradeAttemptModal — verdicts → payload → finalize', () => {
     // «جارٍ اعتماد الدرجة…» rides the Button's visually-hidden span.
     expect(submit).toHaveAttribute('aria-busy', 'true');
     expect(submit).toHaveTextContent('جارٍ اعتماد الدرجة…');
+    expect(within(g1).getByRole('button', { name: 'خاطئة' })).toBeDisabled();
+    expect(within(g2).getByRole('button', { name: 'صحيحة' })).toBeDisabled();
+    expect(note).toBeDisabled();
+    expect(note).toHaveValue('ملاحظة أصلية');
     fireEvent.click(submit);
     expect(postsTo('/exams/attempts/at1/grade')).toHaveLength(1);
 

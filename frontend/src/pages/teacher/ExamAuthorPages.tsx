@@ -35,7 +35,7 @@
  * (useMyPermissions) — a holder of neither sees the honest
  * PermissionDeniedState, and a pure moderator lands on the queue tab.
  */
-import { useEffect, useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -2873,6 +2873,7 @@ function PendingAnswerCard({
   verdict,
   feedback,
   invalid = false,
+  disabled,
   onVerdict,
   onFeedback,
 }: {
@@ -2881,6 +2882,7 @@ function PendingAnswerCard({
   verdict: boolean | undefined;
   feedback: string;
   invalid?: boolean;
+  disabled: boolean;
   onVerdict: (isCorrect: boolean) => void;
   onFeedback: (value: string) => void;
 }) {
@@ -2922,6 +2924,7 @@ function PendingAnswerCard({
           className={`att-toggle${verdict === true ? ' on' : ''}`}
           data-tone="success"
           aria-pressed={verdict === true}
+          disabled={disabled}
           onClick={() => onVerdict(true)}
         >
           صحيحة
@@ -2931,6 +2934,7 @@ function PendingAnswerCard({
           className={`att-toggle${verdict === false ? ' on' : ''}`}
           data-tone="danger"
           aria-pressed={verdict === false}
+          disabled={disabled}
           onClick={() => onVerdict(false)}
         >
           خاطئة
@@ -2944,6 +2948,7 @@ function PendingAnswerCard({
         placeholder="ملاحظة للطالب (اختيارية)…"
         aria-label={`ملاحظة على إجابة السؤال ${order}`}
         value={feedback}
+        disabled={disabled}
         onChange={(e) => onFeedback(e.target.value)}
       />
     </div>
@@ -2964,6 +2969,7 @@ function GradeAttemptModal({
   onClose: () => void;
 }) {
   const grade = useGradeExamAttempt();
+  const submissionInFlight = useRef(false);
   // answerId → verdict (true = correct, false = wrong; undefined = undecided).
   const [verdicts, setVerdicts] = useState<Record<string, boolean>>({});
   const [feedback, setFeedback] = useState<Record<string, string>>({});
@@ -2983,11 +2989,13 @@ function GradeAttemptModal({
   });
 
   const setVerdict = (answerId: string, isCorrect: boolean) => {
+    if (grade.isPending || submissionInFlight.current) return;
     setVerdicts((v) => ({ ...v, [answerId]: isCorrect }));
     setValidationError(false);
   };
 
   const onSubmit = async () => {
+    if (grade.isPending || submissionInFlight.current || done) return;
     // Client mirror of the backend's reconciliation: every pending
     // answer exactly once — an undecided verdict is blocked here, not
     // bounced by a 400.
@@ -2996,6 +3004,8 @@ function GradeAttemptModal({
       return;
     }
     setValidationError(false);
+    // Claim the draft before the pending render to guard a repeated submit.
+    submissionInFlight.current = true;
     try {
       const result = await grade.mutateAsync({
         attemptId: attempt.id,
@@ -3012,6 +3022,8 @@ function GradeAttemptModal({
       toast.success('اعتُمدت الدرجة النهائية للمحاولة.', { title: 'تمّ التصحيح' });
     } catch {
       /* surfaced inline from grade.isError */
+    } finally {
+      submissionInFlight.current = false;
     }
   };
 
@@ -3072,13 +3084,17 @@ function GradeAttemptModal({
                   answer={p}
                   verdict={verdicts[p.answerId]}
                   feedback={feedback[p.answerId] ?? ''}
+                  disabled={grade.isPending}
                   /* 3-d: derived from the existing validationError flag —
                      only the cards still missing a verdict light up, and
                      each clears the moment its verdict lands (the flag
                      itself is not part of the submit decision). */
                   invalid={validationError && verdicts[p.answerId] === undefined}
                   onVerdict={(isCorrect) => setVerdict(p.answerId, isCorrect)}
-                  onFeedback={(value) => setFeedback((f) => ({ ...f, [p.answerId]: value }))}
+                  onFeedback={(value) => {
+                    if (grade.isPending || submissionInFlight.current) return;
+                    setFeedback((f) => ({ ...f, [p.answerId]: value }));
+                  }}
                 />
               ))
             )}
@@ -3098,8 +3114,6 @@ function GradeAttemptModal({
               <Button variant="ghost" onClick={requestClose} disabled={grade.isPending}>
                 إلغاء
               </Button>
-              {/* Double-submit guard: isPending locks the submit AND the
-                  guarded close, so a verdict can never ride twice. */}
               <Button variant="primary" type="submit" loading={grade.isPending}>
                 {grade.isPending
                   ? 'جارٍ اعتماد الدرجة…'
