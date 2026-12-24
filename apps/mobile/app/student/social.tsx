@@ -1,7 +1,7 @@
 import { GREY_BLURHASH } from "@/lib/imagePlaceholder";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import Heart from "lucide-react-native/icons/heart";
 import Plus from "lucide-react-native/icons/plus";
@@ -22,6 +22,10 @@ import { toast } from "@/components/ui/toast";
 import { fromNow, latn } from "@/lib/format";
 import { humanizeError } from "@/lib/errors";
 import { ChipRow } from "@/features/student/more";
+
+type PostDraft = { body: string; hashtags?: string[] };
+const OFFLINE_PUBLISH = "لا يمكن نشر المنشور دون اتصال بالإنترنت. أعد المحاولة عند عودة الاتصال.";
+const OFFLINE_PUBLISH_ERROR = new Error(OFFLINE_PUBLISH);
 
 /** Reactions arrive as a counter map or a reaction rows list — read the like count honestly. */
 function likeCount(post: Post): number {
@@ -141,6 +145,7 @@ export default function SocialScreen() {
   const posts = feed.data ?? [];
 
   const [composerOpen, setComposerOpen] = useState(false);
+  const [publishOffline, setPublishOffline] = useState(false);
   /** Session-local optimistic toggles on top of the server's own truth. */
   const [optimistic, setOptimistic] = useState<Record<string, boolean>>({});
 
@@ -187,14 +192,32 @@ export default function SocialScreen() {
   };
 
   const create = useMutation({
-    mutationFn: (payload: { body: string; hashtags?: string[] }) => socialApi.createPost(payload),
+    // A Publish press cannot become a deferred post on reconnect.
+    networkMode: "always",
+    retry: false,
+    mutationFn: (payload: PostDraft) => {
+      if (!onlineManager.isOnline()) throw OFFLINE_PUBLISH_ERROR;
+      return socialApi.createPost(payload);
+    },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["posts"] });
       toast.success("تم نشر منشورك.", "تمّ النشر");
       setComposerOpen(false);
     },
-    onError: (e) => toast.error(humanizeError(e), "تعذّر نشر المنشور"),
+    onError: (e) => {
+      if (e === OFFLINE_PUBLISH_ERROR) setPublishOffline(true);
+      else toast.error(humanizeError(e), "تعذّر نشر المنشور");
+    },
   });
+  const publishNow = (payload: PostDraft) => {
+    if (create.isPending) return;
+    if (!onlineManager.isOnline()) {
+      setPublishOffline(true);
+      return;
+    }
+    setPublishOffline(false);
+    create.mutate(payload);
+  };
 
   const likeBusy = react.isPending || unreact.isPending;
 
@@ -233,13 +256,22 @@ export default function SocialScreen() {
         contentPadding={{ horizontal: 16, bottom: 96 }}
       />
 
-      <ComposeSheet open={composerOpen} onClose={() => setComposerOpen(false)} onSubmit={(payload) => create.mutate(payload)} pending={create.isPending} />
+      <ComposeSheet
+        open={composerOpen}
+        onClose={() => setComposerOpen(false)}
+        onSubmit={publishNow}
+        pending={create.isPending}
+        publishOffline={publishOffline}
+      />
 
       {/* Compose FAB — overlay on the viewport (never inside the scroller). */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="منشور جديد"
-        onPress={() => setComposerOpen(true)}
+        onPress={() => {
+          setPublishOffline(false);
+          setComposerOpen(true);
+        }}
         style={({ pressed }) => [
           {
             position: "absolute",
@@ -267,11 +299,13 @@ function ComposeSheet({
   onClose,
   onSubmit,
   pending,
+  publishOffline,
 }: {
   open: boolean;
   onClose: () => void;
-  onSubmit: (payload: { body: string; hashtags?: string[] }) => void;
+  onSubmit: (payload: PostDraft) => void;
   pending: boolean;
+  publishOffline: boolean;
 }) {
   const [body, setBody] = useState("");
   const [hashtags, setHashtags] = useState("");
@@ -320,6 +354,11 @@ function ComposeSheet({
         <T variant="xs" color="faint">
           لا تُرفع الصور من التطبيق بعد — يُعرض ما يرسله الخادم من روابط فقط.
         </T>
+        {publishOffline ? (
+          <View accessibilityRole="alert" accessibilityLiveRegion="polite">
+            <T variant="sm" weight="bold">{OFFLINE_PUBLISH}</T>
+          </View>
+        ) : null}
       </View>
     </Sheet>
   );
