@@ -8,7 +8,9 @@ for (const width of [390, 1440]) {
 
     for (const moveFocus of [false, true]) {
       test(moveFocus ? 'a retry does not take focus back after Tab' : 'keyboard Retry keeps focus in the recovered panel', async ({ page }, info) => {
-        let listRequests = 0;
+        let initialRequests = 0;
+        let retryRequests = 0;
+        let retryArmed = false;
         let release = () => {};
         const ready = new Promise<void>(resolve => { release = resolve; });
         await page.route('**/api/v1/notifications?*', async route => {
@@ -16,11 +18,14 @@ for (const width of [390, 1440]) {
           if (limit === '1') {
             await route.fulfill({ json: { data: [], meta: { unread: 0 } } });
           } else if (limit === '50') {
-            listRequests += 1;
-            if (listRequests === 1) {
+            // Vite dev runs React StrictMode: the mount request can be
+            // cancelled and reissued before the user ever reaches Retry.
+            if (!retryArmed) {
+              initialRequests += 1;
               await route.fulfill({ status: 429, json: { error: { message: 'Fixture list unavailable' } } });
               return;
             }
+            retryRequests += 1;
             await ready;
             await route.fulfill({ json: { data: [{
               id: 'notification-retry-focus', type: 'ACADEMIC', title, body: 'نص تجريبي',
@@ -46,8 +51,11 @@ for (const width of [390, 1440]) {
             await page.keyboard.press('Tab');
           }
           await expect(retry).toBeFocused();
+          expect(initialRequests).toBeGreaterThan(0);
+          expect(retryRequests).toBe(0);
+          retryArmed = true;
           await page.keyboard.press('Enter');
-          await expect.poll(() => listRequests).toBe(2);
+          await expect.poll(() => retryRequests).toBe(1);
           if (moveFocus) {
             for (let i = 0; i < 3 && !(await viewAll.evaluate(el => document.activeElement === el)); i += 1) {
               await page.keyboard.press('Tab');
@@ -58,7 +66,7 @@ for (const width of [390, 1440]) {
           const item = panel.getByRole('button', { name: new RegExp(title) });
           await expect(item).toBeVisible();
           const active = await panel.evaluate(el => ({ tag: document.activeElement?.tagName, className: document.activeElement?.className, inPanel: el.contains(document.activeElement) }));
-          console.log('NOTIFICATION_RETRY_FOCUS ' + JSON.stringify({ width, moveFocus, listRequests, active }));
+          console.log('NOTIFICATION_RETRY_FOCUS ' + JSON.stringify({ width, moveFocus, initialRequests, retryRequests, active }));
           await page.screenshot({ path: info.outputPath('after-retry.png'), animations: 'disabled' });
           if (moveFocus) {
             await expect(viewAll).toBeFocused({ timeout: 1500 });
@@ -73,7 +81,7 @@ for (const width of [390, 1440]) {
             await expect(page).toHaveURL(/\/student\/schedule$/);
             await expect(panel).toBeHidden();
           }
-          expect(listRequests).toBe(2);
+          expect(retryRequests).toBe(1);
         } finally {
           release();
         }
