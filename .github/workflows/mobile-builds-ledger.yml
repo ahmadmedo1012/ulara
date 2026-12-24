@@ -49,13 +49,21 @@ jobs:
     steps:
       - name: Resolve the run to record
         id: run
+        env:
+          COMPLETED_RUN_ID: ${{ github.event.workflow_run.id }}
+          MANUAL_RUN_ID: ${{ inputs.run_id }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_run" ]; then
-            RUN_ID="${{ github.event.workflow_run.id }}"
-          else
-            RUN_ID="${{ github.event.inputs.run_id }}"
+          set -euo pipefail
+          case "$GITHUB_EVENT_NAME" in
+            workflow_run) RUN_ID="$COMPLETED_RUN_ID" ;;
+            workflow_dispatch) RUN_ID="$MANUAL_RUN_ID" ;;
+            *) printf '%s\n' 'Unsupported event for the build ledger.' >&2; exit 1 ;;
+          esac
+          if [[ ! "$RUN_ID" =~ ^[1-9][0-9]*$ ]]; then
+            printf '%s\n' 'Build ledger run_id must be a positive decimal integer.' >&2
+            exit 1
           fi
-          echo "id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          printf 'id=%s\n' "$RUN_ID" >> "$GITHUB_OUTPUT"
 
       - name: Append the record to the rolling ledger asset
         env:
