@@ -26,7 +26,7 @@ import { EmptyState, ErrorState, PageSkeleton, ListSkeleton, CardSkeleton, Strip
 import { ChartFrame } from '../../components/charts';
 import { Icon } from '../../components/Icon';
 import { radialOptions, chartColors, useChartThemeKey } from '../../lib/chartTheme';
-import { useOwnerStats, useOwnerRealtime, useOwnerAlertsFeed, useOwnerActivity, useOwnerEducation, type OwnerAlertsFeed } from '../../hooks/useOwner';
+import { OWNER_SCHEDULED_OR_LIVE_SESSIONS_LABEL, useOwnerStats, useOwnerRealtime, useOwnerAlertsFeed, useOwnerActivity, useOwnerEducation, type OwnerAlertsFeed } from '../../hooks/useOwner';
 import { countAr, formatRelativeAr } from '../../lib/format';
 import { ROUTES } from '../../lib/routes';
 import { alertCountLabel } from '../../components/owner/alertCounts';
@@ -443,12 +443,12 @@ export function OwnerDashboardPage() {
           : alertCountLabel(alertFeed, false)}
       </span>
       {/* P-G3b — the band carries REAL status content, not a lone dot:
-          the live session count (mono, from the realtime query) and the
+          the scheduled-or-live session count (mono, from the realtime query) and the
           last recorded activity — the two facts an owner scanning the
           band actually wants (the QA finding: a near-empty strip). */}
       <span className="owner-live-meta">
         <span className="owner-live-meta-cell">
-          الجلسات النشطة <bdi className="font-mono ulara-break">{formatNum(realtimeData.activeSessions)}</bdi>
+          {OWNER_SCHEDULED_OR_LIVE_SESSIONS_LABEL} <bdi className="font-mono ulara-break">{formatNum(realtimeData.activeSessions)}</bdi>
         </span>
         <span className="owner-live-meta-cell">
           آخر نشاط <bdi className="font-mono ulara-break">{lastActivityLabel}</bdi>
@@ -492,9 +492,8 @@ export function OwnerDashboardPage() {
             hint: `${formatNum(data.students)} طالبًا · ${formatNum(data.teachers)} أستاذًا`,
           },
           {
-            label: 'الجلسات النشطة',
+            label: OWNER_SCHEDULED_OR_LIVE_SESSIONS_LABEL,
             value: <bdi>{formatNum(realtimeData.activeSessions)}</bdi>,
-            hint: 'الآن',
           },
           {
             label: 'المقرّرات الدراسية',
@@ -519,12 +518,9 @@ export function OwnerDashboardPage() {
                 a third restatement of the same count stacked three
                 boxes into ~600px. */}
             <div className="owner-health-row">
-              {/* 6A10-4: zero live sessions is a QUIET campus, not a
-                  healthy one — the dot mirrors the neighboring quiet
-                  rows (بثّ/اختبارات/طلبات AI all gate on > 0 since
-                  22-b 4-A7 P2-1); green claims actual presence. */}
-              <div className={`owner-health-dot ${realtimeData.activeSessions > 0 ? 'green' : 'neutral'}`} />
-              <span className="owner-health-label">جلسات نشطة الآن</span>
+              {/* A scheduled session is not live activity. The row below signals live broadcasts. */}
+              <div className="owner-health-dot neutral" />
+              <span className="owner-health-label">{OWNER_SCHEDULED_OR_LIVE_SESSIONS_LABEL}</span>
               <span className="owner-health-value">
                 <bdi>{formatNum(realtimeData.activeSessions)}</bdi>
               </span>

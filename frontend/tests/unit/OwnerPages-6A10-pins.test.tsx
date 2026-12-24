@@ -5,7 +5,7 @@
  * 1. The five SPEC'd 6A10 pins:
  *    - AI KPI rounding (6A10-3): 97.4→97 / 812.6→813 — the tiles carry
  *      whole numbers, never tenth-precision aggregates.
- *    - Dashboard dot gates, both directions (6A10-4): «جلسات نشطة الآن»
+ *    - Dashboard dot gates, both directions (6A10-4): «جلسات مجدولة أو مباشرة»
  *      and «سجلّات آخر 7 أيام» paint green ONLY above zero — zero is
  *      quiet/unknown, not "healthy".
  *    - Governance growth window (6A10-8): «آخر N أسابيع» computed from
@@ -171,15 +171,17 @@ describe('OwnerAiPage — KPI rounding (6A10-3)', () => {
 describe('OwnerDashboardPage — health dot gates (6A10-4)', () => {
   /** The dot rendered beside a health-list row, found by its label. */
   const dotBeside = (label: string) =>
-    screen.getByText(label).closest('.owner-health-row')!.querySelector('.owner-health-dot')!;
+    Array.from(document.querySelectorAll('.owner-health-row')).find(
+      (row) => row.querySelector('.owner-health-label')?.textContent === label,
+    )!.querySelector('.owner-health-dot')!;
 
-  it('renders «جلسات نشطة الآن» and «سجلّات آخر 7 أيام» neutral at zero (quiet, not healthy)', async () => {
+  it('renders «جلسات مجدولة أو مباشرة» and «سجلّات آخر 7 أيام» neutral at zero (quiet, not healthy)', async () => {
     FIXTURES['/owner/realtime'] = { ...REALTIME_LIVE, activeSessions: 0 };
     FIXTURES['/owner/stats'] = { ...STATS_BASE, recentAuditLogs: 0 };
     renderPage(<OwnerDashboardPage />);
     await screen.findByText('سجلّات آخر 7 أيام');
 
-    const sessionsDot = dotBeside('جلسات نشطة الآن');
+    const sessionsDot = dotBeside('جلسات مجدولة أو مباشرة');
     expect(sessionsDot).toHaveClass('neutral');
     expect(sessionsDot).not.toHaveClass('green');
     const logsDot = dotBeside('سجلّات آخر 7 أيام');
@@ -187,12 +189,13 @@ describe('OwnerDashboardPage — health dot gates (6A10-4)', () => {
     expect(logsDot).not.toHaveClass('green');
   });
 
-  it('paints both dots green only when the counts are actually above zero', async () => {
-    // BASE fixtures already carry activeSessions: 3 / recentAuditLogs: 21.
+  it.each([0, 2])('keeps scheduled-or-live neutral; the live-only dot follows %s live broadcasts', async (liveBroadcasts) => {
+    FIXTURES['/owner/realtime'] = { ...REALTIME_LIVE, liveBroadcasts };
     renderPage(<OwnerDashboardPage />);
     await screen.findByText('سجلّات آخر 7 أيام');
 
-    expect(dotBeside('جلسات نشطة الآن')).toHaveClass('green');
+    expect(dotBeside('جلسات مجدولة أو مباشرة')).toHaveClass('neutral');
+    expect(dotBeside('بثّ مباشر جارٍ')).toHaveClass(liveBroadcasts > 0 ? 'green' : 'neutral');
     expect(dotBeside('سجلّات آخر 7 أيام')).toHaveClass('green');
   });
 });
@@ -370,13 +373,13 @@ describe('OwnerRealtimePage — live region label:value (6A10-5)', () => {
      * «ملخّص النشاط الحيّ» summary table (and its «الجلسات المتّصلة»
      * vocabulary) died: every one of its four numbers repeated the
      * live strip above it twice on one screen. */
-    await screen.findByText('الجلسات النشطة');
+    await screen.findByText('جلسات مجدولة أو مباشرة');
 
     const ticks = Array.from(document.querySelectorAll('bdi.owner-value-tick'));
     expect(ticks).toHaveLength(4);
     const fmt = (n: number) => formatInt(n); // r197: the one formatter path (Western separators)
     for (const [label, value] of [
-      ['الجلسات النشطة', 1240],
+      ['جلسات مجدولة أو مباشرة', 1240],
       ['طلبات AI / دقيقة', 18],
       ['بثّ مباشر', 3],
       ['اختبارات جارية', 42],

@@ -65,7 +65,7 @@ describe('OwnerRealtimePage — one owner per metric (r299)', () => {
 
   it('renders NO summary table — the live strip is the single owner of the four metrics', async () => {
     renderPage();
-    await screen.findByText('الجلسات النشطة');
+    await screen.findByText('جلسات مجدولة أو مباشرة');
 
     // The r151b table (and its «ملخّص النشاط الحيّ» card) never renders.
     expect(screen.queryByRole('table')).toBeNull();
@@ -101,6 +101,6 @@ describe('OwnerRealtimePage — one owner per metric (r299)', () => {
     expect(document.querySelector('.grid-4 .metric')).toBeNull();
 
     release?.();
-    await screen.findByText('الجلسات النشطة');
+    await screen.findByText('جلسات مجدولة أو مباشرة');
   });
 });

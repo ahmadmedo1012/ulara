@@ -16,7 +16,7 @@ import { SheetSection, MonoLabel } from '../../components/patterns';
  * anatomy) and the local copy-pasted variants. */
 import { StatStripSkeleton } from '../../components/owner/StripSkeletons';
 import { Icon } from '../../components/Icon';
-import { useOwnerRealtime, useOwnerAlertsFeed } from '../../hooks/useOwner';
+import { OWNER_SCHEDULED_OR_LIVE_SESSIONS_LABEL, useOwnerRealtime, useOwnerAlertsFeed } from '../../hooks/useOwner';
 import { alertCountLabel } from '../../components/owner/alertCounts';
 import '../../styles/owner/operational-evidence.css';
 import { formatNum, formatTime } from '../../utils/numbers';
@@ -161,7 +161,7 @@ export function OwnerRealtimePage() {
               beside every label already says «live»; four identical
               words under four numbers were pure noise. */}
           <section role="status" aria-live="polite"><StatStrip ariaLabel="مؤشرات المراقبة الحيّة للمنصّة" cells={[
-            { label: liveLabel('الجلسات النشطة'), value: tickValue(data.activeSessions, 'الجلسات النشطة') },
+            { label: liveLabel(OWNER_SCHEDULED_OR_LIVE_SESSIONS_LABEL), value: tickValue(data.activeSessions, OWNER_SCHEDULED_OR_LIVE_SESSIONS_LABEL) },
             { label: liveLabel('طلبات AI / دقيقة'), value: tickValue(data.aiRequestsPerMin, 'طلبات AI / دقيقة') },
             { label: liveLabel('بثّ مباشر'), value: tickValue(data.liveBroadcasts, 'بثّ مباشر') },
             { label: liveLabel('اختبارات جارية'), value: tickValue(data.activeExams, 'اختبارات جارية') },

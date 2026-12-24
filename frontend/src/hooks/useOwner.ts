@@ -191,6 +191,9 @@ interface GovernanceMetrics {
 }
 
 // ── Enterprise Hooks ─────────────────────────────────────────────
+// The wire count includes both SCHEDULED and LIVE sessions, not just ongoing broadcasts.
+export const OWNER_SCHEDULED_OR_LIVE_SESSIONS_LABEL = 'جلسات مجدولة أو مباشرة';
+
 export function useOwnerRealtime() {
   return useQuery({
     queryKey: ['owner', 'realtime'],

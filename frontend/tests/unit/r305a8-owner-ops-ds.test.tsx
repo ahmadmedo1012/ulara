@@ -278,7 +278,7 @@ describe('r305-A8 — the .r305ao marker rides the owner-ops page roots', () => 
     const { container } = renderPage(<OwnerRealtimePage />);
     await screen.findByRole('heading', { level: 1, name: 'المراقبة الحيّة' }); // live band root up
     expect(rootHasMarker(container)).toBe(true);
-    await screen.findByText('الجلسات النشطة'); // live band settled
+    await screen.findByText('جلسات مجدولة أو مباشرة'); // live band settled
 
     cleanup();
     // Pending: the strip-skeleton branch (the shape-matched mirror).
