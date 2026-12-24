@@ -22,8 +22,8 @@
  *    ⌘K/Ctrl+K opens the command palette shell-wide (AppShell owns the
  *    chord — wave 21-a wiring of 4-A2 P2-8).
  */
-import { useEffect, useId, useRef, useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Search, X, ArrowLeft, Sun, Moon, CornerDownLeft, MessageSquarePlus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -126,12 +126,30 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
   const [open, setOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const previousPathname = useRef(pathname);
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
   const role = useAuthStore((s) => s.user?.role);
   const themeMode = useThemeStore((s) => s.mode);
   const resolvedTheme = resolveTheme(themeMode);
+
+  const dismissSearch = useCallback(() => {
+    setOpen(false);
+    // Reset the term so the next search starts fresh (5-B5, A4 P2-3).
+    setQuery('');
+    setDebounced('');
+  }, []);
+
+  useLayoutEffect(() => {
+    if (previousPathname.current === pathname) return;
+    previousPathname.current = pathname;
+    // The shared topbar stays mounted on Back/Forward. Drop its previous
+    // selection before the new page paints, without moving focus.
+    dismissSearch();
+    setActiveIdx(0);
+  }, [pathname, dismissSearch]);
 
   // Debounce the query
   useEffect(() => {
@@ -261,13 +279,6 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
     document.addEventListener('mousedown', onClick);
     return () => document.removeEventListener('mousedown', onClick);
   }, [open]);
-
-  const dismissSearch = () => {
-    setOpen(false);
-    // Reset the term so the next search starts fresh (5-B5, A4 P2-3).
-    setQuery('');
-    setDebounced('');
-  };
 
   const onRecoveryKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== 'Escape') return;
