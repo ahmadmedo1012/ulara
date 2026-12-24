@@ -3,7 +3,7 @@
  * the practical/practicum side of the programs (host unit or external
  * host, supervisor, period, status, evaluation summary + score).
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus, Briefcase } from 'lucide-react';
 import { PageFrame, PageHeader } from '../../components/patterns';
 import { toast } from '../../lib/toast';
@@ -17,9 +17,9 @@ import { KpiBand } from '../../components/patterns';
 import { useInstitutionScope } from '../../stores/auth.store';
 import { Icon } from '../../components/Icon';
 import {
-  useLearners, useMyCapabilities, useOrgUnitTree, usePeople, usePlacements, useInstActions } from '../../hooks/institutional/queries';
+  useActiveLearnerOptions, useMyCapabilities, useOrgUnitTree, usePeople, usePlacements, useInstActions } from '../../hooks/institutional/queries';
 import * as instApi from '../../lib/institutional/api';
-import { LEARNER_CATEGORY_LABELS, PLACEMENT_STATUS_LABELS } from '../../lib/institutional/labels';
+import { PLACEMENT_STATUS_LABELS } from '../../lib/institutional/labels';
 import type { TrainingPlacement } from '../../lib/institutional/types';
 import { flattenUnits } from '../../lib/institutional/orgUnitOptions';
 
@@ -65,14 +65,21 @@ export function InstitutionTrainingPage() {
   const placementsQuery = usePlacements({ status: status || undefined, page, limit: 20 });
   const treeQuery = useOrgUnitTree();
   const peopleQuery = usePeople({ limit: 100, status: 'ACTIVE' });
-  const learnersQuery = useLearners({ page: 1, limit: 100, status: 'ACTIVE' });
   const mutations = useInstActions(['placements'], {
     create: (i: Parameters<typeof instApi.createPlacement>[0]) => instApi.createPlacement(i),
     update: (i: { id: string; input: Parameters<typeof instApi.updatePlacement>[1] }) =>
       instApi.updatePlacement(i.id, i.input),
   });
 
-  const [open, setOpen] = useState(false);
+  const [openScope, setOpenScope] = useState<typeof scope>(null);
+  useEffect(() => setOpenScope(null), [scope]);
+  const open = canManage && scope !== null && openScope === scope;
+  const activeLearnersQuery = useActiveLearnerOptions(open);
+  const pickerPending = activeLearnersQuery.isFetching || !activeLearnersQuery.data
+    ? activeLearnersQuery.isError && !activeLearnersQuery.isFetching
+      ? <div><p role="alert">تعذّر تحميل المتعلمين النشطين.</p><button type="button" className="btn ghost sm" onClick={() => void activeLearnersQuery.refetch()}>إعادة المحاولة</button></div>
+      : <p role="status">جارٍ تحميل المتعلمين النشطين…</p>
+    : null;
   const [evaluateTarget, setEvaluateTarget] = useState<TrainingPlacement | null>(null);
   const [busy, setBusy] = useState(false);
   // InstFormDialog resets on new defaults. Capture them once per opened row,
@@ -83,19 +90,15 @@ export function InstitutionTrainingPage() {
     status: evaluateTarget.status,
   } : undefined, [evaluateTarget]);
 
-  const unitOptions = (treeQuery.data ? flattenUnits(treeQuery.data) : [])
+  const unitOptions = useMemo(() => (treeQuery.data ? flattenUnits(treeQuery.data) : [])
     .filter((u) => u.status === 'ACTIVE')
-    .map((u) => ({ value: u.id, label: u.nameAr }));
-  const supervisorOptions = (peopleQuery.data?.data ?? []).map((p) => ({ value: p.id, label: p.fullNameAr }));
-  const learnerOptions = (learnersQuery.data?.data ?? []).map((l) => ({
-    value: l.id,
-    label: `${l.fullNameAr} — ${LEARNER_CATEGORY_LABELS[l.category]} (${l.learnerNumber})`,
-  }));
+    .map((u) => ({ value: u.id, label: u.nameAr })), [treeQuery.data]);
+  const supervisorOptions = useMemo(() => (peopleQuery.data?.data ?? []).map((p) => ({ value: p.id, label: p.fullNameAr })), [peopleQuery.data]);
 
-  const fields: InstField[] = [
+  const fields = useMemo<InstField[]>(() => [
     {
       kind: 'select', name: 'learnerProfileId', label: 'الطالب/المتدرب', required: true,
-      options: learnerOptions,
+      options: activeLearnersQuery.data ?? [],
       hint: 'سجل المتعلمين العام (طلاب ومتدربون) — النشطون فقط، لأنّ إسناد التدريب لمتعلم غير نشط يرفضه الخادم.',
     },
     { kind: 'select', name: 'hostOrgUnitId', label: 'الوحدة المستضيفة (داخليًا)', options: unitOptions },
@@ -103,7 +106,7 @@ export function InstitutionTrainingPage() {
     { kind: 'select', name: 'supervisorPersonId', label: 'المشرف', options: supervisorOptions },
     { kind: 'date', name: 'startsAt', label: 'تاريخ البدء', required: true },
     { kind: 'date', name: 'endsAt', label: 'تاريخ الانتهاء' },
-  ];
+  ], [activeLearnersQuery.data, unitOptions, supervisorOptions]);
 
   const submit = async (values: InstFormValues): Promise<string | void> => {
     setBusy(true);
@@ -117,7 +120,7 @@ export function InstitutionTrainingPage() {
         endsAt: values.endsAt as string | undefined,
       });
       toast.success('خُطِّط التدريب العملي');
-      setOpen(false);
+      setOpenScope(null);
     } catch (err) {
       return serverError(err, 'تعذَّر إنشاء التدريب.');
     } finally {
@@ -185,7 +188,7 @@ export function InstitutionTrainingPage() {
         eyebrow="مساحة العمل المؤسسية"
         description="تدريبات العمل الميدانية والورشية لدى وحدات المؤسسة أو جهات خارجية. بالإشراف والتقييم وتوثيق الكفاءات."
         meta={canManage ? (
-          <button type="button" className="btn primary sm" onClick={() => setOpen(true)}>
+          <button type="button" className="btn primary sm" onClick={() => setOpenScope(scope)}>
             <Icon icon={Plus} size={16} /> تدريب جديد
           </button>
         ) : null}
@@ -242,7 +245,7 @@ export function InstitutionTrainingPage() {
       />
       </InstSection>
 
-      <InstFormDialog open={open} title="تدريب عملي جديد" fields={fields} submitLabel="تخطيط" busy={busy} onCancel={() => setOpen(false)} onSubmit={submit} />
+      <InstFormDialog open={open} title="تدريب عملي جديد" fields={fields} pendingContent={pickerPending} submitLabel="تخطيط" busy={busy} onCancel={() => setOpenScope(null)} onSubmit={submit} />
       {evaluateTarget && (
         <InstFormDialog
           open

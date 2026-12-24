@@ -18,14 +18,14 @@ import {
   InstPagedTable, InstSection, InstStates, InstSelect,
   type InstColumn, type InstField, type InstFormValues,
 } from './scaffold';
-import { useId, useRef, type KeyboardEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, type KeyboardEvent } from 'react';
 import { tripoliDayKey } from '../../lib/calendar';
 import { GraduationCap } from 'lucide-react';
 import { InstConfirm, StatusFlag } from '../../components/institutional/kit';
 import { KpiBand } from '../../components/patterns';
 import { useInstitutionScope } from '../../stores/auth.store';
 import {
-  useCredentialTypes, useCredentials, useEnrollments, useLearners, useMyCapabilities,
+  useActiveLearnerOptions, useCredentialTypes, useCredentials, useEnrollments, useLearners, useMyCapabilities,
   useOrgUnitTree, usePrograms, useInstActions } from '../../hooks/institutional/queries';
 import * as instApi from '../../lib/institutional/api';
 import {
@@ -137,14 +137,16 @@ export function InstitutionStudentsPage() {
   // The pickers' own source of truth — ACTIVE only: the backend's
   // resolveLearner gate 400s a non-ACTIVE learner on enroll/award, so a
   // picker that lists them would offer dead choices.
-  const activeLearnersQuery = useLearners({ page: 1, limit: 100, status: 'ACTIVE' });
-  const learnerOptions = (activeLearnersQuery.data?.data ?? []).map((l) => ({
-    value: l.id,
-    label: `${l.fullNameAr} — ${LEARNER_CATEGORY_LABELS[l.category]} (${l.learnerNumber})`,
-  }));
-
-  const [enrollOpen, setEnrollOpen] = useState(false);
-  const [awardOpen, setAwardOpen] = useState(false);
+  const [picker, setPicker] = useState<{ scope: typeof scope; kind: 'enroll' | 'award' } | null>(null);
+  useEffect(() => setPicker(null), [scope]);
+  const enrollOpen = canManagePrograms && scope !== null && picker?.scope === scope && picker.kind === 'enroll';
+  const awardOpen = canManageCredentials && scope !== null && picker?.scope === scope && picker.kind === 'award';
+  const activeLearnersQuery = useActiveLearnerOptions(enrollOpen || awardOpen);
+  const pickerPending = activeLearnersQuery.isFetching || !activeLearnersQuery.data
+    ? activeLearnersQuery.isError && !activeLearnersQuery.isFetching
+      ? <div><p role="alert">تعذّر تحميل المتعلمين النشطين.</p><button type="button" className="btn ghost sm" onClick={() => void activeLearnersQuery.refetch()}>إعادة المحاولة</button></div>
+      : <p role="status">جارٍ تحميل المتعلمين النشطين…</p>
+    : null;
   const [intakeOpen, setIntakeOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -198,23 +200,23 @@ export function InstitutionStudentsPage() {
     }
   };
 
-  const programOptions = (programsQuery.data?.data ?? []).map((p) => ({ value: p.id, label: `${p.code} — ${p.nameAr}` }));
-  const credentialOptions = (credentialTypesQuery.data ?? []).map((c) => ({ value: c.code, label: c.nameAr }));
+  const programOptions = useMemo(() => (programsQuery.data?.data ?? []).map((p) => ({ value: p.id, label: `${p.code} — ${p.nameAr}` })), [programsQuery.data]);
+  const credentialOptions = useMemo(() => (credentialTypesQuery.data ?? []).map((c) => ({ value: c.code, label: c.nameAr })), [credentialTypesQuery.data]);
 
-  const enrollFields: InstField[] = [
+  const enrollFields = useMemo<InstField[]>(() => [
     {
       kind: 'select', name: 'learnerProfileId', label: 'الطالب/المتدرب', required: true,
-      options: learnerOptions,
+      options: activeLearnersQuery.data ?? [],
       hint: 'سجل المتعلمين العام (طلاب ومتدربون). الحساب اختياري والمتدرب بلا كليات/أقسام.',
     },
     { kind: 'select', name: 'programId', label: 'البرنامج', required: true, options: programOptions },
     { kind: 'date', name: 'expectedCompletionAt', label: 'الإنجاز المتوقع' },
-  ];
+  ], [activeLearnersQuery.data, programOptions]);
 
-  const awardFields: InstField[] = [
+  const awardFields = useMemo<InstField[]>(() => [
     {
       kind: 'select', name: 'learnerProfileId', label: 'الطالب/المتدرب', required: true,
-      options: learnerOptions,
+      options: activeLearnersQuery.data ?? [],
     },
     {
       kind: 'select', name: 'credentialTypeCode', label: 'نوع الشهادة', required: true,
@@ -226,7 +228,7 @@ export function InstitutionStudentsPage() {
     { kind: 'date', name: 'decisionDate', label: 'تاريخ القرار' },
     { kind: 'date', name: 'conferredAt', label: 'تاريخ المنح' },
     { kind: 'text', name: 'serialNumber', label: 'الرقم التسلسلي', maxLength: 60, hint: 'إن وُجد يجب أن يكون فريدًا.' },
-  ];
+  ], [activeLearnersQuery.data, credentialOptions, programOptions]);
 
   const submitEnroll = async (values: InstFormValues): Promise<string | void> => {
     setBusy(true);
@@ -237,7 +239,7 @@ export function InstitutionStudentsPage() {
         expectedCompletionAt: values.expectedCompletionAt as string | undefined,
       });
       toast.success('سُجِّل الالتحاق بالبرنامج (مرشح)');
-      setEnrollOpen(false);
+      setPicker(null);
     } catch (err) {
       return serverError(err, 'تعذَّر التسجيل (تأكد أن الملف من ملفات مؤسستك).');
     } finally {
@@ -258,7 +260,7 @@ export function InstitutionStudentsPage() {
         serialNumber: values.serialNumber as string | undefined,
       });
       toast.success('مُنحت الشهادة');
-      setAwardOpen(false);
+      setPicker(null);
     } catch (err) {
       return serverError(err, 'تعذَّر منح الشهادة.');
     } finally {
@@ -367,12 +369,12 @@ export function InstitutionStudentsPage() {
         meta={canManagePrograms || canManageCredentials || canManagePeople ? (
           <span className="inst-actions">
             {canManagePrograms && (
-              <button type="button" className="btn ghost sm" onClick={() => setEnrollOpen(true)}>
+              <button type="button" className="btn ghost sm" onClick={() => setPicker({ scope, kind: 'enroll' })}>
                 <Icon icon={Plus} size={16} /> تسجيل بالبرنامج
               </button>
             )}
             {canManageCredentials && (
-              <button type="button" className="btn primary sm" onClick={() => setAwardOpen(true)}>
+              <button type="button" className="btn primary sm" onClick={() => setPicker({ scope, kind: 'award' })}>
                 <Icon icon={Plus} size={16} /> منح شهادة
               </button>
             )}
@@ -529,8 +531,8 @@ export function InstitutionStudentsPage() {
         </>}
       </div>
 
-      <InstFormDialog open={enrollOpen} title="تسجيل طالب/متدرب في برنامج" fields={enrollFields} submitLabel="تسجيل" busy={busy} onCancel={() => setEnrollOpen(false)} onSubmit={submitEnroll} />
-      <InstFormDialog open={awardOpen} title="منح شهادة" fields={awardFields} submitLabel="منح" busy={busy} wide onCancel={() => setAwardOpen(false)} onSubmit={submitAward} />
+      <InstFormDialog open={enrollOpen} title="تسجيل طالب/متدرب في برنامج" fields={enrollFields} pendingContent={pickerPending} submitLabel="تسجيل" busy={busy} onCancel={() => setPicker(null)} onSubmit={submitEnroll} />
+      <InstFormDialog open={awardOpen} title="منح شهادة" fields={awardFields} pendingContent={pickerPending} submitLabel="منح" busy={busy} wide onCancel={() => setPicker(null)} onSubmit={submitAward} />
       <InstFormDialog open={intakeOpen} title="متعلم جديد (سجل عام)" description="التسجيل في السجل العام. الحساب اختياري (متدرب بلا حساب منصة)، وبلا كليات/أقسام." fields={intakeFields} submitLabel="إضافة" busy={busy} wide onCancel={() => setIntakeOpen(false)} onSubmit={submitIntake} />
 
       {/* r416: the destructive-verb gate — one confirm seat for the two

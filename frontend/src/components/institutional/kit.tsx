@@ -407,7 +407,7 @@ export type InstFormValues = Record<string, string | number | boolean | undefine
  * catches the obvious before the round-trip).
  */
 export function InstFormDialog({
-  open, title, fields, submitLabel = 'حفظ', onCancel, onSubmit, busy, serverError, description, wide, onFieldChange, initialValues,
+  open, title, fields, submitLabel = 'حفظ', onCancel, onSubmit, busy, serverError, description, wide, onFieldChange, initialValues, pendingContent,
 }: {
   open: boolean;
   title: string;
@@ -426,6 +426,8 @@ export function InstFormDialog({
   onFieldChange?: (name: string, value: string | number | boolean) => void;
   /** Pre-fill values (edit flows). */
   initialValues?: InstFormValues;
+  /** Temporary load/error content in place of the fields. Cancel stays available. */
+  pendingContent?: ReactNode;
 }) {
   const initial = useMemo(() => {
     const v: InstFormValues = {};
@@ -438,27 +440,31 @@ export function InstFormDialog({
   const [values, setValues] = useState<InstFormValues>(initial);
   const [clientError, setClientError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const firstInputRef = useRef<HTMLElement | null>(null);
   // The element that owned focus before the dialog opened — restored
   // on close (the WAI-ARIA dialog contract; keyboard users land back
   // where they came from instead of the document start).
   const restoreFocusRef = useRef<HTMLElement | null>(null);
 
-  // Reset whenever the dialog (re)opens with a fresh field set.
   useEffect(() => {
     if (open) {
       restoreFocusRef.current = document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
-      setValues(initial);
-      setClientError(null);
-      // Focus the first control — keyboard users land inside the dialog.
-      const t = setTimeout(() => firstInputRef.current?.focus(), 30);
-      return () => clearTimeout(t);
+    } else {
+      const restore = restoreFocusRef.current;
+      if (restore && document.contains(restore)) restore.focus();
     }
-    const restore = restoreFocusRef.current;
-    if (restore && document.contains(restore)) restore.focus();
-    return undefined;
+  }, [open]);
+
+  // Reset whenever the dialog (re)opens with a fresh field set.
+  useEffect(() => {
+    if (!open) return undefined;
+    setValues(initial);
+    setClientError(null);
+    const t = setTimeout(() => (firstInputRef.current ?? closeButtonRef.current)?.focus(), 30);
+    return () => clearTimeout(t);
   }, [open, initial]);
 
   // Escape closes; Tab is TRAPPED inside the dialog (the platform's
@@ -518,6 +524,7 @@ export function InstFormDialog({
   };
 
   const submit = async () => {
+    if (busy || pendingContent != null) return;
     const err = validate();
     if (err) { setClientError(err); return; }
     // Strip empty strings → undefined so optional fields stay absent.
@@ -547,7 +554,7 @@ export function InstFormDialog({
       >
         <header className="inst-dialog-head">
           <h2>{title}</h2>
-          <button type="button" className="inst-dialog-close" onClick={busy ? undefined : onCancel} aria-label="إغلاق" disabled={busy}>
+          <button ref={closeButtonRef} type="button" className="inst-dialog-close" onClick={busy ? undefined : onCancel} aria-label="إغلاق" disabled={busy}>
             <Icon icon={X} size={16} />
           </button>
         </header>
@@ -556,7 +563,7 @@ export function InstFormDialog({
           className="inst-form"
           onSubmit={(e) => { e.preventDefault(); void submit(); }}
         >
-          {fields.map((f, i) => {
+          {pendingContent ?? fields.map((f, i) => {
             const common = { id: `inst-f-${f.name}` };
             if (f.kind === 'checkbox') {
               return (
@@ -629,7 +636,7 @@ export function InstFormDialog({
           )}
           <footer className="inst-dialog-actions">
             <button type="button" className="btn ghost sm" onClick={onCancel} disabled={busy}>إلغاء</button>
-            <button type="submit" className="btn primary sm" disabled={busy}>
+            <button type="submit" className="btn primary sm" disabled={busy || pendingContent != null}>
               {busy && <span className="spinner" aria-hidden="true" />}
               {submitLabel}
             </button>

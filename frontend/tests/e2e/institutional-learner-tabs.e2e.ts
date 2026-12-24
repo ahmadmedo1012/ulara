@@ -38,9 +38,13 @@ for (const width of [390, 1440]) {
       await active(2); // Physical left neighbor in RTL.
       const credentials = tabs.nth(2);
       await expect.poll(() => credentials.evaluate((button) => {
-        const tab = button.getBoundingClientRect();
+        // Check what's actually readable. The button's padded edge can
+        // straddle a fractional scroll boundary even when the label fits.
+        const text = document.createRange();
+        text.selectNodeContents(button);
+        const label = text.getBoundingClientRect();
         const rail = button.parentElement!.getBoundingClientRect();
-        return tab.left >= rail.left - 1 && tab.right <= rail.right + 1;
+        return label.width > 0 && label.left >= rail.left && label.right <= rail.right;
       })).toBe(true);
       await credentials.locator('..').screenshot({ path: testInfo.outputPath('keyboard-focus.png'), animations: 'disabled' });
       await page.keyboard.press('ArrowLeft');

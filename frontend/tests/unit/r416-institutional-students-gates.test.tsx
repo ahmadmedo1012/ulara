@@ -41,6 +41,12 @@ vi.mock('../../src/hooks/institutional/queries', () => ({
     mocks.learnersCalls.push(params);
     return { data: mocks.learners, isPending: false, isError: false, error: null, refetch: vi.fn() };
   },
+  useActiveLearnerOptions: (enabled: boolean) => ({
+    data: enabled ? mocks.learners.data.filter((row) => row.status === 'ACTIVE').map((row) => ({
+      value: row.id, label: row.fullNameAr,
+    })) : undefined,
+    isError: false, refetch: vi.fn(),
+  }),
   useEnrollments: () => ({
     data: { data: mocks.enrollments, meta: { page: 1, limit: 20, total: mocks.enrollments.length, totalPages: 1 } },
     isPending: false, isError: false, error: null, refetch: vi.fn(),
@@ -192,7 +198,11 @@ describe('r416 — the register status filter (A-D6)', () => {
 
     // The picker query stays ACTIVE-only (the backend's resolveLearner
     // gate 400s a non-ACTIVE learner on enroll/award).
-    expect(mocks.learnersCalls.some((c) => c.status === 'ACTIVE')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'تسجيل بالبرنامج' }));
+    const learnerPicker = within(await screen.findByRole('dialog')).getByLabelText(/الطالب\/المتدرب/);
+    expect(within(learnerPicker).getByRole('option', { name: 'آمنة العبيدي' })).toBeInTheDocument();
+    expect(within(learnerPicker).queryByRole('option', { name: 'سالم الطاهر' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'إلغاء' }));
 
     // Narrowing resets to page 1 and reaches the server (the hooks run
     // on every render — assert the request EXISTS, not the last push).

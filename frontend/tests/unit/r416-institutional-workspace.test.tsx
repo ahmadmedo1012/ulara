@@ -42,7 +42,10 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../../src/hooks/institutional/queries', () => ({
   useMyCapabilities: () => ({ data: { has: () => true } }),
-  useLearners: () => ({ data: mocks.learners, isPending: false, isError: false, error: null, refetch: vi.fn() }),
+  useActiveLearnerOptions: () => ({
+    data: mocks.learners.data.map((row) => ({ value: row.id, label: row.fullNameAr })),
+    isError: false, refetch: vi.fn(),
+  }),
   usePeople: () => ({ data: { data: [], meta: { page: 1, limit: 100, total: 0, totalPages: 1 } }, isPending: false, isError: false, error: null, refetch: vi.fn() }),
   useOrgUnitTree: () => ({ data: mocks.tree, isPending: false, isError: false, error: null, refetch: vi.fn() }),
   useOrgUnits: () => ({ data: { data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 1 } }, isPending: false, isError: false, error: null, refetch: vi.fn() }),

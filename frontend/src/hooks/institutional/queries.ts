@@ -17,7 +17,8 @@ import { useMemo } from 'react';
 import { useAuthStore, useInstitutionScope } from '../../stores/auth.store';
 import { withInstitutionScope } from '../../lib/queryClient';
 import * as instApi from '../../lib/institutional/api';
-import type { ID, Paged } from '../../lib/institutional/types';
+import type { ID, LearnerProfileRow, Paged } from '../../lib/institutional/types';
+import { LEARNER_CATEGORY_LABELS } from '../../lib/institutional/labels';
 
 /* ── the generic institution-scoped list hook ───────────────────── */
 
@@ -239,6 +240,60 @@ export function useAppointment(id: ID | null) {
  * legacy /admin/students platform-profiles surface). */
 export function useLearners(params: Record<string, unknown>) {
   return useInstList(['learners'], instApi.listLearners, params);
+}
+
+/** The three write pickers need all eligible learners, not the first browse page. */
+export function useActiveLearnerOptions(enabled: boolean) {
+  const scope = useInstitutionScope();
+  const scopeIsCurrent = () => scope !== null && useAuthStore.getState().currentInstitution?.id === scope;
+  return useQuery({
+    // A closed picker has no observer on the walking key, so leaving the
+    // form can cancel an unfinished traversal instead of starting more pages.
+    queryKey: withInstitutionScope(['inst', 'learners', enabled ? 'active-picker' : 'picker-idle'], scope),
+    enabled: () => enabled && scopeIsCurrent(),
+    retry: false,
+    queryFn: async ({ signal, client, queryKey }) => {
+      const assertScope = () => {
+        if (signal.aborted || !scopeIsCurrent()) {
+          void client.cancelQueries({ queryKey, exact: true });
+          throw new CancelledError({ revert: true });
+        }
+      };
+      const learners = new Map<ID, LearnerProfileRow>();
+      let first: { limit: number; total: number; totalPages: number } | undefined;
+      for (let page = 1; ; page += 1) {
+        assertScope();
+        const result = await instApi.listLearners({ status: 'ACTIVE', page, limit: 100 });
+        assertScope();
+        const meta = result?.meta;
+        if (!Array.isArray(result?.data) || !meta || meta.page !== page
+          || !Number.isSafeInteger(meta.limit) || meta.limit < 1 || meta.limit > 100
+          || !Number.isSafeInteger(meta.total) || meta.total < 0
+          || !Number.isSafeInteger(meta.totalPages) || meta.totalPages !== Math.max(1, Math.ceil(meta.total / meta.limit))
+          || meta.totalPages < page || result.data.length !== Math.min(meta.limit, meta.total - (page - 1) * meta.limit)
+          || (first && (meta.limit !== first.limit || meta.total !== first.total || meta.totalPages !== first.totalPages))) {
+          throw new Error('Invalid active learner pagination');
+        }
+        // Do not extend or truncate a walk midstream if the server changed
+        // its paging window. Retry is safer than offering a partial roster.
+        first ??= meta;
+        const priorSize = learners.size;
+        for (const row of result.data) {
+          if (!row?.id) throw new Error('Invalid learner row');
+          learners.set(row.id, row);
+        }
+        const legitimatelyEmpty = page === 1 && meta.total === 0 && result.data.length === 0;
+        if (learners.size - priorSize !== result.data.length || (learners.size === priorSize && !legitimatelyEmpty)) {
+          throw new Error('Active learner pagination did not advance');
+        }
+        if (page === first.totalPages) return [...learners.values()];
+      }
+    },
+    select: (learners) => learners.map((row) => ({
+      value: row.id,
+      label: `${row.fullNameAr} — ${LEARNER_CATEGORY_LABELS[row.category]} (${row.learnerNumber})`,
+    })),
+  });
 }
 
 /* ── councils & meetings ────────────────────────────────────────── */
