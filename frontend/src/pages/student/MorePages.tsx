@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Medal, Activity,
@@ -594,6 +594,33 @@ export function AlertsPage() {
   const feed = useNotificationsFeed();
   const markRead = useMarkNotifRead();
   const markAllRead = useMarkAllNotifsRead();
+  const logRef = useRef<HTMLElement>(null);
+  const loadOlderRef = useRef<HTMLButtonElement>(null);
+  const loadingOlder = useRef(false);
+  // Keep a verified page visible only for this recoverable older-page
+  // failure. Initial, background and auth failures keep their usual path.
+  const status = (feed.error as { response?: { status?: number } } | null)?.response?.status;
+  const nextPageUnavailable = !!feed.data && feed.isFetchNextPageError && status === 503;
+  const hardError = feed.isError && !nextPageUnavailable;
+  const showOlderError = nextPageUnavailable && !feed.isFetchingNextPage;
+
+  const loadOlder = async () => {
+    if (feed.isFetching || loadingOlder.current) return;
+    loadingOlder.current = true;
+    const button = loadOlderRef.current;
+    const hadFocus = document.activeElement === button;
+    try {
+      const result = await feed.fetchNextPage({ cancelRefetch: false });
+      // On the last page the footer goes away. Do not leave its keyboard
+      // focus on the document, or steal focus from another control.
+      if (result.isSuccess && !result.hasNextPage && hadFocus
+        && (document.activeElement === button || document.activeElement === document.body)) {
+        logRef.current?.focus({ preventScroll: true });
+      }
+    } finally {
+      loadingOlder.current = false;
+    }
+  };
 
   const items = feed.data?.pages.flatMap((p) => p.data) ?? [];
   /* Server truth: the unread badge reads the LAST page's meta.unread —
@@ -660,19 +687,19 @@ export function AlertsPage() {
         items={[
           {
             label: 'إشعارات في السجلّ',
-            value: feed.isPending ? 0 : feed.isError ? '—' : total,
+            value: feed.isPending ? 0 : hardError ? '—' : total,
             empty: feed.isPending,
           },
           {
             /* r405 W1 voice: «من الخادم» was engineering speak — the
                student reads the count, not its transport. */
             label: 'غير مقروءة',
-            value: feed.isPending ? 0 : feed.isError ? '—' : unreadCount,
+            value: feed.isPending ? 0 : hardError ? '—' : unreadCount,
             empty: feed.isPending,
           },
           {
             label: 'مقروءة',
-            value: feed.isPending ? 0 : feed.isError ? '—' : total - unreadCount,
+            value: feed.isPending ? 0 : hardError ? '—' : total - unreadCount,
             empty: feed.isPending,
           },
         ]}
@@ -704,7 +731,7 @@ export function AlertsPage() {
           (القائمة أولًا) واللاصق المشترك يصنّف الكتلة. هذا المقطع محايد
           الدور: نفس المكوّن يخدم /admin/alerts و /teacher/alerts
           و /quality/notifications و /owner/notifications. */}
-      <section className="r305p-alerts" aria-label="سجل الإشعارات">
+      <section ref={logRef} tabIndex={-1} className="r305p-alerts" aria-label="سجل الإشعارات">
         {/* R359 — the log's framed sheet (role-neutral — this section
             serves every role's alerts route): [01] NOTIFICATION LOG,
             the server's honest total on the head rule's aside slot
@@ -712,7 +739,7 @@ export function AlertsPage() {
             by its own suites and keeps its seat inside the frame. */}
         <SheetSection
           title="آخر الإشعارات"
-          aside={!feed.isPending && !feed.isError && total > 0 ? (
+          aside={!feed.isPending && !hardError && total > 0 ? (
             <BarCount
               n={total}
               srLabel={countAr(total, ['إشعار واحد', 'إشعاران', 'إشعارات', 'إشعاراً'])}
@@ -732,7 +759,7 @@ export function AlertsPage() {
               </div>
             ))}
           </div>
-        ) : feed.isError ? (
+        ) : hardError ? (
           <ErrorState error={feed.error} onRetry={() => feed.refetch()} />
         ) : items.length === 0 ? (
           /* R359: the reserved-but-empty region — the hairline
@@ -818,13 +845,17 @@ export function AlertsPage() {
                     آخر <bdi>{formatNum(items.length)}</bdi> من <bdi>{formatNum(total)}</bdi>
                   </p>
                 )}
+                <div className={showOlderError ? 'form-feedback fail' : 'sr-only'} role="status">
+                  {showOlderError ? 'تعذّر تحميل الإشعارات الأقدم.' : ''}
+                </div>
                 <button
+                  ref={loadOlderRef}
                   type="button"
                   className="btn ghost sm"
-                  onClick={() => void feed.fetchNextPage()}
-                  disabled={feed.isFetchingNextPage}
+                  onClick={() => void loadOlder()}
+                  aria-disabled={feed.isFetching || undefined}
                 >
-                  {feed.isFetchingNextPage ? 'جارٍ التحميل…' : 'عرض المزيد'}
+                  {feed.isFetchingNextPage ? 'جارٍ التحميل…' : showOlderError ? 'إعادة المحاولة' : 'عرض المزيد'}
                 </button>
               </div>
             )}

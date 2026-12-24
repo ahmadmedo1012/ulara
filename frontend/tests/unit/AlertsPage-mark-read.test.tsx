@@ -43,11 +43,13 @@ const mocks = vi.hoisted(() => ({
     data: undefined as { pages: FeedPage[] } | undefined,
     isPending: false,
     isError: false,
-    error: null,
+    error: null as unknown,
+    isFetchNextPageError: false,
+    isFetching: false,
     refetch: vi.fn(),
     hasNextPage: false,
     isFetchingNextPage: false,
-    fetchNextPage: vi.fn(),
+    fetchNextPage: vi.fn().mockResolvedValue({ isSuccess: true, hasNextPage: true }),
   },
   markRead: { mutate: vi.fn(), isPending: false, variables: undefined as string | undefined },
   markAllRead: { mutate: vi.fn(), isPending: false },
@@ -95,6 +97,7 @@ function renderPage() {
 
 afterEach(() => {
   cleanup();
+  Object.assign(mocks.feed, { error: null, isError: false, isFetchNextPageError: false, isFetching: false });
   vi.clearAllMocks();
 });
 
@@ -298,5 +301,46 @@ describe('AlertsPage — honest pagination (r157, F8)', () => {
     const n1Row = screen.getByRole('button', { name: 'تعليم «محاضرة غداً في القاعة B2» كمقروء' });
     expect(n1Row).toBeEnabled();
     expect(n1Row.textContent).not.toContain('جارٍ');
+  });
+});
+
+
+describe('AlertsPage — failures that must stay on the full error path', () => {
+  const fullError = (status: number, older: boolean, hadData: boolean) => {
+    Object.assign(mocks.feed, {
+      data: hadData ? { pages: [feedPage([notifFixture()], { total: 35, totalPages: 2, unread: 3 })] } : undefined,
+      hasNextPage: hadData,
+      isError: true,
+      isFetchNextPageError: older,
+      error: { response: { status } },
+    });
+  };
+
+  it('retries initial failure via the regular feed refetch', () => {
+    fullError(503, false, false);
+    renderPage();
+    expect(screen.getByRole('alert')).toBeVisible();
+    expect(screen.queryByText('تعذّر تحميل الإشعارات الأقدم.')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'إعادة المحاولة' }));
+    expect(mocks.feed.refetch).toHaveBeenCalledTimes(1);
+    expect(mocks.feed.fetchNextPage).not.toHaveBeenCalled();
+  });
+
+  it('does not qualify a background refetch failure as an older-page failure', () => {
+    fullError(503, false, true);
+    renderPage();
+    expect(screen.getByRole('alert')).toBeVisible();
+    expect(screen.queryByText(notifFixture().title as string)).toBeNull();
+    expect(screen.queryByText('تعذّر تحميل الإشعارات الأقدم.')).toBeNull();
+  });
+
+  it.each([401, 403])('does not retain notices after HTTP %s on an older page', (status) => {
+    fullError(status, true, true);
+    renderPage();
+    expect(screen.queryByText(notifFixture().title as string)).toBeNull();
+    expect(screen.queryByText('تعذّر تحميل الإشعارات الأقدم.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'عرض المزيد' })).toBeNull();
+    if (status === 403) expect(screen.queryByRole('button', { name: 'إعادة المحاولة' })).toBeNull();
+    else expect(screen.getByRole('alert')).toBeVisible();
   });
 });
