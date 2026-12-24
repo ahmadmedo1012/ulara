@@ -6,9 +6,9 @@
  * viewport 390×844, colorScheme dark, and asserts the RM contract:
  *
  *   1. AMBIENT ANIMATIONS SETTLE — document.getAnimations() sampled
- *      twice, 300 ms apart: any animation whose identity (name|target
- *      key) persists across both samples is an infinite/ambient loop
- *      still running under RM → finding (the raw-ladder RM kill —
+ *      twice, 300 ms apart: an animation whose identity (name|target
+ *      key) persists and is still running at the second sample produces
+ *      a finding (the raw-ladder RM kill —
  *      tokens.css `--t-*: 0ms` — must silence every loop). One-shot
  *      entrances that finish between the samples are honest settles.
  *   2. THE LANDING RENDERS COMPLETE — the reveal belt's RM contract:
@@ -239,7 +239,8 @@ async function runRoute(browser: Browser, route: string): Promise<RouteRec> {
   const second = await page.evaluate(ANIMATIONS_SRC) as { count: number; items: AnimDesc[] };
   rec.animationsSecond = second.count;
   const firstKeys = new Set(first.items.map((a) => a.key));
-  rec.persistentAnimations = second.items.filter((a) => firstKeys.has(a.key));
+  // Blink also keeps paused and fill-held animations in getAnimations().
+  rec.persistentAnimations = second.items.filter((a) => a.playState === 'running' && firstKeys.has(a.key));
   if (rec.persistentAnimations.length > 0) {
     rec.findings.push({
       route, detector: 'AMBIENT_ANIMATION', severity: 'P1', gate: true,
