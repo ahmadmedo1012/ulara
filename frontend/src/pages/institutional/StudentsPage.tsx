@@ -23,17 +23,18 @@ import { tripoliDayKey } from '../../lib/calendar';
 import { GraduationCap } from 'lucide-react';
 import { InstConfirm, StatusFlag } from '../../components/institutional/kit';
 import { KpiBand } from '../../components/patterns';
-import { useInstitutionScope } from '../../stores/auth.store';
+import { useAuthStore, useInstitutionScope } from '../../stores/auth.store';
 import {
   useActiveLearnerOptions, useCredentialTypes, useCredentials, useEnrollments, useLearners, useMyCapabilities,
-  useOrgUnitTree, usePrograms, useInstActions } from '../../hooks/institutional/queries';
+  useOrgUnitTree, useStudentProgramOptions, useInstActions } from '../../hooks/institutional/queries';
 import * as instApi from '../../lib/institutional/api';
 import {
   CREDENTIAL_STATUS_LABELS, ENROLLMENT_STATUS_LABELS, LEARNER_CATEGORY_LABELS,
   LEARNER_STATUS_LABELS, ORG_UNIT_TYPE_LABELS,
 } from '../../lib/institutional/labels';
-import type { AwardedCredential, LearnerProfileRow, ProgramEnrollment } from '../../lib/institutional/types';
+import type { AwardedCredential, LearnerProfileRow, Program, ProgramEnrollment } from '../../lib/institutional/types';
 import { flattenUnits } from '../../lib/institutional/orgUnitOptions';
+import { TablePaginationFooter } from '../admin/TablePaginationFooter';
 
 /** Enrollment transitions (contract §7 — server-enforced). */
 const ENROLLMENT_TRANSITIONS: Record<string, string[]> = {
@@ -63,7 +64,10 @@ const LEARNER_UNIT: [string, string, string, string] = ['متعلم واحد', '
 const ENROLL_UNIT: [string, string, string, string] = ['تسجيل واحد', 'تسجيلان', 'تسجيلات', 'تسجيل'];
 const CRED_UNIT: [string, string, string, string] = ['شهادة واحدة', 'شهادتان', 'شهادات', 'شهادة'];
 
-
+const PROGRAM_UNIT: [string, string, string, string] = ['برنامج واحد', 'برنامجان', 'برامج', 'برنامج'];
+const PROGRAM_SEARCH: InstField = { kind: 'search', name: 'programSearch', label: 'البحث عن برنامج', placeholder: 'ابحث بالاسم أو الرمز…', maxLength: 120 };
+type ProgramWindow = { page: number; q: string; previousMeta?: { total: number; totalPages: number } };
+const FIRST_PROGRAM_PAGE: ProgramWindow = { page: 1, q: '' };
 
 export function InstitutionStudentsPage() {
   const caps = useMyCapabilities();
@@ -118,7 +122,6 @@ export function InstitutionStudentsPage() {
 
   const enrollmentsQuery = useEnrollments({ status: tab === 'enrollments' ? status || undefined : undefined, page, limit: 20 });
   const credentialsQuery = useCredentials({ page: credPage, limit: 20 });
-  const programsQuery = usePrograms({ limit: 100 });
   const credentialTypesQuery = useCredentialTypes();
 
   const enrollmentMutations = useInstActions(['enrollments'], {
@@ -138,10 +141,64 @@ export function InstitutionStudentsPage() {
   // resolveLearner gate 400s a non-ACTIVE learner on enroll/award, so a
   // picker that lists them would offer dead choices.
   const [picker, setPicker] = useState<{ scope: typeof scope; kind: 'enroll' | 'award' } | null>(null);
-  useEffect(() => setPicker(null), [scope]);
   const enrollOpen = canManagePrograms && scope !== null && picker?.scope === scope && picker.kind === 'enroll';
   const awardOpen = canManageCredentials && scope !== null && picker?.scope === scope && picker.kind === 'award';
   const activeLearnersQuery = useActiveLearnerOptions(enrollOpen || awardOpen);
+  const [programSearch, setProgramSearch] = useState('');
+  const [programWindow, setProgramWindow] = useState(FIRST_PROGRAM_PAGE);
+  const [heldProgram, setHeldProgram] = useState<Program>();
+  const programOpen = enrollOpen || awardOpen;
+  const programQuery = useStudentProgramOptions(programWindow.page, programWindow.q, programOpen);
+  const programDebouncing = programSearch !== programWindow.q;
+  const programPending = programDebouncing || programQuery.isPending || programQuery.isPlaceholderData;
+  const programMatches = programPending || programQuery.isError ? [] : programQuery.data?.data ?? [];
+  const programChoices = heldProgram && !programMatches.some((program) => program.id === heldProgram.id)
+    ? [heldProgram, ...programMatches] : programMatches;
+  const programMeta = programDebouncing ? undefined :
+    (programQuery.isPlaceholderData ? undefined : programQuery.data?.meta) ?? programWindow.previousMeta;
+
+  useEffect(() => {
+    if (!programOpen || !programDebouncing) return;
+    const timer = window.setTimeout(() => setProgramWindow({ q: programSearch, page: 1 }), 250);
+    return () => window.clearTimeout(timer);
+  }, [programOpen, programDebouncing, programSearch]);
+
+  const closePicker = () => {
+    setPicker(null);
+    setProgramSearch('');
+    setProgramWindow(FIRST_PROGRAM_PAGE);
+    setHeldProgram(undefined);
+  };
+  useEffect(closePicker, [scope]);
+
+  const programOverrides = { programId: {
+    options: programChoices.map((program) => ({ value: program.id, label: `${program.code} — ${program.nameAr}` })),
+    status: <>
+      {programPending && <p className="inst-hint" role="status">جارٍ تحميل قائمة البرامج…</p>}
+      {!programPending && programQuery.isError && (
+        <div className="inst-filters" role="alert">
+          <p className="inst-hint">تعذَّر تحميل قائمة البرامج.</p>
+          <button type="button" className="btn ghost sm" onClick={() => void programQuery.refetch({ cancelRefetch: false })}>إعادة المحاولة</button>
+        </div>
+      )}
+      {!programPending && !programQuery.isError && programMatches.length === 0 && <p className="inst-hint" role="status">لا برامج في نتائج البحث.</p>}
+      {programMeta && programMeta.totalPages > 1 && (
+        <TablePaginationFooter
+          page={programWindow.page} totalPages={programMeta.totalPages} total={programMeta.total} unit={PROGRAM_UNIT}
+          onPage={(page) => setProgramWindow({ ...programWindow, page, previousMeta: programMeta })}
+        />
+      )}
+    </>,
+  } };
+
+  const changePickerField = (name: string, value: string | number | boolean) => {
+    if (name === 'programSearch') setProgramSearch(String(value).trim());
+    if (name === 'programId') setHeldProgram(programChoices.find((program) => program.id === value));
+  };
+  const validPickerSelection = (values: InstFormValues) => (
+    scope !== null && useAuthStore.getState().currentInstitution?.id === scope &&
+    values.programId === heldProgram?.id
+  );
   const pickerPending = activeLearnersQuery.isFetching || !activeLearnersQuery.data
     ? activeLearnersQuery.isError && !activeLearnersQuery.isFetching
       ? <div><p role="alert">تعذّر تحميل المتعلمين النشطين.</p><button type="button" className="btn ghost sm" onClick={() => void activeLearnersQuery.refetch()}>إعادة المحاولة</button></div>
@@ -200,7 +257,6 @@ export function InstitutionStudentsPage() {
     }
   };
 
-  const programOptions = useMemo(() => (programsQuery.data?.data ?? []).map((p) => ({ value: p.id, label: `${p.code} — ${p.nameAr}` })), [programsQuery.data]);
   const credentialOptions = useMemo(() => (credentialTypesQuery.data ?? []).map((c) => ({ value: c.code, label: c.nameAr })), [credentialTypesQuery.data]);
 
   const enrollFields = useMemo<InstField[]>(() => [
@@ -209,9 +265,10 @@ export function InstitutionStudentsPage() {
       options: activeLearnersQuery.data ?? [],
       hint: 'سجل المتعلمين العام (طلاب ومتدربون). الحساب اختياري والمتدرب بلا كليات/أقسام.',
     },
-    { kind: 'select', name: 'programId', label: 'البرنامج', required: true, options: programOptions },
+    PROGRAM_SEARCH,
+    { kind: 'select', name: 'programId', label: 'البرنامج', required: true, options: [] },
     { kind: 'date', name: 'expectedCompletionAt', label: 'الإنجاز المتوقع' },
-  ], [activeLearnersQuery.data, programOptions]);
+  ], [activeLearnersQuery.data]);
 
   const awardFields = useMemo<InstField[]>(() => [
     {
@@ -223,14 +280,16 @@ export function InstitutionStudentsPage() {
       options: credentialOptions,
       hint: 'الأنواع القانونية من دليل الخدمة (قانون 21/2023 م5 وقانون 9/2026).',
     },
-    { kind: 'select', name: 'programId', label: 'البرنامج', options: programOptions },
+    PROGRAM_SEARCH,
+    { kind: 'select', name: 'programId', label: 'البرنامج', options: [] },
     { kind: 'text', name: 'decisionNumber', label: 'رقم قرار المنح', maxLength: 80 },
     { kind: 'date', name: 'decisionDate', label: 'تاريخ القرار' },
     { kind: 'date', name: 'conferredAt', label: 'تاريخ المنح' },
     { kind: 'text', name: 'serialNumber', label: 'الرقم التسلسلي', maxLength: 60, hint: 'إن وُجد يجب أن يكون فريدًا.' },
-  ], [activeLearnersQuery.data, credentialOptions, programOptions]);
+  ], [activeLearnersQuery.data, credentialOptions]);
 
   const submitEnroll = async (values: InstFormValues): Promise<string | void> => {
+    if (!validPickerSelection(values)) return 'تحقق من البرنامج والمؤسسة الحالية.';
     setBusy(true);
     try {
       await enrollmentMutations.create({
@@ -239,7 +298,7 @@ export function InstitutionStudentsPage() {
         expectedCompletionAt: values.expectedCompletionAt as string | undefined,
       });
       toast.success('سُجِّل الالتحاق بالبرنامج (مرشح)');
-      setPicker(null);
+      closePicker();
     } catch (err) {
       return serverError(err, 'تعذَّر التسجيل (تأكد أن الملف من ملفات مؤسستك).');
     } finally {
@@ -248,6 +307,7 @@ export function InstitutionStudentsPage() {
   };
 
   const submitAward = async (values: InstFormValues): Promise<string | void> => {
+    if (!validPickerSelection(values)) return 'تحقق من البرنامج والمؤسسة الحالية.';
     setBusy(true);
     try {
       await credentialMutations.award({
@@ -260,7 +320,7 @@ export function InstitutionStudentsPage() {
         serialNumber: values.serialNumber as string | undefined,
       });
       toast.success('مُنحت الشهادة');
-      setPicker(null);
+      closePicker();
     } catch (err) {
       return serverError(err, 'تعذَّر منح الشهادة.');
     } finally {
@@ -531,8 +591,8 @@ export function InstitutionStudentsPage() {
         </>}
       </div>
 
-      <InstFormDialog open={enrollOpen} title="تسجيل طالب/متدرب في برنامج" fields={enrollFields} pendingContent={pickerPending} submitLabel="تسجيل" busy={busy} onCancel={() => setPicker(null)} onSubmit={submitEnroll} />
-      <InstFormDialog open={awardOpen} title="منح شهادة" fields={awardFields} pendingContent={pickerPending} submitLabel="منح" busy={busy} wide onCancel={() => setPicker(null)} onSubmit={submitAward} />
+      <InstFormDialog open={enrollOpen} title="تسجيل طالب/متدرب في برنامج" fields={enrollFields} pendingContent={pickerPending} submitLabel="تسجيل" busy={busy} selectOverrides={programOverrides} onFieldChange={changePickerField} onCancel={closePicker} onSubmit={submitEnroll} />
+      <InstFormDialog open={awardOpen} title="منح شهادة" fields={awardFields} pendingContent={pickerPending} submitLabel="منح" busy={busy} wide selectOverrides={programOverrides} onFieldChange={changePickerField} onCancel={closePicker} onSubmit={submitAward} />
       <InstFormDialog open={intakeOpen} title="متعلم جديد (سجل عام)" description="التسجيل في السجل العام. الحساب اختياري (متدرب بلا حساب منصة)، وبلا كليات/أقسام." fields={intakeFields} submitLabel="إضافة" busy={busy} wide onCancel={() => setIntakeOpen(false)} onSubmit={submitIntake} />
 
       {/* r416: the destructive-verb gate — one confirm seat for the two

@@ -339,6 +339,13 @@ export function useEquipmentProgramOptions(page: number, search: string, open: b
   }, { enabled: open, checkScopeOnRefetch: true });
 }
 
+/** Students' enrollment and credential dialogs intentionally retain the unfiltered program catalog. */
+export function useStudentProgramOptions(page: number, search: string, open: boolean) {
+  return useInstList(['programs', 'student-options'], instApi.listPrograms, {
+    page, limit: 100, q: search || undefined,
+  }, { enabled: open, checkScopeOnRefetch: true });
+}
+
 export function useProgram(id: ID | null) {
   return useInstItem(['programs', 'detail', id], () => instApi.getProgram(id!), id !== null);
 }

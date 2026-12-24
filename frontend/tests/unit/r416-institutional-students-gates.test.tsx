@@ -55,7 +55,7 @@ vi.mock('../../src/hooks/institutional/queries', () => ({
     data: { data: mocks.credentials, meta: { page: 1, limit: 20, total: mocks.credentials.length, totalPages: 1 } },
     isPending: false, isError: false, error: null, refetch: vi.fn(),
   }),
-  usePrograms: () => ({ data: { data: [], meta: { page: 1, limit: 100, total: 0, totalPages: 1 } }, isPending: false, isError: false, error: null, refetch: vi.fn() }),
+  useStudentProgramOptions: () => ({ data: { data: [], meta: { page: 1, limit: 100, total: 0, totalPages: 1 } }, isPending: false, isError: false, error: null, refetch: vi.fn() }),
   useCredentialTypes: () => ({ data: [], isPending: false, isError: false, error: null, refetch: vi.fn() }),
   useOrgUnitTree: () => ({ data: [], isPending: false, isError: false, error: null, refetch: vi.fn() }),
   useInstActions: (family: string[]) => ({
