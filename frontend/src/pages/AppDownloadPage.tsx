@@ -6,6 +6,7 @@ import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import { Em, PageHead } from '../components/landing/r369/pages/sections';
 import AppFlowDemo from '../components/landing/world/AppFlowDemo';
 import { StickyToc } from './public-kit/kit';
+import { usePublicFragmentHistory } from '../hooks/usePublicFragmentHistory';
 /* r420 P5 · the download action repeated in the phone thumb zone. */
 import { StickyCta } from './public-kit/StickyCta';
 import '../styles/public/public-editorial.css';
@@ -93,6 +94,9 @@ export function AppDownloadPage() {
     description:
       'تنزيل تطبيق أُلارا لأندرويد مباشرة، حالة iOS، خطوات التثبيت، وقنوات التحديث.',
   });
+
+  // Keep Back/Forward on this sheet's own contents headings.
+  usePublicFragmentHistory(true, '.p369-main .app-sheet h2.lg-bar[id]');
 
   // The live floor — the same status the app's version gate reads (M0.7).
   const [status, setStatus] = useState<StatusShape | null>(null);
