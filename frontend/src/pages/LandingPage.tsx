@@ -85,7 +85,13 @@ export default function LandingPage() {
     if (redirectHome || !window.location.hash) return undefined;
     let raf = 0;
     let tries = 0;
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    let id: string;
+    try {
+      id = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      // A malformed pasted fragment is not a reason to replace the homepage.
+      return undefined;
+    }
     const land = () => {
       const el = id ? document.getElementById(id) : null;
       if (el) {
