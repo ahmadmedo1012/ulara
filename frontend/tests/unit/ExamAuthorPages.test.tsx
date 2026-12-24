@@ -673,6 +673,44 @@ describe('CreateQuestionModal — validation before the wire', () => {
 /* ── 5. Template builder ──────────────────────────────────────── */
 
 describe('TemplateBuilderModal — picker sum + payload', () => {
+  it.each([
+    ['نوع الاختبار', 'FINAL'],
+    ['درجة النجاح (%)', '70'],
+    ['النطاق', 'faculty'],
+    ['يغلق في (اختياري)', '2026-06-02T11:00'],
+  ])('guards a draft with only %s changed', async (label, value) => {
+    renderAt('/teacher/exams');
+    fireEvent.click(await screen.findByRole('button', { name: 'قالب اختبار جديد' }));
+    const form = within(screen.getByRole('dialog', { name: 'قالب اختبار جديد' }));
+    const input = form.getByLabelText(label);
+    const initial = (input as HTMLInputElement | HTMLSelectElement).value;
+    fireEvent.change(input, { target: { value } });
+    expect(input).toHaveValue(label === 'درجة النجاح (%)' ? Number(value) : value);
+    fireEvent.click(form.getByRole('button', { name: 'إلغاء' }));
+    const guard = within(await screen.findByRole('dialog', { name: 'تعديلات غير محفوظة' }));
+    fireEvent.click(guard.getByRole('button', { name: 'متابعة التحرير' }));
+    fireEvent.change(input, { target: { value: initial } });
+    fireEvent.click(form.getByRole('button', { name: 'إلغاء' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(postsTo('/exams/templates')).toHaveLength(0);
+  });
+
+  it('guards the shuffle toggle and clears the warning when toggled back', async () => {
+    renderAt('/teacher/exams');
+    fireEvent.click(await screen.findByRole('button', { name: 'قالب اختبار جديد' }));
+    const form = within(screen.getByRole('dialog', { name: 'قالب اختبار جديد' }));
+    const shuffle = form.getByRole('switch', { name: 'ترتيب عشوائي للأسئلة' });
+    expect(shuffle).toBeChecked();
+    fireEvent.click(shuffle);
+    expect(shuffle).not.toBeChecked();
+    fireEvent.click(form.getByRole('button', { name: 'إلغاء' }));
+    const guard = within(await screen.findByRole('dialog', { name: 'تعديلات غير محفوظة' }));
+    fireEvent.click(guard.getByRole('button', { name: 'متابعة التحرير' }));
+    fireEvent.click(shuffle);
+    fireEvent.click(form.getByRole('button', { name: 'إلغاء' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('sums the picked questions live and ships questionIds with the scope', async () => {
     renderAt('/teacher/exams');
     fireEvent.click(await screen.findByRole('button', { name: 'قالب اختبار جديد' }));

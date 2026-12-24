@@ -520,6 +520,22 @@ export interface TemplateDraftState {
   questionIds: ReadonlySet<string>;
 }
 
+// Keep the initial values and the discard check on the same defaults.
+const NEW_TEMPLATE_FIELDS: Omit<TemplateDraftState, 'questionIds'> = {
+  title: '',
+  kind: 'QUIZ',
+  description: '',
+  durationMin: '45',
+  passingScore: '50',
+  randomized: true,
+  scope: 'offering',
+  offeringId: '',
+  facultyId: '',
+  openAt: '',
+  closeAt: '',
+};
+const NEW_TEMPLATE_FIELD_KEYS = Object.keys(NEW_TEMPLATE_FIELDS) as Array<keyof typeof NEW_TEMPLATE_FIELDS>;
+
 export type TemplateDraftErrors = Partial<
   Record<'title' | 'scope' | 'durationMin' | 'passingScore' | 'questionIds' | 'window', string>
 >;
@@ -1589,27 +1605,18 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
    * always 403 at the backend). */
   const faculties = useFaculties(useCurrentInstitutionSlug());
 
-  const [draft, setDraft] = useState<TemplateDraftState>({
-    title: '',
-    kind: 'QUIZ',
-    description: '',
-    durationMin: '45',
-    passingScore: '50',
-    randomized: true,
-    scope: 'offering',
-    offeringId: '',
-    facultyId: '',
-    openAt: '',
-    closeAt: '',
+  const [draft, setDraft] = useState<TemplateDraftState>(() => ({
+    ...NEW_TEMPLATE_FIELDS,
     questionIds: new Set<string>(),
-  });
+  }));
   const [errors, setErrors] = useState<TemplateDraftErrors>({});
   const [done, setDone] = useState(false);
 
   const patch = (p: Partial<TemplateDraftState>) => setDraft((d) => ({ ...d, ...p }));
 
+  const dirty = draft.questionIds.size > 0 || NEW_TEMPLATE_FIELD_KEYS.some((field) => draft[field] !== NEW_TEMPLATE_FIELDS[field]);
   const { requestClose, escapeLocked, guard } = useDiscardGuard({
-    dirty: !done && (draft.title !== '' || draft.description !== '' || draft.questionIds.size > 0),
+    dirty: !done && dirty,
     pending: create.isPending,
     onClose,
   });
