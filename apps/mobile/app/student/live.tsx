@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Linking } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { onlineManager, useMutation, useQuery } from "@tanstack/react-query";
@@ -24,12 +24,18 @@ import { PushFrame } from "@/features/student/components";
 const JOIN_WINDOW_MS = 10 * 60 * 1000;
 const OFFLINE_JOIN = "لا يمكن الانضمام دون اتصال بالإنترنت.";
 
-function joinHint(s: LiveSession): string {
-  const scheduled = new Date(s.scheduledAt).getTime();
-  const opensAt = scheduled - JOIN_WINDOW_MS;
-  const now = Date.now();
+function joinOpensAt(s: LiveSession): number {
+  return new Date(s.scheduledAt).getTime() - JOIN_WINDOW_MS;
+}
+
+function canShowJoin(s: LiveSession, now: number): boolean {
+  return s.status === "LIVE" || (s.status === "SCHEDULED" && now >= joinOpensAt(s));
+}
+
+function joinHint(s: LiveSession, now: number): string {
+  const opensAt = joinOpensAt(s);
   if (s.status === "LIVE") return "على الهواء الآن — انضمّ قبل انتهاء الجلسة.";
-  if (now >= opensAt) return "باب الانضمام مفتوح — يبدأ البث عند الموعد.";
+  if (canShowJoin(s, now)) return "باب الانضمام مفتوح — يبدأ البث عند الموعد.";
   const waitMs = opensAt - now;
   if (waitMs <= 60 * 60 * 1000) return `يفتح الانضمام بعد ${fmtClock(waitMs / 1000)} (قبل الموعد بـ10 دقائق).`;
   return `يفتح الانضمام ${dateTime(new Date(opensAt).toISOString())} (قبل الموعد بـ10 دقائق).`;
@@ -61,13 +67,27 @@ export default function LiveScreen() {
   const upcoming = list.filter((s) => s.status === "SCHEDULED");
   const ended = list.filter((s) => s.status === "ENDED" || s.status === "CANCELLED").slice(0, 8);
 
+  const [now, setNow] = useState(Date.now);
+  const nextOpen = upcoming.reduce((next, s) => {
+    const opensAt = joinOpensAt(s);
+    return opensAt > now ? Math.min(next, opensAt) : next;
+  }, Infinity);
+  useEffect(() => {
+    if (!Number.isFinite(nextOpen)) return;
+    // Re-render at the next boundary even when the feed is unchanged.
+    const delay = Math.min(2_147_483_647, Math.max(0, nextOpen - Date.now()));
+    const timer = setTimeout(() => setNow(Date.now()), delay);
+    return () => clearTimeout(timer);
+  }, [nextOpen, now]);
+
   // A new focus visit must not inherit a pending join from an older visit.
   const focusedVisit = useRef<symbol | null>(null);
   useFocusEffect(useCallback(() => {
     const visit = Symbol();
     focusedVisit.current = visit;
+    setNow(Date.now());
     return () => { if (focusedVisit.current === visit) focusedVisit.current = null; };
-  }, []));
+  }, [setNow]));
 
   const join = useMutation({
     // A Join is an immediate action, never an attendance write queued for later.
@@ -124,7 +144,8 @@ export default function LiveScreen() {
             sessions={live}
             emptyLabel="لا بثّ مباشرة الآن"
             emptyNote="لا توجد جلسات نشطة لمقرراتك في هذه اللحظة؛ راجع الجلسات القادمة أدناه."
-            onJoin={live.length > 0 ? onJoin : undefined}
+            now={now}
+            onJoin={onJoin}
             joinPending={join.isPending ? join.variables?.id ?? null : null}
           />
           <SessionSection
@@ -132,9 +153,12 @@ export default function LiveScreen() {
             sessions={upcoming}
             emptyLabel="لا توجد جلسات مجدولة"
             emptyNote="سيظهر هنا أي بثّ يجدوله أساتذتك."
+            now={now}
+            onJoin={onJoin}
+            joinPending={join.isPending ? join.variables?.id ?? null : null}
           />
           {ended.length > 0 ? (
-            <SessionSection title="جلسات منتهية" sessions={ended} emptyLabel="" emptyNote="" />
+            <SessionSection title="جلسات منتهية" sessions={ended} emptyLabel="" emptyNote="" now={now} />
           ) : null}
         </View>
       )}
@@ -150,6 +174,7 @@ function SessionSection({
   sessions,
   emptyLabel,
   emptyNote,
+  now,
   onJoin,
   joinPending,
 }: {
@@ -157,6 +182,7 @@ function SessionSection({
   sessions: LiveSession[];
   emptyLabel: string;
   emptyNote: string;
+  now: number;
   onJoin?: (id: string) => void;
   joinPending?: string | null;
 }) {
@@ -175,6 +201,7 @@ function SessionSection({
           {sessions.map((s, i) => {
             const status = LIVE_STATUS[s.status] ?? { label: "حالة غير معروفة", tone: "grey" as const };
             const course = s.offering?.course;
+            const joinable = canShowJoin(s, now);
             return (
               <LedgerRow key={s.id} last={i === sessions.length - 1} accessibilityLabel={`جلسة: ${s.title}`}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6], flexWrap: "wrap" }}>
@@ -192,11 +219,11 @@ function SessionSection({
                 </T>
                 {s.status === "LIVE" || s.status === "SCHEDULED" ? (
                   <T variant="xs" color="muted">
-                    {joinHint(s)}
+                    {joinHint(s, now)}
                   </T>
                 ) : null}
                 <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8], alignSelf: "flex-start" }}>
-                  {s.status === "LIVE" && onJoin ? (
+                  {joinable && onJoin ? (
                     <Button
                       label={joinPending === s.id ? "جارٍ الانضمام…" : "انضمام"}
                       kind="primary"
@@ -219,7 +246,7 @@ function SessionSection({
                     />
                   ) : null}
                 </View>
-                {s.status === "LIVE" && s.joinUrl ? (
+                {joinable && onJoin && s.joinUrl ? (
                   <T variant="xs" color="faint">
                     تُفتح الغرفة عبر متصفح خارجي (Jitsi) — الحضور يُسجَّل تلقائياً.
                   </T>
