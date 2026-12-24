@@ -430,7 +430,8 @@ const ENROLLMENT_RECORD_COUNT = 'عدد سجلات التسجيل';
 const STUDENT_COUNT = 'عدد الطلاب';
 
 export function QualityDashboardPage() {
-  const facultyScoped = useAuthStore((state) => Boolean(state.user?.scopeFacultyId));
+  // Quality aggregates are scoped to the institution in the auth session.
+  const institutionName = useAuthStore((state) => state.currentInstitution?.name.trim());
   const ov = useOverview();
   const eg = useEngagement();
   const al = useQualityAlerts();
@@ -453,7 +454,7 @@ export function QualityDashboardPage() {
       title="لوحة الجودة"
       icon={BadgeCheck}
       meta={<>
-        {facultyScoped && <span>نطاق الكلّيّة المعيّن · </span>}
+        <span>على مستوى المؤسسة{institutionName && <>: <bdi>{institutionName}</bdi></>} · </span>
         {formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}
       </>}
       /* r299 (E item 1): the sector's own read-only cue — the former

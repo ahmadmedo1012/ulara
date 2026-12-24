@@ -135,6 +135,13 @@ describe('QualityDashboardPage — real payload, no fabricated KPIs', () => {
     expect(screen.queryByText('جاهزية المنصة')).toBeNull();
   });
 
+  it('describes institution-wide scope without inventing a name if none is available', async () => {
+    renderPage(<QualityDashboardPage />);
+
+    expect(await screen.findByText('على مستوى المؤسسة ·')).toBeInTheDocument();
+    expect(screen.queryByText(/نطاق الكلّيّة المعيّن/)).toBeNull();
+  });
+
   it('renders real /quality/alerts rows and links to the full page', async () => {
     renderPage(<QualityDashboardPage />);
 
