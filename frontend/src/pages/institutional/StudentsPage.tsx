@@ -18,6 +18,7 @@ import {
   InstPagedTable, InstSection, InstStates, InstSelect,
   type InstColumn, type InstField, type InstFormValues,
 } from './scaffold';
+import { useId, useRef, type KeyboardEvent } from 'react';
 import { tripoliDayKey } from '../../lib/calendar';
 import { GraduationCap } from 'lucide-react';
 import { InstConfirm, StatusFlag } from '../../components/institutional/kit';
@@ -51,6 +52,13 @@ const ENROLLMENT_TRANSITIONS: Record<string, string[]> = {
  * progression and keeps its one-click flow. */
 const ENROLLMENT_CONFIRM_NEXT = new Set(['WITHDRAWN', 'SUSPENDED']);
 
+const STUDENT_TABS = [
+  { id: 'register', label: 'السجل العام للمتعلمين' },
+  { id: 'enrollments', label: 'التسجيل بالبرامج' },
+  { id: 'credentials', label: 'الشهادات الممنوحة' },
+] as const;
+type StudentTab = typeof STUDENT_TABS[number]['id'];
+
 const LEARNER_UNIT: [string, string, string, string] = ['متعلم واحد', 'متعلمان', 'متعلمون', 'متعلم'];
 const ENROLL_UNIT: [string, string, string, string] = ['تسجيل واحد', 'تسجيلان', 'تسجيلات', 'تسجيل'];
 const CRED_UNIT: [string, string, string, string] = ['شهادة واحدة', 'شهادتان', 'شهادات', 'شهادة'];
@@ -65,7 +73,9 @@ export function InstitutionStudentsPage() {
   const canManagePeople = caps.data?.has('PEOPLE_MANAGE') ?? false;
   const scope = useInstitutionScope();
 
-  const [tab, setTab] = useState<'register' | 'enrollments' | 'credentials'>('enrollments');
+  const [tab, setTab] = useState<StudentTab>('enrollments');
+  const tabsId = useId();
+  const tabRefs = useRef<Partial<Record<StudentTab, HTMLButtonElement | null>>>({});
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   /* r416: the register's own status filter — the "general register"
@@ -86,6 +96,25 @@ export function InstitutionStudentsPage() {
     | { kind: 'advance-enrollment'; target: ProgramEnrollment; next: string }
     | null
   >(null);
+
+  const selectTab = (next: StudentTab) => {
+    setTab(next);
+    if (next === 'enrollments') setPage(1);
+  };
+  const moveTabFocus = (event: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const count = STUDENT_TABS.length;
+    const right = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1;
+    const nextIndex = event.key === 'ArrowLeft' ? (i + count - right) % count
+      : event.key === 'ArrowRight' ? (i + count + right) % count
+        : event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : -1;
+    const next = STUDENT_TABS[nextIndex];
+    if (!next) return;
+    event.preventDefault();
+    selectTab(next.id);
+    const target = tabRefs.current[next.id];
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
 
   const enrollmentsQuery = useEnrollments({ status: tab === 'enrollments' ? status || undefined : undefined, page, limit: 20 });
   const credentialsQuery = useCredentials({ page: credPage, limit: 20 });
@@ -389,19 +418,27 @@ export function InstitutionStudentsPage() {
       )}
 
       <div className="inst-tabs" role="tablist" aria-label="أقسام الطلاب والمتعلمين">
-        <button type="button" role="tab" aria-selected={tab === 'register'} className="inst-tab" onClick={() => setTab('register')}>
-          السجل العام للمتعلمين
-        </button>
-                <button type="button" role="tab" aria-selected={tab === 'enrollments'} className="inst-tab" onClick={() => { setTab('enrollments'); setPage(1); }}>
-          التسجيل بالبرامج
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'credentials'} className="inst-tab" onClick={() => setTab('credentials')}>
-          الشهادات الممنوحة
-        </button>
+        {STUDENT_TABS.map(({ id, label }, index) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            className="inst-tab"
+            id={`${tabsId}-tab-${id}`}
+            aria-controls={`${tabsId}-panel-${id}`}
+            aria-selected={tab === id}
+            tabIndex={tab === id ? 0 : -1}
+            ref={(element) => { tabRefs.current[id] = element; }}
+            onClick={() => selectTab(id)}
+            onKeyDown={(event) => moveTabFocus(event, index)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
-      {tab === 'register' ? (
-        <>
+      <div role="tabpanel" id={`${tabsId}-panel-register`} aria-labelledby={`${tabsId}-tab-register`} hidden={tab !== 'register'}>
+        {tab === 'register' && <>
           {/* r416: the register's status filter — the "general register"
               hardcoded ACTIVE and hid every other lifecycle state. */}
           <InstFilters>
@@ -424,9 +461,10 @@ export function InstitutionStudentsPage() {
             empty={null}
           />
           </InstSection>
-        </>
-      ) : tab === 'enrollments' ? (
-        <>
+        </>}
+      </div>
+      <div role="tabpanel" id={`${tabsId}-panel-enrollments`} aria-labelledby={`${tabsId}-tab-enrollments`} hidden={tab !== 'enrollments'}>
+        {tab === 'enrollments' && <>
           <InstFilters>
             <InstSelect
               ariaLabel="تصفية بحالة التسجيل"
@@ -446,9 +484,10 @@ export function InstitutionStudentsPage() {
             onPage={setPage}
           />
           </InstSection>
-        </>
-      ) : (
-        <>
+        </>}
+      </div>
+      <div role="tabpanel" id={`${tabsId}-panel-credentials`} aria-labelledby={`${tabsId}-tab-credentials`} hidden={tab !== 'credentials'} tabIndex={0}>
+        {tab === 'credentials' && <>
           {/* credential-type catalog: rendered from the API only */}
           <InstSection
             index="01"
@@ -487,8 +526,8 @@ export function InstitutionStudentsPage() {
             onPage={setCredPage}
           />
           </InstSection>
-        </>
-      )}
+        </>}
+      </div>
 
       <InstFormDialog open={enrollOpen} title="تسجيل طالب/متدرب في برنامج" fields={enrollFields} submitLabel="تسجيل" busy={busy} onCancel={() => setEnrollOpen(false)} onSubmit={submitEnroll} />
       <InstFormDialog open={awardOpen} title="منح شهادة" fields={awardFields} submitLabel="منح" busy={busy} wide onCancel={() => setAwardOpen(false)} onSubmit={submitAward} />
