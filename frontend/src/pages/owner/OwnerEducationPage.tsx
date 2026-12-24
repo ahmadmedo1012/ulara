@@ -96,7 +96,8 @@ export function OwnerEducationPage() {
       ...base,
       scales: {
         ...base.scales,
-        y: { ...base.scales!.y, min: 0, max: 100 },
+        // RTL reverses horizontal value axes, not this vertical percentage scale.
+        y: { ...base.scales!.y, min: 0, max: 100, reverse: false },
       },
     };
   }, [themeKey, reducedMotion]);
