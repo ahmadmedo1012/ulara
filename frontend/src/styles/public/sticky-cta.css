@@ -56,6 +56,12 @@
     font-size: var(--fs-body, 1rem);
   }
 
+  /* Give native Tab scrolling the bar height plus room for the focus ring.
+     The extra inset is only needed while a keyboard focus indicator is up. */
+  :root:has(body.has-sticky-cta :focus-visible) {
+    scroll-padding-block-end: calc(61px + 2 * var(--sp-3) + env(safe-area-inset-bottom, 0px));
+  }
+
   body.has-sticky-cta {
     padding-block-end: calc(76px + env(safe-area-inset-bottom, 0px));
   }
