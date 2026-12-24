@@ -2549,6 +2549,11 @@ export function AssignmentsPage() {
     [pendingQ.data],
   );
 
+  const currentTarget = gradeTarget && pending.find((row) => row.submissionId === gradeTarget.submissionId);
+  const updatedTarget = gradeTarget && currentTarget && !sameGradeReview(gradeTarget, currentTarget)
+    ? currentTarget
+    : null;
+
   /* The next row after the one on screen — computed from the same
    * pending list, skipping the submission being graded. After a save
    * the queue refetch (the modal's post-save invalidation drops the
@@ -2718,6 +2723,8 @@ export function AssignmentsPage() {
           key={gradeTarget.submissionId}
           target={gradeTarget}
           nextTarget={nextTarget}
+          updatedTarget={updatedTarget}
+          onReviewUpdate={setGradeTarget}
           onClose={() => setGradeTarget(null)}
           onNext={() => nextTarget && setGradeTarget(nextTarget)}
         />
@@ -2768,6 +2775,18 @@ function queueToPending(rows: PendingSubmissionRow[]): GradeTarget[] {
     textAnswer: r.textAnswer,
     fileUrl: r.fileUrl,
   }));
+}
+
+// Compare the review data supplied by the existing queue, not just its submission ID.
+function sameGradeReview(open: GradeTarget, current: GradeTarget) {
+  return open.submittedAt === current.submittedAt
+    && open.textAnswer === current.textAnswer
+    && open.fileUrl === current.fileUrl
+    && open.late === current.late
+    && open.maxScore === current.maxScore
+    && open.assignmentTitle === current.assignmentTitle
+    && open.courseCode === current.courseCode
+    && open.studentName === current.studentName;
 }
 
 /* ─── Pending submissions awaiting grading ───────────────── */
@@ -2983,6 +3002,8 @@ function SubmissionFileLink({ fileUrl, assignmentTitle }: { fileUrl: string; ass
 function GradeSubmissionModal({
   target,
   nextTarget,
+  updatedTarget,
+  onReviewUpdate,
   onClose,
   onNext,
 }: {
@@ -2990,6 +3011,8 @@ function GradeSubmissionModal({
   /** The next pending submission after this one — powers «تقييم التالي»
    *  (A7 P2-2): 30 submissions ≈ 30 saves, not 30 × save+close+hunt. */
   nextTarget: GradeTarget | null;
+  updatedTarget: GradeTarget | null;
+  onReviewUpdate: (target: GradeTarget) => void;
   onClose: () => void;
   onNext: () => void;
 }) {
@@ -2999,6 +3022,30 @@ function GradeSubmissionModal({
   const [feedback, setFeedback] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [reviewRequired, setReviewRequired] = useState(false);
+  // This modal is keyed by submission ID. Record divergence before commit:
+  // a later capped/pending-only response may omit the row, but that does not
+  // make the open answer current again. Only an explicit re-review clears it.
+  if (updatedTarget && !reviewRequired) setReviewRequired(true);
+  const answerRef = useRef<HTMLDivElement>(null);
+  const contextRef = useRef<HTMLDivElement>(null);
+  const focusUpdatedAnswer = useRef(false);
+  useEffect(() => {
+    if (!focusUpdatedAnswer.current) return;
+    focusUpdatedAnswer.current = false;
+    (answerRef.current ?? contextRef.current)?.focus();
+  }, [target]);
+
+  const reviewUpdate = () => {
+    if (!updatedTarget || grade.isPending) return;
+    setScore('');
+    setFeedback('');
+    setValidationError(null);
+    grade.reset();
+    focusUpdatedAnswer.current = true;
+    setReviewRequired(false);
+    onReviewUpdate(updatedTarget);
+  };
   /* «تقييم التالي» grabs focus when the done state renders — after a
    * save the teacher's Enter key walks straight into the next
    * submission (the whole queue is gradeable without the mouse).
@@ -3021,6 +3068,7 @@ function GradeSubmissionModal({
   });
 
   const onSubmit = async () => {
+    if (reviewRequired || grade.isPending) return;
     const value = Number(score);
     if (score.trim() === '' || Number.isNaN(value)) {
       setValidationError('أدخل درجة صحيحة.');
@@ -3077,18 +3125,30 @@ function GradeSubmissionModal({
         noValidate
       >
         <div className="modal-body">
-          <div className="text-sm font-semibold" style={{ color: 'var(--text)' }}>{target.assignmentTitle}</div>
+          <div ref={contextRef} tabIndex={-1} className="text-sm font-semibold" style={{ color: 'var(--text)' }}>{target.assignmentTitle}</div>
           <div className="text-xs text-subtle" style={{ marginBottom: 'var(--sp-4)' }} title={formatDateTimeAr(target.submittedAt)}>
             {target.studentName}
             {target.courseCode ? <> · <bdi>{target.courseCode}</bdi></> : null} · وصل {formatRelativeArShort(target.submittedAt)}
           </div>
+
+          {!done && reviewRequired && (
+            <div className="form-feedback fail" role="alert">
+              <Icon icon={AlertTriangle} size={16} />
+              <span className="flex-1">
+                تغيّر هذا التسليم أثناء مراجعته.{' '}
+                {updatedTarget
+                  ? 'اعرض الإجابة المحدّثة قبل حفظ الدرجة. سيُمسح ما أدخلته من درجة وملاحظات غير محفوظة عند فتحها.'
+                  : 'الإجابة المحدّثة غير متاحة في قائمة الانتظار الآن. أغلق هذه النافذة وحدّث الصفحة، ثم افتح التسليم مجددًا إذا ظهر في القائمة.'}
+              </span>
+            </div>
+          )}
 
           {/* A7 P1-2 — the answer the teacher is grading. Carried by the
               queue row (see GradeTarget); a submission always has at
               least one of textAnswer/fileUrl server-side, so an absent
               pair means a legacy payload, not an empty answer. */}
           {(target.textAnswer != null && target.textAnswer !== '') || target.fileUrl != null ? (
-            <div className="grade-answer">
+            <div ref={answerRef} tabIndex={-1} className="grade-answer">
               <div className="grade-answer-head">
                 <Icon icon={FileText} size={16} />
                 <span>إجابة الطالب</span>
@@ -3129,7 +3189,7 @@ function GradeSubmissionModal({
                   inputMode="decimal"
                   value={score}
                   onChange={(e) => setScore(e.target.value)}
-                  disabled={grade.isPending}
+                  disabled={grade.isPending || reviewRequired}
                 />
               </FormField>
 
@@ -3140,7 +3200,7 @@ function GradeSubmissionModal({
                   placeholder="اكتب ملاحظاتك على الإجابة…"
                   value={feedback}
                   onChange={(e) => setFeedback(e.target.value)}
-                  disabled={grade.isPending}
+                  disabled={grade.isPending || reviewRequired}
                   maxLength={2000}
                   style={{ resize: 'vertical', fontFamily: 'inherit' }}
                 />
@@ -3164,7 +3224,11 @@ function GradeSubmissionModal({
                 <Icon icon={Send} size={16} /> تقييم التالي
               </button>
             )
-          ) : (
+          ) : updatedTarget ? (
+            <button type="button" className="btn primary hr-cta" onClick={(e) => { e.preventDefault(); reviewUpdate(); }} disabled={grade.isPending}>
+              عرض الإجابة المحدّثة
+            </button>
+          ) : reviewRequired ? null : (
             <button
               type="submit"
               /* R305 DS: the dialog's ONE ember-flavored primary. */
