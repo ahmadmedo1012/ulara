@@ -18,7 +18,7 @@ on:
       - 'scripts/audit/**'
       - '.github/workflows/web-quality.yml'
   push:
-    branches: [main, 'r378/**']
+    branches: [main, 'r378/**', 'wip/cycle-wave*']
     paths:
       - 'frontend/**'
       - 'shared/design-tokens.json'
