@@ -405,7 +405,7 @@ export function useEquipment(params: Record<string, unknown>) {
 }
 
 export function useWorkOrders(params: Record<string, unknown>) {
-  return useInstList(['work-orders'], instApi.listWorkOrders, params);
+  return useInstList(['work-orders'], instApi.listWorkOrders, params, { checkScopeOnRefetch: true });
 }
 
 export function useReservations(params: Record<string, unknown>) {
@@ -413,7 +413,7 @@ export function useReservations(params: Record<string, unknown>) {
 }
 
 export function useSafetyIncidents(params: Record<string, unknown>) {
-  return useInstList(['safety-incidents'], instApi.listSafetyIncidents, params);
+  return useInstList(['safety-incidents'], instApi.listSafetyIncidents, params, { checkScopeOnRefetch: true });
 }
 
 

@@ -283,8 +283,6 @@ export function InstitutionFacilityDetailPage() {
 
   const facilityQuery = useFacility(id ?? null);
   const equipmentQuery = useEquipment({ facilityId: id ?? undefined, limit: 50 });
-  const workOrdersQuery = useWorkOrders({ facilityId: id ?? undefined, limit: 50 });
-  const incidentsQuery = useSafetyIncidents({ facilityId: id ?? undefined, limit: 20 });
   // Programs for the equipment↔program linkage (the PR handoff's
   // documented follow-up: TVET equipment serves specific programs).
   const programsQuery = usePrograms({ page: 1, limit: 100, status: 'ACTIVE' });
@@ -362,8 +360,6 @@ export function InstitutionFacilityDetailPage() {
    * slice then client-filtered, so an older order/incident for this
    * facility vanished whenever newer OTHER-facility records filled the
    * slice (a silent «لا أوامر صيانة مسجلة» while real orders existed). */
-  const workOrders = workOrdersQuery.data?.data ?? [];
-  const incidents = incidentsQuery.data?.data ?? [];
 
   const woFields: InstField[] = [
     { kind: 'text', name: 'titleAr', label: 'عنوان أمر العمل', required: true, maxLength: 160 },
@@ -527,36 +523,12 @@ export function InstitutionFacilityDetailPage() {
               </InstStates>
             </InstSection>
 
-            <InstSection
-              title="أوامر الصيانة"
-              description="الصيانة الوقائية والتصحيحية وتفتيش السلامة والتركيب."
-              actions={canManage ? (
-                <button type="button" className="btn ghost sm" onClick={() => setWoOpen(true)}>
-                  <Icon icon={Plus} size={16} /> أمر عمل
-                </button>
-              ) : null}
-            >
-              <InstStates
-                isLoading={workOrdersQuery.isLoading}
-                error={workOrdersQuery.error}
-                isEmpty={workOrders.length === 0}
-                empty={<p className="inst-section-desc ulara-break">لا أوامر صيانة مسجلة لهذه المنشأة.</p>}
-                onRetry={() => { void workOrdersQuery.refetch({ cancelRefetch: false }); }}
-              >
-                <DetailList
-                  items={workOrders.map((w) => ({
-                    label: w.titleAr,
-                    value: (
-                      <span className="inst-actions">
-                        <EnumChip value={w.status} labels={WORK_ORDER_STATUS_LABELS} />
-                        <span className="inst-tree-kind ulara-break">{WORK_ORDER_KIND_LABELS[w.kind]}</span>
-                        {w.scheduledDate && <span className="inst-tree-kind ulara-break">{formatDate(w.scheduledDate)}</span>}
-                      </span>
-                    ),
-                  }))}
-                />
-              </InstStates>
-            </InstSection>
+            <FacilityMaintenanceLedger
+              key={JSON.stringify([scope, facility.id, 'maintenance'])}
+              facilityId={facility.id}
+              canManage={canManage}
+              onCreate={() => setWoOpen(true)}
+            />
 
             <FacilityReservationLedger
               key={JSON.stringify([scope, facility.id])}
@@ -567,35 +539,12 @@ export function InstitutionFacilityDetailPage() {
               onDecision={advanceReservation}
             />
 
-            <InstSection
-              title="سجلات السلامة والحوادث"
-              actions={canManage ? (
-                <button type="button" className="btn ghost sm" onClick={() => setIncidentOpen(true)}>
-                  <Icon icon={Plus} size={16} /> تسجيل حدث
-                </button>
-              ) : null}
-            >
-              <InstStates
-                isLoading={incidentsQuery.isLoading}
-                error={incidentsQuery.error}
-                isEmpty={incidents.length === 0}
-                empty={<p className="inst-section-desc ulara-break">لا سجلات سلامة لهذه المنشأة.</p>}
-                onRetry={() => { void incidentsQuery.refetch({ cancelRefetch: false }); }}
-              >
-                <DetailList
-                  items={incidents.map((i) => ({
-                    label: i.titleAr,
-                    value: (
-                      <span className="inst-actions">
-                        <span className="inst-tree-kind ulara-break">{INCIDENT_KIND_LABELS[i.kind]}</span>
-                        {i.severity && <EnumChip value={i.severity} labels={INCIDENT_SEVERITY_LABELS} />}
-                        <span className="inst-tree-kind ulara-break">{formatDate(i.occurredAt)}</span>
-                      </span>
-                    ),
-                  }))}
-                />
-              </InstStates>
-            </InstSection>
+            <FacilitySafetyLedger
+              key={JSON.stringify([scope, facility.id, 'safety'])}
+              facilityId={facility.id}
+              canManage={canManage}
+              onCreate={() => setIncidentOpen(true)}
+            />
           </>
         )}
       </InstStates>
@@ -672,6 +621,106 @@ function FacilityReservationLedger({ facilityId, canManage, busy, onRequest, onD
           totalPages={meta.totalPages}
           total={meta.total}
           unit={RES_UNIT}
+          onPage={(next) => setWindow({ page: next, previousMeta: meta })}
+        />
+      )}
+    </InstSection>
+  );
+}
+
+interface FacilityHistoryProps { facilityId: string; canManage: boolean; onCreate: () => void }
+interface HistoryWindow { page: number; previousMeta?: { totalPages: number; total: number } }
+const ORDER_UNIT: [string, string, string, string] = ['أمر واحد', 'أمران', 'أوامر', 'أمرًا'];
+const INCIDENT_UNIT: [string, string, string, string] = ['سجل واحد', 'سجلان', 'سجلات', 'سجلًا'];
+
+function FacilityMaintenanceLedger({ facilityId, canManage, onCreate }: FacilityHistoryProps) {
+  const [{ page, previousMeta }, setWindow] = useState<HistoryWindow>({ page: 1 });
+  const workOrdersQuery = useWorkOrders({ facilityId, page, limit: 50 });
+  const workOrders = workOrdersQuery.data?.data ?? [];
+  const meta = (workOrdersQuery.isPlaceholderData ? undefined : workOrdersQuery.data?.meta) ?? previousMeta;
+  return (
+    <InstSection
+      title="أوامر الصيانة"
+      description="الصيانة الوقائية والتصحيحية وتفتيش السلامة والتركيب."
+      actions={canManage ? (
+        <button type="button" className="btn ghost sm" onClick={onCreate}>
+          <Icon icon={Plus} size={16} /> أمر عمل
+        </button>
+      ) : null}
+    >
+      <InstStates
+        isLoading={workOrdersQuery.isLoading || workOrdersQuery.isPlaceholderData}
+        error={workOrdersQuery.error}
+        isEmpty={workOrders.length === 0}
+        empty={<p className="inst-section-desc ulara-break">لا أوامر صيانة مسجلة لهذه المنشأة.</p>}
+        onRetry={() => { void workOrdersQuery.refetch({ cancelRefetch: false }); }}
+      >
+        <DetailList
+          items={workOrders.map((w) => ({
+            label: w.titleAr,
+            value: (
+              <span className="inst-actions">
+                <EnumChip value={w.status} labels={WORK_ORDER_STATUS_LABELS} />
+                <span className="inst-tree-kind ulara-break">{WORK_ORDER_KIND_LABELS[w.kind]}</span>
+                {w.scheduledDate && <span className="inst-tree-kind ulara-break">{formatDate(w.scheduledDate)}</span>}
+              </span>
+            ),
+          }))}
+        />
+      </InstStates>
+      {meta && meta.totalPages > 1 && (
+        <TablePaginationFooter
+          page={page}
+          totalPages={meta.totalPages}
+          total={meta.total}
+          unit={ORDER_UNIT}
+          onPage={(next) => setWindow({ page: next, previousMeta: meta })}
+        />
+      )}
+    </InstSection>
+  );
+}
+
+function FacilitySafetyLedger({ facilityId, canManage, onCreate }: FacilityHistoryProps) {
+  const [{ page, previousMeta }, setWindow] = useState<HistoryWindow>({ page: 1 });
+  const incidentsQuery = useSafetyIncidents({ facilityId, page, limit: 20 });
+  const incidents = incidentsQuery.data?.data ?? [];
+  const meta = (incidentsQuery.isPlaceholderData ? undefined : incidentsQuery.data?.meta) ?? previousMeta;
+  return (
+    <InstSection
+      title="سجلات السلامة والحوادث"
+      actions={canManage ? (
+        <button type="button" className="btn ghost sm" onClick={onCreate}>
+          <Icon icon={Plus} size={16} /> تسجيل حدث
+        </button>
+      ) : null}
+    >
+      <InstStates
+        isLoading={incidentsQuery.isLoading || incidentsQuery.isPlaceholderData}
+        error={incidentsQuery.error}
+        isEmpty={incidents.length === 0}
+        empty={<p className="inst-section-desc ulara-break">لا سجلات سلامة لهذه المنشأة.</p>}
+        onRetry={() => { void incidentsQuery.refetch({ cancelRefetch: false }); }}
+      >
+        <DetailList
+          items={incidents.map((i) => ({
+            label: i.titleAr,
+            value: (
+              <span className="inst-actions">
+                <span className="inst-tree-kind ulara-break">{INCIDENT_KIND_LABELS[i.kind]}</span>
+                {i.severity && <EnumChip value={i.severity} labels={INCIDENT_SEVERITY_LABELS} />}
+                <span className="inst-tree-kind ulara-break">{formatDate(i.occurredAt)}</span>
+              </span>
+            ),
+          }))}
+        />
+      </InstStates>
+      {meta && meta.totalPages > 1 && (
+        <TablePaginationFooter
+          page={page}
+          totalPages={meta.totalPages}
+          total={meta.total}
+          unit={INCIDENT_UNIT}
           onPage={(next) => setWindow({ page: next, previousMeta: meta })}
         />
       )}
