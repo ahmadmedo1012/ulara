@@ -10,7 +10,7 @@ import { View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { teacherApi } from "@/api/teacher";
-import { pickPdf, uploadRawPdf, validatePdf } from "@/api/pdf";
+import { effectivePdfMaxMiB, pickPdf, uploadRawPdf, validatePdf } from "@/api/pdf";
 import type { File } from "expo-file-system";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { latn, sizeLabel, fromNow } from "@/lib/format";
@@ -221,7 +221,7 @@ export default function Materials() {
             <T variant="sm" color="muted">
               {file
                 ? `تم اختيار الملف — جاهز للرفع (${sizeLabel(file.size)})`
-                : "ملفات PDF فقط، بحد أقصى 20 ميغابايت."}
+                : `ملفات PDF فقط، بحد أقصى ${effectivePdfMaxMiB()} ميغابايت.`}
             </T>
             {uploadPdf.isPending ? (
               <View style={{ gap: sp[4] }}>

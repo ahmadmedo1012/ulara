@@ -25,7 +25,7 @@ export function effectivePdfMaxBytes(apiBase: string = API_BASE): number {
   return hostname.endsWith(".vercel.app") ? VERCEL_PDF_MAX_BYTES : PDF_MAX_BYTES;
 }
 
-function pdfMaxMb(apiBase: string = API_BASE): number {
+export function effectivePdfMaxMiB(apiBase: string = API_BASE): number {
   return Math.round(effectivePdfMaxBytes(apiBase) / (1024 * 1024));
 }
 
@@ -46,7 +46,7 @@ export async function validatePdf(file: File): Promise<void> {
   if (file.size > effectivePdfMaxBytes()) {
     throw new ApiError(
       "PAYLOAD_TOO_LARGE",
-      `حجم الملف يتجاوز الحد الأقصى المسموح (${pdfMaxMb()} ميغابايت).`,
+      `حجم الملف يتجاوز الحد الأقصى المسموح (${effectivePdfMaxMiB()} ميغابايت).`,
       413,
     );
   }

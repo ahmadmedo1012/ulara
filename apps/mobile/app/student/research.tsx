@@ -9,7 +9,7 @@ import type { File } from "expo-file-system";
 import { studentApi } from "@/api/student";
 import { researchApi } from "@/api/research";
 import { learningApi } from "@/api/learning";
-import { pickPdf, uploadRawPdf, validatePdf } from "@/api/pdf";
+import { effectivePdfMaxMiB, pickPdf, uploadRawPdf, validatePdf } from "@/api/pdf";
 import type { ResearchPaper } from "@/api/types";
 import { useSession } from "@/auth/session";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -441,7 +441,7 @@ function UploadSheet({ open, onClose, onDone }: { open: boolean; onClose: () => 
             ملف البحث (PDF، اختياري)
           </T>
           <T variant="xs" color="muted">
-            ملفات PDF فقط، بحد أقصى 20 ميغابايت — بدون ملف يُسجَّل البحث بعنوانه وملخصه فقط.
+            {`ملفات PDF فقط، بحد أقصى ${effectivePdfMaxMiB()} ميغابايت. بدون ملف يُسجَّل البحث بعنوانه وملخصه فقط.`}
           </T>
           {fileName && !fileError ? (
             <Card style={{ gap: sp[6] }}>
