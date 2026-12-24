@@ -67,6 +67,12 @@ function focusTrappedOverlayOpen(): boolean {
   return document.querySelector('[aria-modal="true"]') !== null;
 }
 
+// Leave candidate selection/confirmation to the IME, including engines
+// that report keyCode 229 at a composition boundary instead of isComposing.
+function isImeKey(event: KeyboardEvent): boolean {
+  return event.isComposing || event.keyCode === 229;
+}
+
 /* r415: the search-hit accent gate — the DB-sourced themeColor is a
  * REAL colour on a real surface, so it is gated for contrast per
  * active theme exactly like college accents and avatar inks
@@ -274,7 +280,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
       if (showDropdown && !hasRecoveryControls) setOpen(false);
       return;
     }
-    if (!showDropdown || !flatOptions.length) return;
+    if (!showDropdown || !flatOptions.length || isImeKey(e.nativeEvent)) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       const len = flatOptions.length;
@@ -772,7 +778,7 @@ export function CommandPaletteBody({ onClose, onDrawerNavigate, onDrawerAction }
   useEffect(() => { setActiveIdx(0); }, [flatOptions]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (!flatOptions.length) return;
+    if (!flatOptions.length || isImeKey(e.nativeEvent)) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActiveIdx((i) => (i + 1) % flatOptions.length);
