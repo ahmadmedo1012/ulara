@@ -67,6 +67,8 @@ const IOS_BUILD_INFO_URL = `${IOS_DOWNLOADS}/build-info.json`;
 const IOS_CHECKSUM_URL = `${IOS_DOWNLOADS}/SHA256SUMS.txt`;
 const IOS_MINIMUM_OS = '16.4';
 
+const STATUS_TIMEOUT_MS = 10_000;
+
 interface StatusShape {
   ok: boolean;
   buildId?: string | null;
@@ -113,15 +115,27 @@ export function AppDownloadPage() {
   }, []);
   useEffect(() => {
     const ctrl = new AbortController();
+    let active = true;
+    const deadline = window.setTimeout(() => ctrl.abort(), STATUS_TIMEOUT_MS);
     fetch(`${apiBaseURL}/status`, { signal: ctrl.signal, headers: { Accept: 'application/json' } })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('status'))))
       .then((body) => {
+        if (!active) return;
         const data = (body?.data ?? body) as StatusShape;
         setStatus(data ?? null);
         setStatusState('ok');
       })
-      .catch(() => setStatusState('error'));
-    return () => ctrl.abort();
+      .catch(() => {
+        // An active timeout is a failure; an unmount or StrictMode
+        // cleanup must not overwrite the next request's loading state.
+        if (active) setStatusState('error');
+      })
+      .finally(() => window.clearTimeout(deadline));
+    return () => {
+      active = false;
+      window.clearTimeout(deadline);
+      ctrl.abort();
+    };
   }, []);
 
   const minBuild = status?.minVersionCode ?? null;
