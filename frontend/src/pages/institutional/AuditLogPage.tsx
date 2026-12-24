@@ -29,7 +29,7 @@ import { ErrorState } from '../../components/primitives/States';
 import { TablePaginationFooter } from '../admin/TablePaginationFooter';
 import { InstStates, InstFilters } from '../../components/institutional/kit';
 import { useAuditLogs } from '../../hooks/institutional/queries';
-import { formatDate } from '../../utils/numbers';
+import { formatDate, formatTime } from '../../utils/numbers';
 import type { AuditLogEntry } from '../../lib/institutional/types';
 
 // Identifiers in the audit trail are evidence, not text previews.
@@ -94,7 +94,14 @@ export function InstitutionAuditLogPage() {
     {
       key: 'at',
       label: 'الوقت',
-      render: (r) => formatDate(r.createdAt),
+      render: (r) => (
+        <time dateTime={r.createdAt} className="sg-cell-stack" style={{ alignItems: 'start' }}>
+          <span>{formatDate(r.createdAt)}</span>
+          <span className="sg-cell-sub font-mono">
+            <bdi dir="ltr">{formatTime(r.createdAt, { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })}</bdi>
+          </span>
+        </time>
+      ),
     },
   ];
 
@@ -103,7 +110,7 @@ export function InstitutionAuditLogPage() {
       <PageHeader icon={ScrollText}
         title="سجل التدقيق"
         eyebrow="مساحة العمل المؤسسية"
-        description="كل كتابة مؤسسية كما سجّلتها الخدمة: الفاعل والمورد والعنوان. للقراءة فقط بصلاحية AUDIT_BROWSE."
+        description="كل كتابة مؤسسية كما سجّلتها الخدمة: الفاعل والمورد والعنوان. الأوقات بتوقيت طرابلس. للقراءة فقط بصلاحية AUDIT_BROWSE."
       />
 
       {/* R359 (W2-e) — the KPI band: the real counts from the paged
