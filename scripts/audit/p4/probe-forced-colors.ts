@@ -25,7 +25,15 @@ for (const [role, route] of CELLS) {
   const ctx = await newSeededContext(browser, { role, width: 1280, theme: 'light' });
   const page = await ctx.newPage();
   await page.emulateMedia({ forcedColors: 'active' });
-  await page.goto(BASE + route, { waitUntil: 'load', timeout: 20000 });
+  const response = await page.goto(BASE + route, { waitUntil: 'load', timeout: 20000 }).catch(() => null);
+  const status = response?.status() ?? null;
+  if (!response?.ok()) {
+    const navigationError = status === null ? 'No document response' : `HTTP ${status}`;
+    rows.push({ role, route, status, navigationError, forced: null, stops: 0, noRing: [], invisible: [], ok: false });
+    console.log(`[FC] ${route} ${navigationError} FAIL`);
+    await ctx.close();
+    continue;
+  }
   await page.waitForTimeout(2000);
   const forced = await page.evaluate(() => matchMedia('(forced-colors: active)').matches);
   const noRing: string[] = [];
@@ -58,7 +66,7 @@ for (const [role, route] of CELLS) {
     return out.slice(0, 5);
   });
   const ok = forced && noRing.length === 0 && invisible.length === 0 && stops > 0;
-  rows.push({ role, route, forced, stops, noRing, invisible, ok });
+  rows.push({ role, route, status, forced, stops, noRing, invisible, ok });
   console.log(`[FC] ${route} forced=${forced} stops=${stops} noRing=${noRing.join(',') || '-'} unnamed=${invisible.join(',') || '-'} ${ok ? 'ok' : 'FAIL'}`);
   await ctx.close();
 }
