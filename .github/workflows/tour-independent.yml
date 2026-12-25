@@ -1,0 +1,88 @@
+name: ULARA isolated first-login tour independent-capture diagnostic
+on:
+  push:
+    branches: [wip/tour-independent-fixture-20261225]
+permissions:
+  contents: read
+concurrency:
+  group: isolated-ulara-tour-independent-diagnostic
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    if: ${{ github.repository == 'ahmadmedo1012/ulara' && github.ref == 'refs/heads/wip/tour-independent-fixture-20261225' && github.event.created == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Initialize status paths
+        run: |
+          base="$RUNNER_TEMP/tour-reload"
+          mkdir -p "$base/safe" "$base/capture" "$base/results"
+          {
+            printf 'ULARA_TOUR_DIAGNOSTIC_DIR=%s\n' "$base/capture"
+            printf 'ULARA_TOUR_DIAGNOSTIC_SAFE=%s\n' "$base/safe"
+            printf 'ULARA_TOUR_DIAGNOSTIC_RESULTS=%s\n' "$base/results"
+          } >> "$GITHUB_ENV"
+          printf '{"shard":2,"shards":9,"phase":"setup"}\n' > "$base/safe/run.json"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Prepare exact application source and dependencies
+        run: |
+          printf 'bf41a265ff0b0b1ed243fc191c6e3e70bdff604d235f30ca71eb02fefa5c8c11  v3.patch\n' | sha256sum --check --strict
+          git init -q app
+          git -C app fetch --no-tags --depth=1 https://github.com/ahmadmedo1012/ulara.git b07199fa56573e08123805f9fde1d08102c5eb25
+          git -C app checkout -q --detach FETCH_HEAD
+          test "$(git -C app rev-parse HEAD)" = b07199fa56573e08123805f9fde1d08102c5eb25
+          git -C app apply --index ../v3.patch
+          test "$(git -C app write-tree)" = f1b8faf0647b2057200f9de63116d7f2ab3630b7
+          printf '254d5dc45eca0a57829b1e72512745ff2536a5d31aec0d84fd69f33e92814552  clock.patch\n' | sha256sum --check --strict
+          git -C app apply --index ../clock.patch
+          test "$(git -C app write-tree)" = acf8d4f25316ab4e9bbd3024f6056159ee983985
+          printf 'e88a46cf3e675bd910383ff01717b541ece224ddd23e84a38689241d80ee7074  delivery.patch\n' | sha256sum --check --strict
+          git -C app apply --index ../delivery.patch
+          test "$(git -C app write-tree)" = 1015ac9f414265cc8d01ffa39bb91b4caf02ab42
+          printf 'd088ee946b4962b4c9ec169d00df41b84140f8619c5acc13cf42025c0227789a  independent.patch\n' | sha256sum --check --strict
+          git -C app apply --index ../independent.patch
+          test "$(git -C app write-tree)" = 83f2b15872a5cfea60a80660ce5792c085a6904f
+          git -C app diff --check --cached
+          cd app
+          npm ci
+          cd frontend
+          npx --no-install playwright install chromium
+      - name: Run stock shard 2 of 9 in a loopback-only namespace
+        working-directory: app
+        run: |
+          printf '{"shard":2,"shards":9,"phase":"running"}\n' > "$ULARA_TOUR_DIAGNOSTIC_SAFE/run.json"
+          private_log="$RUNNER_TEMP/tour-reload/playwright.private.log"
+          trap 'rm -f "$private_log"' EXIT
+          status=0
+          timeout --kill-after=15s 17m sudo unshare --net bash -euc '
+            ip link set lo up
+            test "$(ip -brief link | wc -l)" -eq 1
+            test -z "$(ip route show default)$(ip -6 route show default)"
+            exec runuser -u "$1" -- env -i PATH="$2" HOME="$3" CI=true \
+              ULARA_TOUR_DIAGNOSTIC_DIR="$4" ULARA_TOUR_DIAGNOSTIC_RESULTS="$5" \
+              npm --prefix frontend run test:e2e -- --config=playwright.tour-diagnostic.config.ts --shard=2/9
+          ' tour-diagnostic "$(id -un)" "$PATH" "$HOME" "$ULARA_TOUR_DIAGNOSTIC_DIR" "$ULARA_TOUR_DIAGNOSTIC_RESULTS" > "$private_log" 2>&1 || status=$?
+          printf 'Tour diagnostic shard exit: %d\n' "$status"
+          printf '{"shard":2,"shards":9,"phase":"finished","exitCode":%d}\n' "$status" > "$ULARA_TOUR_DIAGNOSTIC_SAFE/run.json"
+          exit "$status"
+      - name: Classify v3 timelines and require a consistent green first attempt
+        if: ${{ !cancelled() }}
+        run: |
+          if [[ -f app/scripts/diagnostics/classify-tour-reload.py ]]; then
+            python3 app/scripts/diagnostics/classify-tour-reload.py
+            python3 safe-log.py "$ULARA_TOUR_DIAGNOSTIC_SAFE"
+          fi
+          journey_status=0
+          clock_status=0
+          python3 verdict.py "$ULARA_TOUR_DIAGNOSTIC_SAFE" || journey_status=$?
+          python3 clock-log.py "$ULARA_TOUR_DIAGNOSTIC_DIR" || clock_status=$?
+          test "$journey_status" -eq 0 && test "$clock_status" -eq 0

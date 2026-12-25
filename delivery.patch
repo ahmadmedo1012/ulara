@@ -1,0 +1,157 @@
+diff --git a/frontend/tests/e2e/fixtures/mock-transport.ts b/frontend/tests/e2e/fixtures/mock-transport.ts
+index db0a1fd..6028798 100644
+--- a/frontend/tests/e2e/fixtures/mock-transport.ts
++++ b/frontend/tests/e2e/fixtures/mock-transport.ts
+@@ -609,6 +609,15 @@ async function fulfillJson(route: Route, status: number, body: unknown): Promise
+   });
+ }
+ 
++// Fixture-only observer, installed for one BrowserContext. Signals contain no
++// request or response values and never alter routing, fulfillment or rejection.
++export type FixtureRefreshMark = 'handler-enter' | 'fulfill-start' | 'fulfill-ack' | 'fulfill-rejected';
++const fixtureRefreshObservers = new WeakMap<BrowserContext | Page, (event: FixtureRefreshMark) => void>();
++export function observeFixtureRefresh(target: BrowserContext | Page, observe: (event: FixtureRefreshMark) => void) {
++  fixtureRefreshObservers.set(target, observe);
++  return () => { fixtureRefreshObservers.delete(target); };
++}
++
+ /* ── installer ─────────────────────────────────────────────────── */
+ 
+ export interface InstallMockApiOptions {
+@@ -677,14 +686,24 @@ export async function installMockApi(
+       // refresh (or a 401 recovery) mints a new one from the httpOnly
+       // refresh cookie. The mock has no cookie, but a seeded session
+       // user (or a just-logged-in one) is enough to answer honestly.
+-      if (session.user) {
+-        await fulfillJson(route, 200, ok({
+-          user: { ...session.user, ...mockSessionContext(session.user, options.selectedInstitution) },
+-          accessToken: 'e2e-token-student',
+-        }));
+-        return;
++      const observe = url.pathname === '/api/v1/auth/refresh' ? fixtureRefreshObservers.get(target) : undefined;
++      const note = (mark: FixtureRefreshMark) => { try { observe?.(mark); } catch { /* no effect on the fixture response */ } };
++      note('handler-enter');
++      try {
++        note('fulfill-start');
++        if (session.user) {
++          await fulfillJson(route, 200, ok({
++            user: { ...session.user, ...mockSessionContext(session.user, options.selectedInstitution) },
++            accessToken: 'e2e-token-student',
++          }));
++        } else {
++          await fulfillJson(route, 401, fail('SESSION_EXPIRED', 'انتهت صلاحية الجلسة'));
++        }
++        note('fulfill-ack');
++      } catch (error) {
++        note('fulfill-rejected');
++        throw error;
+       }
+-      await fulfillJson(route, 401, fail('SESSION_EXPIRED', 'انتهت صلاحية الجلسة'));
+       return;
+     }
+ 
+diff --git a/frontend/tests/e2e/fixtures/tour-reload-clock.ts b/frontend/tests/e2e/fixtures/tour-reload-clock.ts
+index a647a67..c9fb09e 100644
+--- a/frontend/tests/e2e/fixtures/tour-reload-clock.ts
++++ b/frontend/tests/e2e/fixtures/tour-reload-clock.ts
+@@ -1,15 +1,18 @@
+ import { writeFile } from 'node:fs/promises';
+ import { join } from 'node:path';
++import { performance as nodeClock } from 'node:perf_hooks';
+ import type { Page, TestInfo } from '@playwright/test';
++import { observeFixtureRefresh, type FixtureRefreshMark } from './mock-transport';
+ 
+ type Mark = { event: string; ms: number; duration?: number };
+-type Renderer = { marks: Mark[]; overflow: boolean; longTasks: boolean };
++type Resource = { start: number; request: number; response: number; end: number; redirected: boolean; fetch: boolean };
++type Renderer = { marks: Mark[]; overflow: boolean; longTasks: boolean; resourceCount: number; resource: Resource | null };
+ type ClockScope = typeof globalThis & { __tourClockMark?: (event: string) => void; __tourClockSnapshot?: () => Renderer };
+ const marksAllowed = [
+   'document-init', 'restore-start', 'restore-handler', 'session-installed', 'restore-rejected',
+   'restore-settled-pending', 'restore-settled', 'body-read', 'body-parsed', 'body-unparsed',
+   'timeout-fired', 'fetch-start', 'fetch-response', 'fetch-timeout', 'fetch-rejected',
+-  'shell-seen', 'dashboard-seen', 'timer-lag', 'long-task',
++  'shell-seen', 'dashboard-seen', 'timer-lag', 'long-task', 'pre-init-long-task',
+ ];
+ 
+ // Enable one bounded probe only for this fixture. Raw CDP ids stay in process
+@@ -25,7 +28,7 @@ export async function startTourClock(page: Page, info: TestInfo) {
+   const topFrameId = (await cdp.send('Page.getFrameTree')).frameTree.frame.id;
+   await cdp.send('Network.enable');
+   await cdp.send('Performance.enable', { timeDomain: 'timeTicks' });
+-  await page.addInitScript(({ origin, allowed }) => {
++  await page.addInitScript(({ origin, allowed, refresh }) => {
+     if (window !== window.top || location.origin !== origin || location.pathname !== '/student/dashboard') return;
+     const scope = globalThis as ClockScope;
+     const marks: Mark[] = [];
+@@ -38,7 +41,8 @@ export async function startTourClock(page: Page, info: TestInfo) {
+       if (marks.length >= 96) { overflow = true; return; }
+       marks.push({ event, ms, ...(duration === undefined ? {} : { duration }) });
+     };
+-    add('document-init');
++    const init = performance.now();
++    add('document-init', init);
+     scope.__tourClockMark = event => { try { add(event); } catch { /* never affect app behavior */ } };
+     const observe = new MutationObserver(() => {
+       if (!seenShell && document.querySelector('.has-shell')) { seenShell = true; add('shell-seen'); }
+@@ -49,7 +53,7 @@ export async function startTourClock(page: Page, info: TestInfo) {
+     if (PerformanceObserver.supportedEntryTypes?.includes('longtask')) {
+       try {
+         new PerformanceObserver(list => {
+-          for (const item of list.getEntries()) add('long-task', item.startTime, item.duration);
++          for (const item of list.getEntries()) add(item.startTime < init ? 'pre-init-long-task' : 'long-task', item.startTime, item.duration);
+         }).observe({ type: 'longtask', buffered: true });
+         longTasks = true;
+       } catch { /* timer observations are still available */ }
+@@ -64,8 +68,16 @@ export async function startTourClock(page: Page, info: TestInfo) {
+     };
+     const firstDue = performance.now() + interval;
+     setTimeout(() => pulse(firstDue), interval);
+-    scope.__tourClockSnapshot = () => ({ marks: [...marks], overflow, longTasks });
+-  }, { origin: fixture.origin, allowed: marksAllowed });
++    scope.__tourClockSnapshot = () => {
++      const entries = performance.getEntriesByName(refresh, 'resource');
++      const entry = entries.length === 1 && entries[0] instanceof PerformanceResourceTiming ? entries[0] : null;
++      const resource = entry ? {
++        start: entry.startTime, request: entry.requestStart, response: entry.responseStart, end: entry.responseEnd,
++        redirected: entry.redirectStart !== 0 || entry.redirectEnd !== 0, fetch: entry.initiatorType === 'fetch',
++      } : null;
++      return { marks: [...marks], overflow, longTasks, resourceCount: Math.min(entries.length, 2), resource };
++    };
++  }, { origin: fixture.origin, allowed: marksAllowed, refresh: refreshURL });
+ 
+   type RequestTimeline = { loader: string; start: number; response: number | null; firstData: number | null; finished: number | null; failed: number | null };
+   type Document = { loader: string; start: number };
+@@ -73,6 +85,11 @@ export async function startTourClock(page: Page, info: TestInfo) {
+   const requests = new Map<string, RequestTimeline>();
+   let armed = false;
+   let ambiguous = false;
++  let armTime: number | null = null;
++  const fixtureMarks: { event: FixtureRefreshMark; ms: number }[] = [];
++  const stopObserving = observeFixtureRefresh(page.context(), event => {
++    if (armTime !== null && fixtureMarks.length < 5) fixtureMarks.push({ event, ms: nodeClock.now() - armTime });
++  });
+   cdp.on('Network.requestWillBeSent', event => {
+     if (!armed || event.frameId !== topFrameId) return;
+     const { requestId, timestamp, loaderId, type, request, redirectResponse } = event;
+@@ -116,10 +133,10 @@ export async function startTourClock(page: Page, info: TestInfo) {
+     const selected = [...requests.values()].filter(item => doc !== null && item.loader === doc.loader);
+     const request = selected.length === 1 ? selected.map(({ start, response, firstData, finished, failed }) => ({ start, response, firstData, finished, failed }))[0] : null;
+     return { ambiguous: ambiguous || documents.length > 1 || requests.size > 1 || selected.length > 1,
+-      document: doc?.start ?? null, renderer, samples, request };
++      document: doc?.start ?? null, renderer, samples, request, fixture: [...fixtureMarks] };
+   };
+   return {
+-    arm() { armed = true; },
++    arm() { armTime = nodeClock.now(); armed = true; },
+     async finish() {
+       let timer: ReturnType<typeof setTimeout> | undefined;
+       try {
+@@ -127,6 +144,7 @@ export async function startTourClock(page: Page, info: TestInfo) {
+         await writeFile(join(dir, `clock-${info.retry}.json`), `${JSON.stringify(read)}\n`, { flag: 'wx' });
+       } finally {
+         clearTimeout(timer);
++        stopObserving();
+         void cdp.detach().catch(() => undefined);
+       }
+     },

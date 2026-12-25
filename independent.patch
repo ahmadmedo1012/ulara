@@ -1,0 +1,268 @@
+diff --git a/frontend/tests/e2e/fixtures/tour-reload-clock.ts b/frontend/tests/e2e/fixtures/tour-reload-clock.ts
+index c9fb09e..da44dbf 100644
+--- a/frontend/tests/e2e/fixtures/tour-reload-clock.ts
++++ b/frontend/tests/e2e/fixtures/tour-reload-clock.ts
+@@ -1,7 +1,7 @@
+ import { writeFile } from 'node:fs/promises';
+ import { join } from 'node:path';
+ import { performance as nodeClock } from 'node:perf_hooks';
+-import type { Page, TestInfo } from '@playwright/test';
++import type { CDPSession, Page, TestInfo } from '@playwright/test';
+ import { observeFixtureRefresh, type FixtureRefreshMark } from './mock-transport';
+ 
+ type Mark = { event: string; ms: number; duration?: number };
+@@ -24,61 +24,6 @@ export async function startTourClock(page: Page, info: TestInfo) {
+   if (!['localhost', '127.0.0.1', '[::1]'].includes(fixture.hostname)) return undefined;
+   const documentURL = new URL('/student/dashboard', fixture).href;
+   const refreshURL = new URL('/api/v1/auth/refresh', fixture).href;
+-  const cdp = await page.context().newCDPSession(page);
+-  const topFrameId = (await cdp.send('Page.getFrameTree')).frameTree.frame.id;
+-  await cdp.send('Network.enable');
+-  await cdp.send('Performance.enable', { timeDomain: 'timeTicks' });
+-  await page.addInitScript(({ origin, allowed, refresh }) => {
+-    if (window !== window.top || location.origin !== origin || location.pathname !== '/student/dashboard') return;
+-    const scope = globalThis as ClockScope;
+-    const marks: Mark[] = [];
+-    let overflow = false;
+-    let seenShell = false;
+-    let seenDashboard = false;
+-    let longTasks = false;
+-    const add = (event: string, ms = performance.now(), duration?: number) => {
+-      if (!allowed.includes(event)) return;
+-      if (marks.length >= 96) { overflow = true; return; }
+-      marks.push({ event, ms, ...(duration === undefined ? {} : { duration }) });
+-    };
+-    const init = performance.now();
+-    add('document-init', init);
+-    scope.__tourClockMark = event => { try { add(event); } catch { /* never affect app behavior */ } };
+-    const observe = new MutationObserver(() => {
+-      if (!seenShell && document.querySelector('.has-shell')) { seenShell = true; add('shell-seen'); }
+-      if (!seenDashboard && document.querySelector('.r404-dash')) { seenDashboard = true; add('dashboard-seen'); }
+-      if (seenShell && seenDashboard) observe.disconnect();
+-    });
+-    observe.observe(document, { childList: true, subtree: true });
+-    if (PerformanceObserver.supportedEntryTypes?.includes('longtask')) {
+-      try {
+-        new PerformanceObserver(list => {
+-          for (const item of list.getEntries()) add(item.startTime < init ? 'pre-init-long-task' : 'long-task', item.startTime, item.duration);
+-        }).observe({ type: 'longtask', buffered: true });
+-        longTasks = true;
+-      } catch { /* timer observations are still available */ }
+-    }
+-    const interval = 250;
+-    const until = performance.now() + 20_000;
+-    const pulse = (due: number) => {
+-      const now = performance.now();
+-      const lag = now - due;
+-      if (lag >= 40) add('timer-lag', now, lag);
+-      if (now < until) setTimeout(() => pulse(now + interval), interval);
+-    };
+-    const firstDue = performance.now() + interval;
+-    setTimeout(() => pulse(firstDue), interval);
+-    scope.__tourClockSnapshot = () => {
+-      const entries = performance.getEntriesByName(refresh, 'resource');
+-      const entry = entries.length === 1 && entries[0] instanceof PerformanceResourceTiming ? entries[0] : null;
+-      const resource = entry ? {
+-        start: entry.startTime, request: entry.requestStart, response: entry.responseStart, end: entry.responseEnd,
+-        redirected: entry.redirectStart !== 0 || entry.redirectEnd !== 0, fetch: entry.initiatorType === 'fetch',
+-      } : null;
+-      return { marks: [...marks], overflow, longTasks, resourceCount: Math.min(entries.length, 2), resource };
+-    };
+-  }, { origin: fixture.origin, allowed: marksAllowed, refresh: refreshURL });
+-
+   type RequestTimeline = { loader: string; start: number; response: number | null; firstData: number | null; finished: number | null; failed: number | null };
+   type Document = { loader: string; start: number };
+   const documents: Document[] = [];
+@@ -90,37 +35,111 @@ export async function startTourClock(page: Page, info: TestInfo) {
+   const stopObserving = observeFixtureRefresh(page.context(), event => {
+     if (armTime !== null && fixtureMarks.length < 5) fixtureMarks.push({ event, ms: nodeClock.now() - armTime });
+   });
+-  cdp.on('Network.requestWillBeSent', event => {
+-    if (!armed || event.frameId !== topFrameId) return;
+-    const { requestId, timestamp, loaderId, type, request, redirectResponse } = event;
+-    if (type === 'Document') {
+-      if (request.url !== documentURL || redirectResponse || documents.length >= 2) { ambiguous = true; return; }
+-      documents.push({ loader: loaderId, start: timestamp });
+-    }
+-    if (requests.has(requestId)) { ambiguous = true; return; }
+-    if (request.method !== 'POST' || request.url !== refreshURL) return;
+-    if (redirectResponse || requests.size >= 4) { ambiguous = true; return; }
+-    requests.set(requestId, { loader: loaderId, start: timestamp, response: null, firstData: null, finished: null, failed: null });
+-  });
+-  cdp.on('Network.responseReceived', ({ requestId, timestamp }) => {
+-    const row = requests.get(requestId);
+-    if (row) { if (row.response !== null) ambiguous = true; row.response = timestamp; }
+-  });
+-  cdp.on('Network.dataReceived', ({ requestId, timestamp }) => {
+-    const row = requests.get(requestId);
+-    if (row && row.firstData === null) row.firstData = timestamp;
+-  });
+-  cdp.on('Network.loadingFinished', ({ requestId, timestamp }) => {
+-    const row = requests.get(requestId);
+-    if (row) { if (row.finished !== null || row.failed !== null) ambiguous = true; row.finished = timestamp; }
+-  });
+-  cdp.on('Network.loadingFailed', ({ requestId, timestamp }) => {
+-    const row = requests.get(requestId);
+-    if (row) { if (row.finished !== null || row.failed !== null) ambiguous = true; row.failed = timestamp; }
+-  });
++  let rendererReady = false;
++  let protocol: CDPSession | null = null;
++  // Neither setup failure can suppress the test runner's fulfillment snapshot.
++  // Keep the existing setup position, without changing the fixture or app clock.
++  try {
++    await page.addInitScript(({ origin, allowed, refresh }) => {
++      if (window !== window.top || location.origin !== origin || location.pathname !== '/student/dashboard') return;
++      const scope = globalThis as ClockScope;
++      const marks: Mark[] = [];
++      let overflow = false;
++      let seenShell = false;
++      let seenDashboard = false;
++      let longTasks = false;
++      const add = (event: string, ms = performance.now(), duration?: number) => {
++        if (!allowed.includes(event)) return;
++        if (marks.length >= 96) { overflow = true; return; }
++        marks.push({ event, ms, ...(duration === undefined ? {} : { duration }) });
++      };
++      const init = performance.now();
++      add('document-init', init);
++      scope.__tourClockMark = event => { try { add(event); } catch { /* never affect app behavior */ } };
++      const observe = new MutationObserver(() => {
++        if (!seenShell && document.querySelector('.has-shell')) { seenShell = true; add('shell-seen'); }
++        if (!seenDashboard && document.querySelector('.r404-dash')) { seenDashboard = true; add('dashboard-seen'); }
++        if (seenShell && seenDashboard) observe.disconnect();
++      });
++      observe.observe(document, { childList: true, subtree: true });
++      if (PerformanceObserver.supportedEntryTypes?.includes('longtask')) {
++        try {
++          new PerformanceObserver(list => {
++            for (const item of list.getEntries()) add(item.startTime < init ? 'pre-init-long-task' : 'long-task', item.startTime, item.duration);
++          }).observe({ type: 'longtask', buffered: true });
++          longTasks = true;
++        } catch { /* timer observations are still available */ }
++      }
++      const interval = 250;
++      const until = performance.now() + 20_000;
++      const pulse = (due: number) => {
++        const now = performance.now();
++        const lag = now - due;
++        if (lag >= 40) add('timer-lag', now, lag);
++        if (now < until) setTimeout(() => pulse(now + interval), interval);
++      };
++      const firstDue = performance.now() + interval;
++      setTimeout(() => pulse(firstDue), interval);
++      scope.__tourClockSnapshot = () => {
++        const entries = performance.getEntriesByName(refresh, 'resource');
++        const entry = entries.length === 1 && entries[0] instanceof PerformanceResourceTiming ? entries[0] : null;
++        const resource = entry ? {
++          start: entry.startTime, request: entry.requestStart, response: entry.responseStart, end: entry.responseEnd,
++          redirected: entry.redirectStart !== 0 || entry.redirectEnd !== 0, fetch: entry.initiatorType === 'fetch',
++        } : null;
++        return { marks: [...marks], overflow, longTasks, resourceCount: Math.min(entries.length, 2), resource };
++      };
++    }, { origin: fixture.origin, allowed: marksAllowed, refresh: refreshURL });
++    rendererReady = true;
++  } catch { /* Record a fixed state during collection. */ }
++  let connected: CDPSession | null = null;
++  try {
++    const active = await page.context().newCDPSession(page);
++    connected = active;
++    const topFrameId = (await active.send('Page.getFrameTree')).frameTree.frame.id;
++    await active.send('Network.enable');
++    await active.send('Performance.enable', { timeDomain: 'timeTicks' });
++    active.on('Network.requestWillBeSent', event => {
++      if (!armed || event.frameId !== topFrameId) return;
++      const { requestId, timestamp, loaderId, type, request, redirectResponse } = event;
++      if (type === 'Document') {
++        if (request.url !== documentURL || redirectResponse || documents.length >= 2) { ambiguous = true; return; }
++        documents.push({ loader: loaderId, start: timestamp });
++      }
++      if (requests.has(requestId)) { ambiguous = true; return; }
++      if (request.method !== 'POST' || request.url !== refreshURL) return;
++      if (redirectResponse || requests.size >= 4) { ambiguous = true; return; }
++      requests.set(requestId, { loader: loaderId, start: timestamp, response: null, firstData: null, finished: null, failed: null });
++    });
++    active.on('Network.responseReceived', ({ requestId, timestamp }) => {
++      const row = requests.get(requestId);
++      if (row) { if (row.response !== null) ambiguous = true; row.response = timestamp; }
++    });
++    active.on('Network.dataReceived', ({ requestId, timestamp }) => {
++      const row = requests.get(requestId);
++      if (row && row.firstData === null) row.firstData = timestamp;
++    });
++    active.on('Network.loadingFinished', ({ requestId, timestamp }) => {
++      const row = requests.get(requestId);
++      if (row) { if (row.finished !== null || row.failed !== null) ambiguous = true; row.finished = timestamp; }
++    });
++    active.on('Network.loadingFailed', ({ requestId, timestamp }) => {
++      const row = requests.get(requestId);
++      if (row) { if (row.finished !== null || row.failed !== null) ambiguous = true; row.failed = timestamp; }
++    });
++    protocol = active;
++  } catch { /* Renderer and runner evidence remain independent. */ }
++
++  function networkSnapshot() {
++    const doc = documents.length === 1 ? documents[0] ?? null : null;
++    const selected = [...requests.values()].filter(item => doc !== null && item.loader === doc.loader);
++    const request = selected.length === 1 ? selected.map(({ start, response, firstData, finished, failed }) => ({ start, response, firstData, finished, failed }))[0] : null;
++    return { ambiguous: ambiguous || documents.length > 1 || requests.size > 1 || selected.length > 1,
++      document: doc?.start ?? null, request, fixture: [...fixtureMarks] };
++  }
+ 
+-  const timestamp = async () => (await cdp.send('Performance.getMetrics')).metrics.find(metric => metric.name === 'Timestamp')?.value ?? null;
+-  const capture = async () => {
++  const timestamps = async (cdp: CDPSession) => {
++    const timestamp = async () => (await cdp.send('Performance.getMetrics')).metrics.find(metric => metric.name === 'Timestamp')?.value ?? null;
+     const samples: { before: number | null; renderer: number; after: number | null }[] = [];
+     for (let i = 0; i < 3; i++) {
+       const before = await timestamp();
+@@ -128,24 +147,39 @@ export async function startTourClock(page: Page, info: TestInfo) {
+       const after = await timestamp();
+       samples.push({ before, renderer, after });
+     }
+-    const renderer = await page.evaluate(() => (globalThis as ClockScope).__tourClockSnapshot?.() ?? null);
+-    const doc = documents.length === 1 ? documents[0] ?? null : null;
+-    const selected = [...requests.values()].filter(item => doc !== null && item.loader === doc.loader);
+-    const request = selected.length === 1 ? selected.map(({ start, response, firstData, finished, failed }) => ({ start, response, firstData, finished, failed }))[0] : null;
+-    return { ambiguous: ambiguous || documents.length > 1 || requests.size > 1 || selected.length > 1,
+-      document: doc?.start ?? null, renderer, samples, request, fixture: [...fixtureMarks] };
++    return samples;
+   };
++
++  type Outcome<T> = { status: 'captured'; value: T } | { status: 'error' | 'timeout' | 'missing' | 'setup-error'; value: null };
++  const withinBudget = async <T>(collect: (() => Promise<T | null>) | null): Promise<Outcome<T>> => {
++    if (!collect) return { status: 'setup-error', value: null };
++    let timer: ReturnType<typeof setTimeout> | undefined;
++    try {
++      return await Promise.race<Outcome<T>>([
++        Promise.resolve().then(collect).then((value): Outcome<T> => value === null ? {status:'missing', value:null} : {status:'captured', value}),
++        new Promise<Outcome<T>>(resolve => { timer = setTimeout(() => resolve({status:'timeout', value:null}), 1200); }),
++      ]);
++    } catch {
++      return { status: 'error', value: null };
++    } finally { clearTimeout(timer); }
++  };
++
+   return {
+     arm() { armTime = nodeClock.now(); armed = true; },
+     async finish() {
+-      let timer: ReturnType<typeof setTimeout> | undefined;
+       try {
+-        const read = await Promise.race([capture().catch(() => null), new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), 1200); })]);
+-        await writeFile(join(dir, `clock-${info.retry}.json`), `${JSON.stringify(read)}\n`, { flag: 'wx' });
++        // Write runner-local evidence before waiting for either independent browser read.
++        const baseline = networkSnapshot();
++        await writeFile(join(dir, `clock-base-${info.retry}.json`), `${JSON.stringify(baseline)}\n`, { flag: 'wx' }).catch(() => undefined);
++        const cdp = protocol;
++        const [renderer, calibration] = await Promise.all([
++          withinBudget(rendererReady ? () => page.evaluate(() => (globalThis as ClockScope).__tourClockSnapshot?.() ?? null) : null),
++          withinBudget(cdp ? () => timestamps(cdp) : null),
++        ]);
++        await writeFile(join(dir, `clock-browser-${info.retry}.json`), `${JSON.stringify({ renderer, calibration })}\n`, { flag: 'wx' });
+       } finally {
+-        clearTimeout(timer);
+         stopObserving();
+-        void cdp.detach().catch(() => undefined);
++        void connected?.detach().catch(() => undefined);
+       }
+     },
+   };

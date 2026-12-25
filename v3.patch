@@ -1,0 +1,518 @@
+From addee4b4bffb8ae940caf5b18cbb7959dcafadb4 Mon Sep 17 00:00:00 2001
+From: ULARA review patch <review@example.invalid>
+Date: Wed, 23 Dec 2026 17:15:53 +0200
+Subject: [PATCH] test(onboarding): capture safe hosted reload diagnostics
+
+---
+ .github/workflows/tour-reload-diagnostic.yml  |  73 +++++++++++
+ frontend/playwright.tour-diagnostic.config.ts |  15 +++
+ .../e2e/fixtures/tour-reload-reporter.ts      |  29 +++++
+ .../e2e/fixtures/tour-reload-timeline.ts      | 123 ++++++++++++++++++
+ .../tests/e2e/onboarding-first-entry.e2e.ts   |  83 +++++++-----
+ scripts/diagnostics/classify-tour-reload.py   | 122 +++++++++++++++++
+ 6 files changed, 411 insertions(+), 34 deletions(-)
+ create mode 100644 .github/workflows/tour-reload-diagnostic.yml
+ create mode 100644 frontend/playwright.tour-diagnostic.config.ts
+ create mode 100644 frontend/tests/e2e/fixtures/tour-reload-reporter.ts
+ create mode 100644 frontend/tests/e2e/fixtures/tour-reload-timeline.ts
+ create mode 100644 scripts/diagnostics/classify-tour-reload.py
+
+diff --git a/.github/workflows/tour-reload-diagnostic.yml b/.github/workflows/tour-reload-diagnostic.yml
+new file mode 100644
+index 0000000..adf282f
+--- /dev/null
++++ b/.github/workflows/tour-reload-diagnostic.yml
+@@ -0,0 +1,73 @@
++name: Tour reload diagnostic (isolated)
++
++on:
++  push:
++    branches: [diag/tour-reload-b07199fa]
++    paths:
++      - '.github/workflows/tour-reload-diagnostic.yml'
++      - 'frontend/playwright.tour-diagnostic.config.ts'
++      - 'frontend/tests/e2e/fixtures/tour-reload-timeline.ts'
++      - 'frontend/tests/e2e/fixtures/tour-reload-reporter.ts'
++      - 'scripts/diagnostics/classify-tour-reload.py'
++      - 'frontend/tests/e2e/onboarding-first-entry.e2e.ts'
++
++permissions:
++  contents: read
++
++jobs:
++  tour-reload:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 25
++    env:
++      CI: 'true'
++    steps:
++      - name: Initialize safe status record
++        shell: bash
++        run: |
++          safe_dir="$RUNNER_TEMP/tour-reload/safe"
++          results_dir="$RUNNER_TEMP/tour-reload/playwright"
++          capture_dir="$RUNNER_TEMP/tour-reload/capture"
++          mkdir -p "$safe_dir" "$results_dir" "$capture_dir"
++          {
++            printf 'ULARA_TOUR_DIAGNOSTIC_DIR=%s\n' "$capture_dir"
++            printf 'ULARA_TOUR_DIAGNOSTIC_SAFE=%s\n' "$safe_dir"
++            printf 'ULARA_TOUR_DIAGNOSTIC_RESULTS=%s\n' "$results_dir"
++          } >> "$GITHUB_ENV"
++          printf '{"shard":2,"shards":9,"phase":"setup"}\n' > "$safe_dir/run.json"
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          persist-credentials: false
++      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
++        with:
++          node-version: '22'
++          cache: 'npm'
++      - run: npm ci
++      - name: Install pinned Chromium
++        working-directory: frontend
++        run: npx playwright install chromium
++      - name: Run stock E2E shard 2/9 with safe tour timeline
++        shell: bash
++        run: |
++          printf '{"shard":2,"shards":9,"phase":"running"}\n' > "$ULARA_TOUR_DIAGNOSTIC_SAFE/run.json"
++          private_log="$RUNNER_TEMP/tour-reload/playwright.private.log"
++          trap 'rm -f "$private_log"' EXIT
++          status=0
++          timeout --kill-after=15s 17m npm --prefix frontend run test:e2e -- \
++            --config=playwright.tour-diagnostic.config.ts --shard=2/9 > "$private_log" 2>&1 || status=$?
++          printf 'Tour diagnostic shard exit: %d\n' "$status"
++          printf '{"shard":2,"shards":9,"phase":"finished","exitCode":%d}\n' "$status" > "$ULARA_TOUR_DIAGNOSTIC_SAFE/run.json"
++          exit "$status"
++      - name: Classify expected attempts and validate timeline records
++        if: ${{ always() }}
++        run: python3 scripts/diagnostics/classify-tour-reload.py
++      - name: Upload sanitized timeline (includes early failed attempts)
++        if: ${{ always() }}
++        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        with:
++          name: tour-reload-safe-${{ github.run_id }}-${{ github.run_attempt }}
++          path: |
++            ${{ env.ULARA_TOUR_DIAGNOSTIC_SAFE }}/run.json
++            ${{ env.ULARA_TOUR_DIAGNOSTIC_SAFE }}/attempts.json
++            ${{ env.ULARA_TOUR_DIAGNOSTIC_SAFE }}/attempt-*.jsonl
++          if-no-files-found: warn
++          retention-days: 3
+diff --git a/frontend/playwright.tour-diagnostic.config.ts b/frontend/playwright.tour-diagnostic.config.ts
+new file mode 100644
+index 0000000..76f5fe2
+--- /dev/null
++++ b/frontend/playwright.tour-diagnostic.config.ts
+@@ -0,0 +1,15 @@
++import { defineConfig } from '@playwright/test';
++import stock from './playwright.config';
++
++// Preserve the Vite server, project list, shard selection, workers, retries,
++// and timeouts. Only browser media capture and result location change.
++export default defineConfig({
++  ...stock,
++  reporter: [['./tests/e2e/fixtures/tour-reload-reporter.ts']],
++  outputDir: process.env.ULARA_TOUR_DIAGNOSTIC_RESULTS ?? 'test-results/tour-diagnostic',
++  use: { ...stock.use, trace: 'off', video: 'off', screenshot: 'off' },
++  projects: stock.projects?.map(project => ({
++    ...project,
++    use: { ...project.use, trace: 'off', video: 'off', screenshot: 'off' },
++  })),
++});
+diff --git a/frontend/tests/e2e/fixtures/tour-reload-reporter.ts b/frontend/tests/e2e/fixtures/tour-reload-reporter.ts
+new file mode 100644
+index 0000000..838be86
+--- /dev/null
++++ b/frontend/tests/e2e/fixtures/tour-reload-reporter.ts
+@@ -0,0 +1,29 @@
++import { writeFileSync } from 'node:fs';
++import { join } from 'node:path';
++import type { FullConfig, Reporter, Suite, TestCase, TestResult } from '@playwright/test/reporter';
++
++const watched = (test: TestCase) => test.location.file.endsWith('/tests/e2e/onboarding-first-entry.e2e.ts')
++  && test.title === 'the first successful web sign-in opens the tour, finish persists once, replay restores focus without writing';
++
++// No stock reporter or output from this process goes to the public workflow log.
++// This independent lifecycle record survives a missing test-body timeline.
++export default class TourReloadReporter implements Reporter {
++  private write(name: string, data: object) {
++    const dir = process.env.ULARA_TOUR_DIAGNOSTIC_DIR;
++    if (!dir) return;
++    writeFileSync(join(dir, `${name}.json`), `${JSON.stringify(data)}\n`, { flag: 'wx' });
++  }
++
++  onBegin(_config: FullConfig, suite: Suite) {
++    const candidates = suite.allTests().filter(watched);
++    this.write('selection', { selected: candidates.length === 1, retries: candidates[0]?.retries ?? null });
++  }
++
++  onTestBegin(test: TestCase, result: TestResult) {
++    if (watched(test)) this.write(`start-${result.retry}`, { retry: result.retry, started: true });
++  }
++
++  onTestEnd(test: TestCase, result: TestResult) {
++    if (watched(test)) this.write(`end-${result.retry}`, { retry: result.retry, status: result.status });
++  }
++}
+diff --git a/frontend/tests/e2e/fixtures/tour-reload-timeline.ts b/frontend/tests/e2e/fixtures/tour-reload-timeline.ts
+new file mode 100644
+index 0000000..924cc75
+--- /dev/null
++++ b/frontend/tests/e2e/fixtures/tour-reload-timeline.ts
+@@ -0,0 +1,123 @@
++import { createWriteStream, mkdirSync } from 'node:fs';
++import { join } from 'node:path';
++import { performance } from 'node:perf_hooks';
++import type { Page, Request, Response, TestInfo } from '@playwright/test';
++
++const paths = new Map([
++  ['/api/v1/me/onboarding/complete', 'completion'],
++  ['/api/v1/auth/refresh', 'refresh'],
++  ['/api/v1/auth/me', 'me'],
++  ['/api/v1/me/dashboard', 'dashboard'],
++  ['/student/dashboard', 'document'],
++]);
++
++type Stage = 'before-reload' | 'reload' | 'heading' | 'replay';
++
++/** Only typed, allowlisted data crosses the runner/artifact boundary. No
++ * headers, bodies, raw error strings, URL parameters, storage or DOM. */
++export function startTourReloadTimeline(page: Page, info: TestInfo) {
++  const directory = process.env.ULARA_TOUR_DIAGNOSTIC_DIR;
++  if (!directory) return undefined;
++  try {
++    mkdirSync(directory, { recursive: true });
++  } catch {
++    console.warn('tour diagnostic: could not open timeline directory');
++    return undefined;
++  }
++  const stream = createWriteStream(join(directory, `attempt-${info.retry}-worker-${info.workerIndex}.jsonl`), { flags: 'wx' });
++  const t0 = performance.now();
++  let stage: Stage = 'before-reload';
++  let crash = false;
++  let closed = false;
++  let ioError = false;
++  stream.on('error', () => {
++    ioError = true;
++    console.warn('tour diagnostic: timeline write failed');
++  });
++
++  const row = (event: string, fields: object = {}) => {
++    if (closed || ioError) return;
++    stream.write(`${JSON.stringify({ ms: Math.round(performance.now() - t0), retry: info.retry, stage, event, ...fields })}\n`);
++  };
++  const lane = (request: Request) => paths.get(new URL(request.url()).pathname);
++  const requestStart = (request: Request) => {
++    const endpoint = lane(request);
++    if (endpoint) row('request-start', { endpoint });
++  };
++  const responseStart = (response: Response) => {
++    const endpoint = lane(response.request());
++    if (endpoint) row('response-start', { endpoint, status: response.status(), worker: response.fromServiceWorker() });
++  };
++  const requestEnd = (request: Request) => {
++    const endpoint = lane(request);
++    if (endpoint) row('request-end', { endpoint });
++  };
++  const requestFailed = (request: Request) => {
++    const endpoint = lane(request);
++    if (endpoint) row('request-failed', { endpoint });
++  };
++  const pageCrash = () => { crash = true; row('browser-error', { kind: 'crash' }); };
++  const pageError = () => row('browser-error', { kind: 'page-error' });
++  const documentClosed = () => row('browser-error', { kind: 'page-closed' });
++  const snapshot = async (when: 'dom-ready' | 'load' | 'reload-return' | 'heading-visible' | 'final') => {
++    if (closed || crash || page.isClosed()) return;
++    try {
++      // Boolean projection only; the HTML and text never leave the page.
++      const state = await page.evaluate(() => {
++        const headings = Array.from(document.querySelectorAll('h1'))
++          .filter(h => h.textContent?.trim().replace(/\s+/g, ' ') === 'لوحة التحكم');
++        return {
++          controller: Boolean(navigator.serviceWorker?.controller),
++          shell: Boolean(document.querySelector('.has-shell')),
++          splash: Boolean(document.querySelector('.hydration-splash,[data-fullscreen-layer]')),
++          heading: headings.length > 0,
++          headingExposed: headings.some(h => !h.closest('[inert],[aria-hidden=true]') && getComputedStyle(h).visibility === 'visible' && h.getBoundingClientRect().height > 0),
++        };
++      });
++      row('page-state', { when, ...state });
++    } catch {
++      row('page-state-unavailable', { when });
++    }
++  };
++  const domReady = () => { if (stage !== 'before-reload') void snapshot('dom-ready'); };
++  const loaded = () => { if (stage !== 'before-reload') void snapshot('load'); };
++
++  page.on('request', requestStart).on('response', responseStart)
++    .on('requestfinished', requestEnd).on('requestfailed', requestFailed)
++    .on('crash', pageCrash).on('pageerror', pageError).on('close', documentClosed)
++    .on('domcontentloaded', domReady).on('load', loaded);
++  row('attempt-start', { workerIndex: info.workerIndex });
++
++  return {
++    reloadStart() { stage = 'reload'; row('reload-start'); },
++    reloadReturn(response: Response | null) {
++      row('reload-return', { status: response?.status() ?? null, worker: response?.fromServiceWorker() ?? null });
++      stage = 'heading';
++      void snapshot('reload-return');
++    },
++    headingVisible() { row('heading-assertion-passed'); stage = 'replay'; void snapshot('heading-visible'); },
++    fail(error: unknown) {
++      const kind = crash ? 'page-crash' : page.isClosed() ? 'page-closed'
++        : stage === 'heading' ? 'heading-assertion' : error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'test-error';
++      row('attempt-error', { kind });
++    },
++    async finish(passed: boolean) {
++      row('attempt-outcome', { passed });
++      let timer: ReturnType<typeof setTimeout> | undefined;
++      await Promise.race([snapshot('final'), new Promise<void>(resolve => { timer = setTimeout(resolve, 250); })]);
++      clearTimeout(timer);
++      page.off('request', requestStart).off('response', responseStart)
++        .off('requestfinished', requestEnd).off('requestfailed', requestFailed)
++        .off('crash', pageCrash).off('pageerror', pageError).off('close', documentClosed)
++        .off('domcontentloaded', domReady).off('load', loaded);
++      closed = true;
++      if (ioError || stream.destroyed) return;
++      await new Promise<void>(resolve => {
++        const flush = setTimeout(resolve, 500);
++        const done = () => { clearTimeout(flush); resolve(); };
++        stream.once('error', done);
++        stream.end(done);
++      });
++    },
++  };
++}
+diff --git a/frontend/tests/e2e/onboarding-first-entry.e2e.ts b/frontend/tests/e2e/onboarding-first-entry.e2e.ts
+index bf024f2..5d6e0e8 100644
+--- a/frontend/tests/e2e/onboarding-first-entry.e2e.ts
++++ b/frontend/tests/e2e/onboarding-first-entry.e2e.ts
+@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
+ import { test, expect } from './fixtures/e2e';
+ import { ADMIN_USER, FIXED_NOW_ISO, STUDENT_USER, TEACHER_USER, VALID_LOGIN, meProfile, type FixtureUser } from './fixtures/api-fixtures';
+ import { installStatefulApi, statefulOk } from './fixtures/mock-transport';
++import { startTourReloadTimeline } from './fixtures/tour-reload-timeline';
+ 
+ const captureDir = process.env.ULARA_TOUR_CAPTURE_DIR;
+ 
+@@ -29,41 +30,55 @@ const flow = (page: Page) => page.locator('.onboarding-flow');
+ const dialog = (page: Page) => page.getByRole('dialog').filter({ has: flow(page) });
+ const next = (page: Page) => dialog(page).getByRole('button', { name: 'التالي', exact: true });
+ 
+-test('the first successful web sign-in opens the tour, finish persists once, replay restores focus without writing', async ({ page }) => {
+-  await page.goto('/auth');
+-  await page.locator('#auth-email').fill(VALID_LOGIN.email);
+-  await page.locator('#auth-password').fill(VALID_LOGIN.password);
+-  const state = await mockTour(page);
+-  await page.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
+-  await expect(page).toHaveURL(/\/student\/dashboard$/);
+-  await expect(dialog(page)).toHaveAccessibleName('أهلاً بك في أُلارا');
+-  await expect(flow(page)).toHaveAttribute('data-frame', '0');
+-  await expect(next(page)).toBeFocused();
+-  await page.keyboard.press('ArrowLeft');
+-  await expect(flow(page)).toHaveAttribute('data-frame', '1');
+-  await expect(flow(page).locator('.onboarding-flow-frame')).toHaveCSS('animation-name', 'onboarding-frame-in');
+-  await page.keyboard.press('ArrowRight');
+-  await expect(flow(page)).toHaveAttribute('data-frame', '0');
+-  await expect(flow(page).locator('.onboarding-flow-frame')).toHaveCSS('animation-name', 'onboarding-frame-in-back');
+-  for (const frame of ['1', '2', '3']) {
+-    await next(page).click();
+-    await expect(flow(page)).toHaveAttribute('data-frame', frame);
++test('the first successful web sign-in opens the tour, finish persists once, replay restores focus without writing', async ({ page }, info) => {
++  const timeline = startTourReloadTimeline(page, info);
++  let passed = false;
++  try {
++    await page.goto('/auth');
++    await page.locator('#auth-email').fill(VALID_LOGIN.email);
++    await page.locator('#auth-password').fill(VALID_LOGIN.password);
++    const state = await mockTour(page);
++    await page.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
++    await expect(page).toHaveURL(/\/student\/dashboard$/);
++    await expect(dialog(page)).toHaveAccessibleName('أهلاً بك في أُلارا');
++    await expect(flow(page)).toHaveAttribute('data-frame', '0');
++    await expect(next(page)).toBeFocused();
++    await page.keyboard.press('ArrowLeft');
++    await expect(flow(page)).toHaveAttribute('data-frame', '1');
++    await expect(flow(page).locator('.onboarding-flow-frame')).toHaveCSS('animation-name', 'onboarding-frame-in');
++    await page.keyboard.press('ArrowRight');
++    await expect(flow(page)).toHaveAttribute('data-frame', '0');
++    await expect(flow(page).locator('.onboarding-flow-frame')).toHaveCSS('animation-name', 'onboarding-frame-in-back');
++    for (const frame of ['1', '2', '3']) {
++      await next(page).click();
++      await expect(flow(page)).toHaveAttribute('data-frame', frame);
++    }
++    await expect(dialog(page)).toHaveAccessibleName('مرحباً يا طالب');
++    await dialog(page).getByRole('button', { name: 'لنبدأ', exact: true }).click();
++    await expect(dialog(page)).toHaveCount(0);
++    await expect.poll(() => state.writes).toBe(1);
++    timeline?.reloadStart();
++    const reload = await page.reload();
++    timeline?.reloadReturn(reload);
++    await expect(page.getByRole('heading', { name: 'لوحة التحكم', exact: true })).toBeVisible();
++    timeline?.headingVisible();
++    await expect(dialog(page)).toHaveCount(0);
++    const replay = page.getByRole('button', { name: 'إعادة عرض الجولة', exact: true });
++    await replay.click();
++    await expect(flow(page)).toHaveAttribute('data-frame', '0');
++    await expect(next(page)).toBeFocused();
++    await page.keyboard.press('Escape');
++    await expect(dialog(page)).toHaveCount(0);
++    await expect(replay).toBeFocused();
++    expect(state.writes).toBe(1);
++    passed = true;
++  } catch (error) {
++    timeline?.fail(error);
++    throw error;
++  } finally {
++    // A diagnostic failure must never replace the original test result.
++    await timeline?.finish(passed).catch(() => undefined);
+   }
+-  await expect(dialog(page)).toHaveAccessibleName('مرحباً يا طالب');
+-  await dialog(page).getByRole('button', { name: 'لنبدأ', exact: true }).click();
+-  await expect(dialog(page)).toHaveCount(0);
+-  await expect.poll(() => state.writes).toBe(1);
+-  await page.reload();
+-  await expect(page.getByRole('heading', { name: 'لوحة التحكم', exact: true })).toBeVisible();
+-  await expect(dialog(page)).toHaveCount(0);
+-  const replay = page.getByRole('button', { name: 'إعادة عرض الجولة', exact: true });
+-  await replay.click();
+-  await expect(flow(page)).toHaveAttribute('data-frame', '0');
+-  await expect(next(page)).toBeFocused();
+-  await page.keyboard.press('Escape');
+-  await expect(dialog(page)).toHaveCount(0);
+-  await expect(replay).toBeFocused();
+-  expect(state.writes).toBe(1);
+ });
+ 
+ test.describe('authorized signed-in fixtures', () => {
+diff --git a/scripts/diagnostics/classify-tour-reload.py b/scripts/diagnostics/classify-tour-reload.py
+new file mode 100644
+index 0000000..97e14c0
+--- /dev/null
++++ b/scripts/diagnostics/classify-tour-reload.py
+@@ -0,0 +1,122 @@
++"""Fail closed on syntax/schema. Only approved values enter the upload directory."""
++import json
++import os
++from pathlib import Path
++
++
++STAGES = {'before-reload', 'reload', 'heading', 'replay'}
++ENDPOINTS = {'completion', 'refresh', 'me', 'dashboard', 'document'}
++WHEN = {'dom-ready', 'load', 'reload-return', 'heading-visible', 'final'}
++PAGE_KEYS = {'controller', 'shell', 'splash', 'heading', 'headingExposed'}
++STATUS = {'passed', 'failed', 'timedOut', 'skipped', 'interrupted'}
++EVENTS = {
++    'attempt-start': {'workerIndex'},
++    'request-start': {'endpoint'}, 'response-start': {'endpoint', 'status', 'worker'},
++    'request-end': {'endpoint'}, 'request-failed': {'endpoint'},
++    'browser-error': {'kind'}, 'page-state': PAGE_KEYS | {'when'},
++    'page-state-unavailable': {'when'}, 'reload-start': set(),
++    'reload-return': {'status', 'worker'}, 'heading-assertion-passed': set(),
++    'attempt-error': {'kind'}, 'attempt-outcome': {'passed'},
++}
++ERRORS = {
++    'browser-error': {'crash', 'page-error', 'page-closed'},
++    'attempt-error': {'page-crash', 'page-closed', 'heading-assertion', 'timeout', 'test-error'},
++}
++
++
++def read_json(path):
++    try:
++        return json.loads(path.read_text(encoding='utf-8'))
++    except (ValueError, OSError):
++        return None
++
++
++def checked_row(row, retry):
++    if type(row) is not dict:
++        return False
++    event = row.get('event')
++    if type(event) is not str or event not in EVENTS:
++        return False
++    if set(row) != {'ms', 'retry', 'stage', 'event'} | EVENTS[event]:
++        return False
++    if type(row['ms']) is not int or not 0 <= row['ms'] <= 25 * 60 * 1000:
++        return False
++    if type(row['retry']) is not int or row['retry'] != retry or type(row['stage']) is not str or row['stage'] not in STAGES:
++        return False
++    for key, allowed in [('endpoint', ENDPOINTS), ('when', WHEN), ('kind', ERRORS.get(event, set()))]:
++        if key in row and (type(row[key]) is not str or row[key] not in allowed):
++            return False
++    for key in PAGE_KEYS | {'passed', 'worker'}:
++        if key in row and type(row[key]) is not bool and not (key == 'worker' and event == 'reload-return' and row[key] is None):
++            return False
++    if 'status' in row and not (type(row['status']) is int and 100 <= row['status'] <= 599 or event == 'reload-return' and row['status'] is None):
++        return False
++    return 'workerIndex' not in row or type(row['workerIndex']) is int and 0 <= row['workerIndex'] <= 10000
++
++
++def attempt(capture, safe, retry):
++    start_path, end_path = capture / f'start-{retry}.json', capture / f'end-{retry}.json'
++    files = sorted(capture.glob(f'attempt-{retry}-worker-*.jsonl'))
++    started = read_json(start_path) == {'retry': retry, 'started': True}
++    ended = read_json(end_path)
++    status = ended.get('status') if type(ended) is dict and ended.get('retry') == retry else None
++    status = status if type(status) is str and status in STATUS else None
++    state, reason = 'never started', 'no-attempt-record'
++    passed = None
++    if any((start_path.exists(), end_path.exists(), files)):
++        state = 'incomplete'
++        if len(files) != 1:
++            reason = 'missing-timeline' if not files else 'multiple-timelines'
++        else:
++            rows, bad = [], False
++            try:
++                data = files[0].read_bytes()
++                if len(data) > 256_000:
++                    raise ValueError('too large')
++                bad = bool(data) and not data.endswith(b'\n')
++                for line in data.splitlines(keepends=True):
++                    if not line.endswith(b'\n'):
++                        continue
++                    try:
++                        row = json.loads(line)
++                        if not checked_row(row, retry):
++                            bad = True
++                        else:
++                            rows.append(row)
++                    except (ValueError, UnicodeError):
++                        bad = True
++            except (ValueError, OSError):
++                bad = True
++            if rows:
++                (safe / f'attempt-{retry}.jsonl').write_text(
++                    ''.join(f'{json.dumps(row, separators=(",", ":"))}\n' for row in rows), encoding='utf-8')
++            begins = [r for r in rows if r['event'] == 'attempt-start']
++            ends = [r for r in rows if r['event'] == 'attempt-outcome']
++            if bad:
++                reason = 'invalid-or-truncated-timeline'
++            elif not started or len(begins) != 1 or rows[0] is not begins[0]:
++                reason = 'missing-lifecycle-start'
++            elif len(ends) != 1:
++                reason = 'missing-timeline-outcome'
++            elif status is None:
++                reason = 'missing-lifecycle-end'
++            else:
++                state, reason, passed = 'complete', 'terminal-records-present', ends[0]['passed']
++    return {'retry': retry, 'state': state, 'reason': reason, 'runnerStatus': status, 'journeyPassed': passed}
++
++
++def main():
++    capture = Path(os.environ['ULARA_TOUR_DIAGNOSTIC_DIR'])
++    safe = Path(os.environ['ULARA_TOUR_DIAGNOSTIC_SAFE'])
++    selection = read_json(capture / 'selection.json')
++    selected = selection.get('selected') if type(selection) is dict else None
++    retry_policy = selection.get('retries') if type(selection) is dict else None
++    report = {'journeySelected': selected if type(selected) is bool else None,
++              'observedStockRetryPolicy': retry_policy if type(retry_policy) is int and 0 <= retry_policy <= 10 else None,
++              'attempts': [attempt(capture, safe, retry) for retry in range(3)]}
++    (safe / 'attempts.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
++    print('Tour diagnostic attempt states: ' + ', '.join(f"{a['retry']}={a['state']}" for a in report['attempts']))
++
++
++if __name__ == '__main__':
++    main()
+
+base-commit: b07199fa56573e08123805f9fde1d08102c5eb25
+-- 
+2.34.1
+
