@@ -105,12 +105,12 @@ export default function AdminFaculties() {
           />
         </View>
 
-        <View style={{ flexDirection: "row", gap: 8 }}>
+        {/* StatLine is a full-width line: in a row parent its flexing label
+            collapses to nothing or breaks mid-word. */}
+        <Card>
           <StatLine label="الكلّيّات" value={num(facs.data?.length ?? null, "…")} />
-        </View>
-        <View style={{ flexDirection: "row", gap: 8 }}>
           <StatLine label="الأقسام" value={num(totalDepts, "…")} hint="عبر الكلّيّات" />
-        </View>
+        </Card>
 
         <View>
           <SectionBar index={1} title="البنية الأكاديمية" />
