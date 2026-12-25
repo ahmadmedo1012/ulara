@@ -277,6 +277,8 @@ def main():
             return adb('exec-out', 'run-as', 'ly.ulara.proof', 'cat', f'files/lecture-proof-{phase}{suffix}')
 
         times = pulled('-times.txt').decode().split()
+        # Kept in evidence even when the checks below fail: milliseconds only.
+        (OUT / f'{phase}-times.json').write_text(json.dumps([int(v) for v in times if v.isdigit()]))
         require(len(times) == 3 and all(v.isdigit() for v in times), 'on-device bracket timing missing')
         first, picture, last = (int(v) / 1000 for v in times)
         stamps = bracket(first, picture, last, 0, 3.0 if phase == 'restored' else 15)

@@ -17,6 +17,7 @@ import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import org.xmlpull.v1.XmlSerializer;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -33,6 +34,9 @@ import java.nio.charset.StandardCharsets;
 public class Bracket extends Instrumentation {
     private Bundle args;
     private String step = "start";
+    // Content description of the player's pause control, shown only while playing.
+    private static final String PAUSE = "\u0625\u064a\u0642\u0627\u0641 \u0645\u0624\u0642\u062a";
+    private boolean sawPause;
 
     @Override
     public void onCreate(Bundle arguments) {
@@ -96,13 +100,21 @@ public class Bracket extends Instrumentation {
             SystemClock.sleep(400);
         }
         step = "before-xml";
-        dump(ui, base + "-before.xml");
+        byte[] before = dump(ui);
+        // The accessibility tree can trail the pixels after the reveal tap: resample, bounded,
+        // until it lists the pause control. This only picks when to sample; the host
+        // validator still judges both XML files and the time window from the tap.
+        while ("restored".equals(phase) && !sawPause && SystemClock.uptimeMillis() - start < 1500) {
+            SystemClock.sleep(100);
+            before = dump(ui);
+        }
+        save(base + "-before.xml", before);
         long first = SystemClock.uptimeMillis() - start;
         step = "png";
         screencap(ui, base + ".png");
         long picture = SystemClock.uptimeMillis() - start;
         step = "after-xml";
-        dump(ui, base + "-after.xml");
+        save(base + "-after.xml", dump(ui));
         long last = SystemClock.uptimeMillis() - start;
         step = "times";
         text(base + "-times.txt", first + " " + picture + " " + last + "\n");
@@ -127,7 +139,16 @@ public class Bracket extends Instrumentation {
         }
     }
 
-    private void dump(UiAutomation ui, String name) throws Exception {
+    private void save(String name, byte[] data) throws Exception {
+        try (OutputStream out = new FileOutputStream(file(name))) {
+            out.write(data);
+        }
+    }
+
+    private byte[] dump(UiAutomation ui) throws Exception {
+        // Read the current tree, not nodes cached before the tap (API 34; the runtime is pinned to 34).
+        ui.clearCache();
+        sawPause = false;
         AccessibilityNodeInfo root = ui.getRootInActiveWindow();
         for (long end = SystemClock.uptimeMillis() + 1000; root == null && SystemClock.uptimeMillis() < end; ) {
             SystemClock.sleep(50);
@@ -138,7 +159,7 @@ public class Bracket extends Instrumentation {
                 .getDisplay(Display.DEFAULT_DISPLAY);
         Point size = new Point();
         display.getRealSize(size);
-        try (OutputStream out = new FileOutputStream(file(name))) {
+        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             XmlSerializer xml = Xml.newSerializer();
             xml.setOutput(out, "UTF-8");
             xml.startDocument("UTF-8", true);
@@ -147,11 +168,13 @@ public class Bracket extends Instrumentation {
             node(xml, root, 0, size);
             xml.endTag("", "hierarchy");
             xml.endDocument();
+            return out.toByteArray();
         }
     }
 
     private void node(XmlSerializer xml, AccessibilityNodeInfo node, int index, Point size) throws Exception {
         xml.startTag("", "node");
+        if (PAUSE.contentEquals(safe(node.getContentDescription()))) sawPause = true;
         xml.attribute("", "index", Integer.toString(index));
         xml.attribute("", "text", safe(node.getText()));
         xml.attribute("", "resource-id", safe(node.getViewIdResourceName()));
