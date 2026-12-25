@@ -293,6 +293,13 @@ export function toRosterEntry(s: RosterStudent): RosterEntry {
   const signals = Array.isArray(raw.signals)
     ? (raw.signals as unknown[]).filter((x): x is string => typeof x === "string")
     : [];
+  /* The roster wire sends avgGrade 0 for "nothing graded yet" and
+   * attendancePct 100 for "nothing countable". Both are placeholders, so
+   * metricEvidence decides what may be shown (the web's recordedGrade /
+   * observedAttendance rule): no evidence, no number and no band badge. */
+  const evidence = (raw.metricEvidence ?? null) as Record<string, unknown> | null;
+  const graded = nmb(evidence?.gradedArtifactCount) ?? 0;
+  const noAttendance = nmb(evidence?.countableAttendanceRecordCount) === 0;
   return {
     id: str(raw.studentId) ?? s.id,
     name: name !== "" ? name : "—",
@@ -301,8 +308,8 @@ export function toRosterEntry(s: RosterStudent): RosterEntry {
     avatarColor: str(s.avatarColor),
     year: nmb(s.year),
     progressPct: nmb(s.progressPct) ?? nmb(raw.watchPct),
-    gradePct: nmb(s.gradePct) ?? nmb(raw.avgGrade),
-    attendancePct: nmb(s.attendancePct),
+    gradePct: nmb(s.gradePct) ?? (graded > 0 ? nmb(raw.avgGrade) : null),
+    attendancePct: noAttendance ? null : nmb(s.attendancePct),
     risk: str(s.risk) ?? str(raw.riskLevel),
     riskScore: nmb(raw.riskScore),
     absences: nmb(raw.absences),
