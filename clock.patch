@@ -1,0 +1,282 @@
+diff --git a/frontend/src/lib/api.ts b/frontend/src/lib/api.ts
+index 1edc747..29cbafb 100755
+--- a/frontend/src/lib/api.ts
++++ b/frontend/src/lib/api.ts
+@@ -593,8 +593,14 @@ async function executeRequest(config: ApiRequestConfig): Promise<ApiResponse<unk
+ // ── Response: handle 401 by refreshing once ──────────────────────
+ let refreshPromise: Promise<string | null> | null = null;
+ 
++// Runner-only optional observation hook. No values or errors cross this boundary.
++function tourProbe(event: string): void {
++  (globalThis as { __tourClockMark?: (mark: string) => void }).__tourClockMark?.(event);
++}
++
+ export async function restoreAuthSession(): Promise<string | null> {
+   if (!refreshPromise) {
++    tourProbe('restore-start');
+     const before = useAuthStore.getState();
+     const isCurrent = () => {
+       const current = useAuthStore.getState();
+@@ -609,6 +615,7 @@ export async function restoreAuthSession(): Promise<string | null> {
+       // refresh is payload-free and gates every other request, so it
+       // should fail first.
+       .then((r) => {
++        tourProbe('restore-handler');
+         const { user, accessToken } = (r.data as { data: AuthSessionResponse }).data;
+         if (!isCurrent()) return null;
+         const extras = extractSessionExtras(user);
+@@ -622,10 +629,12 @@ export async function restoreAuthSession(): Promise<string | null> {
+           return null;
+         }
+         before.setSession(user, accessToken, extras);
++        tourProbe('session-installed');
+         if (needsInstitutionChoice(useAuthStore.getState())) queryClient.clear();
+         return accessToken;
+       })
+       .catch(() => {
++        tourProbe('restore-rejected');
+         if (!isCurrent()) return null;
+         useAuthStore.getState().clear();
+         // Session ended (refresh rejected). The next visitor on this
+@@ -637,6 +646,7 @@ export async function restoreAuthSession(): Promise<string | null> {
+         return null;
+       })
+       .finally(() => {
++        tourProbe(useAuthStore.getState().isRestoringSession ? 'restore-settled-pending' : 'restore-settled');
+         refreshPromise = null;
+       });
+   }
+@@ -699,11 +709,15 @@ function serializeBody(cfg: ApiRequestConfig): { body?: XMLHttpRequestBodyInit;
+ 
+ /** JSON responses parse (axios's transformResponse); anything else
+  *  arrives as text. A failed parse falls back to the raw text. */
+-function parseBody(text: string, contentType: string | null): unknown {
++function parseBody(text: string, contentType: string | null, observed = false): unknown {
++  if (observed) tourProbe('body-read');
+   if (contentType && contentType.toLowerCase().includes('json')) {
+     try {
+-      return JSON.parse(text);
++      const parsed: unknown = JSON.parse(text);
++      if (observed) tourProbe('body-parsed');
++      return parsed;
+     } catch {
++      if (observed) tourProbe('body-unparsed');
+       return text;
+     }
+   }
+@@ -721,13 +735,15 @@ async function fetchTransport(cfg: InternalConfig): Promise<ApiResponse<unknown>
+   const hasBody = method !== 'GET' && method !== 'HEAD' && serialized !== undefined;
+ 
+   const timeoutMs = cfg.timeout ?? DEFAULT_TIMEOUT_MS;
++  const observed = cfg.url === '/auth/refresh' && method === 'POST';
+   const controller = new AbortController();
+   let timedOut = false;
+   const timer =
+-    timeoutMs > 0 ? setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs) : null;
++    timeoutMs > 0 ? setTimeout(() => { timedOut = true; if (observed) tourProbe('timeout-fired'); controller.abort(); }, timeoutMs) : null;
+   const onExternalAbort = () => controller.abort();
+   cfg.signal?.addEventListener('abort', onExternalAbort);
+   try {
++    if (observed) tourProbe('fetch-start');
+     const res = await fetch(buildURL(cfg), {
+       method,
+       headers,
+@@ -735,12 +751,13 @@ async function fetchTransport(cfg: InternalConfig): Promise<ApiResponse<unknown>
+       credentials: 'include', // refresh cookie (was withCredentials)
+       signal: controller.signal,
+     });
++    if (observed) tourProbe('fetch-response');
+     const response: ApiResponse<unknown> = {
+       /* R359 final · D-6: a blob request returns the binary body
+        * itself (PDF streams); everything else parses text/JSON. */
+       data: cfg.responseType === 'blob'
+         ? await res.blob()
+-        : parseBody(await res.text(), res.headers.get('content-type')),
++        : parseBody(await res.text(), res.headers.get('content-type'), observed),
+       status: res.status,
+       statusText: res.statusText,
+       headers: Object.fromEntries(res.headers.entries()),
+@@ -753,6 +770,7 @@ async function fetchTransport(cfg: InternalConfig): Promise<ApiResponse<unknown>
+     }
+     return response;
+   } catch (error) {
++    if (observed) tourProbe(timedOut ? 'fetch-timeout' : 'fetch-rejected');
+     if (error instanceof ApiError) throw error;
+     if (timedOut) {
+       throw new ApiError(`timeout of ${timeoutMs}ms exceeded`, cfg, 'ECONNABORTED');
+diff --git a/frontend/tests/e2e/fixtures/tour-reload-clock.ts b/frontend/tests/e2e/fixtures/tour-reload-clock.ts
+new file mode 100644
+index 0000000..a647a67
+--- /dev/null
++++ b/frontend/tests/e2e/fixtures/tour-reload-clock.ts
+@@ -0,0 +1,134 @@
++import { writeFile } from 'node:fs/promises';
++import { join } from 'node:path';
++import type { Page, TestInfo } from '@playwright/test';
++
++type Mark = { event: string; ms: number; duration?: number };
++type Renderer = { marks: Mark[]; overflow: boolean; longTasks: boolean };
++type ClockScope = typeof globalThis & { __tourClockMark?: (event: string) => void; __tourClockSnapshot?: () => Renderer };
++const marksAllowed = [
++  'document-init', 'restore-start', 'restore-handler', 'session-installed', 'restore-rejected',
++  'restore-settled-pending', 'restore-settled', 'body-read', 'body-parsed', 'body-unparsed',
++  'timeout-fired', 'fetch-start', 'fetch-response', 'fetch-timeout', 'fetch-rejected',
++  'shell-seen', 'dashboard-seen', 'timer-lag', 'long-task',
++];
++
++// Enable one bounded probe only for this fixture. Raw CDP ids stay in process
++// memory. Do not touch the request, response, clock, credentials or route handler.
++export async function startTourClock(page: Page, info: TestInfo) {
++  const dir = process.env.ULARA_TOUR_DIAGNOSTIC_DIR;
++  if (!dir) return undefined;
++  const fixture = new URL(info.project.use.baseURL ?? 'http://localhost:5173');
++  if (!['localhost', '127.0.0.1', '[::1]'].includes(fixture.hostname)) return undefined;
++  const documentURL = new URL('/student/dashboard', fixture).href;
++  const refreshURL = new URL('/api/v1/auth/refresh', fixture).href;
++  const cdp = await page.context().newCDPSession(page);
++  const topFrameId = (await cdp.send('Page.getFrameTree')).frameTree.frame.id;
++  await cdp.send('Network.enable');
++  await cdp.send('Performance.enable', { timeDomain: 'timeTicks' });
++  await page.addInitScript(({ origin, allowed }) => {
++    if (window !== window.top || location.origin !== origin || location.pathname !== '/student/dashboard') return;
++    const scope = globalThis as ClockScope;
++    const marks: Mark[] = [];
++    let overflow = false;
++    let seenShell = false;
++    let seenDashboard = false;
++    let longTasks = false;
++    const add = (event: string, ms = performance.now(), duration?: number) => {
++      if (!allowed.includes(event)) return;
++      if (marks.length >= 96) { overflow = true; return; }
++      marks.push({ event, ms, ...(duration === undefined ? {} : { duration }) });
++    };
++    add('document-init');
++    scope.__tourClockMark = event => { try { add(event); } catch { /* never affect app behavior */ } };
++    const observe = new MutationObserver(() => {
++      if (!seenShell && document.querySelector('.has-shell')) { seenShell = true; add('shell-seen'); }
++      if (!seenDashboard && document.querySelector('.r404-dash')) { seenDashboard = true; add('dashboard-seen'); }
++      if (seenShell && seenDashboard) observe.disconnect();
++    });
++    observe.observe(document, { childList: true, subtree: true });
++    if (PerformanceObserver.supportedEntryTypes?.includes('longtask')) {
++      try {
++        new PerformanceObserver(list => {
++          for (const item of list.getEntries()) add('long-task', item.startTime, item.duration);
++        }).observe({ type: 'longtask', buffered: true });
++        longTasks = true;
++      } catch { /* timer observations are still available */ }
++    }
++    const interval = 250;
++    const until = performance.now() + 20_000;
++    const pulse = (due: number) => {
++      const now = performance.now();
++      const lag = now - due;
++      if (lag >= 40) add('timer-lag', now, lag);
++      if (now < until) setTimeout(() => pulse(now + interval), interval);
++    };
++    const firstDue = performance.now() + interval;
++    setTimeout(() => pulse(firstDue), interval);
++    scope.__tourClockSnapshot = () => ({ marks: [...marks], overflow, longTasks });
++  }, { origin: fixture.origin, allowed: marksAllowed });
++
++  type RequestTimeline = { loader: string; start: number; response: number | null; firstData: number | null; finished: number | null; failed: number | null };
++  type Document = { loader: string; start: number };
++  const documents: Document[] = [];
++  const requests = new Map<string, RequestTimeline>();
++  let armed = false;
++  let ambiguous = false;
++  cdp.on('Network.requestWillBeSent', event => {
++    if (!armed || event.frameId !== topFrameId) return;
++    const { requestId, timestamp, loaderId, type, request, redirectResponse } = event;
++    if (type === 'Document') {
++      if (request.url !== documentURL || redirectResponse || documents.length >= 2) { ambiguous = true; return; }
++      documents.push({ loader: loaderId, start: timestamp });
++    }
++    if (requests.has(requestId)) { ambiguous = true; return; }
++    if (request.method !== 'POST' || request.url !== refreshURL) return;
++    if (redirectResponse || requests.size >= 4) { ambiguous = true; return; }
++    requests.set(requestId, { loader: loaderId, start: timestamp, response: null, firstData: null, finished: null, failed: null });
++  });
++  cdp.on('Network.responseReceived', ({ requestId, timestamp }) => {
++    const row = requests.get(requestId);
++    if (row) { if (row.response !== null) ambiguous = true; row.response = timestamp; }
++  });
++  cdp.on('Network.dataReceived', ({ requestId, timestamp }) => {
++    const row = requests.get(requestId);
++    if (row && row.firstData === null) row.firstData = timestamp;
++  });
++  cdp.on('Network.loadingFinished', ({ requestId, timestamp }) => {
++    const row = requests.get(requestId);
++    if (row) { if (row.finished !== null || row.failed !== null) ambiguous = true; row.finished = timestamp; }
++  });
++  cdp.on('Network.loadingFailed', ({ requestId, timestamp }) => {
++    const row = requests.get(requestId);
++    if (row) { if (row.finished !== null || row.failed !== null) ambiguous = true; row.failed = timestamp; }
++  });
++
++  const timestamp = async () => (await cdp.send('Performance.getMetrics')).metrics.find(metric => metric.name === 'Timestamp')?.value ?? null;
++  const capture = async () => {
++    const samples: { before: number | null; renderer: number; after: number | null }[] = [];
++    for (let i = 0; i < 3; i++) {
++      const before = await timestamp();
++      const renderer = await page.evaluate(() => performance.now());
++      const after = await timestamp();
++      samples.push({ before, renderer, after });
++    }
++    const renderer = await page.evaluate(() => (globalThis as ClockScope).__tourClockSnapshot?.() ?? null);
++    const doc = documents.length === 1 ? documents[0] ?? null : null;
++    const selected = [...requests.values()].filter(item => doc !== null && item.loader === doc.loader);
++    const request = selected.length === 1 ? selected.map(({ start, response, firstData, finished, failed }) => ({ start, response, firstData, finished, failed }))[0] : null;
++    return { ambiguous: ambiguous || documents.length > 1 || requests.size > 1 || selected.length > 1,
++      document: doc?.start ?? null, renderer, samples, request };
++  };
++  return {
++    arm() { armed = true; },
++    async finish() {
++      let timer: ReturnType<typeof setTimeout> | undefined;
++      try {
++        const read = await Promise.race([capture().catch(() => null), new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), 1200); })]);
++        await writeFile(join(dir, `clock-${info.retry}.json`), `${JSON.stringify(read)}\n`, { flag: 'wx' });
++      } finally {
++        clearTimeout(timer);
++        void cdp.detach().catch(() => undefined);
++      }
++    },
++  };
++}
+diff --git a/frontend/tests/e2e/onboarding-first-entry.e2e.ts b/frontend/tests/e2e/onboarding-first-entry.e2e.ts
+index 5d6e0e8..865cf9b 100644
+--- a/frontend/tests/e2e/onboarding-first-entry.e2e.ts
++++ b/frontend/tests/e2e/onboarding-first-entry.e2e.ts
+@@ -5,6 +5,7 @@ import { test, expect } from './fixtures/e2e';
+ import { ADMIN_USER, FIXED_NOW_ISO, STUDENT_USER, TEACHER_USER, VALID_LOGIN, meProfile, type FixtureUser } from './fixtures/api-fixtures';
+ import { installStatefulApi, statefulOk } from './fixtures/mock-transport';
+ import { startTourReloadTimeline } from './fixtures/tour-reload-timeline';
++import { startTourClock } from './fixtures/tour-reload-clock';
+ 
+ const captureDir = process.env.ULARA_TOUR_CAPTURE_DIR;
+ 
+@@ -32,6 +33,7 @@ const next = (page: Page) => dialog(page).getByRole('button', { name: 'التا
+ 
+ test('the first successful web sign-in opens the tour, finish persists once, replay restores focus without writing', async ({ page }, info) => {
+   const timeline = startTourReloadTimeline(page, info);
++  const clock = await startTourClock(page, info).catch(() => undefined);
+   let passed = false;
+   try {
+     await page.goto('/auth');
+@@ -58,6 +60,7 @@ test('the first successful web sign-in opens the tour, finish persists once, rep
+     await expect(dialog(page)).toHaveCount(0);
+     await expect.poll(() => state.writes).toBe(1);
+     timeline?.reloadStart();
++    clock?.arm();
+     const reload = await page.reload();
+     timeline?.reloadReturn(reload);
+     await expect(page.getByRole('heading', { name: 'لوحة التحكم', exact: true })).toBeVisible();
+@@ -78,6 +81,7 @@ test('the first successful web sign-in opens the tour, finish persists once, rep
+   } finally {
+     // A diagnostic failure must never replace the original test result.
+     await timeline?.finish(passed).catch(() => undefined);
++    await clock?.finish().catch(() => undefined);
+   }
+ });
+ 
