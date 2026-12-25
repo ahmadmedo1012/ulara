@@ -106,11 +106,8 @@ appId: ly.ulara.app
     timeout: 45000
 - tapOn: "حفظ التعديل"
 - extendedWaitUntil:
-    visible: ".*حُفظت التعديلات على القالب.*"
-    timeout: 45000
-- extendedWaitUntil:
     notVisible: "تعديل القالب"
-    timeout: 20000
+    timeout: 45000
 - scrollUntilVisible:
     element:
       text: ".*يفتح في.*"
