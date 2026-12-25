@@ -370,3 +370,20 @@ it("does not pause or write when the link drops between Save's precheck and exec
     expect(callsAfterReconnect).toBe(0);
   }
 });
+
+it.each(["PUBLISHED", "CLOSED"] as const)("offers no edit on a %s template, which the server always refuses", async (status) => {
+  MOCK_ROUTER_PARAMS.templateId = fixture.id;
+  jest.spyOn(examsApi, "template").mockResolvedValue({ ...fixture, status });
+  jest.spyOn(examsApi, "attempts").mockResolvedValue([]);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const ui = await render(
+    <QueryClientProvider client={client}>
+      <SafeAreaProvider><ExamTemplateDetail /></SafeAreaProvider>
+    </QueryClientProvider>,
+  );
+  try {
+    expect(await ui.findByRole("button", { name: "استنساخ" })).toBeTruthy();
+    expect(ui.queryByRole("button", { name: "تعديل" })).toBeNull();
+    expect(ui.getByText(/ولا يمكن تعديله/)).toBeTruthy();
+  } finally { await ui.unmount(); client.clear(); }
+});

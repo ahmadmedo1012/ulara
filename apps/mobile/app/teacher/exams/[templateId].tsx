@@ -339,38 +339,42 @@ export default function ExamTemplateDetail() {
       {/* Own wrapping row — three buttons inside the SectionBar's action
           slot (~190px) truncated the title at 320dp. */}
       <View style={{ flexDirection: "row", gap: sp[6], flexWrap: "wrap" }}>
-        <Button
-          label="تعديل"
-          kind="ghost"
-          small
-          onPress={() => {
-            if (t.id !== id) return;
-            haptics.selection();
-            setTitle(t.title);
-            setDurationMin(String(t.durationMin ?? 60));
-            setPassingScore(String(t.passingScore ?? 50));
-            setRandomized(t.randomized ? "yes" : "no");
-            const parseDate = (iso: string | null | undefined) => {
-              if (!iso) return { date: "", time: "" };
-              const d = new Date(iso);
-              const pad = (n: number) => String(n).padStart(2, "0");
-              return {
-                date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
-                time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+        {/* The server refuses every edit of a published or closed template
+            (decideTemplateEdit), so the action is not offered there. */}
+        {t.status !== "PUBLISHED" && t.status !== "CLOSED" ? (
+          <Button
+            label="تعديل"
+            kind="ghost"
+            small
+            onPress={() => {
+              if (t.id !== id) return;
+              haptics.selection();
+              setTitle(t.title);
+              setDurationMin(String(t.durationMin ?? 60));
+              setPassingScore(String(t.passingScore ?? 50));
+              setRandomized(t.randomized ? "yes" : "no");
+              const parseDate = (iso: string | null | undefined) => {
+                if (!iso) return { date: "", time: "" };
+                const d = new Date(iso);
+                const pad = (n: number) => String(n).padStart(2, "0");
+                return {
+                  date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+                  time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+                };
               };
-            };
-            const o = parseDate(t.openAt);
-            const c = parseDate(t.closeAt);
-            const next = { serial: ++nextEditorSerial.current, target: detailKey, open: o, close: c };
-            activeEditor.current = next;
-            setOpenDate(o.date);
-            setOpenTime(o.time);
-            setCloseDate(c.date);
-            setCloseTime(c.time);
-            setEditError(null);
-            setEditor(next);
-          }}
-        />
+              const o = parseDate(t.openAt);
+              const c = parseDate(t.closeAt);
+              const next = { serial: ++nextEditorSerial.current, target: detailKey, open: o, close: c };
+              activeEditor.current = next;
+              setOpenDate(o.date);
+              setOpenTime(o.time);
+              setCloseDate(c.date);
+              setCloseTime(c.time);
+              setEditError(null);
+              setEditor(next);
+            }}
+          />
+        ) : null}
         <Button label="استنساخ" kind="ghost" small loading={clone.isPending} onPress={() => clone.mutate()} />
         <Button
           label="نشر"
@@ -385,8 +389,10 @@ export default function ExamTemplateDetail() {
         <T variant="sm" color="muted">
           {t.status === "PENDING_REVIEW"
             ? "بانتظار مراجعة الجودة — يُفتح النشر بعد اعتمادها."
-            : t.status === "PUBLISHED" || t.status === "CLOSED"
-              ? "القالب منشور بالفعل."
+            : t.status === "PUBLISHED"
+              ? "القالب منشور ولا يمكن تعديله. استنسخه لتعديل نسخة جديدة."
+              : t.status === "CLOSED"
+                ? "القالب مُغلق ولا يمكن تعديله. استنسخه لتعديل نسخة جديدة."
               : "النشر متاح بعد اعتماد الجودة."}
         </T>
       ) : null}
