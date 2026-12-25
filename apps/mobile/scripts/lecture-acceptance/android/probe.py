@@ -219,12 +219,15 @@ def main():
         require(len(top) == 1 and f' {APP}/' in top[0], 'ULARA is not the top resumed activity')
         return top[0]
 
-    def tap(node):
+    def centre(node):
         dims = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.get('bounds', ''))
         require(dims, 'native element has invalid touch bounds')
         x1, y1, x2, y2 = map(int, dims.groups())
         require(x2 > x1 and y2 > y1, 'native element has empty touch bounds')
-        adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+        return (x1 + x2) // 2, (y1 + y2) // 2
+
+    def tap(node):
+        adb('shell', 'input', 'tap', *map(str, centre(node)))
 
     def snap(phase, start=None, seconds=15):
         global PHASE
@@ -257,6 +260,33 @@ def main():
                 before[1].get('bounds') == after[1].get('bounds'), 'chrome structure or bounds changed around PNG')
         return after, png_size(png), focus(), stamps
 
+    def device_snap(phase, tap_node=None):
+        # Same XML/PNG/XML bracket, run on the device so it does not wait for
+        # the playing video to go idle. Timings come from the device clock.
+        global PHASE
+        PHASE = f'{phase} XML/PNG/XML bracket'
+        remote = f'/data/local/tmp/lecture-proof-{phase}'
+        args = ['shell', 'uiautomator', 'runtest', '/data/local/tmp/lecture-bracket.jar',
+                '-s', '-c', 'LectureBracket', '-e', 'phase', phase]
+        if tap_node is not None:
+            x, y = centre(tap_node)
+            args += ['-e', 'x', str(x), '-e', 'y', str(y)]
+        report = adb(*args, timeout=40)
+        require(re.search(rb'^OK \(1 test\)\s*$', report, re.M), 'on-device bracket did not report one passing test')
+        times = adb('exec-out', 'cat', f'{remote}-times.txt').decode().split()
+        require(len(times) == 3 and all(v.isdigit() for v in times), 'on-device bracket timing missing')
+        first, picture, last = (int(v) / 1000 for v in times)
+        stamps = bracket(first, picture, last, 0, 3.0 if phase == 'restored' else 15)
+        xml1 = adb('exec-out', 'cat', f'{remote}-before.xml')
+        png = adb('exec-out', 'cat', f'{remote}.png')
+        xml2 = adb('exec-out', 'cat', f'{remote}-after.xml')
+        for name, data in ((f'{phase}-before.xml', xml1), (f'{phase}.png', png), (f'{phase}-after.xml', xml2)):
+            (OUT / name).write_bytes(data)
+        before, after = hierarchy(xml1, title, phase, selector), hierarchy(xml2, title, phase, selector)
+        require(chrome_fingerprint(before[0]) == chrome_fingerprint(after[0]) and
+                before[1].get('bounds') == after[1].get('bounds'), 'chrome structure or bounds changed around PNG')
+        return after, png_size(png), focus(), stamps
+
     proof = None
     pid = None
     adb('logcat', '-b', 'all', '-c')
@@ -264,6 +294,7 @@ def main():
     try:
         PHASE = 'install and synthetic login'
         require(b'Success' in adb('install', str(APK), timeout=90), 'capture APK install did not report success')
+        adb('push', os.environ['LECTURE_BRACKET_JAR'], '/data/local/tmp/lecture-bracket.jar')
         maestro = str(Path.home() / '.maestro/bin/maestro')
         command(maestro, '--device', serial, 'test', 'apps/mobile/.maestro/shots-onboarding.yaml',
                 '-e', 'EMAIL=student@test.ly', '-e', 'PASSWORD=12345678', timeout=210)
@@ -287,15 +318,12 @@ def main():
         started = time.monotonic()
         tap(start[2][0][0])
         time.sleep(5)
-        (hidden, dims_hidden, win_hidden, time_hidden) = snap('hidden')
+        (hidden, dims_hidden, win_hidden, time_hidden) = device_snap('hidden')
         PHASE = 'touch reveal while playing'
-        reveal_started = time.monotonic()
-        tap(hidden[1])
-        # Wait for the player's single-tap debounce, but less than the auto-hide timer.
-        time.sleep(0.4)
-        # Conservative budget from before the one reveal tap. Never pause,
-        # re-tap, change the app's timer, or treat a missed window as proof.
-        (restored, dims_restored, win_restored, time_restored) = snap('restored', reveal_started, 3.0)
+        # One reveal tap, sent by the bracket itself; the 3 s budget starts at
+        # that tap. Never pause, re-tap, change the app's timer, or treat a
+        # missed window as proof.
+        (restored, dims_restored, win_restored, time_restored) = device_snap('restored', hidden[1])
         PHASE = 'playback and media continuity'
         elapsed = time.monotonic() - started
         after = clock(restored[0])

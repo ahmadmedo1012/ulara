@@ -168,6 +168,8 @@ printf '%s\n' 'android-infra guest-canaries=passed'
 kill "$canary"
 wait "$canary" 2>/dev/null || true
 if [[ $mode == preflight ]]; then
+  PHASE='on-device bracket self-test'
+  bash "$PROOF/device-bracket.sh"
   printf '%s\n' 'PASS: credential-free API-34 guest reached both owned runner loopback canaries. No application was installed or launched.'
   exit 0
 fi
@@ -223,4 +225,5 @@ done
 "$ADB" -s emulator-5554 shell settings put global animator_duration_scale 1.0
 # probe.py and Maestro call a bare adb; use the attested SDK copy.
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
-python3 "$PROOF/probe.py"
+bash "$PROOF/build-bracket.sh" "$private/lecture-bracket.jar" > "$private/bracket-build.log" 2>&1
+LECTURE_BRACKET_JAR="$private/lecture-bracket.jar" python3 "$PROOF/probe.py"

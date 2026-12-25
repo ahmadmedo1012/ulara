@@ -445,7 +445,7 @@ jobs:
           test -x "$SDKMANAGER" && test -x "$AVDMANAGER"
           IMAGE='system-images;android-34;google_apis;x86_64'
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" --install 'platform-tools' 'emulator' "$IMAGE"
+          "$SDKMANAGER" --install 'platform-tools' 'emulator' "$IMAGE" 'platforms;android-34' 'build-tools;34.0.0'
           test -c /dev/kvm
           sudo chgrp "$(id -gn)" /dev/kvm
           sudo chmod 660 /dev/kvm
