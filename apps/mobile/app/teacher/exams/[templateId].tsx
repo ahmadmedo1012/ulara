@@ -7,7 +7,7 @@ import { humanizeError } from "@/lib/errors";
 import { haptics } from "@/haptics";
 import { useStaggerEntrance } from "@/motion";
 import { usePalette } from "@/design/theme";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useLocalSearchParams } from "expo-router";
@@ -71,6 +71,21 @@ type AttemptWire = {
   }[];
 };
 
+type WindowField = { date: string; time: string };
+type DetailKey = readonly ["exams", "template", string, string | null];
+type OpenEditor = { serial: number; target: DetailKey; open: WindowField; close: WindowField };
+
+function isEditorFor(editor: OpenEditor | null, id: string, scope: string | null): editor is OpenEditor {
+  return editor !== null && editor.target[2] === id && editor.target[3] === scope;
+}
+
+function isStoredInstant(value: unknown): value is string | null {
+  if (value === null) return true;
+  if (typeof value !== "string") return false;
+  const parsed = new Date(value);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString() === value;
+}
+
 export default function ExamTemplateDetail() {
   const { templateId } = useLocalSearchParams<{ templateId: string }>();
   const p = usePalette();
@@ -79,8 +94,9 @@ export default function ExamTemplateDetail() {
   const id = templateId ?? "";
   const entering = useStaggerEntrance({ base: 40 });
 
+  const detailKey: DetailKey = ["exams", "template", id, scope];
   const template = useQuery({
-    queryKey: ["exams", "template", id, scope],
+    queryKey: detailKey,
     queryFn: () => examsApi.template(id),
     enabled: id !== "",
   });
@@ -93,7 +109,7 @@ export default function ExamTemplateDetail() {
   const t = template.data ?? null;
 
   /* Edit sheet state. */
-  const [editing, setEditing] = useState(false);
+  const [editor, setEditor] = useState<OpenEditor | null>(null);
   const [title, setTitle] = useState("");
   const [durationMin, setDurationMin] = useState("");
   const [passingScore, setPassingScore] = useState("");
@@ -103,50 +119,112 @@ export default function ExamTemplateDetail() {
   const [closeDate, setCloseDate] = useState("");
   const [closeTime, setCloseTime] = useState("");
   const [editError, setEditError] = useState<string | null>(null);
+  const activeEditor = useRef<OpenEditor | null>(null);
+  const nextEditorSerial = useRef(0);
+  const visibleEditor = isEditorFor(editor, id, scope) ? editor : null;
+
+  useLayoutEffect(() => {
+    if (activeEditor.current && !isEditorFor(activeEditor.current, id, scope)) {
+      activeEditor.current = null;
+      setEditor(null);
+      setEditError(null);
+    }
+  }, [id, scope]);
+  useLayoutEffect(() => () => { activeEditor.current = null; }, []);
+
+  const closeEditor = (current: OpenEditor) => {
+    if (activeEditor.current !== current) return;
+    activeEditor.current = null;
+    setEditor(null);
+    setEditError(null);
+  };
+
+  const editPayload = (current: OpenEditor) => {
+    const dur = Number(durationMin);
+    if (Number.isNaN(dur) || dur < 5 || dur > 480) throw new Error("المدة بين 5 و480 دقيقة.");
+    const pass = Number(passingScore);
+    if (Number.isNaN(pass) || pass < 0 || pass > 100) throw new Error("درجة النجاح نسبة بين 0 و100.");
+    const windowChange = (date: string, time: string, field: "الفتح" | "الإغلاق", shown?: WindowField) => {
+      const day = date.trim();
+      const enteredTime = time.trim();
+      // Never reparse a displayed minute the teacher did not edit. It can
+      // describe two instants, or the cached minute can predate another save.
+      if (shown?.date === day && shown.time === enteredTime) return undefined;
+      if (!day) return shown?.date ? null : undefined;
+      const clock = enteredTime || "12:00";
+      const dateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+      const timeParts = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(clock);
+      const invalid = () => new Error(`قيمة تاريخ ${field} أو وقته غير صالحة.`);
+      if (!dateParts || !timeParts) throw invalid();
+      const [, year, month, dateOfMonth] = dateParts.map(Number);
+      const [, hours, minutes] = timeParts.map(Number);
+      const local = new Date(`${day}T${clock}`);
+      // Date may silently roll an invalid calendar day or missing local hour forward.
+      if (
+        local.getFullYear() !== year || local.getMonth() + 1 !== month ||
+        local.getDate() !== dateOfMonth || local.getHours() !== hours ||
+        local.getMinutes() !== minutes
+      ) throw invalid();
+      return local.toISOString();
+    };
+    const openAt = windowChange(openDate, openTime, "الفتح", current.open);
+    const closeAt = windowChange(closeDate, closeTime, "الإغلاق", current.close);
+    return {
+      title: title.trim(),
+      durationMin: dur,
+      passingScore: pass,
+      randomized: randomized === "yes",
+      ...(openAt === undefined ? {} : { openAt }),
+      ...(closeAt === undefined ? {} : { closeAt }),
+    };
+  };
 
   const update = useMutation({
-    mutationFn: async () => {
-      const dur = Number(durationMin);
-      if (Number.isNaN(dur) || dur < 5 || dur > 480) throw new Error("المدة بين 5 و480 دقيقة.");
-      const pass = Number(passingScore);
-      if (Number.isNaN(pass) || pass < 0 || pass > 100) throw new Error("درجة النجاح نسبة بين 0 و100.");
-      const toIsoOrNull = (date: string, time: string, field: "الفتح" | "الإغلاق") => {
-        const day = date.trim();
-        if (!day) return null;
-        const clock = time.trim() || "12:00";
-        const dateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
-        const timeParts = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(clock);
-        const invalid = () => new Error(`قيمة تاريخ ${field} أو وقته غير صالحة.`);
-        if (!dateParts || !timeParts) throw invalid();
-        const [, year, month, dateOfMonth] = dateParts.map(Number);
-        const [, hours, minutes] = timeParts.map(Number);
-        const local = new Date(`${day}T${clock}`);
-        // Date may silently roll an invalid calendar day or missing local hour forward.
-        if (
-          local.getFullYear() !== year || local.getMonth() + 1 !== month ||
-          local.getDate() !== dateOfMonth || local.getHours() !== hours ||
-          local.getMinutes() !== minutes
-        ) throw invalid();
-        return local.toISOString();
-      };
-      return examsApi.updateTemplate(id, {
-        title: title.trim(),
-        durationMin: dur,
-        passingScore: pass,
-        randomized: randomized === "yes",
-        openAt: toIsoOrNull(openDate, openTime, "الفتح"),
-        closeAt: toIsoOrNull(closeDate, closeTime, "الإغلاق"),
-      });
+    mutationFn: ({ submitted, payload }: { submitted: OpenEditor; payload: ReturnType<typeof editPayload> }) =>
+      examsApi.updateTemplate(submitted.target[2], payload),
+    onSuccess: (saved, { submitted }) => {
+      const target = submitted.target;
+      const [, , templateId, institution] = target;
+      if (saved?.id === templateId) {
+        // PATCH returns a bare template, not the detail's questions/relations.
+        // Refresh the matching cached row before a quick reopen, then refetch.
+        qc.setQueryData<typeof template.data>(target, (previous) => {
+          if (!previous || previous.id !== templateId) return previous;
+          const next = { ...previous };
+          if (typeof saved.title === "string" && saved.title.trim()) next.title = saved.title;
+          if (Number.isInteger(saved.durationMin) && saved.durationMin >= 5 && saved.durationMin <= 480) {
+            next.durationMin = saved.durationMin;
+          }
+          if (saved.passingScore === null || (typeof saved.passingScore === "number" &&
+              Number.isInteger(saved.passingScore) && saved.passingScore >= 0 && saved.passingScore <= 100)) {
+            next.passingScore = saved.passingScore;
+          }
+          if (typeof saved.randomized === "boolean") next.randomized = saved.randomized;
+          if (typeof saved.status === "string" && Object.prototype.hasOwnProperty.call(EXAM_STATUS_MAP, saved.status)) {
+            next.status = saved.status;
+          }
+          const { openAt, closeAt } = saved;
+          if (isStoredInstant(openAt) && isStoredInstant(closeAt) &&
+              (openAt === null || closeAt === null || Date.parse(openAt) < Date.parse(closeAt))) {
+            next.openAt = openAt;
+            next.closeAt = closeAt;
+          }
+          return next;
+        });
+      }
+      qc.invalidateQueries({ queryKey: target, exact: true });
+      qc.invalidateQueries({ queryKey: ["exams", "template", templateId, "attempts", institution], exact: true });
+      qc.invalidateQueries({ queryKey: ["exams", "templates", institution], exact: true });
+      if (activeEditor.current === submitted) {
+        closeEditor(submitted);
+        toast.success("حُفظت التعديلات على القالب.", "تمّ الحفظ");
+      }
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["exams", "template", id] });
-      qc.invalidateQueries({ queryKey: ["exams", "templates"] });
-      toast.success("حُفظت التعديلات على القالب.", "تمّ الحفظ");
-      setEditing(false);
-      setEditError(null);
+    onError: (error, { submitted }) => {
+      if (activeEditor.current === submitted) setEditError(humanizeError(error));
     },
-    onError: (e) => setEditError(humanizeError(e)),
   });
+  const savingEditor = update.isPending && visibleEditor !== null && update.variables?.submitted.serial === visibleEditor.serial;
 
   /* Publish / clone. */
   const [confirmPublish, setConfirmPublish] = useState(false);
@@ -260,6 +338,7 @@ export default function ExamTemplateDetail() {
           kind="ghost"
           small
           onPress={() => {
+            if (t.id !== id) return;
             haptics.selection();
             setTitle(t.title);
             setDurationMin(String(t.durationMin ?? 60));
@@ -276,12 +355,14 @@ export default function ExamTemplateDetail() {
             };
             const o = parseDate(t.openAt);
             const c = parseDate(t.closeAt);
+            const next = { serial: ++nextEditorSerial.current, target: detailKey, open: o, close: c };
+            activeEditor.current = next;
             setOpenDate(o.date);
             setOpenTime(o.time);
             setCloseDate(c.date);
             setCloseTime(c.time);
             setEditError(null);
-            setEditing(true);
+            setEditor(next);
           }}
         />
         <Button label="استنساخ" kind="ghost" small loading={clone.isPending} onPress={() => clone.mutate()} />
@@ -407,7 +488,7 @@ export default function ExamTemplateDetail() {
       />
 
       {/* تعديل القالب — the safe fields. */}
-      <Sheet open={editing} onClose={() => setEditing(false)} title="تعديل القالب">
+      <Sheet open={visibleEditor !== null} onClose={() => { if (visibleEditor) closeEditor(visibleEditor); }} title="تعديل القالب">
         <T variant="sm" color="muted">
           الأسئلة ونوع الاختبار ونطاقه ثابتة بعد الإنشاء — عدّل بيانات العرض والتوقيت هنا، أو استنسخ القالب لنسخة تُبنى عليها أسئلة مختلفة.
         </T>
@@ -473,12 +554,17 @@ export default function ExamTemplateDetail() {
           </T>
         ) : null}
         <Button
-          label={update.isPending ? "جارٍ حفظ التعديل…" : "حفظ التعديل"}
+          label={savingEditor ? "جارٍ حفظ التعديل…" : "حفظ التعديل"}
           kind="accent"
-          loading={update.isPending}
+          loading={savingEditor}
           onPress={() => {
+            if (!visibleEditor || activeEditor.current !== visibleEditor) return;
             setEditError(null);
-            update.mutate();
+            try {
+              update.mutate({ submitted: visibleEditor, payload: editPayload(visibleEditor) });
+            } catch (error) {
+              setEditError(humanizeError(error));
+            }
           }}
         />
       </Sheet>
