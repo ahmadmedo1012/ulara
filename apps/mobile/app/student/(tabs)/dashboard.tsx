@@ -32,7 +32,7 @@ import { BidiText, T } from "@/components/ui/text";
 import { LedgerRow, RowList } from "@/components/ui/data";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { Button } from "@/components/ui/pressables";
-import { EmptyState, ErrorState } from "@/components/ui/states";
+import { EmptyState, ErrorState, OfflineState } from "@/components/ui/states";
 import { CountUp, PressableScale, RingProgress, Skeleton, SkeletonText, useStaggerEntrance } from "@/motion";
 import { haptics } from "@/haptics";
 import { dateTime, dueLabel, greeting, latn, pct, useNumerals } from "@/lib/format";
@@ -93,6 +93,17 @@ export default function StudentDashboard() {
     onboarding.mutate(undefined, { onError: () => undefined });
   }, [user, onboarding]);
 
+  // A paused first fetch is neither an empty response nor a fetch error.
+  const dashboardWaitingForNetwork = dash.isPending && dash.isPaused;
+  const gapsWaitingForNetwork = gaps.isPending && gaps.isPaused;
+  const offlineDetail = dashboardWaitingForNetwork && gapsWaitingForNetwork
+    ? "لا توجد بيانات محفوظة لأرقامك وأجندتك والفجوات ذات الأولوية."
+    : dashboardWaitingForNetwork
+      ? "لا توجد بيانات محفوظة لأرقامك وأجندتك."
+      : gapsWaitingForNetwork
+        ? "لا توجد بيانات محفوظة للفجوات ذات الأولوية."
+        : null;
+
   const d = dash.data;
   const kpi = d?.kpi;
   // An incomplete agenda is unavailable, not empty.
@@ -146,6 +157,10 @@ export default function StudentDashboard() {
       /* r396: the tablet cap is the shell's now (LargeTitleScreen applies
          `contentColumn`), so this screen no longer carries its own number. */
     >
+
+        {offlineDetail ? (
+          <OfflineState message={`${offlineDetail} ستُحمّل عند عودة الاتصال.`} />
+        ) : null}
 
         {/* «الخطوة التالية» — the ONE orange-accented element */}
         <Animated.View entering={entering(1)}>
@@ -458,7 +473,7 @@ export default function StudentDashboard() {
               />
             }
           />
-          {gaps.isLoading ? (
+          {gapsWaitingForNetwork ? null : gaps.isLoading ? (
             <Card style={{ gap: sp[10] }}>
               <SkeletonText lines={2} />
               <Skeleton width="60%" height={4} />
@@ -491,7 +506,7 @@ export default function StudentDashboard() {
               ) : undefined
             }
           />
-          {dash.isLoading ? (
+          {dashboardWaitingForNetwork ? null : dash.isLoading ? (
             <Card style={{ gap: sp[8] }}>
               <SkeletonText lines={2} />
               <SkeletonText lines={2} />

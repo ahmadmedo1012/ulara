@@ -1,5 +1,5 @@
-import { render, waitFor } from "@testing-library/react-native";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, render, waitFor } from "@testing-library/react-native";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import StudentDashboard from "../../app/student/(tabs)/dashboard";
 import { studentApi, type StudentDashboard as DashboardData } from "@/api/student";
@@ -15,9 +15,26 @@ const completeDashboard: DashboardData = {
   agenda: { classes: [], assignments: [], exams: [], live: [] },
 };
 
-async function renderDashboard(data: DashboardData) {
+const cachedDashboard: DashboardData = {
+  ...completeDashboard,
+  agenda: {
+    ...completeDashboard.agenda,
+    assignments: [{ id: "a", offeringId: "o", title: "واجب تجريبي محفوظ", dueAt: null }],
+  },
+};
+const cachedGaps = [{ conceptId: "k", conceptName: "مهارة تجريبية محفوظة", courseId: "c", courseName: "علوم", level: 0.4 }];
+const offline = "أنت غير متصل بالإنترنت";
+const gapsEmpty = /لا فجوات مكتشفة بعد/;
+const agendaEmpty = /لا تكليفات ولا اختبارات/;
+
+beforeEach(() => jest.clearAllMocks());
+afterEach(() => onlineManager.setOnline(true));
+
+async function renderDashboard(data: DashboardData, cache?: { dashboard?: DashboardData; gaps?: typeof cachedGaps }) {
   jest.mocked(studentApi.dashboard).mockResolvedValue(data);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  if (cache?.dashboard) client.setQueryData(["me", "dashboard", null], cache.dashboard);
+  if (cache?.gaps) client.setQueryData(["me", "gaps", null], cache.gaps);
   return render(
     <QueryClientProvider client={client}>
       <SafeAreaProvider>
@@ -40,4 +57,70 @@ it("still shows the empty note for a complete empty agenda", async () => {
   const tree = await renderDashboard(completeDashboard);
   await waitFor(() => expect(tree.getByText(/لا تكليفات ولا اختبارات/)).toBeTruthy());
   expect(tree.queryByText(/تعذّر عرض الأجندة كاملة/)).toBeNull();
+});
+
+it("shows one honest offline state with no cold requests, then reconnects into confirmed emptiness", async () => {
+  onlineManager.setOnline(false);
+  const tree = await renderDashboard(completeDashboard);
+  try {
+    expect(tree.queryByText(gapsEmpty)).toBeNull();
+    expect(tree.queryByText(/تعذّر عرض الأجندة كاملة/)).toBeNull();
+    expect(tree.queryByText(agendaEmpty)).toBeNull();
+    expect(tree.getAllByText(offline)).toHaveLength(1);
+    expect(tree.getByLabelText(offline)).toHaveProp("accessibilityRole", "alert");
+    expect(tree.getByLabelText(offline)).toHaveProp("accessibilityLiveRegion", "polite");
+    expect(tree.queryByRole("button", { name: "إعادة المحاولة" })).toBeNull();
+    expect(tree.getByRole("button", { name: "افتح الجدول الأسبوعي" })).toBeTruthy();
+    expect(studentApi.dashboard).not.toHaveBeenCalled();
+    expect(studentApi.gaps).not.toHaveBeenCalled();
+    expect(studentApi.resume).not.toHaveBeenCalled();
+    await act(async () => onlineManager.setOnline(true));
+    expect(await tree.findByText(gapsEmpty)).toBeTruthy();
+    expect(await tree.findByText(agendaEmpty)).toBeTruthy();
+    expect(tree.queryByText(offline)).toBeNull();
+    for (const request of [studentApi.dashboard, studentApi.gaps, studentApi.resume]) {
+      expect(request).toHaveBeenCalledTimes(1);
+    }
+  } finally { await tree.unmount(); }
+});
+
+it.each([
+  { cache: { dashboard: cachedDashboard }, shown: "واجب تجريبي محفوظ", missing: "لا توجد بيانات محفوظة للفجوات ذات الأولوية.", mustNotShow: gapsEmpty },
+  { cache: { gaps: cachedGaps }, shown: "مهارة تجريبية محفوظة", missing: "لا توجد بيانات محفوظة لأرقامك وأجندتك.", mustNotShow: /تعذّر عرض الأجندة كاملة/ },
+])("preserves $shown when the other section's query is paused offline", async ({ cache, shown, missing, mustNotShow }) => {
+  onlineManager.setOnline(false);
+  const tree = await renderDashboard(completeDashboard, cache);
+  try {
+    expect(tree.getAllByText(shown).length).toBeGreaterThan(0);
+    expect(tree.queryByText(mustNotShow)).toBeNull();
+    expect(tree.getByText(missing, { exact: false })).toBeTruthy();
+    expect(studentApi.dashboard).not.toHaveBeenCalled();
+    expect(studentApi.gaps).not.toHaveBeenCalled();
+  } finally { await tree.unmount(); }
+});
+
+it("keeps previously confirmed empty sections visible offline without fetching", async () => {
+  onlineManager.setOnline(false);
+  const tree = await renderDashboard(completeDashboard, { dashboard: completeDashboard, gaps: [] });
+  try {
+    expect(tree.getByText(gapsEmpty)).toBeTruthy();
+    expect(tree.getByText(agendaEmpty)).toBeTruthy();
+    expect(tree.queryByText(offline)).toBeNull();
+    expect(studentApi.dashboard).not.toHaveBeenCalled();
+    expect(studentApi.gaps).not.toHaveBeenCalled();
+  } finally { await tree.unmount(); }
+});
+
+it("shows the real retry state if the first request fails after reconnect", async () => {
+  onlineManager.setOnline(false);
+  jest.mocked(studentApi.dashboard).mockRejectedValueOnce(new Error("fixture failure"));
+  const tree = await renderDashboard(completeDashboard);
+  try {
+    expect(tree.getByText(offline)).toBeTruthy();
+    await act(async () => onlineManager.setOnline(true));
+    await waitFor(() => expect(tree.getAllByText("إعادة المحاولة").length).toBeGreaterThan(0));
+    expect(tree.queryByText(offline)).toBeNull();
+    expect(tree.queryByText(agendaEmpty)).toBeNull();
+    expect(studentApi.dashboard).toHaveBeenCalledTimes(1);
+  } finally { await tree.unmount(); }
 });
