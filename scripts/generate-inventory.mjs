@@ -153,7 +153,7 @@ let md = `# INVENTORY — the authoritative route + feature map
 > \`backend/src/http/routes/*\` registrations, \`backend/prisma/schema.prisma\`.
 > Feature-status truth (implemented / simulated / blocked): the maintained
 > matrix in \`apps/mobile/docs/feature-parity.md\` + the disclosures in
-> \`docs/RELEASE.md\`.
+> \`RELEASE.md\`.
 
 ## Totals
 
@@ -234,9 +234,9 @@ Maintained where the truth lives — do not duplicate here:
   «محاكاة» labels), curriculum suggestions (template simulation), virtual-lab
   experiment runner (client-side script), AI assistant in \`local\` mode
   (template composer — provider badge always honest)
-- **Storage transfer limits**: \`docs/RELEASE.md\` §Storage & file transfer
+- **Storage transfer limits**: \`RELEASE.md\` §Storage & file transfer
   (4 MiB Vercel / 20 MiB self-hosted; video needs S3 driver)
-- **OTA / distribution truth**: \`docs/RELEASE.md\` §OTA re-activation
+- **OTA / distribution truth**: \`RELEASE.md\` §OTA re-activation
 `;
 
 const out = join(REPO, 'docs/INVENTORY.md');
