@@ -157,7 +157,8 @@ function LocationProbe() {
 
 function renderDetail(templateId: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  // A fresh element each time, so `refresh` re-reads the mocked query.
+  const tree = () => (
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[`/teacher/exams/${templateId}`]}>
         <Routes>
@@ -171,8 +172,10 @@ function renderDetail(templateId: string) {
           <Route path="*" element={<LocationProbe />} />
         </Routes>
       </MemoryRouter>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  const view = render(tree());
+  return { ...view, refresh: () => view.rerender(tree()) };
 }
 
 beforeEach(() => {
@@ -277,11 +280,9 @@ describe('validateEditTemplateDraft + buildUpdateTemplateInput', () => {
   });
   it('a picked window ships as ISO', () => {
     const input = buildUpdateTemplateInput({ ...valid, openAt: '2026-11-01T09:00', closeAt: '2026-11-01T11:00' });
-    // A datetime-local value has no zone: the wire body is that wall-clock in
-    // the author's zone. Compare against the same local interpretation so the
-    // pin is honest in every timezone.
-    expect(input.openAt).toBe(new Date(2026, 10, 1, 9, 0, 0, 0).toISOString());
-    expect(input.closeAt).toBe(new Date(2026, 10, 1, 11, 0, 0, 0).toISOString());
+    // Exam windows are entered on Tripoli's clock (UTC+2), whatever the zone.
+    expect(input.openAt).toBe('2026-11-01T07:00:00.000Z');
+    expect(input.closeAt).toBe('2026-11-01T09:00:00.000Z');
   });
 });
 
@@ -320,10 +321,28 @@ describe('ExamTemplateDetailPage — r170b author actions', () => {
         durationMin: 90,
         passingScore: 60,
         randomized: true,
-        openAt: null,
-        closeAt: null,
       });
     });
+  });
+
+  it('a refetch while the modal is open never turns an old window into an edit', async () => {
+    mocks.template = { ...pendingDetail(), openAt: '2026-11-01T07:00:00.000Z' };
+    const view = renderDetail('tpl-pending-1');
+    fireEvent.click(await screen.findByRole('button', { name: /تعديل/ }));
+    const title = await screen.findByLabelText('عنوان القالب');
+
+    mocks.template = { ...pendingDetail(), openAt: '2026-11-01T09:00:00.000Z' };
+    view.refresh();
+
+    fireEvent.change(title, { target: { value: 'عنوان بعد التحديث' } });
+    mocks.apiPatch.mockResolvedValue({ data: { data: { id: 'tpl-pending-1', status: 'PENDING_REVIEW' } } });
+    fireEvent.click(screen.getByRole('button', { name: 'حفظ التعديل' }));
+
+    await waitFor(() => expect(mocks.apiPatch).toHaveBeenCalled());
+    const sent = mocks.apiPatch.mock.calls[0]![1];
+    expect(sent).toHaveProperty('title', 'عنوان بعد التحديث');
+    expect(sent).not.toHaveProperty('openAt');
+    expect(sent).not.toHaveProperty('closeAt');
   });
 
   it('the edit modal blocks an invalid save client-side (no wire call)', async () => {
@@ -377,5 +396,27 @@ describe('ExamTemplateDetailPage — r170b author actions', () => {
     expect(await screen.findByRole('button', { name: /تعديل/ })).toBeTruthy();
     expect(screen.getByText(/ملاحظة الجودة: المدة غير كافية/)).toBeTruthy();
     expect(screen.getByText(/رفضته الجودة/)).toBeTruthy();
+  });
+});
+
+describe('exam window entry is Tripoli wall time', () => {
+  const seeded = {
+    title: 'اختبار', description: '', durationMin: '60', passingScore: '50', randomized: false,
+    openAt: isoToLocalInputValue('2026-11-01T07:00:30.000Z'), closeAt: '',
+  };
+
+  it('a typed time is stored as UTC+2 in any browser zone', () => {
+    expect(buildUpdateTemplateInput({ ...seeded, openAt: '2026-11-01T09:30' }, seeded).openAt)
+      .toBe('2026-11-01T07:30:00.000Z');
+  });
+
+  it('a title-only save sends no window field', () => {
+    const input = buildUpdateTemplateInput({ ...seeded, title: 'عنوان جديد' }, seeded);
+    expect(input).not.toHaveProperty('openAt');
+    expect(input).not.toHaveProperty('closeAt');
+  });
+
+  it('clearing a seeded window still sends null', () => {
+    expect(buildUpdateTemplateInput({ ...seeded, openAt: '' }, seeded).openAt).toBeNull();
   });
 });

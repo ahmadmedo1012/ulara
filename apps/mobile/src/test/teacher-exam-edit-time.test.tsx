@@ -72,7 +72,7 @@ it.each([
     await fireEvent.press(sheet.getByRole("button", { name: "حفظ التعديل" }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
     expect(save).toHaveBeenCalledWith(fixture.id, expect.objectContaining({
-      [payload]: new Date("2028-02-29T09:30").toISOString(),
+      [payload]: new Date("2028-02-29T09:30+02:00").toISOString(),
     }));
   } finally { await close(); }
 });
@@ -84,7 +84,7 @@ it("keeps a blank date unset and an omitted time at noon local", async () => {
     await fireEvent.press(sheet.getByRole("button", { name: "حفظ التعديل" }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
     expect(save).toHaveBeenCalledWith(fixture.id, expect.objectContaining({
-      openAt: new Date("2028-02-29T12:00").toISOString(),
+      openAt: new Date("2028-02-29T12:00+02:00").toISOString(),
     }));
     expect(save.mock.calls[0][1]).not.toHaveProperty("closeAt");
   } finally { await close(); }
@@ -98,10 +98,8 @@ const repeatedWindow = {
 it("preserves both ordered instants when a title-only edit has equal displayed fall-back times", async () => {
   const { sheet, save, close } = await editTemplate({ ...fixture, ...repeatedWindow });
   try {
-    if (Intl.DateTimeFormat().resolvedOptions().timeZone === "America/New_York") {
-      expect(sheet.getByLabelText("وقت الفتح")).toHaveDisplayValue("01:30");
-      expect(sheet.getByLabelText("وقت الإغلاق")).toHaveDisplayValue("01:30");
-    }
+    expect(sheet.getByLabelText("وقت الفتح")).toHaveDisplayValue("07:30");
+    expect(sheet.getByLabelText("وقت الإغلاق")).toHaveDisplayValue("08:30");
     const title = "عنوان الاختبار بعد التعديل";
     await fireEvent.changeText(sheet.getByLabelText("عنوان القالب"), title);
     await fireEvent.press(sheet.getByRole("button", { name: "حفظ التعديل" }));
@@ -120,14 +118,12 @@ it("reparses a changed closing time without changing the untouched later occurre
   const storedCloseAt = "2027-11-07T06:45:00.000Z";
   const { sheet, save, close } = await editTemplate({ ...fixture, openAt, closeAt: storedCloseAt });
   try {
-    if (Intl.DateTimeFormat().resolvedOptions().timeZone === "America/New_York") {
-      expect(sheet.getByLabelText("وقت الفتح")).toHaveDisplayValue("01:15");
-    }
+    expect(sheet.getByLabelText("وقت الفتح")).toHaveDisplayValue("08:15");
     await fireEvent.changeText(sheet.getByLabelText("تاريخ الإغلاق"), "2027-11-07");
     await fireEvent.changeText(sheet.getByLabelText("وقت الإغلاق"), "11:30");
     await fireEvent.press(sheet.getByRole("button", { name: "حفظ التعديل" }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    const closeAt = new Date("2027-11-07T11:30").toISOString();
+    const closeAt = new Date("2027-11-07T11:30+02:00").toISOString();
     expect(save).toHaveBeenCalledWith(fixture.id, expect.objectContaining({ closeAt }));
     const sent = save.mock.calls[0][1];
     expect(sent).not.toHaveProperty("openAt");
@@ -155,8 +151,8 @@ it.each([
   { name: "malformed window", replyId: fixture.id, replyOpenValid: false, updated: false },
 ])("never resends an untouched window while reopening with a $name and held refetch", async ({ replyId, replyOpenValid, updated }) => {
   const local = "2028-02-29";
-  const openBefore = new Date(`${local}T09:00`).toISOString();
-  const openSaved = new Date(`${local}T11:00`).toISOString();
+  const openBefore = new Date(`${local}T09:00+02:00`).toISOString();
+  const openSaved = new Date(`${local}T11:00+02:00`).toISOString();
   const question = { id: "q-reopen", type: "ESSAY", prompt: "سؤال تجريبي يبقى محفوظاً", difficulty: "EASY" as const, points: 2 };
   const before = { ...fixture, openAt: openBefore, closeAt: null, questions: [question] };
   const correct = { ...fixture, openAt: openSaved, closeAt: null };
@@ -219,8 +215,8 @@ it("leaves a failed edit visible and does not change its cached window", async (
 });
 
 it("applies an in-flight successful reply only to the institution scope that submitted it", async () => {
-  const openAt = new Date("2028-02-29T09:00").toISOString();
-  const newOpenAt = new Date("2028-02-29T11:00").toISOString();
+  const openAt = new Date("2028-02-29T09:00+02:00").toISOString();
+  const newOpenAt = new Date("2028-02-29T11:00+02:00").toISOString();
   const before = { ...fixture, openAt, closeAt: null };
   const reply = { ...before, openAt: newOpenAt };
   const { sheet, read, save, client, rerender, close } = await editTemplate(before);
@@ -250,7 +246,7 @@ it("applies an in-flight successful reply only to the institution scope that sub
 });
 
 it.each(["institution", "template"])("discards an idle draft when the active %s changes", async (dimension) => {
-  const old = { ...fixture, title: "مسودة الجهة الأولى", openAt: new Date("2028-02-29T09:00").toISOString(), closeAt: null };
+  const old = { ...fixture, title: "مسودة الجهة الأولى", openAt: new Date("2028-02-29T09:00+02:00").toISOString(), closeAt: null };
   const otherId = dimension === "template" ? "other-template" : fixture.id;
   const otherScope = dimension === "institution" ? "another-institution" : null;
   const other = { ...old, id: otherId, title: "قالب جديد من السياق الآخر" };
@@ -283,7 +279,7 @@ it.each(["institution", "template"])("discards an idle draft when the active %s 
 });
 
 it.each([true, false])("does not let a settled old mutation (success=%s) affect the new editor", async (success) => {
-  const old = { ...fixture, title: "قالب الجهة الأولى", openAt: new Date("2028-02-29T09:00").toISOString(), closeAt: null };
+  const old = { ...fixture, title: "قالب الجهة الأولى", openAt: new Date("2028-02-29T09:00+02:00").toISOString(), closeAt: null };
   const other = { ...old, title: "قالب الجهة الثانية" };
   const { sheet, read, save, client, rerender, close } = await editTemplate(old);
   const activeKey = ["exams", "template", fixture.id, "another-institution"] as const;
@@ -308,7 +304,7 @@ it.each([true, false])("does not let a settled old mutation (success=%s) affect 
     await fireEvent.changeText(await sheet.findByLabelText("عنوان القالب"), draft);
     expect(sheet.getByRole("button", { name: "حفظ التعديل" })).toBeTruthy();
     await act(async () => {
-      if (success) resolveSave({ ...old, openAt: new Date("2028-02-29T11:00").toISOString() });
+      if (success) resolveSave({ ...old, openAt: new Date("2028-02-29T11:00+02:00").toISOString() });
       else rejectSave(new Error(error));
     });
     await waitFor(() => expect(sheet.getByLabelText("عنوان القالب")).toHaveDisplayValue(draft));

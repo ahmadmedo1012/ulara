@@ -71,7 +71,7 @@ import type { AppRole } from '../../stores/auth.store';
 import { toast } from '../../lib/toast';
 import { countAr, formatDateTimeAr, formatRelativeArShort } from '../../lib/format';
 import { formatPctValue } from '../../utils/numbers';
-import { tripoliDayKey, tripoliTime } from '../../lib/calendar';
+import { tripoliDayKey, tripoliTime, tripoliWallTimeInstant } from '../../lib/calendar';
 import { api, unwrap } from '../../lib/api';
 import {
   useMyPermissions, useQuestionBank, useQuestionCategories, useExamTemplates,
@@ -258,6 +258,13 @@ export function isoToLocalInputValue(iso: string | null): string {
   return `${tripoliDayKey(d)}T${tripoliTime(d)}`;
 }
 
+/** A `datetime-local` window value is a Tripoli wall time, whatever the
+ *  browser's zone: the same clock every exam time is displayed on. An
+ *  unreadable value is passed through so formatting and Date still see it. */
+export function windowInstant(value: string): string {
+  return tripoliWallTimeInstant(value)?.toISOString() ?? value;
+}
+
 export interface EditTemplateDraftState {
   title: string;
   description: string;
@@ -296,18 +303,25 @@ export function validateEditTemplateDraft(d: EditTemplateDraftState): EditTempla
   return errors;
 }
 
-/** Build the PATCH body from a validated edit draft — the window fields
- *  always ship (a cleared input clears the stored value), so a saved
- *  edit is exactly what the modal shows. */
-export function buildUpdateTemplateInput(d: EditTemplateDraftState): UpdateExamTemplateInput {
+/** Build the PATCH body from a validated edit draft. A cleared input ships
+ *  null. A window field the author did not touch is left out, so saving a
+ *  title can never move the stored instant. */
+export function buildUpdateTemplateInput(
+  d: EditTemplateDraftState,
+  seeded?: EditTemplateDraftState,
+): UpdateExamTemplateInput {
   return {
     title: d.title.trim(),
     description: d.description.trim() || null,
     durationMin: Number(d.durationMin),
     passingScore: Number(d.passingScore),
     randomized: d.randomized,
-    openAt: d.openAt ? new Date(d.openAt).toISOString() : null,
-    closeAt: d.closeAt ? new Date(d.closeAt).toISOString() : null,
+    ...(seeded && d.openAt === seeded.openAt ? {} : {
+      openAt: d.openAt ? new Date(windowInstant(d.openAt)).toISOString() : null,
+    }),
+    ...(seeded && d.closeAt === seeded.closeAt ? {} : {
+      closeAt: d.closeAt ? new Date(windowInstant(d.closeAt)).toISOString() : null,
+    }),
   };
 }
 
@@ -1635,8 +1649,8 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
       questionIds: [...draft.questionIds],
       ...(draft.scope === 'offering' && draft.offeringId ? { offeringId: draft.offeringId } : {}),
       ...(draft.scope === 'faculty' && draft.facultyId ? { facultyId: draft.facultyId } : {}),
-      ...(draft.openAt ? { openAt: new Date(draft.openAt).toISOString() } : {}),
-      ...(draft.closeAt ? { closeAt: new Date(draft.closeAt).toISOString() } : {}),
+      ...(draft.openAt ? { openAt: new Date(windowInstant(draft.openAt)).toISOString() } : {}),
+      ...(draft.closeAt ? { closeAt: new Date(windowInstant(draft.closeAt)).toISOString() } : {}),
     };
     try {
       await create.mutateAsync(input);
@@ -1837,7 +1851,7 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
                 label="يفتح في (اختياري)"
                 htmlFor="tpl-open"
                 hint={draft.openAt
-                  ? `المحدَّد: ${formatDateTimeAr(draft.openAt)}`
+                  ? `المحدَّد: ${formatDateTimeAr(windowInstant(draft.openAt))} (بتوقيت طرابلس)`
                   : 'اختر من تقويم الحقل. ترتيب الصيغة داخله يتبع إعدادات المتصفح.'}
               >
                 <input
@@ -1853,7 +1867,7 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
                 label="يغلق في (اختياري)"
                 htmlFor="tpl-close"
                 hint={draft.closeAt
-                  ? `المحدَّد: ${formatDateTimeAr(draft.closeAt)}`
+                  ? `المحدَّد: ${formatDateTimeAr(windowInstant(draft.closeAt))} (بتوقيت طرابلس)`
                   : 'اختر من تقويم الحقل. ترتيب الصيغة داخله يتبع إعدادات المتصفح.'}
               >
                 <input
@@ -2480,20 +2494,23 @@ function EditTemplateModal({ template, onClose }: { template: ExamTemplateDetail
     closeAt: isoToLocalInputValue(template.closeAt),
   }), [template]);
 
-  const [draft, setDraft] = useState<EditTemplateDraftState>(initial);
+  // What this modal was opened with. A refetch moves `initial`, and comparing
+  // against that would read an untouched field as the author's change.
+  const [seeded] = useState(initial);
+  const [draft, setDraft] = useState<EditTemplateDraftState>(seeded);
   const [errors, setErrors] = useState<EditTemplateDraftErrors>({});
   const [saved, setSaved] = useState(false);
 
   const patch = (p: Partial<EditTemplateDraftState>) => setDraft((d) => ({ ...d, ...p }));
 
   const dirty =
-    draft.title !== initial.title ||
-    draft.description !== initial.description ||
-    draft.durationMin !== initial.durationMin ||
-    draft.passingScore !== initial.passingScore ||
-    draft.randomized !== initial.randomized ||
-    draft.openAt !== initial.openAt ||
-    draft.closeAt !== initial.closeAt;
+    draft.title !== seeded.title ||
+    draft.description !== seeded.description ||
+    draft.durationMin !== seeded.durationMin ||
+    draft.passingScore !== seeded.passingScore ||
+    draft.randomized !== seeded.randomized ||
+    draft.openAt !== seeded.openAt ||
+    draft.closeAt !== seeded.closeAt;
 
   const { requestClose, escapeLocked, guard } = useDiscardGuard({
     dirty: !saved && dirty,
@@ -2506,7 +2523,7 @@ function EditTemplateModal({ template, onClose }: { template: ExamTemplateDetail
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     try {
-      await update.mutateAsync({ id: template.id, input: buildUpdateTemplateInput(draft) });
+      await update.mutateAsync({ id: template.id, input: buildUpdateTemplateInput(draft, seeded) });
       setSaved(true);
       // The verdict-reset states (APPROVED/REJECTED) say what saving did
       // to the lifecycle; every other state is a plain in-place edit.
@@ -2621,7 +2638,7 @@ function EditTemplateModal({ template, onClose }: { template: ExamTemplateDetail
                 label="يفتح في (اختياري)"
                 htmlFor="edit-tpl-open"
                 hint={draft.openAt
-                  ? `المحدَّد: ${formatDateTimeAr(draft.openAt)}`
+                  ? `المحدَّد: ${formatDateTimeAr(windowInstant(draft.openAt))} (بتوقيت طرابلس)`
                   : 'غير محدَّد. يفتح فور النشر. مسح الحقل يزيل الموعد.'}
               >
                 <input
@@ -2637,7 +2654,7 @@ function EditTemplateModal({ template, onClose }: { template: ExamTemplateDetail
                 label="يغلق في (اختياري)"
                 htmlFor="edit-tpl-close"
                 hint={draft.closeAt
-                  ? `المحدَّد: ${formatDateTimeAr(draft.closeAt)}`
+                  ? `المحدَّد: ${formatDateTimeAr(windowInstant(draft.closeAt))} (بتوقيت طرابلس)`
                   : 'غير محدَّد. بلا إغلاق تلقائي. مسح الحقل يزيل الموعد.'}
               >
                 <input

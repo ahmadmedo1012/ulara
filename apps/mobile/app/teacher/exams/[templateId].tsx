@@ -15,7 +15,7 @@ import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { examsApi } from "@/api/exams";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
-import { dateTime, frac, latn } from "@/lib/format";
+import { dateTime, frac, latn, tripoliWallTime, tripoliWallTimeInstant } from "@/lib/format";
 import { sp } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { Screen, SectionBar } from "@/components/ui/screen";
@@ -153,20 +153,10 @@ export default function ExamTemplateDetail() {
       if (shown?.date === day && shown.time === enteredTime) return undefined;
       if (!day) return shown?.date ? null : undefined;
       const clock = enteredTime || "12:00";
-      const dateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
-      const timeParts = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(clock);
-      const invalid = () => new Error(`قيمة تاريخ ${field} أو وقته غير صالحة.`);
-      if (!dateParts || !timeParts) throw invalid();
-      const [, year, month, dateOfMonth] = dateParts.map(Number);
-      const [, hours, minutes] = timeParts.map(Number);
-      const local = new Date(`${day}T${clock}`);
-      // Date may silently roll an invalid calendar day or missing local hour forward.
-      if (
-        local.getFullYear() !== year || local.getMonth() + 1 !== month ||
-        local.getDate() !== dateOfMonth || local.getHours() !== hours ||
-        local.getMinutes() !== minutes
-      ) throw invalid();
-      return local.toISOString();
+      // The form's clock is Tripoli's, the one every exam time is shown on.
+      const instant = tripoliWallTimeInstant(day, clock);
+      if (!instant) throw new Error(`قيمة تاريخ ${field} أو وقته غير صالحة.`);
+      return instant.toISOString();
     };
     const openAt = windowChange(openDate, openTime, "الفتح", current.open);
     const closeAt = windowChange(closeDate, closeTime, "الإغلاق", current.close);
@@ -355,12 +345,7 @@ export default function ExamTemplateDetail() {
               setRandomized(t.randomized ? "yes" : "no");
               const parseDate = (iso: string | null | undefined) => {
                 if (!iso) return { date: "", time: "" };
-                const d = new Date(iso);
-                const pad = (n: number) => String(n).padStart(2, "0");
-                return {
-                  date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
-                  time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
-                };
+                return tripoliWallTime(new Date(iso));
               };
               const o = parseDate(t.openAt);
               const c = parseDate(t.closeAt);
@@ -543,7 +528,7 @@ export default function ExamTemplateDetail() {
           label="يفتح في — الوقت (اختياري)"
           value={openTime}
           onChangeText={setOpenTime}
-          hint="بصيغة HH:MM"
+          hint="بصيغة HH:MM — بتوقيت طرابلس"
           accessibilityLabel="وقت الفتح"
         />
         <Field
@@ -557,7 +542,7 @@ export default function ExamTemplateDetail() {
           label="يغلق في — الوقت (اختياري)"
           value={closeTime}
           onChangeText={setCloseTime}
-          hint="بصيغة HH:MM"
+          hint="بصيغة HH:MM — بتوقيت طرابلس"
           accessibilityLabel="وقت الإغلاق"
         />
         {editError ? (

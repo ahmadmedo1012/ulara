@@ -295,6 +295,39 @@ export function dueLabel(dueAt: string | Date | null | undefined): { text: strin
   return { text: shortDate(dueAt), overdue };
 }
 
+/** Libya's offset, used only if the engine cannot resolve the zone. */
+const TRIPOLI_FALLBACK_MS = 2 * 3_600_000;
+
+/** An instant as a Tripoli «YYYY-MM-DD» + «HH:MM» form value — never throws. */
+export function tripoliWallTime(instant: Date): { date: string; time: string } {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: TZ, hourCycle: "h23",
+      year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+    }).formatToParts(instant);
+    const get = (type: string) => toLatinDigits(parts.find((x) => x.type === type)!.value);
+    return { date: `${get("year")}-${get("month")}-${get("day")}`, time: `${get("hour")}:${get("minute")}` };
+  } catch {
+    const iso = new Date(instant.getTime() + TRIPOLI_FALLBACK_MS).toISOString();
+    return { date: iso.slice(0, 10), time: iso.slice(11, 16) };
+  }
+}
+
+/** A typed Tripoli wall time as an instant, independent of the device zone.
+ *  Undefined for a malformed value or a calendar day that does not exist. */
+export function tripoliWallTimeInstant(date: string, time: string): Date | undefined {
+  const wanted = `${date}T${time}`;
+  if (!/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/.test(wanted)) return undefined;
+  const guess = new Date(`${wanted}:00Z`);
+  if (Number.isNaN(guess.getTime()) || guess.toISOString().slice(0, 16) !== wanted) return undefined;
+  const asUtc = (d: Date) => {
+    const wall = tripoliWallTime(d);
+    return Date.parse(`${wall.date}T${wall.time}:00Z`);
+  };
+  const instant = new Date(guess.getTime() - (asUtc(guess) - guess.getTime()));
+  return asUtc(instant) === guess.getTime() ? instant : undefined;
+}
+
 /** Tripoli wall-clock hour 0–23 (fallback: device clock) — never throws. */
 function tripoliHour(now: Date): number {
   try {
