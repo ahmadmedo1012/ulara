@@ -13,11 +13,15 @@ device() { timeout "$1" "$ADB" -s emulator-5554 "${@:2}"; }
 bash "$here/build-bracket.sh" "$out/lecture-bracket.jar" > "$out/build.log" 2>&1 || fail compile
 device 30 push "$out/lecture-bracket.jar" /data/local/tmp/lecture-bracket.jar > "$out/push.log" 2>&1 || fail push
 # Nothing from an earlier run may count.
-device 20 shell rm -f "$remote-before.xml" "$remote.png" "$remote-after.xml" "$remote-times.txt" || fail cleanup
+device 20 shell rm -f "$remote-before.xml" "$remote.png" "$remote-after.xml" "$remote-times.txt" "$remote-warm.txt" || fail cleanup
 device 60 shell uiautomator runtest /data/local/tmp/lecture-bracket.jar \
   -s -c LectureBracket -e phase probe > "$out/run.log" 2>&1 || fail runtest-exit
 [[ $(grep -cE $'^OK \\(1 test\\)\r?$' "$out/run.log") == 1 ]] || fail runtest-result
 if grep -qE 'FAILURES|INSTRUMENTATION_STATUS: Error|Process crashed' "$out/run.log"; then fail runtest-result; fi
+# Numbers only: whether a root became readable, and after how many milliseconds.
+device 20 exec-out cat "$remote-warm.txt" > "$out/warm.txt" || fail evidence-read
+warm=$(grep -Ex '[01] [0-9]{1,6}' "$out/warm.txt" || echo unknown)
+echo "android-infra bracket-selftest root-ready-ms=${warm// /,}"
 for name in -before.xml .png -after.xml -times.txt; do
   device 20 exec-out cat "$remote$name" > "$out/probe$name" || fail evidence-read
 done
