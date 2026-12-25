@@ -186,7 +186,10 @@ node -e '
     try { await c.query("CREATE DATABASE ulara"); } finally { await c.end(); }
   })().catch(() => process.exitCode = 1);
 '
-npm run db:deploy > "$private/migrate.log" 2>&1
+# npm run db:deploy wraps Prisma in a hosted-database preflight that resolves the
+# host over DNS; this namespace has no resolver. Apply the same migrations with
+# Prisma directly, to the disposable database asserted above.
+(cd backend && DIRECT_DATABASE_URL="$DATABASE_URL" ../node_modules/.bin/prisma migrate deploy) > "$private/migrate.log" 2>&1
 npm run db:seed > "$private/seed.log" 2>&1
 
 PHASE='local backend and pinned fixture readiness'
@@ -218,4 +221,6 @@ for scale in window_animation_scale transition_animation_scale; do
 done
 # The existing onboarding journey needs Reanimated entering text to render.
 "$ADB" -s emulator-5554 shell settings put global animator_duration_scale 1.0
+# probe.py and Maestro call a bare adb; use the attested SDK copy.
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
 python3 "$PROOF/probe.py"
