@@ -1156,8 +1156,8 @@ const DOUBLE_TAP_MS = 320;
 
 /**
  * The stage chrome always paints light-on-ink (the letterboxed video is
- * dark in BOTH themes), so it reads the FIXED light-theme token pair
- * (ink = .text, glyph = .primaryFg) instead of the user's theme — the
+ * dark in BOTH themes), so it reads FIXED tokens instead of the user's
+ * theme (ink = light .text, glyph = dark .text) — the
  * play/pause accent stays the theme accent (the ONE orange).
  */
 function VideoStage({
@@ -1182,8 +1182,10 @@ function VideoStage({
   const p = usePalette();
   const reduced = useReduceMotion();
   const { formatNumber: fmt, numerals } = useNumerals();
-  /* Fixed on-ink pair (light theme tokens — see the docblock above). */
+  /* Fixed on-ink pair (see the docblock above). */
   const stage = themeFor("light").palette;
+  /* Not light .primaryFg: that is the dark ink on the lime primary button. */
+  const onStage = themeFor("dark").palette.text;
 
   /* Local 4Hz mirrors — the parent keeps its 1Hz currentSec; this subtree
    * re-renders alone, never the whole screen (audit §2 leaf-isolation). */
@@ -1318,16 +1320,16 @@ function VideoStage({
       {/* Ripple feedback (each half) */}
       <View style={[styles.rippleHalf, { left: 0 }]} pointerEvents="none">
         <Animated.View style={[styles.ripple, rippleStartStyle, { backgroundColor: stage.text }]}>
-          <RotateCcw size={26} color={stage.primaryFg} />
-          <T variant="sm" weight="bold" style={{ color: stage.primaryFg }}>
+          <RotateCcw size={26} color={onStage} />
+          <T variant="sm" weight="bold" style={{ color: onStage }}>
             {`${fmt(10)} ثوانٍ`}
           </T>
         </Animated.View>
       </View>
       <View style={[styles.rippleHalf, { right: 0 }]} pointerEvents="none">
         <Animated.View style={[styles.ripple, rippleEndStyle, { backgroundColor: stage.text }]}>
-          <RotateCw size={26} color={stage.primaryFg} />
-          <T variant="sm" weight="bold" style={{ color: stage.primaryFg }}>
+          <RotateCw size={26} color={onStage} />
+          <T variant="sm" weight="bold" style={{ color: onStage }}>
             {`${fmt(10)} ثوانٍ`}
           </T>
         </Animated.View>
@@ -1346,7 +1348,7 @@ function VideoStage({
       {activeCue ? (
         <View pointerEvents="none" style={styles.captionsSeat}>
           <View style={[styles.captionsBox, { backgroundColor: stage.text }]}>
-            <T variant="sm" style={{ color: stage.primaryFg }} align="center">
+            <T variant="sm" style={{ color: onStage }} align="center">
               {activeCue.text}
             </T>
           </View>
@@ -1360,7 +1362,7 @@ function VideoStage({
         <View style={{ gap: sp[6], paddingTop: sp[8] }}>
           {/* clock row + seek bar */}
           <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10], paddingHorizontal: sp[12] }}>
-            <T variant="sm" style={{ color: stage.primaryFg }} accessibilityLabel="الوقت الحالي">
+            <T variant="sm" style={{ color: onStage }} accessibilityLabel="الوقت الحالي">
               {playerClock(posSec, numerals)}
             </T>
             <SeekBar
@@ -1369,10 +1371,10 @@ function VideoStage({
               bufferedSec={bufferedSec}
               posSec={posSec}
               ink={stage.text}
-              glyph={stage.primaryFg}
+              glyph={onStage}
               onScrubEnd={pokeChrome}
             />
-            <T variant="sm" style={{ color: stage.primaryFg }} accessibilityLabel="الوقت المتبقي">
+            <T variant="sm" style={{ color: onStage }} accessibilityLabel="الوقت المتبقي">
               {remainingClock(posSec, dur, numerals)}
             </T>
           </View>
@@ -1385,7 +1387,7 @@ function VideoStage({
               hitSlop={8}
               style={styles.chip}
             >
-              <RotateCcw size={20} color={stage.primaryFg} />
+              <RotateCcw size={20} color={onStage} />
             </PressableScale>
             {/* THE one orange — the primary control */}
             <PressableScale
@@ -1408,7 +1410,7 @@ function VideoStage({
               hitSlop={8}
               style={styles.chip}
             >
-              <RotateCw size={20} color={stage.primaryFg} />
+              <RotateCw size={20} color={onStage} />
             </PressableScale>
             <View style={{ flex: 1 }} />
             <PressableScale
@@ -1418,7 +1420,7 @@ function VideoStage({
               hitSlop={8}
               style={styles.chip}
             >
-              <T variant="sm" weight="bold" style={{ color: stage.primaryFg }}>
+              <T variant="sm" weight="bold" style={{ color: onStage }}>
                 {rateLabel}
               </T>
             </PressableScale>
@@ -1431,7 +1433,7 @@ function VideoStage({
                 hitSlop={8}
                 style={[styles.chip, captionsOn ? { borderBottomWidth: 2, borderBottomColor: p.accent } : null]}
               >
-                <Captions size={20} color={stage.primaryFg} />
+                <Captions size={20} color={onStage} />
               </PressableScale>
             ) : null}
             <PressableScale
@@ -1441,7 +1443,7 @@ function VideoStage({
               hitSlop={8}
               style={styles.chip}
             >
-              <Maximize size={20} color={stage.primaryFg} />
+              <Maximize size={20} color={onStage} />
             </PressableScale>
           </View>
         </View>
