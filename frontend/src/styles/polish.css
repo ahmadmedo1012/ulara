@@ -726,8 +726,8 @@
      ever covered authenticated routes. The declarative translation
      (the PageTransition precedent; Barba stays rejected per §H).
 
-     Keep the incoming page readable during the existing transition
-     delay by revealing only its bottom edge. The traveling 1px rule
+     Keep the incoming page readable from the first frame by
+     revealing only its bottom edge. The traveling 1px rule
      remains viewport-fixed and paint-only. Reduced motion shows the
      standing page. */
   @keyframes guest-reveal-sweep {
@@ -746,9 +746,7 @@
   }
 
   .guest-reveal-inner {
-    /* R313 (D11): reveal phase ~700ms, delayed until the cover ends */
     animation: guest-reveal-sweep var(--motion-duration-guest-reveal) var(--motion-ease-decelerate) both;
-    animation-delay: var(--gr-delay, 0ms);
   }
 
   /* the traveling hairline at the reveal edge — viewport-fixed (the
@@ -762,7 +760,6 @@
     block-size: 1px;
     background: var(--rule);
     animation: guest-reveal-line var(--motion-duration-guest-reveal) var(--motion-ease-decelerate) both;
-    animation-delay: var(--gr-delay, 0ms);
     pointer-events: none;
     z-index: 1;
   }
