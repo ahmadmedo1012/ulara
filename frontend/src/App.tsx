@@ -918,15 +918,22 @@ export function AppRoutes() {
  * yanking the page to a stale offset under it. */
 function ScrollResetOnPush() {
   const action = useNavigationType();
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    if (action === 'PUSH') {
-      const engine = getLenis();
-      if (engine) engine.scrollTo(0, { immediate: true });
-      else window.scrollTo({ top: 0, behavior: 'auto' });
+    if (action !== 'PUSH' || hash) return;
+    const engine = getLenis();
+    if (!engine) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
     }
-  }, [action, pathname, search]);
+    engine.scrollTo(0, { immediate: true });
+    // Focus can move the browser before Lenis sees the native scroll event.
+    // A cached target of zero then makes its immediate reset a no-op.
+    if (window.scrollY !== 0 && !engine.isStopped && !engine.isLocked) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [action, pathname, search, hash]);
   return null;
 }
 
