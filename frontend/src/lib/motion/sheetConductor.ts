@@ -111,20 +111,6 @@ export function isSheetRunning(): boolean {
   return running;
 }
 
-/**
- * The canonical sheet easing as a WAAPI-usable string, READ FROM THE
- * TOKEN SYSTEM (--ease in tokens.css) — JS consumers never re-hardcode
- * the curve (the motion-token gate's rule applies to runtime strings
- * as much as to stylesheets).
- */
-export function sheetEase(): string {
-  if (typeof window === 'undefined' || typeof getComputedStyle !== 'function') {
-    return 'ease';
-  }
-  const v = getComputedStyle(document.documentElement).getPropertyValue('--ease').trim();
-  return v || 'ease';
-}
-
 /* A read-only introspection handle for interaction tests (the R308
  * wake/sleep contract: an idle page must hold ZERO awake frames).
  * Harmless in production — it exposes nothing mutable. */
