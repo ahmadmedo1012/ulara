@@ -22,7 +22,7 @@ import { useFonts } from "expo-font";
 import { queryClient } from "@/lib/queryClient";
 import { ThemeProvider, useTheme, useThemeHydrated } from "@/design/theme";
 import { ds } from "@/design/tokens";
-import { fontMap } from "@/design/fonts";
+import { bootFontSources } from "@/design/fontSources";
 // R334 2-f — the status bar derives its style from the EFFECTIVE app theme
 // (a user preference), never the device scheme (`auto` was wrong).
 import { AppStatusBar } from "@/design/statusbar";
@@ -130,7 +130,8 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
-  const [loaded, fontError] = useFonts(fontMap as unknown as Record<string, number>);
+  const [fontSources] = useState(bootFontSources);
+  const [loaded, fontError] = useFonts(fontSources);
   // r430 B2: a font-load FAILURE must not wedge the splash forever —
   // `loaded` stays false on error, and the gate below returned null
   // with the splash held (preventAutoHide + never hideAsync). The
