@@ -265,21 +265,24 @@ def main():
         # the playing video to go idle. Timings come from the device clock.
         global PHASE
         PHASE = f'{phase} XML/PNG/XML bracket'
-        remote = f'/data/local/tmp/lecture-proof-{phase}'
-        args = ['shell', 'uiautomator', 'runtest', '/data/local/tmp/lecture-bracket.jar',
-                '-s', '-c', 'LectureBracket', '-e', 'phase', phase]
+        args = ['shell', 'am', 'instrument', '-w', '-e', 'phase', phase]
         if tap_node is not None:
             x, y = centre(tap_node)
             args += ['-e', 'x', str(x), '-e', 'y', str(y)]
-        report = adb(*args, timeout=40)
-        require(re.search(rb'^OK \(1 test\)\s*$', report, re.M), 'on-device bracket did not report one passing test')
-        times = adb('exec-out', 'cat', f'{remote}-times.txt').decode().split()
+        report = adb(*args, 'ly.ulara.proof/.Bracket', timeout=40).decode(errors='replace').split()
+        require(report == ['INSTRUMENTATION_RESULT:', 'bracket=ok', 'INSTRUMENTATION_CODE:', '-1'],
+                'on-device bracket did not report success')
+
+        def pulled(suffix):
+            return adb('exec-out', 'run-as', 'ly.ulara.proof', 'cat', f'files/lecture-proof-{phase}{suffix}')
+
+        times = pulled('-times.txt').decode().split()
         require(len(times) == 3 and all(v.isdigit() for v in times), 'on-device bracket timing missing')
         first, picture, last = (int(v) / 1000 for v in times)
         stamps = bracket(first, picture, last, 0, 3.0 if phase == 'restored' else 15)
-        xml1 = adb('exec-out', 'cat', f'{remote}-before.xml')
-        png = adb('exec-out', 'cat', f'{remote}.png')
-        xml2 = adb('exec-out', 'cat', f'{remote}-after.xml')
+        xml1 = pulled('-before.xml')
+        png = pulled('.png')
+        xml2 = pulled('-after.xml')
         for name, data in ((f'{phase}-before.xml', xml1), (f'{phase}.png', png), (f'{phase}-after.xml', xml2)):
             (OUT / name).write_bytes(data)
         before, after = hierarchy(xml1, title, phase, selector), hierarchy(xml2, title, phase, selector)
@@ -294,7 +297,8 @@ def main():
     try:
         PHASE = 'install and synthetic login'
         require(b'Success' in adb('install', str(APK), timeout=90), 'capture APK install did not report success')
-        adb('push', os.environ['LECTURE_BRACKET_JAR'], '/data/local/tmp/lecture-bracket.jar')
+        require(b'Success' in adb('install', '-r', '-t', os.environ['LECTURE_BRACKET_APK'], timeout=60),
+                'bracket helper install did not report success')
         maestro = str(Path.home() / '.maestro/bin/maestro')
         command(maestro, '--device', serial, 'test', 'apps/mobile/.maestro/shots-onboarding.yaml',
                 '-e', 'EMAIL=student@test.ly', '-e', 'PASSWORD=12345678', timeout=210)

@@ -507,7 +507,7 @@ jobs:
           test "$(wc -l < SHA256SUMS.txt)" -eq 1
           sha256sum --strict --check SHA256SUMS.txt
 
-      - name: Credential-free infrastructure preflight (no APK, DB or product)
+      - name: Credential-free infrastructure preflight (no product APK, DB or product)
         if: inputs.matrix_set == 'lecture-preflight'
         shell: bash
         run: |
@@ -516,7 +516,8 @@ jobs:
             echo '## Android infrastructure preflight (no product)'
             echo '- Owned API-34 Pixel 5 booted in a loopback-only runtime.'
             echo '- IPv4 and IPv6 egress blocked; guest reached both private loopback canaries.'
-            echo '- No product checkout, APK, database, login, release or artifact upload.'
+            echo '- No ULARA or product APK, product checkout, database, login, release or artifact upload.'
+            echo '- A private debuggable bracket helper APK was built, installed and run on the disposable emulator.'
             echo "- Harness SHA: $GITHUB_SHA"
           } >> "$GITHUB_STEP_SUMMARY"
 
