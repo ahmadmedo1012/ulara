@@ -1,0 +1,3 @@
+# One-off ULARA tour fixture verification
+
+This orphan ref is an isolated workflow entry point, not a candidate product branch. Do not open a pull request or merge it. It has one workflow and no deployment, cache or artifact publishing. The single push trigger only accepts this branch's creation. The job checks out a pinned historical application snapshot separately, applies the exact v3 diagnostic patch, and runs stock Chromium E2E shard 2 of 9 with no backend or production data. Only a capped, schema-checked fixture timeline excerpt and fixed statuses are logged. A passed retry does not mask an incomplete or failed first attempt, and a body/runner mismatch fails. This is diagnostic evidence only, not a release gate or production verification.
