@@ -11,7 +11,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useLocalSearchParams } from "expo-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { examsApi } from "@/api/exams";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -74,6 +74,7 @@ type AttemptWire = {
 type WindowField = { date: string; time: string };
 type DetailKey = readonly ["exams", "template", string, string | null];
 type OpenEditor = { serial: number; target: DetailKey; open: WindowField; close: WindowField };
+const OFFLINE_EDIT = "لا يمكن حفظ التعديل دون اتصال بالإنترنت. اتصل ثم أعد المحاولة.";
 
 function isEditorFor(editor: OpenEditor | null, id: string, scope: string | null): editor is OpenEditor {
   return editor !== null && editor.target[2] === id && editor.target[3] === scope;
@@ -180,8 +181,13 @@ export default function ExamTemplateDetail() {
   };
 
   const update = useMutation({
-    mutationFn: ({ submitted, payload }: { submitted: OpenEditor; payload: ReturnType<typeof editPayload> }) =>
-      examsApi.updateTemplate(submitted.target[2], payload),
+    // A Save press can fail now, but must never become a write on reconnect.
+    networkMode: "always",
+    retry: false,
+    mutationFn: ({ submitted, payload }: { submitted: OpenEditor; payload: ReturnType<typeof editPayload> }) => {
+      if (!onlineManager.isOnline()) throw new Error(OFFLINE_EDIT);
+      return examsApi.updateTemplate(submitted.target[2], payload);
+    },
     onSuccess: (saved, { submitted }) => {
       const target = submitted.target;
       const [, , templateId, institution] = target;
@@ -561,7 +567,12 @@ export default function ExamTemplateDetail() {
             if (!visibleEditor || activeEditor.current !== visibleEditor) return;
             setEditError(null);
             try {
-              update.mutate({ submitted: visibleEditor, payload: editPayload(visibleEditor) });
+              const payload = editPayload(visibleEditor);
+              if (!onlineManager.isOnline()) {
+                setEditError(OFFLINE_EDIT);
+                return;
+              }
+              update.mutate({ submitted: visibleEditor, payload });
             } catch (error) {
               setEditError(humanizeError(error));
             }

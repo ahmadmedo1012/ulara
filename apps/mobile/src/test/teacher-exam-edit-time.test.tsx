@@ -1,5 +1,5 @@
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { examsApi, type ExamTemplateRow } from "@/api/exams";
 import { toast } from "@/components/ui/toast";
@@ -320,5 +320,53 @@ it.each([true, false])("does not let a settled old mutation (success=%s) affect 
   } finally {
     await close();
     resolveRead(other);
+  }
+});
+
+const offlineSaveMessage = "لا يمكن حفظ التعديل دون اتصال بالإنترنت. اتصل ثم أعد المحاولة.";
+
+it("requires a new Save after reconnect and preserves a draft submitted on a known offline link", async () => {
+  const { sheet, save, client, close } = await editTemplate();
+  const wasOnline = onlineManager.isOnline();
+  const title = "عنوان ينتظر حفظاً صريحاً";
+  try {
+    await fireEvent.changeText(sheet.getByLabelText("عنوان القالب"), title);
+    await act(async () => onlineManager.setOnline(false));
+    await fireEvent.press(sheet.getByRole("button", { name: "حفظ التعديل" }));
+    const mutationCount = client.getMutationCache().getAll().length;
+    const hasOfflineMessage = Boolean(sheet.queryByText(offlineSaveMessage));
+    expect(save).not.toHaveBeenCalled();
+
+    await act(async () => { onlineManager.setOnline(true); await client.resumePausedMutations(); });
+    expect(save).not.toHaveBeenCalled();
+    expect(mutationCount).toBe(0);
+    expect(hasOfflineMessage).toBe(true);
+    expect(sheet.getByLabelText("عنوان القالب")).toHaveDisplayValue(title);
+    await fireEvent.press(sheet.getByRole("button", { name: "حفظ التعديل" }));
+    await waitFor(() => expect(sheet.queryByText("تعديل القالب")).toBeNull());
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith(fixture.id, expect.objectContaining({ title }));
+  } finally {
+    await close();
+    onlineManager.setOnline(wasOnline);
+  }
+});
+
+it("does not pause or write when the link drops between Save's precheck and execution", async () => {
+  const { sheet, save, client, close } = await editTemplate();
+  const observed = jest.spyOn(onlineManager, "isOnline").mockReturnValueOnce(true).mockReturnValue(false);
+  try {
+    await fireEvent.press(sheet.getByRole("button", { name: "حفظ التعديل" }));
+    const [execution] = client.getMutationCache().getAll();
+    expect(execution?.state.isPaused).toBe(false);
+    expect(await sheet.findByText(offlineSaveMessage)).toBeTruthy();
+    expect(execution?.state.status).toBe("error");
+    expect(save).not.toHaveBeenCalled();
+  } finally {
+    observed.mockRestore();
+    await act(async () => { await client.resumePausedMutations(); });
+    const callsAfterReconnect = save.mock.calls.length;
+    await close();
+    expect(callsAfterReconnect).toBe(0);
   }
 });
