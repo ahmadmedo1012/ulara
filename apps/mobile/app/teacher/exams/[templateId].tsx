@@ -110,19 +110,32 @@ export default function ExamTemplateDetail() {
       if (Number.isNaN(dur) || dur < 5 || dur > 480) throw new Error("المدة بين 5 و480 دقيقة.");
       const pass = Number(passingScore);
       if (Number.isNaN(pass) || pass < 0 || pass > 100) throw new Error("درجة النجاح نسبة بين 0 و100.");
-      const toIsoOrNull = (date: string, time: string) => {
-        if (date.trim() === "") return null;
-        const t = Date.parse(`${date}T${time.trim() === "" ? "12:00" : time}`);
-        if (Number.isNaN(t)) throw new Error("قيمة تاريخ غير صالحة.");
-        return new Date(t).toISOString();
+      const toIsoOrNull = (date: string, time: string, field: "الفتح" | "الإغلاق") => {
+        const day = date.trim();
+        if (!day) return null;
+        const clock = time.trim() || "12:00";
+        const dateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+        const timeParts = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(clock);
+        const invalid = () => new Error(`قيمة تاريخ ${field} أو وقته غير صالحة.`);
+        if (!dateParts || !timeParts) throw invalid();
+        const [, year, month, dateOfMonth] = dateParts.map(Number);
+        const [, hours, minutes] = timeParts.map(Number);
+        const local = new Date(`${day}T${clock}`);
+        // Date may silently roll an invalid calendar day or missing local hour forward.
+        if (
+          local.getFullYear() !== year || local.getMonth() + 1 !== month ||
+          local.getDate() !== dateOfMonth || local.getHours() !== hours ||
+          local.getMinutes() !== minutes
+        ) throw invalid();
+        return local.toISOString();
       };
       return examsApi.updateTemplate(id, {
         title: title.trim(),
         durationMin: dur,
         passingScore: pass,
         randomized: randomized === "yes",
-        openAt: toIsoOrNull(openDate, openTime),
-        closeAt: toIsoOrNull(closeDate, closeTime),
+        openAt: toIsoOrNull(openDate, openTime, "الفتح"),
+        closeAt: toIsoOrNull(closeDate, closeTime, "الإغلاق"),
       });
     },
     onSuccess: () => {
