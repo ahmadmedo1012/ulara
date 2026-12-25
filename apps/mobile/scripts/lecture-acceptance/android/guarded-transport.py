@@ -27,6 +27,10 @@ def canary(marker, ready):
 
         def do_GET(self):
             expected = dict(TARGETS)[self.server.server_port]
+            # Fixed vocabulary only: whether a request arrived, never its bytes.
+            kind = 'expected' if self.path == expected else 'unexpected'
+            print(f'android-infra host-canary port={self.server.server_port} request={kind}-path',
+                  file=sys.stderr, flush=True)
             if self.path != expected:
                 self.send_error(404)
                 return
@@ -44,12 +48,28 @@ def canary(marker, ready):
         time.sleep(30)
 
 
+def output_class(raw):
+    """Classify unframed exec-out output (stderr is merged in) as a fixed token."""
+    low = raw[:4096].lower()
+    if low.startswith(b'http/1.'):
+        return 'partial-http'
+    for needle, token in ((b'connection refused', 'refused'), (b'unreachable', 'unreachable'),
+                          (b'timed out', 'timeout'), (b'timeout', 'timeout'),
+                          (b'unknown option', 'unknown-option'), (b'not found', 'not-found'),
+                          (b'permission denied', 'permission'), (b'not permitted', 'permission')):
+        if needle in low:
+            return token
+    if low.startswith((b'nc:', b'netcat:', b'toybox:')):
+        return 'other-tool-error'
+    return 'unclassified'
+
+
 def http_body(raw):
     if not raw:
         raise TransportFailure('guest-empty-output')
     headers, sep, body = raw.partition(b'\r\n\r\n')
     if not sep:
-        raise TransportFailure('http-header-incomplete')
+        raise TransportFailure(f'http-header-incomplete output={output_class(raw)}')
     if not re.match(rb'^HTTP/1\.[01] 200(?: |\r\n)', headers):
         raise TransportFailure('http-not-200')
     transfer = re.search(rb'^Transfer-Encoding:\s*([a-zA-Z-]+)\s*$', headers, re.M | re.I)

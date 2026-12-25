@@ -158,7 +158,12 @@ for _ in {1..15}; do
   sleep 1
 done
 test -f "$private/canary.ready"
-python3 "$PROOF/guarded-transport.py" guest-canary "$marker"
+if ! python3 "$PROOF/guarded-transport.py" guest-canary "$marker"; then
+  # Only whole lines of the fixed vocabulary leave the private log.
+  LC_ALL=C grep -Ex 'android-infra host-canary port=(4000|4001) request=(expected|unexpected)-path' "$private/canary.log" ||
+    printf '%s\n' 'android-infra host-canary request=none-recorded'
+  exit 1
+fi
 printf '%s\n' 'android-infra guest-canaries=passed'
 kill "$canary"
 wait "$canary" 2>/dev/null || true
