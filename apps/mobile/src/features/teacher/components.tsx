@@ -201,8 +201,14 @@ export function useTeacherOfferings() {
   });
 }
 
+/**
+ * «name (CODE · TERM)». The bracketed tail is one LTR isolate (LRI…PDI) and
+ * unbreakable (NBSP, word joiner after hyphens): the picker wraps long
+ * names, and a break inside the tail split the brackets across two lines.
+ */
 export function offeringLabel(o: TeacherOffering): string {
-  return `${o.course.name} (${o.course.code} · ${o.term})`;
+  const tail = `(${o.course.code}\u00A0·\u00A0${o.term})`.replace(/-/g, "-\u2060");
+  return `${o.course.name} \u2066${tail}\u2069`;
 }
 
 /**
