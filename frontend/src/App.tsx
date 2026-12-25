@@ -927,6 +927,12 @@ function ScrollResetOnPush() {
       window.scrollTo({ top: 0, behavior: 'auto' });
       return;
     }
+    // A glide already targeting zero can keep writing its old offset when
+    // Lenis treats the same-target immediate request as a no-op.
+    if (!engine.isStopped && !engine.isLocked && engine.isScrolling === 'smooth' &&
+        engine.targetScroll === 0 && window.scrollY !== 0) {
+      engine.reset();
+    }
     engine.scrollTo(0, { immediate: true });
     // Focus can move the browser before Lenis sees the native scroll event.
     // A cached target of zero then makes its immediate reset a no-op.
