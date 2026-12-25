@@ -652,7 +652,8 @@ export default function StudentCalendarPage() {
               const isToday = c.key === todayKey;
               const isWeekend = c.dow === 5 || c.dow === 6;
               return (
-                <section key={c.key} className="cal-wday" data-today={isToday || undefined} data-weekend={isWeekend || undefined}>
+                <section key={c.key} className="cal-wday" data-today={isToday || undefined} data-weekend={isWeekend || undefined}
+                  data-empty-day={evs.length === 0 || undefined}>
                   <h4 className="cal-wday-head">
                     <span className="cal-wday-name">{isToday ? 'اليوم' : WEEKDAY_NAMES_AR[c.dow]}</span>
                     <bdi className="cal-wday-num">{c.day}</bdi>

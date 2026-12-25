@@ -147,6 +147,24 @@
      list (each day a full-width card; chips keep the 44px floor). */
   @media (max-width: 780px) {
     .cal-week { grid-template-columns: 1fr; }
+
+    /* Quiet dates still name their day and empty state. Keep those on
+       one line when there is room, leaving the full event rows intact. */
+    .cal-wday[data-empty-day] {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: var(--sp-3);
+      row-gap: var(--sp-1);
+    }
+    .cal-wday[data-empty-day] .cal-wday-head {
+      flex: 1 1 auto;
+      gap: var(--sp-2);
+      justify-content: start;
+      padding-block-end: 0;
+      border-block-end: 0;
+    }
+    .cal-wday[data-empty-day] .cal-wday-empty { padding-block: 0; }
   }
 
   /* ── 3 · AGENDA VIEW — the chronological list ────────────────────
