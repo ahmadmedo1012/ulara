@@ -85,7 +85,10 @@ def guest_http(adb, port, path):
     # Fixed owned destinations; HTTP/1.0 asks Node and Express to close cleanly.
     if (port, path) not in TARGETS:
         raise RuntimeError('not an owned guest transport target')
-    request = (f"printf 'GET {path} HTTP/1.0\\r\\nHost: 10.0.2.2\\r\\nConnection: close\\r\\n\\r\\n' "
+    # Keep stdin open while the server answers. At stdin EOF toybox nc half-closes
+    # the socket, and Node then drops a response it has not written yet. nc still
+    # exits as soon as the server closes the connection.
+    request = (f"(printf 'GET {path} HTTP/1.0\\r\\nHost: 10.0.2.2\\r\\nConnection: close\\r\\n\\r\\n'; sleep 3) "
                f"| toybox nc -w 5 10.0.2.2 {port}")
     try:
         run = subprocess.run([adb, '-s', 'emulator-5554', 'exec-out', request],
