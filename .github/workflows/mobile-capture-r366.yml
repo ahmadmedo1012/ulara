@@ -42,6 +42,7 @@ on:
           - full
           - lecture-android
           - lecture-preflight
+          - font-writes
       journey:
         description: 'isolated Android journey (lecture-android only)'
         default: 'lecture'
@@ -79,7 +80,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mobile-capture-r366-${{ inputs.matrix_set || 'push' }}
+  group: mobile-capture-r366-${{ inputs.matrix_set || 'push' }}-${{ inputs.matrix_set == 'font-writes' && inputs.candidate_sha || '' }}
   cancel-in-progress: false
 
 env:
@@ -109,6 +110,15 @@ jobs:
               exit 1
             fi
             echo 'devices=[{"device":"pixel_5","set":"lecture"}]' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$MATRIX_SET" = 'font-writes' ]; then
+            if [ "$GITHUB_EVENT_NAME" != 'workflow_dispatch' ] || [ "$INCLUDE_IOS" != 'false' ] || [[ ! "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo '::error::font-writes requires a manual run, include_ios=false, and a full lowercase candidate SHA.'
+              exit 1
+            fi
+            echo "source_sha=$CANDIDATE_SHA" >> "$GITHUB_OUTPUT"
+            echo 'devices=[{"device":"pixel_5","set":"fonts"}]' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if [ "$MATRIX_SET" = 'lecture-android' ]; then
@@ -213,7 +223,7 @@ jobs:
           ULARA_ANDROID_KEYSTORE_KEY_PASSWORD: capture-keystore-pass
           CAPTURE_MATRIX_SET: ${{ inputs.matrix_set }}
         run: |
-          if [ "$CAPTURE_MATRIX_SET" = 'lecture-android' ]; then
+          if [ "$CAPTURE_MATRIX_SET" = 'lecture-android' ] || [ "$CAPTURE_MATRIX_SET" = 'font-writes' ]; then
             # This synthetic player run must not mint a real Expo push token.
             export EXPO_PUBLIC_PUSH_PROJECT_ID=00000000-0000-0000-0000-000000000000
           fi
@@ -257,7 +267,7 @@ jobs:
   android-capture:
     name: Android capture (${{ matrix.device }})
     needs: [plan, build-apk]
-    if: inputs.matrix_set != 'lecture-android' && inputs.matrix_set != 'lecture-preflight'
+    if: inputs.matrix_set != 'lecture-android' && inputs.matrix_set != 'lecture-preflight' && inputs.matrix_set != 'font-writes'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
@@ -394,6 +404,50 @@ jobs:
             # screenshots at every failed assert) — the authenticated
             # leg's next debugging pass reads THIS, not guesses.
             /home/runner/.maestro/tests/
+          retention-days: 14
+          if-no-files-found: warn
+
+  # Cold first launches of the release APK, counting writes per boot font file.
+  font-writes:
+    name: Boot font writes (release APK)
+    needs: [plan, build-apk]
+    if: inputs.matrix_set == 'font-writes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the harness only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: apps/mobile/scripts/lecture-acceptance/android
+
+      - name: Download the capture APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ulara-capture-apk
+          path: apk
+
+      - name: Unblock KVM for the emulator
+        run: sudo chmod 666 /dev/kvm || true
+
+      - name: Emulator + cold launches
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save -memory 4096 -cores 2
+          emulator-boot-timeout: 720
+          script: bash apps/mobile/scripts/lecture-acceptance/android/font-writes.sh apk/app-release.apk font-writes-out
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: font-writes-evidence
+          path: font-writes-out/
           retention-days: 14
           if-no-files-found: warn
 
