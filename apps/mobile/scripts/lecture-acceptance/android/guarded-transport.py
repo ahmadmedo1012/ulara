@@ -12,6 +12,14 @@ import time
 TARGETS = ((4000, '/api/v1/status'), (4001, '/status'))
 
 
+class TransportFailure(RuntimeError):
+    """A fixed diagnostic code, never a remote response or process message."""
+
+    def __init__(self, code):
+        super().__init__(code)
+        self.code = code
+
+
 def canary(marker, ready):
     class Handler(http.server.BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -37,15 +45,19 @@ def canary(marker, ready):
 
 
 def http_body(raw):
+    if not raw:
+        raise TransportFailure('guest-empty-output')
     headers, sep, body = raw.partition(b'\r\n\r\n')
-    if not sep or not re.match(rb'^HTTP/1\.[01] 200(?: |\r\n)', headers):
-        raise RuntimeError('guest did not receive HTTP 200')
+    if not sep:
+        raise TransportFailure('http-header-incomplete')
+    if not re.match(rb'^HTTP/1\.[01] 200(?: |\r\n)', headers):
+        raise TransportFailure('http-not-200')
     transfer = re.search(rb'^Transfer-Encoding:\s*([a-zA-Z-]+)\s*$', headers, re.M | re.I)
     if transfer:
-        raise RuntimeError('unexpected canary transfer encoding')
+        raise TransportFailure('http-unexpected-transfer-encoding')
     length = re.findall(rb'^Content-Length:\s*(\d+)\s*$', headers, re.M | re.I)
     if len(length) != 1 or int(length[0]) != len(body) or not body:
-        raise RuntimeError('guest received an incomplete HTTP body')
+        raise TransportFailure('http-body-length-mismatch')
     return body
 
 
@@ -55,27 +67,41 @@ def guest_http(adb, port, path):
         raise RuntimeError('not an owned guest transport target')
     request = (f"printf 'GET {path} HTTP/1.0\\r\\nHost: 10.0.2.2\\r\\nConnection: close\\r\\n\\r\\n' "
                f"| toybox nc -w 5 10.0.2.2 {port}")
-    run = subprocess.run([adb, '-s', 'emulator-5554', 'exec-out', request],
-                         capture_output=True, timeout=12, check=False)
+    try:
+        run = subprocess.run([adb, '-s', 'emulator-5554', 'exec-out', request],
+                             capture_output=True, timeout=12, check=False)
+    except subprocess.TimeoutExpired:
+        raise TransportFailure('adb-exec-timeout') from None
+    except OSError:
+        raise TransportFailure('adb-exec-unavailable') from None
     if run.returncode:
-        raise RuntimeError('guest request failed')
+        raise TransportFailure('adb-exec-nonzero')
     return http_body(run.stdout)
 
 
 def verify(mode, marker=''):
     adb = str(Path(os.environ['ANDROID_HOME']) / 'platform-tools/adb')
     for port, path in TARGETS:
-        body = guest_http(adb, port, path)
-        if mode == 'guest-canary':
-            good = body == f'{marker}:{port}'.encode()
-        elif port == 4000:
-            data = json.loads(body)['data']
-            good = (data.get('ok') is True and data.get('db', {}).get('ok') is True and
-                    data.get('storageDriver') == 'local' and data.get('aiMode') == 'local' and data.get('mailProvider') == 'none')
-        else:
-            good = body == b'ready'
-        if not good:
-            raise RuntimeError('guest response did not match its expected local service')
+        try:
+            body = guest_http(adb, port, path)
+            if mode == 'guest-canary':
+                good = body == f'{marker}:{port}'.encode()
+            elif port == 4000:
+                try:
+                    data = json.loads(body)['data']
+                    good = (data.get('ok') is True and data.get('db', {}).get('ok') is True and
+                            data.get('storageDriver') == 'local' and data.get('aiMode') == 'local' and
+                            data.get('mailProvider') == 'none')
+                except (ValueError, KeyError, TypeError, AttributeError):
+                    raise TransportFailure('backend-invalid-json-envelope') from None
+            else:
+                good = body == b'ready'
+            if not good:
+                raise TransportFailure('guest-expected-body-mismatch')
+        except TransportFailure as error:
+            print(f'android-infra transport mode={mode} port={port} result=failed reason={error.code}', file=sys.stderr)
+            raise
+        print(f'android-infra transport mode={mode} port={port} result=passed', file=sys.stderr)
     print(json.dumps({'mode': mode, 'device': 'emulator-5554', 'backendLoopback': True, 'mediaLoopback': True,
                       'guestAddress': '10.0.2.2', 'credentialsUsed': False}))
 
