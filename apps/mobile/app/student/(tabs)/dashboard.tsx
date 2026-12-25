@@ -104,6 +104,9 @@ export default function StudentDashboard() {
         ? "لا توجد بيانات محفوظة للفجوات ذات الأولوية."
         : null;
 
+  const offlineTitle = "أنت غير متصل بالإنترنت";
+  const offlineMessage = offlineDetail ? `${offlineDetail} ستُحمّل عند عودة الاتصال.` : null;
+
   const d = dash.data;
   const kpi = d?.kpi;
   // An incomplete agenda is unavailable, not empty.
@@ -158,8 +161,18 @@ export default function StudentDashboard() {
          `contentColumn`), so this screen no longer carries its own number. */
     >
 
-        {offlineDetail ? (
-          <OfflineState message={`${offlineDetail} ستُحمّل عند عودة الاتصال.`} />
+        {offlineMessage ? (
+          <View
+            accessible
+            accessibilityRole="alert"
+            accessibilityLabel={`${offlineTitle}. ${offlineMessage}`}
+            accessibilityLiveRegion="polite"
+          >
+            {/* This visual copy has no actions. Keep dashboard controls ungrouped. */}
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+              <OfflineState title={offlineTitle} message={offlineMessage} />
+            </View>
+          </View>
         ) : null}
 
         {/* «الخطوة التالية» — the ONE orange-accented element */}
