@@ -33,7 +33,7 @@ import {
   type TeacherOffering, type RiskLevel, type TeacherStudentRow,
 } from '../../hooks/useResources';
 import { countAr } from '../../lib/format';
-import { observedAttendance, recordedGrade } from './offeringPresentation';
+import { lacksRiskEvidence, observedAttendance, recordedGrade } from './offeringPresentation';
 import { useEntityPageTitle } from '../../components/layout/AppShell'; // r183-B6 (A4 P3-4): entity tab title, one call only
 import '../../styles/owner.css'; // ConfirmDialog surfaces via curriculum authoring (D11 css split, 12-15)
 import '../../styles/training.css'; // shared .track-hero/.filter-pill/.back-link families (D11 css split, 12-15)
@@ -424,7 +424,7 @@ export function TeacherOfferingDetailPage() {
     const rows = students.data ?? [];
     return {
       all: rows.length,
-      OK: rows.filter((s) => s.riskLevel === 'OK').length,
+      OK: rows.filter((s) => s.riskLevel === 'OK' && !lacksRiskEvidence(s)).length,
       WATCH: rows.filter((s) => s.riskLevel === 'WATCH').length,
       AT_RISK: rows.filter((s) => s.riskLevel === 'AT_RISK').length,
       CRITICAL: rows.filter((s) => s.riskLevel === 'CRITICAL').length,
@@ -668,7 +668,7 @@ export function TeacherOfferingDetailPage() {
                   <StudentRow
                     key={s.studentId}
                     student={s}
-                    dimmed={riskFilter !== 'all' && s.riskLevel !== riskFilter}
+                    dimmed={riskFilter !== 'all' && (lacksRiskEvidence(s) || s.riskLevel !== riskFilter)}
                   />
                 ))}
               </div>
@@ -760,10 +760,11 @@ export function TeacherOfferingDetailPage() {
 function StudentRow({ student, dimmed }: { student: TeacherStudentRow; dimmed: boolean }) {
   const attendance = observedAttendance(student);
   const grade = recordedGrade(student.avgGrade, student);
+  const noEvidence = lacksRiskEvidence(student);
   return (
     <div
       className={`risk-row hr-edge${dimmed ? ' is-dim' : ''}`}
-      data-severity={RISK_SEV[student.riskLevel]}
+      data-severity={noEvidence ? undefined : RISK_SEV[student.riskLevel]}
     >
       <UserAvatar initials={student.avatarInitials ?? student.name.slice(0, 2)} color={student.avatarColor ?? undefined} size={38} />
       <div className="flex-1">
@@ -779,13 +780,20 @@ function StudentRow({ student, dimmed }: { student: TeacherStudentRow; dimmed: b
             {student.signals.map((s) => <span key={s} className="sg-flag" data-tone="warning">{s}</span>)}
           </div>
         )}
-        <div className="risk-row-suggestion">
-          <Icon icon={Lightbulb} size={16} style={{ color: 'var(--gold-ink)' }} /> {student.suggestion}
-        </div>
+        {/* With no evidence and no signal the suggestion is only «الأداء مستقر». */}
+        {(!noEvidence || student.signals.length > 0) && (
+          <div className="risk-row-suggestion">
+            <Icon icon={Lightbulb} size={16} style={{ color: 'var(--gold-ink)' }} /> {student.suggestion}
+          </div>
+        )}
       </div>
       <div className="risk-row-score">
-        <div className="risk-row-pct"><bdi>{formatPctValue(student.riskScore)}</bdi></div>
-        <span className="sg-flag" data-tone={RISK_FLAG_TONE[student.riskLevel]}>{RISK_LABEL[student.riskLevel]}</span>
+        {noEvidence ? <span className="text-muted">لا بيانات</span> : (
+          <>
+            <div className="risk-row-pct"><bdi>{formatPctValue(student.riskScore)}</bdi></div>
+            <span className="sg-flag" data-tone={RISK_FLAG_TONE[student.riskLevel]}>{RISK_LABEL[student.riskLevel]}</span>
+          </>
+        )}
       </div>
     </div>
   );

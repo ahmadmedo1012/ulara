@@ -7,6 +7,15 @@ export function recordedGrade(value: number, source: EvidenceSource): number | n
   return (source.metricEvidence?.gradedArtifactCount ?? 0) > 0 && Number.isFinite(value) ? value : null;
 }
 
+/** An OK with no graded work and no countable attendance comes from the risk
+ *  model's neutral defaults, so it is no verdict. A non-OK level stays: once
+ *  sessions exist, a student with no records scores 0% attendance on the server. */
+export function lacksRiskEvidence(source: EvidenceSource & { riskLevel: string }): boolean {
+  const metric = source.metricEvidence;
+  return source.riskLevel === 'OK' && !!metric
+    && metric.gradedArtifactCount === 0 && metric.countableAttendanceRecordCount === 0;
+}
+
 export function observedAttendance(source: EvidenceSource | undefined): number | null {
   const metric = source?.metricEvidence;
   const pct = metric?.observedAttendancePct;

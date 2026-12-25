@@ -306,6 +306,9 @@ export function toRosterEntry(s: RosterStudent): RosterEntry {
   const evidence = (raw.metricEvidence ?? null) as Record<string, unknown> | null;
   const graded = nmb(evidence?.gradedArtifactCount) ?? 0;
   const noAttendance = nmb(evidence?.countableAttendanceRecordCount) === 0;
+  /* An OK with neither comes from the risk model's neutral defaults. A non-OK
+   * level stays: with sessions held, no records scores 0% on the server. */
+  const noEvidence = raw.riskLevel === "OK" && evidence?.gradedArtifactCount === 0 && noAttendance;
   return {
     id: str(raw.studentId) ?? s.id,
     name: name !== "" ? name : "—",
@@ -316,13 +319,13 @@ export function toRosterEntry(s: RosterStudent): RosterEntry {
     progressPct: nmb(s.progressPct) ?? nmb(raw.watchPct),
     gradePct: nmb(s.gradePct) ?? (graded > 0 ? nmb(raw.avgGrade) : null),
     attendancePct: noAttendance ? null : nmb(s.attendancePct),
-    risk: str(s.risk) ?? str(raw.riskLevel),
-    riskScore: nmb(raw.riskScore),
+    risk: noEvidence ? null : str(s.risk) ?? str(raw.riskLevel),
+    riskScore: noEvidence ? null : nmb(raw.riskScore),
     absences: nmb(raw.absences),
     lateCount: nmb(raw.lateCount),
     watchPct: nmb(raw.watchPct),
     signals,
-    suggestion: str(raw.suggestion),
+    suggestion: noEvidence && signals.length === 0 ? null : str(raw.suggestion),
   };
 }
 

@@ -184,6 +184,30 @@ describe('StudentsListPage — rows link to the risk context (r164-h)', () => {
     // The column header exists (screen-reader + stacked-table label).
     expect(screen.getByText('المخاطرة')).toBeInTheDocument();
   });
+
+  it.each([['AT_RISK', 'في خطر'], ['CRITICAL', 'حرج']])('a %s student with no records keeps the verdict', (level, label) => {
+    mocks.students = [{
+      ...student('st1', 'آمنة العبيدي', level),
+      metricEvidence: { gradedArtifactCount: 0, countableAttendanceRecordCount: 0, observedAttendancePct: null },
+    }];
+
+    render(<MemoryRouter><StudentsListPage /></MemoryRouter>);
+
+    expect(screen.getByText(label)).toBeInTheDocument();
+    expect(screen.queryByText('لا بيانات')).toBeNull();
+  });
+
+  it('no graded work and no countable attendance → «لا بيانات», never «مستقر»', () => {
+    mocks.students = [{
+      ...student('st1', 'آمنة العبيدي', 'OK'),
+      metricEvidence: { gradedArtifactCount: 0, countableAttendanceRecordCount: 0, observedAttendancePct: null },
+    }];
+
+    render(<MemoryRouter><StudentsListPage /></MemoryRouter>);
+
+    expect(screen.getByText('لا بيانات')).toBeInTheDocument();
+    expect(screen.queryByText('مستقر')).toBeNull();
+  });
 });
 
 /* ── Messages read-state ─────────────────────────────────────── */

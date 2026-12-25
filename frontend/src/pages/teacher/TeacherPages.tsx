@@ -71,7 +71,7 @@ import '../../styles/landing/inner.css';
 import '../../styles/teacher/grades-workspace.css';
 import '../../styles/teacher/roster-workspace.css';
 import '../../styles/teacher/schedule-workspace.css';
-import { observedAttendance, recordedGrade, teacherTimetable } from './offeringPresentation';
+import { lacksRiskEvidence, observedAttendance, recordedGrade, teacherTimetable } from './offeringPresentation';
 
 /* The teacher dashboard now lives in TeacherDashboardPage.tsx
  * (social-media feed style). The previous KPI-grid version was
@@ -2026,7 +2026,7 @@ export function StudentsListPage() {
     {
       key: 'risk',
       label: 'المخاطرة',
-      render: (s) => (
+      render: (s) => lacksRiskEvidence(s) ? <span className="text-muted">لا بيانات</span> : (
         <span className="sg-flag" data-tone={s.riskLevel === 'AT_RISK' ? 'warning' : RISK_FLAG_TONE[s.riskLevel]}>{STUDENT_RISK_LABEL[s.riskLevel]}</span>
       ),
     },
@@ -2112,7 +2112,7 @@ export function StudentsListPage() {
             columns={columns}
             rows={sortedStudents}
             loading={stuQ.isPending}
-            rowTone={(s) => RISK_ROW_TONE[s.riskLevel]}
+            rowTone={(s) => lacksRiskEvidence(s) ? undefined : RISK_ROW_TONE[s.riskLevel]}
             empty={(
               /* r351 A2 (Q3): empty-state prose retired — the title speaks. */
               <EmptyState title="لا يوجد طلاب مسجَّلون" description="" illustration="empty-list" />
