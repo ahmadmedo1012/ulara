@@ -1,0 +1,173 @@
+# Teacher journey, stage B: sign in, move one exam template's opening time, save, sign out.
+# Sign-in and sign-out are identical to teacher-journey.yaml.
+appId: ly.ulara.app
+---
+- launchApp:
+    appId: ly.ulara.app
+    clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: "ابدأ الآن"
+    direction: DOWN
+    timeout: 45000
+- tapOn: "ابدأ الآن"
+- extendedWaitUntil:
+    visible: "تسجيل الدخول"
+    timeout: 20000
+- tapOn:
+    id: "login-email"
+- assertVisible:
+    id: "login-email"
+- inputText: "${EMAIL}"
+- pressKey: Enter
+- inputText: "${PASSWORD}"
+- extendedWaitUntil:
+    visible: "دخول"
+    timeout: 8000
+- tapOn: "دخول"
+- tapOn:
+    text: "دخول"
+    optional: true
+- tapOn:
+    text: "تخطي"
+    optional: true
+- tapOn:
+    text: "مساحة عمل أُلارا"
+    optional: true
+- extendedWaitUntil:
+    visible: "لوحة الأستاذ"
+    timeout: 45000
+- extendedWaitUntil:
+    visible: ".*طلابي هذا الفصل.*"
+    timeout: 45000
+- assertNotVisible: "تعذّر تحميل البيانات"
+- assertNotVisible: "أنت غير متصل بالإنترنت"
+- tapOn: "حسابي"
+- extendedWaitUntil:
+    visible: "الملف الأكاديمي"
+    timeout: 45000
+- scrollUntilVisible:
+    element:
+      text: "بنك الأسئلة والاختبارات"   # app/teacher/(tabs)/profile.tsx — menu row
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn: "بنك الأسئلة والاختبارات"
+- extendedWaitUntil:
+    visible: ".*قوالب اختباراتي.*"
+    timeout: 45000
+# The only seeded template a teacher may still edit: the PENDING_REVIEW faculty exam.
+- scrollUntilVisible:
+    element:
+      text: ".*اختبار موحد — أساسيات.*"
+    direction: DOWN
+    timeout: 45000
+- tapOn: ".*اختبار موحد — أساسيات.*"
+- extendedWaitUntil:
+    visible: ".*تفاصيل القالب.*"
+    timeout: 45000
+- assertNotVisible: "تعذّر تحميل البيانات"
+- assertNotVisible: "أنت غير متصل بالإنترنت"
+- assertNotVisible: ".*يفتح في.*"
+- takeScreenshot: 01-exam-before
+- tapOn: "تعديل"
+- extendedWaitUntil:
+    visible: "تعديل القالب"
+    timeout: 20000
+# Enter blurs a single-line field, which drops the keyboard without a Back press that
+# would close the sheet.
+- scrollUntilVisible:
+    element:
+      text: "تاريخ الفتح"
+    direction: DOWN
+    timeout: 45000
+    centerElement: true
+- tapOn: "تاريخ الفتح"
+- inputText: "2027-03-15"
+- pressKey: Enter
+- scrollUntilVisible:
+    element:
+      text: "وقت الفتح"
+    direction: DOWN
+    timeout: 45000
+    centerElement: true
+- tapOn: "وقت الفتح"
+- inputText: "09:30"
+- pressKey: Enter
+- assertVisible: "تعديل القالب"
+- takeScreenshot: 02-exam-form
+- scrollUntilVisible:
+    element:
+      text: "حفظ التعديل"
+    direction: DOWN
+    timeout: 45000
+- tapOn: "حفظ التعديل"
+- extendedWaitUntil:
+    visible: ".*حُفظت التعديلات على القالب.*"
+    timeout: 45000
+- extendedWaitUntil:
+    notVisible: "تعديل القالب"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: ".*يفتح في.*"
+    direction: DOWN
+    timeout: 45000
+- takeScreenshot: 03-exam-saved
+- openLink:
+    link: "ulara://settings"
+- extendedWaitUntil:
+    visible:
+      text: "الإعدادات"            # app/settings.tsx — PageHeader title
+    timeout: 20000
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- scrollUntilVisible:
+    element:
+      text: "تسجيل الخروج"          # the danger Button (app/settings.tsx)
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "تسجيل الخروج"
+- tapOn:
+    text: "خروج"                   # ConfirmSheet confirmLabel (app/settings.tsx)
+
+- scrollUntilVisible:
+    element:
+      text: "ابدأ الآن"
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: 04-signed-out

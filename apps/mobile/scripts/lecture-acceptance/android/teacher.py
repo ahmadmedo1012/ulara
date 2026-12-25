@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Teacher journey, stage A, inside the isolated runtime. Navigation is read-only apart from sign-in/out."""
+"""Teacher journeys inside the isolated runtime. «teacher» is read-only apart from sign-in/out;
+«teacher-exam» also edits one exam template's opening time on the disposable database."""
+import datetime
 import hashlib
 import json
 import os
@@ -17,6 +19,28 @@ from probe import APK, APP, OUT, app_crash, command, failed, png_size, require
 FLOW = Path(__file__).resolve().parent / 'teacher-journey.yaml'
 EMAIL = 'teacher@test.ly'
 SHOTS = ('01-dashboard', '02-dashboard-courses', '03-schedule', '04-students', '05-profile', '06-signed-out')
+EXAM_FLOW = FLOW.with_name('teacher-exam-journey.yaml')
+EXAM_SHOTS = ('01-exam-before', '02-exam-form', '03-exam-saved', '04-signed-out')
+EXAM_ROW = FLOW.with_name('exam-row.cjs')
+EXAM_OPEN_LOCAL = datetime.datetime(2027, 3, 15, 9, 30)
+
+
+def exam_row():
+    done = subprocess.run(['node', str(EXAM_ROW)], env={**os.environ, 'NODE_PATH': 'tools/node_modules'},
+                          capture_output=True, timeout=15)
+    require(done.returncode == 0, 'cannot read exactly one seeded exam template')
+    return json.loads(done.stdout)
+
+
+def exam_change(before, after, offset):
+    """Only openAt (and updatedAt) may move, to the typed device-local minute."""
+    require(re.fullmatch(r'[+-]\d{4}', offset), 'cannot read the device UTC offset')
+    delta = datetime.timedelta(hours=int(offset[1:3]), minutes=int(offset[3:]))
+    expected = EXAM_OPEN_LOCAL - (delta if offset[0] == '+' else -delta)
+    require(after['openAt'] == expected.strftime('%Y-%m-%dT%H:%M:%S'), 'stored opening time is not the typed time')
+    require(after['updatedAt'] != before['updatedAt'], 'exam row was not rewritten')
+    same = [key for key in before if key not in ('openAt', 'updatedAt')]
+    require(all(after[key] == before[key] for key in same), 'the edit changed another exam field')
 
 
 def signed_out(nodes):
@@ -27,6 +51,10 @@ def signed_out(nodes):
 
 
 def main():
+    journey = os.environ.get('LECTURE_JOURNEY', 'teacher')
+    require(journey in ('teacher', 'teacher-exam'), 'unknown teacher journey')
+    exam = journey == 'teacher-exam'
+    flow, shots = (EXAM_FLOW, EXAM_SHOTS) if exam else (FLOW, SHOTS)
     require(os.environ.get('GITHUB_ACTIONS') == 'true', 'this journey requires a disposable capture runner')
     require(not (OUT / 'verified.json').exists(), 'refusing a stale acceptance receipt')
     require(re.fullmatch('[0-9a-f]{40}', os.environ.get('SOURCE_SHA', '')), 'missing exact product commit')
@@ -41,36 +69,45 @@ def main():
         return command('adb', '-s', serial, *args, timeout=timeout)
 
     phase, pid, relaunched, proof, issues = 'install', None, None, None, []
+    before = after = None
     work = Path(tempfile.mkdtemp(dir=os.environ.get('RUNNER_TEMP')))
     adb('logcat', '-b', 'all', '-c')
     try:
         require(b'Success' in adb('install', str(APK), timeout=90), 'capture APK install did not report success')
+        if exam:
+            phase = 'exam row before the edit'
+            before = exam_row()
+            require(before['openAt'] is None and before['status'] == 'PENDING_REVIEW', 'seeded exam is not in its expected state')
         phase = 'teacher journey flow'
         maestro = str(Path.home() / '.maestro/bin/maestro')
         probe.OPERATION = 'maestro test'
         try:
             # Maestro writes takeScreenshot files under its test output directory, not the working
             # directory. Raw tool output stays private.
-            code = subprocess.run([maestro, '--device', serial, 'test', f'--test-output-dir={work}', str(FLOW),
+            code = subprocess.run([maestro, '--device', serial, 'test', f'--test-output-dir={work}', str(flow),
                                    '-e', f'EMAIL={EMAIL}', '-e', 'PASSWORD=12345678'],
                                   cwd=work, capture_output=True, timeout=600).returncode
         except subprocess.TimeoutExpired:
             code = 'timeout'
         finally:
             # Keep whatever was reached; the last file name shows how far the flow got.
-            for name in SHOTS:
+            for name in shots:
                 found = [path for path in work.rglob(f'{name}.png') if path.is_file()]
                 if len(found) == 1:
                     shutil.copyfile(found[0], OUT / f'{name}.png')
         require(code == 0, f'teacher flow did not pass ({code})')
         phase = 'screenshot evidence'
         digests = {}
-        for name in SHOTS:
+        for name in shots:
             require((OUT / f'{name}.png').is_file(), f'missing screenshot {name}')
             data = (OUT / f'{name}.png').read_bytes()
             png_size(data)
             digests[name] = hashlib.sha256(data).hexdigest()
-        require(len(set(digests.values())) == len(SHOTS), 'two journey screenshots are identical')
+        require(len(set(digests.values())) == len(shots), 'two journey screenshots are identical')
+        if exam:
+            phase = 'exam row after the edit'
+            after = exam_row()
+            exam_change(before, after, adb('shell', 'date', '+%z').decode().strip())
         phase = 'backend login record'
         login = subprocess.run(['node', 'apps/mobile/scripts/capture/verify-login.js', EMAIL],
                                env={**os.environ, 'NODE_PATH': 'tools/node_modules'}, capture_output=True, timeout=15)
@@ -97,11 +134,13 @@ def main():
             time.sleep(2)
         relaunched = adb('shell', 'pidof', APP).decode().strip()
         require(re.fullmatch(r'\d+', relaunched), 'cannot prove a single relaunched app process')
-        proof = {'journey': 'teacher', 'sourceSha': os.environ['SOURCE_SHA'], 'harnessSha': os.environ['GITHUB_SHA'],
+        proof = {'journey': journey, 'sourceSha': os.environ['SOURCE_SHA'], 'harnessSha': os.environ['GITHUB_SHA'],
                  'apkSha256': (APK.parent / 'SHA256SUMS.txt').read_text().split()[0],
                  'api': adb('shell', 'getprop', 'ro.build.version.sdk').decode().strip(),
                  'screenshotSha256': digests, 'signedOutAfterRelaunch': True, 'talkBackTested': False}
         require(proof['api'] == '34', 'unexpected Android runtime API')
+        if exam:
+            proof['examRow'] = {'before': before, 'after': after}
     except Exception as error:
         issues.append(phase)
         failed(error, phase)

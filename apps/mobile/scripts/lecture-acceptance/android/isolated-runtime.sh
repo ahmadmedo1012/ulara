@@ -229,7 +229,7 @@ case "${LECTURE_JOURNEY:-lecture}" in
   lecture)
     bash "$PROOF/build-bracket.sh" "$private/lecture-bracket.apk" > "$private/bracket-build.log" 2>&1
     LECTURE_BRACKET_APK="$private/lecture-bracket.apk" python3 "$PROOF/probe.py" ;;
-  teacher)
+  teacher|teacher-exam)
     PHASE='teacher journey proof'
     PYTHONDONTWRITEBYTECODE=1 python3 "$PROOF/teacher.py" ;;
   *) exit 1 ;;

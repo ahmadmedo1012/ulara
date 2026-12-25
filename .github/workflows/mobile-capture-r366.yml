@@ -49,6 +49,7 @@ on:
         options:
           - lecture
           - teacher
+          - teacher-exam
       candidate_sha:
         description: 'Required full Android lecture candidate commit SHA for lecture-android'
         type: string
