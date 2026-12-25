@@ -316,7 +316,7 @@ export default function TeacherProfilePage() {
             delta: countAr(profile.workload.totalCredits, ['وحدة معتمدة واحدة', 'وحدتان معتمدتان', 'وحدات معتمدة', 'وحدة معتمدة']),
           },
           {
-            label: 'إجمالي الطلاب',
+            label: 'إجمالي التسجيلات',
             value: profile.workload.totalEnrolled,
           },
           {
