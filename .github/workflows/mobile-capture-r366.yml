@@ -34,12 +34,13 @@ on:
   workflow_dispatch:
     inputs:
       matrix_set:
-        description: 'quick (pixel_5 + pixel_tablet) | full (+ pixel_6_pro)'
+        description: 'quick (pixel_5 + pixel_tablet) | full (+ pixel_6_pro) | ios-loopback-preflight (toolkit only)'
         default: 'quick'
         type: choice
         options:
           - quick
           - full
+          - ios-loopback-preflight
       # r383: the iOS leg points EXPO_PUBLIC_API_BASE_URL at the LIVE API
       # (https://ulara.vercel.app) — it stays OFF until it has a leg-local
       # backend or the owner explicitly opts in here at dispatch time.
@@ -74,8 +75,46 @@ env:
   CI: 'true'
 
 jobs:
+  ios-loopback-preflight:
+    name: iOS simulator toolkit preflight (no product)
+    if: ${{ github.ref == 'refs/heads/wip/p17-ios-loopback-preflight' || inputs.matrix_set == 'ios-loopback-preflight' }}
+    runs-on: macos-26
+    timeout-minutes: 18
+    steps:
+      - name: Require the explicit toolkit input on the reserved review ref
+        env:
+          INCLUDE_IOS: ${{ inputs.include_ios }}
+          MATRIX_SET: ${{ inputs.matrix_set }}
+        run: |
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$MATRIX_SET" = ios-loopback-preflight
+          test "$INCLUDE_IOS" = false
+          test "$GITHUB_REF" = refs/heads/wip/p17-ios-loopback-preflight
+
+      - name: Check out only the separate, synthetic fixture harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: apps/mobile/scripts/capture/ios-loopback-preflight/
+
+      - name: Prove exact harness, clean checkout, and simulator loopback
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          bash apps/mobile/scripts/capture/ios-loopback-preflight/run.sh
+          {
+            echo '## iOS simulator toolkit preflight (no product)'
+            echo '- Dispatched harness SHA: '"$GITHUB_SHA"
+            echo '- Disposable iPhone 17e / iOS 26.5: compile, boot, install, launch and IPv4 loopback challenge passed.'
+            echo '- No product bundle, user data, production network call, DB, publishing, cache or artifact upload.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   # ── plan: the device matrix per set ──────────────────────────────────
   plan:
+    if: ${{ github.ref != 'refs/heads/wip/p17-ios-loopback-preflight' && inputs.matrix_set != 'ios-loopback-preflight' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -98,6 +137,7 @@ jobs:
 
   # ── the release APK, built once (throwaway keystore, 10.0.2.2 base) ──
   build-apk:
+    if: ${{ github.ref != 'refs/heads/wip/p17-ios-loopback-preflight' && inputs.matrix_set != 'ios-loopback-preflight' }}
     runs-on: ubuntu-24.04
     # r420-B2: 45 → 75 — run 49046803440 built AND uploaded the APK,
     # then died in the post-step Gradle-cache save at the 45m ceiling
@@ -325,7 +365,7 @@ jobs:
     name: iOS simulator capture
     # r383: off by default — the leg talks to the LIVE API; dispatch with
     # include_ios=true only when the owner opts in (see the input above).
-    if: ${{ inputs.include_ios == 'true' }}
+    if: ${{ github.ref != 'refs/heads/wip/p17-ios-loopback-preflight' && inputs.include_ios == 'true' && inputs.matrix_set != 'ios-loopback-preflight' }}
     runs-on: macos-26
     timeout-minutes: 100
     env:
