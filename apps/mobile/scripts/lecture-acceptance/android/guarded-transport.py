@@ -99,6 +99,50 @@ def guest_http(adb, port, path):
     return http_body(run.stdout)
 
 
+def guest_output(adb, deadline, cap, *args):
+    timeout = min(cap, deadline - time.monotonic())
+    if timeout <= 0:
+        return None
+    try:
+        run = subprocess.run([adb, '-s', 'emulator-5554', 'shell', *args],
+                             capture_output=True, timeout=timeout, check=False)
+    except (subprocess.TimeoutExpired, OSError):
+        return None
+    return run.stdout if run.returncode == 0 else None
+
+
+def wait_for_route(adb, limit=120, reserve=10, pause=3):
+    """Bounded readiness delay only: boot_completed can precede guest networking.
+
+    One wall-clock budget of `limit` seconds covers polling and, in its last
+    `reserve` seconds, the address snapshot. This never passes or fails the
+    run; the canary probes remain the gate.
+    """
+    start = time.monotonic()
+    end = start + limit
+    route_end = end - reserve
+    while time.monotonic() < route_end:
+        route = guest_output(adb, route_end, 10, 'ip', 'route', 'get', '10.0.2.2')
+        found = re.search(rb'\bdev ([A-Za-z0-9_]+)', route or b'')
+        now = time.monotonic()
+        if found and now <= route_end:
+            name = found.group(1).decode()
+            iface = name if name in ('wlan0', 'eth0') else 'other'
+            print(f'android-infra guest-route result=ready iface={iface} waited_s={int(now - start)}',
+                  file=sys.stderr)
+            return True
+        if now < route_end:
+            time.sleep(min(pause, route_end - now))
+    states = []
+    for name in ('wlan0', 'eth0'):
+        shown = guest_output(adb, end, reserve / 2, 'ip', '-4', '-o', 'addr', 'show', 'dev', name)
+        state = 'unknown' if shown is None else 'ipv4' if b'inet ' in shown else 'no-ipv4'
+        states.append(f'{name}={state}')
+    print(f'android-infra guest-route result=deadline {" ".join(states)} '
+          f'waited_s={int(time.monotonic() - start)}', file=sys.stderr)
+    return False
+
+
 def verify(mode, marker=''):
     adb = str(Path(os.environ['ANDROID_HOME']) / 'platform-tools/adb')
     for port, path in TARGETS:
@@ -131,6 +175,7 @@ if __name__ == '__main__':
         if len(sys.argv) == 4 and sys.argv[1] == 'serve' and re.fullmatch('[0-9a-f]{32}', sys.argv[2]):
             canary(sys.argv[2], sys.argv[3])
         elif len(sys.argv) == 3 and sys.argv[1] == 'guest-canary' and re.fullmatch('[0-9a-f]{32}', sys.argv[2]):
+            wait_for_route(str(Path(os.environ['ANDROID_HOME']) / 'platform-tools/adb'))
             verify(sys.argv[1], sys.argv[2])
         elif sys.argv[1:] == ['guest-services']:
             verify('guest-services')
