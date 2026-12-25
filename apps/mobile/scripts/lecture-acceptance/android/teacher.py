@@ -47,17 +47,21 @@ def main():
         require(b'Success' in adb('install', str(APK), timeout=90), 'capture APK install did not report success')
         phase = 'teacher journey flow'
         maestro = str(Path.home() / '.maestro/bin/maestro')
+        probe.OPERATION = 'maestro test'
         try:
-            # takeScreenshot writes into the working directory. Raw tool output stays private.
-            code = subprocess.run([maestro, '--device', serial, 'test', str(FLOW), '-e', f'EMAIL={EMAIL}',
-                                   '-e', 'PASSWORD=12345678'], cwd=work, capture_output=True, timeout=600).returncode
+            # Maestro writes takeScreenshot files under its test output directory, not the working
+            # directory. Raw tool output stays private.
+            code = subprocess.run([maestro, '--device', serial, 'test', f'--test-output-dir={work}', str(FLOW),
+                                   '-e', f'EMAIL={EMAIL}', '-e', 'PASSWORD=12345678'],
+                                  cwd=work, capture_output=True, timeout=600).returncode
         except subprocess.TimeoutExpired:
             code = 'timeout'
         finally:
             # Keep whatever was reached; the last file name shows how far the flow got.
             for name in SHOTS:
-                if (work / f'{name}.png').is_file():
-                    shutil.copyfile(work / f'{name}.png', OUT / f'{name}.png')
+                found = [path for path in work.rglob(f'{name}.png') if path.is_file()]
+                if len(found) == 1:
+                    shutil.copyfile(found[0], OUT / f'{name}.png')
         require(code == 0, f'teacher flow did not pass ({code})')
         phase = 'screenshot evidence'
         digests = {}

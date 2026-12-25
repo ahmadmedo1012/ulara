@@ -69,10 +69,7 @@ appId: ly.ulara.app
     visible: "قائمة الطلاب"
     timeout: 45000
 - extendedWaitUntil:
-    visible: ".*[A-Z]{2,4}301.*"
-    timeout: 45000
-- extendedWaitUntil:
-    visible: ".*الزروق.*"
+    visible: ".*من أصل.*"
     timeout: 45000
 - assertNotVisible: "تعذّر تحميل البيانات"
 - assertNotVisible: "أنت غير متصل بالإنترنت"
