@@ -751,6 +751,9 @@ jobs:
             if timeout 30 "$ANDROID_HOME/platform-tools/adb" logcat -b crash -d -v threadtime > logcat-crash.txt 2>logcat-crash-stderr.txt; then touch logcat-crash.ok; fi
             cat adb-devices.txt >> logcat.txt 2>/dev/null || true
             wc -c logcat.txt || true
+            # Maestro 2.x writes takeScreenshot files under its test output
+            # directory, not the working directory: surface the smoke shots.
+            find "$HOME/.maestro/tests" -type f \( -name 'DASH-*.png' -o -name 'TAB1-*.png' \) -exec cp -f {} . \; 2>/dev/null || true
             cp -r "$HOME/.maestro/tests" maestro-debug 2>/dev/null || echo "(maestro debug output not found under \$HOME/.maestro/tests — no flow produced output)" > maestro-debug.txt || true
             # r441: Maestro nests each flow's debug dir under the flow NAME;
             # names carry ':' («r373 CI visual smoke — student: boot → …»),
@@ -1173,6 +1176,9 @@ jobs:
             timeout 60 "$ANDROID_HOME/platform-tools/adb" logcat -d > logcat.txt 2>&1; [ -s logcat.txt ] || echo "(logcat capture failed — adb device state follows:)" >> logcat.txt
             cat adb-devices.txt >> logcat.txt 2>/dev/null || true
             wc -c logcat.txt || true
+            # Maestro 2.x writes takeScreenshot files under its test output
+            # directory, not the working directory: surface the smoke shots.
+            find "$HOME/.maestro/tests" -type f \( -name 'DASH-*.png' -o -name 'TAB1-*.png' \) -exec cp -f {} . \; 2>/dev/null || true
             cp -r "$HOME/.maestro/tests" maestro-debug 2>/dev/null || echo "(maestro debug output not found under \$HOME/.maestro/tests — no flow produced output)" > maestro-debug.txt || true
             # r441: Maestro nests each flow's debug dir under the flow NAME;
             # names carry ':' («r373 CI visual smoke — student: boot → …»),
@@ -1227,4 +1233,6 @@ jobs:
             backend.log
             maestro-debug
             maestro-debug.txt
+            DASH-*.png
+            TAB1-*.png
           if-no-files-found: error
