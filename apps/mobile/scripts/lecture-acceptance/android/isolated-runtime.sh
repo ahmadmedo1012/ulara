@@ -225,5 +225,12 @@ done
 "$ADB" -s emulator-5554 shell settings put global animator_duration_scale 1.0
 # probe.py and Maestro call a bare adb; use the attested SDK copy.
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
-bash "$PROOF/build-bracket.sh" "$private/lecture-bracket.apk" > "$private/bracket-build.log" 2>&1
-LECTURE_BRACKET_APK="$private/lecture-bracket.apk" python3 "$PROOF/probe.py"
+case "${LECTURE_JOURNEY:-lecture}" in
+  lecture)
+    bash "$PROOF/build-bracket.sh" "$private/lecture-bracket.apk" > "$private/bracket-build.log" 2>&1
+    LECTURE_BRACKET_APK="$private/lecture-bracket.apk" python3 "$PROOF/probe.py" ;;
+  teacher)
+    PHASE='teacher journey proof'
+    PYTHONDONTWRITEBYTECODE=1 python3 "$PROOF/teacher.py" ;;
+  *) exit 1 ;;
+esac

@@ -107,7 +107,7 @@ created_ns=true
   /usr/bin/env -i PATH="$PATH" HOME="$HOME" USER="$(id -un)" \
   JAVA_HOME="$JAVA_HOME" ANDROID_HOME="$ANDROID_HOME" ANDROID_SDK_ROOT="$ANDROID_HOME" \
   ANDROID_AVD_HOME="${ANDROID_AVD_HOME:?the bootstrap must create a private AVD directory}" RUNNER_TEMP="$RUNNER_TEMP" \
-  CI=true npm_config_offline=true GITHUB_ACTIONS=true GITHUB_SHA="$GITHUB_SHA" SOURCE_SHA="${SOURCE_SHA:-}" \
+  CI=true npm_config_offline=true GITHUB_ACTIONS=true GITHUB_SHA="$GITHUB_SHA" SOURCE_SHA="${SOURCE_SHA:-}" LECTURE_JOURNEY="${LECTURE_JOURNEY:-lecture}" \
   DATABASE_URL=postgresql://ulara@localhost:5433/ulara MAIL_PROVIDER=none STORAGE_DRIVER=local AI_PROVIDER=local \
   ADB_SERVER_SOCKET="tcp:$server" MAESTRO_CLI_NO_ANALYTICS=1 EXPO_NO_TELEMETRY=1 \
   /usr/bin/timeout --kill-after=10s 27m /bin/bash -ec 'python3 "$1"; exec /bin/bash "$2" "$3"' \

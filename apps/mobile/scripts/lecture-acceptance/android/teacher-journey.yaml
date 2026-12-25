@@ -1,0 +1,143 @@
+# Teacher journey, stage A: sign in, dashboard, students, schedule, profile, sign out.
+# Sign-in and sign-out mirror apps/mobile/.maestro/smoke-role.yaml.
+appId: ly.ulara.app
+---
+- launchApp:
+    appId: ly.ulara.app
+    clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: "ابدأ الآن"
+    direction: DOWN
+    timeout: 45000
+- tapOn: "ابدأ الآن"
+- extendedWaitUntil:
+    visible: "تسجيل الدخول"
+    timeout: 20000
+- tapOn:
+    id: "login-email"
+- assertVisible:
+    id: "login-email"
+- inputText: "${EMAIL}"
+- pressKey: Enter
+- inputText: "${PASSWORD}"
+- extendedWaitUntil:
+    visible: "دخول"
+    timeout: 8000
+- tapOn: "دخول"
+- tapOn:
+    text: "دخول"
+    optional: true
+- tapOn:
+    text: "تخطي"
+    optional: true
+- tapOn:
+    text: "مساحة عمل أُلارا"
+    optional: true
+- extendedWaitUntil:
+    visible: "لوحة الأستاذ"
+    timeout: 45000
+- extendedWaitUntil:
+    visible: ".*طلابي هذا الفصل.*"
+    timeout: 45000
+- assertNotVisible: "تعذّر تحميل البيانات"
+- assertNotVisible: "أنت غير متصل بالإنترنت"
+- takeScreenshot: 01-dashboard
+- scrollUntilVisible:
+    element:
+      text: ".*هندسة البرمجيات.*"
+    direction: DOWN
+    timeout: 45000
+- assertNotVisible: "تعذّر تحميل البيانات"
+- assertNotVisible: "أنت غير متصل بالإنترنت"
+- takeScreenshot: 02-dashboard-courses
+- tapOn: "الجدول"
+- extendedWaitUntil:
+    visible: "جدول المحاضرات"
+    timeout: 45000
+- extendedWaitUntil:
+    visible: ".*(08:00|قاعة 301).*"
+    timeout: 45000
+- assertNotVisible: "تعذّر تحميل البيانات"
+- assertNotVisible: "أنت غير متصل بالإنترنت"
+- takeScreenshot: 03-schedule
+- tapOn: "الطلاب"
+- extendedWaitUntil:
+    visible: "قائمة الطلاب"
+    timeout: 45000
+- extendedWaitUntil:
+    visible: ".*[A-Z]{2,4}301.*"
+    timeout: 45000
+- extendedWaitUntil:
+    visible: ".*الزروق.*"
+    timeout: 45000
+- assertNotVisible: "تعذّر تحميل البيانات"
+- assertNotVisible: "أنت غير متصل بالإنترنت"
+- takeScreenshot: 04-students
+- tapOn: "حسابي"
+- extendedWaitUntil:
+    visible: "الملف الأكاديمي"
+    timeout: 45000
+- extendedWaitUntil:
+    visible: ".*البوسيفي.*"
+    timeout: 45000
+- assertNotVisible: "تعذّر تحميل البيانات"
+- assertNotVisible: "أنت غير متصل بالإنترنت"
+- takeScreenshot: 05-profile
+- openLink:
+    link: "ulara://settings"
+- extendedWaitUntil:
+    visible:
+      text: "الإعدادات"            # app/settings.tsx — PageHeader title
+    timeout: 20000
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- scrollUntilVisible:
+    element:
+      text: "تسجيل الخروج"          # the danger Button (app/settings.tsx)
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "تسجيل الخروج"
+- tapOn:
+    text: "خروج"                   # ConfirmSheet confirmLabel (app/settings.tsx)
+
+- scrollUntilVisible:
+    element:
+      text: "ابدأ الآن"
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: 06-signed-out

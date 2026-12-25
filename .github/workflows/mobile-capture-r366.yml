@@ -42,6 +42,13 @@ on:
           - full
           - lecture-android
           - lecture-preflight
+      journey:
+        description: 'isolated Android journey (lecture-android only)'
+        default: 'lecture'
+        type: choice
+        options:
+          - lecture
+          - teacher
       candidate_sha:
         description: 'Required full Android lecture candidate commit SHA for lecture-android'
         type: string
@@ -241,7 +248,8 @@ jobs:
         with:
           name: ulara-capture-apk
           path: ${{ inputs.matrix_set == 'lecture-android' && format('{0}/lecture-apk', runner.temp) || 'apps/mobile/android/app/build/outputs/apk/release/app-release.apk' }}
-          retention-days: 14
+          # Acceptance APKs are only needed by this run's runtime job.
+          retention-days: ${{ inputs.matrix_set == 'lecture-android' && 1 || 14 }}
           if-no-files-found: error
 
   # ── android-capture: the device matrix, each leg with its own backend ─
@@ -524,6 +532,8 @@ jobs:
       - name: Isolated Android lecture acceptance (pre-login gate required)
         if: inputs.matrix_set == 'lecture-android'
         shell: bash
+        env:
+          LECTURE_JOURNEY: ${{ inputs.journey || 'lecture' }}
         run: bash android-lecture-proof/apps/mobile/scripts/lecture-acceptance/android/run-loopback-only.sh acceptance
 
       - name: Require completed isolated Android lecture proof
