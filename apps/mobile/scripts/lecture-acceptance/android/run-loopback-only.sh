@@ -12,7 +12,9 @@ case "$mode" in
   *) exit 1 ;;
 esac
 [[ $(id -u) -gt 0 && -d ${RUNNER_TEMP:-/nonexistent} && -n ${ANDROID_HOME:-} && -n ${JAVA_HOME:-} ]]
-server=127.0.0.1:5037
+# ADB autostarts only for socket specs it classifies as local. On Linux,
+# the literal localhost selects its loopback listener; numeric IPv4 does not.
+server=localhost:5037
 IP=/usr/sbin/ip
 for path in "$IP" /usr/bin/sudo /usr/bin/setpriv /usr/bin/timeout; do [[ -x $path ]] || exit 1; done
 private=$(mktemp -d "${RUNNER_TEMP}/lecture-net.XXXXXXXX")

@@ -9,6 +9,7 @@ import sys
 import ipaddress
 from pathlib import Path
 import socket
+import struct
 import subprocess
 
 IP = '/usr/sbin/ip'
@@ -78,6 +79,36 @@ def main():
                       'ipv4Egress': 'no-route', 'ipv6Egress': 'no-route or no-stack', 'loopbackTCP': 'passed'}))
 
 
+def adb_listener_evidence(v4, v6, port=5037):
+    # /proc stores addresses as native-endian u32 words; TCP state 0A is LISTEN.
+    def binds(table):
+        return [cols[1].split(':', 1)[0] for line in table.splitlines()[1:]
+                if len(cols := line.split()) > 3 and cols[3] == '0A' and cols[1].endswith(f':{port:04X}')]
+
+    def proc_address(ip):
+        address = ipaddress.ip_address(ip).packed
+        return ''.join(f'{word:08X}' for word in struct.unpack(f'={len(address) // 4}I', address))
+
+    ipv4, ipv6 = binds(v4), binds(v6)
+    check(ipv4 == [proc_address('127.0.0.1')], 'ADB IPv4 listener must bind exactly to 127.0.0.1')
+    check(ipv6 in ([], [proc_address('::1')]), 'ADB IPv6 listener is not absent or bound exactly to ::1')
+    return 'loopback' if ipv6 else 'no-listener'
+
+
+def attest_adb_listener():
+    try:
+        v4 = Path('/proc/net/tcp').read_text()
+        v6_path = Path('/proc/net/tcp6')
+        try:
+            v6 = v6_path.read_text()
+        except FileNotFoundError:
+            v6 = ''  # An unavailable IPv6 stack cannot have a listener.
+        ipv6 = adb_listener_evidence(v4, v6)
+    except (OSError, RuntimeError):
+        sys.exit(1)  # The shell reports the fixed failure; no raw socket rows.
+    print(f'android-infra adb-listener ipv4=loopback ipv6={ipv6}')
+
+
 def cleanup_owned(namespace):
     check(re.fullmatch(r'ulara-lecture-[0-9]+-[0-9]+-[A-Za-z0-9]+', namespace), 'unexpected cleanup namespace')
     owned = os.stat(f'/run/netns/{namespace}')
@@ -99,7 +130,9 @@ def cleanup_owned(namespace):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:2] == ['--cleanup'] and len(sys.argv) == 3:
+    if sys.argv[1:] == ['--adb-listener']:
+        attest_adb_listener()
+    elif sys.argv[1:2] == ['--cleanup'] and len(sys.argv) == 3:
         cleanup_owned(sys.argv[2])
     else:
         check(len(sys.argv) == 1, 'unexpected attestation argument')
