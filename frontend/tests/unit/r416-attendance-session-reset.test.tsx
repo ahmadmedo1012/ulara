@@ -122,14 +122,18 @@ describe('r416 — attendance marks reset on the session switches (T-D3)', () =>
 
     const select = await screen.findByLabelText('المقرّر');
     fireEvent.change(select, { target: { value: 'offA' } });
+    const date = screen.getByLabelText<HTMLInputElement>('تاريخ الجلسة');
+    // Start from a known date so the next value always exercises onChange.
+    fireEvent.change(date, { target: { value: '2026-01-15' } });
+    expect(date.value).toBe('2026-01-15');
     const group = await screen.findByRole('group', { name: 'حضور سالم الطاهر' });
     fireEvent.click(within(group).getByRole('button', { name: 'متأخّر' }));
     await waitFor(() => {
       expect(summaryValue('متأخّر')).toBe('1');
     });
 
-    const date = screen.getByLabelText('تاريخ الجلسة');
-    fireEvent.change(date, { target: { value: '2026-12-25' } });
+    fireEvent.change(date, { target: { value: '2026-01-16' } });
+    expect(date.value).toBe('2026-01-16');
 
     await waitFor(() => {
       expect(summaryValue('حاضر')).toBe('2');
