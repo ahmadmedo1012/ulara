@@ -32,11 +32,10 @@ def exam_row():
     return json.loads(done.stdout)
 
 
-def exam_change(before, after, offset):
-    """Only openAt (and updatedAt) may move, to the typed device-local minute."""
-    require(re.fullmatch(r'[+-]\d{4}', offset), 'cannot read the device UTC offset')
-    delta = datetime.timedelta(hours=int(offset[1:3]), minutes=int(offset[3:]))
-    expected = EXAM_OPEN_LOCAL - (delta if offset[0] == '+' else -delta)
+def exam_change(before, after):
+    """Only openAt (and updatedAt) may move, to the typed minute on Tripoli's clock."""
+    # The form reads Africa/Tripoli (UTC+2, no DST) whatever the device zone is.
+    expected = EXAM_OPEN_LOCAL - datetime.timedelta(hours=2)
     require(after['openAt'] == expected.strftime('%Y-%m-%dT%H:%M:%S'), 'stored opening time is not the typed time')
     require(after['updatedAt'] != before['updatedAt'], 'exam row was not rewritten')
     same = [key for key in before if key not in ('openAt', 'updatedAt')]
@@ -107,7 +106,7 @@ def main():
         if exam:
             phase = 'exam row after the edit'
             after = exam_row()
-            exam_change(before, after, adb('shell', 'date', '+%z').decode().strip())
+            exam_change(before, after)
         phase = 'backend login record'
         login = subprocess.run(['node', 'apps/mobile/scripts/capture/verify-login.js', EMAIL],
                                env={**os.environ, 'NODE_PATH': 'tools/node_modules'}, capture_output=True, timeout=15)
