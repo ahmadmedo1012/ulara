@@ -107,7 +107,8 @@ const ROUTES: Array<{
     preloadFonts: ['/fonts/reem-kufi-arabic-700-normal.woff2'] },
   { route: '/login', file: 'login.html', chunkPrefix: 'AuthPage', keepJomhuria: false,
     preloadFonts: ['/fonts/reem-kufi-arabic-700-normal.woff2'] },
-  { route: '/register', file: 'register.html', chunkPrefix: 'RegisterPage', keepJomhuria: false,
+  // The canonical registration URL and the legacy alias share this document.
+  { route: '/auth/register', file: 'register.html', chunkPrefix: 'RegisterPage', keepJomhuria: false,
     preloadFonts: ['/fonts/reem-kufi-arabic-700-normal.woff2'] },
   { route: '/forgot-password', file: 'forgot-password.html', chunkPrefix: 'ForgotPasswordPage', keepJomhuria: false,
     preloadFonts: ['/fonts/reem-kufi-arabic-700-normal.woff2'] },
