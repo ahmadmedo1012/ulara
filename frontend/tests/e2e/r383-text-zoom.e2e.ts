@@ -43,6 +43,8 @@ test('حبة الاختصار لا تغطي نص الحقل عند مضاعفة 
   // لكسور القياس بين خط الحقل وخط الحبة).
   await page.addStyleTag({ content: DOUBLE_TEXT });
   await expect.poll(async () => (await measure()).reserve).toBeGreaterThan(64);
-  const zoomed = await measure();
-  expect(zoomed.chipWidth).toBeLessThanOrEqual(zoomed.reserve + 4);
+  await expect.poll(async () => {
+    const { chipWidth, reserve } = await measure();
+    return chipWidth - reserve;
+  }).toBeLessThanOrEqual(4);
 });
