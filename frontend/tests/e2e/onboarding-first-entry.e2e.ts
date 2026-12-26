@@ -5,6 +5,11 @@ import { test, expect } from './fixtures/e2e';
 import { ADMIN_USER, FIXED_NOW_ISO, STUDENT_USER, TEACHER_USER, VALID_LOGIN, meProfile, type FixtureUser } from './fixtures/api-fixtures';
 import { installStatefulApi, statefulOk } from './fixtures/mock-transport';
 
+// This spec needs no WebGL. The project's forced software-GL flags made the old
+// page's delayed compositor teardown (about 1s after reload) block the main thread
+// for 14s+, so launch without them. The executable override is kept.
+test.use({ launchOptions: { args: [], ...(process.env.ULARA_E2E_EXECUTABLE ? { executablePath: process.env.ULARA_E2E_EXECUTABLE } : {}) } });
+
 const captureDir = process.env.ULARA_TOUR_CAPTURE_DIR;
 
 async function mockTour(page: Page, user: FixtureUser = STUDENT_USER) {
