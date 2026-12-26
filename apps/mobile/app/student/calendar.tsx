@@ -20,7 +20,7 @@
  *   · errors through humanizeError (never raw error.message).
  */
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated from "react-native-reanimated";
 import { router } from "expo-router";
 import { skipToken, useQuery } from "@tanstack/react-query";
@@ -63,6 +63,8 @@ interface CalEvent {
   time: string | null;
   to: string | null;
 }
+
+const AR_DAY_LETTERS = ["ح", "ن", "ث", "ر", "خ", "ج", "س"];
 
 const KIND_LABEL: Record<CalKind, string> = {
   class: "حصص ومحاضرات",
@@ -119,6 +121,10 @@ export default function CalendarScreen() {
   const entering = useStaggerEntrance({ base: 40 });
   const tones = useStatusTones();
   const { formatNumber } = useNumerals();
+  const { width, fontScale } = useWindowDimensions();
+  /* Seven full day names run into each other once a column is narrower than
+     the longest name; use the standard one-letter Arabic heads there. */
+  const shortHeads = (width - 2 * sp[16]) / 7 < 44 * fontScale;
 
   const today = tripoliToday();
   const todayKey = civilKey(today);
@@ -297,10 +303,10 @@ export default function CalendarScreen() {
           <Animated.View key={`${view.y}-${view.m}`} entering={entering(0)} style={{ gap: sp[8] }}>
           {/* Weekday header — Sunday-first, RTL flow (starts at the right). */}
           <View style={{ flexDirection: "row" }}>
-            {AR_DAYS.map((name) => (
+            {AR_DAYS.map((name, dow) => (
               <View key={name} style={{ flex: 1, alignItems: "center", paddingVertical: 4 }}>
-                <T variant="xs" color="muted" numberOfLines={1}>
-                  {name}
+                <T variant="xs" color="muted" numberOfLines={1} accessibilityLabel={name}>
+                  {shortHeads ? AR_DAY_LETTERS[dow] : name}
                 </T>
               </View>
             ))}

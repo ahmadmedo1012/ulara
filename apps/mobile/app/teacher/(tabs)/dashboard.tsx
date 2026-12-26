@@ -123,6 +123,11 @@ export default function TeacherDashboard() {
   const scope = useInstitutionScope();
   const now = useNow();
   const [filter, setFilter] = useState<FeedFilter>("all");
+  /* Large text: four tiles in a row break labels mid-word and the hero's
+     side-by-side ring squeezes its own label. Restack instead of shrinking. */
+  const { fontScale } = useWindowDimensions();
+  const twoPerRow = fontScale >= 1.3;
+  const heroStacked = fontScale >= 1.5;
   /* Entrance stagger — base 40, step 60 → 7th block lands at 400ms (cap). */
   const entering = useStaggerEntrance({ base: 40 });
 
@@ -198,14 +203,16 @@ export default function TeacherDashboard() {
       ) : (
         <Animated.View entering={entering(0)}>
           <Card>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: sp[16] }}>
-            <View style={{ flex: 1 }}>
+          <View testID="teacher-hero" style={{ flexDirection: heroStacked ? "column" : "row", alignItems: heroStacked ? "stretch" : "center", gap: sp[16] }}>
+            <View style={heroStacked ? null : { flex: 1 }}>
               <T variant="sm" color="muted">
                 طلابي هذا الفصل
               </T>
               <CountUp value={kpi?.studentCount ?? 0} />
             </View>
             <RingProgress
+              labelInset
+              style={heroStacked ? { alignSelf: "center" } : undefined}
               size={84}
               thickness={8}
               progress={kpi?.attendancePct != null ? Math.min(1, Math.max(0, kpi.attendancePct / 100)) : 0}
@@ -242,7 +249,7 @@ export default function TeacherDashboard() {
       )}
 
       {/* إجراءات سريعة — one tap into the heavy workflows. */}
-      <Animated.View entering={entering(1)} style={{ flexDirection: "row", gap: sp[8] }}>
+      <Animated.View testID="teacher-quick-actions" entering={entering(1)} style={{ flexDirection: "row", flexWrap: twoPerRow ? "wrap" : "nowrap", gap: sp[8] }}>
         {QUICK_ACTIONS.map((a) => {
           const Icon = a.icon;
           return (
@@ -255,7 +262,9 @@ export default function TeacherDashboard() {
                 router.push(a.to as never);
               }}
               style={{
-                flex: 1,
+                flexGrow: 1,
+                flexShrink: 1,
+                flexBasis: twoPerRow ? "40%" : 0,
                 minHeight: 72,
                 alignItems: "center",
                 justifyContent: "center",
