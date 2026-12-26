@@ -208,7 +208,9 @@ export function StackHeader({
             {kicker}
           </T>
         ) : null}
-        <T variant="h4" weight="bold" numberOfLines={1}>
+        {/* Two lines: record names (an exam's course, a council) are often
+            shown nowhere else on the pushed screen. */}
+        <T variant="h4" weight="bold" numberOfLines={2}>
           {title}
         </T>
       </View>
