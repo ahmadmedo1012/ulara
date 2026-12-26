@@ -5,22 +5,19 @@ on:
 permissions:
   contents: read
 jobs:
-  profile:
-    name: profile ${{ matrix.tour }} ${{ matrix.server }}
+  exact:
+    name: exact journey ${{ matrix.server }} capture-${{ matrix.capture }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        tour: [upgraded, old]
         server: [dev, preview]
+        capture: [on, off]
+    env:
+      CAPTURE: ${{ matrix.capture }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ matrix.tour == 'old' && 'be8050cd6031bbc0984278c5e944b56c5e647210' || github.sha }}
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          path: .diag
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 22
@@ -28,7 +25,6 @@ jobs:
       - run: npm ci
       - run: npx playwright install chromium
         working-directory: frontend
-      - run: cp .diag/frontend/tests/diag/zz-reload-profile.e2e.ts frontend/tests/e2e/
       - name: Build and serve production bundle
         if: matrix.server == 'preview'
         working-directory: frontend
@@ -37,8 +33,15 @@ jobs:
           nohup npx vite preview --port 4173 --strictPort > "$RUNNER_TEMP/preview.log" 2>&1 &
           curl --retry 30 --retry-delay 2 --retry-connrefused -sf http://localhost:4173/ > /dev/null
           echo "ULARA_E2E_BASE_URL=http://localhost:4173" >> "$GITHUB_ENV"
-      - name: Profile
+      - name: Unchanged first-entry test, 3 times, no retries
         working-directory: frontend
-        env:
-          DIAG_LABEL: ${{ matrix.tour }}-${{ matrix.server }}
-        run: npx playwright test tests/e2e/zz-reload-profile.e2e.ts --project=e2e --retries=0 --workers=1 --trace=off --reporter=list --output="$RUNNER_TEMP/pw"
+        run: |
+          config=playwright.config.ts
+          if [ "$CAPTURE" = "off" ]; then
+            config=playwright.diag.config.ts
+            printf '%s\n' "import base from './playwright.config';" \
+              "const off = { trace: 'off', video: 'off', screenshot: 'off' } as const;" \
+              "export default { ...base, use: { ...base.use, ...off }, projects: base.projects?.map((p) => ({ ...p, use: { ...p.use, ...off } })) };" > "$config"
+          fi
+          npx playwright test -c "$config" tests/e2e/onboarding-first-entry.e2e.ts -g "the first successful web sign-in" \
+            --project=e2e --retries=0 --repeat-each=3 --workers=1 --reporter=github,list --output="$RUNNER_TEMP/pw"
