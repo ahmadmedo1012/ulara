@@ -315,6 +315,8 @@ export default defineConfig({
     ? undefined
     : {
         command: 'npm run dev',
+        // Unset means off; an explicit empty string turns the dev auditor back on.
+        env: { VITE_DISABLE_DEV_AXE: process.env.VITE_DISABLE_DEV_AXE ?? '1' },
         url: 'http://localhost:5173',
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,

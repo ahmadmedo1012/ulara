@@ -107,7 +107,9 @@ import App from './App';
 import { toast } from './lib/toast';
 
 // axe-core: surface a11y violations in the dev console only. No prod cost.
-if (import.meta.env.DEV) {
+// The Playwright dev server turns this advisory auditor off: nothing reads its
+// console output there, and the axe gate injects its own axe-core.
+if (import.meta.env.DEV && !import.meta.env.VITE_DISABLE_DEV_AXE) {
   void import('@axe-core/react').then(({ default: axe }) => {
     void import('react').then((React) => {
       void import('react-dom').then((ReactDOM) => {
