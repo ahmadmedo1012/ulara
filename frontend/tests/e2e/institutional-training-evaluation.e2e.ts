@@ -99,6 +99,7 @@ for (const width of [390, 1440]) {
       const save = dialog.getByRole('button', { name: 'حفظ التقييم' });
       const status = dialog.getByLabel('الحالة');
       await expect(score).toHaveValue('93.5');
+      await expect(summary).toBeFocused();
       await score.fill('');
       await save.click();
       await expect(dialog.getByRole('alert')).toHaveText(/لا يمكن حذف درجة محفوظة/);
