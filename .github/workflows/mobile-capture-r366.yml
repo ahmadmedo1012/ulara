@@ -304,6 +304,20 @@ jobs:
           echo "clean — no crash signatures from ly.ulara.app (system-process signatures recorded in the forensics, non-gating) (${{ matrix.device.device }})" > crash-report.txt
           echo "clean — no crash signatures (${{ matrix.device.device }})" > crash-report.txt
 
+      - name: Native fatal-signal gate (app process, including per-flow logs)
+        if: always()
+        run: |
+          D="shots/${{ matrix.device.device }}"
+          python3 scripts/ci/android-native-crash.py \
+            --crash-buffer "$D/crash-buffer-${{ matrix.device.device }}.txt" \
+            --device-log "$D/logcat-${{ matrix.device.device }}.txt" \
+            --maestro-dir "$D/maestro-debug" > native-crash-report.txt 2>&1 || {
+            cat native-crash-report.txt
+            echo "::error::App native fatal signal found or evidence unreadable on ${{ matrix.device.device }}; see the capture artifact"
+            exit 1
+          }
+          cat native-crash-report.txt
+
       - name: Upload capture evidence (${{ matrix.device.device }})
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -313,6 +327,7 @@ jobs:
             shots/
             backend.log
             crash-report.txt
+            native-crash-report.txt
             # r367: Maestro's own debug dump (the UI hierarchy + its
             # screenshots at every failed assert) — the authenticated
             # leg's next debugging pass reads THIS, not guesses.

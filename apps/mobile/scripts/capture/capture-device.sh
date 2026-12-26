@@ -188,6 +188,10 @@ adb shell settings put system user_rotation 0 >/dev/null 2>&1
 
 # forensics: logcat + maestro debug tree into the shots dir
 timeout 60 adb logcat -d > "shots/$DEVICE/logcat-$DEVICE.txt" 2>&1 || true
+# the crash buffer outlives main-buffer rotation; a failed read leaves no file,
+# and the native gate treats that as missing evidence
+timeout 60 adb logcat -b crash -d > "shots/$DEVICE/crash-buffer-$DEVICE.txt" \
+  || rm -f "shots/$DEVICE/crash-buffer-$DEVICE.txt"
 cp -r "$HOME/.maestro/tests" "shots/$DEVICE/maestro-debug" 2>/dev/null || true
 echo "capture-device $DEVICE ($SET) done: $(find shots -name '*.png' | wc -l) pngs total"
 # the size matrix is evidence the owner reviews: a combo that produced no
