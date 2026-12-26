@@ -1,0 +1,248 @@
+/* A local recipe for the portal; app-wide Modal, tour scrim and milestones
+ * keep their existing rules. Match the body-level portal directly. */
+.modal-card:has(> .onboarding-flow) {
+  /* This viewport seat must not shrink with the dashboard’s fluid rem. */
+  inline-size: min(920px, 100%);
+  max-block-size: calc(100dvh - var(--sp-4) * 2);
+  border-radius: var(--terminal-radius-card);
+}
+
+.onboarding-flow {
+  --tour-gap: clamp(var(--sp-3), 2.5vw, var(--sp-6));
+  --tour-art-line: color-mix(in srgb, var(--terminal-white) 30%, var(--terminal-petrol));
+  --tour-art-panel: color-mix(in srgb, var(--terminal-white) 8%, var(--terminal-petrol));
+  --tour-art-grid: color-mix(in srgb, var(--terminal-white) 10%, transparent);
+  min-block-size: 0;
+  padding: var(--tour-gap);
+  gap: var(--tour-gap);
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--terminal-font-sans);
+}
+
+.onboarding-flow .onboarding-flow-skip-row {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-1);
+  padding-block-end: var(--sp-1);
+  border-block-end: 1px solid var(--rule);
+}
+
+.onboarding-flow-label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font-weight: var(--fw-semibold);
+}
+
+.onboarding-flow-label svg,
+.onboarding-flow-control svg { inline-size: var(--sp-4); block-size: var(--sp-4); flex: none; }
+.onboarding-flow .onboarding-flow-skip { color: var(--text-secondary); }
+
+.onboarding-flow-progress {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onboarding-flow-progress li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-2);
+  min-inline-size: 0;
+  padding: var(--sp-2) var(--sp-2) var(--sp-1);
+  border-block-start: 2px solid var(--rule-strong);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+  font-size: var(--fs-sm);
+}
+
+.onboarding-flow-progress bdi,
+.onboarding-flow-step bdi { font-family: var(--terminal-font-mono); font-variant-numeric: tabular-nums; }
+
+.onboarding-flow-progress [data-complete] { border-color: var(--terminal-focus); }
+.onboarding-flow-progress [aria-current='step'] {
+  background: var(--surface-2);
+  border-color: var(--terminal-focus);
+  color: var(--text);
+  font-weight: var(--fw-bold);
+}
+
+.onboarding-flow-reading {
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.onboarding-flow .onboarding-flow-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: 'copy art';
+  align-items: center;
+  gap: var(--tour-gap);
+}
+
+.onboarding-flow .onboarding-flow-copy {
+  grid-area: copy;
+  min-inline-size: 0;
+  gap: var(--sp-3);
+  overflow-wrap: anywhere;
+}
+
+.onboarding-flow-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.onboarding-flow .onboarding-flow-headline {
+  color: var(--text);
+  font-family: var(--terminal-font-sans);
+  font-size: var(--fs-d3);
+  font-weight: var(--fw-semibold);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.onboarding-flow .onboarding-flow-body { color: var(--text-secondary); line-height: 1.65; }
+.onboarding-flow-hint {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-inline-start: 2px solid var(--terminal-focus);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+
+.onboarding-tour-art {
+  grid-area: art;
+  display: grid;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--sp-3);
+  border: 1px solid var(--tour-art-line);
+  border-radius: var(--terminal-radius-media);
+  background-color: var(--terminal-petrol);
+  background-image: linear-gradient(to right, var(--tour-art-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--tour-art-grid) 1px, transparent 1px);
+  background-size: var(--sp-5) var(--sp-5);
+  color: var(--terminal-white);
+}
+
+.onboarding-tour-art > svg { display: block; inline-size: 100%; block-size: auto; }
+.onboarding-tour-art figcaption {
+  padding-block-start: var(--sp-2);
+  border-block-start: 1px solid var(--tour-art-line);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.tour-panel { fill: var(--tour-art-panel); stroke: var(--tour-art-line); stroke-width: 1.5; }
+.tour-line { stroke: var(--tour-art-line); stroke-width: 1.25; }
+.tour-ink { stroke: var(--terminal-white); stroke-width: 1.75; }
+.tour-outline { stroke: var(--terminal-white); stroke-width: 1.5; }
+.tour-accent, .tour-signal { fill: var(--terminal-lime); }
+.tour-accent-ink { stroke: var(--terminal-petrol); stroke-width: 2; }
+
+.onboarding-flow .onboarding-flow-actions {
+  flex: none;
+  flex-wrap: wrap;
+  padding-block-start: var(--sp-3);
+  border-block-start: 1px solid var(--rule);
+}
+
+.onboarding-flow-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-block-size: 44px;
+  padding: var(--sp-2) var(--sp-4);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--terminal-radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+
+.onboarding-flow-primary {
+  min-inline-size: min(120px, 100%);
+  border-color: var(--terminal-petrol);
+  background: var(--terminal-lime);
+  color: var(--terminal-petrol);
+}
+
+.onboarding-flow-control:disabled { opacity: .5; cursor: not-allowed; }
+.onboarding-flow :is(.onboarding-flow-control, .onboarding-flow-skip):focus-visible {
+  outline: 2px solid var(--terminal-focus);
+  outline-offset: 2px;
+}
+
+[dir='ltr'] .onboarding-flow-control svg { transform: scaleX(-1); }
+[dir='ltr'] .onboarding-flow-control svg.lucide-check { transform: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .onboarding-flow .onboarding-flow-skip:hover,
+  .onboarding-flow-control:not(:disabled, .onboarding-flow-primary):hover { background: var(--surface-2); color: var(--text); }
+  .onboarding-flow-primary:hover { background: color-mix(in srgb, var(--terminal-lime) 82%, var(--terminal-white)); }
+}
+.onboarding-flow-control:not(:disabled):active { border-color: var(--terminal-focus); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .onboarding-flow .onboarding-flow-frame {
+    animation: onboarding-frame-in var(--motion-duration-short) var(--motion-ease-decelerate) both;
+  }
+  .onboarding-flow-frame[data-frame-direction='back'] { animation-name: onboarding-frame-in-back; }
+}
+
+@container grid4 (width < 640px) {
+  .onboarding-flow .onboarding-flow-frame {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'art' 'copy';
+  }
+  .onboarding-tour-art > svg { max-block-size: 11rem; }
+  .onboarding-flow-progress span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (forced-colors: active) {
+  .onboarding-flow-progress [aria-current='step'] { border-color: Highlight; }
+  .onboarding-flow-primary { border-color: ButtonText; }
+  .onboarding-flow :is(.onboarding-flow-control, .onboarding-flow-skip):focus-visible { outline-color: Highlight; }
+  .onboarding-tour-art { forced-color-adjust: none; }
+}
+
+/* At the smallest widths, put the instruction first and give both controls
+ * the whole footer row even with double-size text. The art remains readable
+ * by scrolling inside the frame instead of pushing the focused CTA away. */
+@media (width <= 360px) {
+  .onboarding-flow .onboarding-flow-frame { grid-template-areas: 'copy' 'art'; }
+  .onboarding-flow .onboarding-flow-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .onboarding-flow-control { min-inline-size: 0; padding-inline: var(--sp-2); }
+  .onboarding-flow-control svg { display: none; }
+}
