@@ -1,6 +1,17 @@
-# ULARA live state — source and deployment checkpoint (2026-12-25)
+# ULARA live state — source and deployment checkpoint (2026-12-26)
 
 ## Current state
+
+- **Source and production:** at the 05:00 Africa/Tripoli checkpoint, `main` was [`be8050cd`](https://github.com/ahmadmedo1012/ulara/commit/be8050cd6031bbc0984278c5e944b56c5e647210) and the [production status endpoint](https://ulara.vercel.app/api/v1/status) reported `buildId 31f12b1ebea1`. The commits after `31f12b1e` touch the mobile app, CI and tests only, so the web deploy did not move. Check the endpoint and exact-head jobs for the live result.
+- **Mobile downloads:** the rolling Android APK and SideStore IPA were last published from `fb183e17`.
+- **Shipped since the previous checkpoint includes:** exam opening and closing times are entered on Tripoli's clock (`31f12b1e`); a first-launch SIGBUS from writing three boot font files twice at once is fixed (`45240b80`; release-APK emulator runs showed double writes before and single writes after, the crash itself was not reproduced on demand); long pushed-screen titles wrap to two lines (`fb183e17`); CI's disposable Postgres is pinned by digest and pulled with retries and registry fallbacks (`f8714e0b`, `be8050cd`).
+- **Known red:** the Pixel check on `31f12b1e` showed the same 19 differing cases as before. No baseline was changed; a reviewed baseline decision is still open.
+- **Not verified:** physical Android or iOS devices, TalkBack or VoiceOver speech, large text on pushed screens, and a long title next to a header action. Emulator, simulator, unit-test and browser results do not close these.
+- **Dependencies:** [#202](https://github.com/ahmadmedo1012/ulara/pull/202) and [#203](https://github.com/ahmadmedo1012/ulara/pull/203) are open on an old base and need current-base evidence before any merge. #203 requires Node 22+, while the root package still declares `>=20 <25` and the backend already requires `>=22.12 <25`.
+
+## Engineering history
+
+## Previous checkpoint (2026-12-25, 04:29 UTC)
 
 - **Source and production:** at the 04:29 UTC checkpoint, `main` was [`2071123e567c263c54f2ddc48decc207057a7709`](https://github.com/ahmadmedo1012/ulara/commit/2071123e567c263c54f2ddc48decc207057a7709), five mobile commits after Wave 18 [`bd402096ca05f4339d08b40cf9d02cd606165877`](https://github.com/ahmadmedo1012/ulara/commit/bd402096ca05f4339d08b40cf9d02cd606165877). The [production status endpoint](https://ulara.vercel.app/api/v1/status) still reported `buildId bd402096ca05`. Check the endpoint and exact-head jobs for the live result rather than inferring deployment from main.
 - **New source work:** Student dashboard offline states and the alert label were corrected; teacher exam edits validate local civil date/time, preserve untouched schedule values, isolate draft UI to its editor, and require a fresh Save after reconnect. At the source checkpoint [CI](https://github.com/ahmadmedo1012/ulara/actions/runs/51724060955) and [Mobile](https://github.com/ahmadmedo1012/ulara/actions/runs/51724060883) were not terminal. Neither that source merge nor a hosted run alone establishes physical-device verification.
@@ -9,8 +20,6 @@
 - **P9 native lecture branch:** `wip/p9-native-lecture-verification` at [`861a7392ea6bb66fd2ce116f16b88252092a4743`](https://github.com/ahmadmedo1012/ulara/commit/861a7392ea6bb66fd2ce116f16b88252092a4743) is separate from main. Exact-head [CI](https://github.com/ahmadmedo1012/ulara/actions/runs/50946845630) passed. Exact-head [Mobile](https://github.com/ahmadmedo1012/ulara/actions/runs/50946844655) passed typecheck, lint, source contract, export, and an [Android emulator smoke with a prebuilt dev client](https://github.com/ahmadmedo1012/ulara/actions/runs/50946844655/job/157278712038). The new dev-client build and release-APK smoke were skipped. The five-role smoke is not evidence of the dedicated lecture playback/contrast flow, iOS Simulator, or a physical device.
 - **Remaining checks:** run and match the dedicated native lecture evidence to its exact candidate, including Android playback, measured contrast, and assistive focus. Track iOS Simulator evidence separately, and record Android and iOS physical-device journeys separately for playback, assistive technology, and interruption/recovery. Expo export, unit tests, a build artifact, and browser device emulation cannot close those device checks. See the [feature parity matrix](apps/mobile/docs/feature-parity.md).
 - **Dependencies:** [#202](https://github.com/ahmadmedo1012/ulara/pull/202) needs current-base browser and CI evidence, including Pixel and Product Sweep. [#203](https://github.com/ahmadmedo1012/ulara/pull/203) requires Node 22+. The root package still declares `>=20 <25`, but the backend already requires `>=22.12 <25`. Both main and #203 fail a strict Node 20 workspace install on that existing backend constraint. Confirm the configured deployment runtime and repeat the candidate header, auth and deploy-smoke checks before merging; do not change the runtime contract in this docs update.
-
-## Engineering history
 
 ## ULARA r435 — live state (LEAD, 2026-12-15)
 
