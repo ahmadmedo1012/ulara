@@ -1,5 +1,5 @@
 /** Web dashboard tour. AppShell and the shared hook own opening and persistence. */
-import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowLeft, ArrowRight, Check, Compass } from 'lucide-react';
 import { useMe } from '../../hooks/useAuth';
 import { useOnboardingState } from '../../hooks/useOnboardingState';
@@ -63,12 +63,17 @@ export function OnboardingFlow() {
   const { isOpen, currentFrame, next, prev, skip, finish } = useOnboardingState();
   const { data: me } = useMe();
   const role = me?.role ?? 'STUDENT';
-  const previous = useRef({ isOpen: false, frame: currentFrame });
-  const frame = isOpen ? currentFrame : previous.current.frame;
-  const direction = isOpen && previous.current.isOpen && frame < previous.current.frame ? 'back' : 'forward';
-  useEffect(() => {
-    previous.current = { isOpen, frame };
-  }, [isOpen, frame]);
+  // The direction changes only when the frame does, so an unrelated re-render
+  // cannot flip it and replay the slide. A closing dialog keeps its last frame.
+  const [shown, setShown] = useState({ isOpen, frame: currentFrame, direction: 'forward' });
+  if (shown.isOpen !== isOpen || (isOpen && shown.frame !== currentFrame)) {
+    setShown({
+      isOpen,
+      frame: isOpen ? currentFrame : shown.frame,
+      direction: !isOpen ? shown.direction : shown.isOpen && currentFrame < shown.frame ? 'back' : 'forward',
+    });
+  }
+  const { frame, direction } = shown;
   const ctaRef = useRef<HTMLButtonElement | null>(null);
   const readingRef = useRef<HTMLDivElement | null>(null);
   const isFirst = frame === 0;
