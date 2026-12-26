@@ -5,14 +5,10 @@ on:
 permissions:
   contents: read
 jobs:
-  devaxe:
-    name: exact journey dev axe-${{ matrix.axe }}
+  timeline:
+    name: exact journey timeline dev
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        axe: [on, off]
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -22,11 +18,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install chromium
         working-directory: frontend
-      - name: Unchanged first-entry test, 6 times, no retries
+      - run: python3 diag/make-spec.py
+      - name: First-entry journey with timeline, 6 times, no retries
         working-directory: frontend
-        env:
-          AXE: ${{ matrix.axe }}
         run: |
-          if [ "$AXE" = "on" ]; then export VITE_DISABLE_DEV_AXE=''; fi
-          npx playwright test tests/e2e/onboarding-first-entry.e2e.ts -g "the first successful web sign-in" \
+          npx playwright test tests/e2e/zz-tour-timeline.e2e.ts -g "the first successful web sign-in" \
             --project=e2e --retries=0 --repeat-each=6 --workers=1 --reporter=github,list --output="$RUNNER_TEMP/pw"
