@@ -111,30 +111,18 @@ jobs:
     needs: wait-for-deploy
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    # The disposable database: a postgres:16 service container. The
+    # The disposable database: a postgres:16 container on this runner. The
     # r352 §5 test-account policy classifies this runner as a
     # NON-production runtime (no VERCEL, no NODE_ENV=production), so the
     # FULL fixture set — the OWNER fixture included — is allowed to live
     # HERE and only here. Nothing outlives the runner.
-    services:
-      postgres:
-        # r442 — public.ecr.aws mirror: Docker Hub anonymous pulls from
-        # runner IPs flaked toomanyrequests/unauthorized (2× on 2026-12-16).
-        image: public.ecr.aws/docker/library/postgres:16
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     env:
       ISO_DB_URL: postgresql://postgres:postgres@localhost:5432/postgres
       ISO_PORT: "4100"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start the disposable Postgres (bounded image-pull retry)
+        run: bash scripts/ci/start-disposable-postgres.sh
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'

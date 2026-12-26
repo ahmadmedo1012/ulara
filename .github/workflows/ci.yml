@@ -236,7 +236,7 @@ jobs:
       - run: npm --prefix backend run test
 
   # r171b: the DB integration suite (transactions / locks / unique
-  # constraints) on a DISPOSABLE service Postgres. Deliberately a
+  # constraints) on a DISPOSABLE Postgres. Deliberately a
   # SEPARATE job from test-backend: `npm test` stays DB-free
   # (AGENTS.md §5.2) — this suite runs only here and locally via
   # `npm run test:integration` with an explicit DATABASE_URL.
@@ -245,32 +245,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     needs: typecheck
-    services:
-      postgres:
-        # r442 — the AWS public ECR mirror of the official Docker Library
-        # image: Docker Hub's anonymous pulls from GitHub runner IPs hit
-        # toomanyrequests/unauthorized flake (deploy smoke failed twice on
-        # 2026-12-16 pulling postgres:16) — the ECR mirror has no such
-        # anonymous limit. Same official image, same digest chain.
-        image: public.ecr.aws/docker/library/postgres:16
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        # Service containers ship pg tooling, unlike the embedded dev PG.
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     env:
-      # The service database is disposable by construction: the suite's
+      # The database is disposable by construction: the suite's
       # guard (backend/tests/integration/guard.setup.ts) verifies the
       # host is local, and truncateAll wipes every table (except
       # _prisma_migrations) between tests.
       INT_DB_URL: postgresql://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start the disposable Postgres (bounded image-pull retry)
+        run: bash scripts/ci/start-disposable-postgres.sh
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}

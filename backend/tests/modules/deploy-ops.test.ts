@@ -22,7 +22,11 @@
  *     node: builtin (it runs in ops contexts where node_modules may be
  *     absent, like a bare checkout on a laptop).
  */
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const vercelSource = readFileSync(new URL('../../../vercel.json', import.meta.url), 'utf8');
@@ -157,5 +161,52 @@ describe('smoke script wiring (r164-l)', () => {
     // Credentials arrive via SMOKE_* env vars only — no literals.
     expect(smokeSource).not.toMatch(/SMOKE_PASSWORD\s*=\s*['"][^'"]+['"]/);
     expect(smokeSource).not.toMatch(/Bearer\s+['"][A-Za-z0-9._-]{8,}['"]/);
+  });
+});
+
+// ─── Disposable CI Postgres: bounded pull retry, still fail-closed ───
+
+describe('start-disposable-postgres.sh', () => {
+  const script = fileURLToPath(
+    new URL('../../../scripts/ci/start-disposable-postgres.sh', import.meta.url),
+  );
+
+  // A fake `docker`: the first `pullFailures` pulls fail; `health` is reported.
+  function run(pullFailures: number, health = 'healthy') {
+    const dir = mkdtempSync(join(tmpdir(), 'fake-docker-'));
+    writeFileSync(
+      join(dir, 'docker'),
+      `#!/usr/bin/env bash
+echo "$1" >> "${dir}/calls"
+case "$1" in
+  pull) [ "$(grep -c '^pull$' "${dir}/calls")" -gt ${pullFailures} ] ;;
+  inspect) echo ${health} ;;
+esac
+`,
+    );
+    chmodSync(join(dir, 'docker'), 0o755);
+    const result = spawnSync('bash', [script], {
+      env: { PATH: `${dir}:${process.env.PATH}`, PG_PULL_BACKOFF_SECONDS: '0' },
+      encoding: 'utf8',
+    });
+    const calls = readFileSync(join(dir, 'calls'), 'utf8').trim().split('\n');
+    rmSync(dir, { recursive: true, force: true });
+    return { status: result.status, calls };
+  }
+
+  it('recovers from a transient pull failure', () => {
+    const { status, calls } = run(2);
+    expect(status).toBe(0);
+    expect(calls).toEqual(['pull', 'pull', 'pull', 'run', 'inspect']);
+  });
+
+  it('fails after five failed pulls and never starts a container', () => {
+    const { status, calls } = run(5);
+    expect(status).toBe(1);
+    expect(calls).toEqual(['pull', 'pull', 'pull', 'pull', 'pull']);
+  });
+
+  it('fails when the database is unhealthy', () => {
+    expect(run(0, 'unhealthy').status).toBe(1);
   });
 });
