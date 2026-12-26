@@ -1,0 +1,52 @@
+// Temporary diagnostic (not for merge): which part of the upgraded tour causes the
+// post-reload freeze? Each variant switches one rendering feature off with test CSS.
+import { test, expect } from './fixtures/e2e';
+import { FIXED_NOW_ISO, STUDENT_USER, VALID_LOGIN, meProfile } from './fixtures/api-fixtures';
+import { installStatefulApi, statefulOk } from './fixtures/mock-transport';
+
+const CSS: Record<string, string> = {
+  baseline: '',
+  'no-art-grid': '.onboarding-tour-art{background-image:none!important}',
+  'no-art': '.onboarding-tour-art{display:none!important}',
+  'no-tour-backdrop': '.modal-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
+  'no-backdrop-anywhere': '*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
+  'small-card': '.modal-card:has(>.onboarding-flow){inline-size:min(560px,100%)!important}',
+  'opaque-scrim': '.modal-overlay:has(.onboarding-flow){background:var(--surface)!important}',
+  'no-tour-motion': '.modal-overlay,.modal-overlay *{animation:none!important;transition:none!important}',
+  'no-page-motion': '*,*::before,*::after{animation:none!important;transition:none!important}',
+};
+const VARIANT = process.env.VARIANT ?? 'baseline';
+
+test(`ablate ${VARIANT}`, async ({ page }) => {
+  test.setTimeout(300_000);
+  const state: { completedAt: string | null } = { completedAt: null };
+  await page.goto('/auth');
+  await page.route('**/__diag.css', (route) => route.fulfill({ contentType: 'text/css', body: CSS[VARIANT] || ':root{}' }));
+  await page.addStyleTag({ url: '/__diag.css' });
+  await page.locator('#auth-email').fill(VALID_LOGIN.email);
+  await page.locator('#auth-password').fill(VALID_LOGIN.password);
+  await installStatefulApi(page, [
+    { method: 'GET', pattern: '**/api/v1/auth/me', fulfill: ({ route }) => statefulOk(route, {
+      ...meProfile(STUDENT_USER), onboardingCompletedAt: state.completedAt,
+    }) },
+    { method: 'POST', pattern: '**/api/v1/me/onboarding/complete', fulfill: ({ route }) => {
+      state.completedAt = FIXED_NOW_ISO;
+      return statefulOk(route, { onboardingCompletedAt: state.completedAt });
+    } },
+  ]);
+  await page.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
+  const flow = page.locator('.onboarding-flow');
+  const dialog = page.getByRole('dialog').filter({ has: flow });
+  await expect(dialog).toBeVisible({ timeout: 90_000 });
+  for (const frame of ['1', '2', '3']) {
+    await dialog.getByRole('button', { name: 'التالي', exact: true }).click();
+    await expect(flow).toHaveAttribute('data-frame', frame);
+  }
+  await dialog.getByRole('button', { name: 'لنبدأ', exact: true }).click();
+  await expect(dialog).toHaveCount(0, { timeout: 90_000 });
+  const t0 = Date.now();
+  await page.reload({ timeout: 120_000 });
+  const seen = await page.getByRole('heading', { name: 'لوحة التحكم', exact: true })
+    .waitFor({ state: 'visible', timeout: 90_000 }).then(() => true, () => false);
+  console.log(`DIAGROW ${Date.now() - t0}${seen ? '' : 'NEVER'}`);
+});
