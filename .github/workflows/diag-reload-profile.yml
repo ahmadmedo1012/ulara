@@ -5,17 +5,14 @@ on:
 permissions:
   contents: read
 jobs:
-  exact:
-    name: exact journey ${{ matrix.server }} capture-${{ matrix.capture }}
+  devaxe:
+    name: exact journey dev axe-${{ matrix.axe }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        server: [dev, preview]
-        capture: [on, off]
-    env:
-      CAPTURE: ${{ matrix.capture }}
+        axe: [on, off]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -25,23 +22,11 @@ jobs:
       - run: npm ci
       - run: npx playwright install chromium
         working-directory: frontend
-      - name: Build and serve production bundle
-        if: matrix.server == 'preview'
+      - name: Unchanged first-entry test, 6 times, no retries
         working-directory: frontend
+        env:
+          AXE: ${{ matrix.axe }}
         run: |
-          npm run build
-          nohup npx vite preview --port 4173 --strictPort > "$RUNNER_TEMP/preview.log" 2>&1 &
-          curl --retry 30 --retry-delay 2 --retry-connrefused -sf http://localhost:4173/ > /dev/null
-          echo "ULARA_E2E_BASE_URL=http://localhost:4173" >> "$GITHUB_ENV"
-      - name: Unchanged first-entry test, 3 times, no retries
-        working-directory: frontend
-        run: |
-          config=playwright.config.ts
-          if [ "$CAPTURE" = "off" ]; then
-            config=playwright.diag.config.ts
-            printf '%s\n' "import base from './playwright.config';" \
-              "const off = { trace: 'off', video: 'off', screenshot: 'off' } as const;" \
-              "export default { ...base, use: { ...base.use, ...off }, projects: base.projects?.map((p) => ({ ...p, use: { ...p.use, ...off } })) };" > "$config"
-          fi
-          npx playwright test -c "$config" tests/e2e/onboarding-first-entry.e2e.ts -g "the first successful web sign-in" \
-            --project=e2e --retries=0 --repeat-each=3 --workers=1 --reporter=github,list --output="$RUNNER_TEMP/pw"
+          if [ "$AXE" = "on" ]; then export VITE_DISABLE_DEV_AXE=''; fi
+          npx playwright test tests/e2e/onboarding-first-entry.e2e.ts -g "the first successful web sign-in" \
+            --project=e2e --retries=0 --repeat-each=6 --workers=1 --reporter=github,list --output="$RUNNER_TEMP/pw"
