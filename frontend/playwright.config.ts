@@ -147,6 +147,10 @@ export default defineConfig({
       name: 'e2e',
       testDir: './tests/e2e',
       testMatch: /\.e2e\.ts$/,
+      // CI's dev-server shards set this: the tour spec runs in its own job
+      // (ci.yml e2e-tour-production: production build, trace off, because
+      // trace recording stalled its mid-test reload). Unset (local) keeps it here.
+      testIgnore: process.env.ULARA_E2E_SPLIT_TOUR ? /onboarding-first-entry\.e2e\.ts$/ : [],
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 800 },
