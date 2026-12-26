@@ -85,6 +85,9 @@ interface AuthState extends PersistedSession {
   isHydrated: boolean;
   /** Persisted user/context labels do not authorize the first protected render. */
   isRestoringSession: boolean;
+  /** A reload's session check failed without an answer about the credential;
+   *  the restore screen offers a retry instead of a silent sign-out. */
+  restoreFailed: boolean;
   /** r178: extras are optional for call sites holding only a bare
    *  {user, token} pair — omitting them RESETS the institution context
    *  to the defaults (a session payload without context fields carries
@@ -192,11 +195,13 @@ export const useAuthStore = create<AuthState>()(
         membershipRole: null,
         isHydrated: false,
         isRestoringSession: false,
+        restoreFailed: false,
         setSession: (user, accessToken, extras) =>
           set({
             user,
             accessToken,
             isRestoringSession: false,
+            restoreFailed: false,
             memberships: extras?.memberships ?? [],
             currentInstitution: extras?.currentInstitution ?? null,
             membershipRole: extras?.membershipRole ?? null,
@@ -213,6 +218,7 @@ export const useAuthStore = create<AuthState>()(
             user: null,
             accessToken: null,
             isRestoringSession: false,
+            restoreFailed: false,
             memberships: [],
             currentInstitution: null,
             membershipRole: null,

@@ -625,8 +625,18 @@ export async function restoreAuthSession(): Promise<string | null> {
         if (needsInstitutionChoice(useAuthStore.getState())) queryClient.clear();
         return accessToken;
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (!isCurrent()) return null;
+        /* Only the server rejecting the credential ends the session. A
+         * timeout (cold start), a dropped network, a 429 or a 5xx says
+         * nothing about the refresh cookie: keep the user signed in, so the
+         * next 401 (or the restore screen's retry) can try again. */
+        if (!(error instanceof ApiError && error.response?.status === 401)) {
+          if (useAuthStore.getState().isRestoringSession) {
+            useAuthStore.setState({ restoreFailed: true });
+          }
+          return null;
+        }
         useAuthStore.getState().clear();
         // Session ended (refresh rejected). The next visitor on this
         // tab — a shared lab machine is a real deployment scenario —

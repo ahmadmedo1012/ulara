@@ -5,6 +5,8 @@ import { needsInstitutionChoice, useAuthStore, type AppRole } from '../../stores
 import { ROLE_HOME } from '../../lib/roleHome';
 import { ROUTES } from '../../lib/routes';
 import { useSessionRestore } from '../../hooks/useAuth';
+import { api, restoreAuthSession } from '../../lib/api';
+import { queryClient } from '../../lib/queryClient';
 import { HydrationSplash } from '../HydrationSplash';
 import { useLoaderState } from '../../lib/loaderOrchestrator';
 
@@ -36,7 +38,39 @@ function DeniedRoleNotice() {
 /** Only one full-screen loading surface may own the screen. */
 export function SessionRestoreSurface() {
   const loader = useLoaderState();
-  return loader.fullscreen === null ? <HydrationSplash /> : null;
+  const failed = useAuthStore((s) => s.restoreFailed);
+  if (loader.fullscreen !== null) return null;
+  return failed ? <SessionRestoreFailed /> : <HydrationSplash />;
+}
+
+/** The server never answered about the session: retry, or leave on purpose
+ *  (a shared machine must not be stuck on someone else's session). */
+function SessionRestoreFailed() {
+  const retry = () => {
+    useAuthStore.setState({ restoreFailed: false });
+    void restoreAuthSession();
+  };
+  // Local first: leaving must work with no network. The server logout is best
+  // effort, and not a react-query mutation, which would wait to be online.
+  const signOut = () => {
+    useAuthStore.getState().clear();
+    queryClient.clear();
+    void api.post('/auth/logout').catch(() => undefined);
+  };
+  return (
+    <div className="hydration-splash">
+      <div className="state state-error">
+        <div role="alert">
+          <h2 className="state-title">تعذَّر التحقق من جلستك</h2>
+          <div className="state-desc">لم نُنهِ جلستك. تحقّق من اتصالك ثم أعد المحاولة.</div>
+        </div>
+        <div className="state-action" style={{ marginTop: 'var(--sp-3)', display: 'flex', gap: 'var(--sp-2)' }}>
+          <button type="button" className="btn primary" onClick={retry}>إعادة المحاولة</button>
+          <button type="button" className="btn" onClick={signOut}>تسجيل الخروج</button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function ProtectedRoute({ allow }: { allow?: AppRole[] }) {

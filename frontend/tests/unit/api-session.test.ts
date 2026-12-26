@@ -8,7 +8,7 @@
  * retry) but shares the same seam, so one handler simulates both.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { api, unwrap, ApiError, type ApiRequestConfig, type ApiResponse } from '../../src/lib/api';
+import { api, unwrap, restoreAuthSession, ApiError, type ApiRequestConfig, type ApiResponse } from '../../src/lib/api';
 import { queryClient } from '../../src/lib/queryClient';
 import { useAuthStore, type AuthUser } from '../../src/stores/auth.store';
 
@@ -69,6 +69,65 @@ describe('failed refresh ends the session cleanly (P0-1)', () => {
     // find account A's cached queries.
     expect(queryClient.getQueryData(['auth', 'me'])).toBeUndefined();
     expect(queryClient.getQueryData(['me', 'dashboard'])).toBeUndefined();
+  });
+});
+
+describe('a refresh that never got an answer keeps the session', () => {
+  const transient: Array<[string, (config: ApiRequestConfig) => ApiResponse]> = [
+    ['a 15s timeout', (config) => { throw new ApiError('timeout of 15000ms exceeded', config, 'ECONNABORTED'); }],
+    ['a network drop', (config) => { throw new ApiError('Network Error', config); }],
+    ['a 429', (config) => rejectWith(config, 429, { error: { code: 'TOO_MANY_REQUESTS' } })],
+    ['a 500', (config) => rejectWith(config, 500, { error: { code: 'INTERNAL' } })],
+    ['a 503', (config) => rejectWith(config, 503, '<html>cold start</html>')],
+    ['an HTML 200', (config) => respond(config, 200, '<html>captive portal</html>')],
+  ];
+
+  it.each(transient)('%s: stays signed in, and the next 401 refreshes again', async (_name, fail) => {
+    let healthy = false;
+    installAdapter((config) => {
+      if ((config.url ?? '').includes('/auth/refresh')) {
+        if (!healthy) return fail(config);
+        return respond(config, 200, { data: { accessToken: 'fresh-token', user: USER_A } });
+      }
+      if (authHeaderOf(config) === 'Bearer expired-token') {
+        rejectWith(config, 401, { error: { code: 'TOKEN_EXPIRED' } });
+      }
+      return respond(config, 200, { data: { ok: true } });
+    });
+    useAuthStore.getState().setSession(USER_A, 'expired-token');
+    queryClient.setQueryData(['me', 'dashboard'], { grade: 97 });
+
+    await expect(unwrap(api.get('/me/dashboard'))).rejects.toMatchObject({ response: { status: 401 } });
+    expect(useAuthStore.getState().user?.id).toBe('u1');
+    expect(useAuthStore.getState().restoreFailed).toBe(false);
+    expect(queryClient.getQueryData(['me', 'dashboard'])).toEqual({ grade: 97 });
+
+    healthy = true;
+    await expect(unwrap(api.get('/me/dashboard'))).resolves.toEqual({ ok: true });
+    expect(useAuthStore.getState().accessToken).toBe('fresh-token');
+  });
+
+  it('on reload: holds the restore, flags the failure, and a retry restores', async () => {
+    let healthy = false;
+    installAdapter((config) => {
+      if (!healthy) throw new ApiError('Network Error', config);
+      return respond(config, 200, { data: { accessToken: 'fresh-token', user: USER_A } });
+    });
+    useAuthStore.setState({ user: USER_A, accessToken: null, isRestoringSession: true });
+
+    await expect(restoreAuthSession()).resolves.toBeNull();
+    expect(useAuthStore.getState()).toMatchObject({ user: USER_A, isRestoringSession: true, restoreFailed: true });
+
+    healthy = true;
+    await expect(restoreAuthSession()).resolves.toBe('fresh-token');
+    expect(useAuthStore.getState()).toMatchObject({ isRestoringSession: false, restoreFailed: false });
+  });
+
+  it('on reload: a 401 still signs out', async () => {
+    installAdapter((config) => rejectWith(config, 401, { error: { code: 'UNAUTHENTICATED' } }));
+    useAuthStore.setState({ user: USER_A, accessToken: null, isRestoringSession: true });
+    await restoreAuthSession();
+    expect(useAuthStore.getState()).toMatchObject({ user: null, isRestoringSession: false, restoreFailed: false });
   });
 });
 
