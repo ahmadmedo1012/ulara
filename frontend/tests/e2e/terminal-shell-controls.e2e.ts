@@ -99,6 +99,7 @@ test.describe('Terminal shell touch and reduced motion', () => {
     await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }] });
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect(page).toHaveURL(/\/quality\/reports$/);
+    await expect(reports).toHaveCount(0);
     await page.goBack();
     await expect(reports).toBeVisible();
     expect((await state()).transform).toBe('matrix(1, 0, 0, 0, 0, 0)');
