@@ -1,25 +1,39 @@
 #!/usr/bin/env bash
 # The disposable Postgres for CI jobs, started by hand instead of through
-# `services:` because a runner gives a service image pull only its own few
-# quick retries, then fails the job at "Initialize containers" before any step
-# runs. Here the pull gets five attempts with a growing pause. Every failure
-# still fails the job.
+# `services:` so a failed image pull can be retried, from another registry if
+# need be: a registry quota (toomanyrequests) does not clear by asking the same
+# one again. Every failure still fails the job.
+#
+# The image is pinned by digest, so each source serves the same bytes or the
+# pull fails. It is the official postgres:16 index, identical on all three on
+# 2026-12-26. To take a newer 16.x, update DIGEST.
 set -euo pipefail
 
-# The ECR mirror of the official image: Docker Hub rate-limits runner IPs.
-IMAGE=public.ecr.aws/docker/library/postgres:16
+DIGEST=sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
+SOURCES=(
+  public.ecr.aws/docker/library/postgres
+  mirror.gcr.io/library/postgres
+  docker.io/library/postgres
+)
 NAME=ci-postgres
 BACKOFF="${PG_PULL_BACKOFF_SECONDS:-15}"
 
-for attempt in 1 2 3 4 5; do
-  docker pull "$IMAGE" && break
-  if [ "$attempt" = 5 ]; then
-    echo "::error::could not pull $IMAGE after 5 attempts"
-    exit 1
-  fi
-  echo "::warning::pull attempt $attempt failed, retrying"
-  sleep $((attempt * BACKOFF))
+# Two rounds over the sources, with one pause between the rounds.
+IMAGE=
+for round in 1 2; do
+  for source in "${SOURCES[@]}"; do
+    if timeout 120 docker pull "$source@$DIGEST"; then
+      IMAGE="$source@$DIGEST"
+      break 2
+    fi
+    echo "::warning::could not pull from $source (round $round)"
+  done
+  [ "$round" = 1 ] && sleep $((2 * BACKOFF))
 done
+if [ -z "$IMAGE" ]; then
+  echo "::error::could not pull postgres@$DIGEST from any source"
+  exit 1
+fi
 
 # -h 127.0.0.1: the image's first-boot server listens on the socket only, so a
 # socket probe can answer before the real server is up.

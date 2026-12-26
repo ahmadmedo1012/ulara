@@ -171,15 +171,19 @@ describe('start-disposable-postgres.sh', () => {
     new URL('../../../scripts/ci/start-disposable-postgres.sh', import.meta.url),
   );
 
+  const ECR = 'public.ecr.aws/docker/library/postgres';
+  const GCR = 'mirror.gcr.io/library/postgres';
+  const HUB = 'docker.io/library/postgres';
+
   // A fake `docker`: the first `pullFailures` pulls fail; `health` is reported.
   function run(pullFailures: number, health = 'healthy') {
     const dir = mkdtempSync(join(tmpdir(), 'fake-docker-'));
     writeFileSync(
       join(dir, 'docker'),
       `#!/usr/bin/env bash
-echo "$1" >> "${dir}/calls"
+echo "$*" >> "${dir}/calls"
 case "$1" in
-  pull) [ "$(grep -c '^pull$' "${dir}/calls")" -gt ${pullFailures} ] ;;
+  pull) [ "$(grep -c '^pull ' "${dir}/calls")" -gt ${pullFailures} ] ;;
   inspect) echo ${health} ;;
 esac
 `,
@@ -191,19 +195,30 @@ esac
     });
     const calls = readFileSync(join(dir, 'calls'), 'utf8').trim().split('\n');
     rmSync(dir, { recursive: true, force: true });
-    return { status: result.status, calls };
+    const pulls = calls.filter((c) => c.startsWith('pull ')).map((c) => c.slice(5));
+    const started = calls.find((c) => c.startsWith('run '))?.split(' ').at(-1);
+    return { status: result.status, pulls, started };
   }
 
-  it('recovers from a transient pull failure', () => {
-    const { status, calls } = run(2);
-    expect(status).toBe(0);
-    expect(calls).toEqual(['pull', 'pull', 'pull', 'run', 'inspect']);
+  const digest = readFileSync(script, 'utf8').match(/^DIGEST=(sha256:[0-9a-f]{64})$/m)?.[1];
+
+  it('uses the first source when it answers', () => {
+    expect(run(0)).toEqual({
+      status: 0,
+      pulls: [`${ECR}@${digest}`],
+      started: `${ECR}@${digest}`,
+    });
   });
 
-  it('fails after five failed pulls and never starts a container', () => {
-    const { status, calls } = run(5);
-    expect(status).toBe(1);
-    expect(calls).toEqual(['pull', 'pull', 'pull', 'pull', 'pull']);
+  it('falls back to the next source with the same digest', () => {
+    const { status, started } = run(1);
+    expect(status).toBe(0);
+    expect(started).toBe(`${GCR}@${digest}`);
+  });
+
+  it('fails after two rounds and never starts a container', () => {
+    const round = [ECR, GCR, HUB].map((source) => `${source}@${digest}`);
+    expect(run(6)).toEqual({ status: 1, pulls: [...round, ...round], started: undefined });
   });
 
   it('fails when the database is unhealthy', () => {
