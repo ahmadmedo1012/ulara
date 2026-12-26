@@ -254,6 +254,9 @@ test('641×244 normal motion: long and multiple cards, real dismiss and real act
   expect((await geometry(answer)).paper).toBe(before.paper);
   await page.screenshot({ path: info.outputPath('long-ending.png'), animations: 'disabled' });
   await page.keyboard.press('End');
+  // Wait for the smooth scroll to finish: the hit probes pass a few px before it stops,
+  // and a Home pressed mid-scroll can be lost.
+  await expect.poll(() => stack.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop)).toBeLessThan(1);
   await expect.poll(async () => (await controlTargets(second)).every(t => t.hits.every(Boolean))).toBe(true);
   assertTargets(await controlTargets(second));
   await page.screenshot({ path: info.outputPath('second-card.png'), animations: 'disabled' });
