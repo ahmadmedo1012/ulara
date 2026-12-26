@@ -331,6 +331,8 @@ jobs:
         working-directory: frontend
         run: npx playwright install chromium
       - name: E2E journeys (shard ${{ matrix.shard }}/9)
+        env:
+          ULARA_E2E_SPLIT_TOUR: '1' # covered by the e2e-tour-production job
         run: npm --prefix frontend run test:e2e -- --shard=${{ matrix.shard }}/9 --output=test-results/journeys
       # r305-final: the A9 cross-route QA belt (frontend/tests/r305/*.e2e.ts),
       # same hermetic model (own qa-transport page.route mocks).
@@ -365,6 +367,49 @@ jobs:
           name: playwright-e2e-failures-${{ matrix.shard }}
           path: ${{ steps.retained.outputs.path }}
           retention-days: 7
+
+  # The first-sign-in tour journey reloads the app mid-test. On the dev server
+  # under software GL the page froze long enough to time out the session
+  # refresh, so this one spec runs against the built bundle instead.
+  e2e-tour-production:
+    name: E2E first-sign-in tour (production build)
+    needs: typecheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+      - run: npm ci
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright chromium
+        working-directory: frontend
+        run: npx playwright install chromium
+      - name: Build and serve the production bundle
+        working-directory: frontend
+        run: |
+          npm run build
+          nohup npx vite preview --port 4173 --strictPort > "$RUNNER_TEMP/preview.log" 2>&1 &
+          curl --retry 30 --retry-delay 2 --retry-connrefused -sf http://localhost:4173/ > /dev/null
+      - name: Tour journeys
+        working-directory: frontend
+        env:
+          ULARA_E2E_BASE_URL: http://localhost:4173
+        run: npx playwright test tests/e2e/onboarding-first-entry.e2e.ts --project=e2e --output=test-results/tour
+      - name: Upload Playwright failure evidence
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-e2e-failures-tour
+          path: frontend/test-results/tour
+          retention-days: 7
+          if-no-files-found: ignore
 
   a11y-gate:
     name: Axe a11y gate (${{ matrix.theme }})
