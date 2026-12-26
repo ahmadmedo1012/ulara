@@ -5,7 +5,7 @@
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
 vi.mock('../../src/lib/api', () => ({
@@ -124,6 +124,22 @@ describe('useRegister — session boundary', () => {
 });
 
 describe('useLogout — session boundary (pinned)', () => {
+  it('clears with the browser offline instead of pausing', async () => {
+    postMock.mockRejectedValue(new Error('network down'));
+    const qc = seededClient();
+    useAuthStore.getState().setSession(USER_A, 'tok-a');
+    onlineManager.setOnline(false);
+    try {
+      const { result } = renderHook(() => useLogout(), { wrapper: makeWrapper(qc) });
+      act(() => result.current.mutate());
+      await vi.waitFor(() => expect(useAuthStore.getState().user).toBeNull());
+      expect(postMock).toHaveBeenCalledWith('/auth/logout');
+      expect(qc.getQueryData(['me', 'dashboard'])).toBeUndefined();
+    } finally {
+      onlineManager.setOnline(true);
+    }
+  });
+
   it('clears the store and the query cache on settle, even when the call fails', async () => {
     postMock.mockRejectedValue(new Error('network down'));
     const qc = seededClient();

@@ -156,6 +156,10 @@ export function useLogout() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => api.post('/auth/logout'),
+    // Signing out must not wait for a connection: react-query's default pauses
+    // the mutation while offline, so the session was never cleared. The call
+    // fails fast instead and `onSettled` still clears.
+    networkMode: 'always',
     onSettled: () => {
       clear();
       qc.clear();
