@@ -4,7 +4,7 @@
  * the save button posts one record per student).
  */
 import { humanizeError } from "@/lib/errors";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { StackHeader } from "@/components/shell/AppTopBar";
@@ -109,8 +109,26 @@ export default function Attendance() {
 
   const [date, setDate] = useState<string>(() => localDayKey(new Date()));
   const [dateError, setDateError] = useState<string | null>(null);
-  const [topic, setTopic] = useState("");
+  // null = not edited: the field shows the saved session's topic.
+  const [topicEdit, setTopic] = useState<string | null>(null);
   const [statusByStudent, setStatusByStudent] = useState<Record<string, AttStatus>>({});
+
+  // A save replaces that date's marks, so the sheet reads them first and
+  // starts from them. A restored offline cache does not count as a read.
+  const sessions = useQuery({
+    queryKey: ["teacher", "offering", effectiveId, "attendance", scope],
+    queryFn: () => teacherApi.attendanceSessions(effectiveId),
+    enabled: effectiveId !== "",
+    staleTime: 0,
+  });
+  const sheetUnread = !sessions.isFetchedAfterMount || sessions.isError;
+  const saved = sessions.data?.find((s) => s.date.slice(0, 10) === date);
+  const savedByStudent = useMemo(() => new Map(saved?.records.map((r) => [r.studentId, r])), [saved]);
+  const topic = topicEdit ?? saved?.topic ?? "";
+  const statusOf = useCallback(
+    (id: string): AttStatus => statusByStudent[id] ?? savedByStudent.get(id)?.status ?? "PRESENT",
+    [statusByStudent, savedByStudent],
+  );
 
   const roster = useQuery({
     queryKey: ["teacher", "offering", effectiveId, "students", scope],
@@ -125,14 +143,14 @@ export default function Attendance() {
       absent = 0,
       excused = 0;
     for (const r of rows) {
-      const st = statusByStudent[r.id] ?? "PRESENT";
+      const st = statusOf(r.id);
       if (st === "PRESENT") present++;
       else if (st === "LATE") late++;
       else if (st === "ABSENT") absent++;
       else excused++;
     }
     return { present, late, absent, excused, total: rows.length };
-  }, [rows, statusByStudent]);
+  }, [rows, statusOf]);
 
   const save = useMutation({
     mutationFn: async () => {
@@ -142,7 +160,8 @@ export default function Attendance() {
         topic: topic.trim() || undefined,
         records: rows.map((r) => ({
           studentId: r.id,
-          status: statusByStudent[r.id] ?? "PRESENT",
+          status: statusOf(r.id),
+          notes: savedByStudent.get(r.id)?.notes ?? undefined,
         })),
       });
     },
@@ -178,7 +197,7 @@ export default function Attendance() {
           per student; a 200-student class = ~800 live pressables). */}
       <DataList
         data={rows}
-        extraData={statusByStudent}
+        extraData={statusOf}
         renderItem={({ item }) => (
           <View style={{ paddingHorizontal: sp[16], paddingVertical: sp[12], gap: sp[8] }}>
             <T variant="body" weight="medium" numberOfLines={1}>
@@ -192,7 +211,7 @@ export default function Attendance() {
                 <StatusToggle
                   key={opt.v}
                   status={opt.v}
-                  value={statusByStudent[item.id] ?? "PRESENT"}
+                  value={statusOf(item.id)}
                   onPick={(st) => setStatusByStudent((m) => ({ ...m, [item.id]: st }))}
                   name={item.name}
                 />
@@ -214,13 +233,25 @@ export default function Attendance() {
              scroll away mid-roll-call. */
           <View style={{ gap: sp[16], paddingBottom: sp[16] }}>
             <SectionBar index={1} title="الجلسة" />
-            <OfferingPicker offerings={offerings} value={effectiveId} onChange={setOfferingId} label="المقرّر" />
+            <OfferingPicker
+              offerings={offerings}
+              value={effectiveId}
+              onChange={(id) => {
+                // Marks belong to one (offering, date) session.
+                setOfferingId(id);
+                setStatusByStudent({});
+                setTopic(null);
+              }}
+              label="المقرّر"
+            />
             <Field
               label="تاريخ الجلسة"
               value={date}
               onChangeText={(v) => {
                 setDate(v);
                 setDateError(null);
+                setStatusByStudent({});
+                setTopic(null);
               }}
               hint="بصيغة YYYY-MM-DD — اليوم إن تركته فارغًا"
               error={dateError}
@@ -260,11 +291,19 @@ export default function Attendance() {
               </View>
             </Card>
 
+            {sessions.isError ? (
+              <ErrorState message={humanizeError(sessions.error)} onRetry={() => sessions.refetch()} />
+            ) : saved ? (
+              <T variant="sm" color="secondary">
+                لهذا التاريخ سجلّ محفوظ، والعلامات المعروضة منه. الحفظ يحدّثه.
+              </T>
+            ) : null}
+
             <Button
-              label="حفظ السجلّ"
+              label={saved ? "تحديث السجلّ" : "حفظ السجلّ"}
               kind="accent"
               loading={save.isPending}
-              disabled={effectiveId === "" || rows.length === 0}
+              disabled={effectiveId === "" || rows.length === 0 || sheetUnread}
               onPress={() => {
                 if (!date) {
                   setDateError("حدّد تاريخ الجلسة قبل الحفظ.");
