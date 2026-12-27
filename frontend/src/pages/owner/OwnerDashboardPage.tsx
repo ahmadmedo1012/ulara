@@ -167,7 +167,10 @@ function OwnerActionStrip({ alertFeed }: { alertFeed: OwnerAlertsFeed | undefine
   // slot, this pending state, and the resolved strip all occupy the
   // same box.
   if (education.isPending) {
-    return <StripSkeleton title="انتباه" subtitle="جارٍ التحقق من حالات تحتاج انتباهك…" />;
+    /* r451 — the strip speaks the ONE name its mirror taught (the
+     * loading skeleton said «انتباه» while the mirror above promised
+     * «يحتاج انتباهك» — same card, two names mid-load). */
+    return <StripSkeleton title="يحتاج انتباهك" subtitle="جارٍ التحقق من حالات تحتاج انتباهك…" />;
   }
 
   const rows: OwnerActionRow[] = [];
@@ -202,7 +205,7 @@ function OwnerActionStrip({ alertFeed }: { alertFeed: OwnerAlertsFeed | undefine
    * pending StripSkeleton above is untouched (same Card anatomy). */
   return (
     <TodayList
-      title="انتباه"
+      title="يحتاج انتباهك"
       items={rows.map((r) => ({
         id: r.key,
         title: r.title,

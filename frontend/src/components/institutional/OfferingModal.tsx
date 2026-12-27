@@ -108,7 +108,7 @@ export function OfferingModal({ scope, course, form, onChange, onClose, onSubmit
           type="button"
           className="btn primary"
           onClick={onSubmit}
-          disabled={!form.term.trim() || !form.teacherId || !(form.capacity >= 1) || submission.isPending}
+          disabled={!form.term.trim() || !form.teacherId || !(form.capacity >= 1) || form.capacity > 10000 || submission.isPending}
         >
           {submission.isPending ? 'جارٍ الفتح…' : 'فتح الشعبة'}
         </button>

@@ -2016,7 +2016,7 @@ export function AdminCoursesPage() {
             className="btn primary"
             onClick={submit}
             disabled={!form.code || !form.name || !form.departmentId ||
-              !(form.credits >= 1) ||
+              !(form.credits >= 1) || form.credits > 10 || !Number.isInteger(Number(form.credits)) ||
               createCourse.isPending || updateCourse.isPending}
           >
             {createCourse.isPending || updateCourse.isPending
