@@ -56,7 +56,7 @@ import {
   WEEKDAY_NAMES_AR,
 } from '../../lib/format';
 import { ASSIGNMENT_KIND_LABEL, MATERIAL_TYPE_LABEL, gradeBand, GRADE_BANDS } from '../../lib/courseMeta';
-import { tripoliDayKey, tripoliWeekday } from '../../lib/calendar';
+import { tripoliDayKey, tripoliTime, tripoliWeekday } from '../../lib/calendar';
 import { validatePdfFile, pdfUploadErrorMessage } from '../../lib/pdfUpload';
 import ResearchReviewPage from './ResearchReviewPage';
 import { bidi, formatDate, formatNum, formatPct1, formatPctValue } from '../../utils/numbers';
@@ -414,11 +414,32 @@ function RosterSortControl({ sort, onCycle }: {
   );
 }
 
+/** Which course a roll call opens on: today's lecture that started last, or
+ *  the first one still to come; with no lecture today, the first course. */
+function rollCallOffering(
+  offerings: ReadonlyArray<{ id: string; schedule?: ReadonlyArray<{ dayOfWeek: number; startTime: string }> }>,
+  now: Date,
+): string {
+  const today = tripoliWeekday(now);
+  const clock = tripoliTime(now);
+  const slots = offerings
+    .flatMap((o) => (o.schedule ?? []).filter((s) => s.dayOfWeek === today).map((s) => ({ id: o.id, start: s.startTime })))
+    .sort((a, b) => a.start.localeCompare(b.start));
+  return (slots.filter((s) => s.start <= clock).pop() ?? slots[0])?.id ?? offerings[0]?.id ?? '';
+}
+
 export function AttendancePage() {
   const offsQ = useTeacherOfferings();
   const offerings = offsQ.data ?? [];
-  const [offeringId, setOfferingId] = useState<string>('');
-  const effectiveOfferingId = offeringId || offerings[0]?.id || '';
+  const [searchParams] = useSearchParams();
+  const [offeringId, setOfferingId] = useState<string>(() => searchParams.get('offering') ?? '');
+  /* Chosen once, when the courses arrive: the sheet must not switch courses
+   * under the teacher's marks when the next lecture's start time passes. */
+  const [opening, setOpening] = useState('');
+  if (!opening && offerings.length > 0) setOpening(rollCallOffering(offerings, new Date()));
+  const effectiveOfferingId = offerings.some((o) => o.id === offeringId)
+    ? offeringId
+    : offerings.some((o) => o.id === opening) ? opening : offerings[0]?.id || '';
   const stuQ = useTeacherStudents(effectiveOfferingId || undefined);
   const record = useRecordAttendance();
 
