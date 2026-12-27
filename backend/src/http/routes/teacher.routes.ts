@@ -546,8 +546,10 @@ router.post(
       const session = await prisma.$transaction(async (tx) => {
         const s = await tx.attendanceSession.upsert({
           where: { offeringId_date: { offeringId, date } },
-          update: { topic: topic ?? null },
-          create: { offeringId, date, topic: topic ?? null },
+          // Omitted keeps the saved topic (installed apps omit it when their
+          // field is empty); "" clears it.
+          update: topic === undefined ? {} : { topic: topic || null },
+          create: { offeringId, date, topic: topic || null },
         });
         // Replace only the submitted students' records: a student no longer on
         // the roster keeps their history. A record sent without `notes`

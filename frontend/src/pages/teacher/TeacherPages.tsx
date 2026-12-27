@@ -517,7 +517,7 @@ export function AttendancePage() {
     record.mutate({
       offeringId: effectiveOfferingId,
       date: new Date(date).toISOString(),
-      topic: topic || undefined,
+      topic: topic || (saved?.topic ? '' : undefined),
       records: students.map((s) => ({
         studentId: s.studentId,
         status: statusOf(s.studentId),

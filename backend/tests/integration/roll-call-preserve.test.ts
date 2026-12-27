@@ -49,6 +49,19 @@ describe('POST /teacher/offerings/:id/attendance on a saved date', () => {
     ])).status).toBe(200);
     expect((await save([{ studentId: a.id, status: 'EXCUSED' }])).status).toBe(200);
 
+    const topicAfter = async (topic?: string) => {
+      const res = await fetch(`${baseUrl}/api/v1/teacher/offerings/${offering.id}/attendance`, {
+        method: 'POST',
+        headers: { ...helpers.bearer(teacher.id, Role.TEACHER, institution.id), 'content-type': 'application/json' },
+        body: JSON.stringify({ date: '2026-03-01T00:00:00.000Z', topic, records: [{ studentId: a.id, status: 'EXCUSED' }] }),
+      });
+      expect(res.status).toBe(200);
+      return (await prisma.attendanceSession.findFirstOrThrow({ where: { offeringId: offering.id } })).topic;
+    };
+    expect(await topicAfter('الطبقة الثالثة')).toBe('الطبقة الثالثة');
+    expect(await topicAfter(undefined)).toBe('الطبقة الثالثة');
+    expect(await topicAfter('')).toBeNull();
+
     const rows = await prisma.attendanceRecord.findMany({ where: { session: { offeringId: offering.id } } });
     const of = (id: string) => rows.find((r) => r.studentId === id);
     expect(rows).toHaveLength(2);
