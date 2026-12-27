@@ -1,4 +1,5 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
+import { AccessibilityInfo } from "react-native";
 import type { VideoPlayer } from "expo-video";
 import { VideoStage } from "../../app/student/lectures/[lectureId]";
 
@@ -124,6 +125,23 @@ test("positional activation still toggles once on a single tap and seeks once on
     expect(player.pause).not.toHaveBeenCalled();
     await result.unmount();
   } finally {
+    jest.useRealTimers();
+  }
+});
+
+test("controls stay in the focus order while a screen reader is on", async () => {
+  jest.useFakeTimers();
+  const enabled = jest.spyOn(AccessibilityInfo, "isScreenReaderEnabled").mockResolvedValue(true);
+  try {
+    const { result } = await mountPlayingStage();
+    await advance(3200 * 3);
+    expect(result.getByRole("button", { name: playName })).toBeTruthy();
+    await fireEvent.press(result.getByRole("button", { name: revealName }), { nativeEvent: { locationX: 20 } });
+    await advance(320);
+    expect(result.getByRole("button", { name: playName })).toBeTruthy();
+    await result.unmount();
+  } finally {
+    enabled.mockRestore();
     jest.useRealTimers();
   }
 });
