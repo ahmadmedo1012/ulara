@@ -148,7 +148,7 @@ interface RecordAttendanceInput {
     notes?: string;
   }>;
 }
-export interface OfferingAttendanceSession {
+interface OfferingAttendanceSession {
   id: string;
   date: string; // UTC-midnight ISO, the day key
   topic: string | null;
