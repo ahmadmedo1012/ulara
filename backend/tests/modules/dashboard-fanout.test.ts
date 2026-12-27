@@ -5,7 +5,7 @@ vi.mock('../../src/db.js', () => ({
   prisma: {
     membership: { findFirst: vi.fn() }, enrollment: { findMany: vi.fn() },
     studentProfile: { findFirst: vi.fn(), count: vi.fn() },
-    lecture: { groupBy: vi.fn() }, attendanceRecord: { groupBy: vi.fn() },
+    lecture: { groupBy: vi.fn() }, attendanceRecord: { groupBy: vi.fn() }, attendanceSession: { count: vi.fn() },
     assignment: { findMany: vi.fn(), count: vi.fn() }, liveSession: { findMany: vi.fn() },
     examTemplate: { findMany: vi.fn() }, examAttempt: { findMany: vi.fn() },
   }, withRetry: vi.fn(),
@@ -20,7 +20,7 @@ beforeAll(() => {
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 afterAll(async () => { await new Promise<void>((r) => server.close(() => r())); });
-it('starts all 8 independent reads before waiting; attempts depend on templates, with no extra reads', async () => {
+it('starts all 9 independent reads before waiting; attempts depend on templates, with no extra reads', async () => {
   vi.mocked(prisma.membership.findFirst).mockResolvedValue({ institutionId: 'inst-fanout' } as never);
   vi.mocked(prisma.studentProfile.findFirst).mockResolvedValue({ facultyId: 'f1', gpa: 3, totalXp: 7, level: 1, year: 2 } as never);
   vi.mocked(prisma.enrollment.findMany).mockResolvedValue([]);
@@ -29,9 +29,10 @@ it('starts all 8 independent reads before waiting; attempts depend on templates,
   let allStarted!: () => void;
   const started = new Promise<void>((r) => { allStarted = r; });
   let n = 0;
-  const delayed = (value: unknown) => (async () => { if (++n === 8) allStarted(); await barrier; return value; }) as never;
+  const delayed = (value: unknown) => (async () => { if (++n === 9) allStarted(); await barrier; return value; }) as never;
   vi.mocked(prisma.lecture.groupBy).mockImplementation(delayed([]));
   vi.mocked(prisma.attendanceRecord.groupBy).mockImplementation(delayed([]));
+  vi.mocked(prisma.attendanceSession.count).mockImplementation(delayed(0));
   vi.mocked(prisma.assignment.findMany).mockImplementation(delayed([]));
   vi.mocked(prisma.assignment.count).mockImplementation(delayed(0));
   vi.mocked(prisma.liveSession.findMany).mockImplementation(delayed([]));
@@ -46,7 +47,7 @@ it('starts all 8 independent reads before waiting; attempts depend on templates,
   const res = await request;
   expect(res.status).toBe(200);
   expect(((await res.json()) as { data: { kpi: unknown } }).data.kpi).toMatchObject({ courseCount: 0, pendingAssignmentsCount: 0, rank: 1 });
-  expect(n).toBe(8);
+  expect(n).toBe(9);
   expect(prisma.examAttempt.findMany).toHaveBeenCalledTimes(1);
   expect(prisma.examAttempt.findMany).toHaveBeenCalledWith({ where: { studentId: 'student-fanout', templateId: { in: ['e1'] } }, select: { templateId: true, status: true } });
 });

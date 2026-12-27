@@ -21,6 +21,7 @@ import { assertOfferingInCallerInstitution } from '../../lib/profile-scoping.js'
 import {
   assessStudentRisk,
   attendancePct,
+  sessionCountsFor,
   gradePct,
   gradePctsByStudent,
   meanPct,
@@ -168,7 +169,6 @@ router.get('/teacher/offerings/:id/students', requireRole(Role.TEACHER, Role.ADM
     });
     if (!offering) throw AppError.notFound('المقرر المطلوب غير موجود');
 
-    const totalSessions = offering.attendance.length;
     const lectureIds = offering.lectures.map((l) => l.id);
     const studentIds = offering.enrollments.map((enr) => enr.student.id);
 
@@ -213,7 +213,8 @@ router.get('/teacher/offerings/:id/students', requireRole(Role.TEACHER, Role.ADM
       const absences = myAttendance.filter((r) => r.status === AttendanceStatus.ABSENT).length;
       const lateCount = myAttendance.filter((r) => r.status === AttendanceStatus.LATE).length;
       const attendanceStatuses = myAttendance.map((r) => r.status);
-      const attPct = attendancePct(attendanceStatuses, totalSessions);
+      const opportunities = offering.attendance.filter((s) => sessionCountsFor(s.records, stu.id)).length;
+      const attPct = attendancePct(attendanceStatuses, opportunities);
 
       // Displayed average over every graded artifact; 0 when nothing
       // is graded yet (the risk model stays neutral — see below).
@@ -446,13 +447,13 @@ router.get('/teacher/risks', requireRole(Role.TEACHER, Role.ADMIN, Role.OWNER), 
     }
     const all: RiskRow[] = [];
     for (const off of offerings) {
-      const totalSessions = off.attendance.length;
       const gradePcts = gradePctsByStudent({ grades: off.grades, assignments: off.assignments });
       for (const enr of off.enrollments) {
         const stu = enr.student;
         const myAtt = off.attendance.flatMap((s) => s.records.filter((r) => r.studentId === stu.id));
         const absences = myAtt.filter((r) => r.status === AttendanceStatus.ABSENT).length;
-        const attPct = attendancePct(myAtt.map((r) => r.status), totalSessions);
+        const opportunities = off.attendance.filter((s) => sessionCountsFor(s.records, stu.id)).length;
+        const attPct = attendancePct(myAtt.map((r) => r.status), opportunities);
 
         const watchAggEntry = watchAgg.get(`${off.id}|${stu.id}`);
 

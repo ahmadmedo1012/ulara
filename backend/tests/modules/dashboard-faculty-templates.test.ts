@@ -18,7 +18,7 @@ vi.mock('../../src/db.js', () => ({
   prisma: {
     membership: { findFirst: vi.fn() }, enrollment: { findMany: vi.fn() },
     studentProfile: { findFirst: vi.fn(), count: vi.fn() },
-    lecture: { groupBy: vi.fn() }, attendanceRecord: { groupBy: vi.fn() },
+    lecture: { groupBy: vi.fn() }, attendanceRecord: { groupBy: vi.fn() }, attendanceSession: { count: vi.fn() },
     assignment: { findMany: vi.fn(), count: vi.fn() }, liveSession: { findMany: vi.fn() },
     examTemplate: { findMany: vi.fn() }, examAttempt: { findMany: vi.fn() },
     courseOffering: { findMany: vi.fn() },
@@ -54,6 +54,7 @@ it('faculty templates keep their course identity; offering-less templates stay n
   }] as never);
   vi.mocked(prisma.lecture.groupBy).mockResolvedValue([]);
   vi.mocked(prisma.attendanceRecord.groupBy).mockResolvedValue([]);
+  vi.mocked(prisma.attendanceSession.count).mockResolvedValue(0);
   vi.mocked(prisma.assignment.findMany).mockResolvedValue([]);
   vi.mocked(prisma.assignment.count).mockResolvedValue(0);
   vi.mocked(prisma.liveSession.findMany).mockResolvedValue([]);
@@ -109,6 +110,7 @@ function mockBaseDashboard() {
   }] as never);
   vi.mocked(prisma.lecture.groupBy).mockResolvedValue([]);
   vi.mocked(prisma.attendanceRecord.groupBy).mockResolvedValue([]);
+  vi.mocked(prisma.attendanceSession.count).mockResolvedValue(0);
   vi.mocked(prisma.assignment.findMany).mockResolvedValue([]);
   vi.mocked(prisma.assignment.count).mockResolvedValue(0);
   vi.mocked(prisma.liveSession.findMany).mockResolvedValue([]);

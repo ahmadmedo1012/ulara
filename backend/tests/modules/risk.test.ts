@@ -32,6 +32,9 @@ import {
   assessStudentRisk,
   attendancePct,
   attendancePctFromStatusCounts,
+  attendancePctFromSessions,
+  sessionCountsFor,
+  AUTO_ATTENDANCE_NOTE,
   classifyRisk,
   gradePct,
   gradePctsByStudent,
@@ -375,5 +378,31 @@ describe('assessStudentRisk (audit 11-d P1-4 — unified empty-state semantics)'
       absences: 0,
     });
     expect(r.suggestion).toContain(' · ');
+  });
+});
+
+describe('attendancePctFromSessions (student KPI: a session with no record is an absence)', () => {
+  const counts = [
+    { status: 'PRESENT' as const, count: 1 },
+    { status: 'LATE' as const, count: 1 },
+    { status: 'EXCUSED' as const, count: 1 },
+  ];
+  it('counts unrecorded sessions against the student and leaves excused out', () => {
+    expect(attendancePctFromSessions(counts, 5)).toBe(38); // 1.5 of 4
+  });
+  it('is 0 with sessions and no records, null with nothing countable', () => {
+    expect(attendancePctFromSessions([], 3)).toBe(0);
+    expect(attendancePctFromSessions([], 0)).toBeNull();
+    expect(attendancePctFromSessions([{ status: 'EXCUSED', count: 2 }], 2)).toBeNull();
+  });
+});
+
+describe('sessionCountsFor (a lecture-watch session counts for its watchers only)', () => {
+  const auto = { studentId: 'a', notes: AUTO_ATTENDANCE_NOTE };
+  it('skips the others, but not once a roll call is in it', () => {
+    expect(sessionCountsFor([auto], 'a')).toBe(true);
+    expect(sessionCountsFor([auto], 'b')).toBe(false);
+    expect(sessionCountsFor([auto, { studentId: 'c', notes: null }], 'b')).toBe(true);
+    expect(sessionCountsFor([], 'b')).toBe(true);
   });
 });

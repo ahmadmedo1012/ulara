@@ -100,6 +100,48 @@ export function attendancePctFromStatusCounts(
   return attendanceRatio(present, late, denominator);
 }
 
+/** Marks a record the platform wrote when a recorded lecture was finished. */
+export const AUTO_ATTENDANCE_NOTE = 'تم تسجيله تلقائياً بعد إكمال مشاهدة المحاضرة المسجّلة';
+
+/*
+ * A session holding only such records was created by a lecture watch, not a
+ * roll call: it counts for the students recorded in it and nobody else. Every
+ * other session counts for every enrolled student, with or without a record.
+ * The two helpers below are that one rule, for loaded rows and for queries.
+ */
+export function sessionCountsFor(
+  records: ReadonlyArray<{ studentId: string; notes: string | null }>,
+  studentId: string,
+): boolean {
+  return records.length === 0
+    || records.some((r) => r.studentId === studentId || r.notes !== AUTO_ATTENDANCE_NOTE);
+}
+
+export function sessionsCountingFor(studentId: string): Prisma.AttendanceSessionWhereInput {
+  return {
+    OR: [
+      { records: { some: { OR: [{ studentId }, { notes: null }, { notes: { not: AUTO_ATTENDANCE_NOTE } }] } } },
+      { records: { none: {} } },
+    ],
+  };
+}
+
+/**
+ * The student's own attendance KPI: every session held in an enrolled course
+ * is an opportunity, so a session with no record for them counts as absence
+ * (the teacher roster's rule, late enrollment included). EXCUSED leaves the
+ * denominator; null when nothing is countable.
+ */
+export function attendancePctFromSessions(
+  countsByStatus: Array<{ status: AttendanceStatus; count: number }>,
+  sessionCount: number,
+): number | null {
+  const of = (s: AttendanceStatus) => countsByStatus.find((g) => g.status === s)?.count ?? 0;
+  const counted = sessionCount - of(AttendanceStatus.EXCUSED);
+  if (counted <= 0) return null;
+  return attendanceRatio(of(AttendanceStatus.PRESENT), of(AttendanceStatus.LATE), counted);
+}
+
 export interface TeacherMetricEvidence {
   gradedArtifactCount: number;
   countableAttendanceRecordCount: number;

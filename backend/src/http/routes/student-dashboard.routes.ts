@@ -7,7 +7,7 @@ import { validate } from '../validate.js';
 import { createRouteLimiter } from '../middleware/rateLimit.js';
 import { AppError } from '../../lib/errors.js';
 import { resolveCallerInstitutionScope, institutionContextRequiredError } from '../../lib/profile-scoping.js';
-import { attendancePctFromStatusCounts } from '../../lib/risk.js';
+import { attendancePctFromSessions, attendancePctFromStatusCounts, sessionsCountingFor } from '../../lib/risk.js';
 import { tripoliDayDow } from '../../lib/dates.js';
 import { pctToFraction } from '../../lib/units.js';
 
@@ -1231,7 +1231,7 @@ router.get('/me/dashboard', async (req, res, next) => {
     // Independent reads share a single fan-out after enrollment/profile scope resolves.
     // Exam attempts remain below because they depend on the selected templates.
     const pendingWhere = pendingAssignmentsWhere(offeringIds, userId, now, horizon);
-    const [lectureCounts, attByStatus, [upcomingAssignments, pendingAssignmentsCount], upcomingLive, upcomingExamTemplates, [peersAhead, cohortSize]] = await Promise.all([
+    const [lectureCounts, attByStatus, sessionCount, [upcomingAssignments, pendingAssignmentsCount], upcomingLive, upcomingExamTemplates, [peersAhead, cohortSize]] = await Promise.all([
       prisma.lecture.groupBy({
         by: ['offeringId'],
         where: { offeringId: { in: offeringIds } },
@@ -1239,9 +1239,10 @@ router.get('/me/dashboard', async (req, res, next) => {
       }),
       prisma.attendanceRecord.groupBy({
         by: ['status'],
-        where: { studentId: userId },
+        where: { studentId: userId, session: { offeringId: { in: offeringIds } } },
         _count: { status: true },
       }),
+      prisma.attendanceSession.count({ where: { offeringId: { in: offeringIds }, ...sessionsCountingFor(userId) } }),
       Promise.all([
         prisma.assignment.findMany({
           where: pendingWhere,
@@ -1318,8 +1319,9 @@ router.get('/me/dashboard', async (req, res, next) => {
 
     // ── Attendance % (whole-history; one groupBy per status) ──
 
-    const attendancePct = attendancePctFromStatusCounts(
+    const attendancePct = attendancePctFromSessions(
       attByStatus.map((g) => ({ status: g.status, count: g._count.status })),
+      sessionCount,
     );
 
     // The student's attempts on those templates — folded to the

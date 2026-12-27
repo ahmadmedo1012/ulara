@@ -9,6 +9,7 @@ import { validate } from '../validate.js';
 import { assertOfferingAccess } from '../../lib/permissions.js';
 import { isSanctionedMediaUrl } from '../../lib/sanctioned-url.js';
 import { AppError } from '../../lib/errors.js';
+import { sessionsCountingFor } from '../../lib/risk.js';
 import {
   resolveCallerInstitutionScope,
   institutionContextRequiredError,
@@ -684,7 +685,11 @@ router.get('/:id/attendance', async (req, res, next) => {
     // roster size, and the explicit orderBy keeps the take deterministic
     // (take without orderBy yields an arbitrary subset).
     const sessions = await prisma.attendanceSession.findMany({
-      where: { offeringId: req.params.id! },
+      // A student's ledger lists only the sessions that count for them.
+      where: {
+        offeringId: req.params.id!,
+        ...(req.user!.role === Role.STUDENT ? sessionsCountingFor(req.user!.id) : {}),
+      },
       include: {
         records: {
           ...(req.user!.role === Role.STUDENT ? { where: { studentId: req.user!.id } } : {}),

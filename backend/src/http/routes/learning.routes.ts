@@ -18,7 +18,7 @@ import { extractPaperText } from '../../lib/pdf.js';
 // (no cycle: files.routes imports nothing from this file).
 import { requireFileInstitutionScope } from './files.routes.js';
 import { assertOwnsResearchPaper, assertOfferingAccess } from '../../lib/permissions.js';
-import { attendancePctFromStatusCounts } from '../../lib/risk.js';
+import { attendancePctFromStatusCounts, AUTO_ATTENDANCE_NOTE } from '../../lib/risk.js';
 import { requireCapability } from '../middleware/requireCapability.js';
 import { createRouteLimiter } from '../middleware/rateLimit.js';
 
@@ -340,7 +340,7 @@ router.post('/lectures/:id/watch', validate(watchSchema), async (req, res, next)
         });
         await tx.attendanceRecord.upsert({
           where: { sessionId_studentId: { sessionId: session.id, studentId } },
-          create: { sessionId: session.id, studentId, status: 'PRESENT', notes: 'تم تسجيله تلقائياً بعد إكمال مشاهدة المحاضرة المسجّلة' },
+          create: { sessionId: session.id, studentId, status: 'PRESENT', notes: AUTO_ATTENDANCE_NOTE },
           update: {}, // don't overwrite if a teacher has already marked something
         });
       }
