@@ -162,7 +162,8 @@ export default function Attendance() {
       if (!date) throw new Error("حدّد تاريخ الجلسة قبل الحفظ.");
       return teacherApi.attendance(effectiveId, {
         date: new Date(`${date}T12:00:00`).toISOString(),
-        topic: topic.trim() || undefined,
+        // "" clears a saved topic; omitting it keeps the saved one.
+        topic: topic.trim() || (saved?.topic ? "" : undefined),
         records: rows.map((r) => ({
           studentId: r.id,
           status: statusOf(r.id),
