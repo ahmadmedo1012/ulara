@@ -110,6 +110,8 @@ function assertNativeAlert(ax: Awaited<ReturnType<typeof nativeCardAx>>, token: 
 }
 
 async function controlTargets(card: Locator) {
+  // Measure after the entrance slide: mid-flight, a 44px control can read 43.99998.
+  await card.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
   return card.locator(controlSelector).evaluateAll(els => els.map(el => {
     const r = el.getBoundingClientRect(), p = el.closest('.toast-stack')!.getBoundingClientRect();
     const hits = [5, r.width / 2, r.width - 5].flatMap(x => [5, r.height / 2, r.height - 5].map(y => el.contains(document.elementFromPoint(r.left + x, r.top + y))));
