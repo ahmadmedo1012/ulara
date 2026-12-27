@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { useAnimatedStyle, type SharedValue } from "react-native-reanimated";
 import { router } from "expo-router";
 import ArrowRight from "lucide-react-native/icons/arrow-right";
@@ -6,7 +6,7 @@ import Bell from "lucide-react-native/icons/bell";
 import Search from "lucide-react-native/icons/search";
 import { usePalette } from "@/design/theme";
 import { sp, touchFloor } from "@/design/tokens";
-import { T } from "@/components/ui/text";
+import { scaleLineHeight, T, typeRungs } from "@/components/ui/text";
 import { Logo } from "@/brand";
 import { latn } from "@/lib/format";
 import { useUnreadCount } from "@/hooks/useNotifications";
@@ -52,6 +52,10 @@ export function AppTopBar({
 }) {
   const p = usePalette();
   const { data: unread = 0 } = useUnreadCount();
+  /* The crossfade seat stacks absolute labels, so it has no height of its own:
+     give it the scaled line box or large text is cut at the bottom. */
+  const { fontScale } = useWindowDimensions();
+  const seatMinHeight = scaleLineHeight(typeRungs.h4, fontScale).lineHeight;
 
   /* r351 N2 — the seat crossfade. Plain Math.* over captured CONSTANTS
    * (worklet-safe; no captured functions — the CountUp R336 rule). At
@@ -92,7 +96,7 @@ export function AppTopBar({
       <Logo variant="mark" size={26} />
       {collapsedTitle ? (
         /* r351 N2 — the crossfade seat: one slot, two stacked labels. */
-        <View style={{ flex: 1, height: "100%" }}>
+        <View testID="brand-seat" style={{ flex: 1, alignSelf: "stretch", minHeight: seatMinHeight }}>
           <Animated.View style={[styles.seatFill, brandSeatStyle]} pointerEvents="none">
             <T variant="h4" weight="bold" numberOfLines={1}>
               أُلارا
