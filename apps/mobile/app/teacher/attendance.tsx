@@ -99,6 +99,11 @@ function SummaryBar({ label, ratio, tone }: { label: string; ratio: number; tone
   );
 }
 
+function isDayKey(v: string): boolean {
+  const t = new Date(`${v}T00:00:00.000Z`);
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === v;
+}
+
 export default function Attendance() {
   const scope = useInstitutionScope();
   const qc = useQueryClient();
@@ -307,6 +312,12 @@ export default function Attendance() {
               onPress={() => {
                 if (!date) {
                   setDateError("حدّد تاريخ الجلسة قبل الحفظ.");
+                  return;
+                }
+                // The saved-session lookup matches the text exactly, while Date
+                // also accepts "2026-12" or "2026-02-30" and writes another day.
+                if (!isDayKey(date)) {
+                  setDateError("اكتب التاريخ بصيغة YYYY-MM-DD.");
                   return;
                 }
                 save.mutate();
