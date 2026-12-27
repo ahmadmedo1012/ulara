@@ -37,7 +37,8 @@
  * per lecture (no HLS/DASH variants), so there is nothing to pick from.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { PanResponder, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import {
+  AccessibilityInfo, PanResponder, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Animated, {
@@ -1210,15 +1211,31 @@ export function VideoStage({
     };
   }, [player]);
 
-  /* Chrome: always visible when paused; auto-hides while playing. */
+  /* A screen reader walks the controls one by one, far slower than the
+   * auto-hide, and hidden chrome leaves its focus order. */
+  const [screenReader, setScreenReader] = useState(false);
   useEffect(() => {
-    if (!playing) setChromeVisible(true);
-  }, [playing]);
+    let alive = true;
+    void AccessibilityInfo.isScreenReaderEnabled().then((on) => {
+      if (alive) setScreenReader(on);
+    });
+    const sub = AccessibilityInfo.addEventListener("screenReaderChanged", setScreenReader);
+    return () => {
+      alive = false;
+      sub.remove();
+    };
+  }, []);
+
+  /* Chrome: always visible when paused or with a screen reader; otherwise
+   * auto-hides while playing. */
   useEffect(() => {
-    if (!chromeVisible || !playing) return;
+    if (!playing || screenReader) setChromeVisible(true);
+  }, [playing, screenReader]);
+  useEffect(() => {
+    if (!chromeVisible || !playing || screenReader) return;
     const id = setTimeout(() => setChromeVisible(false), CHROME_HIDE_MS);
     return () => clearTimeout(id);
-  }, [chromeVisible, playing, interactionKey]);
+  }, [chromeVisible, playing, screenReader, interactionKey]);
 
   const pokeChrome = useCallback(() => {
     setChromeVisible(true);
@@ -1286,7 +1303,7 @@ export function VideoStage({
 
   const handleTap = (x: number | undefined) => {
     // Android sends non-pointer activation as a click without a position.
-    if (x === undefined || !Number.isFinite(x)) {
+    if (screenReader || x === undefined || !Number.isFinite(x)) {
       revealChrome();
       return;
     }
