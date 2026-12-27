@@ -15,9 +15,6 @@
                           (full=ink · partial=mid · empty=hatch)
      MasteryCells       — the 0–4 mastery scale as cells
                           (0=hatch · 1–3=ink 25/50/75% · 4=the orange dot)
-     StreakTicks        — day ticks for a weekly study streak
-                          (done=ink fill · missed=hatch · no-data=empty
-                          hairline · today=the orange outline)
      ScheduleStrip      — the week's classes as 7 day columns with mono
                           day labels (today = the inked header cell)
      AttendanceTicks    — present ✓ ink / absent ✗ hatch / late ✓ signal
@@ -319,50 +316,6 @@ export function MasteryCells({
           />
         ),
       )}
-    </span>
-  );
-}
-
-/**
- * StreakTicks — the weekly study streak as 7 day ticks:
- *
- *   ■ ■ ▨ · · ■ ◻    done=ink fill · missed=hatch · none=empty hairline
- *                     today=the orange outline (over any state)
- *
- * NO streak datum exists in the API yet — the dashboard calls this with
- * NO days and the component renders its honest register: seven empty
- * hairline boxes, today outlined, the caller's honest note beside. When
- * a daily-log datum ships, `days` (Sunday-first, ≤7) lights the row up
- * unchanged.
- */
-type StreakDay = 'done' | 'missed' | 'none';
-
-export function StreakTicks({
-  days,
-  todayIndex,
-  note,
-  ariaLabel = 'سجل الدراسة الأسبوعي',
-}: {
-  /** Sunday-first day states, up to 7; missing days render as `none`. */
-  days?: readonly StreakDay[];
-  /** 0–6 — the day that wears the orange outline (Date#getDay). */
-  todayIndex?: number;
-  /** One honest line beside the ticks (e.g. why the row is empty). */
-  note?: string;
-  ariaLabel?: string;
-}) {
-  const week: StreakDay[] = [];
-  for (let i = 0; i < 7; i += 1) week.push(days?.[i] ?? 'none');
-  return (
-    <span className="ind-streak" role="img" aria-label={ariaLabel}>
-      {week.map((s, i) => (
-        <span
-          key={i}
-          className={`ind-streak-tick ind-streak-tick--${s}${i === todayIndex ? ' ind-streak-tick--today' : ''}`}
-          aria-hidden="true"
-        />
-      ))}
-      {note ? <span className="ind-streak-note">{note}</span> : null}
     </span>
   );
 }

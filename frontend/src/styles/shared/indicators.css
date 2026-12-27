@@ -3,7 +3,7 @@
    ─────────────────────────────────────────────────────────────────────
    The measurement vocabulary of the app grammar: the seven instruments
    of components/patterns/indicators.tsx (RulerGauge · SegmentedProgress
-   · MasteryCells · StreakTicks · ScheduleStrip · AttendanceTicks ·
+   · MasteryCells · ScheduleStrip · AttendanceTicks ·
    GradeBars) + the dashboard's consumer seats for them.
 
    GRAMMAR (§R325): hairlines only, radius 0, no elevation, the ONE
@@ -156,36 +156,6 @@
   background-color: var(--app-signal);
   border-color: var(--app-signal);
   border-radius: var(--r-full);
-}
-
-/* ── 4 · StreakTicks — the weekly study streak ─────────────────────────
-   done=ink fill · missed=hatch · none=empty hairline (no datum —
-   honestly distinct from a missed day) · today=the orange outline. */
-.ind-streak {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--sp-1);
-}
-.ind-streak-tick {
-  inline-size: 12px;
-  block-size: 12px;
-  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-}
-.ind-streak-tick--done {
-  background: currentColor;
-  border-color: currentColor;
-}
-.ind-streak-tick--missed {
-  background-image: var(--app-hatch);
-}
-.ind-streak-tick--today {
-  border-color: var(--app-signal);
-}
-.ind-streak-note {
-  font-size: var(--fs-sm);
-  line-height: 1.4;
-  color: var(--text-muted);
 }
 
 /* ── 5 · ScheduleStrip — the week's classes as 7 day columns ──────────
@@ -394,7 +364,7 @@
   gap: var(--sp-3);
 }
 
-/* The momentum band's indicator rows (GradeBars / StreakTicks). */
+/* The momentum band's indicator row (GradeBars). */
 .dash-indicators {
   display: grid;
   gap: var(--sp-5);

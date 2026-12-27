@@ -816,19 +816,19 @@ export default function CourseDetailPage() {
               <span className="sg-flag" data-tone={attendancePctTone}>
                 {attendancePct === null
                   ? <span className="font-mono">—</span>
-                  : <><bdi className="font-mono">{formatPctValue(attendancePct, 0)}</bdi>{' '}نسبة الحضور</>}
+                  : <span>نسبة الحضور <bdi className="font-mono">{formatPctValue(attendancePct, 0)}</bdi></span>}
               </span>
               {attendanceCounts.present > 0 && (
-                <span className="sg-flag" data-tone="positive">{ATTENDANCE_LABELS.PRESENT} <bdi className="font-mono">{formatInt(attendanceCounts.present)}</bdi></span>
+                <span className="sg-flag" data-tone="positive"><span>{ATTENDANCE_LABELS.PRESENT} <bdi className="font-mono">{formatInt(attendanceCounts.present)}</bdi></span></span>
               )}
               {attendanceCounts.late > 0 && (
-                <span className="sg-flag" data-tone="signal">{ATTENDANCE_LABELS.LATE} <bdi className="font-mono">{formatInt(attendanceCounts.late)}</bdi></span>
+                <span className="sg-flag" data-tone="signal"><span>{ATTENDANCE_LABELS.LATE} <bdi className="font-mono">{formatInt(attendanceCounts.late)}</bdi></span></span>
               )}
               {attendanceCounts.absent > 0 && (
-                <span className="sg-flag" data-tone="danger">{ATTENDANCE_LABELS.ABSENT} <bdi className="font-mono">{formatInt(attendanceCounts.absent)}</bdi></span>
+                <span className="sg-flag" data-tone="danger"><span>{ATTENDANCE_LABELS.ABSENT} <bdi className="font-mono">{formatInt(attendanceCounts.absent)}</bdi></span></span>
               )}
               {attendanceCounts.excused > 0 && (
-                <span className="sg-flag" data-tone="quiet">{ATTENDANCE_LABELS.EXCUSED} <bdi className="font-mono">{formatInt(attendanceCounts.excused)}</bdi></span>
+                <span className="sg-flag" data-tone="quiet"><span>{ATTENDANCE_LABELS.EXCUSED} <bdi className="font-mono">{formatInt(attendanceCounts.excused)}</bdi></span></span>
               )}
             </div>
             <div className="sg-pad-in flex-col gap-2">

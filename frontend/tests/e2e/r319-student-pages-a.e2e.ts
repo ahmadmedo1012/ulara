@@ -125,10 +125,13 @@ test.describe('student pages A — §B2 sheet grammar (chromium · light)', () =
     await expectSheetContract(page);
   });
 
-  test('/student/courses/:offeringId — [01]…[05] course sections, lecture CourseBar, DUE chip', async ({ page }) => {
+  test('/student/courses/:offeringId — [01]…[06] course sections (الواجبات ledger + the الحضور roll-call), lecture CourseBar, DUE chip', async ({ page }) => {
     await page.goto(`/student/courses/${OFFERING_ID}`);
     await expect(page.locator('h1.pf-page-title')).toBeVisible({ timeout: 20000 });
-    const heads = await expectSheetTitles(page, ['مؤشرات المقرّر', 'المحاضرات', 'المواد المرفقة', 'الجدول الأسبوعي', 'الواجبات']);
+    /* student-experience re-pin — the roll-call ledger (الحضور, the real
+       GET /offerings/:id/attendance) joins the framed sheet family; the
+       h2 inventory extends with it (the R305 unit pin mirrors this). */
+    const heads = await expectSheetTitles(page, ['مؤشرات المقرّر', 'المحاضرات', 'المواد المرفقة', 'الجدول الأسبوعي', 'الحضور', 'الواجبات']);
     await expect(heads.nth(1).locator('.r319s-count')).toBeVisible();
 
     const lecBar = page.getByRole('table', { name: 'قائمة محاضرات المقرر' }).getByRole('meter');

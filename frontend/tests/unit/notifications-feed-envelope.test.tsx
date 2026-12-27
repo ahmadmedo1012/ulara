@@ -51,6 +51,28 @@ function notifFixture(over: Record<string, unknown> = {}): Record<string, unknow
   };
 }
 
+
+/** The backend's wire shape for GET /announcements/feed (social.routes.ts):
+ *  a bare rows array inside the envelope — AnnouncementRow[]. */
+function announcementsEnvelope(rows: Array<Record<string, unknown>>) {
+  return { data: { data: rows } };
+}
+
+function annFixture(over: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    id: 'ann_env_1',
+    scope: 'PLATFORM',
+    scopeId: null,
+    title: 'انطلاق نظام تشغيل الجامعة',
+    body: 'أهلاً بك في أُلارا.',
+    pinned: true,
+    publishedAt: new Date(Date.now() - 7_200_000).toISOString(),
+    iconEmoji: null,
+    author: { firstName: 'سالم', lastName: 'القرضابي', avatarColor: null, avatarInitials: null, role: 'ADMIN' },
+    ...over,
+  };
+}
+
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
 }));
@@ -81,6 +103,13 @@ afterEach(() => {
 describe('useNotificationsFeed — envelope shape (r161 C1)', () => {
   beforeEach(() => {
     mocks.get.mockImplementation((url: string) => {
+      /* The mailbox's إعلانات section (the student-experience pass) rides
+         GET /announcements/feed — the transport answers with the backend's
+         announcement wire shape (social.routes.ts): pinned here so the
+         section renders rows exactly the way production serves them. */
+      if (String(url).includes('/announcements/feed')) {
+        return Promise.resolve(announcementsEnvelope([annFixture()]));
+      }
       if (String(url).includes('page=2')) {
         return Promise.resolve(
           envelopePage(
@@ -150,5 +179,66 @@ describe('useNotificationsFeed — envelope shape (r161 C1)', () => {
       expect(screen.queryByRole('button', { name: 'عرض المزيد' })).toBeNull();
     });
     expect(screen.queryByRole('note')).toBeNull();
+  });
+});
+
+/* ── إعلانات الجامعة — the mailbox's second feed (student-experience pass) ──
+ * The section rides the REAL GET /announcements/feed envelope (the
+ * transport-level mock above answers it with social.routes.ts's wire
+ * shape), so this pin holds the whole contract the community page's
+ * tab never needed: rows render from the wire, the pinned state wears
+ * the ONE signal tone, and the audience word + relative time ride the
+ * sub line. */
+describe('AlertsPage — إعلانات الجامعة section (real /announcements/feed envelope)', () => {
+  /* own cleanup — this suite's teardown lives inside the sibling
+     describe, so without it the previous tests' DOM + mock state leak
+     into these renders (the queries never fire). */
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  beforeEach(() => {
+    mocks.get.mockImplementation((url: string) => {
+      if (String(url).includes('/announcements/feed')) {
+        return Promise.resolve(announcementsEnvelope([
+          annFixture(),
+          annFixture({
+            id: 'ann_env_2',
+            scope: 'FACULTY',
+            scopeId: 'fcl_1',
+            title: 'ورشة عمل: مراجعة ما قبل الاختبارات',
+            body: 'قاعة الندوات، الأسبوع القادم.',
+            pinned: false,
+            publishedAt: new Date(Date.now() - 86_400_000).toISOString(),
+            author: { firstName: 'مروة', lastName: 'البراني', avatarColor: null, avatarInitials: null, role: 'ADMIN' },
+          }),
+        ]));
+      }
+      return Promise.resolve(
+        envelopePage([], { page: 1, limit: NOTIFICATIONS_FEED_LIMIT, total: 0, totalPages: 1, unread: 0 }),
+      );
+    });
+  });
+
+  it('renders the announcements rows with the pinned flag, scope word and author line', async () => {
+    renderPage();
+    /* waitFor with a real polling interval (the suite's queries settle
+       outside act's flush — findByText's 1s poller raced the commit). */
+    await waitFor(() => {
+      expect(screen.queryByText('انطلاق نظام تشغيل الجامعة')).not.toBeNull();
+    }, { timeout: 3000 });
+
+    expect(screen.getByRole('heading', { name: 'إعلانات الجامعة' })).toBeInTheDocument();
+    expect(screen.getByText('انطلاق نظام تشغيل الجامعة')).toBeInTheDocument();
+    expect(screen.getByText('ورشة عمل: مراجعة ما قبل الاختبارات')).toBeInTheDocument();
+    expect(screen.getByText('مُثبّت')).toBeInTheDocument();
+    const firstRow = screen.getByText('انطلاق نظام تشغيل الجامعة').closest('.list-row') as HTMLElement;
+    expect(firstRow).toHaveTextContent('سالم القرضابي');
+    expect(firstRow).toHaveTextContent('الجامعة');
+    const secondRow = screen.getByText('ورشة عمل: مراجعة ما قبل الاختبارات').closest('.list-row') as HTMLElement;
+    expect(secondRow).toHaveTextContent('الكليّة');
+    // the pinned flag rides ONLY the pinned row (the ONE signal tone)
+    expect(secondRow.querySelector('[data-tone="signal"]')).toBeNull();
   });
 });
