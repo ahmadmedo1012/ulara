@@ -22,6 +22,7 @@ import {
   assessStudentRisk,
   attendancePct,
   sessionCountsFor,
+  AUTO_ATTENDANCE_NOTE,
   gradePct,
   gradePctsByStudent,
   meanPct,
@@ -563,12 +564,18 @@ router.post(
         const noteOf = new Map(before.map((r) => [r.studentId, r.notes]));
         await tx.attendanceRecord.deleteMany({ where: replaced });
         await tx.attendanceRecord.createMany({
-          data: records.map((r) => ({
-            sessionId: s.id,
-            studentId: r.studentId,
-            status: r.status,
-            notes: r.notes ?? noteOf.get(r.studentId) ?? null,
-          })),
+          data: records.map((r) => {
+            const note = r.notes ?? noteOf.get(r.studentId) ?? null;
+            // A roll-called record is no longer automatic, even though the
+            // sheets send the saved note back: otherwise the session could
+            // still pass for a lecture watch (lib/risk.ts).
+            return {
+              sessionId: s.id,
+              studentId: r.studentId,
+              status: r.status,
+              notes: note === AUTO_ATTENDANCE_NOTE ? null : note,
+            };
+          }),
         });
         return s;
       });

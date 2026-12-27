@@ -68,4 +68,36 @@ describe('POST /teacher/offerings/:id/attendance on a saved date', () => {
     expect(of(a.id)).toMatchObject({ status: 'EXCUSED', notes: 'بلا عذر' });
     expect(of(b.id)).toMatchObject({ status: 'LATE' });
   });
+
+  it('turns a lecture-watch session into a normal one, even when the sheet echoes the note', async () => {
+    const teacher = await helpers.seedUser({ role: Role.TEACHER });
+    const [a, b] = [await helpers.seedUser({ role: Role.STUDENT }), await helpers.seedUser({ role: Role.STUDENT })];
+    const institution = await helpers.seedInstitution();
+    await helpers.seedMembership(teacher.id, institution.id, Role.TEACHER);
+    const faculty = await prisma.faculty.create({ data: { name: 'كلية', city: 'طرابلس', institutionId: institution.id } });
+    const department = await prisma.department.create({ data: { name: 'قسم', facultyId: faculty.id } });
+    const course = await prisma.course.create({
+      data: { code: `RC-${helpers.uniqueSuffix()}`, name: 'مقرر', departmentId: department.id, institutionId: institution.id },
+    });
+    const offering = await prisma.courseOffering.create({ data: { courseId: course.id, teacherId: teacher.id, term: '2026-SPRING' } });
+    for (const s of [a, b]) {
+      await prisma.enrollment.create({ data: { studentId: s.id, offeringId: offering.id, status: 'active', progressPct: 0 } });
+    }
+    const save = (records: unknown[]) => fetch(`${baseUrl}/api/v1/teacher/offerings/${offering.id}/attendance`, {
+      method: 'POST',
+      headers: { ...helpers.bearer(teacher.id, Role.TEACHER, institution.id), 'content-type': 'application/json' },
+      body: JSON.stringify({ date: '2026-03-01T00:00:00.000Z', records }),
+    });
+
+    const { AUTO_ATTENDANCE_NOTE, sessionsCountingFor } = await import('../../src/lib/risk.js');
+    const session = await prisma.attendanceSession.create({ data: { offeringId: offering.id, date: new Date('2026-03-01T00:00:00.000Z') } });
+    await prisma.attendanceRecord.create({ data: { sessionId: session.id, studentId: a.id, status: 'PRESENT', notes: AUTO_ATTENDANCE_NOTE } });
+    const countsForB = () => prisma.attendanceSession.count({ where: { offeringId: offering.id, ...sessionsCountingFor(b.id) } });
+    expect(await countsForB()).toBe(0);
+
+    // b enrolled later, so the roll call that day holds the watcher only.
+    expect((await save([{ studentId: a.id, status: 'ABSENT', notes: AUTO_ATTENDANCE_NOTE }])).status).toBe(200);
+    expect(await countsForB()).toBe(1);
+    expect((await prisma.attendanceRecord.findFirstOrThrow({ where: { sessionId: session.id } })).notes).toBeNull();
+  });
 });
