@@ -23,6 +23,8 @@ afterAll(async () => {
 });
 beforeEach(async () => { await helpers.truncateAll(prisma); });
 
+const daysAgo = (n: number) => new Date(Math.floor(Date.now() / 86_400_000 - n) * 86_400_000);
+
 describe('lecture-watch attendance sessions', () => {
   it('count for the watcher only; roll-call sessions count for everyone', async () => {
     const teacher = await helpers.seedUser({ role: Role.TEACHER });
@@ -42,10 +44,10 @@ describe('lecture-watch attendance sessions', () => {
     }
     // One roll call (watcher present, other has no record) and one watch session.
     await prisma.attendanceSession.create({
-      data: { offeringId: offering.id, date: new Date('2026-03-01T00:00:00.000Z'), records: { create: { studentId: watcher.id, status: 'PRESENT' } } },
+      data: { offeringId: offering.id, date: daysAgo(3), records: { create: { studentId: watcher.id, status: 'PRESENT' } } },
     });
     await prisma.attendanceSession.create({
-      data: { offeringId: offering.id, date: new Date('2026-03-02T00:00:00.000Z'), records: { create: { studentId: watcher.id, status: 'PRESENT', notes: AUTO_ATTENDANCE_NOTE } } },
+      data: { offeringId: offering.id, date: daysAgo(2), records: { create: { studentId: watcher.id, status: 'PRESENT', notes: AUTO_ATTENDANCE_NOTE } } },
     });
 
     const read = async (id: string, path: string) => {
@@ -64,5 +66,27 @@ describe('lecture-watch attendance sessions', () => {
     expect(await read(other.id, ledger)).toHaveLength(1);
     expect((await read(watcher.id, '/me/dashboard') as { kpi: { attendancePct: number } }).kpi.attendancePct).toBe(100);
     expect((await read(other.id, '/me/dashboard') as { kpi: { attendancePct: number } }).kpi.attendancePct).toBe(0);
+
+    // Rollups: two recorded PRESENT plus other's one unrecorded absence.
+    const quality = await helpers.seedUser({ role: Role.QUALITY });
+    await helpers.seedMembership(quality.id, institution.id, Role.QUALITY);
+    const owner = await helpers.seedUser({ role: Role.OWNER });
+    const get = async (id: string, role: Role, path: string) => {
+      const res = await fetch(`${baseUrl}/api/v1${path}`, { headers: helpers.bearer(id, role, institution.id) });
+      expect(res.status, path).toBe(200);
+      return ((await res.json()) as { data: any }).data;
+    };
+    expect((await get(quality.id, Role.QUALITY, '/quality/overview')).attendance).toEqual({ PRESENT: 2, ABSENT: 1 });
+    const engagement = (await get(quality.id, Role.QUALITY, '/quality/engagement')).attendance;
+    expect(engagement.total).toBe(3);
+    expect(Math.round(engagement.absentRate)).toBe(33);
+    expect((await get(quality.id, Role.QUALITY, '/quality/courses?metric=attendance'))[0].metrics.attendanceRate).toBe(67);
+    const teaching = await get(teacher.id, Role.TEACHER, '/teacher/dashboard');
+    expect(teaching.kpi.attendancePct).toBe(67);
+    const weeks = teaching.trend.map((w: { attendancePct: number | null }) => w.attendancePct).filter((v: number | null) => v !== null);
+    expect(weeks.length).toBeGreaterThan(0);
+    expect(weeks).not.toContain(100);
+    const months = (await get(owner.id, Role.OWNER, '/owner/education')).attendanceTrend;
+    expect(months.reduce((n: number, m: { samples: number }) => n + m.samples, 0)).toBe(3);
   });
 });

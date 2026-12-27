@@ -19,6 +19,7 @@ import { extractPaperText } from '../../lib/pdf.js';
 import { requireFileInstitutionScope } from './files.routes.js';
 import { assertOwnsResearchPaper, assertOfferingAccess } from '../../lib/permissions.js';
 import { attendancePctFromStatusCounts, AUTO_ATTENDANCE_NOTE } from '../../lib/risk.js';
+import { totalAbsences, unrecordedAbsences } from '../../lib/unrecorded-attendance.js';
 import { requireCapability } from '../middleware/requireCapability.js';
 import { createRouteLimiter } from '../middleware/rateLimit.js';
 
@@ -1796,6 +1797,23 @@ router.get('/quality/alerts', requireCapability('QUALITY_VIEW'), async (req, res
   } catch (e) { next(e); }
 });
 
+function institutionFilter(institutionId: string | null | undefined): Prisma.Sql {
+  return institutionId ? Prisma.sql`c."institutionId" = ${institutionId}` : Prisma.sql`TRUE`;
+}
+
+/** The status counts with the unrecorded absences added to ABSENT. */
+function withAbsences(
+  groups: readonly { status: string; _count: { _all: number } }[],
+  unrecorded: number,
+): { status: string; _count: { _all: number } }[] {
+  if (unrecorded === 0) return [...groups];
+  const marked = groups.find((g) => g.status === 'ABSENT')?._count._all ?? 0;
+  return [
+    ...groups.filter((g) => g.status !== 'ABSENT'),
+    { status: 'ABSENT', _count: { _all: marked + unrecorded } },
+  ];
+}
+
 /**
  * Attendance rates for the quality overview, from the groupBy counts.
  * `total` is the RAW record count — the previous `|| 1` div-guard was
@@ -1894,13 +1912,14 @@ router.get('/quality/overview', requireCapability('QUALITY_VIEW'), async (req, r
           : {}),
       }),
     ]);
+    const unrecorded = totalAbsences(await unrecordedAbsences(prisma, institutionFilter(qualityInstitution)));
     res.json({
       data: {
         users: Object.fromEntries(users.map((u) => [u.role, u._count._all])),
         courses,
         offerings,
         lectures,
-        attendance: Object.fromEntries(attendance.map((a) => [a.status, a._count._all])),
+        attendance: Object.fromEntries(withAbsences(attendance, unrecorded).map((a) => [a.status, a._count._all])),
         papers: Object.fromEntries(papers.map((p) => [p.status, p._count._all])),
       },
     });
@@ -2110,7 +2129,7 @@ router.get(
       // DB-side aggregation bounded to the listed offerings (groupBy, no
       // row hydration) — same style as /quality/engagement.
       if (metric === 'attendance') {
-        const [sessions, statusCounts] = await Promise.all([
+        const [sessions, statusCounts, unrecorded] = await Promise.all([
           offeringIds.length
             ? prisma.attendanceSession.findMany({
                 where: { offeringId: { in: offeringIds } },
@@ -2124,11 +2143,14 @@ router.get(
                 _count: { status: true },
               })
             : [],
+          offeringIds.length
+            ? unrecordedAbsences(prisma, Prisma.sql`s."offeringId" IN (${Prisma.join(offeringIds)})`)
+            : [],
         ]);
-        const rates = attendanceRateByOffering(
-          sessions,
-          statusCounts.map((g) => ({ sessionId: g.sessionId, status: g.status, count: g._count.status })),
-        );
+        const rates = attendanceRateByOffering(sessions, [
+          ...statusCounts.map((g) => ({ sessionId: g.sessionId, status: g.status, count: g._count.status })),
+          ...unrecorded.map((u) => ({ sessionId: u.sessionId, status: AttendanceStatus.ABSENT, count: u.count })),
+        ]);
         const data = offerings
           .map((o) => ({ ...o, metrics: { attendanceRate: rates.get(o.id) ?? null } as QualityCourseMetric }))
           .sort((a, b) => worstFirstMetricSort(a.metrics.attendanceRate ?? null, b.metrics.attendanceRate ?? null));
@@ -2365,7 +2387,9 @@ async function weeklyActiveDailyBuckets(institutionId: string | null): Promise<A
       weeklyActiveDailyBuckets(qualityInstitution),
     ]));
 
-    const { presentRate, lateRate, absentRate, total: attendanceTotal } = attendanceRates(attendance);
+    const unrecorded = totalAbsences(await unrecordedAbsences(prisma, institutionFilter(qualityInstitution)));
+    const { presentRate, lateRate, absentRate, total: attendanceTotal } =
+      attendanceRates(withAbsences(attendance, unrecorded));
 
     const totalWatched = watchTotals._sum.watchedSec ?? 0;
     const totalDuration = watchTotals._sum.totalSec ?? 0;

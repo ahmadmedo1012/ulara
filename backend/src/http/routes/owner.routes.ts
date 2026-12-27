@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { Role } from '@prisma/client';
+import { Prisma, Role } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../../db.js';
 import { env } from '../../env.js';
@@ -10,6 +10,7 @@ import { cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagina
 import { AppError } from '../../lib/errors.js';
 import { getStorageReachability, type StorageReachability } from '../../lib/storage.js';
 import { resolveProvisionInstitution } from '../../lib/governance.js';
+import { unrecordedAbsences } from '../../lib/unrecorded-attendance.js';
 import {
   assertNotLastActiveOwner,
   buildTeacherProvision,
@@ -534,6 +535,21 @@ export interface AttendanceMonthRow {
 /** ar-LY calendar month name for a bucket start (Education page labels). */
 const monthLabel = (d: Date) => d.toLocaleDateString('ar-LY', { month: 'long' });
 
+/** Count the unrecorded absences as samples of their month. */
+function withUnrecordedSamples(
+  rows: AttendanceMonthRow[],
+  unrecorded: ReadonlyArray<{ date: Date; count: number }>,
+): AttendanceMonthRow[] {
+  const monthStart = (date: Date) => Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1);
+  const byMonth = new Map(rows.map((r) => [monthStart(new Date(r.month)), { ...r }]));
+  for (const { date, count } of unrecorded) {
+    const key = monthStart(date);
+    const row = byMonth.get(key) ?? { month: new Date(key), samples: 0, present: 0 };
+    byMonth.set(key, { ...row, samples: row.samples + count });
+  }
+  return [...byMonth.values()];
+}
+
 /**
  * Pure transform: fold the SQL per-month attendance aggregates into the
  * fixed 6-bucket trend the Education page renders (the current month
@@ -650,6 +666,7 @@ router.get('/education', async (_req, res, next) => {
       topCourses,
       teacherOfferings,
       attendanceRows,
+      unrecorded,
     ] = await Promise.all([
       prisma.course.count(),
       prisma.courseOffering.count(),
@@ -695,6 +712,7 @@ router.get('/education', async (_req, res, next) => {
         JOIN "AttendanceSession" s ON s."id" = r."sessionId"
         WHERE s."date" >= ${sixMonthsAgo}
         GROUP BY 1`,
+      unrecordedAbsences(prisma, Prisma.sql`s."date" >= ${sixMonthsAgo}`),
     ]);
 
     const avgEnrolment = totalOfferings > 0 ? +(totalEnrollments / totalOfferings).toFixed(1) : 0;
@@ -719,7 +737,7 @@ router.get('/education', async (_req, res, next) => {
       teachers,
     );
 
-    const attendanceTrend = buildAttendanceTrend(now, attendanceRows);
+    const attendanceTrend = buildAttendanceTrend(now, withUnrecordedSamples(attendanceRows, unrecorded));
 
     res.json({
       data: {

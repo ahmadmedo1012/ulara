@@ -5,6 +5,7 @@ import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { attendancePctFromStatusCounts } from '../../lib/risk.js';
+import { totalAbsences, unrecordedAbsences } from '../../lib/unrecorded-attendance.js';
 
 /**
  * Teacher dashboard aggregate — Phase 7.
@@ -706,19 +707,37 @@ router.get('/dashboard', async (req, res, next) => {
 
     // ── KPI strip ────────────────────────────
     const studentCount = enrollments.length; // groupBy rows: one per distinct student
+    const unrecorded = offeringIds.length
+      ? await unrecordedAbsences(prisma, Prisma.sql`s."offeringId" IN (${Prisma.join(offeringIds)})`)
+      : [];
+    const withUnrecorded = (
+      groups: ReadonlyArray<{ status: AttendanceStatus; _count: { status: number } }>,
+      absences: number,
+    ) => {
+      const counts = groups.map((g) => ({ status: g.status, count: g._count.status }));
+      if (absences === 0) return counts;
+      const marked = counts.find((g) => g.status === AttendanceStatus.ABSENT)?.count ?? 0;
+      return [
+        ...counts.filter((g) => g.status !== AttendanceStatus.ABSENT),
+        { status: AttendanceStatus.ABSENT, count: marked + absences },
+      ];
+    };
     const attendancePct = attendancePctFromStatusCounts(
-      kpiAttendanceGroups.map((g) => ({ status: g.status, count: g._count.status })),
+      withUnrecorded(kpiAttendanceGroups, totalAbsences(unrecorded)),
     );
     const avgGradePct = avgGradePctFromGroups(kpiGradeGroups.map(toGradeGroup), maxScoreByAssignment);
     const needsReview = pendingSubmissions + pendingPapers;
 
     // ── 6-week trend: avg grade + avg attendance per week ──
-    const trend = weeklyPairs.map((week) => ({
+    const trend = weeklyPairs.map((week, index) => ({
       week: week.label,
       avgGradePct: avgGradePctFromGroups(week.gradeGroups.map(toGradeGroup), maxScoreByAssignment),
-      attendancePct: attendancePctFromStatusCounts(
-        week.attendanceGroups.map((g) => ({ status: g.status, count: g._count.status })),
-      ),
+      attendancePct: attendancePctFromStatusCounts(withUnrecorded(
+        week.attendanceGroups,
+        totalAbsences(unrecorded.filter(
+          (u) => u.date >= trendWeeks[index]!.start && u.date < trendWeeks[index]!.end,
+        )),
+      )),
     }));
 
     // ── Activity feed — real items, sorted by recency ──

@@ -43,6 +43,7 @@ vi.mock('../../src/db.js', () => ({
     submission: { findUnique: vi.fn(), updateMany: vi.fn() },
     notification: { create: vi.fn() },
     attendanceRecord: { groupBy: vi.fn() },
+    $queryRaw: vi.fn(),
     researchPaper: { groupBy: vi.fn() },
     lecture: { count: vi.fn() },
     enrollment: { count: vi.fn() },
@@ -99,6 +100,7 @@ beforeEach(() => {
   vi.mocked(prisma.auditLog.count).mockResolvedValue(0 as never);
   vi.mocked(prisma.user.groupBy).mockResolvedValue([] as never);
   vi.mocked(prisma.attendanceRecord.groupBy).mockResolvedValue([] as never);
+  vi.mocked(prisma.$queryRaw).mockResolvedValue([] as never);
   vi.mocked(prisma.researchPaper.groupBy).mockResolvedValue([] as never);
   vi.mocked(prisma.lecture.count).mockResolvedValue(0 as never);
   vi.mocked(prisma.user.findUnique).mockResolvedValue(null as never);
