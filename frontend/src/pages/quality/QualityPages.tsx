@@ -352,7 +352,7 @@ function qualityAttendanceKpi(attendance: Engagement['attendance']) {
     value: measured ? Math.round(attendance.presentRate) : '—',
     unit: measured ? '٪' : undefined,
     empty: !measured,
-    delta: measured ? countAr(attendance.total, ['سجل واحد', 'سجلان', 'سجلات', 'سجلاً']) : NO_ATTENDANCE_RECORDS,
+    delta: measured ? countAr(attendance.total, ['حالة حضور واحدة', 'حالتا حضور', 'حالات حضور', 'حالة حضور']) : NO_ATTENDANCE_RECORDS,
     deltaTone: !measured ? 'neutral' : attendance.presentRate >= 75 ? 'positive' : attendance.presentRate >= 60 ? 'neutral' : 'danger',
     to: '/quality/courses?metric=attendance',
   } as const;

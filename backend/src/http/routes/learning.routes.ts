@@ -1816,7 +1816,8 @@ function withAbsences(
 
 /**
  * Attendance rates for the quality overview, from the groupBy counts.
- * `total` is the RAW record count — the previous `|| 1` div-guard was
+ * `total` is the count of attendance marks, unrecorded absences included
+ * (the caller adds them). The previous `|| 1` div-guard was
  * shipped in the payload too, so a fresh institution reported
  * «معدل الحضور 0٪ · سجل واحد» with zero records. The guard now lives
  * only inside the division (rates read 0 when there are no records).

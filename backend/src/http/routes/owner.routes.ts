@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { Prisma, Role } from '@prisma/client';
+import { AttendanceStatus, Prisma, Role } from '@prisma/client';
+import { attendancePctFromStatusCounts } from '../../lib/risk.js';
 import { z } from 'zod';
 import { prisma } from '../../db.js';
 import { env } from '../../env.js';
@@ -528,8 +529,10 @@ interface TopCourseRow {
 /** Row shape of the per-month attendance SQL aggregation. */
 export interface AttendanceMonthRow {
   month: Date;
+  /** Countable opportunities: every status but EXCUSED. */
   samples: number;
   present: number;
+  late?: number;
 }
 
 /** ar-LY calendar month name for a bucket start (Education page labels). */
@@ -573,8 +576,13 @@ export function buildAttendanceTrend(
     const row = byMonthStart.get(start.getTime());
     trend.push({
       month: monthLabel(start),
-      attendancePct:
-        row && row.samples > 0 ? Math.round((row.present / row.samples) * 100) : null,
+      attendancePct: row
+        ? attendancePctFromStatusCounts([
+          { status: AttendanceStatus.PRESENT, count: row.present },
+          { status: AttendanceStatus.LATE, count: row.late ?? 0 },
+          { status: AttendanceStatus.ABSENT, count: row.samples - row.present - (row.late ?? 0) },
+        ])
+        : null,
       samples: row?.samples ?? 0,
     });
   }
@@ -702,12 +710,13 @@ router.get('/education', async (_req, res, next) => {
         by: ['teacherId'],
         _count: { teacherId: true },
       }),
-      // Per-month attendance aggregates (PRESENT|LATE counts as
-      // attended) — the six-month trend without hydrating records.
+      // Per-month attendance aggregates for the standard formula
+      // (lib/risk.ts) — the six-month trend without hydrating records.
       prisma.$queryRaw<AttendanceMonthRow[]>`
         SELECT date_trunc('month', s."date") AS "month",
-               COUNT(*)::int AS "samples",
-               COUNT(*) FILTER (WHERE r."status" IN ('PRESENT', 'LATE'))::int AS "present"
+               COUNT(*) FILTER (WHERE r."status" <> 'EXCUSED')::int AS "samples",
+               COUNT(*) FILTER (WHERE r."status" = 'PRESENT')::int AS "present",
+               COUNT(*) FILTER (WHERE r."status" = 'LATE')::int AS "late"
         FROM "AttendanceRecord" r
         JOIN "AttendanceSession" s ON s."id" = r."sessionId"
         WHERE s."date" >= ${sixMonthsAgo}

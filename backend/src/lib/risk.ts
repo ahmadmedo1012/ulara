@@ -239,7 +239,7 @@ function suggestionFor(row: { attendancePct: number; avgGrade: number; watchPct:
   if (row.attendancePct < 60) issues.push('حضوره منخفض — تواصل معه قبل المحاضرة القادمة');
   if (row.avgGrade < 50) issues.push('درجاته أقل من 50% — اقترح جلسة دعم فردية');
   if (row.watchPct !== null && row.watchPct < 40) issues.push('متابعة المحاضرات المسجَّلة ضعيفة — تأكد أنه يفتح المنصة');
-  if (row.absences >= 3) issues.push(`غاب ${row.absences} مرات متتالية — قد يكون انقطع عن الدراسة`);
+  if (row.absences >= 3) issues.push(`سُجّل غيابه ${row.absences} مرات — قد يكون انقطع عن الدراسة`);
   if (issues.length === 0) return 'الأداء مستقر — استمر في المتابعة الدورية';
   return issues.join(' · ');
 }

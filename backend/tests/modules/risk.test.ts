@@ -353,7 +353,7 @@ describe('assessStudentRisk (audit 11-d P1-4 — unified empty-state semantics)'
     // 22 + 40 + 0 = 62 → AT_RISK
     expect(r.riskLevel).toBe('AT_RISK');
     expect(r.signals).toContain('غياب متكرر');
-    expect(r.suggestion).toContain('غاب 3 مرات');
+    expect(r.suggestion).toContain('سُجّل غيابه 3 مرات');
   });
 
   it('emits all four signals in a fixed order when everything is wrong', () => {

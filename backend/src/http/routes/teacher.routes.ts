@@ -211,11 +211,15 @@ router.get('/teacher/offerings/:id/students', requireRole(Role.TEACHER, Role.ADM
       // Attendance breakdown (unified formula: late = half credit,
       // excused excluded — audit 11-d P1-5/P2-2)
       const myAttendance = attendanceByStudent.get(stu.id) ?? [];
-      const absences = myAttendance.filter((r) => r.status === AttendanceStatus.ABSENT).length;
+      const markedAbsences = myAttendance.filter((r) => r.status === AttendanceStatus.ABSENT).length;
       const lateCount = myAttendance.filter((r) => r.status === AttendanceStatus.LATE).length;
       const attendanceStatuses = myAttendance.map((r) => r.status);
       const opportunities = offering.attendance.filter((s) => sessionCountsFor(s.records, stu.id)).length;
       const attPct = attendancePct(attendanceStatuses, opportunities);
+      // The shown count matches the rate: a counted session with no mark is
+      // an absence. The risk alerts below stay on marked absences only, so a
+      // late enrollee is not flagged in bulk.
+      const absences = markedAbsences + (opportunities - myAttendance.length);
 
       // Displayed average over every graded artifact; 0 when nothing
       // is graded yet (the risk model stays neutral — see below).
@@ -232,7 +236,7 @@ router.get('/teacher/offerings/:id/students', requireRole(Role.TEACHER, Role.ADM
         watchedSec: agg?.watched ?? 0,
         watchTotalSec: agg?.duration ?? 0,
         gradePcts: myGradePcts,
-        absences,
+        absences: markedAbsences,
       });
 
       return {

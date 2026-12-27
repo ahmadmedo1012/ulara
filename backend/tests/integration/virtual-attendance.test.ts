@@ -88,5 +88,21 @@ describe('lecture-watch attendance sessions', () => {
     expect(weeks).not.toContain(100);
     const months = (await get(owner.id, Role.OWNER, '/owner/education')).attendanceTrend;
     expect(months.reduce((n: number, m: { samples: number }) => n + m.samples, 0)).toBe(3);
+
+    // A late mark is half credit everywhere and an excused one leaves the
+    // count; the roster's absence figure includes the unmarked session.
+    await prisma.attendanceSession.create({
+      data: { offeringId: offering.id, date: daysAgo(1), records: { create: [
+        { studentId: watcher.id, status: 'LATE' }, { studentId: other.id, status: 'EXCUSED' },
+      ] } },
+    });
+    const after = (await get(owner.id, Role.OWNER, '/owner/education')).attendanceTrend
+      .filter((m: { samples: number }) => m.samples > 0);
+    const samples = after.reduce((n: number, m: { samples: number }) => n + m.samples, 0);
+    expect(samples).toBe(4);
+    if (after.length === 1) expect(after[0].attendancePct).toBe(63); // (2 + 0.5) / 4
+    const updated = await get(teacher.id, Role.TEACHER, `/teacher/offerings/${offering.id}/students`);
+    expect(Object.fromEntries(updated.map((r: { studentId: string; absences: number }) => [r.studentId, r.absences])))
+      .toEqual({ [watcher.id]: 0, [other.id]: 1 });
   });
 });
