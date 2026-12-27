@@ -34,12 +34,27 @@ on:
   workflow_dispatch:
     inputs:
       matrix_set:
-        description: 'quick (pixel_5 + pixel_tablet) | full (+ pixel_6_pro)'
+        description: 'quick | full | lecture-android | lecture-preflight (no product)'
         default: 'quick'
         type: choice
         options:
           - quick
           - full
+          - lecture-android
+          - lecture-preflight
+          - font-writes
+      journey:
+        description: 'isolated Android journey (lecture-android only)'
+        default: 'lecture'
+        type: choice
+        options:
+          - lecture
+          - teacher
+          - teacher-exam
+      candidate_sha:
+        description: 'Required full Android lecture candidate commit SHA for lecture-android'
+        type: string
+        default: ''
       # r383: the iOS leg points EXPO_PUBLIC_API_BASE_URL at the LIVE API
       # (https://ulara.vercel.app) — it stays OFF until it has a leg-local
       # backend or the owner explicitly opts in here at dispatch time.
@@ -65,7 +80,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mobile-capture-r366-${{ inputs.matrix_set || 'push' }}
+  group: mobile-capture-r366-${{ inputs.matrix_set || 'push' }}-${{ inputs.matrix_set == 'font-writes' && inputs.candidate_sha || '' }}
   cancel-in-progress: false
 
 env:
@@ -80,10 +95,47 @@ jobs:
     timeout-minutes: 5
     outputs:
       devices: ${{ steps.plan.outputs.devices }}
+      source_sha: ${{ steps.plan.outputs.source_sha }}
     steps:
       - id: plan
+        shell: bash
+        env:
+          MATRIX_SET: ${{ inputs.matrix_set || 'quick' }}
+          INCLUDE_IOS: ${{ inputs.include_ios }}
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
         run: |
-          if [ "${{ inputs.matrix_set || 'quick' }}" = "full" ]; then
+          if [ "$MATRIX_SET" = 'lecture-preflight' ]; then
+            if [ "$GITHUB_EVENT_NAME" != 'workflow_dispatch' ] || [ "$INCLUDE_IOS" != 'false' ] || [ -n "$CANDIDATE_SHA" ]; then
+              echo '::error::lecture-preflight requires a manual run, include_ios=false, and no product SHA.'
+              exit 1
+            fi
+            echo 'devices=[{"device":"pixel_5","set":"lecture"}]' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$MATRIX_SET" = 'font-writes' ]; then
+            if [ "$GITHUB_EVENT_NAME" != 'workflow_dispatch' ] || [ "$INCLUDE_IOS" != 'false' ] || [[ ! "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo '::error::font-writes requires a manual run, include_ios=false, and a full lowercase candidate SHA.'
+              exit 1
+            fi
+            echo "source_sha=$CANDIDATE_SHA" >> "$GITHUB_OUTPUT"
+            echo 'devices=[{"device":"pixel_5","set":"fonts"}]' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$MATRIX_SET" = 'lecture-android' ]; then
+            if [ "$GITHUB_EVENT_NAME" != 'workflow_dispatch' ] || [ "$INCLUDE_IOS" != 'false' ] || [[ ! "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo '::error::lecture-android requires a manual run, include_ios=false, and a full lowercase candidate SHA.'
+              exit 1
+            fi
+            echo "source_sha=$CANDIDATE_SHA" >> "$GITHUB_OUTPUT"
+            echo 'devices=[{"device":"pixel_5","set":"lecture"}]' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          case "$MATRIX_SET" in
+            quick|full) ;;
+            *) echo '::error::Unknown capture matrix set.'; exit 1 ;;
+          esac
+          echo "source_sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          if [ "$MATRIX_SET" = "full" ]; then
             # r367: pixel_fold retires from the full matrix — the 2026 runner
             # image's avdmanager dropped the device definition (run
             # 45903140875's leg: 'No device found matching --device
@@ -98,6 +150,8 @@ jobs:
 
   # ── the release APK, built once (throwaway keystore, 10.0.2.2 base) ──
   build-apk:
+    needs: plan
+    if: inputs.matrix_set != 'lecture-preflight'
     runs-on: ubuntu-24.04
     # r420-B2: 45 → 75 — run 49046803440 built AND uploaded the APK,
     # then died in the post-step Gradle-cache save at the 45m ceiling
@@ -108,6 +162,14 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.source_sha }}
+
+      - name: Confirm exact lecture candidate checkout
+        if: inputs.matrix_set == 'lecture-android'
+        env:
+          SOURCE_SHA: ${{ needs.plan.outputs.source_sha }}
+        run: test "$(git rev-parse HEAD)" = "$SOURCE_SHA" && test -z "$(git status --porcelain)"
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -159,7 +221,12 @@ jobs:
           ULARA_ANDROID_KEYSTORE_ALIAS: capture
           ULARA_ANDROID_KEYSTORE_PASSWORD: capture-keystore-pass
           ULARA_ANDROID_KEYSTORE_KEY_PASSWORD: capture-keystore-pass
+          CAPTURE_MATRIX_SET: ${{ inputs.matrix_set }}
         run: |
+          if [ "$CAPTURE_MATRIX_SET" = 'lecture-android' ] || [ "$CAPTURE_MATRIX_SET" = 'font-writes' ]; then
+            # This synthetic player run must not mint a real Expo push token.
+            export EXPO_PUBLIC_PUSH_PROJECT_ID=00000000-0000-0000-0000-000000000000
+          fi
           keytool -genkeypair -v \
             -keystore "$RUNNER_TEMP/capture.jks" \
             -alias capture -keyalg RSA -keysize 2048 -validity 10000 \
@@ -171,18 +238,36 @@ jobs:
           [ -f "$APK" ] || { echo "::error::release APK not found at $APK"; exit 1; }
           du -h "$APK"
 
+      - name: Bind the lecture APK to the exact candidate and verify test signature
+        if: inputs.matrix_set == 'lecture-android'
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ needs.plan.outputs.source_sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git diff --quiet HEAD --
+          OUT="$RUNNER_TEMP/lecture-apk"
+          mkdir -p "$OUT"
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "$OUT/app-release.apk"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$OUT/app-release.apk" > "$OUT/capture-signature.txt"
+          printf '%s\n' "$SOURCE_SHA" > "$OUT/source-sha.txt"
+          cd "$OUT"
+          sha256sum app-release.apk > SHA256SUMS.txt
+
       - name: Upload the capture APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ulara-capture-apk
-          path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
-          retention-days: 14
+          path: ${{ inputs.matrix_set == 'lecture-android' && format('{0}/lecture-apk', runner.temp) || 'apps/mobile/android/app/build/outputs/apk/release/app-release.apk' }}
+          # Acceptance APKs are only needed by this run's runtime job.
+          retention-days: ${{ inputs.matrix_set == 'lecture-android' && 1 || 14 }}
           if-no-files-found: error
 
   # ── android-capture: the device matrix, each leg with its own backend ─
   android-capture:
     name: Android capture (${{ matrix.device }})
     needs: [plan, build-apk]
+    if: inputs.matrix_set != 'lecture-android' && inputs.matrix_set != 'lecture-preflight' && inputs.matrix_set != 'font-writes'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
@@ -193,6 +278,8 @@ jobs:
       DATABASE_URL: postgresql://ulara@localhost:5433/ulara
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.source_sha }}
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -335,12 +422,212 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
+  # Cold first launches of the release APK, counting writes per boot font file.
+  font-writes:
+    name: Boot font writes (release APK)
+    needs: [plan, build-apk]
+    if: inputs.matrix_set == 'font-writes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the harness only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: apps/mobile/scripts/lecture-acceptance/android
+
+      - name: Download the capture APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ulara-capture-apk
+          path: apk
+
+      - name: Unblock KVM for the emulator
+        run: sudo chmod 666 /dev/kvm || true
+
+      - name: Emulator + cold launches
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save -memory 4096 -cores 2
+          emulator-boot-timeout: 720
+          script: bash apps/mobile/scripts/lecture-acceptance/android/font-writes.sh apk/app-release.apk font-writes-out
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: font-writes-evidence
+          path: font-writes-out/
+          retention-days: 14
+          if-no-files-found: warn
+
+  # Both modes bootstrap on the host. Only the exact isolated runtime enters the namespace.
+  lecture-runtime:
+    name: Isolated Android lecture runtime (${{ inputs.matrix_set }})
+    needs: [plan, build-apk]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' &&
+      (inputs.matrix_set == 'lecture-preflight' ||
+      (inputs.matrix_set == 'lecture-android' && needs.build-apk.result == 'success'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      SOURCE_SHA: ${{ needs.plan.outputs.source_sha }}
+    steps:
+      - name: Check out exact product for acceptance only
+        if: inputs.matrix_set == 'lecture-android'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.source_sha }}
+          persist-credentials: false
+
+      - name: Confirm exact clean product checkout
+        if: inputs.matrix_set == 'lecture-android'
+        run: test "$(git rev-parse HEAD)" = "$SOURCE_SHA" && test -z "$(git status --porcelain)"
+
+      - name: Check out the reviewed lecture harness only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: android-lecture-proof
+          persist-credentials: false
+          sparse-checkout: apps/mobile/scripts/lecture-acceptance/android
+
+      - name: Confirm the exact harness and preflight separation
+        shell: bash
+        env:
+          MATRIX_SET: ${{ inputs.matrix_set }}
+        run: |
+          test "$(git -C android-lecture-proof rev-parse HEAD)" = "$GITHUB_SHA"
+          if [ "$MATRIX_SET" = 'lecture-preflight' ]; then
+            test -z "$SOURCE_SHA"
+            test ! -d apps/mobile/app
+            test ! -d android-lecture-proof/apps/mobile/app
+          fi
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Bootstrap API-34 Pixel 5 without starting it
+        shell: bash
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          AVDMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          test -x "$SDKMANAGER" && test -x "$AVDMANAGER"
+          IMAGE='system-images;android-34;google_apis;x86_64'
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install 'platform-tools' 'emulator' "$IMAGE" 'platforms;android-34' 'build-tools;34.0.0'
+          test -c /dev/kvm
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod 660 /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+          AVD_HOME=$(mktemp -d "$RUNNER_TEMP/lecture-avd.XXXXXXXX")
+          export ANDROID_AVD_HOME="$AVD_HOME"
+          printf 'no\n' | "$AVDMANAGER" create avd --name lecture-runtime --device pixel_5 --package "$IMAGE"
+          printf 'ANDROID_AVD_HOME=%s\n' "$AVD_HOME" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: inputs.matrix_set == 'lecture-android'
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Bootstrap product dependencies without starting services
+        if: inputs.matrix_set == 'lecture-android'
+        shell: bash
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --prefix tools --no-audit --no-fund
+          test -x tools/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl
+
+      - name: Set up the supported PNG decoder runtime
+        if: inputs.matrix_set == 'lecture-android'
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12.16'
+
+      - name: Bootstrap pinned decoder and Maestro
+        if: inputs.matrix_set == 'lecture-android'
+        shell: bash
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: 1
+        run: |
+          python3 -m pip install --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes \
+            -r android-lecture-proof/apps/mobile/scripts/lecture-acceptance/android/requirements.txt
+          python3 -c 'import PIL; assert PIL.__version__ == "12.3.0"'
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          "$HOME/.maestro/bin/maestro" --version
+
+      - name: Download only this run's signed candidate APK
+        if: inputs.matrix_set == 'lecture-android'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ulara-capture-apk
+          path: apps/mobile/android/app/build/outputs/apk/release
+
+      - name: Verify exact product and transferred APK bytes
+        if: inputs.matrix_set == 'lecture-android'
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          cd apps/mobile/android/app/build/outputs/apk/release
+          test "$(cat source-sha.txt)" = "$SOURCE_SHA"
+          test -s capture-signature.txt
+          grep -Eq '^[a-f0-9]{64}  app-release\.apk$' SHA256SUMS.txt
+          test "$(wc -l < SHA256SUMS.txt)" -eq 1
+          sha256sum --strict --check SHA256SUMS.txt
+
+      - name: Credential-free infrastructure preflight (no product APK, DB or product)
+        if: inputs.matrix_set == 'lecture-preflight'
+        shell: bash
+        run: |
+          bash android-lecture-proof/apps/mobile/scripts/lecture-acceptance/android/run-loopback-only.sh preflight
+          {
+            echo '## Android infrastructure preflight (no product)'
+            echo '- Owned API-34 Pixel 5 booted in a loopback-only runtime.'
+            echo '- IPv4 and IPv6 egress blocked; guest reached both private loopback canaries.'
+            echo '- No ULARA or product APK, product checkout, database, login, release or artifact upload.'
+            echo '- A private debuggable bracket helper APK was built, installed and run on the disposable emulator.'
+            echo "- Harness SHA: $GITHUB_SHA"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Isolated Android lecture acceptance (pre-login gate required)
+        if: inputs.matrix_set == 'lecture-android'
+        shell: bash
+        env:
+          LECTURE_JOURNEY: ${{ inputs.journey || 'lecture' }}
+        run: bash android-lecture-proof/apps/mobile/scripts/lecture-acceptance/android/run-loopback-only.sh acceptance
+
+      - name: Require completed isolated Android lecture proof
+        if: always() && inputs.matrix_set == 'lecture-android'
+        run: |
+          test -s lecture-acceptance-evidence/network-namespace.json
+          test -s lecture-acceptance-evidence/network-prelogin.json
+          test -s lecture-acceptance-evidence/verified.json
+
+      - name: Upload focused Android lecture evidence
+        if: always() && inputs.matrix_set == 'lecture-android'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-lecture-acceptance
+          path: lecture-acceptance-evidence/
+          retention-days: 14
+          if-no-files-found: error
+
   # ── ios-capture: the simulator rig on macos-26 ───────────────────────
   ios-capture:
     name: iOS simulator capture
     # r383: off by default — the leg talks to the LIVE API; dispatch with
     # include_ios=true only when the owner opts in (see the input above).
-    if: ${{ inputs.include_ios == 'true' }}
+    if: ${{ inputs.include_ios == 'true' && inputs.matrix_set != 'lecture-android' && inputs.matrix_set != 'lecture-preflight' }}
     runs-on: macos-26
     timeout-minutes: 100
     env:
