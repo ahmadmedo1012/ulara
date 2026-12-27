@@ -20,6 +20,7 @@ describe('sidebar role code', () => {
     ['TEACHER', null, 'FAC'],
     ['TEACHER', 'DEPARTMENT_HEAD', 'DPT'],
     ['TEACHER', 'DEAN', 'DEA'],
+    ['TEACHER', 'ASSOCIATE_DEAN', 'DEA'],
     ['ADMIN', null, 'ADM'],
     ['QUALITY', null, 'QUA'],
     ['OWNER', null, 'OWN'],
