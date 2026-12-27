@@ -31,6 +31,7 @@ const mocks = vi.hoisted(() => ({
     },
   ],
   record: { mutate: vi.fn(), isPending: false, isError: false },
+  att: { data: [] as unknown[], isPending: false, isError: false, error: null as unknown, refetch: vi.fn() },
 }));
 
 vi.mock('../../src/hooks/useResources', () => ({
@@ -54,6 +55,7 @@ vi.mock('../../src/hooks/useResources', () => ({
     refetch: vi.fn(),
   }),
   useRecordAttendance: () => mocks.record,
+  useOfferingAttendance: () => mocks.att,
 }));
 
 import { AttendancePage } from '../../src/pages/teacher/TeacherPages';
@@ -77,6 +79,7 @@ const summaryValue = (label: string) => {
 
 beforeEach(() => {
   mocks.record = { mutate: vi.fn(), isPending: false, isError: false };
+  mocks.att = { data: [], isPending: false, isError: false, error: null, refetch: vi.fn() };
 });
 
 describe('r416 — attendance marks reset on the session switches (T-D3)', () => {
@@ -140,4 +143,48 @@ describe('r416 — attendance marks reset on the session switches (T-D3)', () =>
       expect(summaryValue('متأخّر')).toBe('0');
     });
   });
+});
+
+describe('a date that already has a saved session', () => {
+  const today = () => (screen.getByLabelText('تاريخ الجلسة') as HTMLInputElement).value;
+  const save = () => screen.getByRole('button', { name: /السجلّ$/ });
+  const session = (date: string) => ({
+    id: 'sess1',
+    date: `${date}T00:00:00.000Z`,
+    topic: 'الطبقة الثالثة',
+    records: [
+      { studentId: 's1', status: 'ABSENT', notes: 'بلا عذر' },
+      { studentId: 's2', status: 'LATE', notes: null },
+    ],
+  });
+
+  it('shows the saved marks and topic, and a save keeps them', () => {
+    const probe = renderPage();
+    const date = today();
+    probe.unmount();
+    mocks.att.data = [session(date)];
+    renderPage();
+    expect(summaryValue('غائب')).toBe('1');
+    expect(summaryValue('متأخّر')).toBe('1');
+    expect(screen.getByDisplayValue('الطبقة الثالثة')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'تحديث السجلّ' }));
+    expect(mocks.record.mutate).toHaveBeenCalledWith(expect.objectContaining({
+      topic: 'الطبقة الثالثة',
+      records: [
+        { studentId: 's1', status: 'ABSENT', notes: 'بلا عذر' },
+        { studentId: 's2', status: 'LATE', notes: undefined },
+      ],
+    }));
+  });
+
+  it.each([['loading', true, false], ['failed', false, true]])(
+    'cannot save while the saved sessions are %s',
+    (_, isPending, isError) => {
+      mocks.att = { ...mocks.att, isPending, isError, error: isError ? new Error('x') : null };
+      renderPage();
+      expect(save()).toBeDisabled();
+      fireEvent.click(save());
+      expect(mocks.record.mutate).not.toHaveBeenCalled();
+    },
+  );
 });

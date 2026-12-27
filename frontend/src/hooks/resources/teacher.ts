@@ -148,6 +148,31 @@ interface RecordAttendanceInput {
     notes?: string;
   }>;
 }
+export interface OfferingAttendanceSession {
+  id: string;
+  date: string; // UTC-midnight ISO, the day key
+  topic: string | null;
+  records: Array<{
+    studentId: string;
+    status: 'PRESENT' | 'LATE' | 'ABSENT' | 'EXCUSED';
+    notes?: string | null;
+  }>;
+}
+/** The saved sessions of an offering. The roll-call sheet must read them
+ *  before it may save: a save replaces the marks of that date. Never served
+ *  from an old cache, for the same reason. */
+export function useOfferingAttendance(offeringId: string | undefined) {
+  const inst = useInstitutionScope();
+  return useQuery({
+    queryKey: withInstitutionScope(['teacher', 'offering', offeringId, 'attendance'], inst),
+    enabled: !!offeringId,
+    staleTime: 0,
+    gcTime: 0,
+    queryFn: ({ signal }) =>
+      unwrap<OfferingAttendanceSession[]>(api.get(`/offerings/${offeringId}/attendance`, { signal })),
+  });
+}
+
 export function useRecordAttendance() {
   const qc = useQueryClient();
   return useMutation({
@@ -162,6 +187,7 @@ export function useRecordAttendance() {
     onSuccess: (_, vars) => {
       qc.invalidateQueries({ queryKey: ['teacher', 'offering', vars.offeringId, 'students'] });
       qc.invalidateQueries({ queryKey: ['teacher', 'offering', vars.offeringId, 'analytics'] });
+      qc.invalidateQueries({ queryKey: ['teacher', 'offering', vars.offeringId, 'attendance'] });
       qc.invalidateQueries({ queryKey: ['teacher', 'risks'] });
       qc.invalidateQueries({ queryKey: ['teacher', 'dashboard'] });
     },

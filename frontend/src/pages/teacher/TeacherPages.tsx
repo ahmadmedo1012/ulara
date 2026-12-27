@@ -27,6 +27,7 @@ import {
   useTeacherStudents,
   useOfferingAnalytics,
   useRecordAttendance,
+  useOfferingAttendance,
   useTeacherMaterials,
   useTeacherAssignments,
   usePendingSubmissions,
@@ -425,8 +426,24 @@ export function AttendancePage() {
   // between 00:00 and ~02:00 Libya time that is yesterday's date).
   const [date, setDate] = useState<string>(() => localDayKey(new Date()));
   const [dateError, setDateError] = useState<string | null>(null);
-  const [topic, setTopic] = useState<string>('');
+  /* The sheet shows the saved session of this (offering, date) with the
+   * teacher's edits on top. `topicEdit === null` means "not edited". */
+  const attQ = useOfferingAttendance(effectiveOfferingId || undefined);
+  const saved = date ? attQ.data?.find((s) => s.date.slice(0, 10) === date) : undefined;
+  const [topicEdit, setTopic] = useState<string | null>(null);
   const [statusByStudent, setStatusByStudent] = useState<Record<string, AttStatus>>({});
+  const topic = topicEdit ?? saved?.topic ?? '';
+  const savedByStudent = useMemo(
+    () => new Map(saved?.records.map((r) => [r.studentId, r])),
+    [saved],
+  );
+  const statusOf = useCallback(
+    (studentId: string): AttStatus =>
+      statusByStudent[studentId] ?? savedByStudent.get(studentId)?.status ?? 'PRESENT',
+    [statusByStudent, savedByStudent],
+  );
+  // Until the saved sessions are read, a save could erase one unseen.
+  const sheetUnread = !!effectiveOfferingId && (attQ.isPending || attQ.isError);
 
   const students = useMemo(() => stuQ.data ?? [], [stuQ.data]);
   const offering = offerings.find((o) => o.id === effectiveOfferingId) ?? null;
@@ -434,14 +451,14 @@ export function AttendancePage() {
   const counts = useMemo(() => {
     let p = 0, l = 0, a = 0, e = 0;
     for (const s of students) {
-      const st = statusByStudent[s.studentId] ?? 'PRESENT';
+      const st = statusOf(s.studentId);
       if (st === 'PRESENT') p++;
       else if (st === 'LATE') l++;
       else if (st === 'ABSENT') a++;
       else if (st === 'EXCUSED') e++;
     }
     return { p, l, a, e, total: students.length };
-  }, [students, statusByStudent]);
+  }, [students, statusOf]);
 
   /* 5-C3 (A9 P1-3): the offerings query was never gated — while it
      loaded (and when it failed) the select said «— لا توجد مقرّرات —»
@@ -484,10 +501,10 @@ export function AttendancePage() {
     && savedRollCall.date.slice(0, 10) === date
     && savedRollCall.topic === (topic || undefined)
     && savedStatuses.size === students.length
-    && students.every(({ studentId }) => savedStatuses.get(studentId) === (statusByStudent[studentId] ?? 'PRESENT'));
+    && students.every(({ studentId }) => savedStatuses.get(studentId) === statusOf(studentId));
 
   const onSave = () => {
-    if (!effectiveOfferingId || students.length === 0) return;
+    if (!effectiveOfferingId || students.length === 0 || sheetUnread) return;
     // 15-h P1-6: a cleared <input type="date"> yields '' — new Date('')
     // is an Invalid Date whose toISOString() would throw inside this
     // handler (the save silently did nothing). Block with an inline
@@ -503,7 +520,8 @@ export function AttendancePage() {
       topic: topic || undefined,
       records: students.map((s) => ({
         studentId: s.studentId,
-        status: statusByStudent[s.studentId] ?? 'PRESENT',
+        status: statusOf(s.studentId),
+        notes: savedByStudent.get(s.studentId)?.notes ?? undefined,
       })),
     });
   };
@@ -526,9 +544,9 @@ export function AttendancePage() {
              * speak; the hr-cta ember ring stays). */
             className="btn primary"
             onClick={onSave}
-            disabled={!effectiveOfferingId || students.length === 0 || record.isPending}
+            disabled={!effectiveOfferingId || students.length === 0 || record.isPending || sheetUnread}
           >
-            {record.isPending ? 'جارٍ الحفظ…' : 'حفظ السجلّ'}
+            {record.isPending ? 'جارٍ الحفظ…' : saved ? 'تحديث السجلّ' : 'حفظ السجلّ'}
           </button>
         }
       />
@@ -554,6 +572,7 @@ export function AttendancePage() {
               onChange={(e) => {
                 setOfferingId(e.target.value);
                 setStatusByStudent({});
+                setTopic(null);
               }}
             >
               {offerings.length === 0 && <option value="">— لا توجد مقرّرات —</option>}
@@ -588,6 +607,7 @@ export function AttendancePage() {
                 /* r416: same per-session contract as the offering switch —
                    marks belong to (offering, date). */
                 setStatusByStudent({});
+                setTopic(null);
               }}
             />
           </FormField>
@@ -600,6 +620,14 @@ export function AttendancePage() {
             <Icon icon={AlertTriangle} size={16} />
             <span className="flex-1">{dateError}</span>
           </div>
+        )}
+        {attQ.isError && (
+          <ErrorState error={attQ.error} onRetry={() => void attQ.refetch()} />
+        )}
+        {saved && (
+          <p className="hr-note" role="status">
+            لهذا التاريخ سجلّ محفوظ، والعلامات المعروضة منه. الحفظ يحدّثه.
+          </p>
         )}
       </SheetSection>
 
@@ -645,7 +673,7 @@ export function AttendancePage() {
                 </span>
               </div>
               {students.map((s) => {
-                const status = statusByStudent[s.studentId] ?? 'PRESENT';
+                const status = statusOf(s.studentId);
                 return (
                   <div key={s.studentId} className="list-row tpg-att-row">
                     <UserAvatar

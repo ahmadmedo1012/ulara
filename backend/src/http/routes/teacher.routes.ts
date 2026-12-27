@@ -549,14 +549,22 @@ router.post(
           update: { topic: topic ?? null },
           create: { offeringId, date, topic: topic ?? null },
         });
-        // Replace records for this session
-        await tx.attendanceRecord.deleteMany({ where: { sessionId: s.id } });
+        // Replace only the submitted students' records: a student no longer on
+        // the roster keeps their history. A record sent without `notes`
+        // keeps the saved note (the roll-call sheets have no notes field).
+        const replaced = { sessionId: s.id, studentId: { in: studentIds } };
+        const before = await tx.attendanceRecord.findMany({
+          where: replaced,
+          select: { studentId: true, notes: true },
+        });
+        const noteOf = new Map(before.map((r) => [r.studentId, r.notes]));
+        await tx.attendanceRecord.deleteMany({ where: replaced });
         await tx.attendanceRecord.createMany({
           data: records.map((r) => ({
             sessionId: s.id,
             studentId: r.studentId,
             status: r.status,
-            notes: r.notes ?? null,
+            notes: r.notes ?? noteOf.get(r.studentId) ?? null,
           })),
         });
         return s;
