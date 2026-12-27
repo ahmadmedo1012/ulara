@@ -360,4 +360,16 @@ describe('CourseDetailPage — الحضور ledger (student-experience pass)', (
     expect(alert.textContent).toContain('تحميل سجلّ الحضور');
     expect(within(alert).getByRole('button', { name: 'إعادة المحاولة' })).toBeInTheDocument();
   });
+
+  it('counts a session without the caller’s record as absence', () => {
+    mocks.offering = baseOffering();
+    mocks.attendance = [
+      session('s1', '2026-03-13T00:00:00.000Z', 'أ', 'PRESENT'),
+      session('s2', '2026-03-10T00:00:00.000Z', 'ب', null),
+    ];
+    renderCourse();
+    const summary = screen.getByRole('group', { name: 'ملخص حضورك في هذا المقرر' });
+    expect(summary).toHaveTextContent('50٪');
+    expect(summary).toHaveTextContent('غير مسجَّل');
+  });
 });

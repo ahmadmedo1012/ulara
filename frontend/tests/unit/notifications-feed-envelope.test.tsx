@@ -29,6 +29,7 @@ import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AlertsPage } from '../../src/pages/student/MorePages';
+import { ROUTES } from '../../src/lib/routes';
 import { NOTIFICATIONS_FEED_LIMIT } from '../../src/hooks/resources/notifications';
 
 /** The backend's wire shape for GET /notifications (me.routes.ts +
@@ -88,7 +89,7 @@ function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[ROUTES.studentAlerts]}>
         <AlertsPage />
       </MemoryRouter>
     </QueryClientProvider>,

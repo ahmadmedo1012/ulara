@@ -398,11 +398,11 @@ export default function CourseDetailPage() {
   ];
 
   /* الحضور — the roll-call summary from the caller's own records: the
-   * SAME canonical ratio the dashboard's «انتظام الدراسة» KPI rides
-   * (backend lib/risk.ts attendancePctFromStatusCounts:
-   * (PRESENT + 0.5·LATE) / (PRESENT + LATE + ABSENT) — EXCUSED
-   * deliberately excluded from the denominator). No sessions ⇒ null ⇒
-   * the honest «—», never a fabricated 100%. */
+   * teacher roster's ratio (backend lib/risk.ts attendancePct):
+   * (PRESENT + 0.5·LATE) / (sessions − EXCUSED). A session with no record
+   * for this student counts as absence (STATE.md attendance rule). The
+   * dashboard KPI still counts marked sessions only. Nothing countable ⇒
+   * «—», never a fabricated 100%. */
   const attendanceSessions: MyAttendanceSession[] = attendance.data ?? [];
   const attendanceCounts = { present: 0, late: 0, absent: 0, excused: 0 };
   for (const s of attendanceSessions) {
@@ -413,7 +413,8 @@ export default function CourseDetailPage() {
       else if (r.status === 'EXCUSED') attendanceCounts.excused += 1;
     }
   }
-  const attendanceDenominator = attendanceCounts.present + attendanceCounts.late + attendanceCounts.absent;
+  const attendanceUnmarked = attendanceSessions.filter((s) => s.records.length === 0).length;
+  const attendanceDenominator = attendanceSessions.length - attendanceCounts.excused;
   const attendancePct = attendanceDenominator === 0
     ? null
     : Math.round(((attendanceCounts.present + 0.5 * attendanceCounts.late) / attendanceDenominator) * 100);
@@ -827,6 +828,9 @@ export default function CourseDetailPage() {
               {attendanceCounts.absent > 0 && (
                 <span className="sg-flag" data-tone="danger"><span>{ATTENDANCE_LABELS.ABSENT} <bdi className="font-mono">{formatInt(attendanceCounts.absent)}</bdi></span></span>
               )}
+              {attendanceUnmarked > 0 && (
+                <span className="sg-flag" data-tone="danger"><span>غير مسجَّل (يُحتسب غيابًا) <bdi className="font-mono">{formatInt(attendanceUnmarked)}</bdi></span></span>
+              )}
               {attendanceCounts.excused > 0 && (
                 <span className="sg-flag" data-tone="quiet"><span>{ATTENDANCE_LABELS.EXCUSED} <bdi className="font-mono">{formatInt(attendanceCounts.excused)}</bdi></span></span>
               )}
@@ -844,8 +848,8 @@ export default function CourseDetailPage() {
                     <div className="list-row-body">
                       <div className="list-row-title">{s.topic?.trim() ? s.topic : 'جلسة حضور'}</div>
                       <div className="list-row-sub">
-                        {WEEKDAY_NAMES_AR[new Date(s.date).getDay()] ?? null}
-                        {own?.notes ? <> · {own.notes}</> : null}
+                        {WEEKDAY_NAMES_AR[new Date(s.date).getUTCDay()] ?? null}
+                        {own?.notes && (status === 'PRESENT' || !own.notes.includes('تلقائي')) ? <> · {own.notes}</> : null}
                       </div>
                     </div>
                     {status && (

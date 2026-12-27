@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ROUTES } from '../../lib/routes';
 import {
   Medal, Activity,
   Headset,
@@ -601,6 +602,77 @@ const ANNOUNCEMENT_SCOPE_LABEL: Record<AnnouncementRow['scope'], string> = {
   OFFERING: 'المقرّر',
 };
 
+function StudentAnnouncements() {
+  const announcements = useAnnouncements();
+  return (
+      <section aria-label="إعلانات الجامعة">
+      <SheetSection
+        title="إعلانات الجامعة"
+        pad="none"
+        aside={!announcements.isPending && !announcements.isError && (announcements.data?.length ?? 0) > 0 ? (
+          <BarCount
+            n={announcements.data?.length ?? 0}
+            srLabel={countAr(announcements.data?.length ?? 0, ['إعلان واحد', 'إعلانان', 'إعلانات', 'إعلاناً'])}
+          />
+        ) : undefined}
+      >
+        {announcements.isPending ? (
+          /* shape-matched skeleton: announcement rows (well + title + sub) */
+          <div className="np-list" aria-busy="true">
+            {[0, 1, 2].map((i) => (
+              <div className="np-row np-skel" key={i} aria-hidden>
+                <Skeleton width={36} height={36} rounded="var(--r-md)" />
+                <div className="np-body flex-col gap-2">
+                  <Skeleton width="46%" height={13} />
+                  <Skeleton width="72%" height={11} />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : announcements.isError ? (
+          <div className="sg-pad-in">
+            <div className="ledger-row ledger-row-flat" role="alert">
+              <span className="ledger-lead"><b>الإعلانات</b></span>
+              <span className="ledger-what">
+                تعذَّر تحميل إعلانات الجامعة.{' '}
+                <button type="button" className="btn ghost sm" onClick={() => announcements.refetch()}>إعادة المحاولة</button>
+              </span>
+            </div>
+          </div>
+        ) : (announcements.data?.length ?? 0) === 0 ? (
+          <div className="sg-pad-in">
+            <SheetEmpty
+              code="NO-DATA"
+              title="لا إعلانات منشورة الآن"
+              desc="ستظهر إعلانات الجامعة والكليّة هنا فور نشرها."
+            />
+          </div>
+        ) : (
+          <div className="sg-pad-in flex-col gap-2">
+            {announcements.data!.map((a) => (
+              <div key={a.id} className="list-row">
+                <Icon icon={Megaphone} size={16} className="text-muted" />
+                <div className="list-row-body">
+                  <div className="list-row-title">
+                    {a.title}
+                    {a.pinned && (
+                      <span className="sg-flag" data-tone="signal" style={{ marginInlineStart: 'var(--sp-2)' }}>مُثبّت</span>
+                    )}
+                  </div>
+                  {a.body && <div className="list-row-sub">{a.body}</div>}
+                  <div className="list-row-sub">
+                    {a.author.firstName} {a.author.lastName} · {ANNOUNCEMENT_SCOPE_LABEL[a.scope]} · {timeAgoAr(a.publishedAt)}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </SheetSection>
+      </section>
+  );
+}
+
 export function AlertsPage() {
   const feed = useNotificationsFeed();
   const markRead = useMarkNotifRead();
@@ -632,8 +704,8 @@ export function AlertsPage() {
       loadingOlder.current = false;
     }
   };
-  // The university's notices also appear here, not only in the community tab.
-  const announcements = useAnnouncements();
+  // This page serves every role's bell; the announcements are for students.
+  const isStudent = useLocation().pathname === ROUTES.studentAlerts;
 
   const items = feed.data?.pages.flatMap((p) => p.data) ?? [];
   /* Server truth: the unread badge reads the LAST page's meta.unread —
@@ -662,7 +734,7 @@ export function AlertsPage() {
       <PatternPageHeader
         eyebrow="طلاب الجامعة"
         title="الإشعارات"
-        description="آخر التحديثات والتذكيرات الأكاديمية، وإعلانات الجامعة والكليّة."
+        description={isStudent ? 'آخر التحديثات والتذكيرات الأكاديمية، وإعلانات الجامعة والكليّة.' : 'آخر التحديثات والتذكيرات الأكاديمية.'}
         actions={
           <div className="flex items-center gap-2 flex-wrap">
             {unreadCount > 0 ? (
@@ -877,78 +949,7 @@ export function AlertsPage() {
         </SheetSection>
       </section>
 
-      {/* إعلانات الجامعة — the institutional announcement feed (real
-          /announcements/feed — institution-scoped, pinned-first, the
-          server's own order). The rows ride the canonical .list-row
-          grammar (the course page's materials register), the pinned
-          state rides the ONE signal tone, the audience word comes from
-          ANNOUNCEMENT_SCOPE_LABEL, and the pending/error/empty mirrors
-          keep the sheet's honest register. */}
-      <section aria-label="إعلانات الجامعة">
-      <SheetSection
-        title="إعلانات الجامعة"
-        pad="none"
-        aside={!announcements.isPending && !announcements.isError && (announcements.data?.length ?? 0) > 0 ? (
-          <BarCount
-            n={announcements.data?.length ?? 0}
-            srLabel={countAr(announcements.data?.length ?? 0, ['إعلان واحد', 'إعلانان', 'إعلانات', 'إعلاناً'])}
-          />
-        ) : undefined}
-      >
-        {announcements.isPending ? (
-          /* shape-matched skeleton: announcement rows (well + title + sub) */
-          <div className="np-list" aria-busy="true">
-            {[0, 1, 2].map((i) => (
-              <div className="np-row np-skel" key={i} aria-hidden>
-                <Skeleton width={36} height={36} rounded="var(--r-md)" />
-                <div className="np-body flex-col gap-2">
-                  <Skeleton width="46%" height={13} />
-                  <Skeleton width="72%" height={11} />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : announcements.isError ? (
-          <div className="sg-pad-in">
-            <div className="ledger-row ledger-row-flat" role="alert">
-              <span className="ledger-lead"><b>الإعلانات</b></span>
-              <span className="ledger-what">
-                تعذَّر تحميل إعلانات الجامعة.{' '}
-                <button type="button" className="btn ghost sm" onClick={() => announcements.refetch()}>إعادة المحاولة</button>
-              </span>
-            </div>
-          </div>
-        ) : (announcements.data?.length ?? 0) === 0 ? (
-          <div className="sg-pad-in">
-            <SheetEmpty
-              code="NO-DATA"
-              title="لا إعلانات منشورة الآن"
-              desc="ستظهر إعلانات الجامعة والكليّة هنا فور نشرها."
-            />
-          </div>
-        ) : (
-          <div className="sg-pad-in flex-col gap-2">
-            {announcements.data!.map((a) => (
-              <div key={a.id} className="list-row">
-                <Icon icon={Megaphone} size={16} className="text-muted" />
-                <div className="list-row-body">
-                  <div className="list-row-title">
-                    {a.title}
-                    {a.pinned && (
-                      <span className="sg-flag" data-tone="signal" style={{ marginInlineStart: 'var(--sp-2)' }}>مُثبّت</span>
-                    )}
-                  </div>
-                  {a.body && <div className="list-row-sub">{a.body}</div>}
-                  <div className="list-row-sub">
-                    {a.author.firstName} {a.author.lastName} · {ANNOUNCEMENT_SCOPE_LABEL[a.scope]} · {timeAgoAr(a.publishedAt)}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </SheetSection>
-      </section>
+      {isStudent && <StudentAnnouncements />}
     </PageFrame>
     </div>
   );
