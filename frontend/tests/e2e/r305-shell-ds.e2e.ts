@@ -328,13 +328,23 @@ test.describe('المسار النشط واستعادة التمرير', () => {
       return target;
     });
     expect(y, 'لوحة الطالب تتسع لتمرير معنوي').toBeGreaterThan(250);
-    // r377 deterministic: wait until the live scrollTop is readable at y
-    // (do not rely on a scroll event having fired in 150ms). The hook now
-    // persists live node.scrollTop on navigate-away, so reaching y here
-    // guarantees the stored POP value will equal y — no timing window.
+    // The sections revealed by this scroll rise 6px into place, and the
+    // scroller can follow by a few px (600 read as 606 in CI). The hook stores
+    // the live scrollTop on navigate-away, so wait until it holds still and
+    // expect Back to restore that value.
+    let left = -1;
     await expect
-      .poll(() => page.evaluate(() => document.querySelector<HTMLElement>('.content')?.scrollTop ?? -1), { timeout: 10_000 })
-      .toBe(y);
+      .poll(async () => {
+        const [first, second] = await page.evaluate(async () => {
+          const el = document.querySelector<HTMLElement>('.content')!;
+          const before = el.scrollTop;
+          await new Promise((resolve) => setTimeout(resolve, 300));
+          return [before, el.scrollTop];
+        });
+        left = second!;
+        return first === second && Math.abs(left - y) <= 10;
+      }, { timeout: 10_000 })
+      .toBe(true);
 
     // Mark the one resolved dashboard heading. After Back the old DOM can still
     // be shown (scrollTop 600) before the destination commits, so the restore
@@ -392,10 +402,10 @@ test.describe('المسار النشط واستعادة التمرير', () => {
           canHold: !!el && el.scrollHeight - el.clientHeight >= target,
           inBand: top >= target - 60 && top <= target + 60,
         };
-      }, y), { timeout: 20_000 })
+      }, left), { timeout: 20_000 })
       .toEqual({ committed: true, canHold: true, inBand: true });
     const restored = await page.evaluate(() => document.querySelector<HTMLElement>('.content')?.scrollTop ?? -1);
-    expect(Math.abs(restored - y), `التمرير استُعيد (${restored} ≈ ${y})`).toBeLessThanOrEqual(60);
+    expect(Math.abs(restored - left), `التمرير استُعيد (${restored} ≈ ${left})`).toBeLessThanOrEqual(60);
   });
 });
 
