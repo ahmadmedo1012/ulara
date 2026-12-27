@@ -28,7 +28,7 @@ for (const width of [390, 1440]) {
         await expect(attendance.locator('.sg-kpi-value')).toHaveText(measured ? '0٪' : '—', { timeout: 5000 });
         await expect(papers.locator('.sg-kpi-value')).toHaveText(measured ? '0٪' : '—');
         await expect(papers).toContainText(measured ? '0 من 4' : noPapers);
-        await expect(attendance).toContainText(measured ? '5 سجلات' : noAttendance);
+        await expect(attendance).toContainText(measured ? '5 حالات حضور' : noAttendance);
         if (!measured) await expect(attendance.locator('.sg-kpi-delta')).not.toHaveAttribute('data-tone', 'danger');
         await papers.scrollIntoViewIfNeeded();
         await page.screenshot({ path: testInfo.outputPath(`quality-dashboard-kpis-${width}-${measured}.png`) });
@@ -58,7 +58,7 @@ for (const width of [390, 1440]) {
         const attendance = page.getByRole('link', { name: /معدل الحضور/ });
         await expect(attendance).toHaveAttribute('href', '/quality/courses?metric=attendance');
         await expect(attendance.locator('.sg-kpi-value')).toHaveText(measured ? '0٪' : '—', { timeout: 5000 });
-        await expect(attendance).toContainText(measured ? '5 سجلات' : noAttendance);
+        await expect(attendance).toContainText(measured ? '5 حالات حضور' : noAttendance);
         if (!measured) await expect(attendance.locator('.sg-kpi-delta')).not.toHaveAttribute('data-tone', 'danger');
         await expect(page.getByRole('link', { name: /نسبة مدة الفيديو المُشاهَدة/ })).toHaveAttribute('href', '/quality/courses?metric=completion');
         await attendance.scrollIntoViewIfNeeded();
