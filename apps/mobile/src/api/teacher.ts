@@ -41,6 +41,10 @@ export const teacherApi = {
   students: (offeringId: string) => get<RosterStudent[]>(`/teacher/offerings/${offeringId}/students`),
   analytics: (offeringId: string) => get<Record<string, unknown>>(`/teacher/offerings/${offeringId}/analytics`),
   risks: () => get<(RosterStudent & { courseName?: string })[]>("/teacher/risks"),
+  attendanceSessions: (offeringId: string) =>
+    get<{ date: string; topic: string | null; records: { studentId: string; status: "PRESENT" | "LATE" | "ABSENT" | "EXCUSED"; notes?: string | null }[] }[]>(
+      `/offerings/${offeringId}/attendance`,
+    ),
   attendance: (offeringId: string, payload: { date: string; topic?: string; records: { studentId: string; status: "PRESENT" | "LATE" | "ABSENT" | "EXCUSED"; notes?: string }[] }) =>
     post<unknown>(`/teacher/offerings/${offeringId}/attendance`, payload),
   grades: (offeringId: string) => get<unknown[]>(`/offerings/${offeringId}/grades`),

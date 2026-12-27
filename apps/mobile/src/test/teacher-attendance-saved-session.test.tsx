@@ -1,0 +1,60 @@
+/** The roll call starts from the saved session and cannot save before reading it. */
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { teacherApi } from "@/api/teacher";
+import { toast } from "@/components/ui/toast";
+import Attendance from "../../app/teacher/attendance";
+
+jest.mock("@/hooks/useInstitutionScope", () => ({ useInstitutionScope: () => null }));
+
+const offering = { id: "off1", term: "2026-FALL", course: { id: "c1", name: "شبكات", code: "CS301" } };
+const student = { studentId: "s1", name: "آمنة العبيدي", universityId: "2026001" };
+
+afterEach(() => {
+  toast.hideAll();
+  jest.restoreAllMocks();
+});
+
+async function open() {
+  jest.spyOn(teacherApi, "offerings").mockResolvedValue([offering] as never);
+  jest.spyOn(teacherApi, "students").mockResolvedValue([student] as never);
+  const save = jest.spyOn(teacherApi, "attendance").mockResolvedValue({});
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const ui = await render(
+    <QueryClientProvider client={client}>
+      <SafeAreaProvider><Attendance /></SafeAreaProvider>
+    </QueryClientProvider>,
+  );
+  return { ui, save, close: async () => { await ui.unmount(); client.clear(); } };
+}
+
+it("shows the saved marks and sends them back with their notes", async () => {
+  const today = new Date();
+  const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  jest.spyOn(teacherApi, "attendanceSessions").mockResolvedValue([
+    { date: `${day}T00:00:00.000Z`, topic: "الطبقة الثالثة", records: [{ studentId: "s1", status: "ABSENT", notes: "بلا عذر" }] },
+  ]);
+  const { ui, save, close } = await open();
+  try {
+    await fireEvent.press(await ui.findByRole("button", { name: "تحديث السجلّ" }));
+    await waitFor(() => expect(save).toHaveBeenCalledWith("off1", expect.objectContaining({
+      topic: "الطبقة الثالثة",
+      records: [{ studentId: "s1", status: "ABSENT", notes: "بلا عذر" }],
+    })));
+  } finally {
+    await close();
+  }
+});
+
+it("does not save while the saved sessions cannot be read", async () => {
+  jest.spyOn(teacherApi, "attendanceSessions").mockRejectedValue(new Error("offline"));
+  const { ui, save, close } = await open();
+  try {
+    await ui.findByText("آمنة العبيدي");
+    await fireEvent.press(ui.getByRole("button", { name: "حفظ السجلّ" }));
+    expect(save).not.toHaveBeenCalled();
+  } finally {
+    await close();
+  }
+});
