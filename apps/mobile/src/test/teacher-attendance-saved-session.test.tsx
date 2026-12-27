@@ -58,3 +58,17 @@ it("does not save while the saved sessions cannot be read", async () => {
     await close();
   }
 });
+
+it.each(["2026-12", "2026-02-30", "2026-12-5"])("does not save the unmatched date %s", async (typed) => {
+  jest.spyOn(teacherApi, "attendanceSessions").mockResolvedValue([]);
+  const { ui, save, close } = await open();
+  try {
+    await ui.findByText("آمنة العبيدي");
+    await fireEvent.changeText(ui.getByDisplayValue(/^\d{4}-\d{2}-\d{2}$/), typed);
+    await fireEvent.press(ui.getByRole("button", { name: "حفظ السجلّ" }));
+    await ui.findByText("اكتب التاريخ بصيغة YYYY-MM-DD.");
+    expect(save).not.toHaveBeenCalled();
+  } finally {
+    await close();
+  }
+});
