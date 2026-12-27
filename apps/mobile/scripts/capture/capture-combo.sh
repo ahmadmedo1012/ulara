@@ -47,6 +47,13 @@ for ROLE in $(echo "$ROLES" | tr ',' ' '); do
   # login — require a successful LoginEvent row for this email on the leg's
   # own seeded backend before the deeplink sweep (and its shots) can run.
   NODE_PATH=tools/node_modules node apps/mobile/scripts/capture/verify-login.js "$EMAIL" || exit 1
+  # evidence only: landscape shots have come out portrait and the cause is
+  # not known — record what the device itself reports after the login journey
+  { echo "requested=$ORIENT"
+    echo "user_rotation=$(adb shell settings get system user_rotation)"
+    echo "accelerometer_rotation=$(adb shell settings get system accelerometer_rotation)"
+    adb shell dumpsys window displays | grep -E "cur=|mRotation|mCurrentRotation|mUserRotation|[Oo]rientation" | head -40
+  } > "shots/rotation-$TAG-$ROLE.txt" 2>&1 || true
   bash apps/mobile/scripts/capture/capture-deeplinks.sh "$ROLE" "$TAG" || true
 done
 echo "capture-combo $TAG done"
