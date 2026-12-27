@@ -188,3 +188,22 @@ describe('a date that already has a saved session', () => {
     },
   );
 });
+
+describe('clearing a saved topic', () => {
+  it('sends "" and still confirms the save', () => {
+    const probe = renderPage();
+    const day = (screen.getByLabelText('تاريخ الجلسة') as HTMLInputElement).value;
+    probe.unmount();
+    mocks.att.data = [{ id: 'x', date: `${day}T00:00:00.000Z`, topic: 'قديم', records: [] }];
+    renderPage();
+    fireEvent.change(screen.getByDisplayValue('قديم'), { target: { value: '' } });
+    const mutate = mocks.record.mutate as ReturnType<typeof vi.fn>;
+    mutate.mockImplementation((variables: unknown) => {
+      Object.assign(mocks.record, { isSuccess: true, variables });
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'تحديث السجلّ' }));
+    expect(mutate.mock.calls.at(-1)![0]).toMatchObject({ topic: '' });
+    fireEvent.click(screen.getAllByRole('button', { name: /حاضر/ })[0]!);
+    expect(screen.getByText('تمّ حفظ سجلّ الحضور لهذا التاريخ.')).toBeInTheDocument();
+  });
+});

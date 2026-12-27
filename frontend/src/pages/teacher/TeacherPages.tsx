@@ -499,7 +499,7 @@ export function AttendancePage() {
   const savedCurrentRollCall = savedRollCall !== undefined
     && savedRollCall.offeringId === effectiveOfferingId
     && savedRollCall.date.slice(0, 10) === date
-    && savedRollCall.topic === (topic || undefined)
+    && (savedRollCall.topic || undefined) === (topic || undefined)
     && savedStatuses.size === students.length
     && students.every(({ studentId }) => savedStatuses.get(studentId) === statusOf(studentId));
 
