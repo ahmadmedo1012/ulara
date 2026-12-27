@@ -41,6 +41,18 @@ describe('roll call opening course', () => {
     expect(openAt(at)).toBe(id);
   });
 
+  it.each([
+    ['gives a shared start time to the newer course', 'ربيع 2026'],
+    ['ignores an earlier term\'s weekly slot', 'خريف 2025'],
+  ])('%s', (_, term) => {
+    offerings.push({ ...offering('offOld', 'مقرّر أقدم', [{ dayOfWeek: 1, startTime: '12:00' }]), term });
+    try {
+      expect(openAt('2026-03-09T12:30:00')).toBe('offC');
+    } finally {
+      offerings.pop();
+    }
+  });
+
   it('honours ?offering= and ignores an unknown one', () => {
     expect(openAt('2026-03-09T09:00:00', '/teacher/attendance?offering=offA')).toBe('offA');
   });

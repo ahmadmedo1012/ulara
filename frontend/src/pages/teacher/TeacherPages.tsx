@@ -415,17 +415,21 @@ function RosterSortControl({ sort, onCycle }: {
 }
 
 /** Which course a roll call opens on: today's lecture that started last, or
- *  the first one still to come; with no lecture today, the first course. */
+ *  the first one still to come; with no lecture today, the first course. The
+ *  list is newest first: only its first term is considered (an earlier term
+ *  keeps its weekly slots), and a shared start time goes to the newer course. */
 function rollCallOffering(
-  offerings: ReadonlyArray<{ id: string; schedule?: ReadonlyArray<{ dayOfWeek: number; startTime: string }> }>,
+  offerings: ReadonlyArray<{ id: string; term: string; schedule?: ReadonlyArray<{ dayOfWeek: number; startTime: string }> }>,
   now: Date,
 ): string {
   const today = tripoliWeekday(now);
   const clock = tripoliTime(now);
   const slots = offerings
+    .filter((o) => o.term === offerings[0]?.term)
     .flatMap((o) => (o.schedule ?? []).filter((s) => s.dayOfWeek === today).map((s) => ({ id: o.id, start: s.startTime })))
     .sort((a, b) => a.start.localeCompare(b.start));
-  return (slots.filter((s) => s.start <= clock).pop() ?? slots[0])?.id ?? offerings[0]?.id ?? '';
+  const latest = slots.filter((s) => s.start <= clock).pop()?.start;
+  return (slots.find((s) => s.start === latest) ?? slots[0])?.id ?? offerings[0]?.id ?? '';
 }
 
 export function AttendancePage() {
