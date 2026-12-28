@@ -39,6 +39,7 @@ import { PageFrame, PageHeader as PatternPageHeader, RowList, RowItem, StatLine 
  * SectionBar seats (the roster exemplar's recomposition); ResultsPage's
  * summary StatLine keeps its test-pinned deep-band seat. */
 import { SheetSection, KpiBand, DataSheet, SheetEmpty, type DataSheetColumn } from '../../components/patterns';
+import { MyCertificates } from '../../components/student/MyCertificates';
 /* r369 slice 03 — the 20-level ladder: the landing's generated badge
  * rule (same geometry, extracted) driven by the REAL training level —
  * never a mock ladder. */
@@ -1370,6 +1371,8 @@ export function ResultsPage() {
           </div>
         )}
       </SheetSection>
+
+      <MyCertificates />
 
       {/* r164-e (assessment loop) — the timeline's middle step. Submitted
           work that has not been graded yet had NO student surface at all:

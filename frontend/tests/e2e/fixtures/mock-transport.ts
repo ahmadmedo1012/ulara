@@ -232,6 +232,7 @@ export function standardRoutes(): MockRouteDef[] {
     ]) },
 
     { method: 'GET', path: '/me/dashboard', json: ok(STUDENT_DASHBOARD) },
+    { method: 'GET', path: '/me/attendance-certificates', json: ok([]) },
     { method: 'GET', path: '/me/resume', json: ok(RESUME) },
     { method: 'GET', path: '/me/profile', json: ok(MY_PROFILE) },
     { method: 'PUT', path: '/me/theme', json: ok({ ok: true }) },

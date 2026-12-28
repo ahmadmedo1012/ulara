@@ -126,6 +126,13 @@ describe('independent training provider', () => {
     const checked = await call('verify', 200, 'GET', `/certificates/verify/${certificate.code}`);
     expect(checked).toMatchObject({ status: 'VALID', holderName: 'آمنة الليبي', institutionName: 'مركز المسار للتدريب', courseName: 'السلامة المهنية' });
 
+    const held = await call('trainee certificates', 200, 'GET', '/me/attendance-certificates', trainee);
+    expect(held).toEqual([expect.objectContaining({ code: certificate.code, courseName: 'السلامة المهنية', revokedAt: null })]);
+    // The page that lists them loads for someone with no faculty or student profile.
+    await call('trainee results page', 200, 'GET', '/me/results', trainee);
+    const other = await firstSignIn(admin, salem.userId, 'salem@example.ly');
+    expect(await call('classmate sees none', 200, 'GET', '/me/attendance-certificates', other)).toEqual([]);
+
     // The provider's own screens cope with a course that has no department.
     for (const own of ['/admin/courses', '/admin/users', '/offerings/runs?courseId=' + course.id]) {
       await call(`admin reads ${own}`, 200, 'GET', own, admin);

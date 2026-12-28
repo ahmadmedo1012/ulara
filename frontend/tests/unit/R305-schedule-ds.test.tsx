@@ -50,6 +50,8 @@ const read = (p: string) => readFileSync(resolve(here, '../..', p), 'utf8');
 
 /* jsdom has no canvas — stub the chart component (QualityDashboard /
  * ResultsPage-timeline pattern). */
+// Reads through its own query (covered in my-certificates.test.tsx).
+vi.mock('../../src/components/student/MyCertificates', () => ({ MyCertificates: () => null }));
 vi.mock('react-chartjs-2', () => ({
   Bar: () => <div data-testid="chart-bar" />,
   Radar: () => <div data-testid="chart-radar" />,

@@ -12,6 +12,20 @@ import { resolveCallerInstitutionScope } from '../../lib/profile-scoping.js';
 const router = Router();
 router.use(authMiddleware);
 
+/** The caller's own certificates of attendance, revoked ones included. */
+router.get('/me/attendance-certificates', async (req, res, next) => {
+  try {
+    const data = await prisma.runCertificate.findMany({
+      where: { studentId: req.user!.id },
+      orderBy: [{ issuedAt: 'desc' }, { id: 'desc' }],
+      // ponytail: one page; paginate when someone holds more than 100.
+      take: 100,
+      select: { id: true, code: true, courseName: true, institutionName: true, issuedAt: true, revokedAt: true },
+    });
+    res.json({ data });
+  } catch (e) { next(e); }
+});
+
 router.get('/notifications', validate(cursorPaginationSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor } = req.query as unknown as { page: number; limit: number; cursor?: string };

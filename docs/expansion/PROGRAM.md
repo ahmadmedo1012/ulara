@@ -135,12 +135,23 @@ Step 8, first version: `tests/integration/provider-journey.test.ts` takes one pr
 to a verified certificate through the public API (only the platform owner account and the
 institution-type row are created directly), then checks refusals: no sign-in, a second provider,
 concurrent last seat, a double-booked trainer, repeat issue, a revoked certificate and a suspended
-provider. It is a regression spine, not section 15 acceptance. Section 15 still lacks here: profile,
-branches and structure; venue choice and venue clash; price, free-course marking and payments; public
-catalog, self-registration, prerequisites and confirmation; waitlist, cancellation and transfer;
-session materials and assessment; learner history and provider reports; an expired certificate;
-browser and mobile checks with screenshots. Some of these exist elsewhere in the product but are not
-proven for a provider.
+provider. It is a regression test. **It is not the section 15
+acceptance, and the first milestone is not met.** Trainees read their certificates on the results
+page.
+
+Remaining acceptance criteria (H review, 2026-12-28; some parts exist elsewhere in the product but
+are untested for a provider):
+
+- [ ] Provider profile, branches and structure.
+- [ ] Venue choice and venue clash in the journey.
+- [ ] Price or free marking, and payments.
+- [ ] Public catalogue, self-registration, prerequisites, confirmation.
+- [ ] Waitlist, cancellation, transfer.
+- [ ] Materials and assessment.
+- [ ] Learner history and provider reports.
+- [ ] Expired certificate.
+- [ ] Failure cases from section 15, checked against the brief's own list.
+- [ ] Browser and mobile checks, and screenshots of the 15 views.
 
 ## 6. Authorization ledger
 
@@ -214,6 +225,9 @@ regenerated the client and type-checked the backend at `c48797cb`: 20 errors.
 - Counsel: the licensing question above, approved Arabic claim wording, certificate templates.
 - Operator interviews: installments, refunds, trainer pay, invoice form, tax.
 - Not yet done in Phase 0: running the existing flows, web and mobile page-by-page inventory.
+
+- Owner: may a provider with no verified licence issue certificates our public page confirms? Should a
+  suspended provider's certificates still show as valid (they do now; the person did attend)?
 
 ## 8. Repository state
 
