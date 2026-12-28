@@ -23,6 +23,8 @@ import coursesRoutes from './http/routes/courses.routes.js';
 import enrollmentsRoutes from './http/routes/enrollments.routes.js';
 import offeringsRoutes from './http/routes/offerings.routes.js';
 import courseSessionRoutes from './http/routes/course-sessions.routes.js';
+import runCertificateRoutes from './http/routes/run-certificates.routes.js';
+import certificateVerifyRoutes from './http/routes/certificate-verify.routes.js';
 import meRoutes from './http/routes/me.routes.js';
 import catalogRoutes from './http/routes/catalog.routes.js';
 import aiRoutes from './http/routes/ai.routes.js';
@@ -417,6 +419,7 @@ export function createApp() {
   // keep-warm cron and the pilot's «حالة المنصة» card. Probe traffic is
   // change-driven, not timed, so the shared budget is ample.
   app.use('/api/v1', statusRoutes);
+  app.use('/api/v1/certificates/verify', certificateVerifyRoutes);
 
   // r359 A4 — provider webhooks (Resend bounce/complaint). Carries its
   // own fail-closed HMAC gate; mounted before the auth routers so no
@@ -437,6 +440,7 @@ export function createApp() {
   app.use('/api/v1/enrollments', enrollmentsRoutes);
   // Sessions first: it authenticates per route, so other /offerings paths pass straight through.
   app.use('/api/v1/offerings', courseSessionRoutes);
+  app.use('/api/v1/offerings', runCertificateRoutes);
   app.use('/api/v1/offerings', offeringsRoutes);
   // r323 B2.4 — live sessions: /live/sessions (list/create), lifecycle,
   // and the student join hook (auto-attendance).

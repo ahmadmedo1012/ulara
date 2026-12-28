@@ -111,6 +111,15 @@ trainer has the API but no screen yet. A
 trainer's overlaps are checked inside one institution only, so tenants learn nothing about each
 other.
 
+Step 6, server (migration `0013_p19_run_certificates`), taken ahead of step 5 because it needs no
+public listing and so no licence answer. Certificates live in `RunCertificate`, not
+`AwardedCredential` (changes D4): that ledger needs a statutory credential type, which would be a
+catalog seed, and it feeds progression checks. A certificate of attendance can be issued once every
+session has ended and has a roll call, to enrolled students who attended at least once and reach the
+run's minimum percentage (the shared attendance formula; no mark counts against). Excused marks
+leave the denominator only for sessions that have them. Assessment results are not part of the rule
+yet. The public check is `GET /api/v1/certificates/verify/:code`. Screens follow.
+
 ## 6. Authorization ledger
 
 | Scope | Status |
@@ -130,6 +139,8 @@ Restore points taken:
   before the push, on production build `fb41eb3a1b03`. Same restore method and limits as A; the project's
   actual plan and PITR window remain unverified. No manual snapshot was taken because zero-cost was not
   established. A restore needs the owner's approval.
+- Migration `0013_p19_run_certificates`: not landed when this was written. The writer records the push
+  time here at landing; the restore point is just before it, same method and limits as A.
 
 ### Migration runbook
 

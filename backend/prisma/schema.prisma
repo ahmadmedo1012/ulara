@@ -367,6 +367,7 @@ model Institution {
   localOrgUnitTypes      OrgUnitTypeDefinition[] @relation("LocalOrgUnitTypes")
 
   @@index([status])
+  runCertificates RunCertificate[]
 }
 
 // عضوية المستخدم داخل مؤسسة واحدة — مصدر الدور الفعلي داخل المؤسسة.
@@ -523,6 +524,7 @@ model User {
   // role bundles).
   institutionalPeople InstitutionalPerson[]
   learnerProfiles    LearnerProfile[]
+  runCertificates RunCertificate[] @relation("RunCertificateHolder")
 }
 
 model StudentProfile {
@@ -770,6 +772,8 @@ model CourseOffering {
   runStatus            RunStatus?
   // Thousandths of a Libyan dinar (1 LYD = 1000), never a float.
   priceMillimes        Int?
+  // PROMPT 19 step 6: attendance needed for a certificate of attendance.
+  minAttendancePct     Int?
 
   enrollments    Enrollment[]
   schedule       ScheduleSlot[]
@@ -777,6 +781,7 @@ model CourseOffering {
   assignments    Assignment[]
   attendance     AttendanceSession[]
   sessions       CourseSession[]
+  certificates   RunCertificate[]
   grades         Grade[]
   lectures       Lecture[]
   researchPapers ResearchPaper[]
@@ -803,6 +808,40 @@ model Enrollment {
 
   @@unique([studentId, offeringId])
   @@index([offeringId])
+}
+
+// PROMPT 19 D4: a training provider's certificate of attendance for one run.
+// Kept apart from AwardedCredential, which is the statutory ladder and drives
+// progression. The names are copied so an issued certificate never changes.
+// One unrevoked certificate per run and student (partial index, migration 0013).
+model RunCertificate {
+  id              String         @id @default(cuid())
+  code            String         @unique
+  institutionId   String
+  institution     Institution    @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  offeringId      String
+  offering        CourseOffering @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+  studentId       String
+  student         User           @relation("RunCertificateHolder", fields: [studentId], references: [id], onDelete: Cascade)
+  holderName      String
+  courseName      String
+  institutionName String
+  runStartsAt     DateTime?
+  runEndsAt       DateTime?
+  attendancePct   Int
+  minAttendancePct Int
+  sessionCount    Int
+  // The provider's licence and accreditation records as they stood on the day.
+  standing        Json
+  issuedAt        DateTime       @default(now())
+  issuedById      String // provenance (no FK)
+  revokedAt       DateTime?
+  revokedById     String?
+  revokeReason    String?
+
+  @@index([offeringId, studentId])
+  @@index([studentId])
+  @@index([institutionId])
 }
 
 // PROMPT 19 D2: one dated meeting of a run. Overlaps for a trainer or a venue

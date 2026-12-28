@@ -73,6 +73,8 @@ const PUBLIC_ROUTE_ALLOWLIST = new Set([
   'colleges.routes.ts:GET:/colleges/leaderboard',
   'colleges.routes.ts:GET:/colleges/:id',
   'invite.routes.ts:GET:/invites/:code/validate',
+  // PROMPT 19: anyone holding a certificate code may check it (rate-limited, paper fields only).
+  'certificate-verify.routes.ts:GET:/:code',
   'status.routes.ts:GET:/ping',
   'status.routes.ts:GET:/status',
   'webhooks.routes.ts:POST:/resend',

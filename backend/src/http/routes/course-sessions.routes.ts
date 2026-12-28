@@ -54,7 +54,7 @@ async function isSubstituteTrainer(
 }
 
 /** The run, if this staff member may change its sessions: same rules as editing the run. */
-async function editableOffering(offeringId: string, user: { id: string; role: Role; institutionId: string | null }) {
+export async function editableOffering(offeringId: string, user: { id: string; role: Role; institutionId: string | null }) {
   const callerInstitution =
     user.role === Role.OWNER ? null : await resolveCallerInstitutionScope(user.id, user.institutionId);
   if (user.role !== Role.OWNER && !callerInstitution) throw institutionContextRequiredError();

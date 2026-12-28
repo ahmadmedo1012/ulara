@@ -23,3 +23,8 @@ export async function mayOmitDepartment(actorId: string, institutionId: string):
 export function allowsDepartmentlessCourses(kindCode: string | null | undefined): boolean {
   return !!kindCode && PROVIDER_KIND_CODES.has(kindCode);
 }
+
+/** Certificates of attendance are a provider feature; universities award through credentials. */
+export function issuesRunCertificates(kindCode: string | null | undefined): boolean {
+  return !!kindCode && PROVIDER_KIND_CODES.has(kindCode);
+}
