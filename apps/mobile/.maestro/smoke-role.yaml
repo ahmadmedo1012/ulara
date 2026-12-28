@@ -283,60 +283,26 @@ appId: ly.ulara.app
 # scrolling sheet (التفضيلات · الحساب · الأمان + password card · الدعم
 # first — app/settings.tsx) — tapOn does NOT auto-scroll, so drive the
 # scroll first and let it settle on the button before tapping.
-# r420 P7 (runs 49034555299 + 49040215922 forensics): the login fix
-# landed (POST /auth/login 200; STUDENT completed the whole journey),
-# but the logout scroll stalls at the [03] password card — Maestro's
-# swipeFromCenter starts its drag ON the confirm-password TextInput
-# and the aware ScrollView swallows it (30 center swipes, zero travel;
-# the failure screenshot sits at [04] with «الجلسة» one swipe away).
-# Longer timeouts and anchor headers don't help a swallowed gesture.
-# Drive the travel with explicit low-anchor swipes instead (start
-# below the card, fast fling up), then let scrollUntilVisible finish
-# the last stretch to the button.
-# r420-B2 forensics (Mobile run 49056934904, QUALITY leg): four swipes
-# strand the page at the [04] الدعم section with «تسجيل الخروج» one
-# swipe below the fold — QUALITY renders the longest settings page
-# (sections through [06]), and scrollUntilVisible's short slow swipes
-# (speed 40) burn the 60s budget without covering the remainder.
-# Two more fast low-anchor swipes (six total) restore the margin;
-# overshoot is harmless (the button sits at the page end).
-- swipe:
-    start: "50%, 88%"
-    end: "50%, 12%"
-    duration: 300
-- swipe:
-    start: "50%, 88%"
-    end: "50%, 12%"
-    duration: 300
-- swipe:
-    start: "50%, 88%"
-    end: "50%, 12%"
-    duration: 300
-- swipe:
-    start: "50%, 88%"
-    end: "50%, 12%"
-    duration: 300
-- swipe:
-    start: "50%, 88%"
-    end: "50%, 12%"
-    duration: 300
-- swipe:
-    start: "50%, 88%"
-    end: "50%, 12%"
-    duration: 300
-- swipe:
-    start: "50%, 88%"
-    end: "50%, 12%"
-    duration: 300
-- swipe:
-    start: "50%, 88%"
-    end: "50%, 12%"
-    duration: 300
-- scrollUntilVisible:
-    element:
+# Runs 49034555299 + 49040215922: a swipe that starts on a password
+# TextInput gives zero travel, so scrollUntilVisible (centre swipes) can
+# stall under [03]. Fixed swipe counts also stranded the page at [04]
+# (runs 49056934904, 52193157850). So: swipe in the side gutter (screen
+# padding is 20dp, x=2% never touches a field or a card), check after
+# every swipe, and stop at the button. Keep each swipe well under one
+# screen: [06] الإشعارات sits BELOW the button, so it can be overshot.
+- repeat:
+    times: 25
+    while:
+      notVisible: "تسجيل الخروج"
+    commands:
+      - swipe:
+          start: "2%, 80%"
+          end: "2%, 40%"
+          duration: 800
+- extendedWaitUntil:
+    visible:
       text: "تسجيل الخروج"          # the danger Button (app/settings.tsx)
-    direction: DOWN
-    timeout: 60000
+    timeout: 5000
 - tapOn:
     text: "تسجيل الخروج"
 - tapOn:
