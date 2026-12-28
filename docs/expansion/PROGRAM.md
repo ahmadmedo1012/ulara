@@ -124,6 +124,13 @@ issue a certificate our public page confirms? ULARA verifies no licence yet; adm
 is recorded, and the public page says it was not checked. The public check is `GET /api/v1/certificates/verify/:code`, shown at `/verify/:code`.
 Admins set the rule, issue and revoke from the run list. Trainees have no "my certificates" screen yet.
 
+Provider people (no migration). A provider could not get trainers or trainees at all: sign-up and
+the registrar import both require a faculty. Its admin now adds them from the run list
+(`POST /offerings/trainers`, `POST /offerings/:id/trainees`). New accounts get an unusable password;
+the person sets one through forgot-password or a 30-minute link. An email that belongs to an account
+outside the institution is refused, never attached. No `LearnerProfile` is created yet. Trainer
+accounts are added from inside a course's run list, so a brand-new provider creates a course first.
+
 ## 6. Authorization ledger
 
 | Scope | Status |

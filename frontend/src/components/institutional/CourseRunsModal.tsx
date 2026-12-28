@@ -6,6 +6,7 @@ import { toast } from '../../lib/toast';
 import { Icon } from '../Icon';
 import { Modal } from '../overlays/Modal';
 import { AlertRow, FormField } from '../primitives';
+import { AddPerson } from './AddPerson';
 import { RunCompletion } from './RunCompletion';
 import { RunFields } from './RunFields';
 import { RunSessions } from './RunSessions';
@@ -24,6 +25,8 @@ function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void })
   const [editing, setEditing] = useState<CourseRun | null>(null);
   const [timetable, setTimetable] = useState<CourseRun | null>(null);
   const [completing, setCompleting] = useState<CourseRun | null>(null);
+  // `run: null` adds a trainer; a run adds a trainee to it.
+  const [adding, setAdding] = useState<{ run: CourseRun | null } | null>(null);
   return (
     <>
       <div className="modal-header">
@@ -37,6 +40,8 @@ function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void })
           <RunEditor key={editing.id} run={editing} onDone={() => setEditing(null)} />
         ) : timetable ? (
           <RunSessions key={timetable.id} run={timetable} onDone={() => setTimetable(null)} />
+        ) : adding ? (
+          <AddPerson run={adding.run} onDone={() => setAdding(null)} />
         ) : completing ? (
           <RunCompletion key={completing.id} run={completing} onDone={() => setCompleting(null)} />
         ) : runs.isPending ? (
@@ -63,7 +68,10 @@ function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void })
                       .join(' · ')}
                   </span>
                 </span>
-                <span className="flex" style={{ gap: 'var(--sp-2)', flexShrink: 0 }}>
+                <span className="flex" style={{ gap: 'var(--sp-2)', flexWrap: 'wrap' }}>
+                  <button type="button" className="btn ghost sm" onClick={() => setAdding({ run })} aria-label={`إضافة متدرّب إلى دفعة ${run.term}`}>
+                    متدرّب +
+                  </button>
                   <button type="button" className="btn ghost sm" onClick={() => setCompleting(run)} aria-label={`شهادات دفعة ${run.term}`}>
                     الشهادات
                   </button>
@@ -77,6 +85,11 @@ function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void })
               </li>
             ))}
           </ul>
+        )}
+        {!editing && !timetable && !completing && !adding && (
+          <button type="button" className="btn ghost sm" onClick={() => setAdding({ run: null })} style={{ marginBlockStart: 'var(--sp-4)' }}>
+            مدرّب جديد
+          </button>
         )}
       </div>
     </>

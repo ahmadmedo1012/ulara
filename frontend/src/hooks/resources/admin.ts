@@ -448,6 +448,27 @@ export function useRevokeCertificate(offeringId: string) {
   return useCompletionMutation(offeringId, ({ id, reason }: { id: string; reason: string }) =>
     unwrap(api.post(`/offerings/${offeringId}/certificates/${id}/revoke`, { reason })));
 }
+export interface NewPerson { email: string; firstName: string; lastName: string }
+export function useAddTrainee(offeringId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: NewPerson) => unwrap<{ userId: string; created: boolean }>(api.post(`/offerings/${offeringId}/trainees`, body)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'courses'] }),
+  });
+}
+export function useAddTrainer() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: NewPerson & { specialty: string }) => unwrap<{ userId: string }>(api.post('/offerings/trainers', body)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'users'] }),
+  });
+}
+/** A one-time, 30-minute link for someone to set their own password. */
+export function usePasswordLink() {
+  return useMutation({
+    mutationFn: (userId: string) => unwrap<{ url: string }>(api.post(`/users/${userId}/reset-link`)),
+  });
+}
 export function useCreateOffering() {
   const qc = useQueryClient();
   return useMutation({
