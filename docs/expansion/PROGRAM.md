@@ -139,8 +139,10 @@ Restore points taken:
   before the push, on production build `fb41eb3a1b03`. Same restore method and limits as A; the project's
   actual plan and PITR window remain unverified. No manual snapshot was taken because zero-cost was not
   established. A restore needs the owner's approval.
-- Migration `0013_p19_run_certificates`: not landed when this was written. The writer records the push
-  time here at landing; the restore point is just before it, same method and limits as A.
+- Migration `0013_p19_run_certificates`: restore point recorded 2026-12-28 13:19:56 UTC (15:19:56 EET),
+  before the push, on production build `3dcb3351a4d2`. Same restore method and limits as A; the
+  project's actual plan and PITR window remain unverified. No manual snapshot was taken because
+  zero-cost was not established. A restore needs the owner's approval.
 
 ### Migration runbook
 
