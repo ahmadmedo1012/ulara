@@ -58,7 +58,7 @@ beforeAll(async () => {
   const uniAdmin = await member(uni.id, Role.ADMIN);
   const uniRun = await runAt(uni.id, (await member(uni.id, Role.TEACHER)).id);
 
-  const learners = [];
+  const learners: string[] = [];
   for (let i = 0; i < 4; i++) {
     const learner = await member(here.id, Role.STUDENT);
     await prisma.enrollment.create({ data: { offeringId: run, studentId: learner.id } });
