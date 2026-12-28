@@ -465,6 +465,10 @@ router.patch('/:id', validate(patchSchema), async (req, res, next) => {
     }
     const target = await loadGovernanceTarget(id, callerInstitution);
     if (!target) throw AppError.notFound('المستخدم غير موجود');
+    // Holding a seat in an institution does not put the platform owner under its admin.
+    if (target.role === Role.OWNER && actor.role !== Role.OWNER && actor.id !== id) {
+      throw AppError.forbidden('حساب مالك المنصة لا يغيّره إلا مالك');
+    }
 
     if (isPrivileged && actor.id !== id) {
       // Faculty governance scope — a scoped ADMIN cannot modify
@@ -771,6 +775,39 @@ router.post(
 // registrar mints a one-time reset link HERE and hands it to the
 // student in person (copy + print). Same token service, same TTL,
 // same single-use CAS as the email flow; the mint is audit-logged.
+/**
+ * A reset link is the account itself, so holding the ADMIN role is not enough.
+ * The platform OWNER may mint for anyone. An institution admin may mint only
+ * for a student or teacher who belongs to their institution and to no other,
+ * inside their faculty if they are scoped to one.
+ */
+async function assertMayMintResetLink(
+  actor: { id: string; role: Role; institutionId: string | null },
+  targetId: string,
+): Promise<void> {
+  if (actor.role === Role.OWNER) return;
+  const callerInstitution = await resolveCallerInstitutionScope(actor.id, actor.institutionId);
+  if (!callerInstitution) throw institutionContextRequiredError();
+  const account = await prisma.user.findUnique({
+    where: { id: targetId },
+    select: { role: true, memberships: { where: { isActive: true }, select: { institutionId: true, role: true } } },
+  });
+  // Another institution's account reads as absent.
+  if (!account?.memberships.some((m) => m.institutionId === callerInstitution)) {
+    throw AppError.notFound('المستخدم غير موجود أو غير نشط');
+  }
+  const ordinary = (role: Role) => role === Role.STUDENT || role === Role.TEACHER;
+  if (!ordinary(account.role) || !account.memberships.every((m) => ordinary(m.role))) {
+    throw AppError.forbidden('لا يمكن إصدار رابط لحساب إداري — يستعيد صاحبه كلمة المرور بنفسه');
+  }
+  if (account.memberships.some((m) => m.institutionId !== callerInstitution)) {
+    throw AppError.forbidden('هذا الحساب مرتبط بمؤسسة أخرى — يستعيد صاحبه كلمة المرور بنفسه');
+  }
+  const target = await loadGovernanceTarget(targetId, callerInstitution);
+  if (!target) throw AppError.notFound('المستخدم غير موجود أو غير نشط');
+  assertWithinScope(await getGovernanceScope(actor.id), target);
+}
+
 router.post(
   '/:id/reset-link',
   requireRole(Role.ADMIN, Role.OWNER),
@@ -779,6 +816,7 @@ router.post(
   createRouteLimiter({ windowMs: 60_000, max: 10 }),
   async (req, res, next) => {
     try {
+      await assertMayMintResetLink(req.user!, req.params.id!);
       const { mintResetTokenForUser } = await import('../../modules/auth/password-reset.service.js');
       const token = await mintResetTokenForUser(req.params.id!, req.user!.id);
       const rawOrigin =

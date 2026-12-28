@@ -292,6 +292,9 @@ router.post(
       // users of their own faculty.
       const actorScopeFacultyId = await getGovernanceScope(req.user!.id);
       assertWithinScope(actorScopeFacultyId, target);
+      if (target.role === Role.OWNER && req.user!.role !== Role.OWNER) {
+        throw AppError.forbidden('حساب مالك المنصة لا يغيّره إلا مالك');
+      }
 
       // Apply the override + write the governance audit trail atomically
       // (one transaction — never a grant without an audit row, or vice
@@ -464,6 +467,24 @@ router.post(
         },
       });
       if (!target) throw AppError.notFound('المستخدم غير موجود');
+
+      // Holding a seat in an institution does not put the platform owner under its admin.
+      if (target.role === Role.OWNER && req.user!.role !== Role.OWNER) {
+        throw AppError.forbidden('حساب مالك المنصة لا يغيّره إلا مالك');
+      }
+
+      // Only the OWNER takes an admin or quality account out of that role.
+      // While an admin could, the rule that no reset link is minted for an
+      // oversight account had a way round: demote it first, then mint.
+      if (req.user!.role !== Role.OWNER) {
+        const oversight: Role[] = [Role.ADMIN, Role.QUALITY];
+        const seated = await prisma.membership.count({
+          where: { userId: id, isActive: true, role: { in: oversight } },
+        });
+        if (seated || oversight.includes(target.role)) {
+          throw AppError.forbidden('تغيير دور حساب إداري أو حساب جودة من صلاحيات مالك المنصة وحده');
+        }
+      }
 
       const oldRole = target.role;
       const studentProfile = target.studentProfiles[0] ?? null;
