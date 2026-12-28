@@ -31,7 +31,7 @@ describe('run completion', () => {
     mocks.data = {
       minAttendancePct: 75,
       sessionCount: 2,
-      licence: 'NONE',
+      licence: 'VERIFIED',
       blocker: null,
       students: [
         student('a', 'آمنة', {}),
@@ -41,7 +41,7 @@ describe('run completion', () => {
     };
     render(<RunCompletion run={run} onDone={() => {}} />);
     expect(screen.getByRole('spinbutton')).toBeDisabled();
-    expect(screen.getByText(/لا يوجد ترخيص ساري مسجّل/)).toBeInTheDocument();
+    expect(screen.getByText(/تحقّقت منه ULARA/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /ABCD-EFGH-2345-6789/ })).toHaveAttribute('href', '/verify/ABCDEFGH23456789');
     fireEvent.click(screen.getByRole('button', { name: 'إصدار الشهادات للمستوفين (1)' }));
     expect(mocks.issue.mock.calls[0]![0]).toEqual(['a']);
@@ -52,6 +52,13 @@ describe('run completion', () => {
     fireEvent.change(screen.getByRole('textbox'), { target: { value: ' خطأ في الاسم ' } });
     fireEvent.click(confirm);
     expect(mocks.revoke.mock.calls[0]![0]).toEqual({ id: 'k1', reason: 'خطأ في الاسم' });
+  });
+
+  it('offers no issuing while the licence is unchecked', () => {
+    mocks.data = { minAttendancePct: 75, sessionCount: 2, licence: 'DECLARED', blocker: null, students: [student('a', 'آمنة', {})] };
+    render(<RunCompletion run={run} onDone={() => {}} />);
+    expect(screen.getByText(/لم تتحقّق منه ULARA بعد/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /إصدار الشهادات/ })).not.toBeInTheDocument();
   });
 
   it('shows why nothing can be issued and saves the rule', () => {
@@ -89,6 +96,19 @@ describe('public certificate check', () => {
     fireEvent.click(screen.getByRole('button', { name: 'تحقّق' }));
     expect(await screen.findByText('شهادة حضور سارية')).toBeInTheDocument();
     expect(get.mock.calls[0]![0]).toBe('/certificates/verify/ABCDEFGH23456789');
+  });
+
+  it('says a provider is suspended now, and drops the unchecked-licence line only when it was checked', async () => {
+    const found = { holderName: 'آمنة', courseName: 'السلامة', institutionName: 'مركز', runStartsAt: null, runEndsAt: null, issuedAt: '2027-03-03T00:00:00Z', revokedAt: null, status: 'VALID' };
+    const get = vi.spyOn(api, 'get').mockResolvedValue({ data: { data: found } } as never);
+    const first = open('/verify/ABCDEFGH23456789');
+    expect(await screen.findByText(/لم تتحقّق ULARA من ترخيص الجهة/)).toBeInTheDocument();
+    expect(screen.queryByText('الجهة المصدرة موقوفة حاليًا.')).not.toBeInTheDocument();
+    first.unmount();
+    get.mockResolvedValue({ data: { data: { ...found, providerSuspended: true, licenceVerifiedAtIssue: true } } } as never);
+    open('/verify/ABCDEFGH23456789');
+    expect(await screen.findByRole('alert')).toHaveTextContent('الجهة المصدرة موقوفة حاليًا. هذه الشهادة صدرت قبل الإيقاف وتبقى سارية.');
+    expect(screen.queryByText(/لم تتحقّق ULARA من ترخيص الجهة/)).not.toBeInTheDocument();
   });
 
   it('says so when no certificate has the code, and does not call it missing on other failures', async () => {

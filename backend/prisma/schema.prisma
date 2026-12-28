@@ -3698,6 +3698,9 @@ model OperationalLicense {
   documentRef    String?
   notes          String?
   createdById    String? // provenance (no FK)
+  // Set by the platform owner only; any later edit of the record clears it.
+  verifiedAt     DateTime?
+  verifiedById   String?
   createdAt      DateTime            @default(now())
   updatedAt      DateTime            @updatedAt
 

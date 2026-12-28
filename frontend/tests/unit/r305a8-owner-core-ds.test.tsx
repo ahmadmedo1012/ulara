@@ -52,6 +52,8 @@ const { FIXTURES, FAILING, PAGINATED } = vi.hoisted(() => ({
   PAGINATED: new Set<string>(['/owner/activity']),
 }));
 
+// The licence panel fetches for itself and has its own test (licence-check).
+vi.mock('../../src/components/institutional/LicenceCheck', () => ({ LicenceCheck: () => null }));
 vi.mock('react-chartjs-2', () => ({
   Doughnut: () => <div data-testid="chart-doughnut" />,
 }));

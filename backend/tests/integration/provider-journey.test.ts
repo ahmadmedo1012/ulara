@@ -119,6 +119,22 @@ describe('independent training provider', () => {
     await call('set rule', 200, 'PUT', `/offerings/${run.id}/completion-rule`, admin, { minAttendancePct: 75 });
     const state = await call('completion', 200, 'GET', `/offerings/${run.id}/completion`, admin);
     expect(state.blocker).toBeNull();
+    // The provider records its licence; nothing is issued until the platform checks it.
+    await prisma.regulatoryAuthority.upsert({ where: { code: 'TEST_AUTHORITY' }, update: {}, create: { code: 'TEST_AUTHORITY', nameAr: 'جهة اختبار' } });
+    const licence = await call('record licence', 201, 'POST', '/compliance/licenses', admin, { authorityCode: 'TEST_AUTHORITY', kind: 'OPERATING_PERMIT', licenseNumber: 'T-1' });
+    await call('activate licence', 200, 'PATCH', `/compliance/licenses/${licence.id}`, admin, { status: 'ACTIVE' });
+    const refused = (step: string) => call(step, 409, 'POST', `/offerings/${run.id}/certificates`, admin, { studentIds: [amna.userId] });
+    await refused('unchecked licence');
+    const seen = async () => (await call('owner reads licences', 200, 'GET', `/owner/institutions/${institution.id}/licenses`, owner))[0];
+    const first = await seen();
+    expect(first).toMatchObject({ licenseNumber: 'T-1', verifiedAt: null });
+    const check = `/owner/licenses/${licence.id}/verification`;
+    await call('provider cannot verify itself', 403, 'POST', check, admin, { verified: true, seenUpdatedAt: first.updatedAt });
+    await call('owner verifies', 200, 'POST', check, owner, { verified: true, seenUpdatedAt: first.updatedAt });
+    await call('edit after checking', 200, 'PATCH', `/compliance/licenses/${licence.id}`, admin, { licenseNumber: 'T-2' });
+    await refused('edited licence');
+    await call('stale check refused', 409, 'POST', check, owner, { verified: true, seenUpdatedAt: first.updatedAt });
+    await call('owner verifies the edit', 200, 'POST', check, owner, { verified: true, seenUpdatedAt: (await seen()).updatedAt });
     await call('absentee refused', 409, 'POST', `/offerings/${run.id}/certificates`, admin, { studentIds: [salem.userId] });
     const [certificate] = await call('issue', 201, 'POST', `/offerings/${run.id}/certificates`, admin, { studentIds: [amna.userId] });
 
@@ -142,7 +158,7 @@ describe('independent training provider', () => {
 
   it('shows a stranger no identifiers, and needs a sign-in for everything else', async () => {
     const checked = await call('verify', 200, 'GET', `/certificates/verify/${made.certificate.code}`);
-    expect(Object.keys(checked).sort()).toEqual(['courseName', 'holderName', 'institutionName', 'issuedAt', 'revokedAt', 'runEndsAt', 'runStartsAt', 'status', 'type']);
+    expect(Object.keys(checked).sort()).toEqual(['courseName', 'holderName', 'institutionName', 'issuedAt', 'licenceVerifiedAtIssue', 'providerSuspended', 'revokedAt', 'runEndsAt', 'runStartsAt', 'status', 'type']);
     await call('unknown code', 404, 'GET', '/certificates/verify/AAAAAAAAAAAAAAAA');
     await call('anonymous completion', 401, 'GET', `/offerings/${made.run}/completion`);
     await call('anonymous add', 401, 'POST', `/offerings/${made.run}/trainees`, {}, person('x@example.ly', 'س'));
@@ -187,6 +203,9 @@ describe('independent training provider', () => {
 
   it('stops the provider\'s staff when the provider is suspended', async () => {
     await call('suspend', 200, 'PATCH', `/owner/institutions/${made.institutionId}`, owner, { status: 'SUSPENDED' });
+    await call('owner cannot issue for it', 409, 'POST', `/offerings/${made.run}/certificates`, owner, { studentIds: [made.amna] });
+    const issuedBefore = await call('still checkable', 200, 'GET', `/certificates/verify/${made.certificate.code}`);
+    expect(issuedBefore).toMatchObject({ providerSuspended: true, licenceVerifiedAtIssue: true });
     await call('admin', 403, 'GET', `/offerings/${made.run}/completion`, made.admin);
     await call('admin adds', 403, 'POST', `/offerings/${made.run}/trainees`, made.admin, person('late@example.ly', 'متأخر'));
     await call('trainer roll call', 403, 'POST', `/offerings/${made.run}/sessions/${made.session}/attendance`, made.coach, {

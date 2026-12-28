@@ -36,19 +36,31 @@ async function certifiableRun(offeringId: string, user: { id: string; role: Role
   return { offering, institution };
 }
 
-/**
- * What we know of the provider's licence. ULARA verifies none yet, so the best
- * answer is that the provider recorded one. A future rule on issuing goes here.
- */
-async function licenceStateOf(institutionId: string): Promise<'DECLARED' | 'NONE'> {
-  const current = await prisma.operationalLicense.count({
-    where: {
-      institutionId,
-      status: { in: ['ACTIVE', 'RENEWED'] },
-      OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-    },
+const currentLicence = (institutionId: string): Prisma.OperationalLicenseWhereInput => ({
+  institutionId,
+  status: { in: ['ACTIVE', 'RENEWED'] },
+  OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+});
+
+/** VERIFIED means the platform owner checked a licence that is still current. */
+async function licenceStateOf(db: Prisma.TransactionClient, institutionId: string): Promise<'VERIFIED' | 'DECLARED' | 'NONE'> {
+  const current = await db.operationalLicense.findMany({
+    where: currentLicence(institutionId),
+    select: { verifiedAt: true },
   });
-  return current ? 'DECLARED' : 'NONE';
+  if (current.some((l) => l.verifiedAt)) return 'VERIFIED';
+  return current.length ? 'DECLARED' : 'NONE';
+}
+
+/** Holds the provider and its licences still while issuing, then checks both. */
+async function assertMayIssue(tx: Prisma.TransactionClient, institutionId: string) {
+  const [institution] = await tx.$queryRaw<{ status: string }[]>`
+    SELECT status::text AS status FROM "Institution" WHERE id = ${institutionId} FOR SHARE`;
+  if (institution?.status !== 'ACTIVE') throw AppError.conflict('الجهة غير مفعّلة، فلا تُصدر شهادات');
+  await tx.$queryRaw`SELECT 1 FROM "OperationalLicense" WHERE "institutionId" = ${institutionId} FOR SHARE`;
+  if ((await licenceStateOf(tx, institutionId)) !== 'VERIFIED') {
+    throw AppError.conflict('لا تُصدر الشهادات قبل أن تتحقّق ULARA من ترخيص ساري للجهة');
+  }
 }
 
 /** Where each enrolled student stands, and why nothing can be issued yet if so. */
@@ -131,7 +143,7 @@ router.get('/:id/completion', authMiddleware, requireRole(Role.ADMIN, Role.OWNER
     const { institution } = await certifiableRun(offeringId, req.user!);
     const [{ run, sessionCount, blocker, students }, licence] = await Promise.all([
       standingOf(prisma, offeringId),
-      licenceStateOf(institution.id),
+      licenceStateOf(prisma, institution.id),
     ]);
     res.json({ data: { minAttendancePct: run.minAttendancePct, sessionCount, blocker, licence, students } });
   } catch (e) { next(e); }
@@ -172,6 +184,7 @@ router.post('/:id/certificates', authMiddleware, requireRole(Role.ADMIN, Role.OW
     const created = await prisma.$transaction(async (tx) => {
       // Run first: a session being added or a second issue waits for this one.
       await lockRun(tx, offeringId);
+      await assertMayIssue(tx, institution.id);
       const { run, sessionCount, blocker, students } = await standingOf(tx, offeringId);
       if (blocker) throw AppError.conflict(blocker);
       const byId = new Map(students.map((s) => [s.studentId, s]));
@@ -181,7 +194,7 @@ router.post('/:id/certificates', authMiddleware, requireRole(Role.ADMIN, Role.OW
       const [licenses, accreditations] = await Promise.all([
         tx.operationalLicense.findMany({
           where: { institutionId: institution.id },
-          select: { kind: true, status: true, licenseNumber: true, expiresAt: true, authorityId: true },
+          select: { kind: true, status: true, licenseNumber: true, expiresAt: true, authorityId: true, verifiedAt: true },
         }),
         tx.externalAccreditation.findMany({
           where: { institutionId: institution.id },

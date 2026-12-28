@@ -55,6 +55,8 @@ const INSTITUTION_TYPES = [
   // immutable rules; adjust per-instrument when evidence lands).
   { code: 'INTERMEDIATE_TECHNICAL_INSTITUTE', sector: 'TECHNICAL_VOCATIONAL_PROFESSIONAL' as const, nameAr: 'معهد فني متوسط', nameEn: 'Intermediate technical institute', isIndependentLegalPersonality: false, legalBasis: 'قانون 21/2023 م12', defaultAuthorityCode: 'TECHNICAL_ACADEMY' },
   { code: 'VOCATIONAL_TRAINING_CENTER', sector: 'TECHNICAL_VOCATIONAL_PROFESSIONAL' as const, nameAr: 'مركز تكوين وتدريب مهني', nameEn: 'Vocational training center', isIndependentLegalPersonality: false, legalBasis: 'قانون 21/2023 م12، م38-41', defaultAuthorityCode: 'TECHNICAL_ACADEMY' },
+  // Also inserted by migration 0014. Its licensing authority is not settled, so none is recorded.
+  { code: 'PRIVATE_TRAINING_PROVIDER', sector: 'TECHNICAL_VOCATIONAL_PROFESSIONAL' as const, nameAr: 'مزوّد تدريب خاص', nameEn: 'Private training provider', isIndependentLegalPersonality: true, legalBasis: null, defaultAuthorityCode: '' },
 ] as const;
 
 // ── Position templates (LEGAL-MATRIX §D) ───────────────────────────

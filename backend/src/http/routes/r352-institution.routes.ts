@@ -42,6 +42,56 @@ router.get('/institutions/me/profile', authMiddleware, requireInstitution, async
   }
 });
 
+// ── Licence check — OWNER ─────────────────────────────────────────
+// Institution staff record licences; only the platform owner marks one checked.
+router.get('/owner/institutions/:id/licenses', authMiddleware, requireRole(Role.OWNER), async (req, res, next) => {
+  try {
+    const data = await prisma.operationalLicense.findMany({
+      where: { institutionId: req.params.id! },
+      select: {
+        id: true, kind: true, licenseNumber: true, status: true, issuedAt: true, expiresAt: true,
+        documentRef: true, verifiedAt: true, updatedAt: true, authority: { select: { nameAr: true } },
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+      take: 50,
+    });
+    res.json({ data });
+  } catch (e) { next(e); }
+});
+
+// `seenUpdatedAt` is the record the owner looked at: an edit in between wins.
+const verificationSchema = z.object({ verified: z.boolean(), seenUpdatedAt: z.coerce.date() }).strict();
+
+router.post('/owner/licenses/:id/verification', authMiddleware, requireRole(Role.OWNER), validate(verificationSchema), async (req, res, next) => {
+  try {
+    const { verified, seenUpdatedAt } = req.body as z.infer<typeof verificationSchema>;
+    const license = await prisma.operationalLicense.findUnique({
+      where: { id: req.params.id! },
+      select: { id: true, institutionId: true, status: true, expiresAt: true },
+    });
+    if (!license) throw AppError.notFound('سجل الترخيص المطلوب غير موجود');
+    const current = ['ACTIVE', 'RENEWED'].includes(license.status) && (!license.expiresAt || license.expiresAt > new Date());
+    if (verified && !current) throw AppError.conflict('لا يُتحقَّق إلا من ترخيص ساري');
+    await prisma.$transaction(async (tx) => {
+      const changed = await tx.operationalLicense.updateMany({
+        where: { id: license.id, updatedAt: seenUpdatedAt },
+        data: { verifiedAt: verified ? new Date() : null, verifiedById: verified ? req.user!.id : null },
+      });
+      if (!changed.count) throw AppError.conflict('تغيّر سجل الترخيص — راجعه ثم أعد المحاولة');
+      await tx.auditLog.create({
+        data: {
+          userId: req.user!.id,
+          institutionId: license.institutionId,
+          action: verified ? 'LICENSE_VERIFIED' : 'LICENSE_VERIFICATION_REMOVED',
+          resourceType: 'OperationalLicense',
+          resourceId: license.id,
+        },
+      });
+    });
+    res.json({ data: { id: license.id, verified } });
+  } catch (e) { next(e); }
+});
+
 // ── PATCH /owner/institutions/:id/classification — OWNER ──────────
 router.patch(
   '/owner/institutions/:id/classification',

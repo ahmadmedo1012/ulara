@@ -69,6 +69,12 @@ record attendance and assessment, complete learners, issue a verifiable certific
   expiring seat hold). ULARA holds no funds. A gateway later uses the provider's own merchant account.
 - **D10. Private by default.** Public listing is an explicit publish step. A public paid listing
   needs a licence declaration; whether an unverified provider may publish at all waits for counsel.
+- **D10. Owner decisions (Telegram 291764884, 28 Dec 2026).** (1) Production gets the institution
+  type "مزوّد تدريب خاص" (migration `0014_p19_private_training_provider`, that one row only).
+  (2) A provider cannot issue certificates until the platform owner has checked a current licence
+  (migration `0015_p19_licence_verification`; any edit of the record clears the check). (3) Certificates
+  issued before a suspension stay valid, and the public check says the provider is suspended now.
+  These settle the earlier open questions on issuing and suspension.
 
 ## 4. Legal and market limits (research of 28 Dec 2026; not legal advice)
 
@@ -119,9 +125,8 @@ session has ended and has a roll call, and the run's end date (if set) has passe
 students who reach the run's minimum percentage. Unlike the teaching dashboards, a missing mark and
 an excused absence both count as not attended. Assessment results are not part of the rule yet.
 Deleting a user deletes their certificates, so the code then finds nothing (intended: the name goes
-with the account). Open for the owner, before real issuance: may a provider with no verified licence
-issue a certificate our public page confirms? ULARA verifies no licence yet; admins see whether one
-is recorded, and the public page says it was not checked. The public check is `GET /api/v1/certificates/verify/:code`, shown at `/verify/:code`.
+with the account). Issuing now needs a current licence the platform owner has checked
+(D10); the owner checks it on the institution page. The public check is `GET /api/v1/certificates/verify/:code`, shown at `/verify/:code`.
 Admins set the rule, issue and revoke from the run list. Trainees have no "my certificates" screen yet.
 
 Provider people (no migration). A provider could not get trainers or trainees at all: sign-up and
@@ -160,6 +165,7 @@ are untested for a provider):
 | Additive, backward-compatible migrations to production through the normal deploy | **Standing approval, owner, 2026-12-28 01:45 (Africa/Tripoli).** Each one: proven on a disposable database first, H-reviewed, Neon restore point noted here before landing. Not to be asked again |
 | Destructive changes (drop, rename, type change, data rewrite) and seeds, including new catalog rows | Asked case by case |
 | Standard APK and IPA publisher workflows on any mobile-touching push to `main`, with a lifetime $1 cap on Actions storage | **Standing approval, owner, 2026-12-28 01:27 (Africa/Tripoli).** |
+| One catalog row, type `PRIVATE_TRAINING_PROVIDER` (291764884) | Approved, that row only |
 | Billing changes, paid upgrades, credential rotation, financial transactions | Not authorized here |
 
 Restore points taken:
@@ -219,15 +225,12 @@ regenerated the client and type-checked the backend at `c48797cb`: 20 errors.
 
 ## 7. Open items
 
-- Catalog rows needed (ask as seeds): private training provider type; QACC and Libyan Commission
+- Catalog rows needed (ask as seeds): QACC and Libyan Commission
   authorities. Legal-basis text should cite Law 21/2023 as amended by Law 10/2026, and Law 9/2026 as an
   amendment to Law 2/2018, not a standalone law.
 - Counsel: the licensing question above, approved Arabic claim wording, certificate templates.
 - Operator interviews: installments, refunds, trainer pay, invoice form, tax.
 - Not yet done in Phase 0: running the existing flows, web and mobile page-by-page inventory.
-
-- Owner: may a provider with no verified licence issue certificates our public page confirms? Should a
-  suspended provider's certificates still show as valid (they do now; the person did attend)?
 
 ## 8. Repository state
 

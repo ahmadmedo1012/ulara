@@ -326,6 +326,9 @@ router.patch(
             ...(input.expiresAt !== undefined ? { expiresAt: input.expiresAt } : {}),
             ...(input.conditions !== undefined ? { conditions: input.conditions } : {}),
             ...(input.documentRef !== undefined ? { documentRef: input.documentRef } : {}),
+            // What the owner checked is no longer what the record says.
+            verifiedAt: null,
+            verifiedById: null,
           },
         });
         await audit(tx, req.user!.id, institutionId, 'license.update', 'OperationalLicense', existing.id, { changes: input });

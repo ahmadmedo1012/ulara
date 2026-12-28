@@ -63,7 +63,7 @@ export const INST_MODULES: InstModule[] = [
     // and vocational-training centers) carry no research mandate — the
     // module is foreign to those kinds. LEGAL-MATRIX.md §A.3.
     foreignToKind: (kind) =>
-      kind === 'INTERMEDIATE_TECHNICAL_INSTITUTE' || kind === 'VOCATIONAL_TRAINING_CENTER',
+      kind === 'INTERMEDIATE_TECHNICAL_INSTITUTE' || kind === 'VOCATIONAL_TRAINING_CENTER' || kind === 'PRIVATE_TRAINING_PROVIDER',
   },
   /* r360 F4 — the oversight trail browser (r359 A4's
    * GET /institutional/audit-logs). The READ is capability-gated on

@@ -62,7 +62,7 @@ export const INST_SECTIONS: InstSection[] = [
     // and vocational-training centers) carry no research mandate —
     // LEGAL-MATRIX.md §A.3.
     foreignToKind: (kind) =>
-      kind === "INTERMEDIATE_TECHNICAL_INSTITUTE" || kind === "VOCATIONAL_TRAINING_CENTER",
+      kind === "INTERMEDIATE_TECHNICAL_INSTITUTE" || kind === "VOCATIONAL_TRAINING_CENTER" || kind === "PRIVATE_TRAINING_PROVIDER",
   },
 ];
 

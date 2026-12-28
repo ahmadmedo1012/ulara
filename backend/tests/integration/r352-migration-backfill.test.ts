@@ -129,16 +129,16 @@ describe('r352 migration & seed backfills', () => {
     });
     const before = await snapshot();
     expect(before.authorities).toBe(6);
-    expect(before.institutionTypes).toBe(10); // LEGAL-MATRIX §A
+    expect(before.institutionTypes).toBe(11); // LEGAL-MATRIX §A, plus the private provider (0014)
     expect(before.credentialTypes).toBe(10); // Law 21/2023 م5 + 9/2026
     expect(before.positionTemplates).toBeGreaterThanOrEqual(18);
     expect(before.criteriaSets).toBe(2);
     expect(before.criteriaItems).toBe(17); // 9 institutional + 8 program standards
-    // Sector split: 5 HE kinds, 5 TVET kinds.
+    // Sector split: 5 HE kinds, 6 TVET kinds.
     const heCount = await db().institutionType.count({ where: { sector: 'HIGHER_EDUCATION_RESEARCH' } });
     const tvetCount = await db().institutionType.count({ where: { sector: 'TECHNICAL_VOCATIONAL_PROFESSIONAL' } });
     expect(heCount).toBe(5);
-    expect(tvetCount).toBe(5);
+    expect(tvetCount).toBe(6);
     // Re-run: zero drift.
     await ensureR352Catalogs(db());
     expect(await snapshot()).toEqual(before);

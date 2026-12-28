@@ -18,6 +18,7 @@ import { PageHeader as PatternsPageHeader } from '../../components/patterns';
 import { SheetSection, DataSheet, type DataSheetColumn } from '../../components/patterns';
 import { Icon } from '../../components/Icon';
 import { OfferingModal } from '../../components/institutional/OfferingModal';
+import { LicenceCheck } from '../../components/institutional/LicenceCheck';
 import { useOfferingDraft } from '../../hooks/useOfferingDraft';
 import { EmojiIcon } from '../../components/EmojiIcon';
 import { Modal } from '../../components/overlays/Modal';
@@ -767,6 +768,8 @@ export function OwnerInstitutionDetailPage() {
           </>
         )}
       </SheetSection>
+
+      <LicenceCheck institutionId={institution.id} />
 
       {/* ── «إضافة كلّيّة» modal ─────────────────────────────────────── */}
       <Modal open={facultyFormOpen} onClose={closeFacultyForm} ariaLabel="إضافة كلّيّة جديدة">

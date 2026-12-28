@@ -417,7 +417,7 @@ export interface RunCompletion {
   minAttendancePct: number | null;
   sessionCount: number;
   blocker: string | null;
-  licence: 'DECLARED' | 'NONE';
+  licence: 'VERIFIED' | 'DECLARED' | 'NONE';
   students: Array<{ studentId: string; name: string; attendancePct: number; eligible: boolean; certificate: RunCertificateRef | null }>;
 }
 const completionKey = (offeringId: string) => ['admin', 'courses', 'completion', offeringId] as const;

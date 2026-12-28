@@ -11,7 +11,7 @@ let server: ReturnType<ReturnType<typeof import('../../src/app.js')['createApp']
 type Actor = Record<string, string>;
 const w = {} as {
   admin: Actor; foreign: Actor; trainer: Actor; university: Actor; uniRun: string;
-  run: string; good: string; poor: string; excused: string; second: string;
+  run: string; good: string; poor: string; excused: string; second: string; here: string;
 };
 
 const send = async (method: string, path: string, auth: Actor = {}, body?: unknown) => {
@@ -87,7 +87,7 @@ beforeAll(async () => {
     foreign: (await member(there.id, Role.ADMIN)).auth,
     university: uniAdmin.auth,
     trainer: trainer.auth,
-    run, uniRun, good, poor, excused, second,
+    run, uniRun, good, poor, excused, second, here: here.id,
   });
 });
 afterAll(async () => {
@@ -116,6 +116,17 @@ describe('run certificates', () => {
 
     const before = await send('GET', `/offerings/${w.run}/completion`, w.admin);
     expect(before.body.data.licence).toBe('NONE');
+    expect((await issue([w.good])).status).toBe(409); // no licence
+    const authority = await prisma.regulatoryAuthority.upsert({
+      where: { code: 'TEST_AUTHORITY' }, update: {}, create: { code: 'TEST_AUTHORITY', nameAr: 'جهة اختبار' },
+    });
+    const licence = await prisma.operationalLicense.create({
+      data: { institutionId: w.here, authorityId: authority.id, kind: 'OPERATING_PERMIT', status: 'ACTIVE' },
+    });
+    expect((await issue([w.good])).status).toBe(409); // recorded, not checked
+    await prisma.operationalLicense.update({ where: { id: licence.id }, data: { verifiedAt: new Date(), expiresAt: new Date(Date.now() - 1000) } });
+    expect((await issue([w.good])).status).toBe(409); // checked, but expired
+    await prisma.operationalLicense.update({ where: { id: licence.id }, data: { expiresAt: null } });
     const by = new Map<string, any>(before.body.data.students.map((s: any) => [s.studentId, s]));
     expect(by.get(w.good)).toMatchObject({ attendancePct: 100, eligible: true });
     expect(by.get(w.poor)).toMatchObject({ attendancePct: 50, eligible: false });
@@ -137,9 +148,9 @@ describe('run certificates', () => {
     const open = await send('GET', `/certificates/verify/${spaced}`);
     expect(open.status).toBe(200);
     expect(Object.keys(open.body.data).sort()).toEqual(
-      ['courseName', 'holderName', 'institutionName', 'issuedAt', 'revokedAt', 'runEndsAt', 'runStartsAt', 'status', 'type'],
+      ['courseName', 'holderName', 'institutionName', 'issuedAt', 'licenceVerifiedAtIssue', 'providerSuspended', 'revokedAt', 'runEndsAt', 'runStartsAt', 'status', 'type'],
     );
-    expect(open.body.data).toMatchObject({ status: 'VALID', courseName: 'السلامة المهنية' });
+    expect(open.body.data).toMatchObject({ status: 'VALID', courseName: 'السلامة المهنية', providerSuspended: false, licenceVerifiedAtIssue: true });
     expect((await send('GET', '/certificates/verify/AAAAAAAAAAAAAAAA')).status).toBe(404);
 
     const revoke = `/offerings/${w.run}/certificates/${certificate.id}/revoke`;

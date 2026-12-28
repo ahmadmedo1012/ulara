@@ -5,7 +5,7 @@ import { getGovernanceScope } from './governance.js';
  * What an institution kind may do that universities may not. Keyed by the
  * InstitutionType code. An unclassified institution gets nothing.
  */
-const PROVIDER_KIND_CODES: ReadonlySet<string> = new Set(['VOCATIONAL_TRAINING_CENTER']);
+const PROVIDER_KIND_CODES: ReadonlySet<string> = new Set(['VOCATIONAL_TRAINING_CENTER', 'PRIVATE_TRAINING_PROVIDER']);
 
 /**
  * May this actor create a course with no department here? Provider kinds only,

@@ -52,9 +52,11 @@ function Roster({ offeringId, data }: { offeringId: string; data: Completion }) 
   return (
     <>
       <p className="text-sm text-muted" style={{ marginBlockEnd: 'var(--sp-3)' }}>
-        {data.licence === 'DECLARED'
-          ? 'ترخيص الجهة: مسجّل من طرفها، ولم تتحقّق منه ULARA.'
-          : 'ترخيص الجهة: لا يوجد ترخيص ساري مسجّل.'}
+        {data.licence === 'VERIFIED'
+          ? 'ترخيص الجهة: تحقّقت منه ULARA.'
+          : data.licence === 'DECLARED'
+            ? 'ترخيص الجهة: مسجّل ولم تتحقّق منه ULARA بعد، فلا تُصدر الشهادات قبل ذلك.'
+            : 'ترخيص الجهة: لا يوجد ترخيص ساري مسجّل. سجّلوه لتتحقّق منه ULARA قبل إصدار الشهادات.'}
       </p>
       <FormField
         label="نسبة الحضور المطلوبة (%)"
@@ -128,7 +130,7 @@ function Roster({ offeringId, data }: { offeringId: string; data: Completion }) 
         </ul>
       )}
       {failed && <AlertRow color="red" icon={AlertTriangle} title="لم يُنفَّذ الطلب" description={apiErrorMessage(failed.error, FALLBACK)} />}
-      {due.length > 0 && (
+      {data.licence === 'VERIFIED' && due.length > 0 && (
         <button
           type="button"
           className="btn primary"

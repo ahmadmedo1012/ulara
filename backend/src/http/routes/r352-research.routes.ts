@@ -60,7 +60,7 @@ async function requireProject(institutionId: string, id: string) {
 // mapping is medium-confidence (official-summary interpretation); the kind
 // codes are the single place to adjust if the catalog later grows a
 // per-kind research flag.
-const RESEARCH_FOREIGN_KIND_CODES = new Set(['INTERMEDIATE_TECHNICAL_INSTITUTE', 'VOCATIONAL_TRAINING_CENTER']);
+const RESEARCH_FOREIGN_KIND_CODES = new Set(['INTERMEDIATE_TECHNICAL_INSTITUTE', 'VOCATIONAL_TRAINING_CENTER', 'PRIVATE_TRAINING_PROVIDER']);
 
 async function assertResearchApplicableToKind(institutionId: string): Promise<void> {
   const institution = await prisma.institution.findUnique({

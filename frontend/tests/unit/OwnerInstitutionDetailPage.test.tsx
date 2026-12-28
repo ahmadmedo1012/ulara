@@ -125,6 +125,8 @@ const construction = vi.hoisted(() => ({
   useOwnerInstitutionTeachers: vi.fn(),
 }));
 
+// The licence panel fetches for itself and has its own test (licence-check).
+vi.mock('../../src/components/institutional/LicenceCheck', () => ({ LicenceCheck: () => null }));
 vi.mock('../../src/hooks/useInstitutions', () => ({
   useOwnerInstitutions: () => mocks.listing,
 }));

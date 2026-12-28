@@ -16,6 +16,8 @@ interface CheckedCertificate {
   issuedAt: string;
   revokedAt: string | null;
   status: 'VALID' | 'REVOKED';
+  providerSuspended?: boolean;
+  licenceVerifiedAtIssue?: boolean;
 }
 
 /** Public: anyone holding a certificate's code can check it. */
@@ -75,6 +77,12 @@ export default function VerifyCertificatePage() {
                 <strong>{found.status === 'VALID' ? 'شهادة حضور سارية' : 'شهادة حضور ملغاة'}</strong>
                 {found.revokedAt && <> · أُلغيت في {formatDateWithYearAr(found.revokedAt)}</>}
               </p>
+              {found.providerSuspended && (
+                <p role="alert">
+                  <strong>الجهة المصدرة موقوفة حاليًا.</strong>
+                  {found.status === 'VALID' && ' هذه الشهادة صدرت قبل الإيقاف وتبقى سارية.'}
+                </p>
+              )}
               <dl className="ulara-break" style={{ margin: 0, display: 'grid', gap: 'var(--sp-2)' }}>
                 {[
                   ['الاسم', found.holderName],
@@ -93,7 +101,7 @@ export default function VerifyCertificatePage() {
           )}
         </div>
         <p className="text-sm text-muted" style={{ marginBlockStart: 'var(--sp-4)' }}>
-          شهادة الحضور تثبت حضور الدورة كما سجّلته الجهة المصدرة. ليست مؤهّلًا دراسيًا ولا اعتمادًا من ULARA، ولم تتحقّق ULARA من ترخيص الجهة.
+          شهادة الحضور تثبت حضور الدورة كما سجّلته الجهة المصدرة. ليست مؤهّلًا دراسيًا ولا اعتمادًا من ULARA{found && !found.licenceVerifiedAtIssue && '، ولم تتحقّق ULARA من ترخيص الجهة'}.
         </p>
       </div>
     </PublicShell>
