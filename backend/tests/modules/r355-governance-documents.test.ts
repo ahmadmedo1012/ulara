@@ -15,6 +15,8 @@ vi.mock('../../src/http/middleware/auth.js', () => ({
 vi.mock('../../src/http/middleware/institution.js', () => ({
   requireInstitution: (req: express.Request, _res: express.Response, next: express.NextFunction) => {
     req.institution = { id: 'inst_demo', name: 'جامعة أُلارا' } as never;
+    // The real middleware always sets the membership alongside the institution.
+    req.membership = { institutionId: 'inst_demo', role: Role.ADMIN } as never;
     next();
   },
 }));

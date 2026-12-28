@@ -12,7 +12,7 @@ import { z } from 'zod';
 import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireInstitution } from '../middleware/institution.js';
-import { requireCapability } from '../middleware/requireCapability.js';
+import { requireCapability, requireInstitutionRead } from '../middleware/requireCapability.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
 import { pageWindow, pageResult } from '../../lib/pagination.js';
@@ -442,7 +442,7 @@ router.delete('/equipment/:id/programs/:programId', requireCapability('FACILITIE
 });
 
 // ── work orders ────────────────────────────────────────────────────
-router.get('/work-orders', validate(workOrderListSchema, 'query'), async (req, res, next) => {
+router.get('/work-orders', requireInstitutionRead('FACILITIES_MANAGE'), validate(workOrderListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, status, equipmentId, facilityId } = req.query as unknown as z.infer<typeof workOrderListSchema>;
     const where: Prisma.MaintenanceWorkOrderWhereInput = {
@@ -557,7 +557,7 @@ router.patch(
 );
 
 // ── reservations ───────────────────────────────────────────────────
-router.get('/reservations', validate(reservationListSchema, 'query'), async (req, res, next) => {
+router.get('/reservations', requireInstitutionRead('FACILITIES_MANAGE'), validate(reservationListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, facilityId, status } = req.query as unknown as z.infer<typeof reservationListSchema>;
     const where: Prisma.FacilityReservationWhereInput = {
@@ -715,7 +715,7 @@ router.patch(
 );
 
 // ── safety incidents ───────────────────────────────────────────────
-router.get('/safety-incidents', validate(safetyIncidentListSchema, 'query'), async (req, res, next) => {
+router.get('/safety-incidents', requireInstitutionRead('FACILITIES_MANAGE'), validate(safetyIncidentListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, status, facilityId } = req.query as unknown as z.infer<typeof safetyIncidentListSchema>;
     const where: Prisma.SafetyIncidentWhereInput = {

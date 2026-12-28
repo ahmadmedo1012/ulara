@@ -60,6 +60,7 @@ import {
   minutesUpsertSchema, minutesApproveSchema, minutesSignSchema,
   councilDocumentCreateSchema,
 } from '../../modules/r352/dto.js';
+import { requireInstitutionRead } from '../middleware/requireCapability.js';
 
 const router = Router();
 
@@ -147,7 +148,7 @@ async function audit(
 }
 
 // ── councils ───────────────────────────────────────────────────────
-router.get('/councils', validate(councilListSchema, 'query'), async (req, res, next) => {
+router.get('/councils', requireInstitutionRead('COUNCILS_MANAGE', 'ACCREDITATION_MANAGE'), validate(councilListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, q, type, status } = req.query as unknown as z.infer<typeof councilListSchema>;
     const where: Prisma.CouncilWhereInput = {
@@ -228,7 +229,7 @@ router.post(
   },
 );
 
-router.get('/councils/:id', async (req, res, next) => {
+router.get('/councils/:id', requireInstitutionRead('COUNCILS_MANAGE', 'ACCREDITATION_MANAGE'), async (req, res, next) => {
   try {
     const council = await requireCouncil(req.institution!.id, req.params.id!);
     const detail = await prisma.council.findUnique({
@@ -389,7 +390,7 @@ router.post(
 
 // ── meetings ───────────────────────────────────────────────────────
 // §7.4 — paginated with the shared meta shape (was: unbounded take 200).
-router.get('/councils/:id/meetings', validate(meetingListSchema, 'query'), async (req, res, next) => {
+router.get('/councils/:id/meetings', requireInstitutionRead('COUNCILS_MANAGE', 'ACCREDITATION_MANAGE'), validate(meetingListSchema, 'query'), async (req, res, next) => {
   try {
     const council = await requireCouncil(req.institution!.id, req.params.id!);
     const { page, limit, cursor } = req.query as unknown as z.infer<typeof meetingListSchema>;
@@ -453,7 +454,7 @@ router.post(
   },
 );
 
-router.get('/meetings/:id', async (req, res, next) => {
+router.get('/meetings/:id', requireInstitutionRead('COUNCILS_MANAGE', 'ACCREDITATION_MANAGE'), async (req, res, next) => {
   try {
     const meeting = await requireMeeting(req.institution!.id, req.params.id!);
     const detail = await prisma.councilMeeting.findUnique({
@@ -738,7 +739,7 @@ async function currentMinutes(meetingId: string) {
 }
 
 /** GET current version + full history. */
-router.get('/meetings/:id/minutes', async (req, res, next) => {
+router.get('/meetings/:id/minutes', requireInstitutionRead('COUNCILS_MANAGE', 'ACCREDITATION_MANAGE'), async (req, res, next) => {
   try {
     const meeting = await requireMeeting(req.institution!.id, req.params.id!);
     const [current, versions] = await Promise.all([
@@ -755,7 +756,7 @@ router.get('/meetings/:id/minutes', async (req, res, next) => {
 });
 
 /** GET the full version history (explicit endpoint for auditors). */
-router.get('/meetings/:id/minutes/history', async (req, res, next) => {
+router.get('/meetings/:id/minutes/history', requireInstitutionRead('COUNCILS_MANAGE', 'ACCREDITATION_MANAGE'), async (req, res, next) => {
   try {
     const meeting = await requireMeeting(req.institution!.id, req.params.id!);
     const versions = await prisma.meetingMinutes.findMany({
@@ -1055,7 +1056,7 @@ router.post(
   },
 );
 
-router.get('/documents/:id/file', async (req, res, next) => {
+router.get('/documents/:id/file', requireInstitutionRead('COUNCILS_MANAGE', 'ACCREDITATION_MANAGE'), async (req, res, next) => {
   try {
     const { id } = req.params;
     const document = await prisma.councilDocument.findUnique({

@@ -18,7 +18,7 @@ import { z } from 'zod';
 import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireInstitution } from '../middleware/institution.js';
-import { requireCapability } from '../middleware/requireCapability.js';
+import { requireCapability, requireInstitutionRead } from '../middleware/requireCapability.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
 import { pageWindow, pageResult } from '../../lib/pagination.js';
@@ -47,7 +47,7 @@ const appointmentSelect = {
   createdAt: true, updatedAt: true,
 } as const;
 
-router.get('/appointments', validate(appointmentListSchema, 'query'), async (req, res, next) => {
+router.get('/appointments', requireInstitutionRead('APPOINTMENTS_MANAGE'), validate(appointmentListSchema, 'query'), async (req, res, next) => {
   try {
     const institutionId = req.institution!.id;
     const { page, limit, cursor, status, personId, orgUnitId, positionId } = req.query as unknown as z.infer<typeof appointmentListSchema>;
@@ -240,7 +240,7 @@ async function requireAppointment(institutionId: string, id: string) {
   return appointment;
 }
 
-router.get('/appointments/:id', async (req, res, next) => {
+router.get('/appointments/:id', requireInstitutionRead('APPOINTMENTS_MANAGE'), async (req, res, next) => {
   try {
     const appointment = await requireAppointment(req.institution!.id, req.params.id!);
     const detail = await prisma.positionAppointment.findUnique({
@@ -337,7 +337,7 @@ router.post(
 );
 
 // One person's full appointment history.
-router.get('/people/:id/appointments', async (req, res, next) => {
+router.get('/people/:id/appointments', requireInstitutionRead('APPOINTMENTS_MANAGE'), async (req, res, next) => {
   try {
     const institutionId = req.institution!.id;
     const person = await prisma.institutionalPerson.findUnique({

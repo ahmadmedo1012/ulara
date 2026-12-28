@@ -13,7 +13,7 @@ import { z } from 'zod';
 import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireInstitution } from '../middleware/institution.js';
-import { requireCapability } from '../middleware/requireCapability.js';
+import { requireCapability, requireInstitutionRead } from '../middleware/requireCapability.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
 import { pageWindow, pageResult } from '../../lib/pagination.js';
@@ -485,7 +485,7 @@ router.delete('/program-versions/:id/courses/:courseId', requireCapability('PROG
 });
 
 // ── learners (r352 hardening §5 — the generalized learner) ─────────
-router.get('/learners', validate(learnerListSchema, 'query'), async (req, res, next) => {
+router.get('/learners', requireInstitutionRead('PEOPLE_MANAGE'), validate(learnerListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, q, category, status, orgUnitId } = req.query as unknown as z.infer<typeof learnerListSchema>;
     const where: Prisma.LearnerProfileWhereInput = {
@@ -605,7 +605,7 @@ router.post(
   },
 );
 
-router.get('/learners/:id', async (req, res, next) => {
+router.get('/learners/:id', requireInstitutionRead('PEOPLE_MANAGE'), async (req, res, next) => {
   try {
     const learner = await prisma.learnerProfile.findUnique({
       where: { id: req.params.id! },
@@ -772,7 +772,7 @@ async function resolveLearnerForCreate(
 }
 
 // ── program enrollments ────────────────────────────────────────────
-router.get('/program-enrollments', validate(programEnrollmentListSchema, 'query'), async (req, res, next) => {
+router.get('/program-enrollments', requireInstitutionRead('PROGRAMS_MANAGE', 'PEOPLE_MANAGE'), validate(programEnrollmentListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, programId, learnerProfileId, studentProfileId, status } = req.query as unknown as z.infer<typeof programEnrollmentListSchema>;
     const where: Prisma.ProgramEnrollmentWhereInput = {
@@ -968,7 +968,7 @@ router.post(
 );
 
 // ── training placements ────────────────────────────────────────────
-router.get('/training-placements', validate(placementListSchema, 'query'), async (req, res, next) => {
+router.get('/training-placements', requireInstitutionRead('PEOPLE_MANAGE'), validate(placementListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, status, learnerProfileId, studentProfileId } = req.query as unknown as z.infer<typeof placementListSchema>;
     const where: Prisma.TrainingPlacementWhereInput = {
@@ -1142,7 +1142,7 @@ router.patch(
 );
 
 // ── credentials ────────────────────────────────────────────────────
-router.get('/credentials', validate(credentialListSchema, 'query'), async (req, res, next) => {
+router.get('/credentials', requireInstitutionRead('CREDENTIALS_MANAGE'), validate(credentialListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, learnerProfileId, studentProfileId, credentialTypeId, status } = req.query as unknown as z.infer<typeof credentialListSchema>;
     const where: Prisma.AwardedCredentialWhereInput = {

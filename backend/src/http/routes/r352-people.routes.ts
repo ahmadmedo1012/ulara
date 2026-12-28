@@ -13,7 +13,7 @@ import { z } from 'zod';
 import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireInstitution } from '../middleware/institution.js';
-import { requireCapability } from '../middleware/requireCapability.js';
+import { requireCapability, requireInstitutionRead } from '../middleware/requireCapability.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
 import { pageWindow, pageResult } from '../../lib/pagination.js';
@@ -50,7 +50,7 @@ async function requireOrgUnitInInstitution(institutionId: string, orgUnitId: str
   }
 }
 
-router.get('/people', validate(peopleListSchema, 'query'), async (req, res, next) => {
+router.get('/people', requireInstitutionRead('PEOPLE_MANAGE'), validate(peopleListSchema, 'query'), async (req, res, next) => {
   try {
     const institutionId = req.institution!.id;
     const { page, limit, cursor, q, category, status, orgUnitId } = req.query as unknown as z.infer<typeof peopleListSchema>;
@@ -182,7 +182,7 @@ async function requirePerson(institutionId: string, personId: string) {
   return person;
 }
 
-router.get('/people/:id', async (req, res, next) => {
+router.get('/people/:id', requireInstitutionRead('PEOPLE_MANAGE'), async (req, res, next) => {
   try {
     const person = await requirePerson(req.institution!.id, req.params.id!);
     const [appointments, unitCapabilityGrants] = await Promise.all([

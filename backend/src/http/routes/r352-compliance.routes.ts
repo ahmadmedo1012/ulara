@@ -17,7 +17,7 @@ import { z } from 'zod';
 import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireInstitution } from '../middleware/institution.js';
-import { requireCapability } from '../middleware/requireCapability.js';
+import { requireCapability, requireInstitutionRead } from '../middleware/requireCapability.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
 import { pageWindow, pageResult } from '../../lib/pagination.js';
@@ -97,7 +97,7 @@ async function assertScopeTargets(
 }
 
 // ── external accreditations ────────────────────────────────────────
-router.get('/accreditations', validate(accreditationListSchema, 'query'), async (req, res, next) => {
+router.get('/accreditations', requireInstitutionRead('ACCREDITATION_MANAGE', 'QUALITY_INTERNAL_MANAGE'), validate(accreditationListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, status, type } = req.query as unknown as z.infer<typeof accreditationListSchema>;
     const where: Prisma.ExternalAccreditationWhereInput = {
@@ -223,7 +223,7 @@ router.patch(
 );
 
 // ── operational licenses ───────────────────────────────────────────
-router.get('/licenses', validate(licenseListSchema, 'query'), async (req, res, next) => {
+router.get('/licenses', requireInstitutionRead('ACCREDITATION_MANAGE', 'QUALITY_INTERNAL_MANAGE'), validate(licenseListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, status, kind } = req.query as unknown as z.infer<typeof licenseListSchema>;
     const where: Prisma.OperationalLicenseWhereInput = {
@@ -339,7 +339,7 @@ router.patch(
 );
 
 // ── inspections ────────────────────────────────────────────────────
-router.get('/inspections', validate(inspectionListSchema, 'query'), async (req, res, next) => {
+router.get('/inspections', requireInstitutionRead('ACCREDITATION_MANAGE', 'QUALITY_INTERNAL_MANAGE'), validate(inspectionListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, status } = req.query as unknown as z.infer<typeof inspectionListSchema>;
     const where: Prisma.RegulatoryInspectionWhereInput = {
@@ -458,7 +458,7 @@ router.patch(
 );
 
 // ── findings + corrective actions ──────────────────────────────────
-router.get('/findings', validate(findingListSchema, 'query'), async (req, res, next) => {
+router.get('/findings', requireInstitutionRead('ACCREDITATION_MANAGE', 'QUALITY_INTERNAL_MANAGE'), validate(findingListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, status, severity } = req.query as unknown as z.infer<typeof findingListSchema>;
     const where: Prisma.ComplianceFindingWhereInput = {
@@ -661,7 +661,7 @@ router.patch(
 );
 
 // ── internal self-assessments (QUALITY_INTERNAL_MANAGE) ───────────
-router.get('/self-assessments', validate(selfAssessmentListSchema, 'query'), async (req, res, next) => {
+router.get('/self-assessments', requireInstitutionRead('ACCREDITATION_MANAGE', 'QUALITY_INTERNAL_MANAGE'), validate(selfAssessmentListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, status } = req.query as unknown as z.infer<typeof selfAssessmentListSchema>;
     const where: Prisma.InternalSelfAssessmentWhereInput = {
@@ -790,7 +790,7 @@ router.patch(
 );
 
 // ── self-assessment items (§8 — criterion-level responses) ─────────
-router.get('/self-assessments/:id/items', async (req, res, next) => {
+router.get('/self-assessments/:id/items', requireInstitutionRead('ACCREDITATION_MANAGE', 'QUALITY_INTERNAL_MANAGE'), async (req, res, next) => {
   try {
     const institutionId = req.institution!.id;
     const assessment = await prisma.internalSelfAssessment.findUnique({
@@ -965,7 +965,7 @@ router.post(
 );
 
 // ── evidence ───────────────────────────────────────────────────────
-router.get('/evidence', validate(evidenceListSchema, 'query'), async (req, res, next) => {
+router.get('/evidence', requireInstitutionRead('ACCREDITATION_MANAGE', 'QUALITY_INTERNAL_MANAGE'), validate(evidenceListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, ownerType, ownerId } = req.query as unknown as z.infer<typeof evidenceListSchema>;
     const where: Prisma.ComplianceEvidenceWhereInput = {
