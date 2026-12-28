@@ -41,10 +41,10 @@ test('تتغير نتيجة الهاتف مع المدخلات وتبقى الا
   const calculator = page.locator('#calculator');
   const glimpse = calculator.getByRole('link', { name: /التقدير حسب المدخلات/ });
   await expect(calculator.getByText(/سيناريو توضيحي، لا وعد بالتوفير/)).toBeVisible();
-  await expect(glimpse).toContainText('756');
+  await expect(glimpse).toContainText('267');
   const weeks = calculator.getByRole('textbox', { name: 'أسابيع الفصل' });
   await weeks.fill('10');
-  await expect(glimpse).toContainText('504');
+  await expect(glimpse).toContainText('201');
   await weeks.fill('0');
   await weeks.blur();
   await expect(weeks).toHaveAttribute('aria-invalid', 'true');
@@ -57,8 +57,8 @@ test('تتغير نتيجة الهاتف مع المدخلات وتبقى الا
   await expect(page.locator('#calculator-result')).toBeFocused();
   await expect(page.locator('#calculator-result').getByRole('heading')).toBeInViewport();
   const number = page.locator('#calculator-result .terminal-animated-number');
-  await expect(number.locator('.terminal-motion-sr')).toHaveText('504');
-  await expect(number.locator('[aria-hidden=true]')).toHaveText('504');
+  await expect(number.locator('.terminal-motion-sr')).toHaveText('201');
+  await expect(number.locator('[aria-hidden=true]')).toHaveText('201');
 });
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {

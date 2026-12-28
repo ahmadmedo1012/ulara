@@ -625,3 +625,6 @@ html:has(.terminal-home) { font-size: 100%; }
   .tl-hero-card[data-terminal-hero-card='0'] .tl-hero-line { font-size: clamp(1.82rem, 8.65vw, 3.375rem); }
   .tl-hero-beat-label[data-terminal-hero-opening] { display: block; }
 }
+
+/* Word masks clip at the line box: keep the dots under a final ي visible. */
+.terminal-shell .stage-w-mask { padding-block-end: .25em; margin-block-end: -.25em; }

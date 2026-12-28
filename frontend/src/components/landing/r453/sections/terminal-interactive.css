@@ -54,11 +54,17 @@
 .terminal-calculator-controls h3 { display: flex; align-items: center; gap: .6rem; font-size: clamp(1.35rem, 2.55vw, 2.15rem); margin-block-end: 1.5rem; }
 .terminal-calculator-controls h3 svg { color: var(--ix-lime); }
 .terminal-calculator .terminal-interactive-field > span { color: color-mix(in srgb, var(--terminal-white) 83%, transparent); }
-.terminal-range-field { grid-column: 1 / -1; margin-block-start: .45rem; }
-.terminal-range-field > span { display: flex; justify-content: space-between; gap: .75rem; }
-.terminal-range-field b { color: var(--ix-lime); font-weight: 600; }
-.terminal-range-field input { inline-size: 100%; block-size: 2rem; margin: 0; accent-color: var(--ix-lime); cursor: pointer; }
-.terminal-range-field .terminal-range-ends { opacity: .75; font-size: .82rem; }
+.terminal-estimate-presets { display: flex; flex-wrap: wrap; gap: .5rem; margin-block-end: 1.25rem; }
+.terminal-estimate-presets button, .terminal-estimate-scenarios span { display: inline-flex; align-items: center; justify-content: center; min-block-size: 44px; padding-inline: 1rem; border: 1px solid var(--ix-rule); border-radius: var(--terminal-radius-control); background: transparent; color: inherit; cursor: pointer; }
+.terminal-estimate-presets button[aria-pressed=true], .terminal-estimate-scenarios input:checked + span { background: var(--ix-lime); border-color: var(--ix-lime); color: var(--ix-ink); }
+.terminal-estimate-group { border: 0; padding: 0 0 1.5rem; margin: 0; min-inline-size: 0; }
+.terminal-estimate-group legend { padding: 0; margin-block-end: .75rem; color: var(--ix-lime); font-weight: 600; }
+.terminal-estimate-group .terminal-interactive-fields { align-items: end; }
+.terminal-estimate-scenarios { display: flex; flex-wrap: wrap; gap: .5rem; }
+.terminal-estimate-scenarios label { position: relative; flex: 1 1 5rem; }
+.terminal-estimate-scenarios input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.terminal-estimate-scenarios span { inline-size: 100%; pointer-events: none; }
+.terminal-estimate-scenarios input:focus-visible + span { outline: 2px solid var(--ix-lime); outline-offset: 3px; }
 .terminal-interactive-error { color: var(--terminal-orange); }
 .terminal-calculator .terminal-estimate-method {
   margin-block-start: 1.35rem;
@@ -114,8 +120,9 @@
 .terminal-estimate-breakdown { container-type: inline-size; margin-block: 1.7rem; }
 .terminal-estimate-breakdown > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .5rem .65rem; padding-block: .58rem; }
 .terminal-estimate-breakdown > div::before, .terminal-estimate-breakdown > div::after { content: ''; grid-area: 2 / 1 / 3 / -1; block-size: 2px; }
-.terminal-estimate-breakdown > div::before { background: color-mix(in srgb, var(--ix-paper) 20%, transparent); }
+.terminal-estimate-breakdown > div::before { background: color-mix(in srgb, var(--ix-paper) 28%, transparent); transform: scaleX(var(--estimate-before)); transform-origin: right; }
 .terminal-estimate-breakdown > div::after { background: var(--ix-lime); transform: scaleX(var(--estimate-share)); transform-origin: right; transition: transform .6s var(--ix-in); }
+.terminal-estimate-teacher { margin-block-start: .35rem; color: color-mix(in srgb, var(--terminal-white) 80%, transparent); }
 .terminal-estimate-breakdown dt { min-inline-size: 0; overflow-wrap: anywhere; font-size: .96rem; }
 .terminal-estimate-breakdown dd { white-space: nowrap; }
 .terminal-estimate-breakdown dd bdi { font-family: var(--terminal-font-mono, monospace); }
@@ -203,6 +210,7 @@
     border: 1px solid var(--ix-rule); border-inline-start-color: var(--ix-lime);
     border-radius: var(--terminal-radius-control); text-decoration: none;
   }
+  .terminal-estimate-glance { position: sticky; inset-block-end: .75rem; z-index: 2; margin-block: var(--sp-3) 0; }
   .terminal-estimate-glance strong { color: var(--ix-lime); margin-inline-start: auto; }
   .terminal-estimate-glance bdi { font-family: var(--terminal-font-mono); font-variant-numeric: tabular-nums; }
   .terminal-estimate-glance svg { flex: none; }
@@ -218,5 +226,5 @@
 }
 
 @media (max-width: 767px) {
-  .terminal-range-field input, .terminal-contact-chip, .terminal-contact-about { min-block-size: 44px; }
+  .terminal-contact-chip, .terminal-contact-about { min-block-size: 44px; }
 }
