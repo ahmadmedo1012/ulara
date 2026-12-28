@@ -79,7 +79,7 @@ const STEPS = [
 export function FeatureSteps() {
   const [active, setActive] = useState(0);
   const [manualStatus, setManualStatus] = useState('');
-  const band = useRef<HTMLElement>(null);
+  const band = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const track = band.current;
     if (!track) return;
@@ -93,19 +93,23 @@ export function FeatureSteps() {
     sync();
     return () => observer.disconnect();
   }, []);
+  // Where the wide pinned layout is off, scrolling steps through the held section.
+  const held = useHeld(STEPS.length, setActive, TERMINAL_FEATURE_STAGE_MEDIA);
   const choose = (next: number) => {
     setActive(next);
     setManualStatus(STEPS[next]?.title ?? '');
-    if (!band.current || !matchMedia(TERMINAL_FEATURE_STAGE_MEDIA).matches) return;
+    if (!band.current) return;
+    if (!matchMedia(TERMINAL_FEATURE_STAGE_MEDIA).matches) { held.jumpTo(next); return; }
     const box = band.current.getBoundingClientRect();
     const y = window.scrollY + box.top + Math.max(0, box.height - innerHeight) * (next + .2) / STEPS.length;
     const engine = getLenis();
     if (engine) engine.scrollTo(y, { immediate: true });
     else window.scrollTo({ top: y, behavior: 'instant' });
   };
-  return <section ref={band} id="journey" className="tl-band tl-feature-band" data-terminal-section="S6" data-terminal-surface="light" data-terminal-pins aria-labelledby="tl-feature-title">
-    <div className="tl-frame tl-feature-layout">
-      <div className="tl-feature-visual">
+  return <div ref={held.wrap} id="journey" className="tl-held">
+  <section ref={(node) => { band.current = node; held.stage.current = node; }} className="tl-band tl-feature-band tl-held__stage" data-terminal-section="S6" data-terminal-surface="light" data-terminal-pins aria-labelledby="tl-feature-title">
+    <div className="tl-frame tl-feature-layout" data-held-anchor data-held-fit>
+      <div className="tl-feature-visual" data-held-fit>
         <div className="tl-feature-frames">
           {STEPS.map((item, i) => <div className="tl-feature-frame" key={item.key} data-current={active === i} aria-hidden={active !== i || undefined}>
             <TerminalJourneyArt scene={item.key} />
@@ -128,7 +132,9 @@ export function FeatureSteps() {
         <div className="tl-feature-actions"><div><button type="button" aria-label="الخطوة السابقة" disabled={active === 0} onClick={() => choose(active - 1)}><Icon icon={ArrowRight} size={20} /></button><button type="button" aria-label="الخطوة التالية" disabled={active === STEPS.length - 1} onClick={() => choose(active + 1)}><Icon icon={ArrowLeft} size={20} /></button></div><Link data-terminal-fill="lime" className="terminal-button tl-button tl-button--outline" to={ROUTES.authRegister}>ابنِ المنظومة التي تحتاجها</Link></div>
       </div>
     </div>
-  </section>;
+  </section>
+  <div ref={held.run} className="tl-held__run" aria-hidden="true" style={{ '--tl-held-steps': STEPS.length } as CSSProperties} />
+  </div>;
 }
 
 export function Statement() {

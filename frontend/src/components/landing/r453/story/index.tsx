@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react';
 import { useHeld } from '../held/useHeld';
 import { ArrowLeft, ArrowRight, Building2, CalendarCheck2, ChartNoAxesColumn, ClipboardList, FolderOpen, GraduationCap, Layers3, LockKeyhole, Network, Presentation, ScanLine } from 'lucide-react';
 import { getLenis } from '../../../../lib/motion/sheetLenis';
@@ -29,12 +29,14 @@ function CourseKey({ role = false, room = false }: { role?: boolean; room?: bool
 
 export function TerminalLifecycleStory() {
   const heading = useId();
-  const track = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
   const progressRail = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [selectedView, setSelectedView] = useState<Partial<Record<(typeof chapters)[number]['id'], number>>>({});
   const manual = useRef(0);
+  // Where the wide pinned layout is off, scrolling steps through the held stage.
+  const held = useHeld(chapters.length, (step) => { manual.current = step; setActive(step); }, PINNED);
+  const track = held.wrap;
+  const stage = held.stage as RefObject<HTMLDivElement>;
 
   function bounds() {
     if (!track.current || !stage.current) return;
@@ -79,7 +81,7 @@ export function TerminalLifecycleStory() {
     if (index < 0 || index >= chapters.length) return;
     manual.current = index;
     setActive(index);
-    if (!window.matchMedia(PINNED).matches) return;
+    if (!window.matchMedia(PINNED).matches) { held.jumpTo(index); return; }
     const box = bounds();
     if (!box) return;
     const top = box.start + box.length * chapterPosition(index);
@@ -103,10 +105,10 @@ export function TerminalLifecycleStory() {
         <h2 id={heading}>من بداية الفصل إلى إعلان النتيجة</h2>
         <p>نتتبّع مقرّرًا واحدًا عبر ست محطّات: من مكانه في هيكل الجامعة إلى نتائج طلابه.</p>
       </header>
-      <div className="terminal-story-track" ref={track}>
-        <div className="terminal-story-stage" ref={stage} data-story-chapter={chapter.id}>
+      <div className="terminal-story-track tl-held" ref={track}>
+        <div className="terminal-story-stage tl-held__stage" ref={stage} data-story-chapter={chapter.id}>
           <CourseKey room={chapter.id === 'attendance'} />
-          <div className="terminal-story-timeline" ref={progressRail} style={{ '--story-step': (active + 1) / chapters.length } as CSSProperties}>
+          <div className="terminal-story-timeline" data-held-anchor ref={progressRail} style={{ '--story-step': (active + 1) / chapters.length } as CSSProperties}>
             <span className="terminal-story-progress" aria-hidden="true" />
             <div className="terminal-story-chapters" role="group" aria-label="محطّات رحلة المقرّر">
               {chapters.map((item, i) => <button type="button" key={item.id} data-step={i < active ? 'passed' : i === active ? 'current' : 'next'} aria-label={`${indexLabel(i)} ${item.short}`} aria-pressed={i === active} onClick={() => choose(i)}>
@@ -114,7 +116,7 @@ export function TerminalLifecycleStory() {
               </button>)}
             </div>
           </div>
-          <div className="terminal-story-layout">
+          <div className="terminal-story-layout" data-held-fit>
             <article className="terminal-story-copy">
               <div className="terminal-story-counter" aria-hidden="true"><bdi>{indexLabel(active)}</bdi><span><bdi>/ 06</bdi></span></div>
               <div className="terminal-story-copy-in" key={chapter.id}>
@@ -145,6 +147,7 @@ export function TerminalLifecycleStory() {
             </figure>
           </div>
         </div>
+        <div ref={held.run} className="tl-held__run" aria-hidden="true" style={{ '--tl-held-steps': chapters.length } as CSSProperties} />
       </div>
     </div>
   </section>;

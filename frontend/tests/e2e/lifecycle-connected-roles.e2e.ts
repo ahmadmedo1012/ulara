@@ -26,8 +26,11 @@ for (const [width, height] of matrix) {
       const next = lifecycle.getByRole('button', { name: 'المحطّة التالية' });
       await expect(previous).toBeDisabled();
       const pinned = !touch && reducedMotion === 'no-preference';
-      await expect(stage).toHaveCSS('position', pinned ? 'sticky' : 'static');
+      // Wide screens pin it their own way; other screens hold it, unless motion is reduced.
+      await expect(stage).toHaveCSS('position', reducedMotion === 'reduce' ? 'static' : 'sticky');
       const scenes = new Set<string>();
+      // A held stage follows the scroll, so start inside the hold, as a reader would be.
+      if (!pinned && reducedMotion !== 'reduce') await stage.evaluate(el => window.scrollTo({ top: scrollY + el.parentElement!.getBoundingClientRect().top - (Number.parseFloat(getComputedStyle(el).top) || 0) + 60, behavior: 'instant' }));
       for (const [index, chapter] of chapters.entries()) {
         const step = steps.nth(index);
         if (touch) await step.tap();

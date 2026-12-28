@@ -10,9 +10,10 @@ const MOTION = '(prefers-reduced-motion: no-preference)';
  * after it supplies the distance, both from CSS, so the page has its final
  * height on first render.
  */
-export function useHeld(steps: number, onStep: (step: number) => void) {
+/** `off` is a media query for screens where the section has its own pinned layout. */
+export function useHeld(steps: number, onStep: (step: number) => void, off?: string) {
   const wrap = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLElement | null>(null);
   const run = useRef<HTMLDivElement>(null);
   /** How far the stage rides above the screen while held. */
   const rest = useRef(0);
@@ -46,6 +47,12 @@ export function useHeld(steps: number, onStep: (step: number) => void) {
       const height = document.documentElement.clientHeight;
       const header = Math.round(Math.max(0, document.querySelector('.tl-header')?.getBoundingClientRect().bottom ?? 0));
       outer.style.setProperty('--tl-held-header', `${header}px`);
+      outer.toggleAttribute('data-off', Boolean(off) && window.matchMedia(off!).matches);
+      if (outer.hasAttribute('data-off')) {
+        outer.removeAttribute('data-free');
+        size = '';
+        return;
+      }
       // Decided once per screen size, so longer copy cannot flip it mid-scroll.
       const next = `${window.innerWidth}x${height}x${header}`;
       const redo = next !== size && inner.offsetHeight > 0;
@@ -53,7 +60,9 @@ export function useHeld(steps: number, onStep: (step: number) => void) {
       const anchor = inner.querySelector('[data-held-anchor]');
       const offset = anchor ? anchor.getBoundingClientRect().top - inner.getBoundingClientRect().top : 0;
       const tall = inner.offsetHeight;
-      rest.current = Math.round(Math.min(0, Math.max(height - tall, header - offset)));
+      // Controls that start higher than the header's edge are moved down below it.
+      const below = anchor ? Math.max(0, header - offset) : 0;
+      rest.current = Math.round(Math.min(below, Math.max(height - tall, header - offset)));
       if (redo) {
         const clipped = [...inner.querySelectorAll('[data-held-fit]')].some((box) => box.scrollHeight > box.clientHeight + 1);
         outer.toggleAttribute('data-free', clipped || (tall > height && tall - offset > height - header + 1));
@@ -76,7 +85,7 @@ export function useHeld(steps: number, onStep: (step: number) => void) {
       window.removeEventListener('scroll', invalidate);
       window.removeEventListener('resize', measure);
     };
-  }, [steps]);
+  }, [steps, off]);
 
   /** Moves the page to a step when the reader picks one by hand. */
   function jumpTo(step: number) {

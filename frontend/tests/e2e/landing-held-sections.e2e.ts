@@ -114,6 +114,8 @@ const hidden = (page: Page, inside: string) => page.locator(inside).evaluate((st
     if (box.height && (box.top < header - 1 || box.bottom > window.innerHeight + 1)) wrong.push(`${node.tagName} ${node.textContent?.slice(0, 30)} ${Math.round(box.top)}-${Math.round(box.bottom)}`);
   }
   if (panel.scrollHeight > panel.clientHeight + 1) wrong.push(`clipped ${panel.scrollHeight}/${panel.clientHeight}`);
+  const plate = panel.querySelector('.terminal-story-board-plate');
+  if (plate && plate.getBoundingClientRect().bottom > plate.parentElement!.getBoundingClientRect().bottom + 1) wrong.push('drawing spills out of its board');
   const art = panel.querySelector('svg:not(.lucide)')?.getBoundingClientRect();
   if (!art || art.height < 40) wrong.push(`diagram ${art?.height}`);
   return wrong;
@@ -126,7 +128,13 @@ for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 664], [
     await page.goto('/');
     await page.locator('#r453-features').waitFor();
     await page.evaluate(() => document.fonts.ready);
-    for (const [inside, steps] of [['#r453-features', 4], ['#connected-roles .terminal-story-roles', 6]] as const) {
+    const sections = [['#r453-features', 4], ['#connected-roles .terminal-story-roles', 6], ['#journey > .tl-held__stage', 4], ['.terminal-story-stage', 6]] as const;
+    for (const [inside, steps] of sections) {
+      // Wide screens keep their own pinned layout for the steps of work and the course journey.
+      if (await page.locator(inside).evaluate((node) => node.parentElement!.hasAttribute('data-off'))) {
+        expect(width).toBeGreaterThanOrEqual(1366);
+        continue;
+      }
       await expect(page.locator(inside)).toHaveCSS('position', 'sticky');
       for (let step = 0; step < steps; step++) {
         await toStep(page, inside, step);
@@ -162,5 +170,34 @@ test('a tab picked on the way in does not put the hold out of step', async ({ pa
   for (const step of [0, 1]) {
     await toStep(page, '#r453-features', step);
     await expect(features.getByRole('tab').nth(step)).toHaveAttribute('aria-selected', 'true');
+  }
+});
+
+test('on a phone, scrolling walks the steps of work and the course journey', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.locator('#journey').waitFor();
+  for (const [inside, group, steps] of [['#journey > .tl-held__stage', '.tl-step-track', 4], ['.terminal-story-stage', '.terminal-story-chapters', 6]] as const) {
+    // A fresh page each time: the smooth scroll left by the last section's tap would fight the next jump.
+    await page.goto('/');
+    await page.locator('#journey').waitFor();
+    for (let step = 0; step < steps; step++) {
+      await toStep(page, inside, step);
+      await expect(page.locator(group).getByRole('button').nth(step)).toHaveAttribute('aria-pressed', 'true');
+    }
+    // A stage that changes height between steps moves its own hold boundary and flickers.
+    const heights = new Set<number>();
+    for (let step = 0; step < steps; step++) {
+      await toStep(page, inside, step);
+      await expect(page.locator(group).getByRole('button').nth(step)).toHaveAttribute('aria-pressed', 'true');
+      heights.add(await page.locator(inside).evaluate((node) => (node as HTMLElement).offsetHeight));
+    }
+    expect([...heights]).toHaveLength(1);
+    // Picking an earlier step by hand moves the page there, so it stays picked.
+    await page.locator(group).getByRole('button').nth(1).click();
+    await page.mouse.wheel(0, 10);
+    await page.waitForTimeout(600);
+    await expect(page.locator(group).getByRole('button').nth(1)).toHaveAttribute('aria-pressed', 'true');
   }
 });
