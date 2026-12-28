@@ -465,6 +465,10 @@ router.patch('/:id', validate(patchSchema), async (req, res, next) => {
     }
     const target = await loadGovernanceTarget(id, callerInstitution);
     if (!target) throw AppError.notFound('المستخدم غير موجود');
+    // Holding a seat in an institution does not put the platform owner under its admin.
+    if (target.role === Role.OWNER && actor.role !== Role.OWNER && actor.id !== id) {
+      throw AppError.forbidden('حساب مالك المنصة لا يغيّره إلا مالك');
+    }
 
     if (isPrivileged && actor.id !== id) {
       // Faculty governance scope — a scoped ADMIN cannot modify

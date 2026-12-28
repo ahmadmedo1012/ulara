@@ -292,6 +292,9 @@ router.post(
       // users of their own faculty.
       const actorScopeFacultyId = await getGovernanceScope(req.user!.id);
       assertWithinScope(actorScopeFacultyId, target);
+      if (target.role === Role.OWNER && req.user!.role !== Role.OWNER) {
+        throw AppError.forbidden('حساب مالك المنصة لا يغيّره إلا مالك');
+      }
 
       // Apply the override + write the governance audit trail atomically
       // (one transaction — never a grant without an audit row, or vice
@@ -464,6 +467,11 @@ router.post(
         },
       });
       if (!target) throw AppError.notFound('المستخدم غير موجود');
+
+      // Holding a seat in an institution does not put the platform owner under its admin.
+      if (target.role === Role.OWNER && req.user!.role !== Role.OWNER) {
+        throw AppError.forbidden('حساب مالك المنصة لا يغيّره إلا مالك');
+      }
 
       const oldRole = target.role;
       const studentProfile = target.studentProfiles[0] ?? null;
