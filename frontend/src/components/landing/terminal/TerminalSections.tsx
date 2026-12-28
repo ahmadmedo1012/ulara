@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpLeft } from 'lucide-react';
 import { Icon } from '../../Icon';
@@ -9,6 +9,7 @@ import { AcademicDiagram } from '../r453/AcademicDiagram';
 import { TerminalJourneyArt, type JourneyScene } from './TerminalJourneyArt';
 import { TERMINAL_FEATURE_STAGE_MEDIA } from '../r453/motion/timing';
 import { getLenis } from '../../../lib/motion/sheetLenis';
+import { useHeld } from '../r453/held/useHeld';
 
 const ROLES = [
   { id: 'student', action: 'سجّل كطالب', title: 'الطالب', view: 'الشُّعبة وما يتاح للطالب', diagram: 'student-course', line: 'يومك الجامعي في صفحة واحدة', body: 'اعرف موعد محاضرتك التالية، افتح مواد المقرّر، سلّم واجباتك، وتابع نتائجك من حسابٍ واحد.' },
@@ -23,11 +24,14 @@ function SectionHead({ id, label, children }: { id: string; label?: string; chil
 }
 
 export function EntryPaths() {
-  return <section id="pillars" className="tl-band tl-entries" data-terminal-section="S3" data-terminal-surface="light" aria-labelledby="tl-entry-title">
+  const [active, setActive] = useState(0);
+  const held = useHeld(ROLES.length, setActive);
+  return <div ref={held.wrap} id="pillars" className="tl-held tl-held--entries" data-terminal-section="S3" data-terminal-surface="light">
+  <section ref={held.stage} className="tl-band tl-entries tl-held__stage" aria-labelledby="tl-entry-title">
     <div className="tl-frame">
       <SectionHead id="tl-entry-title" label="مسارات البداية">ابدأ من العمل الذي تقوم به.</SectionHead>
-      <div className="tl-entry-grid">
-        {ROLES.map((role, i) => <article id={role.id === 'admin' ? 'institutions' : `entry-${role.id}`} key={role.id} className="terminal-card tl-entry" data-terminal-arrival="card">
+      <div className="tl-entry-grid" data-held-anchor>
+        {ROLES.map((role, i) => <div key={role.id} className="tl-entry-seat"><article id={role.id === 'admin' ? 'institutions' : `entry-${role.id}`} className="terminal-card tl-entry" data-held-fit data-terminal-arrival="card" data-current={active === i || undefined}>
           <p className="tl-kicker tl-mono"><bdi>0{i + 1}</bdi><span>{role.title}</span><span className="tl-entry-cross" aria-hidden="true">+</span></p>
           <div className="tl-entry-copy"><h3 data-terminal-reveal>{role.line}</h3><p>{role.body}</p></div>
           <figure className="tl-entry-demo">
@@ -37,21 +41,32 @@ export function EntryPaths() {
           {role.id === 'admin'
             ? <a data-terminal-fill="lime" className="terminal-button tl-button tl-button--outline" href="#contact">{role.action} <Icon icon={ArrowUpLeft} size={16} /></a>
             : <Link data-terminal-fill="lime" className="terminal-button tl-button tl-button--outline" to={ROUTES.authRegister}>{role.action} <Icon icon={ArrowUpLeft} size={16} /></Link>}
-        </article>)}
+        </article></div>)}
       </div>
     </div>
-  </section>;
+  </section>
+  <div ref={held.run} className="tl-held__run" aria-hidden="true" style={{ '--tl-held-steps': ROLES.length } as CSSProperties} />
+  </div>;
 }
 
 const introCopy = 'عندما يسجّل الطالب في شُعبة، يجد جدولها وموادها وواجباتها في مكان واحد. ويستخدم المدرّس الشُّعبة نفسها لتسجيل الحضور والدرجات، فيما تتابع الإدارة أعمال المؤسسة وفق صلاحياتها.';
 
+/** Stays on screen while scrolling lights its words. */
+function HeldReading({ id, section, surface, children }: { id?: string; section: string; surface: 'light' | 'dark'; children: (stage: RefObject<HTMLElement>) => ReactNode }) {
+  const held = useHeld(2, () => undefined);
+  return <div ref={held.wrap} id={id} className="tl-held tl-held--reading" data-terminal-section={section} data-terminal-surface={surface}>
+    {children(held.stage)}
+    <div ref={held.run} className="tl-held__run" aria-hidden="true" style={{ '--tl-held-steps': 2 } as CSSProperties} />
+  </div>;
+}
+
 export function Introduction() {
-  return <section id="intro" className="tl-band tl-intro" data-terminal-section="S5" data-terminal-surface="light" aria-labelledby="tl-intro-title">
+  return <HeldReading id="intro" section="S5" surface="light">{(stage) => <section ref={stage} className="tl-band tl-intro tl-held__stage" aria-labelledby="tl-intro-title">
     <Notch />
     <div className="tl-frame tl-intro-layout"><SectionHead id="tl-intro-title" label="سياق أكاديمي مشترك">شُعبة واحدة، وعمل مترابط.</SectionHead>
       <p className="tl-intro-copy" data-terminal-arrival="copy"><span className="tl-visually-hidden">{introCopy}</span><span aria-hidden="true" data-terminal-reveal>{introCopy}</span></p>
     </div>
-  </section>;
+  </section>}</HeldReading>;
 }
 
 const STEPS = [
@@ -117,9 +132,9 @@ export function FeatureSteps() {
 }
 
 export function Statement() {
-  return <section className="tl-statement" data-terminal-section="S8" data-terminal-surface="dark" aria-labelledby="tl-statement-title">
+  return <HeldReading section="S8" surface="dark">{(stage) => <section ref={stage} className="tl-statement tl-held__stage" aria-labelledby="tl-statement-title">
     <div className="tl-statement-media" aria-hidden="true"><div className="tl-statement-parallax" data-terminal-parallax><CampusPhoto /></div></div>
     <div className="tl-frame tl-statement-copy" data-terminal-arrival="copy"><p className="tl-kicker tl-mono">ما نعمل من أجله</p><h2 id="tl-statement-title" data-terminal-reveal="dark">عمل جامعي أقل تشتّتًا، من موعد المحاضرة إلى تسجيل الدرجة.</h2><p className="tl-mono tl-statement-author"><span aria-hidden="true">+</span> فريق أُلارا</p></div>
     <div className="tl-statement-credit"><CampusPhotoCredit /></div>
-  </section>;
+  </section>}</HeldReading>;
 }

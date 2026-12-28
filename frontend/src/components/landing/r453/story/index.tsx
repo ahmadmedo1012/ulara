@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useHeld } from '../held/useHeld';
 import { ArrowLeft, ArrowRight, Building2, CalendarCheck2, ChartNoAxesColumn, ClipboardList, FolderOpen, GraduationCap, Layers3, LockKeyhole, Network, Presentation, ScanLine } from 'lucide-react';
 import { getLenis } from '../../../../lib/motion/sheetLenis';
 import { StoryDrawing } from './StoryDrawing';
@@ -156,6 +157,14 @@ export function TerminalConnectedRoles() {
   const [showResults, setShowResults] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const role = perspectives[active]!;
+  // Scrolling walks every role through the course, then through its results.
+  const held = useHeld(perspectives.length * 2, (step) => {
+    setActive(step % perspectives.length);
+    setShowResults(step >= perspectives.length);
+  });
+  const stepOf = (index: number, results: boolean) => index + (results ? perspectives.length : 0);
+  const chooseRole = (index: number) => { setActive(index); held.jumpTo(stepOf(index, showResults)); };
+  const chooseMode = (results: boolean) => { setShowResults(results); held.jumpTo(stepOf(active, results)); };
 
   function keys(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let next: number;
@@ -165,11 +174,12 @@ export function TerminalConnectedRoles() {
     else if (event.key === 'ArrowRight') next = (index + perspectives.length - 1) % perspectives.length;
     else return;
     event.preventDefault();
-    setActive(next);
-    tabs.current[next]?.focus();
+    chooseRole(next);
+    tabs.current[next]?.focus({ preventScroll: true });
   }
 
-  return <section id="connected-roles" className="terminal-story terminal-story-roles" dir="rtl" data-terminal-section="S7B" data-terminal-surface="light" aria-labelledby={heading}>
+  return <div ref={held.wrap} id="connected-roles" className="tl-held" data-terminal-section="S7B" data-terminal-surface="light">
+  <section ref={held.stage} className="terminal-story terminal-story-roles tl-held__stage" dir="rtl" aria-labelledby={heading}>
     <Notch />
     <div className="terminal-shell">
       <header className="terminal-story-heading" data-terminal-arrival="rule">
@@ -177,10 +187,6 @@ export function TerminalConnectedRoles() {
         <h2 id={heading}>كلّ دور يرى ما يحتاجه</h2>
         <p>شُعبة واحدة من المقرّر نفسه: الطالب يتعلّم، والمدرّس يدير التدريس، والإدارة تنظّم تقديمه. لكلّ دور واجهته وصلاحياته.</p>
       </header>
-      <div className="terminal-role-modes" role="group" aria-label="نشاط المقرّر المشترك">
-        <button type="button" aria-pressed={!showResults} onClick={() => setShowResults(false)}>داخل المقرّر</button>
-        <button type="button" aria-pressed={showResults} onClick={() => setShowResults(true)}>النتائج والتقارير</button>
-      </div>
       <div className="terminal-role-board" data-role-focus={role.id}>
         <p className="terminal-role-shared">السياق الأكاديمي المشترك</p>
         <CourseKey role />
@@ -191,18 +197,22 @@ export function TerminalConnectedRoles() {
             <path data-line="admin" pathLength="1" d="M450 0V18L423 43H171L150 64V84" />
           </svg>
         </div>
+        <div className="terminal-role-modes" data-held-anchor role="group" aria-label="نشاط المقرّر المشترك">
+          <button type="button" aria-pressed={!showResults} onClick={() => chooseMode(false)}>داخل المقرّر</button>
+          <button type="button" aria-pressed={showResults} onClick={() => chooseMode(true)}>النتائج والتقارير</button>
+        </div>
         <div className="terminal-role-tabs" role="tablist" aria-label="وجهات النظر حول المقرّر">
           {perspectives.map((item, i) => {
             const RoleIcon = roleIcons[item.id];
             return <button type="button" role="tab" key={item.id} ref={element => { tabs.current[i] = element; }} id={`${tabGroup}-${item.id}`} aria-controls={`${tabGroup}-${item.id}-panel`}
-              aria-selected={i === active} tabIndex={i === active ? 0 : -1} onClick={() => setActive(i)} onKeyDown={event => keys(event, i)}>
+              aria-selected={i === active} tabIndex={i === active ? 0 : -1} onClick={() => chooseRole(i)} onKeyDown={event => keys(event, i)}>
               <RoleIcon size={23} aria-hidden="true" /><span><strong>{item.title}</strong><small>{item.short}</small></span><span className="terminal-role-node" aria-hidden="true" />
             </button>;
           })}
         </div>
         {perspectives.map((item, i) => {
           const view = showResults ? resultPerspectives[i]! : item;
-          return <div key={item.id} role="tabpanel" id={`${tabGroup}-${item.id}-panel`} aria-labelledby={`${tabGroup}-${item.id}`} tabIndex={0} hidden={i !== active} className="terminal-role-panel">
+          return <div key={item.id} role="tabpanel" id={`${tabGroup}-${item.id}-panel`} aria-labelledby={`${tabGroup}-${item.id}`} tabIndex={0} hidden={i !== active} data-held-fit className="terminal-role-panel">
             {i === active && <>
               <div className="terminal-role-copy" key={`copy-${view.seat}`}>
                 <p className="terminal-story-context"><bdi>{indexLabel(i)} / 03</bdi> {item.title}</p>
@@ -219,5 +229,7 @@ export function TerminalConnectedRoles() {
         })}
       </div>
     </div>
-  </section>;
+  </section>
+  <div ref={held.run} className="tl-held__run" aria-hidden="true" style={{ '--tl-held-steps': perspectives.length * 2 } as CSSProperties} />
+  </div>;
 }

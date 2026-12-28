@@ -9,7 +9,7 @@ export function fragmentId(hash: string): string {
   }
 }
 
-/** Restore app-owned same-document history without taking over native fragment clicks. */
+/** Restore app-owned same-document history; native fragment clicks are only filled in when they do nothing. */
 export function usePublicFragmentHistory(enabled: boolean, targetScope: string) {
   useEffect(() => {
     if (!enabled) return undefined;
@@ -23,8 +23,7 @@ export function usePublicFragmentHistory(enabled: boolean, targetScope: string) 
         const target = document.getElementById(id);
         if (!target?.closest(targetScope)) return;
         if (nativeScroll !== undefined) {
-          // Older browsers: ordinary fragment links have already scrolled
-          // by hashchange. Only fill in an unchanged, off-screen jump.
+          // Ordinary fragment links have already scrolled by hashchange. Only fill in an unchanged, off-screen jump.
           const bounds = target.getBoundingClientRect();
           if (window.scrollY !== nativeScroll || (bounds.top >= 0 && bounds.top < window.innerHeight)) return;
         }
@@ -33,21 +32,8 @@ export function usePublicFragmentHistory(enabled: boolean, targetScope: string) 
         else target.scrollIntoView({ block: 'start', behavior: 'instant' });
       });
     };
-    const navigation = window.navigation;
-    if (navigation) {
-      const traverse = (event: NavigateEvent) => {
-        if (event.navigationType === 'traverse' && event.hashChange && event.destination.sameDocument) {
-          restore(new URL(event.destination.url));
-        }
-      };
-      navigation.addEventListener('navigate', traverse);
-      return () => {
-        navigation.removeEventListener('navigate', traverse);
-        cancelAnimationFrame(frame);
-      };
-    }
     let beforeNativeJump: { url: string; y: number } | undefined;
-    const record = () => { beforeNativeJump = { url: window.location.href, y: window.scrollY }; };
+    const record = (url: string) => { beforeNativeJump = { url, y: window.scrollY }; };
     const hashChanged = (event: HashChangeEvent) => {
       const before = beforeNativeJump;
       beforeNativeJump = undefined;
@@ -56,10 +42,21 @@ export function usePublicFragmentHistory(enabled: boolean, targetScope: string) 
       const to = new URL(event.newURL);
       if (from.pathname === to.pathname && from.search === to.search) restore(to, before.y);
     };
-    window.addEventListener('popstate', record);
+    const navigation = window.navigation;
+    const navigate = (event: NavigateEvent) => {
+      if (!event.hashChange || !event.destination.sameDocument) return;
+      if (event.navigationType === 'traverse') restore(new URL(event.destination.url));
+      // Chrome can drop the jump for a followed link on a tall page: the address
+      // changes and the page stays put. Fill that in once the address has changed.
+      else record(event.destination.url);
+    };
+    const popped = () => record(window.location.href);
+    if (navigation) navigation.addEventListener('navigate', navigate);
+    else window.addEventListener('popstate', popped);
     window.addEventListener('hashchange', hashChanged);
     return () => {
-      window.removeEventListener('popstate', record);
+      navigation?.removeEventListener('navigate', navigate);
+      window.removeEventListener('popstate', popped);
       window.removeEventListener('hashchange', hashChanged);
       cancelAnimationFrame(frame);
     };

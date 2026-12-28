@@ -1,0 +1,88 @@
+.tl-held__run { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .tl-held > .tl-held__stage { position: sticky; inset-block-start: var(--tl-held-top, 0px); }
+  .tl-held__run { display: block; block-size: calc(var(--tl-held-steps) * 55svh); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tl-held[data-free] > .tl-held__stage { position: relative; inset-block-start: auto; }
+  .tl-held[data-free] > .tl-held__run { display: none; }
+}
+/* Held role cards: from the tabs down, everything fits one screen. */
+@media (prefers-reduced-motion: no-preference) {
+  .tl-held:not([data-free]) > .r453-features { --engagement-arrows-size: 2.75rem; padding-block-end: 8px; }
+  .tl-held:not([data-free]) .r453-features__layout { row-gap: 8px; }
+  .tl-held:not([data-free]) .r453-features .r453-features__card { block-size: min(45.3125rem, calc(100svh - var(--tl-held-header, 70px) - 2.75rem - 6px - 28px)); }
+  .tl-held:not([data-free]) .r453-features__card-body { block-size: 100%; min-block-size: 0; overflow: hidden; }
+  .tl-held:not([data-free]) .r453-features__media { flex: 1 1 0; block-size: auto; min-block-size: 6rem; max-block-size: 17rem; aspect-ratio: auto; margin-block: 8px; }
+  .tl-held:not([data-free]) .r453-features__media > * { inline-size: 100%; block-size: 100%; min-block-size: 0; }
+  .tl-held:not([data-free]) .r453-features__card h3 { font-size: clamp(1.25rem, min(3vw, 4.5svh), 2.75rem); }
+  .tl-held:not([data-free]) .r453-features__description { margin-block: 6px 0; font-size: clamp(.82rem, min(1.6vw, 2.3svh), 1.25rem); line-height: 1.55; }
+  .tl-held:not([data-free]) .r453-features__tag { margin-block-end: 4px; }
+  .tl-held:not([data-free]) .r453-features__card-body { padding-block: clamp(14px, 3.5svh, 48px); }
+  .tl-held:not([data-free]) .r453-features__card:not([data-active='true']) .r453-features__card-body { padding-block-end: 5rem; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 47.999rem) {
+  .tl-held:not([data-free]) .r453-features .r453-features__card { block-size: min(31rem, calc(100svh - var(--tl-held-header, 70px) - 6.5rem - 24px)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tl-held > :is(.tl-held__screen, .tl-intro) { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-block-size: 100svh; }
+}
+/* Role entry cards. Wide: the section holds and each card takes its turn.
+   Narrow: each card sticks while the next slides over it, so none is hidden. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+  .tl-held--entries > .tl-entries { padding-block-end: 24px; }
+  .terminal-home .tl-held--entries .tl-entry[data-current] { border-color: var(--terminal-petrol); }
+}
+/* One box per card. Wide screens see through it to the grid. */
+.tl-entry-seat { display: contents; }
+/* Phones tall enough for a whole card: each card rests under the header in turn. */
+@media (max-width: 767px) { .tl-held--entries > .tl-held__run { display: none; } }
+@media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
+  .tl-held--entries > .tl-held__stage { position: static; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 767px) and (min-height: 540px) {
+  /* A card sticks only inside its own seat, so no card can cover another. */
+  .tl-held--entries .tl-entry-seat { display: block; }
+  /* The rest distance has to be content: sticky ignores its container's padding. */
+  .tl-held--entries .tl-entry-seat::after { content: ''; display: block; block-size: 28svh; }
+  .tl-held--entries .tl-entry { --tl-deck-top: calc(var(--tl-held-header, 70px) + 8px); position: sticky; inset-block-start: var(--tl-deck-top); block-size: min(40rem, calc(100svh - var(--tl-deck-top) - 8px)); overflow: hidden; gap: 8px; padding: 14px; background-color: var(--terminal-white); border-color: var(--terminal-hairline); }
+  .tl-held--entries .tl-entry h3 { margin-block-end: 6px; font-size: clamp(1.2rem, 3.6svh, 1.7rem); }
+  .tl-held--entries .tl-entry-copy p { font-size: clamp(.82rem, 2.3svh, 1rem); line-height: 1.55; }
+  .tl-held--entries .tl-entry-demo { display: flex; flex: 1 1 0; flex-direction: column; min-block-size: 0; }
+  .tl-held--entries .tl-entry-diagram { flex: 1 1 0; min-block-size: 48px; aspect-ratio: auto; }
+  .tl-held--entries .tl-entry-demo figcaption { padding-block-start: 4px; font-size: .72rem; }
+  .tl-held--entries .tl-entry .tl-button { min-block-size: 44px; margin-block-start: 0; }
+}
+/* Wide: the three cards share the screen under the header. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+  .tl-held--entries:not([data-free]) > .tl-entries { padding-block-end: 8px; }
+  .tl-held--entries:not([data-free]) .tl-entry { block-size: min(44rem, calc(100svh - var(--tl-held-header, 100px) - 52px)); overflow: hidden; gap: clamp(8px, 1.6svh, 20px); padding: clamp(14px, 2.4svh, 32px); }
+  .tl-held--entries:not([data-free]) .tl-entry h3 { font-size: clamp(1.2rem, min(2vw, 3.8svh), 2.2rem); }
+  .tl-held--entries:not([data-free]) .tl-entry-copy { min-block-size: 0; }
+  .tl-held--entries:not([data-free]) .tl-entry-copy p { font-size: clamp(.85rem, min(1.2vw, 2.3svh), 1.1rem); line-height: 1.55; }
+  .tl-held--entries:not([data-free]) .tl-entry-demo { display: flex; flex: 1 1 0; flex-direction: column; min-block-size: 0; }
+  .tl-held--entries:not([data-free]) .tl-entry-diagram { flex: 1 1 0; min-block-size: 48px; aspect-ratio: auto; }
+  .tl-held--entries:not([data-free]) .tl-entry .tl-button { min-block-size: 44px; }
+}
+/* Held course roles: one compact panel per step, controls on top of it. */
+@media (prefers-reduced-motion: no-preference) {
+  .tl-held:not([data-free]) > .terminal-story-roles { padding-block-end: 8px; }
+  .tl-held:not([data-free]) .terminal-role-modes { margin-block: 0 6px; }
+  .tl-held:not([data-free]) .terminal-role-board { padding: 0; border: 0; background: none; }
+  .tl-held:not([data-free]) .terminal-role-tabs > button { min-block-size: 44px; padding-block: 4px; }
+  .tl-held:not([data-free]) .terminal-role-panel { padding: clamp(8px, 2svh, 24px); gap: clamp(8px, 2vw, 48px); }
+  .tl-held:not([data-free]) .terminal-role-copy h3 { margin-block: 4px; font-size: clamp(1.1rem, min(2.6vw, 4svh), 2.4rem); }
+  .tl-held:not([data-free]) .terminal-role-copy > p:not(.terminal-story-context) { font-size: clamp(.8rem, min(1.2vw, 2.2svh), 1.05rem); line-height: 1.5; }
+  .tl-held:not([data-free]) .terminal-role-copy > .terminal-role-scope { margin-block-start: 6px; padding-block: 4px; font-size: .75rem !important; }
+  .tl-held:not([data-free]) .terminal-role-copy ul { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-block-start: 6px; font-size: .75rem; }
+  .tl-held:not([data-free]) .terminal-role-copy li { padding-block: 2px; border: 0; }
+  .tl-held:not([data-free]) .terminal-role-figure > div { block-size: clamp(64px, 40svh, 410px); aspect-ratio: auto; }
+  .tl-held:not([data-free]) .terminal-role-figure svg { inline-size: 100%; block-size: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
+  .tl-held:not([data-free]) .terminal-role-tabs > button { flex-direction: row; }
+  .tl-held:not([data-free]) .terminal-role-tabs > button > svg { display: none; }
+  .tl-held:not([data-free]) .terminal-role-panel { block-size: calc(100svh - var(--tl-held-header, 70px) - 44px - 44px - 16px); max-block-size: 36rem; grid-template-rows: auto minmax(0, 1fr); align-content: stretch; align-items: stretch; overflow: hidden; }
+  .tl-held:not([data-free]) .terminal-role-figure { display: flex; flex-direction: column; min-block-size: 0; }
+  .tl-held:not([data-free]) .terminal-role-figure > div { flex: 1 1 0; block-size: auto; min-block-size: 48px; }
+}

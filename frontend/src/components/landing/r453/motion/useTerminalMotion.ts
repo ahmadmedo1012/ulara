@@ -116,12 +116,11 @@ export function useTerminalMotion(rootRef: RefObject<HTMLElement>, sectionsReady
         const ink = getComputedStyle(title).color;
         const dark = title.getAttribute('data-terminal-reveal') === 'dark';
         const middle = dark ? 'var(--terminal-lime)' : 'var(--terminal-motion-muted)';
-        const vars = {
-          trigger: title,
-          start: 'top 90%',
-          end: 'center 52%',
-          scrub: true,
-        } as const;
+        // A held section lights its words across the whole hold.
+        const held = title.closest<HTMLElement>('.tl-held--reading');
+        const vars = held
+          ? { trigger: held, start: 'top 60%', end: 'bottom bottom', scrub: true }
+          : { trigger: title, start: 'top 90%', end: 'center 52%', scrub: true };
         const timeline = gsap.timeline({ scrollTrigger: vars });
         // Let CSS mix token colours natively; GSAP only interpolates percentages.
         gsap.set(split.words, { color: `color-mix(in srgb, color-mix(in srgb, var(--terminal-motion-muted), ${middle} var(--terminal-reveal-flash, 0%)), ${ink} var(--terminal-reveal-ink, 0%))` });

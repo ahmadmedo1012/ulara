@@ -1,9 +1,10 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { ArrowDownLeft, BookOpen, CalendarDays, ChartColumn, ClipboardCheck, FileText, FolderArchive, GraduationCap, LayoutGrid, MessageSquare, Plus, School, Send, UserCheck, Bell, ChevronLeft, ChevronRight, NotebookPen, Network, LibraryBig, Layers3, IdCard, UserRoundPlus } from 'lucide-react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { ROUTES } from '../../../../lib/routes';
 import { AcademicDiagram, type AcademicDiagramSeat } from '../AcademicDiagram';
 import './engagement.css';
+import { useHeld } from '../held/useHeld';
 
 // Atlas order: academic structure, daily teaching, then records and communication.
 // Route evidence lives in the corresponding App.tsx route and page, not in demo data.
@@ -47,13 +48,17 @@ function CapabilityMap() {
   const noteId = useId();
   const [{ active, hasChanged }, setSelection] = useState({ active: 0, hasChanged: false });
   const view = atlasViews[active]!;
-  return <div className="r453-capabilities__map" data-terminal-arrival="rule">
+  const show = (index: number) => setSelection(previous => previous.active === index ? previous : { active: index, hasChanged: true });
+  const held = useHeld(atlasViews.length, show);
+  return <div ref={held.wrap} className="tl-held">
+  <div ref={held.stage as RefObject<HTMLDivElement>} className="tl-held__stage tl-held__screen">
+  <div className="r453-capabilities__map" data-terminal-arrival="rule">
     <div className="r453-capabilities__map-copy">
       <p className="r453-capabilities__map-kicker"><span aria-hidden="true">+</span> روابط المنظومة</p>
       <div className="r453-capabilities__map-views" role="group" aria-label="خرائط الإمكانات">
         {atlasViews.map((item, index) => <button
           type="button" key={item.seat} aria-pressed={index === active} aria-controls={noteId}
-          onClick={() => setSelection(previous => previous.active === index ? previous : { active: index, hasChanged: true })}
+          onClick={() => { show(index); held.jumpTo(index); }}
         >{item.title}</button>)}
       </div>
       {/* Keep the live region mounted; only its visual caption enters with the drawing. */}
@@ -62,6 +67,9 @@ function CapabilityMap() {
       </p>
     </div>
     <div className="r453-capabilities__map-drawing"><AcademicDiagram key={view.seat} seat={view.seat} tone="light" responsiveLegend /></div>
+  </div>
+  </div>
+  <div ref={held.run} className="tl-held__run" aria-hidden="true" style={{ '--tl-held-steps': atlasViews.length } as CSSProperties} />
   </div>;
 }
 
@@ -198,7 +206,7 @@ function FeatureCard({ item, active, media, href, select }: {
     >
       <div className="r453-features__card-surface">
         {!media && <div className="r453-features__motif" aria-hidden="true"><item.Icon strokeWidth={1} /><span><FileText strokeWidth={1} /><Send strokeWidth={1} /></span></div>}
-        <div className="r453-features__card-body" data-terminal-expand-content={active ? '' : undefined}>
+        <div className="r453-features__card-body" data-held-fit={active ? '' : undefined} data-terminal-expand-content={active ? '' : undefined}>
           <p className="r453-features__tag">{item.label}</p>
           <h3>{item.title}</h3>
           {active && <p className="r453-features__description">{item.description}</p>}
@@ -247,7 +255,14 @@ export function R453ExpandableCarousel({ media, moreHref, onActiveChange }: R453
     });
   }, [active]);
 
+  const held = useHeld(features.length, (step) => show(step));
+
   function select(index: number, moveFocus = false) {
+    show(index, moveFocus);
+    held.jumpTo(Math.max(0, Math.min(index, features.length - 1)));
+  }
+
+  function show(index: number, moveFocus = false) {
     const next = Math.max(0, Math.min(index, features.length - 1));
     if (next !== active) {
       const node = rail.current;
@@ -302,13 +317,14 @@ export function R453ExpandableCarousel({ media, moreHref, onActiveChange }: R453
   }
 
   return (
-    <section className="r453-features r453-engagement" id="r453-features" dir="rtl" aria-labelledby="r453-features-title">
+    <div ref={held.wrap} className="tl-held">
+    <section ref={held.stage} className="r453-features r453-engagement tl-held__stage" id="r453-features" dir="rtl" aria-labelledby="r453-features-title">
       <div className="r453-features__intro" data-terminal-arrival="rule">
         <h2 id="r453-features-title" data-terminal-reveal>منصّة واحدة، وتجربة لكل دور</h2>
         <p>استعرض ما يراه الطالب والمدرّس والإدارة، وكيف تتصل أعمالهم داخل الجامعة.</p>
       </div>
       <div className="r453-features__layout">
-        <div role="tablist" aria-label="مزايا أُلارا حسب الدور" className="r453-features__tabs">
+        <div role="tablist" aria-label="مزايا أُلارا حسب الدور" className="r453-features__tabs" data-held-anchor>
           {features.map((item, i) => (
             <button key={item.id} type="button" role="tab" id={`r453-feature-tab-${item.id}`} aria-selected={active === i}
               tabIndex={active === i ? 0 : -1} aria-controls={`r453-feature-panel-${item.id}`} onKeyDown={onTabKey}
@@ -327,5 +343,7 @@ export function R453ExpandableCarousel({ media, moreHref, onActiveChange }: R453
         </div>
       </div>
     </section>
+    <div ref={held.run} className="tl-held__run" aria-hidden="true" style={{ '--tl-held-steps': features.length } as CSSProperties} />
+    </div>
   );
 }

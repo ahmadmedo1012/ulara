@@ -232,8 +232,8 @@ html:has(.terminal-home) { font-size: 100%; }
 .tl-entry-demo figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem .8rem; padding-block-start: .65rem; color: var(--tl-copy); font-size: .8rem; }
 .tl-entry-diagram { aspect-ratio: 480 / 254; inline-size: 100%; }
 @media (min-width: 1024px) {
-  .tl-entry:nth-child(2) { margin-block-start: 18px; }
-  .tl-entry:nth-child(3) { margin-block-start: 36px; }
+  .tl-entry-seat:nth-child(2) > .tl-entry { margin-block-start: 18px; }
+  .tl-entry-seat:nth-child(3) > .tl-entry { margin-block-start: 36px; }
 }
 @media (hover: hover) and (pointer: fine) {
   .tl-entry:hover { border-color: var(--terminal-hairline); }
@@ -274,8 +274,8 @@ html:has(.terminal-home) { font-size: 100%; }
     animation: tl-section-rule var(--motion-duration-terminal-panel) var(--motion-ease-terminal-enter);
   }
   @media (min-width: 1024px) {
-    .terminal-home .tl-entry:nth-child(2)[data-terminal-arrived]:not(:focus-within) { animation-delay: calc(var(--motion-duration-terminal-control) / 4); }
-    .terminal-home .tl-entry:nth-child(3)[data-terminal-arrived]:not(:focus-within) { animation-delay: calc(var(--motion-duration-terminal-control) / 2); }
+    .terminal-home .tl-entry-seat:nth-child(2) > .tl-entry[data-terminal-arrived]:not(:focus-within) { animation-delay: calc(var(--motion-duration-terminal-control) / 4); }
+    .terminal-home .tl-entry-seat:nth-child(3) > .tl-entry[data-terminal-arrived]:not(:focus-within) { animation-delay: calc(var(--motion-duration-terminal-control) / 2); }
   }
   /* Move the panel once; focus zeroes the distance without restarting the animation. */
   .terminal-home .terminal-contact-form[data-terminal-arrived] {
