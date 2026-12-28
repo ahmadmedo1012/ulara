@@ -7,6 +7,7 @@ import { Role, Prisma } from '@prisma/client';
 import { prisma } from '../../db.js';
 import { AppError } from '../../lib/errors.js';
 import { mayLearnIn, mayTeachIn } from '../../lib/eligibility.js';
+import { assertRegistrationWindow, assertRunTakesSeats } from '../../lib/offering-run.js';
 import { claimSeat } from '../../lib/seats.js';
 import { evaluateInvite, generateInviteCode, inviteScopeOf } from './core.js';
 
@@ -83,13 +84,25 @@ export async function validateInvitePublic(code: string, role: string) {
     select: {
       id: true, code: true, role: true, offeringId: true, departmentId: true,
       facultyId: true, expiresAt: true, maxUses: true, usedCount: true,
-      offering: { select: { course: { select: { code: true, name: true } } } },
+      offering: {
+        select: {
+          runStatus: true,
+          registrationOpensAt: true,
+          registrationClosesAt: true,
+          course: { select: { code: true, name: true } },
+        },
+      },
       department: { select: { name: true } },
       faculty: { select: { name: true } },
     },
   });
   const verdict = evaluateInvite(row ? { ...row, role: row.role as 'STUDENT' | 'TEACHER' } : null, role);
   if (!verdict.ok) throw AppError.badRequest(verdict.reason);
+  // Do not call a code valid when redeeming it would be refused.
+  if (row!.offering) {
+    assertRunTakesSeats(row!.offering.runStatus);
+    assertRegistrationWindow(row!.offering);
+  }
   const scope = inviteScopeOf(row!);
   const label =
     scope?.kind === 'offering' ? `مقرر ${row!.offering!.course.code} — ${row!.offering!.course.name}`

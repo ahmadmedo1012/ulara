@@ -214,4 +214,38 @@ describe('provider courses and runs', () => {
     const { data } = (await res.json()) as { data: Array<{ term: string; enrolled: number; runStatus: string | null }> };
     expect(data.find((r) => r.term === 'RUN-1')).toMatchObject({ enrolled: 1, runStatus: 'OPEN' });
   });
+
+  it('draft runs take no seats; the registration window binds self-registration only', async () => {
+    const { id: offeringId, course } = await prisma.courseOffering.findFirstOrThrow({
+      where: { term: 'RUN-1' },
+      select: { id: true, course: { select: { institutionId: true } } },
+    });
+    const { claimSeat } = await import('../../src/lib/seats.js');
+    const { validateInvitePublic } = await import('../../src/modules/invites/service.js');
+    const member = await helpers.seedUser({ role: Role.STUDENT });
+    await helpers.seedMembership(member.id, course.institutionId, Role.STUDENT);
+    const day = 86_400_000;
+    await prisma.inviteCode.create({
+      data: { code: 'WINDOW', role: 'STUDENT', offeringId, maxUses: 5, createdById: w.trainerId, expiresAt: new Date(Date.now() + day) },
+    });
+    const claim = () => prisma.$transaction((tx) => claimSeat(tx, member.id, offeringId));
+    const set = (data: object) => prisma.courseOffering.update({ where: { id: offeringId }, data });
+    const enroll = () => send('POST', '/enrollments', w.center, { studentId: member.id, offeringId });
+
+    await set({ runStatus: 'DRAFT' });
+    expect((await enroll()).status).toBe(409);
+    await expect(validateInvitePublic('WINDOW', 'STUDENT')).rejects.toThrow('مسودة');
+    for (const window of [
+      { registrationOpensAt: new Date(Date.now() + day), registrationClosesAt: null },
+      { registrationOpensAt: null, registrationClosesAt: new Date(Date.now() - day) },
+    ]) {
+      await set({ runStatus: 'OPEN', ...window });
+      await expect(claim()).rejects.toThrow('التسجيل');
+      await expect(validateInvitePublic('WINDOW', 'STUDENT')).rejects.toThrow('التسجيل');
+    }
+    // Staff may still add someone outside the window.
+    expect((await enroll()).status).toBe(201);
+    await set({ registrationClosesAt: null });
+    await expect(validateInvitePublic('WINDOW', 'STUDENT')).resolves.toMatchObject({ valid: true });
+  });
 });

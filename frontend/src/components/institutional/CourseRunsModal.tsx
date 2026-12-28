@@ -85,7 +85,7 @@ function RunEditor({ run, onDone }: { run: CourseRun; onDone: () => void }) {
       <FormField
         label="الحالة"
         id="run-status"
-        hint="الإغلاق أو الإلغاء يوقف التسجيل الجديد. المسجّلون يبقون ولا يُشعَرون تلقائيًا"
+        hint="المسودة والمغلقة والملغاة لا تقبل تسجيلًا جديدًا. المسجّلون يبقون ولا يُشعَرون تلقائيًا"
       >
         <select
           className="input"

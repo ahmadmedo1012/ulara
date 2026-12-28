@@ -98,8 +98,9 @@ Each step is additive, H-reviewed and wip-gated.
 
 Progress on 2026-12-28: steps 1 and 2 are in review or landed, except the provider institution type
 row (waiting for the owner; only `VOCATIONAL_TRAINING_CENTER` counts as a provider until then).
-Carried to step 5: enforce the registration window, stop the public code check calling a closed
-run's code valid, and check the licence when reading `PUBLIC` runs.
+Done early from step 5: draft, closed and cancelled runs take no seats, and the registration
+window binds invite codes (staff may still enrol outside it); the public code check agrees.
+Still carried to step 5: check the licence when reading `PUBLIC` runs.
 
 ## 6. Authorization ledger
 
