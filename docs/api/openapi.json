@@ -34903,6 +34903,14 @@
             "type": "string",
             "minLength": 12,
             "maxLength": 72
+          },
+          "role": {
+            "default": "ADMIN",
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "QUALITY"
+            ]
           }
         },
         "required": [
@@ -35549,7 +35557,7 @@
   },
   "x-generator": {
     "tool": "backend/scripts/generate-openapi.ts (hand-rolled: express-stack walk + zod-v3 walker)",
-    "generatedAt": "2026-12-24T01:06:44.857Z",
+    "generatedAt": "2026-12-28T01:40:09.427Z",
     "operationCount": 391,
     "pathCount": 318,
     "contractSnapshotCovered": 13,

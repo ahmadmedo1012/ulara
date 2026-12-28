@@ -6,6 +6,7 @@
 import { Role, Prisma } from '@prisma/client';
 import { prisma } from '../../db.js';
 import { AppError } from '../../lib/errors.js';
+import { claimSeat } from '../../lib/seats.js';
 import { evaluateInvite, generateInviteCode, inviteScopeOf } from './core.js';
 
 export interface CreateInviteInput {
@@ -161,11 +162,8 @@ export async function consumeInvite(code: string, userId: string) {
     }
     await tx.inviteUse.create({ data: { codeId: row!.id, userId } }); // unique → repeat joins no-op
     if (row!.offeringId) {
-      await tx.enrollment.upsert({
-        where: { studentId_offeringId: { studentId: userId, offeringId: row!.offeringId } },
-        create: { offeringId: row!.offeringId, studentId: userId, status: 'active' },
-        update: { status: 'active' },
-      });
+      // A full course rolls the whole redemption back: the code use is not spent.
+      await claimSeat(tx, userId, row!.offeringId);
     }
     return { enrolled: Boolean(row!.offeringId) };
   });

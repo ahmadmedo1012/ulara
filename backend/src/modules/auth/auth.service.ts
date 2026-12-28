@@ -3,6 +3,7 @@ import { prisma } from '../../db.js';
 import { hashPassword, verifyPassword } from '../../lib/password.js';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../../lib/jwt.js';
 import { AppError } from '../../lib/errors.js';
+import { claimSeat } from '../../lib/seats.js';
 import { logger } from '../../logger.js';
 import { decideRefresh, interpretRevocationBump } from './rotation.js';
 import { lockDurationFor, MAX_FAILED_LOGINS, shouldLock } from './lockout.js';
@@ -376,11 +377,8 @@ export const registerUser = async (input: RegisterInput, ctx: LoginContext = {})
       }
       await tx.inviteUse.create({ data: { codeId: invite.id, userId: createdUser.id } });
       if (invite.offeringId) {
-        await tx.enrollment.upsert({
-          where: { studentId_offeringId: { studentId: createdUser.id, offeringId: invite.offeringId } },
-          create: { offeringId: invite.offeringId, studentId: createdUser.id, status: 'active' },
-          update: { status: 'active' },
-        });
+        // A full course rolls the signup back, like an exhausted code.
+        await claimSeat(tx, createdUser.id, invite.offeringId);
       }
     }
     return { user: createdUser, membership: membershipRow, institution: institutionRow };

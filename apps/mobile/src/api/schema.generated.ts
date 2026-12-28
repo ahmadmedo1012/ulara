@@ -30594,6 +30594,11 @@ export interface components {
             firstName?: string;
             lastName?: string;
             password?: string;
+            /**
+             * @default ADMIN
+             * @enum {string}
+             */
+            role: "ADMIN" | "QUALITY";
         };
         r352InstitutioninstitutionClassificationSchema: {
             /** @enum {string} */
