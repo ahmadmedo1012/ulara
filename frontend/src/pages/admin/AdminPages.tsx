@@ -1675,7 +1675,7 @@ export function AdminCoursesPage() {
    * honest target-object pattern as confirmingDelete above. The teacher
    * picker query is `enabled` only while the modal is open, so the
    * roster page fires no idle /admin/users round-trips. */
-  const { offeringCourse, offeringForm, setOfferingForm, createOffering, closeOfferingForm, openOfferingForm, submitOffering } = useOfferingDraft();
+  const { offeringCourse, offeringForm, setOfferingForm, createOffering, closeOfferingForm, openOfferingForm, submitOffering, run, setRun } = useOfferingDraft();
   const teachersQ = useAdminTeachers(offeringCourse !== null);
 
   // ── End of CRUD ────────────────────────────────────────────────
@@ -2050,6 +2050,7 @@ export function AdminCoursesPage() {
         onSubmit={submitOffering}
         teachers={teachersQ}
         submission={createOffering}
+        run={coursesQ.data?.meta.departmentOptional === true ? { value: run, onChange: setRun } : undefined}
       />
 
       {/* r153i: destructive confirm — the accessible ConfirmDialog

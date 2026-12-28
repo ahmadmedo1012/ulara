@@ -310,6 +310,10 @@ export interface OfferingFormInput {
   term: string;
   room?: string;
   capacity: number;
+  startsAt?: string;
+  endsAt?: string;
+  deliveryMode?: 'IN_PERSON' | 'ONLINE' | 'HYBRID';
+  priceMillimes?: number;
 }
 /** The teacher picker's row (GET /admin/users?role=TEACHER) — the same
  * wire the governance roster reads; name is the joined display string

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { toast } from '../lib/toast';
+import { emptyRunDraft, runPayload, type RunDraft } from '../lib/offering-run';
 import { useCreateOffering, type AdminCourse, type OfferingFormInput } from './useResources';
 
 /** An offering is always submitted for the course picked in the current page. */
@@ -8,11 +9,13 @@ export function useOfferingDraft() {
   const [offeringForm, setOfferingForm] = useState<OfferingFormInput>({
     courseId: '', teacherId: '', term: '', room: '', capacity: 40,
   });
+  const [run, setRun] = useState<RunDraft>(emptyRunDraft);
   const createOffering = useCreateOffering();
   const closeOfferingForm = () => setOfferingCourse(null);
   const openOfferingForm = (course: AdminCourse) => {
     // The backend offering-create schema defaults to 40 seats.
     setOfferingForm({ courseId: course.id, teacherId: '', term: '', room: '', capacity: 40 });
+    setRun(emptyRunDraft);
     setOfferingCourse(course);
   };
   const submitOffering = () => {
@@ -26,6 +29,7 @@ export function useOfferingDraft() {
         term,
         ...(room ? { room } : {}),
         capacity: offeringForm.capacity,
+        ...runPayload(run),
       },
       {
         onSuccess: () => {
@@ -35,5 +39,5 @@ export function useOfferingDraft() {
       },
     );
   };
-  return { offeringCourse, offeringForm, setOfferingForm, createOffering, closeOfferingForm, openOfferingForm, submitOffering };
+  return { offeringCourse, offeringForm, setOfferingForm, createOffering, closeOfferingForm, openOfferingForm, submitOffering, run, setRun };
 }

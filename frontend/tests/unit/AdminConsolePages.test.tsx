@@ -617,6 +617,47 @@ describe('AdminCoursesPage — CRUD wiring (r153i)', () => {
     }
   });
 
+  it('sends a provider run with its dates, mode and price; universities see no such fields', async () => {
+    const rows = [courseRow('c1', 'CS101', 'مقدمة في الحاسوب')];
+    for (const departmentOptional of [false, true]) {
+      installApi({
+        courses: () => ({ data: rows, meta: { page: 1, limit: 20, total: 1, totalPages: 1, departmentOptional } }),
+      });
+      const base = getMock.getMockImplementation()!;
+      getMock.mockImplementation(async (url: string, cfg?: unknown) => url === '/admin/users'
+        ? { data: { data: [{ id: 't1', email: 't@x.ly', firstName: 'سالم', lastName: 'علي' }] } }
+        : base(url, cfg as never));
+      postMock.mockClear();
+      const view = renderPage(<AdminCoursesPage />);
+      fireEvent.click(await screen.findByRole('button', { name: 'فتح شعبة لمقرّر مقدمة في الحاسوب' }));
+      if (!departmentOptional) {
+        expect(screen.queryByLabelText('تاريخ البداية (اختياري)')).not.toBeInTheDocument();
+      } else {
+        const set = (label: string, value: string) =>
+          fireEvent.change(screen.getByLabelText(label), { target: { value } });
+        set('تاريخ البداية (اختياري)', '2027-03-02');
+        set('تاريخ النهاية (اختياري)', '2027-03-01');
+        expect(screen.getByText('تاريخ النهاية يسبق تاريخ البداية')).toBeInTheDocument();
+        set('تاريخ النهاية (اختياري)', '2027-03-20');
+        set('طريقة التقديم (اختياري)', 'ONLINE');
+        set('السعر بالدينار (اختياري)', '150.5');
+        expect(screen.queryByText('تاريخ النهاية يسبق تاريخ البداية')).not.toBeInTheDocument();
+        // The fields must reach the POST, not only the form.
+        set('اسم الدفعة', 'دفعة مارس');
+        await screen.findByRole('option', { name: 'سالم علي' });
+        set('المدرّب', 't1');
+        fireEvent.click(screen.getByRole('button', { name: 'فتح الشعبة' }));
+        await waitFor(() => expect(postMock).toHaveBeenCalled());
+        expect(postMock.mock.calls[0]?.[1]).toMatchObject({
+          term: 'دفعة مارس', teacherId: 't1', deliveryMode: 'ONLINE', priceMillimes: 150500,
+          startsAt: new Date('2027-03-02T00:00:00').toISOString(),
+          endsAt: new Date('2027-03-20T23:59:59').toISOString(),
+        });
+      }
+      view.unmount();
+    }
+  });
+
   it('edits via PATCH /courses/:id after the department is re-picked by id', async () => {
     installApi();
     renderPage(<AdminCoursesPage />);
