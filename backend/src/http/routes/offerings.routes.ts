@@ -9,6 +9,8 @@ import { validate } from '../validate.js';
 import { assertOfferingAccess } from '../../lib/permissions.js';
 import { isSanctionedMediaUrl } from '../../lib/sanctioned-url.js';
 import { AppError } from '../../lib/errors.js';
+import { getGovernanceScope } from '../../lib/governance.js';
+import { assertRunWindows, runFieldsShape } from '../../lib/offering-run.js';
 import { sessionsCountingFor } from '../../lib/risk.js';
 import {
   resolveCallerInstitutionScope,
@@ -185,6 +187,7 @@ export const offeringCreateSchema = z
     term: z.string().trim().min(1).max(50),
     room: z.string().trim().max(200).nullable().optional(),
     capacity: z.number().int().positive().max(10000).default(40),
+    ...runFieldsShape,
   })
   .strict();
 
@@ -204,7 +207,7 @@ router.post(
        * never cross institutions through the teacher assignment. */
       const course = await prisma.course.findUnique({
         where: { id: data.courseId },
-        select: { institutionId: true },
+        select: { institutionId: true, departmentId: true },
       });
       if (!course) throw AppError.notFound('المقرر المحدد غير موجود');
       if (req.user!.role !== Role.OWNER) {
@@ -216,7 +219,11 @@ router.post(
         if (course.institutionId !== callerInstitution) {
           throw AppError.forbidden('هذا المقرر ينتمي إلى مؤسسة أخرى');
         }
+        if (!course.departmentId && (await getGovernanceScope(req.user!.id))) {
+          throw AppError.forbidden('هذا المقرر خارج نطاق كليتك');
+        }
       }
+      assertRunWindows(data);
       const teacherMembership = await prisma.membership.findFirst({
         where: {
           userId: data.teacherId,
@@ -260,11 +267,20 @@ router.post(
             term: data.term,
             ...(data.room ? { room: data.room } : {}),
             capacity: data.capacity,
+            startsAt: data.startsAt,
+            endsAt: data.endsAt,
+            registrationOpensAt: data.registrationOpensAt,
+            registrationClosesAt: data.registrationClosesAt,
+            deliveryMode: data.deliveryMode,
+            visibility: data.visibility,
+            runStatus: data.runStatus,
+            priceMillimes: data.priceMillimes,
           },
         });
         await tx.auditLog.create({
           data: {
             userId: req.user!.id,
+            institutionId: course.institutionId,
             action: 'OFFERING_CREATED',
             resourceType: 'CourseOffering',
             resourceId: offer.id,
@@ -274,6 +290,64 @@ router.post(
         return { offer };
       });
       res.status(201).json({ data: offer });
+    } catch (e) {
+      next(e);
+    }
+  },
+);
+
+// ─── Update course-run fields ───
+export const offeringRunUpdateSchema = z
+  .object(runFieldsShape)
+  .strict()
+  .refine((body) => Object.keys(body).length > 0, { message: 'no fields to update' });
+
+router.patch(
+  '/:id',
+  requireRole(Role.ADMIN, Role.OWNER),
+  validate(offeringRunUpdateSchema),
+  async (req, res, next) => {
+    try {
+      const data = req.body as z.infer<typeof offeringRunUpdateSchema>;
+      const scopeFacultyId =
+        req.user!.role === Role.OWNER ? null : await getGovernanceScope(req.user!.id);
+      const callerInstitution =
+        req.user!.role === Role.OWNER
+          ? null
+          : await resolveCallerInstitutionScope(req.user!.id, req.user!.institutionId);
+      if (req.user!.role !== Role.OWNER && !callerInstitution) throw institutionContextRequiredError();
+      const offering = await prisma.$transaction(async (tx) => {
+        // Lock first: two half-window updates must not each pass alone.
+        await tx.$queryRaw`SELECT 1 FROM "CourseOffering" WHERE id = ${req.params.id!} FOR UPDATE`;
+        const existing = await tx.courseOffering.findUnique({
+          where: { id: req.params.id! },
+          include: {
+            course: { select: { institutionId: true, department: { select: { facultyId: true } } } },
+          },
+        });
+        if (!existing) throw AppError.notFound('المقرّر المطلوب غير موجود');
+        if (callerInstitution && existing.course.institutionId !== callerInstitution) {
+          throw AppError.forbidden('هذا المقرر ينتمي إلى مؤسسة أخرى');
+        }
+        if (scopeFacultyId && existing.course.department?.facultyId !== scopeFacultyId) {
+          throw AppError.forbidden('هذا المقرر خارج نطاق كليتك');
+        }
+        const { course: _course, ...current } = existing;
+        assertRunWindows({ ...current, ...data });
+        const updated = await tx.courseOffering.update({ where: { id: existing.id }, data });
+        await tx.auditLog.create({
+          data: {
+            userId: req.user!.id,
+            institutionId: existing.course.institutionId,
+            action: 'OFFERING_UPDATED',
+            resourceType: 'CourseOffering',
+            resourceId: existing.id,
+            metadata: { fields: Object.keys(data) },
+          },
+        });
+        return updated;
+      });
+      res.json({ data: offering });
     } catch (e) {
       next(e);
     }
