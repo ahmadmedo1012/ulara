@@ -17,6 +17,7 @@ vi.mock('../../src/hooks/useResources', () => ({
   useTeacherOfferings: () => ({ data: offerings, isPending: false, isError: false, error: null, refetch: vi.fn() }),
   useTeacherStudents: () => ({ data: [], isPending: false, isError: false, error: null, refetch: vi.fn() }),
   useRecordAttendance: () => ({ mutate: vi.fn(), isPending: false, isError: false }),
+  useRunSessions: () => ({ data: [] }),
   useOfferingAttendance: () => ({ data: [], isPending: false, isError: false, error: null, refetch: vi.fn() }),
 }));
 

@@ -31,6 +31,7 @@ const mocks = vi.hoisted(() => ({
     },
   ],
   record: { mutate: vi.fn(), isPending: false, isError: false },
+  sessions: { data: [] as unknown[] },
   att: { data: [] as unknown[], isPending: false, isError: false, error: null as unknown, refetch: vi.fn() },
 }));
 
@@ -55,6 +56,9 @@ vi.mock('../../src/hooks/useResources', () => ({
     refetch: vi.fn(),
   }),
   useRecordAttendance: () => mocks.record,
+  useRunSessions: () => mocks.sessions,
+  useSessionRoll: () => ({ data: [], isPending: false, isError: false, error: null }),
+  useSaveRoll: () => ({ mutate: vi.fn(), isPending: false, isError: false }),
   useOfferingAttendance: () => mocks.att,
 }));
 
@@ -78,6 +82,7 @@ const summaryValue = (label: string) => {
 };
 
 beforeEach(() => {
+  mocks.sessions = { data: [] };
   mocks.record = { mutate: vi.fn(), isPending: false, isError: false };
   mocks.att = { data: [], isPending: false, isError: false, error: null, refetch: vi.fn() };
 });
@@ -205,5 +210,38 @@ describe('clearing a saved topic', () => {
     expect(mutate.mock.calls.at(-1)![0]).toMatchObject({ topic: '' });
     fireEvent.click(screen.getAllByRole('button', { name: /حاضر/ })[0]!);
     expect(screen.getByText('تمّ حفظ سجلّ الحضور لهذا التاريخ.')).toBeInTheDocument();
+  });
+});
+
+describe('provider runs — a day with a scheduled session is rolled on the session', () => {
+  it('blocks the day sheet for that date and offers the session roll call', async () => {
+    mocks.sessions = {
+      data: [{ id: 'x1', startsAt: '2026-01-15T10:00:00', endsAt: '2026-01-15T12:00:00', room: 'قاعة 2', cancelledAt: null }],
+    };
+    renderPage();
+    const date = await screen.findByLabelText<HTMLInputElement>('تاريخ الجلسة');
+    fireEvent.change(date, { target: { value: '2026-01-15' } });
+
+    const save = screen.getByRole('button', { name: 'حفظ السجلّ' });
+    expect(save).toBeDisabled();
+    fireEvent.click(save);
+    expect(mocks.record.mutate).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: /^حضور جلسة/ }));
+    expect(screen.getByRole('button', { name: 'رجوع' })).toBeInTheDocument();
+
+    fireEvent.change(date, { target: { value: '2026-01-16' } });
+    expect(screen.getByRole('button', { name: 'حفظ السجلّ' })).toBeEnabled();
+  });
+
+  it('a cancelled session leaves the day sheet open and lists nothing', async () => {
+    mocks.sessions = {
+      data: [{ id: 'x1', startsAt: '2026-01-15T10:00:00', endsAt: '2026-01-15T12:00:00', cancelledAt: '2026-01-10T00:00:00Z' }],
+    };
+    renderPage();
+    const date = await screen.findByLabelText<HTMLInputElement>('تاريخ الجلسة');
+    fireEvent.change(date, { target: { value: '2026-01-15' } });
+    expect(screen.getByRole('button', { name: 'حفظ السجلّ' })).toBeEnabled();
+    expect(screen.queryByText('جلسات الدفعة')).not.toBeInTheDocument();
   });
 });

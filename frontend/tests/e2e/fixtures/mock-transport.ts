@@ -358,6 +358,7 @@ export function standardRoutes(): MockRouteDef[] {
     { method: 'GET', path: '/me/teacher-profile', json: ok(TEACHER_FULL_PROFILE) },
     { method: 'GET', path: '/teacher/offerings/:offeringId/students', json: ok(OFFERING_STUDENTS) },
     { method: 'GET', path: '/offerings/:offeringId/attendance', json: ok([]) },
+    { method: 'GET', path: '/offerings/:offeringId/sessions', json: ok([]) },
     { method: 'GET', path: '/teacher/offerings/:offeringId/analytics', json: ok(OFFERING_ANALYTICS) },
     { method: 'GET', path: '/offerings/:offeringId/grades', json: ok(OFFERING_GRADES) },
     { method: 'GET', path: '/research/queue', json: ok(RESEARCH_QUEUE) },

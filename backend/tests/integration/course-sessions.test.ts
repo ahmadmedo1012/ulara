@@ -168,6 +168,9 @@ describe('course sessions', () => {
     expect(day.status).toBe(409);
     expect((await send('POST', `${path(w.runA)}/${made.body.data.id as string}/cancel`, w.admin)).status).toBe(409);
 
+    // A day with a session and no roll call yet is already closed to the day sheet.
+    const ahead = await send('POST', `/teacher/offerings/${w.runA}/attendance`, w.trainerA, { date: '2027-03-02', ...present });
+    expect(ahead.status).toBe(409);
     const future = await send('POST', path(w.runA), w.admin, at('21:00', '22:00'));
     const early = `${path(w.runA)}/${future.body.data.id as string}/attendance`;
     expect((await send('POST', early, w.admin, present)).status).toBe(409);
@@ -189,6 +192,28 @@ describe('course sessions', () => {
       });
       await new Promise((resolve) => setTimeout(resolve, 500));
       await tx.courseSession.update({ where: { id: sessionId }, data: { cancelledAt: new Date() } });
+    });
+    expect((await pending!).status).toBe(409);
+  });
+
+  it('the day sheet waits for a session being scheduled for that day', async () => {
+    let pending: ReturnType<typeof send> | undefined;
+    const run = await prisma.courseOffering.findUniqueOrThrow({
+      where: { id: w.runA }, select: { teacherId: true, course: { select: { institutionId: true } } },
+    });
+    await prisma.$transaction(async (tx) => {
+      // What the session route holds while it inserts.
+      await tx.$queryRaw`SELECT 1 FROM "CourseOffering" WHERE id = ${w.runA} FOR SHARE`;
+      await tx.courseSession.create({
+        data: {
+          institutionId: run.course.institutionId, offeringId: w.runA, trainerId: run.teacherId,
+          startsAt: new Date('2027-03-05T09:00:00Z'), endsAt: new Date('2027-03-05T10:00:00Z'),
+        },
+      });
+      pending = send('POST', `/teacher/offerings/${w.runA}/attendance`, w.trainerA, {
+        date: '2027-03-05', records: [{ studentId: w.studentId, status: 'PRESENT' }],
+      });
+      await new Promise((resolve) => setTimeout(resolve, 500));
     });
     expect((await pending!).status).toBe(409);
   });

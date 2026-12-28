@@ -28,6 +28,7 @@ import {
   useOfferingAnalytics,
   useRecordAttendance,
   useOfferingAttendance,
+  useRunSessions,
   useTeacherMaterials,
   useTeacherAssignments,
   usePendingSubmissions,
@@ -45,6 +46,7 @@ import {
   type GradeKindFE,
   type OfferingGradeRow,
 } from '../../hooks/useResources';
+import { TrainerSessions } from '../../components/institutional/TrainerSessions';
 import { MessagesInbox } from '../../components/messages/MessagesInbox';
 import { MessageComposeModal } from '../../components/messages/MessageComposeModal';
 import { toast } from '../../lib/toast';
@@ -469,6 +471,10 @@ export function AttendancePage() {
   );
   // Until the saved sessions are read, a save could erase one unseen.
   const sheetUnread = !!effectiveOfferingId && (attQ.isPending || attQ.isError);
+  // Dated sessions exist only for provider runs; term courses get an empty list.
+  const sessionsQ = useRunSessions(effectiveOfferingId);
+  const sessions = Array.isArray(sessionsQ.data) ? sessionsQ.data.filter((s) => !s.cancelledAt) : [];
+  const scheduledDay = sessions.some((s) => s.startsAt.slice(0, 10) === date); // UTC day, as the server reads it
 
   const students = useMemo(() => stuQ.data ?? [], [stuQ.data]);
   const offering = offerings.find((o) => o.id === effectiveOfferingId) ?? null;
@@ -529,7 +535,7 @@ export function AttendancePage() {
     && students.every(({ studentId }) => savedStatuses.get(studentId) === statusOf(studentId));
 
   const onSave = () => {
-    if (!effectiveOfferingId || students.length === 0 || sheetUnread) return;
+    if (!effectiveOfferingId || students.length === 0 || sheetUnread || scheduledDay) return;
     // 15-h P1-6: a cleared <input type="date"> yields '' — new Date('')
     // is an Invalid Date whose toISOString() would throw inside this
     // handler (the save silently did nothing). Block with an inline
@@ -569,7 +575,7 @@ export function AttendancePage() {
              * speak; the hr-cta ember ring stays). */
             className="btn primary"
             onClick={onSave}
-            disabled={!effectiveOfferingId || students.length === 0 || record.isPending || sheetUnread}
+            disabled={!effectiveOfferingId || students.length === 0 || record.isPending || sheetUnread || scheduledDay}
           >
             {record.isPending ? 'جارٍ الحفظ…' : saved ? 'تحديث السجلّ' : 'حفظ السجلّ'}
           </button>
@@ -649,14 +655,25 @@ export function AttendancePage() {
         {attQ.isError && (
           <ErrorState error={attQ.error} onRetry={() => void attQ.refetch()} />
         )}
-        {saved && (
+        {scheduledDay && (
+          <p className="hr-note" role="status">
+            لهذا اليوم جلسة مجدولة. خذ الحضور من الجلسة في قائمة «جلسات الدفعة».
+          </p>
+        )}
+        {saved && !scheduledDay && (
           <p className="hr-note" role="status">
             لهذا التاريخ سجلّ محفوظ، والعلامات المعروضة منه. الحفظ يحدّثه.
           </p>
         )}
       </SheetSection>
 
-      <div className="grid-2-1 attendance-records">
+      {sessions.length > 0 && (
+        <SheetSection title="جلسات الدفعة">
+          <TrainerSessions key={effectiveOfferingId} offeringId={effectiveOfferingId} sessions={sessions} />
+        </SheetSection>
+      )}
+
+      <div className="grid-2-1 attendance-records" style={scheduledDay ? { display: 'none' } : undefined}>
         <SheetSection
           title={offering ? `طلاب ${offering.course.name}` : 'الطلاب'}
           pad="tight"

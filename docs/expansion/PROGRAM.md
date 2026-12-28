@@ -104,7 +104,10 @@ Still carried to step 5: check the licence when reading `PUBLIC` runs.
 
 Step 4 (migration `0012_p19_course_sessions`): sessions, trainer and venue overlap rules and the
 session routes. The sessions screen and a roll call per session followed; a session with a roll call
-cannot be cancelled, and the day-based roll call refuses that day. A
+cannot be cancelled. Trainers see their run's sessions on the attendance page, and the day-based
+roll call refuses any day with a scheduled session. A day sheet saved before that day's session
+was scheduled stays, so that day can still count twice. A substitute
+trainer has the API but no screen yet. A
 trainer's overlaps are checked inside one institution only, so tenants learn nothing about each
 other.
 

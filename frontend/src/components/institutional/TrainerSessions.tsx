@@ -1,0 +1,52 @@
+import { useState } from 'react';
+import type { RunSession } from '../../hooks/useResources';
+import { SessionRoll } from './SessionRoll';
+
+const day = new Intl.DateTimeFormat('ar-LY-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
+const clock = new Intl.DateTimeFormat('ar-LY-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
+
+/** The trainer's side of a run's dated sessions: pick one that has started and take its roll call. */
+export function TrainerSessions({ offeringId, sessions }: { offeringId: string; sessions: RunSession[] }) {
+  const [rolling, setRolling] = useState<RunSession | null>(null);
+  if (rolling) {
+    return (
+      <SessionRoll
+        offeringId={offeringId}
+        session={rolling}
+        title={day.format(new Date(rolling.startsAt))}
+        onDone={() => setRolling(null)}
+      />
+    );
+  }
+  return (
+    <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 'var(--sp-3)' }}>
+      {sessions.map((session) => {
+        const name = `${day.format(new Date(session.startsAt))} ${clock.format(new Date(session.startsAt))}`;
+        return (
+          <li key={session.id} className="flex items-center justify-between" style={{ gap: 'var(--sp-3)', flexWrap: 'wrap' }}>
+            <span className="ulara-break" style={{ flex: '1 1 14rem' }}>
+              <strong>{day.format(new Date(session.startsAt))}</strong>
+              <span className="text-sm text-muted" style={{ display: 'block' }}>
+                {[
+                  `${clock.format(new Date(session.startsAt))} إلى ${clock.format(new Date(session.endsAt))}`,
+                  session.facility?.nameAr ?? session.room,
+                  session.topic,
+                ].filter(Boolean).join(' · ')}
+              </span>
+              {session.link && (
+                <a className="text-sm" href={session.link} target="_blank" rel="noreferrer">رابط اللقاء</a>
+              )}
+            </span>
+            {new Date(session.startsAt).getTime() - 30 * 60 * 1000 <= Date.now() ? (
+              <button type="button" className="btn ghost sm" onClick={() => setRolling(session)} aria-label={`حضور جلسة ${name}`}>
+                الحضور
+              </button>
+            ) : (
+              <span className="text-sm text-muted">لم تبدأ بعد</span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

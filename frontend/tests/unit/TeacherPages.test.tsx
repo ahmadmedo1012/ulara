@@ -159,6 +159,7 @@ vi.mock('../../src/hooks/useResources', () => ({
   }),
   useOfferingAnalytics: () => ({ data: mocks.analytics, isPending: false, isError: false }),
   useRecordAttendance: () => mocks.record,
+  useRunSessions: () => ({ data: [] }),
   useOfferingAttendance: () => ({ data: [], isPending: false, isError: false, error: null, refetch: vi.fn() }),
   useTeacherDashboard: () => mocks.dashboard,
   usePendingSubmissions: () => mocks.pending,

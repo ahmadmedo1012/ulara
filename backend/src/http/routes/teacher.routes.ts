@@ -547,20 +547,21 @@ router.post(
         throw AppError.badRequest('تحتوي السجلات على طلاب غير مسجّلين في هذا المقرر');
       }
 
-      // A day whose roll call was taken on a dated session must not get a second, day-keyed one.
-      const dated = await prisma.attendanceSession.findFirst({
-        where: {
-          offeringId,
-          courseSessionId: { not: null },
-          date: { gte: date, lt: new Date(date.getTime() + 24 * 3600 * 1000) },
-        },
-        select: { id: true },
-      });
-      if (dated) throw AppError.conflict('سُجّل حضور هذا اليوم من الجلسة — عدّله من هناك');
-
       // Session upsert + record replacement must be atomic — a crash between
       // deleteMany and createMany used to wipe a session's records.
       const session = await prisma.$transaction(async (tx) => {
+        // Run first, so a session being scheduled for this day cannot slip in between.
+        await tx.$queryRaw`SELECT 1 FROM "CourseOffering" WHERE id = ${offeringId} FOR NO KEY UPDATE`;
+        // A day with a scheduled session is rolled on the session; a day-keyed sheet would count it twice.
+        const scheduled = await tx.courseSession.findFirst({
+          where: {
+            offeringId,
+            cancelledAt: null,
+            startsAt: { gte: date, lt: new Date(date.getTime() + 24 * 3600 * 1000) },
+          },
+          select: { id: true },
+        });
+        if (scheduled) throw AppError.conflict('لهذا اليوم جلسة مجدولة — خذ الحضور من الجلسة');
         const s = await tx.attendanceSession.upsert({
           where: { offeringId_date: { offeringId, date } },
           // Omitted keeps the saved topic (installed apps omit it when their

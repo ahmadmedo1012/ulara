@@ -371,6 +371,7 @@ export function useRunSessions(offeringId: string) {
   return useQuery({
     queryKey: withInstitutionScope(sessionsKey(offeringId), inst),
     queryFn: ({ signal }) => unwrap<RunSession[]>(api.get(`/offerings/${offeringId}/sessions`, { signal })),
+    enabled: offeringId !== '',
   });
 }
 export function useCreateSession(offeringId: string) {
