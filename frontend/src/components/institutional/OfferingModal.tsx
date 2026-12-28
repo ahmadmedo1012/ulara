@@ -4,6 +4,7 @@ import { Icon } from '../Icon';
 import { Modal } from '../overlays/Modal';
 import { AlertRow, FormField } from '../primitives';
 import { runDraftError, type RunDraft } from '../../lib/offering-run';
+import { RunFields } from './RunFields';
 
 type Scope = { role: 'registrar' } | { role: 'owner'; institutionName: string };
 
@@ -31,9 +32,9 @@ export function OfferingModal({ scope, course, form, onChange, onClose, onSubmit
   const prefix = scope.role === 'owner' ? 'owner-offering' : 'offering';
   const runError = run ? runDraftError(run.value) : null;
   return (
-    <Modal open={course !== null} onClose={onClose} ariaLabel="فتح شعبة">
+    <Modal open={course !== null} onClose={onClose} ariaLabel={run ? 'فتح دفعة' : 'فتح شعبة'}>
       <div className="modal-header">
-        <h3 className="modal-title">فتح شعبة</h3>
+        <h3 className="modal-title">{run ? 'فتح دفعة' : 'فتح شعبة'}</h3>
         <button type="button" className="icon-btn" onClick={onClose} aria-label="إغلاق">
           <Icon icon={X} size={18} />
         </button>
@@ -68,7 +69,7 @@ export function OfferingModal({ scope, course, form, onChange, onClose, onSubmit
             onChange={(event) => onChange({ ...form, teacherId: event.target.value })}
             disabled={teachers.isPending}
           >
-            <option value="">{teachers.isPending ? 'جارٍ تحميل الأساتذة…' : run ? 'اختر المدرّب…' : 'اختر الأستاذ…'}</option>
+            <option value="">{teachers.isPending ? (run ? 'جارٍ تحميل المدرّبين…' : 'جارٍ تحميل الأساتذة…') : run ? 'اختر المدرّب…' : 'اختر الأستاذ…'}</option>
             {teachers.data?.map((teacher) => (
               <option key={teacher.id} value={teacher.id}>{teacher.name}</option>
             ))}
@@ -92,55 +93,12 @@ export function OfferingModal({ scope, course, form, onChange, onClose, onSubmit
             onChange={(event) => onChange({ ...form, capacity: Number(event.target.value) })}
           />
         </FormField>
-        {run && (
-          <>
-            <FormField label="تاريخ البداية (اختياري)" id={`${prefix}-starts`}>
-              <input
-                className="input"
-                type="date"
-                value={run.value.startDate}
-                onChange={(event) => run.onChange({ ...run.value, startDate: event.target.value })}
-              />
-            </FormField>
-            <FormField label="تاريخ النهاية (اختياري)" id={`${prefix}-ends`}>
-              <input
-                className="input"
-                type="date"
-                value={run.value.endDate}
-                onChange={(event) => run.onChange({ ...run.value, endDate: event.target.value })}
-              />
-            </FormField>
-            <FormField label="طريقة التقديم (اختياري)" id={`${prefix}-mode`}>
-              <select
-                className="input"
-                value={run.value.deliveryMode}
-                onChange={(event) => run.onChange({ ...run.value, deliveryMode: event.target.value as RunDraft['deliveryMode'] })}
-              >
-                <option value="">غير محدّدة</option>
-                <option value="IN_PERSON">حضوري</option>
-                <option value="ONLINE">عن بُعد</option>
-                <option value="HYBRID">مدمج</option>
-              </select>
-            </FormField>
-            <FormField label="السعر بالدينار (اختياري)" id={`${prefix}-price`} hint="يُحفظ مع الدورة. لا يُحصَّل عبر المنصّة">
-              <input
-                className="input"
-                type="number"
-                min={0}
-                step="0.001"
-                inputMode="decimal"
-                value={run.value.price}
-                onChange={(event) => run.onChange({ ...run.value, price: event.target.value })}
-              />
-            </FormField>
-            {runError && <AlertRow color="red" icon={AlertTriangle} title={runError} />}
-          </>
-        )}
+        {run && <RunFields prefix={prefix} value={run.value} onChange={run.onChange} />}
         {teachers.isError && (
           <AlertRow
             color="red"
             icon={AlertTriangle}
-            title="تعذّر تحميل قائمة الأساتذة"
+            title={run ? 'تعذّر تحميل قائمة المدرّبين' : 'تعذّر تحميل قائمة الأساتذة'}
             description={apiErrorMessage(teachers.error, 'لم يستجب الخادم للطلب. إعادة المحاولة.')}
             actions={(
               <button type="button" className="btn ghost sm" onClick={() => teachers.refetch()} disabled={teachers.isPending}>
@@ -158,14 +116,14 @@ export function OfferingModal({ scope, course, form, onChange, onClose, onSubmit
           onClick={onSubmit}
           disabled={!form.term.trim() || !form.teacherId || !(form.capacity >= 1) || form.capacity > 10000 || runError !== null || submission.isPending}
         >
-          {submission.isPending ? 'جارٍ الفتح…' : 'فتح الشعبة'}
+          {submission.isPending ? 'جارٍ الفتح…' : run ? 'فتح الدفعة' : 'فتح الشعبة'}
         </button>
       </div>
       {submission.isError && (
         <AlertRow
           color="red"
           icon={AlertTriangle}
-          title="تعذّر فتح الشعبة"
+          title={run ? 'تعذّر فتح الدفعة' : 'تعذّر فتح الشعبة'}
           description={apiErrorMessage(submission.error, 'لم يستجب الخادم للطلب. إعادة المحاولة.')}
         />
       )}

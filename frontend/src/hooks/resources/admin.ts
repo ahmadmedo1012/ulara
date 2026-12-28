@@ -6,6 +6,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, unwrap } from '../../lib/api';
 import { useInstitutionScope } from '../../stores/auth.store';
+import type { RunValues } from '../../lib/offering-run';
 import { withInstitutionScope } from '../../lib/queryClient';
 
 // ── Admin stats ───────────────────────────────────────────────
@@ -322,6 +323,27 @@ interface AdminTeacherOption {
   id: string;
   name: string;
   email: string;
+}
+export interface CourseRun extends RunValues {
+  id: string;
+  term: string;
+  capacity: number;
+  enrolled: number;
+  teacher: string | null;
+}
+export function useCourseRuns(courseId: string) {
+  const inst = useInstitutionScope();
+  return useQuery({
+    queryKey: withInstitutionScope(['admin', 'courses', 'runs', courseId], inst),
+    queryFn: ({ signal }) => unwrap<CourseRun[]>(api.get('/offerings/runs', { params: { courseId }, signal })),
+  });
+}
+export function useUpdateRun(offeringId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Partial<RunValues>) => unwrap<{ id: string }>(api.patch(`/offerings/${offeringId}`, body)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'courses'] }),
+  });
 }
 export function useCreateOffering() {
   const qc = useQueryClient();

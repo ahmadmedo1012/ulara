@@ -202,4 +202,16 @@ describe('provider courses and runs', () => {
     expect(await flag(w.scoped)).toBe(false);
     expect(await flag(w.university)).toBe(false);
   });
+
+  it('lists a course\'s runs only to staff who may edit them', async () => {
+    const { id: courseId } = await prisma.course.findFirstOrThrow({ where: { code: 'PR-1' } });
+    const get = (auth: Actor) => fetch(`${baseUrl}/api/v1/offerings/runs?courseId=${courseId}`, { headers: auth });
+    expect((await get(w.foreign)).status).toBe(403);
+    expect((await get(w.scoped)).status).toBe(403);
+    expect((await get(w.author)).status).toBe(403);
+    const res = await get(w.center);
+    expect(res.status).toBe(200);
+    const { data } = (await res.json()) as { data: Array<{ term: string; enrolled: number; runStatus: string | null }> };
+    expect(data.find((r) => r.term === 'RUN-1')).toMatchObject({ enrolled: 1, runStatus: 'OPEN' });
+  });
 });

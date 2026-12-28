@@ -629,7 +629,9 @@ describe('AdminCoursesPage — CRUD wiring (r153i)', () => {
         : base(url, cfg as never));
       postMock.mockClear();
       const view = renderPage(<AdminCoursesPage />);
-      fireEvent.click(await screen.findByRole('button', { name: 'فتح شعبة لمقرّر مقدمة في الحاسوب' }));
+      await screen.findByText('مقدمة في الحاسوب');
+      const open = departmentOptional ? 'فتح دفعة لمقرّر مقدمة في الحاسوب' : 'فتح شعبة لمقرّر مقدمة في الحاسوب';
+      fireEvent.click(await screen.findByRole('button', { name: open }));
       if (!departmentOptional) {
         expect(screen.queryByLabelText('تاريخ البداية (اختياري)')).not.toBeInTheDocument();
       } else {
@@ -646,7 +648,7 @@ describe('AdminCoursesPage — CRUD wiring (r153i)', () => {
         set('اسم الدفعة', 'دفعة مارس');
         await screen.findByRole('option', { name: 'سالم علي' });
         set('المدرّب', 't1');
-        fireEvent.click(screen.getByRole('button', { name: 'فتح الشعبة' }));
+        fireEvent.click(screen.getByRole('button', { name: 'فتح الدفعة' }));
         await waitFor(() => expect(postMock).toHaveBeenCalled());
         expect(postMock.mock.calls[0]?.[1]).toMatchObject({
           term: 'دفعة مارس', teacherId: 't1', deliveryMode: 'ONLINE', priceMillimes: 150500,
@@ -656,6 +658,40 @@ describe('AdminCoursesPage — CRUD wiring (r153i)', () => {
       }
       view.unmount();
     }
+  });
+
+  it('lists a provider course\'s runs and PATCHes only what changed', async () => {
+    installApi({
+      courses: () => ({
+        data: [courseRow('c1', 'CS101', 'مقدمة في الحاسوب')],
+        meta: { page: 1, limit: 20, total: 1, totalPages: 1, departmentOptional: true },
+      }),
+    });
+    const base = getMock.getMockImplementation()!;
+    getMock.mockImplementation(async (url: string, cfg?: CallConfig) =>
+      url === '/offerings/runs'
+        ? {
+            data: {
+              data: [{
+                id: 'o1', term: 'دفعة مارس', capacity: 20, enrolled: 3, teacher: 'سالم علي',
+                startsAt: '2027-03-02T07:00:00.000Z', endsAt: null, deliveryMode: 'ONLINE',
+                priceMillimes: 150000, runStatus: 'OPEN',
+              }],
+            },
+          }
+        : base(url, cfg),
+    );
+    patchMock.mockResolvedValue({ data: { data: { id: 'o1' } } });
+    renderPage(<AdminCoursesPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'دفعات مقدمة في الحاسوب' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'تعديل دفعة دفعة مارس' }));
+    const save = screen.getByRole('button', { name: 'حفظ الدفعة' });
+    expect(save).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('الحالة'), { target: { value: 'CLOSED' } });
+    fireEvent.change(screen.getByLabelText('السعر بالدينار (اختياري)'), { target: { value: '' } });
+    fireEvent.click(save);
+    await waitFor(() => expect(patchMock).toHaveBeenCalled());
+    expect(patchMock.mock.calls[0]?.slice(0, 2)).toEqual(['/offerings/o1', { runStatus: 'CLOSED', priceMillimes: null }]);
   });
 
   it('edits via PATCH /courses/:id after the department is re-picked by id', async () => {

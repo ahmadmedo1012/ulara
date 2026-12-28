@@ -145,6 +145,65 @@ router.get(
   },
 );
 
+/** A course's runs with their run fields, for the staff who may edit them. */
+router.get(
+  '/runs',
+  requireRole(Role.ADMIN, Role.OWNER),
+  validate(z.object({ courseId: z.string().cuid() }).strict(), 'query'),
+  async (req, res, next) => {
+    try {
+      const { courseId } = req.query as unknown as { courseId: string };
+      const course = await prisma.course.findUnique({
+        where: { id: courseId },
+        select: { institutionId: true, department: { select: { facultyId: true } } },
+      });
+      if (!course) throw AppError.notFound('المقرر المحدد غير موجود');
+      // Same tenant and faculty rules as PATCH /:id.
+      if (req.user!.role !== Role.OWNER) {
+        const callerInstitution = await resolveCallerInstitutionScope(
+          req.user!.id,
+          req.user!.institutionId,
+        );
+        if (!callerInstitution) throw institutionContextRequiredError();
+        if (course.institutionId !== callerInstitution) {
+          throw AppError.forbidden('هذا المقرر ينتمي إلى مؤسسة أخرى');
+        }
+        const scopeFacultyId = await getGovernanceScope(req.user!.id);
+        if (scopeFacultyId && course.department?.facultyId !== scopeFacultyId) {
+          throw AppError.forbidden('هذا المقرر خارج نطاق كليتك');
+        }
+      }
+      // ponytail: newest 100, no paging; add a cursor when a course has more runs.
+      const rows = await prisma.courseOffering.findMany({
+        where: { courseId },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take: 100,
+        select: {
+          id: true,
+          term: true,
+          capacity: true,
+          startsAt: true,
+          endsAt: true,
+          deliveryMode: true,
+          runStatus: true,
+          priceMillimes: true,
+          teacher: { select: { firstName: true, lastName: true } },
+          _count: { select: { enrollments: { where: { status: 'active' } } } },
+        },
+      });
+      res.json({
+        data: rows.map(({ teacher, _count, ...run }) => ({
+          ...run,
+          teacher: teacher ? `${teacher.firstName} ${teacher.lastName}` : null,
+          enrolled: _count.enrollments,
+        })),
+      });
+    } catch (e) {
+      next(e);
+    }
+  },
+);
+
 router.get('/:id', async (req, res, next) => {
   try {
     const id = req.params.id!;

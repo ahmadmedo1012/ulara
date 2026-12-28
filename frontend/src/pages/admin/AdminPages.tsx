@@ -21,6 +21,7 @@ import {
 import { ChartFrame } from '../../components/charts';
 import { Icon } from '../../components/Icon';
 import { OfferingModal } from '../../components/institutional/OfferingModal';
+import { CourseRunsModal } from '../../components/institutional/CourseRunsModal';
 import { useOfferingDraft } from '../../hooks/useOfferingDraft';
 import { EmojiIcon } from '../../components/EmojiIcon';
 import { useReducedMotion } from '../../components/motion';
@@ -1704,6 +1705,9 @@ export function AdminCoursesPage() {
     q: debouncedQ || undefined,
     facultyId: facultyId || undefined,
   });
+  // The server says so only for a provider's unscoped admin.
+  const isProvider = coursesQ.data?.meta.departmentOptional === true;
+  const [runsCourse, setRunsCourse] = useState<AdminCourse | null>(null);
   const hasFilters = debouncedQ !== '' || facultyId !== '';
   // A course that already has a department keeps one: the API cannot clear it.
   const departmentOptional = coursesQ.data?.meta.departmentOptional === true && !editing?.departmentId;
@@ -1738,7 +1742,7 @@ export function AdminCoursesPage() {
               <span className="sg-cell-sub">
                 {countAr(c.totalEnrollments, ['تسجيل واحد', 'تسجيلان', 'تسجيلات', 'تسجيلاً'])}
                 {' · '}
-                {countAr(c.offeringCount, ['فصل واحد', 'فصلان', 'فصول', 'فصلاً'])}
+                {countAr(c.offeringCount, isProvider ? ['دفعة واحدة', 'دفعتان', 'دفعات', 'دفعةً'] : ['فصل واحد', 'فصلان', 'فصول', 'فصلاً'])}
               </span>
             )}
           </span>
@@ -1762,7 +1766,7 @@ export function AdminCoursesPage() {
     { key: 'credits', label: 'س.م', numeric: true, render: (c) => c.credits },
     ...(!compact ? [{ key: 'enrollments', label: 'تسجيلات', numeric: true, render: (c: AdminCourse) => c.totalEnrollments }] : []),
     { key: 'lectures', label: 'محاضرات', numeric: true, render: (c) => c.totalLectures },
-    ...(!compact ? [{ key: 'offerings', label: 'الفصول', numeric: true, render: (c: AdminCourse) => c.offeringCount }] : []),
+    ...(!compact && !isProvider ? [{ key: 'offerings', label: 'الفصول', numeric: true, render: (c: AdminCourse) => c.offeringCount }] : []),
     {
       key: 'actions',
       label: '',
@@ -1777,11 +1781,21 @@ export function AdminCoursesPage() {
             type="button"
             className="btn ghost sm"
             onClick={() => openOfferingForm(c)}
-            aria-label={`فتح شعبة لمقرّر ${c.name}`}
+            aria-label={isProvider ? `فتح دفعة لمقرّر ${c.name}` : `فتح شعبة لمقرّر ${c.name}`}
           >
             <Icon icon={Plus} size={16} />
-            فتح شعبة
+            {isProvider ? 'فتح دفعة' : 'فتح شعبة'}
           </button>
+          {isProvider && (
+            <button
+              type="button"
+              className="btn ghost sm"
+              onClick={() => setRunsCourse(c)}
+              aria-label={`دفعات ${c.name}`}
+            >
+              الدفعات ({c.offeringCount})
+            </button>
+          )}
           <button
             type="button"
             className="btn ghost sm"
@@ -2041,16 +2055,18 @@ export function AdminCoursesPage() {
         )}
       </Modal>
 
+      <CourseRunsModal course={runsCourse} onClose={() => setRunsCourse(null)} />
+
       <OfferingModal
         scope={{ role: 'registrar' }}
         course={offeringCourse}
         form={offeringForm}
         onChange={setOfferingForm}
         onClose={closeOfferingForm}
-        onSubmit={submitOffering}
+        onSubmit={() => submitOffering(isProvider)}
         teachers={teachersQ}
         submission={createOffering}
-        run={coursesQ.data?.meta.departmentOptional === true ? { value: run, onChange: setRun } : undefined}
+        run={isProvider ? { value: run, onChange: setRun } : undefined}
       />
 
       {/* r153i: destructive confirm — the accessible ConfirmDialog

@@ -27,3 +27,53 @@ export function runPayload(run: RunDraft) {
     ...(run.price ? { priceMillimes: Math.round(Number(run.price) * 1000) } : {}),
   };
 }
+
+export type RunStatusValue = 'DRAFT' | 'OPEN' | 'CLOSED' | 'CANCELLED';
+
+export interface RunValues {
+  startsAt: string | null;
+  endsAt: string | null;
+  deliveryMode: 'IN_PERSON' | 'ONLINE' | 'HYBRID' | null;
+  priceMillimes: number | null;
+  runStatus: RunStatusValue | null;
+}
+
+export interface RunEditDraft extends RunDraft {
+  status: RunStatusValue | '';
+}
+
+export const RUN_STATUS_LABEL: Record<RunStatusValue, string> = {
+  DRAFT: 'مسودة',
+  OPEN: 'مفتوحة',
+  CLOSED: 'التسجيل مغلق',
+  CANCELLED: 'ملغاة',
+};
+
+const localDate = (iso: string | null): string => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+};
+
+export function runEditDraft(run: RunValues): RunEditDraft {
+  return {
+    startDate: localDate(run.startsAt),
+    endDate: localDate(run.endsAt),
+    deliveryMode: run.deliveryMode ?? '',
+    price: run.priceMillimes === null ? '' : String(run.priceMillimes / 1000),
+    status: run.runStatus ?? '',
+  };
+}
+
+/** Only what the user changed, so untouched times are not rewritten. A cleared field is null. */
+export function runChanges(before: RunEditDraft, after: RunEditDraft) {
+  const full = runPayload(after);
+  return {
+    ...(after.startDate !== before.startDate ? { startsAt: full.startsAt ?? null } : {}),
+    ...(after.endDate !== before.endDate ? { endsAt: full.endsAt ?? null } : {}),
+    ...(after.deliveryMode !== before.deliveryMode ? { deliveryMode: full.deliveryMode ?? null } : {}),
+    ...(after.price !== before.price ? { priceMillimes: full.priceMillimes ?? null } : {}),
+    ...(after.status !== before.status ? { runStatus: after.status || null } : {}),
+  };
+}

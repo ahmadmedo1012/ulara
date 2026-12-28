@@ -18,7 +18,7 @@ export function useOfferingDraft() {
     setRun(emptyRunDraft);
     setOfferingCourse(course);
   };
-  const submitOffering = () => {
+  const submitOffering = (provider?: unknown) => {
     if (!offeringCourse) return;
     const room = offeringForm.room?.trim() ?? '';
     const term = offeringForm.term.trim();
@@ -33,7 +33,8 @@ export function useOfferingDraft() {
       },
       {
         onSuccess: () => {
-          toast.success(`فُتحت شعبة «${offeringCourse.name}» للفصل «${term}».`, { title: 'تمّ فتح الشعبة' });
+          if (provider === true) toast.success(`فُتحت دفعة «${term}» لمقرّر «${offeringCourse.name}».`, { title: 'تمّ فتح الدفعة' });
+          else toast.success(`فُتحت شعبة «${offeringCourse.name}» للفصل «${term}».`, { title: 'تمّ فتح الشعبة' });
           closeOfferingForm();
         },
       },
