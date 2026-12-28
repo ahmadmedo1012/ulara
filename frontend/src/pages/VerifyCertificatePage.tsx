@@ -55,7 +55,7 @@ export default function VerifyCertificatePage() {
             maxLength={40}
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
-            style={{ flex: '1 1 14rem' }}
+            style={{ flex: '1 1 100%', fontSize: 16, paddingInline: 'var(--sp-1)', textAlign: 'center' }}
           />
           <button type="submit" className="btn primary" disabled={!typed.trim()}>تحقّق</button>
         </form>
