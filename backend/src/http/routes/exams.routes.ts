@@ -333,9 +333,10 @@ router.post('/exams/templates', requireCapability('EXAMS_AUTHOR'), validate(crea
             select: { facultyId: true },
           })
         : null;
+      // A trainer with no department has no home faculty, so none to target.
+      const noHomeFaculty = teacherProfile !== null && teacherProfile.departmentId === null;
       if (
-        homeDepartment &&
-        homeDepartment.facultyId !== body.facultyId &&
+        (noHomeFaculty || (homeDepartment && homeDepartment.facultyId !== body.facultyId)) &&
         !caps.has('EXAMS_MODERATE')
       ) {
         throw AppError.forbidden('لا يمكن استهداف كلّيّة غير الكلّيّة التي تنتمي إليها');

@@ -10,7 +10,7 @@ let baseUrl: string;
 let server: ReturnType<ReturnType<typeof import('../../src/app.js')['createApp']>['listen']>;
 const w = {} as {
   admin: Record<string, string>; scopedAdmin: Record<string, string>; trainer: Record<string, string>;
-  trainerId: string; studentId: string; offeringId: string;
+  trainerId: string; studentId: string; offeringId: string; otherFacultyId: string;
 };
 
 const send = (method: string, path: string, auth: Record<string, string>, body?: unknown) =>
@@ -49,9 +49,19 @@ beforeAll(async () => {
   const faculty = await prisma.faculty.create({ data: { name: 'كلية', city: 'طرابلس', institutionId: provider.id } });
   await prisma.user.update({ where: { id: scoped.user.id }, data: { scopeFacultyId: faculty.id } });
   const student = await member(provider.id, Role.STUDENT);
+  // The student is inside the scoped admin's faculty, so only the COURSE can refuse.
+  const department = await prisma.department.create({ data: { name: 'قسم', facultyId: faculty.id } });
+  await prisma.studentProfile.create({
+    data: {
+      userId: student.user.id, membershipId: student.membership.id, institutionId: provider.id,
+      universityId: 'ND-S1', facultyId: faculty.id, departmentId: department.id,
+    },
+  });
+  const otherFaculty = await prisma.faculty.create({ data: { name: 'أخرى', city: 'طرابلس', institutionId: other.id } });
   Object.assign(w, {
     admin: admin.auth, scopedAdmin: scoped.auth, trainer: trainer.auth,
     trainerId: trainer.user.id, studentId: student.user.id, offeringId: offering.id,
+    otherFacultyId: otherFaculty.id,
   });
 });
 afterAll(async () => {
@@ -76,6 +86,13 @@ describe('no academic department', () => {
     const res = await send('GET', '/me/teacher-profile', w.trainer);
     expect(res.status).toBe(200);
     expect(((await res.json()) as { data: { department: string | null } }).data.department).toBeNull();
+  });
+
+  it('a trainer with no department cannot aim an exam at a faculty', async () => {
+    const res = await send('POST', '/exams/templates', w.trainer, {
+      facultyId: w.otherFacultyId, title: 'اختبار', questionIds: ['cjld2cjxh0000qzrmn831i7rn'],
+    });
+    expect(res.status).toBe(403);
   });
 
   it('a faculty-scoped admin gets no access to a course with no faculty; the provider admin does', async () => {
