@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { ArrowDown, ArrowLeft, SlidersHorizontal } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../../lib/routes';
@@ -12,6 +12,34 @@ const groups = [
 ] as const;
 const hours = (value: number) => <bdi dir="ltr">{latinDigits.format(value)}</bdi>;
 
+/** Unpins the estimate bar while pinning it would cover the focused control (WCAG 2.4.11). */
+function keepFocusClear(controls: HTMLElement, glance: HTMLElement) {
+  const check = () => {
+    const focused = document.activeElement;
+    if (!(focused instanceof HTMLElement) || focused === glance || !controls.contains(focused)) return;
+    // The whole label: a radio is tapped as one, and a field's error sits under its input.
+    const box = (focused.closest<HTMLElement>('label') ?? focused).getBoundingClientRect();
+    // The pinned offset is .75rem. Reading it from the bar gives nothing while it is unpinned,
+    // and a different answer in each state makes the bar flip on every scroll.
+    const bottom = window.innerHeight - 0.75 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const covered = box.bottom > bottom - glance.getBoundingClientRect().height && box.top < bottom;
+    controls.toggleAttribute('data-covered', covered);
+  };
+  const options = { capture: true, passive: true };
+  // Typing can add the error line; wait for it to render.
+  const typed = () => requestAnimationFrame(check);
+  controls.addEventListener('input', typed);
+  controls.addEventListener('focusin', check);
+  window.addEventListener('scroll', check, options);
+  window.addEventListener('resize', check, options);
+  return () => {
+    controls.removeEventListener('input', typed);
+    controls.removeEventListener('focusin', check);
+    window.removeEventListener('scroll', check, options);
+    window.removeEventListener('resize', check, options);
+  };
+}
+
 export default function TerminalCalculator() {
   const uid = useId();
   const navigate = useNavigate();
@@ -19,6 +47,10 @@ export default function TerminalCalculator() {
   const [scenario, setScenario] = useState(1);
   const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
   const result = estimateSavings(draft, scenario);
+  const controls = useRef<HTMLDivElement>(null);
+  const glance = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => keepFocusClear(controls.current!, glance.current!), []);
 
   function continueToRegistration(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,7 +66,7 @@ export default function TerminalCalculator() {
         <p className="terminal-estimate-context">سيناريو توضيحي، لا وعد بالتوفير. الساعات اليدوية من أرقامكم، ونسبة التوفير لكل مهمة افتراض ظاهر أمامكم.</p>
       </header>
       <div className="terminal-grid terminal-calculator-grid">
-        <div className="terminal-calculator-controls">
+        <div className="terminal-calculator-controls" ref={controls}>
           <h3><SlidersHorizontal size={22} aria-hidden="true" /> أدخل بيانات فصلٍ دراسي</h3>
           <div className="terminal-estimate-presets" role="group" aria-label="أمثلة جاهزة للحجم">
             {estimatePresets.map(preset => <button key={preset.label} type="button"
@@ -69,7 +101,7 @@ export default function TerminalCalculator() {
             <summary>كيف حُسب هذا التقدير؟</summary>
             <p>الحضور = الشُّعب × المحاضرات أسبوعيًا × دقائق الحضور × أسابيع الفصل. الدرجات = الشُّعب × الطلاب في الشُّعبة × التقييمات × دقائق الرصد. التنسيق = الشُّعب × دقائق التنسيق أسبوعيًا × أسابيع الفصل. ثم نطرح من كل مهمة نسبة مفترضة حسب السيناريو: الحضور <bdi dir="rtl">40% / 55% / 70%</bdi>، الدرجات <bdi dir="rtl">25% / 40% / 55%</bdi>، التنسيق <bdi dir="rtl">15% / 30% / 45%</bdi>. هذه النسب غير مقيسة، وتُقرّب الساعات إلى أقرب عدد صحيح.</p>
           </details>
-          <a className="terminal-estimate-glance" href="#calculator-result">
+          <a ref={glance} className="terminal-estimate-glance" href="#calculator-result">
             <span>التقدير حسب المدخلات</span>
             <strong>{result ? <>{hours(result.saved)} ساعة</> : 'البيانات غير مكتملة'}</strong>
             <ArrowDown size={17} aria-hidden="true" />

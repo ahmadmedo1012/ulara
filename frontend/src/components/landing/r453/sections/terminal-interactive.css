@@ -211,8 +211,9 @@
     border-radius: var(--terminal-radius-control); text-decoration: none;
   }
   .terminal-estimate-glance { position: static; margin-block: var(--sp-3) 0; }
-  /* Pin the estimate while the calculator is in use, not over its heading at enlarged text. */
-  .terminal-calculator-controls:focus-within .terminal-estimate-glance { position: sticky; inset-block-end: .75rem; z-index: 2; }
+  /* Pin the estimate while the calculator is in use: not over its heading at enlarged text,
+     and not over the focused control. */
+  .terminal-calculator-controls:focus-within:not([data-covered]) .terminal-estimate-glance { position: sticky; inset-block-end: .75rem; z-index: 2; }
   .terminal-estimate-glance strong { color: var(--ix-lime); margin-inline-start: auto; }
   .terminal-estimate-glance bdi { font-family: var(--terminal-font-mono); font-variant-numeric: tabular-nums; }
   .terminal-estimate-glance svg { flex: none; }
