@@ -454,3 +454,67 @@ export function buildTeacherProvision(
     });
   };
 }
+
+/**
+ * Keep the membership role in step with an in-app account role change.
+ * Read guards follow the MEMBERSHIP role, so changing only `User.role`
+ * leaves a promoted user locked out and a demoted one still reading.
+ *
+ * - Institution admin (`institutionId` set): that institution's membership only.
+ * - Platform owner, one active membership: that membership.
+ * - Platform owner, several: a non-oversight role updates the memberships that
+ *   mirrored the old account role. ADMIN or QUALITY never moves a membership,
+ *   because guessing would open another institution's registers. The owner
+ *   first assigns it per institution (POST /owner/institutions/:id/administrators),
+ *   then the account role may follow; without that assignment it is refused.
+ * - Leaving ADMIN or QUALITY also lowers every oversight membership in reach,
+ *   inactive ones included, so a later restore cannot bring the access back.
+ * - OWNER is a platform role and is never written to a membership.
+ *
+ * Returns the institutions whose membership changed.
+ */
+export async function syncMembershipRole(
+  tx: Prisma.TransactionClient,
+  change: { userId: string; oldRole: Role; newRole: Role; institutionId: string | null },
+): Promise<string[]> {
+  const { userId, oldRole, newRole, institutionId } = change;
+  if (newRole === Role.OWNER) return [];
+  const oversight: Role[] = [Role.ADMIN, Role.QUALITY];
+  const demotion = oversight.includes(oldRole) && !oversight.includes(newRole);
+  const active = await tx.membership.findMany({
+    where: {
+      userId,
+      isActive: true,
+      institution: { status: 'ACTIVE' },
+      ...(institutionId ? { institutionId } : {}),
+    },
+    select: { id: true, institutionId: true, role: true },
+  });
+  let targets = active;
+  if (!institutionId && active.length > 1) {
+    if (oversight.includes(newRole)) {
+      if (!active.some((m) => m.role === newRole)) {
+        throw AppError.badRequest(
+          'المستخدم عضو في أكثر من مؤسسة — عيّن هذا الدور من صفحة المؤسسة المقصودة أولًا، ثم أعد المحاولة',
+        );
+      }
+      return [];
+    }
+    targets = active.filter((m) => m.role === oldRole);
+  }
+  if (demotion) {
+    const held = await tx.membership.findMany({
+      where: { userId, role: { in: oversight }, ...(institutionId ? { institutionId } : {}) },
+      select: { id: true, institutionId: true, role: true },
+    });
+    targets = [...targets, ...held.filter((h) => !targets.some((t) => t.id === h.id))];
+  }
+  const stale = targets.filter((m) => m.role !== newRole);
+  if (stale.length) {
+    await tx.membership.updateMany({
+      where: { id: { in: stale.map((m) => m.id) } },
+      data: { role: newRole },
+    });
+  }
+  return stale.map((m) => m.institutionId);
+}

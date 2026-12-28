@@ -61,6 +61,9 @@ export const provisionAdminSchema = z
     firstName: z.string().trim().min(1).max(60).optional(),
     lastName: z.string().trim().min(1).max(60).optional(),
     password: passwordSchema.optional(),
+    // QUALITY is assigned per institution the same way (restore path for an
+    // oversight account whose membership role fell behind).
+    role: z.enum(['ADMIN', 'QUALITY']).default('ADMIN'),
   })
   .strict()
   .superRefine((val, ctx) => {

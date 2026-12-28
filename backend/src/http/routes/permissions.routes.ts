@@ -19,6 +19,7 @@ import {
   requiresLastOwnerGuard,
   resolveGovernanceCallerContext,
   resolveProvisionInstitution,
+  syncMembershipRole,
 } from '../../lib/governance.js';
 import {
   getEffectiveCapabilities,
@@ -533,6 +534,9 @@ router.post(
           select: { id: true, role: true },
         });
         if (teacherProvision) await teacherProvision(tx);
+        const syncedInstitutionIds = await syncMembershipRole(tx, {
+          userId: id, oldRole, newRole, institutionId: callerInstitution ?? null,
+        });
         await tx.auditLog.create({
           data: {
             action: 'ROLE_CHANGE',
@@ -543,6 +547,7 @@ router.post(
               oldRole,
               newRole,
               source: 'admin',
+              syncedInstitutionIds,
               ...(teacherProvision ? { teacherProfileProvisioned: true } : {}),
             },
           },

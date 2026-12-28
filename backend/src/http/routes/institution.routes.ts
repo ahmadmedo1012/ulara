@@ -251,7 +251,7 @@ router.post(
         if (!input.password || !input.firstName || !input.lastName) {
           // R320 §B: the provisioned account is Role.ADMIN — the
           // institution's «مسجل عام» (was «مدير»). Shared label source.
-          throw AppError.badRequest(`كلمة المرور والاسمان مطلوبان عند إنشاء حساب ${ROLE_LABEL_INDEFINITE.ADMIN} جديد`);
+          throw AppError.badRequest(`كلمة المرور والاسمان مطلوبان عند إنشاء حساب ${ROLE_LABEL_INDEFINITE[input.role] ?? 'ضمان جودة'} جديد`);
         }
         const clash = await prisma.user.findUnique({ where: { email: input.email } });
         if (clash) throw AppError.conflict('البريد الإلكتروني مسجّل مسبقاً');
@@ -262,7 +262,7 @@ router.post(
             data: {
               email: input.email,
               passwordHash,
-              role: Role.ADMIN,
+              role: input.role,
               firstName: input.firstName!,
               lastName: input.lastName!,
               avatarInitials: arabicInitials(input.firstName!, input.lastName!),
@@ -273,7 +273,7 @@ router.post(
             data: {
               userId: created.id,
               institutionId: institution.id,
-              role: Role.ADMIN,
+              role: input.role,
               isActive: true,
             },
           });
@@ -284,7 +284,7 @@ router.post(
               resourceId: institution.id,
               userId: req.user!.id,
               institutionId: institution.id,
-              metadata: { mode: 'new', email: input.email, membershipId: membershipRow.id },
+              metadata: { mode: 'new', role: input.role, email: input.email, membershipId: membershipRow.id },
             },
           });
           return { user: created, membership: membershipRow };
@@ -316,11 +316,11 @@ router.post(
         // non-member gains a fresh ADMIN membership.
         const row: Membership = await tx.membership.upsert({
           where: { userId_institutionId: { userId: user.id, institutionId: institution.id } },
-          update: { role: Role.ADMIN, isActive: true },
+          update: { role: input.role, isActive: true },
           create: {
             userId: user.id,
             institutionId: institution.id,
-            role: Role.ADMIN,
+            role: input.role,
             isActive: true,
           },
         });
@@ -333,6 +333,7 @@ router.post(
             institutionId: institution.id,
             metadata: {
               mode: 'existing',
+              role: input.role,
               email: input.email,
               membershipId: row.id,
               previousRole: previous?.role ?? null,

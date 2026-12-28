@@ -10,7 +10,7 @@ import { validate } from '../validate.js';
 import { cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagination.js';
 import { AppError } from '../../lib/errors.js';
 import { getStorageReachability, type StorageReachability } from '../../lib/storage.js';
-import { resolveProvisionInstitution } from '../../lib/governance.js';
+import { resolveProvisionInstitution, syncMembershipRole, } from '../../lib/governance.js';
 import { unrecordedAbsences } from '../../lib/unrecorded-attendance.js';
 import {
   assertNotLastActiveOwner,
@@ -424,6 +424,9 @@ router.post(
           select: { id: true, role: true },
         });
         if (teacherProvision) await teacherProvision(tx);
+        const syncedInstitutionIds = await syncMembershipRole(tx, {
+          userId: id, oldRole, newRole: role, institutionId: null,
+        });
         await tx.auditLog.create({
           data: {
             action: 'ROLE_CHANGE',
@@ -434,6 +437,7 @@ router.post(
               oldRole,
               newRole: role,
               source: 'owner',
+              syncedInstitutionIds,
               ...(teacherProvision ? { teacherProfileProvisioned: true } : {}),
             },
           },
