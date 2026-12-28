@@ -11,7 +11,7 @@ import {
   restoreAuthSession,
   type AuthSessionResponse,
 } from '../lib/api';
-import { useAuthStore, type AuthUser, type AcademicPosition, type SessionInstitutionExtras } from '../stores/auth.store';
+import { withSessionRole, useAuthStore, type AuthUser, type AcademicPosition, type SessionInstitutionExtras } from '../stores/auth.store';
 
 interface MeProfileResponse extends AuthUser, Partial<SessionInstitutionExtras> {
   scopeFaculty?: { id: string; name: string } | null;
@@ -144,7 +144,8 @@ export function useMe() {
       // A response sent before a refresh or a successful institution change
       // cannot overwrite the context that a newer session just confirmed.
       if (useAuthStore.getState().accessToken === token) applySessionExtras(extractSessionExtras(me));
-      return me;
+      // /auth/me answers with the ACCOUNT role; the tour and accent read this.
+      return withSessionRole(me, me);
     },
     enabled: Boolean(token),
     staleTime: 60_000,

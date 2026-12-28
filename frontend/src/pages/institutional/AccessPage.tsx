@@ -163,7 +163,7 @@ export function InstitutionAccessPage() {
           <DetailList
             items={[
               { label: 'حسابك', value: user ? `${user.firstName} ${user.lastName}` : null },
-              { label: 'دور المنصة', value: user ? PLATFORM_ROLE_LABELS[user.role] ?? user.role : null },
+              { label: 'دور المنصة', value: user ? PLATFORM_ROLE_LABELS[user.accountRole ?? user.role] ?? user.role : null },
               {
                 label: 'المؤسسة الحالية',
                 value: currentInstitution ? currentInstitution.name : 'لا يوجد سياق. اختر مؤسستك.',

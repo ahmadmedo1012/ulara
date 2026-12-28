@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { useSession, ROLE_HOME } from "@/auth/session";
+import { useSession, ROLE_HOME, withSessionRole } from "@/auth/session";
 import { get } from "@/api/client";
 import type { AuthUser } from "@/api/types";
 import { AppStatusBar } from "@/design/statusbar";
@@ -55,7 +55,9 @@ export default function BootScreen() {
       );
       return;
     }
-    const fresh = meQuery.data ? (meQuery.data as AuthUser) : user;
+    // /auth/me answers with the ACCOUNT role; screens follow the session role.
+    const me = meQuery.data as AuthUser | undefined;
+    const fresh = me ? withSessionRole(me, me) : user;
     router.replace(resolveEntryDestination(fresh, params.continue, ROLE_HOME) as never);
   }, [isHydrated, user, meQuery.data, params.continue, router]);
 

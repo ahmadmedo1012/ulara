@@ -305,7 +305,7 @@ export default function AuthPage() {
         if (needsInstitutionChoice(useAuthStore.getState())) return;
         setSucceeded(true);
         await new Promise((r) => setTimeout(r, SUCCESS_BEAT_MS));
-        navigateAfterLogin(result.user.role);
+        navigateAfterLogin(useAuthStore.getState().user?.role ?? result.user.role);
         return;
       } catch (err) {
         // A real refusal (401/403/429) shows its banner immediately;
@@ -335,7 +335,7 @@ export default function AuthPage() {
       if (isInstitutionChoiceResume(location.state)) return;
       setSucceeded(true);
       await new Promise((r) => setTimeout(r, SUCCESS_BEAT_MS));
-      navigateAfterLogin(res.user.role);
+      navigateAfterLogin(useAuthStore.getState().user?.role ?? res.user.role);
     } catch (error) {
       if ((error as ApiError | null)?.response?.status !== 401) return;
       // The chooser can remain open past the access-token lifetime. Check the

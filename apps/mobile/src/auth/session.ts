@@ -38,7 +38,7 @@ import { queryCachePersister } from "@/lib/resilience/persistence";
 // AsyncStorage + @/api/client + @/api/exams; exams imports only the
 // client — nothing in that chain imports this module, so no cycle).
 import { clearAnswerQueue } from "@/lib/resilience/queue";
-import type { AuthUser, SessionResponse } from "@/api/types";
+import type { AuthUser, SessionResponse, AppRole } from "@/api/types";
 
 const KEY_USER = "ula-mobile-user";
 const KEY_ACCESS = "ula-mobile-access-token";
@@ -49,6 +49,33 @@ const KEY_INST = "ula-mobile-active-institution";
  * Keychain/Keystore read must degrade to "guest" instead of freezing
  * the Boot screen forever (the honest, recoverable failure). */
 const HYDRATE_TIMEOUT_MS = 5_000;
+
+/**
+ * The role the screens follow. Mirrors the server's effective role
+ * (backend/src/lib/effective-role.ts), which the access token carries:
+ * change both together. `accountRole` keeps the account's own role.
+ */
+export function withSessionRole<U extends { role: AppRole; accountRole?: AppRole }>(
+  user: U,
+  context: {
+    currentInstitution?: unknown;
+    membershipRole?: AppRole | null;
+    memberships?: readonly { role: AppRole; isActive?: boolean }[];
+  },
+): U {
+  const accountRole = user.accountRole ?? user.role;
+  // A membership may lower an account, never raise it (only an ADMIN account
+  // acts with a different membership role), and never confers OWNER.
+  const within = (r: AppRole): AppRole =>
+    r !== "OWNER" && (r === accountRole || accountRole === "ADMIN") ? r : "STUDENT";
+  let role = accountRole;
+  if (accountRole !== "OWNER") {
+    const roles = (context.memberships ?? []).filter((m) => m.isActive !== false).map((m) => within(m.role));
+    if (context.currentInstitution) role = context.membershipRole ? within(context.membershipRole) : "STUDENT";
+    else if (roles.length) role = roles.every((r) => r === roles[0]) ? roles[0]! : "STUDENT";
+  }
+  return { ...user, role, accountRole };
+}
 
 export interface SessionState {
   user: AuthUser | null;
@@ -222,7 +249,8 @@ export const useSession = create<SessionState>((set, get) => ({
         set({ isHydrated: true });
         return;
       }
-      const user = userJson ? (JSON.parse(userJson) as AuthUser) : null;
+      const stored = userJson ? (JSON.parse(userJson) as AuthUser) : null;
+      const user = stored ? withSessionRole(stored, stored) : null;
       // r379 D01 — exactly one hydrate verdict per cold start.
       if (!user) {
         recordSessionDiagnostic("hydrate", "hydrate_no_session", {
@@ -266,7 +294,8 @@ export const useSession = create<SessionState>((set, get) => ({
     }
   },
 
-  setSession: (user, accessToken, refreshCookie) => {
+  setSession: (incoming, accessToken, refreshCookie) => {
+    const user = withSessionRole(incoming, incoming);
     const prev = get();
     const effectiveCookie = refreshCookie ?? prev.refreshCookie;
     const effectiveInst = user.currentInstitution?.id ?? prev.activeInstitutionId;
@@ -284,7 +313,8 @@ export const useSession = create<SessionState>((set, get) => ({
     set({ user, accessToken, refreshCookie: effectiveCookie, activeInstitutionId: effectiveInst });
   },
 
-  applyUser: (user) => {
+  applyUser: (incoming) => {
+    const user = withSessionRole(incoming, incoming);
     sessionWriteVersion++;
     const activeInstitutionId = user.currentInstitution?.id ?? get().activeInstitutionId;
     void persistSession(get().accessToken, get().refreshCookie, user, activeInstitutionId);
@@ -334,7 +364,7 @@ export const useSession = create<SessionState>((set, get) => ({
     // as we resolve — the tokens must already be in SecureStore so a
     // process death in that window cannot lose the session.
     await flushSessionPersistence();
-    return data.user;
+    return get().user ?? data.user;
   },
 
   register: async (payload) => {
@@ -345,7 +375,7 @@ export const useSession = create<SessionState>((set, get) => ({
     });
     get().setSession(data.user, data.accessToken, refreshCookie);
     await flushSessionPersistence();
-    return data.user;
+    return get().user ?? data.user;
   },
 
   selectInstitution: async (institutionId) => {
@@ -358,7 +388,7 @@ export const useSession = create<SessionState>((set, get) => ({
     await persistTokens(get().accessToken, get().refreshCookie).then(() =>
       AsyncStorage.setItem(KEY_INST, institutionId).catch(() => undefined),
     );
-    return data.user;
+    return get().user ?? data.user;
   },
 
   logout: async () => {
@@ -373,7 +403,7 @@ export const useSession = create<SessionState>((set, get) => ({
   me: async () => {
     const user = await apiGet<AuthUser>("/auth/me");
     get().applyUser(user);
-    return user;
+    return get().user ?? user;
   },
 }));
 

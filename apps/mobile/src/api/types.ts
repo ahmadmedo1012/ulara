@@ -33,7 +33,9 @@ export interface MembershipInfo {
 export interface AuthUser {
   id: string;
   email: string;
+  /** Effective role for this session (see withSessionRole). */
   role: AppRole;
+  accountRole?: AppRole;
   firstName: string;
   lastName: string;
   avatarColor?: string | null;

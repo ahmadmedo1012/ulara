@@ -22,7 +22,9 @@ export interface AuthUser {
   email: string;
   firstName: string;
   lastName: string;
+  /** Effective role for this session (see withSessionRole). */
   role: AppRole;
+  accountRole?: AppRole;
   avatarColor?: string | null;
   avatarInitials?: string | null;
   /** NULL for university-wide ADMIN/QUALITY; set = scoped to that faculty. */
@@ -32,6 +34,33 @@ export interface AuthUser {
    *  cached sessions keep resolving without it (then the honest seat
    *  shows the unverified register). */
   emailVerifiedAt?: string | null;
+}
+
+/**
+ * The role the screens follow. Mirrors the server's effective role
+ * (backend/src/lib/effective-role.ts), which the access token carries:
+ * change both together. `accountRole` keeps the account's own role.
+ */
+export function withSessionRole<U extends { role: AppRole; accountRole?: AppRole }>(
+  user: U,
+  context: {
+    currentInstitution?: unknown;
+    membershipRole?: AppRole | null;
+    memberships?: readonly { role: AppRole; isActive?: boolean }[];
+  },
+): U {
+  const accountRole = user.accountRole ?? user.role;
+  // A membership may lower an account, never raise it (only an ADMIN account
+  // acts with a different membership role), and never confers OWNER.
+  const within = (r: AppRole): AppRole =>
+    r !== 'OWNER' && (r === accountRole || accountRole === 'ADMIN') ? r : 'STUDENT';
+  let role = accountRole;
+  if (accountRole !== 'OWNER') {
+    const roles = (context.memberships ?? []).filter((m) => m.isActive !== false).map((m) => within(m.role));
+    if (context.currentInstitution) role = context.membershipRole ? within(context.membershipRole) : 'STUDENT';
+    else if (roles.length) role = roles.every((r) => r === roles[0]) ? roles[0]! : 'STUDENT';
+  }
+  return { ...user, role, accountRole };
 }
 
 /** r178: one of the user's institution memberships (login/register/me
@@ -198,7 +227,7 @@ export const useAuthStore = create<AuthState>()(
         restoreFailed: false,
         setSession: (user, accessToken, extras) =>
           set({
-            user,
+            user: withSessionRole(user, extras ?? {}),
             accessToken,
             isRestoringSession: false,
             restoreFailed: false,
@@ -207,11 +236,12 @@ export const useAuthStore = create<AuthState>()(
             membershipRole: extras?.membershipRole ?? null,
           }),
         applySessionExtras: (extras) =>
-          set({
+          set((session) => ({
+            user: session.user && withSessionRole(session.user, extras),
             memberships: extras.memberships,
             currentInstitution: extras.currentInstitution,
             membershipRole: extras.membershipRole,
-          }),
+          })),
         setAccessToken: (accessToken) => set({ accessToken }),
         clear: () =>
           set({
