@@ -2,6 +2,7 @@ import type { RequestHandler } from 'express';
 import { Role, type Capability } from '@prisma/client';
 import { assertCapability, assertCapabilityIn } from '../../lib/permissions.js';
 import { AppError } from '../../lib/errors.js';
+import { effectiveRole } from '../../lib/effective-role.js';
 
 /**
  * Allow only users that have any of the listed capabilities.
@@ -45,7 +46,9 @@ export const requireInstitutionRead =
   (...caps: Capability[]): RequestHandler =>
   async (req, _res, next) => {
     if (!req.user || !req.membership) return next(AppError.unauthenticated());
-    const { role, institutionId } = req.membership;
+    const { institutionId } = req.membership;
+    // A membership left ADMIN by an old demotion must not open the registers.
+    const role = effectiveRole(req.user.role, institutionId, [req.membership]);
     if (req.user.role === Role.OWNER || role === Role.ADMIN || role === Role.QUALITY) return next();
     try {
       await assertCapabilityIn(req.user.id, role, institutionId, ...caps);

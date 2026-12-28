@@ -64,7 +64,7 @@ router.post(
           throw AppError.notFound('المقرر غير موجود');
         }
       }
-      const invite = await createInvite(req.user!.id, req.body as never);
+      const invite = await createInvite(req.user!.id, req.body as never, req.user!.role);
       res.status(201).json({ data: invite });
     } catch (e) { next(e); }
   },

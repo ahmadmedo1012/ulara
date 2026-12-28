@@ -18,7 +18,7 @@ export interface CreateInviteInput {
 }
 
 /** Exactly one scope — the honest-target rule. */
-export async function createInvite(createdById: string, input: CreateInviteInput) {
+export async function createInvite(createdById: string, input: CreateInviteInput, actorRole: Role) {
   const scopes = [input.offeringId, input.departmentId, input.facultyId].filter(Boolean);
   if (scopes.length !== 1) {
     throw AppError.badRequest('حدّد هدفًا واحدًا للكود: مقررًا أو قسمًا أو كلية.');
@@ -38,8 +38,8 @@ export async function createInvite(createdById: string, input: CreateInviteInput
       select: { teacherId: true },
     });
     if (!offering) throw AppError.notFound('المقرر غير موجود');
-    const caps = await prisma.user.findUnique({ where: { id: createdById }, select: { role: true } });
-    if (caps?.role === Role.TEACHER && offering.teacherId !== createdById) {
+    // the SESSION role: an admin account teaching here is a teacher here.
+    if (actorRole === Role.TEACHER && offering.teacherId !== createdById) {
       throw AppError.forbidden('أنت لا تدرّس هذا المقرر');
     }
   }

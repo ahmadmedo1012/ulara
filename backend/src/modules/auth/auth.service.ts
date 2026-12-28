@@ -19,6 +19,7 @@ import {
 // public validate endpoint uses, so the register-time verdict is the
 // one truth (no divergent copy of the rules here).
 import { evaluateInvite } from '../invites/core.js';
+import { effectiveRole } from '../../lib/effective-role.js';
 import { resolveMemberships, type ActiveMembership } from '../../http/middleware/institution.js';
 
 /**
@@ -877,7 +878,8 @@ const issueTokens = (
   institutionId: string | null,
   memberships: readonly ActiveMembership[] = [],
 ) => {
-  const accessToken = signAccessToken(user.id, user.role, institutionId);
+  const role = effectiveRole(user.role, institutionId, memberships);
+  const accessToken = signAccessToken(user.id, role, institutionId);
   const refreshToken = signRefreshToken(user.id, user.tokenVersion);
   const current = institutionId
     ? (memberships.find((m) => m.institutionId === institutionId) ?? null)
