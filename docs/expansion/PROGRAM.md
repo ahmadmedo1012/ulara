@@ -131,6 +131,17 @@ the person sets one through forgot-password or a 30-minute link. An email that b
 outside the institution is refused, never attached. No `LearnerProfile` is created yet. Trainer
 accounts are added from inside a course's run list, so a brand-new provider creates a course first.
 
+Step 8, first version: `tests/integration/provider-journey.test.ts` takes one provider from nothing
+to a verified certificate through the public API (only the platform owner account and the
+institution-type row are created directly), then checks refusals: no sign-in, a second provider,
+concurrent last seat, a double-booked trainer, repeat issue, a revoked certificate and a suspended
+provider. It is a regression spine, not section 15 acceptance. Section 15 still lacks here: profile,
+branches and structure; venue choice and venue clash; price, free-course marking and payments; public
+catalog, self-registration, prerequisites and confirmation; waitlist, cancellation and transfer;
+session materials and assessment; learner history and provider reports; an expired certificate;
+browser and mobile checks with screenshots. Some of these exist elsewhere in the product but are not
+proven for a provider.
+
 ## 6. Authorization ledger
 
 | Scope | Status |
