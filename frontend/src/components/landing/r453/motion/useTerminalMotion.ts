@@ -108,7 +108,10 @@ export function useTerminalMotion(rootRef: RefObject<HTMLElement>): void {
         : undefined;
       arrivals.forEach((node) => arrivalObserver?.observe(node));
 
-      const splits = getNodes(root, '[data-terminal-reveal]').map((title) => {
+      // Each title is split only as it comes near: doing all of them at mount
+      // doubled the page's elements and held the main thread on phones.
+      const reveals: Array<() => void> = [];
+      const revealTitle = (title: HTMLElement) => {
         const split = splitStageWords(title);
         const ink = getComputedStyle(title).color;
         const dark = title.getAttribute('data-terminal-reveal') === 'dark';
@@ -126,8 +129,25 @@ export function useTerminalMotion(rootRef: RefObject<HTMLElement>): void {
           timeline.to(split.words, { '--terminal-reveal-flash': '100%', ease: 'none', duration: 0.3, stagger: 0.055 }, 0);
         }
         timeline.to(split.words, { '--terminal-reveal-ink': '100%', ease: 'none', duration: 0.32, stagger: 0.055 }, dark ? 0.18 : 0);
-        return split;
-      });
+        // Made after matchMedia's setup, so this cleanup is ours to run.
+        reveals.push(() => {
+          timeline.scrollTrigger?.kill();
+          timeline.kill();
+          split.revert();
+        });
+      };
+      const titles = getNodes(root, '[data-terminal-reveal]');
+      const revealObserver = typeof IntersectionObserver === 'function'
+        ? new IntersectionObserver((entries, observer) => {
+            for (const entry of entries) {
+              if (!live || !entry.isIntersecting) continue;
+              observer.unobserve(entry.target);
+              revealTitle(entry.target as HTMLElement);
+            }
+          }, { rootMargin: '50% 0px' })
+        : undefined;
+      if (revealObserver) titles.forEach((title) => revealObserver.observe(title));
+      else titles.forEach(revealTitle);
 
       getNodes(root, '[data-terminal-parallax]').forEach((image) => {
         const stage = image.parentElement;
@@ -174,7 +194,8 @@ export function useTerminalMotion(rootRef: RefObject<HTMLElement>): void {
         offLenis?.();
         arrivalObserver?.disconnect();
         arrivals.forEach((node) => node.removeAttribute('data-terminal-arrived'));
-        splits.forEach((split) => split.revert());
+        revealObserver?.disconnect();
+        reveals.forEach((cleanup) => cleanup());
         pinCleanups.forEach((cleanup) => cleanup());
       };
     });
