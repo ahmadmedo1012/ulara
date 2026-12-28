@@ -44,10 +44,10 @@ describe('r183-B5 [A8 P2] — admin rosters carry the ≤1024 compact-band diet'
     expect(page).toContain('export function useCompactRosterBand()');
     // The diet: both lowest-priority columns render only above the band…
     expect(page).toContain("...(!compact ? [{ key: 'enrollments', label: 'تسجيلات'");
-    expect(page).toContain("...(!compact ? [{ key: 'offerings', label: 'الفصول'");
+    expect(page).toContain("...(!compact && !isProvider ? [{ key: 'offerings', label: 'الفصول'");
     // …and the counts ride the name cell's sub-line inside it.
     expect(page).toContain('{compact && (');
-    expect(page).toContain("countAr(c.offeringCount, ['فصل واحد', 'فصلان', 'فصول', 'فصلاً'])");
+    expect(page).toContain("countAr(c.offeringCount, isProvider ? ['دفعة واحدة', 'دفعتان', 'دفعات', 'دفعةً'] : ['فصل واحد', 'فصلان', 'فصول', 'فصلاً'])");
   });
 
   /* r253 re-pin (4D Phase B) → R359 final re-pin: the STUDENTS roster
