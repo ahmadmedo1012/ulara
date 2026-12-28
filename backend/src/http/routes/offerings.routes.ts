@@ -400,7 +400,7 @@ router.patch(
         const cancelledSessions =
           data.runStatus === 'CANCELLED'
             ? await tx.courseSession.updateMany({
-                where: { offeringId: existing.id, cancelledAt: null, startsAt: { gt: new Date() } },
+                where: { offeringId: existing.id, cancelledAt: null, startsAt: { gt: new Date() }, attendance: null },
                 data: { cancelledAt: new Date() },
               })
             : null;

@@ -388,6 +388,29 @@ export function useCancelSession(offeringId: string) {
     onSuccess: () => qc.invalidateQueries({ queryKey: sessionsKey(offeringId) }),
   });
 }
+export type RollStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
+export interface RollRow {
+  studentId: string;
+  name: string;
+  status: RollStatus | null;
+}
+const rollKey = (offeringId: string, sessionId: string) => ['admin', 'courses', 'roll', offeringId, sessionId];
+export function useSessionRoll(offeringId: string, sessionId: string) {
+  const inst = useInstitutionScope();
+  return useQuery({
+    queryKey: withInstitutionScope(rollKey(offeringId, sessionId), inst),
+    queryFn: ({ signal }) =>
+      unwrap<RollRow[]>(api.get(`/offerings/${offeringId}/sessions/${sessionId}/attendance`, { signal })),
+  });
+}
+export function useSaveRoll(offeringId: string, sessionId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (records: Array<{ studentId: string; status: RollStatus }>) =>
+      unwrap<{ count: number }>(api.post(`/offerings/${offeringId}/sessions/${sessionId}/attendance`, { records })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: rollKey(offeringId, sessionId) }),
+  });
+}
 export function useCreateOffering() {
   const qc = useQueryClient();
   return useMutation({

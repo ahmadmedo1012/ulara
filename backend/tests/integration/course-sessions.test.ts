@@ -11,7 +11,7 @@ let server: ReturnType<ReturnType<typeof import('../../src/app.js')['createApp']
 type Actor = Record<string, string>;
 const w = {} as {
   admin: Actor; foreign: Actor; student: Actor; runA: string; runB: string; trainerB: string;
-  studentId: string; roomId: string; foreignRoomId: string; substitute: Actor; substituteId: string;
+  studentId: string; roomId: string; foreignRoomId: string; substitute: Actor; substituteId: string; trainerA: Actor;
 };
 
 const send = async (method: string, path: string, auth: Actor, body?: unknown) => {
@@ -54,6 +54,7 @@ beforeAll(async () => {
     student: student.auth,
     substitute: substitute.auth,
     substituteId: substitute.id,
+    trainerA: trainerA.auth,
     studentId: student.id,
     runA: await run(trainerA.id, 'A'),
     runB: await run(trainerB.id, 'B'),
@@ -137,6 +138,59 @@ describe('course sessions', () => {
     expect((await send('PATCH', `/offerings/${w.runB}`, w.admin, { runStatus: 'CANCELLED' })).status).toBe(200);
     expect(await prisma.courseSession.count({ where: { offeringId: w.runB, cancelledAt: null } })).toBe(0);
     expect((await send('GET', path(w.runB), w.substitute)).status).toBe(403);
+  });
+
+  it('takes one roll call per dated session, by its trainers or staff', async () => {
+    // Started an hour ago, so the roll call is open whenever this runs.
+    const now = Date.now();
+    const slot = { startsAt: new Date(now - 3_600_000).toISOString(), endsAt: new Date(now - 1_800_000).toISOString() };
+    await prisma.enrollment.upsert({
+      where: { studentId_offeringId: { studentId: w.studentId, offeringId: w.runA } },
+      create: { offeringId: w.runA, studentId: w.studentId },
+      update: {},
+    });
+    const made = await send('POST', path(w.runA), w.admin, slot);
+    expect(made.status).toBe(201);
+    const roll = `${path(w.runA)}/${made.body.data.id as string}/attendance`;
+    const present = { records: [{ studentId: w.studentId, status: 'PRESENT' }] };
+
+    expect((await send('POST', roll, w.student, present)).status).toBe(403);
+    expect((await send('POST', roll, w.foreign, present)).status).toBe(403);
+    expect((await send('POST', roll, w.substitute, present)).status).toBe(403);
+    expect((await send('POST', roll, w.trainerA, present)).status).toBe(200);
+    expect((await send('POST', roll, w.admin, { records: [{ studentId: w.studentId, status: 'LATE' }] })).status).toBe(200);
+    expect(await prisma.attendanceSession.count({ where: { offeringId: w.runA } })).toBe(1);
+    const read = await send('GET', roll, w.trainerA);
+    expect(read.body.data).toEqual([expect.objectContaining({ studentId: w.studentId, status: 'LATE' })]);
+
+    // Neither the day-keyed roll call nor a cancel may undo or double it.
+    const day = await send('POST', `/teacher/offerings/${w.runA}/attendance`, w.trainerA, { date: slot.startsAt, ...present });
+    expect(day.status).toBe(409);
+    expect((await send('POST', `${path(w.runA)}/${made.body.data.id as string}/cancel`, w.admin)).status).toBe(409);
+
+    const future = await send('POST', path(w.runA), w.admin, at('21:00', '22:00'));
+    const early = `${path(w.runA)}/${future.body.data.id as string}/attendance`;
+    expect((await send('POST', early, w.admin, present)).status).toBe(409);
+  });
+
+  it('a roll call waits for a change to the run in flight instead of deadlocking', async () => {
+    // Inside the 30-minute early window, so a run cancellation would still cancel it.
+    const now = Date.now();
+    const made = await send('POST', path(w.runA), w.admin, {
+      startsAt: new Date(now + 600_000).toISOString(), endsAt: new Date(now + 1_200_000).toISOString(),
+    });
+    expect(made.status).toBe(201);
+    const sessionId = made.body.data.id as string;
+    let pending: ReturnType<typeof send> | undefined;
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM "CourseOffering" WHERE id = ${w.runA} FOR UPDATE`;
+      pending = send('POST', `${path(w.runA)}/${sessionId}/attendance`, w.admin, {
+        records: [{ studentId: w.studentId, status: 'PRESENT' }],
+      });
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await tx.courseSession.update({ where: { id: sessionId }, data: { cancelledAt: new Date() } });
+    });
+    expect((await pending!).status).toBe(409);
   });
 
   it('does not add a session to a run that is being cancelled', async () => {

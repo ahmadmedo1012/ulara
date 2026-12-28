@@ -547,6 +547,17 @@ router.post(
         throw AppError.badRequest('تحتوي السجلات على طلاب غير مسجّلين في هذا المقرر');
       }
 
+      // A day whose roll call was taken on a dated session must not get a second, day-keyed one.
+      const dated = await prisma.attendanceSession.findFirst({
+        where: {
+          offeringId,
+          courseSessionId: { not: null },
+          date: { gte: date, lt: new Date(date.getTime() + 24 * 3600 * 1000) },
+        },
+        select: { id: true },
+      });
+      if (dated) throw AppError.conflict('سُجّل حضور هذا اليوم من الجلسة — عدّله من هناك');
+
       // Session upsert + record replacement must be atomic — a crash between
       // deleteMany and createMany used to wipe a session's records.
       const session = await prisma.$transaction(async (tx) => {

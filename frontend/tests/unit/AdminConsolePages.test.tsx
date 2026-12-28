@@ -718,9 +718,9 @@ describe('AdminCoursesPage — CRUD wiring (r153i)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'دفعات مقدمة في الحاسوب' }));
     fireEvent.click(await screen.findByRole('button', { name: 'جلسات دفعة دفعة مارس' }));
 
-    fireEvent.click(await screen.findByRole('button', { name: 'إلغاء الجلسة' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^إلغاء الجلسة/ }));
     expect(postMock).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'تأكيد الإلغاء' }));
+    fireEvent.click(screen.getByRole('button', { name: /^تأكيد الإلغاء/ }));
     await waitFor(() => expect(postMock.mock.calls[0]?.[0]).toBe('/offerings/o1/sessions/s1/cancel'));
 
     const set = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -735,6 +735,41 @@ describe('AdminCoursesPage — CRUD wiring (r153i)', () => {
     expect(postMock.mock.calls[1]?.slice(0, 2)).toEqual([
       '/offerings/o1/sessions',
       { startsAt: new Date('2027-03-03T10:00').toISOString(), endsAt: new Date('2027-03-03T12:00').toISOString() },
+    ]);
+  });
+
+  it('takes a session roll call without marking anyone by default', async () => {
+    installApi({
+      courses: () => ({
+        data: [courseRow('c1', 'CS101', 'مقدمة في الحاسوب')],
+        meta: { page: 1, limit: 20, total: 1, totalPages: 1, departmentOptional: true },
+      }),
+    });
+    const base = getMock.getMockImplementation()!;
+    const run = { id: 'o1', term: 'دفعة مارس', capacity: 20, enrolled: 2, teacher: null, startsAt: null, endsAt: null, deliveryMode: null, priceMillimes: null, runStatus: null };
+    const session = { id: 's1', startsAt: '2020-03-02T07:00:00.000Z', endsAt: '2020-03-02T09:00:00.000Z', room: null, link: null, topic: null, cancelledAt: null, trainer: { id: 't1', firstName: 'سالم', lastName: 'علي' }, facility: null };
+    getMock.mockImplementation(async (url: string, cfg?: CallConfig) => {
+      if (url === '/offerings/runs') return { data: { data: [run] } };
+      if (url === '/offerings/o1/sessions') return { data: { data: [session] } };
+      if (url === '/offerings/o1/sessions/s1/attendance') {
+        return { data: { data: [{ studentId: 'u1', name: 'منى صالح', status: null }, { studentId: 'u2', name: 'هدى علي', status: null }] } };
+      }
+      return base(url, cfg);
+    });
+    postMock.mockClear();
+    postMock.mockResolvedValue({ data: { data: { count: 2 } } });
+    renderPage(<AdminCoursesPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'دفعات مقدمة في الحاسوب' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'جلسات دفعة دفعة مارس' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^حضور جلسة/ }));
+
+    fireEvent.change(await screen.findByLabelText('حضور منى صالح'), { target: { value: 'ABSENT' } });
+    fireEvent.click(screen.getByRole('button', { name: 'الباقون حاضرون' }));
+    fireEvent.click(screen.getByRole('button', { name: 'حفظ الحضور' }));
+    await waitFor(() => expect(postMock).toHaveBeenCalled());
+    expect(postMock.mock.calls[0]?.slice(0, 2)).toEqual([
+      '/offerings/o1/sessions/s1/attendance',
+      { records: [{ studentId: 'u1', status: 'ABSENT' }, { studentId: 'u2', status: 'PRESENT' }] },
     ]);
   });
 

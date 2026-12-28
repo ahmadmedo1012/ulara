@@ -8,17 +8,22 @@ import {
   useCreateSession,
   useRunSessions,
   type CourseRun,
+  type RunSession,
 } from '../../hooks/useResources';
 import { listFacilities } from '../../lib/institutional/api';
 import { useInstitutionScope } from '../../stores/auth.store';
 import { withInstitutionScope } from '../../lib/queryClient';
 import { toast } from '../../lib/toast';
 import { AlertRow, FormField } from '../primitives';
-
-const EMPTY = { date: '', from: '', to: '', trainerId: '', facilityId: '', room: '', link: '', topic: '' };
+import { SessionRoll } from './SessionRoll';
 
 const day = new Intl.DateTimeFormat('ar-LY-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
 const clock = new Intl.DateTimeFormat('ar-LY-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
+
+const sessionName = (session: RunSession) =>
+  `${day.format(new Date(session.startsAt))} ${clock.format(new Date(session.startsAt))}`;
+
+const EMPTY = { date: '', from: '', to: '', trainerId: '', facilityId: '', room: '', link: '', topic: '' };
 
 /** The dated sessions of one run: list, add, cancel. */
 export function RunSessions({ run, onDone }: { run: CourseRun; onDone: () => void }) {
@@ -35,6 +40,7 @@ export function RunSessions({ run, onDone }: { run: CourseRun; onDone: () => voi
   const cancel = useCancelSession(run.id);
   const [draft, setDraft] = useState(EMPTY);
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [rolling, setRolling] = useState<RunSession | null>(null);
   const set = (patch: Partial<typeof EMPTY>) => setDraft((current) => ({ ...current, ...patch }));
 
   const error = draft.from && draft.to && draft.to <= draft.from ? 'وقت النهاية يجب أن يكون بعد وقت البداية' : null;
@@ -59,6 +65,17 @@ export function RunSessions({ run, onDone }: { run: CourseRun; onDone: () => voi
       },
     );
 
+  if (rolling) {
+    return (
+      <SessionRoll
+        offeringId={run.id}
+        session={rolling}
+        title={day.format(new Date(rolling.startsAt))}
+        onDone={() => setRolling(null)}
+      />
+    );
+  }
+
   return (
     <>
       <div className="flex items-center justify-between" style={{ marginBlockEnd: 'var(--sp-3)' }}>
@@ -74,8 +91,8 @@ export function RunSessions({ run, onDone }: { run: CourseRun; onDone: () => voi
       ) : (
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 'var(--sp-3)' }}>
           {sessions.data.map((session) => (
-            <li key={session.id} className="flex items-center justify-between" style={{ gap: 'var(--sp-3)' }}>
-              <span className="ulara-break">
+            <li key={session.id} className="flex items-center justify-between" style={{ gap: 'var(--sp-3)', flexWrap: 'wrap' }}>
+              <span className="ulara-break" style={{ flex: '1 1 14rem' }}>
                 <strong>{day.format(new Date(session.startsAt))}</strong>
                 <span className="text-sm text-muted" style={{ display: 'block' }}>
                   {[
@@ -89,18 +106,32 @@ export function RunSessions({ run, onDone }: { run: CourseRun; onDone: () => voi
               {session.cancelledAt ? (
                 <span className="text-sm text-muted">ملغاة</span>
               ) : (
-                <button
-                  type="button"
-                  className="btn ghost sm"
-                  style={{ flexShrink: 0 }}
-                  disabled={cancel.isPending}
-                  onClick={() => {
-                    if (confirming === session.id) cancel.mutate(session.id, { onSettled: () => setConfirming(null) });
-                    else setConfirming(session.id);
-                  }}
-                >
-                  {confirming === session.id ? 'تأكيد الإلغاء' : 'إلغاء الجلسة'}
-                </button>
+                <span className="flex" style={{ gap: 'var(--sp-2)', flexShrink: 0 }}>
+                  {new Date(session.startsAt).getTime() - 30 * 60 * 1000 <= Date.now() && (
+                    <button
+                      type="button"
+                      className="btn ghost sm"
+                      onClick={() => setRolling(session)}
+                      aria-label={`حضور جلسة ${sessionName(session)}`}
+                    >
+                      الحضور
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn ghost sm"
+                    disabled={cancel.isPending}
+                    aria-label={`${confirming === session.id ? 'تأكيد الإلغاء' : 'إلغاء الجلسة'} ${sessionName(session)}`}
+                    onClick={(event) => {
+                      // The second half of a double-click is not a confirmation.
+                      if (event.detail > 1) return;
+                      if (confirming === session.id) cancel.mutate(session.id, { onSettled: () => setConfirming(null) });
+                      else setConfirming(session.id);
+                    }}
+                  >
+                    {confirming === session.id ? 'تأكيد الإلغاء' : 'إلغاء الجلسة'}
+                  </button>
+                </span>
               )}
             </li>
           ))}

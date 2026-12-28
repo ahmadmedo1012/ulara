@@ -1,6 +1,6 @@
 /** Dated sessions of a course run, mounted at /offerings ahead of the offerings router. */
 import { Router } from 'express';
-import { Role } from '@prisma/client';
+import { AttendanceStatus, Role } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
@@ -197,6 +197,13 @@ router.post('/:id/sessions/:sessionId/cancel', authMiddleware, requireRole(Role.
     const { id, sessionId } = req.params as { id: string; sessionId: string };
     const offering = await editableOffering(id, req.user!);
     await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM "CourseSession" WHERE id = ${sessionId} FOR UPDATE`;
+      // A held session with a roll call is history, not a booking to free.
+      const taken = await tx.attendanceSession.findFirst({
+        where: { courseSessionId: sessionId, offeringId: offering.id },
+        select: { id: true },
+      });
+      if (taken) throw AppError.conflict('سُجّل حضور هذه الجلسة، فلا يمكن إلغاؤها');
       const { count } = await tx.courseSession.updateMany({
         where: { id: sessionId, offeringId: offering.id, cancelledAt: null },
         data: { cancelledAt: new Date() },
@@ -215,6 +222,138 @@ router.post('/:id/sessions/:sessionId/cancel', authMiddleware, requireRole(Role.
     });
     res.json({ data: { id: sessionId } });
   } catch (e) {
+    next(e);
+  }
+});
+
+// ─── Roll call ───
+const rollCallSchema = z
+  .object({
+    records: z
+      .array(
+        z
+          .object({
+            studentId: z.string().cuid(),
+            status: z.nativeEnum(AttendanceStatus),
+            notes: z.string().trim().max(300).optional(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(500),
+  })
+  .strict();
+
+const EARLY_ROLL_CALL_MS = 30 * 60 * 1000;
+
+/**
+ * The live session, for whoever may take its roll call: the run's trainer, the
+ * session's trainer, or staff who may edit the run. All inside one institution.
+ */
+async function rollCallSession(
+  offeringId: string,
+  sessionId: string,
+  user: { id: string; role: Role; institutionId: string | null },
+) {
+  const session = await prisma.courseSession.findFirst({
+    where: { id: sessionId, offeringId },
+    select: {
+      id: true,
+      institutionId: true,
+      trainerId: true,
+      startsAt: true,
+      topic: true,
+      cancelledAt: true,
+      offering: { select: { teacherId: true } },
+    },
+  });
+  if (!session) throw AppError.notFound('الجلسة غير موجودة');
+  if (user.role === Role.TEACHER) {
+    const institutionId = await resolveCallerInstitutionScope(user.id, user.institutionId);
+    const theirs = session.trainerId === user.id || session.offering.teacherId === user.id;
+    if (!theirs || institutionId !== session.institutionId) throw AppError.forbidden('هذه الجلسة ليست من جلساتك');
+  } else if (user.role === Role.ADMIN || user.role === Role.OWNER) {
+    await editableOffering(offeringId, user);
+  } else {
+    throw AppError.forbidden();
+  }
+  return session;
+}
+
+router.get('/:id/sessions/:sessionId/attendance', authMiddleware, async (req, res, next) => {
+  try {
+    const { id, sessionId } = req.params as { id: string; sessionId: string };
+    await rollCallSession(id, sessionId, req.user!);
+    const [enrollments, taken] = await Promise.all([
+      prisma.enrollment.findMany({
+        where: { offeringId: id, status: 'active' },
+        orderBy: [{ student: { firstName: 'asc' } }, { studentId: 'asc' }],
+        select: { studentId: true, student: { select: { firstName: true, lastName: true } } },
+      }),
+      prisma.attendanceSession.findUnique({
+        where: { courseSessionId: sessionId },
+        select: { records: { select: { studentId: true, status: true } } },
+      }),
+    ]);
+    const status = new Map(taken?.records.map((r) => [r.studentId, r.status]));
+    res.json({
+      data: enrollments.map((e) => ({
+        studentId: e.studentId,
+        name: `${e.student.firstName} ${e.student.lastName}`,
+        status: status.get(e.studentId) ?? null,
+      })),
+    });
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.post('/:id/sessions/:sessionId/attendance', authMiddleware, validate(rollCallSchema), async (req, res, next) => {
+  try {
+    const { id, sessionId } = req.params as { id: string; sessionId: string };
+    const session = await rollCallSession(id, sessionId, req.user!);
+    if (session.startsAt.getTime() - EARLY_ROLL_CALL_MS > Date.now()) {
+      throw AppError.conflict('لم تبدأ الجلسة بعد');
+    }
+    const { records } = req.body as z.infer<typeof rollCallSchema>;
+    const studentIds = Array.from(new Set(records.map((r) => r.studentId)));
+    if (studentIds.length !== records.length) throw AppError.badRequest('طالب مكرر في السجلات');
+    const enrolled = await prisma.enrollment.count({ where: { offeringId: id, studentId: { in: studentIds } } });
+    if (enrolled !== studentIds.length) throw AppError.badRequest('تحتوي السجلات على طلاب غير مسجّلين في هذا المقرر');
+
+    const attendanceId = await prisma.$transaction(async (tx) => {
+      // Run first, then session: the order a run cancellation locks them. The other
+      // way round deadlocks, because saving attendance also locks the run.
+      await tx.$queryRaw`SELECT 1 FROM "CourseOffering" WHERE id = ${id} FOR SHARE`;
+      // Lock the session row: a cancel running now must see this roll call, or stop it.
+      await tx.$queryRaw`SELECT 1 FROM "CourseSession" WHERE id = ${sessionId} FOR UPDATE`;
+      const live = await tx.courseSession.findFirst({ where: { id: sessionId, cancelledAt: null }, select: { id: true } });
+      if (!live) throw AppError.conflict('أُلغيت هذه الجلسة');
+      const row = await tx.attendanceSession.upsert({
+        where: { courseSessionId: sessionId },
+        update: {},
+        create: { offeringId: id, date: session.startsAt, courseSessionId: sessionId, topic: session.topic },
+      });
+      const replaced = { sessionId: row.id, studentId: { in: studentIds } };
+      const before = await tx.attendanceRecord.findMany({ where: replaced, select: { studentId: true, notes: true } });
+      const noteOf = new Map(before.map((r) => [r.studentId, r.notes]));
+      await tx.attendanceRecord.deleteMany({ where: replaced });
+      await tx.attendanceRecord.createMany({
+        data: records.map((r) => ({
+          sessionId: row.id,
+          studentId: r.studentId,
+          status: r.status,
+          notes: r.notes ?? noteOf.get(r.studentId) ?? null,
+        })),
+      });
+      return row.id;
+    });
+    res.json({ data: { sessionId: attendanceId, count: records.length } });
+  } catch (e) {
+    // Two runs' sessions never share a row; two of ONE run starting together would.
+    if ((e as { code?: string }).code === 'P2002') {
+      return next(AppError.conflict('سُجّل حضور جلسة أخرى لهذه الدفعة في الوقت نفسه'));
+    }
     next(e);
   }
 });
