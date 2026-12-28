@@ -32,7 +32,7 @@ export function Notch({ tone = 'white' }: { tone?: 'white' | 'lime' | 'petrol' }
   </svg>;
 }
 
-export function TerminalHeader() {
+export function TerminalHeader({ sectionsReady = true }: { sectionsReady?: boolean }) {
   const header = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -73,7 +73,7 @@ export function TerminalHeader() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', measure);
     };
-  }, []);
+  }, [sectionsReady]);
 
   useEffect(() => {
     if (expanded == null) return;

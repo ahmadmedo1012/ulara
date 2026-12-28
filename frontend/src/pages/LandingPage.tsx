@@ -95,7 +95,7 @@ export default function LandingPage() {
       const el = id ? document.getElementById(id) : null;
       if (el) {
         el.scrollIntoView({ block: 'start' });
-      } else if (tries < 30) {
+      } else if (tries < 600) {
         tries += 1;
         raf = requestAnimationFrame(land);
       }

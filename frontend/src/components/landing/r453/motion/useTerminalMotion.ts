@@ -83,7 +83,7 @@ export function useTerminalHeroProgress(heroRef: RefObject<HTMLElement>): number
 }
 
 /** Bind page-scoped motion once, keeping native touch and the house Lenis clock. */
-export function useTerminalMotion(rootRef: RefObject<HTMLElement>): void {
+export function useTerminalMotion(rootRef: RefObject<HTMLElement>, sectionsReady = true): void {
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
@@ -200,5 +200,5 @@ export function useTerminalMotion(rootRef: RefObject<HTMLElement>): void {
       };
     });
     return () => media.revert();
-  }, [rootRef]);
+  }, [rootRef, sectionsReady]);
 }

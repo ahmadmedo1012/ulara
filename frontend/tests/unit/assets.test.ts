@@ -39,7 +39,7 @@ describe('self-hosted fonts (perf fix: render-blocking Google Fonts)', () => {
     // r397 — 22 faces: Jomhuria 400 (2) + Reem Kufi 500/600/700 (6)
     // + Amiri 400/700 (4) + IBM Plex Sans Arabic 400-700 (8) + Geist Mono 400/500 (2)
     // r398 — +4: Aref Ruqaa 400/700 (4, the script voice — arabic + latin)
-    expect(urls.length).toBe(28); // r453 adds the Geist and Terminal Geist Mono Latin faces
+    expect(urls.length).toBe(30); // r453's Geist and Terminal Geist Mono, each split into Latin + Latin Extended
     for (const u of urls) {
       const file = path.join(root, 'public', u.replace(/^\//, ''));
       expect(existsSync(file), `${u} missing from public/fonts`).toBe(true);
@@ -55,7 +55,7 @@ describe('self-hosted fonts (perf fix: render-blocking Google Fonts)', () => {
     // + the F-012b-ext Amiri twins (4, local() only, per weight × range)
     // + the F-012b-ext2 Plex range split (1 more local() face).
     // r398 — +4 swap faces: Aref Ruqaa 400/700 arabic+latin (the script voice).
-    expect(faces).toBe(35); // r453 adds two Terminal Latin faces
+    expect(faces).toBe(37); // r453's two Terminal Latin faces, each split into two ranges
     // r397 F-012 (deliberate contract update, LEDGER): the CLS-critical
     // display families (Jomhuria + Reem Kufi — 8 subset blocks) ride
     // font-display: optional (guaranteed-no-shift; measured /help 0.117→0,
@@ -68,7 +68,7 @@ describe('self-hosted fonts (perf fix: render-blocking Google Fonts)', () => {
     // (local() only, per weight × range).
     expect(css.match(/font-display:\s*(?:swap|optional)/g)?.length).toBe(faces);
     expect(css.match(/font-display:\s*optional/g)?.length).toBe(8); // Jomhuria 2 + Reem Kufi 6
-    expect(css.match(/font-display:\s*swap/g)?.length).toBe(27);    // Includes the two r453 Terminal Latin faces
+    expect(css.match(/font-display:\s*swap/g)?.length).toBe(29);    // Includes the two r453 Terminal Latin faces
   });
 
   it('r420a9: the Geist Mono faces are latin-range only — Arabic joins fall through the stack whole-run', () => {
