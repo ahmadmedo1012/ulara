@@ -36,6 +36,21 @@ async function certifiableRun(offeringId: string, user: { id: string; role: Role
   return { offering, institution };
 }
 
+/**
+ * What we know of the provider's licence. ULARA verifies none yet, so the best
+ * answer is that the provider recorded one. A future rule on issuing goes here.
+ */
+async function licenceStateOf(institutionId: string): Promise<'DECLARED' | 'NONE'> {
+  const current = await prisma.operationalLicense.count({
+    where: {
+      institutionId,
+      status: { in: ['ACTIVE', 'RENEWED'] },
+      OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+    },
+  });
+  return current ? 'DECLARED' : 'NONE';
+}
+
 /** Where each enrolled student stands, and why nothing can be issued yet if so. */
 async function standingOf(db: Prisma.TransactionClient, offeringId: string) {
   const run = await db.courseOffering.findUniqueOrThrow({
@@ -60,7 +75,7 @@ async function standingOf(db: Prisma.TransactionClient, offeringId: string) {
     }),
     db.runCertificate.findMany({
       where: { offeringId, revokedAt: null },
-      select: { id: true, studentId: true, code: true, issuedAt: true },
+      select: { id: true, studentId: true, code: true, issuedAt: true, holderName: true, attendancePct: true },
     }),
   ]);
 
@@ -68,23 +83,40 @@ async function standingOf(db: Prisma.TransactionClient, offeringId: string) {
   if (run.runStatus === 'CANCELLED' || run.runStatus === 'DRAFT') blocker = 'الدفعة مسودة أو ملغاة';
   else if (sessions.length === 0) blocker = 'لا توجد جلسات في هذه الدفعة';
   else if (sessions.some((s) => s.endsAt > new Date())) blocker = 'لم تنته جلسات الدفعة بعد';
+  // More sessions may still be added until the run's own end date.
+  else if (run.endsAt && run.endsAt > new Date()) blocker = 'لم تنته مدّة الدفعة بعد';
   else if (sessions.some((s) => !s.attendance)) blocker = 'هناك جلسات لم يُسجَّل حضورها';
   else if (run.minAttendancePct === null) blocker = 'حدّد نسبة الحضور المطلوبة أولًا';
 
-  const issued = new Map(certificates.map((c) => [c.studentId, c]));
+  const issued = new Map(certificates.map(({ holderName: _name, attendancePct: _pct, ...ref }) => [ref.studentId, ref]));
   const students = enrollments.map((e) => {
     const marks = sessions.flatMap((s) => s.attendance?.records.filter((r) => r.studentId === e.studentId) ?? []);
-    // A session with no mark for this student counts against them.
-    const pct = attendancePct(marks.map((m) => m.status), sessions.length);
+    // A certificate states what was attended: a missing mark or an excused
+    // absence counts against it, unlike the teaching dashboards.
+    const pct = attendancePct(
+      marks.map((m) => (m.status === 'EXCUSED' ? 'ABSENT' : m.status)),
+      sessions.length,
+    );
     return {
       studentId: e.studentId,
       name: `${e.student.firstName} ${e.student.lastName}`,
       attendancePct: pct,
-      // Excused from every session is not attendance.
-      eligible: !blocker && marks.some((m) => m.status === 'PRESENT' || m.status === 'LATE') && pct >= run.minAttendancePct!,
+      eligible: !blocker && pct >= run.minAttendancePct!,
       certificate: issued.get(e.studentId) ?? null,
     };
   });
+  // Someone removed from the run keeps their certificate, so it stays listed and revocable.
+  const enrolled = new Set(enrollments.map((e) => e.studentId));
+  for (const c of certificates) {
+    if (enrolled.has(c.studentId)) continue;
+    students.push({
+      studentId: c.studentId,
+      name: c.holderName,
+      attendancePct: c.attendancePct,
+      eligible: false,
+      certificate: issued.get(c.studentId)!,
+    });
+  }
   return { run, sessionCount: sessions.length, blocker, students };
 }
 
@@ -96,9 +128,12 @@ const router = Router();
 router.get('/:id/completion', authMiddleware, requireRole(Role.ADMIN, Role.OWNER), async (req, res, next) => {
   try {
     const offeringId = req.params.id!;
-    await certifiableRun(offeringId, req.user!);
-    const { run, sessionCount, blocker, students } = await standingOf(prisma, offeringId);
-    res.json({ data: { minAttendancePct: run.minAttendancePct, sessionCount, blocker, students } });
+    const { institution } = await certifiableRun(offeringId, req.user!);
+    const [{ run, sessionCount, blocker, students }, licence] = await Promise.all([
+      standingOf(prisma, offeringId),
+      licenceStateOf(institution.id),
+    ]);
+    res.json({ data: { minAttendancePct: run.minAttendancePct, sessionCount, blocker, licence, students } });
   } catch (e) { next(e); }
 });
 

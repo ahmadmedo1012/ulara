@@ -412,6 +412,42 @@ export function useSaveRoll(offeringId: string, sessionId: string) {
     onSuccess: () => qc.invalidateQueries({ queryKey: rollKey(offeringId, sessionId) }),
   });
 }
+export interface RunCertificateRef { id: string; studentId: string; code: string; issuedAt: string }
+export interface RunCompletion {
+  minAttendancePct: number | null;
+  sessionCount: number;
+  blocker: string | null;
+  licence: 'DECLARED' | 'NONE';
+  students: Array<{ studentId: string; name: string; attendancePct: number; eligible: boolean; certificate: RunCertificateRef | null }>;
+}
+const completionKey = (offeringId: string) => ['admin', 'courses', 'completion', offeringId] as const;
+export function useRunCompletion(offeringId: string) {
+  const inst = useInstitutionScope();
+  return useQuery({
+    queryKey: withInstitutionScope(completionKey(offeringId), inst),
+    queryFn: ({ signal }) => unwrap<RunCompletion>(api.get(`/offerings/${offeringId}/completion`, { signal })),
+  });
+}
+function useCompletionMutation<T>(offeringId: string, mutationFn: (input: T) => Promise<unknown>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn,
+    // Refetch after a refusal too: it usually means the list on screen is stale.
+    onSettled: () => qc.invalidateQueries({ queryKey: completionKey(offeringId) }),
+  });
+}
+export function useSetCompletionRule(offeringId: string) {
+  return useCompletionMutation(offeringId, (minAttendancePct: number) =>
+    unwrap(api.put(`/offerings/${offeringId}/completion-rule`, { minAttendancePct })));
+}
+export function useIssueCertificates(offeringId: string) {
+  return useCompletionMutation(offeringId, (studentIds: string[]) =>
+    unwrap(api.post(`/offerings/${offeringId}/certificates`, { studentIds })));
+}
+export function useRevokeCertificate(offeringId: string) {
+  return useCompletionMutation(offeringId, ({ id, reason }: { id: string; reason: string }) =>
+    unwrap(api.post(`/offerings/${offeringId}/certificates/${id}/revoke`, { reason })));
+}
 export function useCreateOffering() {
   const qc = useQueryClient();
   return useMutation({

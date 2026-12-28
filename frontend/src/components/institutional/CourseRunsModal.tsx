@@ -6,6 +6,7 @@ import { toast } from '../../lib/toast';
 import { Icon } from '../Icon';
 import { Modal } from '../overlays/Modal';
 import { AlertRow, FormField } from '../primitives';
+import { RunCompletion } from './RunCompletion';
 import { RunFields } from './RunFields';
 import { RunSessions } from './RunSessions';
 
@@ -22,6 +23,7 @@ function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void })
   const runs = useCourseRuns(course.id);
   const [editing, setEditing] = useState<CourseRun | null>(null);
   const [timetable, setTimetable] = useState<CourseRun | null>(null);
+  const [completing, setCompleting] = useState<CourseRun | null>(null);
   return (
     <>
       <div className="modal-header">
@@ -35,6 +37,8 @@ function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void })
           <RunEditor key={editing.id} run={editing} onDone={() => setEditing(null)} />
         ) : timetable ? (
           <RunSessions key={timetable.id} run={timetable} onDone={() => setTimetable(null)} />
+        ) : completing ? (
+          <RunCompletion key={completing.id} run={completing} onDone={() => setCompleting(null)} />
         ) : runs.isPending ? (
           <p className="text-sm text-muted">جارٍ تحميل الدفعات…</p>
         ) : runs.isError ? (
@@ -50,8 +54,8 @@ function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void })
         ) : (
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 'var(--sp-3)' }}>
             {runs.data.map((run) => (
-              <li key={run.id} className="flex items-center justify-between" style={{ gap: 'var(--sp-3)' }}>
-                <span className="ulara-break">
+              <li key={run.id} className="flex items-center justify-between" style={{ gap: 'var(--sp-3)', flexWrap: 'wrap' }}>
+                <span className="ulara-break" style={{ flex: '1 1 14rem' }}>
                   <strong>{run.term}</strong>
                   <span className="text-sm text-muted" style={{ display: 'block' }}>
                     {[run.runStatus ? RUN_STATUS_LABEL[run.runStatus] : null, run.teacher, `${run.enrolled} من ${run.capacity}`]
@@ -60,6 +64,9 @@ function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void })
                   </span>
                 </span>
                 <span className="flex" style={{ gap: 'var(--sp-2)', flexShrink: 0 }}>
+                  <button type="button" className="btn ghost sm" onClick={() => setCompleting(run)} aria-label={`شهادات دفعة ${run.term}`}>
+                    الشهادات
+                  </button>
                   <button type="button" className="btn ghost sm" onClick={() => setTimetable(run)} aria-label={`جلسات دفعة ${run.term}`}>
                     الجلسات
                   </button>

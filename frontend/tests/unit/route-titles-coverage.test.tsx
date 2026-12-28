@@ -99,6 +99,9 @@ const NON_SHELL_TITLED: Record<string, string> = {
   /* R344 C-4: the product-plate stage (deterministic capture harness). */
   '/__plates': 'لوحات المنتج · أُلارا',
   '/404': 'الصفحة غير موجودة · أُلارا',
+  /* PROMPT 19: public certificate check, pinned in run-certificates.test.tsx. */
+  '/verify': 'التحقّق من شهادة · أُلارا',
+  '/verify/:code': 'التحقّق من شهادة · أُلارا',
 };
 
 import { resolveTitle, useEntityPageTitle } from '../../src/components/layout/AppShell';

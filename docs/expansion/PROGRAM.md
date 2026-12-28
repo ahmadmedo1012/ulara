@@ -115,10 +115,14 @@ Step 6, server (migration `0013_p19_run_certificates`), taken ahead of step 5 be
 public listing and so no licence answer. Certificates live in `RunCertificate`, not
 `AwardedCredential` (changes D4): that ledger needs a statutory credential type, which would be a
 catalog seed, and it feeds progression checks. A certificate of attendance can be issued once every
-session has ended and has a roll call, to enrolled students who attended at least once and reach the
-run's minimum percentage (the shared attendance formula; no mark counts against). Excused marks
-leave the denominator only for sessions that have them. Assessment results are not part of the rule
-yet. The public check is `GET /api/v1/certificates/verify/:code`. Screens follow.
+session has ended and has a roll call, and the run's end date (if set) has passed, to enrolled
+students who reach the run's minimum percentage. Unlike the teaching dashboards, a missing mark and
+an excused absence both count as not attended. Assessment results are not part of the rule yet.
+Deleting a user deletes their certificates, so the code then finds nothing (intended: the name goes
+with the account). Open for the owner, before real issuance: may a provider with no verified licence
+issue a certificate our public page confirms? ULARA verifies no licence yet; admins see whether one
+is recorded, and the public page says it was not checked. The public check is `GET /api/v1/certificates/verify/:code`, shown at `/verify/:code`.
+Admins set the rule, issue and revoke from the run list. Trainees have no "my certificates" screen yet.
 
 ## 6. Authorization ledger
 

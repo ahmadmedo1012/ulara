@@ -109,11 +109,18 @@ describe('run certificates', () => {
     expect((await issue([w.good])).status).toBe(409); // no rule yet
     expect((await send('PUT', `/offerings/${w.run}/completion-rule`, w.admin, { minAttendancePct: 75 })).status).toBe(200);
 
+    // Sessions are over but the run's own window is not: more may still be added.
+    await prisma.courseOffering.update({ where: { id: w.run }, data: { endsAt: new Date(Date.now() + 86_400_000) } });
+    expect((await issue([w.good])).status).toBe(409);
+    await prisma.courseOffering.update({ where: { id: w.run }, data: { endsAt: null } });
+
     const before = await send('GET', `/offerings/${w.run}/completion`, w.admin);
+    expect(before.body.data.licence).toBe('NONE');
     const by = new Map<string, any>(before.body.data.students.map((s: any) => [s.studentId, s]));
     expect(by.get(w.good)).toMatchObject({ attendancePct: 100, eligible: true });
     expect(by.get(w.poor)).toMatchObject({ attendancePct: 50, eligible: false });
-    expect(by.get(w.excused).eligible).toBe(false);
+    // Excused is not attended.
+    expect(by.get(w.excused)).toMatchObject({ attendancePct: 0, eligible: false });
 
     expect((await issue([w.good, w.poor])).status).toBe(409); // all or nothing
     expect(await prisma.runCertificate.count()).toBe(0);
@@ -136,6 +143,13 @@ describe('run certificates', () => {
     expect((await send('GET', '/certificates/verify/AAAAAAAAAAAAAAAA')).status).toBe(404);
 
     const revoke = `/offerings/${w.run}/certificates/${certificate.id}/revoke`;
+    // Removed from the run after issue: the certificate must stay visible so it can be revoked.
+    await prisma.enrollment.delete({ where: { studentId_offeringId: { studentId: w.good, offeringId: w.run } } });
+    const removed = await send('GET', `/offerings/${w.run}/completion`, w.admin);
+    expect(removed.body.data.students.find((s: any) => s.studentId === w.good)).toMatchObject({
+      eligible: false, certificate: { id: certificate.id },
+    });
+    await prisma.enrollment.create({ data: { offeringId: w.run, studentId: w.good } });
     expect((await send('POST', revoke, w.foreign, { reason: 'خطأ' })).status).toBe(403);
     expect((await send('POST', revoke, w.admin, { reason: 'خطأ في الاسم' })).status).toBe(200);
     expect((await send('POST', revoke, w.admin, { reason: 'خطأ في الاسم' })).status).toBe(404);

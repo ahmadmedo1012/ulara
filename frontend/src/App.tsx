@@ -260,6 +260,7 @@ const CapabilitiesPage = lazy(() => import('./pages/capabilities/CapabilityPages
  * for everyone — marketing sheets and policies share the reading
  * register); the /legal/* family is additionally a DOCUMENT surface
  * (plain native scrolling — see DOCUMENT_SURFACE_PREFIXES below). */
+const VerifyCertificatePage = lazy(() => import('./pages/VerifyCertificatePage'));
 const PrivacyPage = lazy(() => import('./pages/legal/LegalPages').then((m) => ({ default: m.PrivacyPage })));
 const TermsPage = lazy(() => import('./pages/legal/LegalPages').then((m) => ({ default: m.TermsPage })));
 const CookiesPage = lazy(() => import('./pages/legal/LegalPages').then((m) => ({ default: m.CookiesPage })));
@@ -772,6 +773,10 @@ export function AppRoutes() {
             policy sheet — no AppShell chrome around a legal document).
             Route naming per PAGES-GAP §1: the legal family under one
             /legal segment, the public sheets top-level. */}
+        {/* PROMPT 19: public check of a certificate of attendance. */}
+        <Route path="/verify" element={<VerifyCertificatePage />} />
+        <Route path="/verify/:code" element={<VerifyCertificatePage />} />
+
         <Route
           path="/legal/privacy"
           element={(
