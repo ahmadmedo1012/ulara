@@ -13,6 +13,7 @@ import {
   getGovernanceScope,
   loadGovernanceTarget,
 } from '../../lib/governance.js';
+import { mayLearnIn } from '../../lib/eligibility.js';
 import { assertRunTakesSeats } from '../../lib/offering-run.js';
 import { resolveCallerInstitutionScope, institutionContextRequiredError } from '../../lib/profile-scoping.js';
 import { idempotencyMiddleware } from '../middleware/idempotency.js';
@@ -400,6 +401,7 @@ router.post(
         select: {
           capacity: true,
           runStatus: true,
+          course: { select: { institutionId: true } },
           _count: { select: { enrollments: { where: { status: 'active' } } } },
         },
       });
@@ -410,10 +412,16 @@ router.post(
       // (audit 11-c P2-12).
       const student = await tx.user.findUnique({
         where: { id: studentId },
-        select: { role: true },
+        select: {
+          role: true,
+          memberships: {
+            where: { isActive: true, institutionId: offering.course.institutionId },
+            select: { role: true },
+          },
+        },
       });
       if (!student) throw AppError.notFound('الطالب المحدد غير موجود');
-      if (student.role !== Role.STUDENT) {
+      if (!mayLearnIn(student.role, student.memberships?.[0]?.role)) {
         throw AppError.badRequest('يمكن التسجيل في المقررات للطلاب فقط');
       }
       assertRunTakesSeats(offering.runStatus);

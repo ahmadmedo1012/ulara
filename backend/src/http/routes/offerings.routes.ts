@@ -10,6 +10,7 @@ import { assertOfferingAccess } from '../../lib/permissions.js';
 import { isSanctionedMediaUrl } from '../../lib/sanctioned-url.js';
 import { AppError } from '../../lib/errors.js';
 import { getGovernanceScope } from '../../lib/governance.js';
+import { mayTeachIn } from '../../lib/eligibility.js';
 import { assertRunWindows, runFieldsShape } from '../../lib/offering-run.js';
 import { sessionsCountingFor } from '../../lib/risk.js';
 import {
@@ -232,7 +233,7 @@ router.post(
           isActive: true,
           institution: { status: 'ACTIVE' },
         },
-        select: { id: true },
+        select: { id: true, role: true },
       });
       if (!teacherMembership) {
         throw AppError.badRequest('الأستاذ المحدد ليس عضواً نشطاً في مؤسسة هذا المقرر');
@@ -245,7 +246,7 @@ router.post(
           where: { id: data.teacherId },
           select: { role: true },
         });
-        if (teacher?.role !== Role.TEACHER) {
+        if (!teacher || !mayTeachIn(teacher.role, course.institutionId, teacherMembership.role)) {
           throw AppError.badRequest('تُسند الشُّعب الدراسية إلى أعضاء هيئة التدريس فقط');
         }
         const existing = await tx.courseOffering.findFirst({

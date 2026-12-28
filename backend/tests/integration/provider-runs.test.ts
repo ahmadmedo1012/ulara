@@ -155,4 +155,41 @@ describe('provider courses and runs', () => {
     expect((await send('POST', `${path}/moderate`, w.moderator, { approve: true })).status).toBe(404);
     expect((await prisma.examTemplate.findUniqueOrThrow({ where: { id: theirs.id } })).status).toBe('PENDING_REVIEW');
   });
+
+  it('judges learners and trainers by their role in the run\'s institution', async () => {
+    const { id: courseId } = await prisma.course.findFirstOrThrow({ where: { code: 'PR-1' } });
+    const { institutionId } = await prisma.course.findUniqueOrThrow({ where: { id: courseId } });
+    const person = async (account: Role, here: Role) => {
+      const user = await helpers.seedUser({ role: account });
+      await helpers.seedMembership(user.id, institutionId, here);
+      return user.id;
+    };
+    const teacherAsLearner = await person(Role.TEACHER, Role.STUDENT);
+    const staleAdminMembership = await person(Role.STUDENT, Role.TEACHER);
+    const teacherWhoLearnsHere = await person(Role.TEACHER, Role.STUDENT);
+    const adminWhoTeaches = await person(Role.ADMIN, Role.TEACHER);
+    const run = (teacherId: string, term: string) => send('POST', '/offerings', w.center, { courseId, teacherId, term });
+
+    // A membership never raises a student account, and a learner here cannot teach here.
+    expect((await run(staleAdminMembership, 'D6-A')).status).toBe(400);
+    expect((await run(teacherWhoLearnsHere, 'D6-B')).status).toBe(400);
+    const made = await run(adminWhoTeaches, 'D6-C');
+    expect(made.status).toBe(201);
+    const offeringId = made.body.data.id as string;
+    const enroll = (studentId: string) => send('POST', '/enrollments', w.center, { studentId, offeringId });
+    expect((await enroll(teacherAsLearner)).status).toBe(201);
+    expect((await enroll(w.trainerId)).status).toBe(400);
+
+    const { consumeInvite } = await import('../../src/modules/invites/service.js');
+    await prisma.inviteCode.create({
+      data: { code: 'D6CODE', role: 'STUDENT', offeringId, maxUses: 5, createdById: adminWhoTeaches, expiresAt: new Date(Date.now() + 86_400_000) },
+    });
+    await expect(consumeInvite('D6CODE', teacherWhoLearnsHere)).resolves.toEqual({ enrolled: true });
+    await expect(consumeInvite('D6CODE', w.trainerId)).rejects.toThrow();
+    // An ADMIN membership on a teacher account falls back to least privilege
+    // for the session, but it does not make the person a learner.
+    const teacherWithAdminMembership = await person(Role.TEACHER, Role.ADMIN);
+    expect((await enroll(teacherWithAdminMembership)).status).toBe(400);
+    await expect(consumeInvite('D6CODE', teacherWithAdminMembership)).rejects.toThrow();
+  });
 });

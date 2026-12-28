@@ -6,6 +6,7 @@
 import { Role, Prisma } from '@prisma/client';
 import { prisma } from '../../db.js';
 import { AppError } from '../../lib/errors.js';
+import { mayLearnIn, mayTeachIn } from '../../lib/eligibility.js';
 import { claimSeat } from '../../lib/seats.js';
 import { evaluateInvite, generateInviteCode, inviteScopeOf } from './core.js';
 
@@ -98,6 +99,24 @@ export async function validateInvitePublic(code: string, role: string) {
   return { valid: true as const, role: row!.role, scopeLabel: label };
 }
 
+/** A code for one course run is judged by the redeemer's role in THAT institution. */
+async function redeemingRole(userId: string, accountRole: Role, offeringId: string | null): Promise<Role> {
+  if (!offeringId) return accountRole;
+  const offering = await prisma.courseOffering.findUnique({
+    where: { id: offeringId },
+    select: { course: { select: { institutionId: true } } },
+  });
+  if (!offering) return accountRole;
+  const institutionId = offering.course.institutionId;
+  const membership = await prisma.membership.findFirst({
+    where: { userId, institutionId, isActive: true },
+    select: { role: true },
+  });
+  if (!membership) return accountRole;
+  if (mayLearnIn(accountRole, membership.role)) return Role.STUDENT;
+  return mayTeachIn(accountRole, institutionId, membership.role) ? Role.TEACHER : accountRole;
+}
+
 /** The consume: MUST be called after the account exists (register flow
  * orders it). Idempotent per (code, user); enrolls into the scoped
  * offering when the scope is one. */
@@ -119,7 +138,7 @@ export async function consumeInvite(code: string, userId: string) {
           facultyId: null as string | null,
         }
       : null,
-    user?.role ?? '',
+    user ? await redeemingRole(userId, user.role, row?.offeringId ?? null) : '',
   );
   if (!verdict.ok) throw AppError.badRequest(verdict.reason);
 

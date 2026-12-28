@@ -96,6 +96,11 @@ Each step is additive, H-reviewed and wip-gated.
 7. Manual payment record and provider reports; learner and trainer mobile journeys.
 8. The section 15 acceptance journey as one CI end-to-end test, including the failure cases.
 
+Progress on 2026-12-28: steps 1 and 2 are in review or landed, except the provider institution type
+row (waiting for the owner; only `VOCATIONAL_TRAINING_CENTER` counts as a provider until then).
+Carried to step 5: enforce the registration window, stop the public code check calling a closed
+run's code valid, and check the licence when reading `PUBLIC` runs.
+
 ## 6. Authorization ledger
 
 | Scope | Status |
@@ -105,7 +110,12 @@ Each step is additive, H-reviewed and wip-gated.
 | Standard APK and IPA publisher workflows on any mobile-touching push to `main`, with a lifetime $1 cap on Actions storage | **Standing approval, owner, 2026-12-28 01:27 (Africa/Tripoli).** |
 | Billing changes, paid upgrades, credential rotation, financial transactions | Not authorized here |
 
-Restore points taken: none yet (no migration landed).
+Restore points taken:
+
+- Migration A (`0011_p19_provider_runs`), landed with main `2100e0a1`, pushed 2026-12-28 at about 04:09 UTC.
+  Restore point: 2026-12-28 04:08:30 UTC, before that push, inside Neon Free's history window (6 hours or 1 GB of
+  changes, so it lapses by 10:08 UTC that day). No snapshot was taken. A restore needs the
+  owner's approval.
 
 ### Migration runbook
 
