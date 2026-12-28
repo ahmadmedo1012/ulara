@@ -87,7 +87,8 @@ test('on a phone each role card rests on its own, and no card covers another', a
   for (const from of ['faq', 'top']) {
     for (const id of cards) {
       await page.evaluate((from) => window.scrollTo({ top: from === 'top' ? 0 : document.documentElement.scrollHeight, behavior: 'instant' }), from);
-      await page.evaluate((id) => { window.location.hash = ''; window.location.hash = id; }, id);
+      // One navigation, as a click is: clearing the hash first queues a second one the fallback cannot follow.
+      await page.evaluate((id) => { history.replaceState(history.state, '', '/'); window.location.hash = id; }, id);
       await expect.poll(() => uncovered(page, `${id} h3`)).toBe(true);
       await expect.poll(() => uncovered(page, `${id} a`)).toBe(true);
     }
@@ -201,3 +202,31 @@ test('on a phone, scrolling walks the steps of work and the course journey', asy
     await expect(page.locator(group).getByRole('button').nth(1)).toHaveAttribute('aria-pressed', 'true');
   }
 });
+
+for (const [width, height] of [[1280, 640], [1024, 600]] as const) {
+  test(`the course journey holds in a short wide window (${width}x${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const stage = page.locator('.terminal-story-stage');
+    await stage.scrollIntoViewIfNeeded();
+    await expect(stage).toHaveCSS('position', 'sticky');
+    await expect(page.locator('.terminal-story-track')).not.toHaveAttribute('data-free', /.*/);
+    // Everything from the chapter buttons down fits under the header.
+    await expect.poll(() => stage.evaluate((node) => {
+      const header = document.querySelector('.tl-header')!.getBoundingClientRect().bottom;
+      const timeline = node.querySelector('.terminal-story-timeline')!.getBoundingClientRect().top;
+      const bottom = node.querySelector('.terminal-story-figure figcaption')!.getBoundingClientRect().bottom;
+      return Math.round(bottom - timeline) <= Math.round(innerHeight - header);
+    })).toBe(true);
+  });
+}
+
+// Too short for the whole journey: held here, later steps cut off the previous and next buttons.
+for (const [width, height] of [[844, 390], [932, 430]] as const) {
+  test(`the course journey scrolls freely on a landscape phone (${width}x${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await page.locator('.terminal-story-stage').scrollIntoViewIfNeeded();
+    await expect(page.locator('.terminal-story-track')).toHaveAttribute('data-free', /.*/);
+  });
+}

@@ -138,3 +138,19 @@
   .tl-held:not([data-free], [data-off]) .terminal-story-board-top { padding-block: 0; }
   .tl-held:not([data-free], [data-off]) .terminal-story-figure figcaption { margin: 0; padding-block: 2px; }
 }
+/* Short wide windows: the same journey, its drawing sized to what is left of the screen. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (min-height: 500px) and (max-height: 700px) {
+  .tl-held:not([data-free], [data-off]) .terminal-story-timeline { margin-block: 0 8px; padding-block-end: 4px; }
+  .tl-held:not([data-free], [data-off]) .terminal-story-chapters button { min-block-size: 44px; padding-block: 4px; }
+  .tl-held:not([data-free], [data-off]) .terminal-story-layout { grid-template-rows: minmax(0, 1fr); align-items: stretch; align-content: stretch; block-size: calc(100svh - var(--tl-held-header, 100px) - 6.75rem - 16px); max-block-size: 36rem; min-block-size: 0; padding-block: 0; overflow: hidden; }
+  .tl-held:not([data-free], [data-off]) .terminal-story-copy { gap: 8px; min-block-size: 0; }
+  .tl-held:not([data-free], [data-off]) .terminal-story-counter { display: none; }
+  .tl-held:not([data-free], [data-off]) .terminal-story-copy-in h3 { margin-block: 2px 6px; font-size: clamp(1.2rem, 4svh, 1.9rem); line-height: 1.3; }
+  .tl-held:not([data-free], [data-off]) .terminal-story-copy-in > p:not(.terminal-story-context) { font-size: clamp(.85rem, 2.4svh, 1rem); line-height: 1.55; }
+  .tl-held:not([data-free], [data-off]) .terminal-story-flow { margin-block: 6px 0; padding-block: 4px; }
+  .tl-held:not([data-free], [data-off]) .terminal-story-figure { display: flex; flex-direction: column; min-block-size: 0; }
+  .tl-held:not([data-free], [data-off]) .terminal-story-board { display: flex; flex: 1 1 0; flex-direction: column; min-block-size: 0; padding: 4px; }
+  .tl-held:not([data-free], [data-off]) .terminal-story-board-plate { flex: 1 1 0; block-size: 0; aspect-ratio: auto; min-block-size: 56px; }
+  .tl-held:not([data-free], [data-off]) .terminal-story-board-plate svg { inline-size: 100%; block-size: 100%; }
+  .tl-held:not([data-free], [data-off]) .terminal-story-figure figcaption { margin-block-start: 4px; font-size: .75rem; }
+}
