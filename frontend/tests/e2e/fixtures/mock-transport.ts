@@ -32,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   ADMIN_COURSES_PAGE,
+  CHECKED_CERTIFICATE,
   COLLEGES_LEADERBOARD,
   PUBLIC_INSTITUTIONS_FIXTURE,
   SYSTEM_STATUS_FIXTURE,
@@ -359,6 +360,7 @@ export function standardRoutes(): MockRouteDef[] {
     { method: 'GET', path: '/teacher/offerings/:offeringId/students', json: ok(OFFERING_STUDENTS) },
     { method: 'GET', path: '/offerings/:offeringId/attendance', json: ok([]) },
     { method: 'GET', path: '/offerings/:offeringId/sessions', json: ok([]) },
+    { method: 'GET', path: '/certificates/verify/:code', json: ok(CHECKED_CERTIFICATE) },
     { method: 'GET', path: '/teacher/offerings/:offeringId/analytics', json: ok(OFFERING_ANALYTICS) },
     { method: 'GET', path: '/offerings/:offeringId/grades', json: ok(OFFERING_GRADES) },
     { method: 'GET', path: '/research/queue', json: ok(RESEARCH_QUEUE) },

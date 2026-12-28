@@ -2486,3 +2486,15 @@ export const TEMPLATE_ATTEMPTS = [
     pendingAnswers: [],
   },
 ];
+
+/** GET /certificates/verify/:code — long names, so the public card is measured when it wraps. */
+export const CHECKED_CERTIFICATE = {
+  holderName: 'آمنة عبد الرحمن العبيدي',
+  courseName: 'السلامة والصحة المهنية في مواقع البناء والتشييد',
+  institutionName: 'مركز المسار للتدريب المهني',
+  runStartsAt: '2026-03-01T08:00:00Z',
+  runEndsAt: '2026-03-12T10:00:00Z',
+  issuedAt: '2026-03-13T00:00:00Z',
+  revokedAt: null,
+  status: 'VALID',
+};

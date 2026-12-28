@@ -315,6 +315,7 @@ const DETAIL_PATHS: Record<string, string> = {
   '/vision/:slug': '/vision/ai-predictor',
   '/document/:filename': '/document/paper.pdf',
   '/competitions/:id': '/competitions/cmp_e2e_1',
+  '/verify/:code': '/verify/ABCDEFGH23456789',
 };
 
 function deriveRoutes(): { routes: CellRoute[]; mounted: string[]; mountedNotScanned: string[]; scannedNotMounted: string[] } {
@@ -324,7 +325,7 @@ function deriveRoutes(): { routes: CellRoute[]; mounted: string[]; mountedNotSca
     '/legal/cookies', '/legal/accessibility', '/legal/security', '/legal/data',
     '/contact', '/campus', '/colleges/leaderboard',
     '/404', '/403', '/500', '/maintenance',
-    '/auth/forgot-password', '/auth/reset-password'];
+    '/auth/forgot-password', '/auth/reset-password', '/verify'];
   // r360 F3 — the reset sheet is a TOKENED route by contract; visit the form
   // state (the page only calls the backend on submit).
   const QUERY_OVERRIDES: Record<string, string> = {
