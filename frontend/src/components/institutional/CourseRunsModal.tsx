@@ -7,6 +7,7 @@ import { Icon } from '../Icon';
 import { Modal } from '../overlays/Modal';
 import { AlertRow, FormField } from '../primitives';
 import { RunFields } from './RunFields';
+import { RunSessions } from './RunSessions';
 
 /** A provider's runs of one course: see them, and edit one at a time. */
 export function CourseRunsModal({ course, onClose }: { course: AdminCourse | null; onClose: () => void }) {
@@ -20,6 +21,7 @@ export function CourseRunsModal({ course, onClose }: { course: AdminCourse | nul
 function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void }) {
   const runs = useCourseRuns(course.id);
   const [editing, setEditing] = useState<CourseRun | null>(null);
+  const [timetable, setTimetable] = useState<CourseRun | null>(null);
   return (
     <>
       <div className="modal-header">
@@ -31,6 +33,8 @@ function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void })
       <div className="modal-body" style={{ maxWidth: 480 }}>
         {editing ? (
           <RunEditor key={editing.id} run={editing} onDone={() => setEditing(null)} />
+        ) : timetable ? (
+          <RunSessions key={timetable.id} run={timetable} onDone={() => setTimetable(null)} />
         ) : runs.isPending ? (
           <p className="text-sm text-muted">جارٍ تحميل الدفعات…</p>
         ) : runs.isError ? (
@@ -55,9 +59,14 @@ function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void })
                       .join(' · ')}
                   </span>
                 </span>
-                <button type="button" className="btn ghost sm" onClick={() => setEditing(run)} aria-label={`تعديل دفعة ${run.term}`}>
-                  تعديل
-                </button>
+                <span className="flex" style={{ gap: 'var(--sp-2)', flexShrink: 0 }}>
+                  <button type="button" className="btn ghost sm" onClick={() => setTimetable(run)} aria-label={`جلسات دفعة ${run.term}`}>
+                    الجلسات
+                  </button>
+                  <button type="button" className="btn ghost sm" onClick={() => setEditing(run)} aria-label={`تعديل دفعة ${run.term}`}>
+                    تعديل
+                  </button>
+                </span>
               </li>
             ))}
           </ul>
@@ -85,7 +94,7 @@ function RunEditor({ run, onDone }: { run: CourseRun; onDone: () => void }) {
       <FormField
         label="الحالة"
         id="run-status"
-        hint="المسودة والمغلقة والملغاة لا تقبل تسجيلًا جديدًا. المسجّلون يبقون ولا يُشعَرون تلقائيًا"
+        hint="المسودة والمغلقة والملغاة لا تقبل تسجيلًا جديدًا. المسجّلون يبقون ولا يُشعَرون تلقائيًا. الإلغاء يلغي الجلسات القادمة"
       >
         <select
           className="input"

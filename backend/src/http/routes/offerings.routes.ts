@@ -396,6 +396,14 @@ router.patch(
         const { course: _course, ...current } = existing;
         assertRunWindows({ ...current, ...data });
         const updated = await tx.courseOffering.update({ where: { id: existing.id }, data });
+        // A cancelled run frees its trainer and venues. Sessions already held stay as history.
+        const cancelledSessions =
+          data.runStatus === 'CANCELLED'
+            ? await tx.courseSession.updateMany({
+                where: { offeringId: existing.id, cancelledAt: null, startsAt: { gt: new Date() } },
+                data: { cancelledAt: new Date() },
+              })
+            : null;
         await tx.auditLog.create({
           data: {
             userId: req.user!.id,
@@ -403,7 +411,7 @@ router.patch(
             action: 'OFFERING_UPDATED',
             resourceType: 'CourseOffering',
             resourceId: existing.id,
-            metadata: { fields: Object.keys(data) },
+            metadata: { fields: Object.keys(data), ...(cancelledSessions ? { cancelledSessions: cancelledSessions.count } : {}) },
           },
         });
         return updated;

@@ -694,6 +694,50 @@ describe('AdminCoursesPage — CRUD wiring (r153i)', () => {
     expect(patchMock.mock.calls[0]?.slice(0, 2)).toEqual(['/offerings/o1', { runStatus: 'CLOSED', priceMillimes: null }]);
   });
 
+  it('adds a session to a run and cancels one only after a second press', async () => {
+    installApi({
+      courses: () => ({
+        data: [courseRow('c1', 'CS101', 'مقدمة في الحاسوب')],
+        meta: { page: 1, limit: 20, total: 1, totalPages: 1, departmentOptional: true },
+      }),
+    });
+    const base = getMock.getMockImplementation()!;
+    const run = { id: 'o1', term: 'دفعة مارس', capacity: 20, enrolled: 0, teacher: 'سالم علي', startsAt: null, endsAt: null, deliveryMode: null, priceMillimes: null, runStatus: null };
+    const session = {
+      id: 's1', startsAt: '2027-03-02T07:00:00.000Z', endsAt: '2027-03-02T09:00:00.000Z', room: 'A1', link: null,
+      topic: null, cancelledAt: null, trainer: { id: 't1', firstName: 'سالم', lastName: 'علي' }, facility: null,
+    };
+    getMock.mockImplementation(async (url: string, cfg?: CallConfig) => {
+      if (url === '/offerings/runs') return { data: { data: [run] } };
+      if (url === '/offerings/o1/sessions') return { data: { data: [session] } };
+      return base(url, cfg);
+    });
+    postMock.mockClear();
+    postMock.mockResolvedValue({ data: { data: { id: 's2' } } });
+    renderPage(<AdminCoursesPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'دفعات مقدمة في الحاسوب' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'جلسات دفعة دفعة مارس' }));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'إلغاء الجلسة' }));
+    expect(postMock).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'تأكيد الإلغاء' }));
+    await waitFor(() => expect(postMock.mock.calls[0]?.[0]).toBe('/offerings/o1/sessions/s1/cancel'));
+
+    const set = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    const add = screen.getByRole('button', { name: 'إضافة الجلسة' });
+    set('التاريخ', '2027-03-03');
+    set('من', '10:00');
+    set('إلى', '09:00');
+    expect(add).toBeDisabled();
+    set('إلى', '12:00');
+    fireEvent.click(add);
+    await waitFor(() => expect(postMock).toHaveBeenCalledTimes(2));
+    expect(postMock.mock.calls[1]?.slice(0, 2)).toEqual([
+      '/offerings/o1/sessions',
+      { startsAt: new Date('2027-03-03T10:00').toISOString(), endsAt: new Date('2027-03-03T12:00').toISOString() },
+    ]);
+  });
+
   it('edits via PATCH /courses/:id after the department is re-picked by id', async () => {
     installApi();
     renderPage(<AdminCoursesPage />);

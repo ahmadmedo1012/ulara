@@ -11,7 +11,7 @@ let server: ReturnType<ReturnType<typeof import('../../src/app.js')['createApp']
 type Actor = Record<string, string>;
 const w = {} as {
   admin: Actor; foreign: Actor; student: Actor; runA: string; runB: string; trainerB: string;
-  studentId: string; roomId: string; foreignRoomId: string;
+  studentId: string; roomId: string; foreignRoomId: string; substitute: Actor; substituteId: string;
 };
 
 const send = async (method: string, path: string, auth: Actor, body?: unknown) => {
@@ -42,6 +42,7 @@ beforeAll(async () => {
   const trainerA = await member(here.id, Role.TEACHER);
   const trainerB = await member(here.id, Role.TEACHER);
   const student = await member(here.id, Role.STUDENT);
+  const substitute = await member(here.id, Role.TEACHER);
   const course = await prisma.course.create({ data: { code: 'CS-1', name: 'دورة', institutionId: here.id } });
   const run = async (teacherId: string, term: string) =>
     (await prisma.courseOffering.create({ data: { courseId: course.id, teacherId, term } })).id;
@@ -51,6 +52,8 @@ beforeAll(async () => {
     admin: (await member(here.id, Role.ADMIN)).auth,
     foreign: (await member(there.id, Role.ADMIN)).auth,
     student: student.auth,
+    substitute: substitute.auth,
+    substituteId: substitute.id,
     studentId: student.id,
     runA: await run(trainerA.id, 'A'),
     runB: await run(trainerB.id, 'B'),
@@ -118,5 +121,33 @@ describe('course sessions', () => {
     });
     expect(booked.status).toBe(201);
     expect((await send('POST', path(w.runA), w.admin, { ...slot, facilityId: w.roomId })).status).toBe(409);
+  });
+
+  it('keeps sessions inside the run, lets a substitute read them, and frees them when the run is cancelled', async () => {
+    await prisma.courseOffering.update({
+      where: { id: w.runB },
+      data: { startsAt: new Date('2027-03-01T00:00:00Z'), endsAt: new Date('2027-03-10T23:59:59Z') },
+    });
+    const late = { startsAt: '2027-03-11T09:00:00Z', endsAt: '2027-03-11T10:00:00Z' };
+    expect((await send('POST', path(w.runB), w.admin, late)).status).toBe(400);
+    expect((await send('GET', path(w.runB), w.substitute)).status).toBe(403);
+    const made = await send('POST', path(w.runB), w.admin, { ...at('19:00', '20:00'), trainerId: w.substituteId });
+    expect(made.status).toBe(201);
+    expect((await send('GET', path(w.runB), w.substitute)).status).toBe(200);
+    expect((await send('PATCH', `/offerings/${w.runB}`, w.admin, { runStatus: 'CANCELLED' })).status).toBe(200);
+    expect(await prisma.courseSession.count({ where: { offeringId: w.runB, cancelledAt: null } })).toBe(0);
+    expect((await send('GET', path(w.runB), w.substitute)).status).toBe(403);
+  });
+
+  it('does not add a session to a run that is being cancelled', async () => {
+    let pending: ReturnType<typeof send> | undefined;
+    await prisma.$transaction(async (tx) => {
+      // The run is locked and about to be cancelled, as PATCH /offerings/:id does.
+      await tx.$queryRaw`SELECT 1 FROM "CourseOffering" WHERE id = ${w.runA} FOR UPDATE`;
+      pending = send('POST', path(w.runA), w.admin, at('21:00', '22:00'));
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await tx.courseOffering.update({ where: { id: w.runA }, data: { runStatus: 'CANCELLED' } });
+    });
+    expect((await pending!).status).toBe(409);
   });
 });

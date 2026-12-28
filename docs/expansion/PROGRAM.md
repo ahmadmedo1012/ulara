@@ -122,6 +122,8 @@ Restore points taken:
   Restore point: 2026-12-28 04:08:30 UTC, before that push, inside Neon Free's history window (6 hours or 1 GB of
   changes, so it lapses by 10:08 UTC that day). No snapshot was taken. A restore needs the
   owner's approval.
+- Migration B (`0012_p19_course_sessions`): not landed when this was written. The writer records the
+  push time here at landing; the restore point is just before it, same method and limits as A.
 
 ### Migration runbook
 

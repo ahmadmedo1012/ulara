@@ -345,6 +345,49 @@ export function useUpdateRun(offeringId: string) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'courses'] }),
   });
 }
+export interface RunSession {
+  id: string;
+  startsAt: string;
+  endsAt: string;
+  room: string | null;
+  link: string | null;
+  topic: string | null;
+  cancelledAt: string | null;
+  trainer: { id: string; firstName: string; lastName: string };
+  facility: { id: string; nameAr: string } | null;
+}
+export interface SessionInput {
+  startsAt: string;
+  endsAt: string;
+  trainerId?: string;
+  facilityId?: string;
+  room?: string;
+  link?: string;
+  topic?: string;
+}
+const sessionsKey = (offeringId: string) => ['admin', 'courses', 'sessions', offeringId];
+export function useRunSessions(offeringId: string) {
+  const inst = useInstitutionScope();
+  return useQuery({
+    queryKey: withInstitutionScope(sessionsKey(offeringId), inst),
+    queryFn: ({ signal }) => unwrap<RunSession[]>(api.get(`/offerings/${offeringId}/sessions`, { signal })),
+  });
+}
+export function useCreateSession(offeringId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: SessionInput) => unwrap<{ id: string }>(api.post(`/offerings/${offeringId}/sessions`, body)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: sessionsKey(offeringId) }),
+  });
+}
+export function useCancelSession(offeringId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (sessionId: string) =>
+      unwrap<{ id: string }>(api.post(`/offerings/${offeringId}/sessions/${sessionId}/cancel`)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: sessionsKey(offeringId) }),
+  });
+}
 export function useCreateOffering() {
   const qc = useQueryClient();
   return useMutation({

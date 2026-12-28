@@ -38,6 +38,21 @@ export const sessionCreateSchema = z
   })
   .strict();
 
+/** A trainer booked for one of the run's live sessions may read its timetable. */
+async function isSubstituteTrainer(
+  offeringId: string,
+  user: { id: string; role: Role; institutionId: string | null },
+): Promise<boolean> {
+  if (user.role !== Role.TEACHER) return false;
+  const institutionId = await resolveCallerInstitutionScope(user.id, user.institutionId);
+  if (!institutionId) return false;
+  const booked = await prisma.courseSession.findFirst({
+    where: { offeringId, institutionId, trainerId: user.id, cancelledAt: null },
+    select: { id: true },
+  });
+  return booked !== null;
+}
+
 /** The run, if this staff member may change its sessions: same rules as editing the run. */
 async function editableOffering(offeringId: string, user: { id: string; role: Role; institutionId: string | null }) {
   const callerInstitution =
@@ -48,7 +63,6 @@ async function editableOffering(offeringId: string, user: { id: string; role: Ro
     select: {
       id: true,
       teacherId: true,
-      runStatus: true,
       course: { select: { institutionId: true, department: { select: { facultyId: true } } } },
     },
   });
@@ -70,8 +84,10 @@ const router = Router();
 router.get('/:id/sessions', authMiddleware, async (req, res, next) => {
   try {
     const offeringId = (req.params as { id: string }).id;
-    await assertOfferingAccess(offeringId, req.user!.id, req.user!.role);
-    await assertOfferingInCallerInstitution(offeringId, req.user!, 'read');
+    if (!(await isSubstituteTrainer(offeringId, req.user!))) {
+      await assertOfferingAccess(offeringId, req.user!.id, req.user!.role);
+      await assertOfferingInCallerInstitution(offeringId, req.user!, 'read');
+    }
     // ponytail: a run's sessions fit one page; add a cursor past 500.
     const data = await prisma.courseSession.findMany({
       where: { offeringId },
@@ -99,7 +115,6 @@ router.post('/:id/sessions', authMiddleware, requireRole(Role.ADMIN, Role.OWNER)
   try {
     const body = req.body as z.infer<typeof sessionCreateSchema>;
     const offering = await editableOffering((req.params as { id: string }).id, req.user!);
-    if (offering.runStatus === 'CANCELLED') throw AppError.conflict('أُلغيت هذه الدورة');
     const length = body.endsAt.getTime() - body.startsAt.getTime();
     if (length <= 0 || length > MAX_SESSION_MS) {
       throw AppError.badRequest('نهاية الجلسة يجب أن تكون بعد بدايتها، وخلال 24 ساعة منها');
@@ -114,6 +129,16 @@ router.post('/:id/sessions', authMiddleware, requireRole(Role.ADMIN, Role.OWNER)
       throw AppError.badRequest('المدرّب المحدد ليس من هيئة التدريس في هذه المؤسسة');
     }
     const session = await prisma.$transaction(async (tx) => {
+      // Read the run under a lock: a cancel or a date change in flight finishes first.
+      await tx.$queryRaw`SELECT 1 FROM "CourseOffering" WHERE id = ${offering.id} FOR SHARE`;
+      const run = await tx.courseOffering.findUniqueOrThrow({
+        where: { id: offering.id },
+        select: { runStatus: true, startsAt: true, endsAt: true },
+      });
+      if (run.runStatus === 'CANCELLED') throw AppError.conflict('أُلغيت هذه الدورة');
+      if ((run.startsAt && body.startsAt < run.startsAt) || (run.endsAt && body.endsAt > run.endsAt)) {
+        throw AppError.badRequest('موعد الجلسة خارج تاريخ بداية ونهاية الدورة');
+      }
       if (body.facilityId) {
         // The same lock a reservation takes, so neither can slip past the other.
         await tx.$queryRaw`SELECT 1 FROM "Facility" WHERE id = ${body.facilityId} FOR UPDATE`;
