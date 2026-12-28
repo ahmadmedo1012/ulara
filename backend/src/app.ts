@@ -22,6 +22,7 @@ import usersRoutes from './http/routes/users.routes.js';
 import coursesRoutes from './http/routes/courses.routes.js';
 import enrollmentsRoutes from './http/routes/enrollments.routes.js';
 import offeringsRoutes from './http/routes/offerings.routes.js';
+import courseSessionRoutes from './http/routes/course-sessions.routes.js';
 import meRoutes from './http/routes/me.routes.js';
 import catalogRoutes from './http/routes/catalog.routes.js';
 import aiRoutes from './http/routes/ai.routes.js';
@@ -434,6 +435,8 @@ export function createApp() {
   app.use('/api/v1/users', usersRoutes);
   app.use('/api/v1/courses', coursesRoutes);
   app.use('/api/v1/enrollments', enrollmentsRoutes);
+  // Sessions first: it authenticates per route, so other /offerings paths pass straight through.
+  app.use('/api/v1/offerings', courseSessionRoutes);
   app.use('/api/v1/offerings', offeringsRoutes);
   // r323 B2.4 — live sessions: /live/sessions (list/create), lifecycle,
   // and the student join hook (auto-attendance).

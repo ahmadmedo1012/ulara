@@ -30,6 +30,23 @@ import {
 
 const router = Router();
 
+/** A scheduled course session holds its venue. Takes the lock the session route takes. */
+async function assertNoCourseSession(
+  tx: Prisma.TransactionClient,
+  facilityId: string,
+  startsAt: Date,
+  endsAt: Date,
+): Promise<void> {
+  await tx.$queryRaw`SELECT 1 FROM "Facility" WHERE id = ${facilityId} FOR UPDATE`;
+  const session = await tx.courseSession.findFirst({
+    where: { facilityId, cancelledAt: null, startsAt: { lt: endsAt }, endsAt: { gt: startsAt } },
+    select: { id: true },
+  });
+  if (session) {
+    throw new AppError('RESERVATION_OVERLAP', 'المنشأة مشغولة بجلسة دراسية في الفترة المطلوبة', 409);
+  }
+}
+
 router.use(authMiddleware, requireInstitution);
 
 async function audit(
@@ -609,6 +626,7 @@ router.post(
         }
       }
       const reservation = await prisma.$transaction(async (tx) => {
+        await assertNoCourseSession(tx, facility.id, input.startsAt, input.endsAt);
         // §6.3 — the overlap guard runs INSIDE the transaction; the
         // btree_gist exclusion constraint (FacilityReservation_no_overlap_live)
         // is the concurrency invariant of record for racing requests.
@@ -675,7 +693,7 @@ router.patch(
       const institutionId = req.institution!.id;
       const reservation = await prisma.facilityReservation.findUnique({
         where: { id: req.params.id! },
-        select: { id: true, status: true, institutionId: true },
+        select: { id: true, status: true, institutionId: true, facilityId: true, startsAt: true, endsAt: true },
       });
       if (!reservation || reservation.institutionId !== institutionId) {
         throw AppError.notFound('الحجز المطلوب غير موجود');
@@ -689,6 +707,9 @@ router.patch(
       const updated = await prisma.$transaction(async (tx) => {
         // Only commit a decision if the reservation is still in the state
         // that passed the transition check. A losing decision never audits.
+        if (input.status === 'APPROVED' && reservation.status !== 'APPROVED') {
+          await assertNoCourseSession(tx, reservation.facilityId, reservation.startsAt, reservation.endsAt);
+        }
         const row = await tx.facilityReservation.update({
           where: {
             id: reservation.id,

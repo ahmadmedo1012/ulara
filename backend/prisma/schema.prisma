@@ -296,6 +296,7 @@ enum ThemePreference {
 // تحملان البيانات التجريبية وتثبتان تفرد رموز المقررات وأرقام
 // التسجيل على مستوى المؤسسة لا المنصة.
 model Institution {
+  courseSessions CourseSession[]
   id        String            @id @default(cuid())
   name      String
   nameEn    String?
@@ -400,6 +401,7 @@ model Membership {
 //  Identity & access
 // ────────────────────────────────────────────────────────────────
 model User {
+  trainedSessions CourseSession[] @relation("SessionTrainer")
   id                       String          @id @default(cuid())
   email                    String          @unique
   passwordHash             String
@@ -774,6 +776,7 @@ model CourseOffering {
   materials      Material[]
   assignments    Assignment[]
   attendance     AttendanceSession[]
+  sessions       CourseSession[]
   grades         Grade[]
   lectures       Lecture[]
   researchPapers ResearchPaper[]
@@ -800,6 +803,33 @@ model Enrollment {
 
   @@unique([studentId, offeringId])
   @@index([offeringId])
+}
+
+// PROMPT 19 D2: one dated meeting of a run. Overlaps for a trainer or a venue
+// are refused by exclusion constraints written by hand in migration 0012.
+model CourseSession {
+  id            String             @id @default(cuid())
+  // The course's institution, copied so the trainer constraint stays inside it.
+  institutionId String
+  institution   Institution        @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  offeringId    String
+  offering      CourseOffering     @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  trainerId     String
+  trainer       User               @relation("SessionTrainer", fields: [trainerId], references: [id])
+  facilityId    String?
+  facility      Facility?          @relation(fields: [facilityId], references: [id], onDelete: SetNull)
+  startsAt      DateTime
+  endsAt        DateTime
+  room          String?
+  link          String?
+  topic         String?
+  cancelledAt   DateTime?
+  createdAt     DateTime           @default(now())
+  attendance    AttendanceSession?
+
+  @@index([offeringId, startsAt])
+  @@index([trainerId, startsAt])
+  @@index([facilityId, startsAt])
 }
 
 model ScheduleSlot {
@@ -909,6 +939,9 @@ model AttendanceSession {
   offering   CourseOffering     @relation(fields: [offeringId], references: [id])
   date       DateTime
   topic      String?
+  // PROMPT 19 D2: set for a dated session's roll call; university roll calls leave it empty.
+  courseSessionId String?         @unique
+  courseSession   CourseSession?  @relation(fields: [courseSessionId], references: [id], onDelete: SetNull)
   records    AttendanceRecord[]
   createdAt  DateTime           @default(now())
 
@@ -3815,6 +3848,7 @@ model Facility {
   equipment    Equipment[]
   workOrders   MaintenanceWorkOrder[]
   reservations FacilityReservation[]
+  sessions     CourseSession[]
   incidents    SafetyIncident[]
 
   @@unique([institutionId, code])
