@@ -9,7 +9,10 @@ let prisma: typeof import('../../src/db.js')['prisma'];
 let baseUrl: string;
 let server: ReturnType<ReturnType<typeof import('../../src/app.js')['createApp']>['listen']>;
 type Actor = Record<string, string>;
-const w = {} as { center: Actor; scoped: Actor; university: Actor; foreign: Actor; trainerId: string };
+const w = {} as {
+  center: Actor; scoped: Actor; university: Actor; foreign: Actor; trainerId: string;
+  author: Actor; moderator: Actor; homeFacultyId: string; foreignFacultyId: string; otherCourseId: string; studentId: string;
+};
 
 const send = async (method: string, path: string, auth: Actor, body: unknown) => {
   const res = await fetch(`${baseUrl}/api/v1${path}`, {
@@ -52,7 +55,23 @@ beforeAll(async () => {
     university: (await member(university.id, Role.ADMIN)).auth,
     foreign: (await member(university.id, Role.ADMIN)).auth,
     trainerId: (await member(center.id, Role.TEACHER)).user.id,
+    studentId: (await member(center.id, Role.STUDENT)).user.id,
+    author: (await member(center.id, Role.TEACHER)).auth,
   });
+  const other = await prisma.faculty.create({ data: { name: 'أخرى', city: 'طرابلس', institutionId: center.id } });
+  const department = await prisma.department.create({ data: { name: 'قسم', facultyId: other.id } });
+  const foreignFaculty = await prisma.faculty.create({ data: { name: 'خارجية', city: 'طرابلس', institutionId: university.id } });
+  w.otherCourseId = (
+    await prisma.course.create({ data: { code: 'OF-1', name: 'مقرر', institutionId: center.id, departmentId: department.id } })
+  ).id;
+  w.homeFacultyId = faculty.id;
+  w.foreignFacultyId = foreignFaculty.id;
+  // Exam capabilities are explicit grants for an admin.
+  const moderator = await member(center.id, Role.ADMIN);
+  await prisma.userPermission.createMany({
+    data: (['EXAMS_AUTHOR', 'EXAMS_MODERATE'] as const).map((capability) => ({ userId: moderator.user.id, capability })),
+  });
+  w.moderator = moderator.auth;
 });
 afterAll(async () => {
   await new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
@@ -90,5 +109,40 @@ describe('provider courses and runs', () => {
     expect(updated.status).toBe(200);
     expect(updated.body.data).toMatchObject({ runStatus: 'OPEN', priceMillimes: null, deliveryMode: 'ONLINE' });
     expect(await prisma.auditLog.count({ where: { action: 'OFFERING_UPDATED' } })).toBe(1);
+  });
+
+  it('a faculty-scoped admin cannot open a run for another faculty', async () => {
+    const run = { courseId: w.otherCourseId, teacherId: w.trainerId, term: 'RUN-X' };
+    expect((await send('POST', '/offerings', w.scoped, run)).status).toBe(403);
+    expect((await send('POST', '/offerings', w.center, run)).status).toBe(201);
+  });
+
+  it('cancelled and closed runs take no new seats; open ones do', async () => {
+    const { id: offeringId } = await prisma.courseOffering.findFirstOrThrow({ where: { term: 'RUN-1' } });
+    const body = { studentId: w.studentId, offeringId };
+    const { claimSeat } = await import('../../src/lib/seats.js');
+    for (const runStatus of ['CANCELLED', 'CLOSED'] as const) {
+      await prisma.courseOffering.update({ where: { id: offeringId }, data: { runStatus } });
+      expect((await send('POST', '/enrollments', w.center, body)).status).toBe(409);
+      // The path invite codes take.
+      await expect(prisma.$transaction((tx) => claimSeat(tx, w.studentId, offeringId))).rejects.toThrow();
+    }
+    expect(await prisma.enrollment.count({ where: { offeringId } })).toBe(0);
+    await prisma.courseOffering.update({ where: { id: offeringId }, data: { runStatus: 'OPEN' } });
+    expect((await send('POST', '/enrollments', w.center, body)).status).toBe(201);
+  });
+
+  it('an exam cannot target a faculty outside the author\'s institution', async () => {
+    const template = (facultyId: string) => ({ facultyId, title: 'اختبار', questionIds: ['cku5r179b0002question000'] });
+    const foreign = await send('POST', '/exams/templates', w.moderator, template(w.foreignFacultyId));
+    expect(foreign.status).toBe(403);
+    expect(JSON.stringify(foreign.body)).toContain('لا تنتمي إلى مؤسستك');
+    // Control: own faculty passes the guard and fails later, on the unknown question.
+    const control = await send('POST', '/exams/templates', w.moderator, template(w.homeFacultyId));
+    expect(control.status).toBe(400);
+    // Own institution, but this trainer has no profile, so no home faculty.
+    const refused = await send('POST', '/exams/templates', w.author, template(w.homeFacultyId));
+    expect(refused.status).toBe(403);
+    expect(JSON.stringify(refused.body)).toContain('التي تنتمي إليها');
   });
 });

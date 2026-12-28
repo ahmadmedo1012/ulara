@@ -207,7 +207,7 @@ router.post(
        * never cross institutions through the teacher assignment. */
       const course = await prisma.course.findUnique({
         where: { id: data.courseId },
-        select: { institutionId: true, departmentId: true },
+        select: { institutionId: true, department: { select: { facultyId: true } } },
       });
       if (!course) throw AppError.notFound('المقرر المحدد غير موجود');
       if (req.user!.role !== Role.OWNER) {
@@ -219,7 +219,8 @@ router.post(
         if (course.institutionId !== callerInstitution) {
           throw AppError.forbidden('هذا المقرر ينتمي إلى مؤسسة أخرى');
         }
-        if (!course.departmentId && (await getGovernanceScope(req.user!.id))) {
+        const scopeFacultyId = await getGovernanceScope(req.user!.id);
+        if (scopeFacultyId && course.department?.facultyId !== scopeFacultyId) {
           throw AppError.forbidden('هذا المقرر خارج نطاق كليتك');
         }
       }

@@ -23,6 +23,12 @@ type Window = {
   registrationClosesAt?: Date | null;
 };
 
+/** A cancelled or closed run takes no new seats. No status (university terms) is open. */
+export function assertRunTakesSeats(runStatus: RunStatus | null | undefined): void {
+  if (runStatus === RunStatus.CANCELLED) throw AppError.conflict('أُلغيت هذه الدورة ولا تقبل التسجيل');
+  if (runStatus === RunStatus.CLOSED) throw AppError.conflict('أُغلق التسجيل في هذه الدورة');
+}
+
 /** Call with the values the row will hold after the write. */
 export function assertRunWindows(run: Window): void {
   if (run.startsAt && run.endsAt && run.endsAt < run.startsAt) {

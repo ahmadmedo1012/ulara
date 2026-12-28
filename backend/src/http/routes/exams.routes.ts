@@ -333,12 +333,16 @@ router.post('/exams/templates', requireCapability('EXAMS_AUTHOR'), validate(crea
             select: { facultyId: true },
           })
         : null;
-      // A trainer with no department has no home faculty, so none to target.
-      const noHomeFaculty = teacherProfile !== null && teacherProfile.departmentId === null;
-      if (
-        (noHomeFaculty || (homeDepartment && homeDepartment.facultyId !== body.facultyId)) &&
-        !caps.has('EXAMS_MODERATE')
-      ) {
+      // The target must be a faculty of the author's own institution, moderators included.
+      const target = await prisma.faculty.findUnique({
+        where: { id: body.facultyId },
+        select: { institutionId: true },
+      });
+      if (target?.institutionId !== authorInstitution) {
+        throw AppError.forbidden('هذه الكلّيّة لا تنتمي إلى مؤسستك');
+      }
+      // No profile or no department means no home faculty, so none to target.
+      if (homeDepartment?.facultyId !== body.facultyId && !caps.has('EXAMS_MODERATE')) {
         throw AppError.forbidden('لا يمكن استهداف كلّيّة غير الكلّيّة التي تنتمي إليها');
       }
     }

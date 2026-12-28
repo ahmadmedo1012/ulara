@@ -13,6 +13,7 @@ import {
   getGovernanceScope,
   loadGovernanceTarget,
 } from '../../lib/governance.js';
+import { assertRunTakesSeats } from '../../lib/offering-run.js';
 import { resolveCallerInstitutionScope, institutionContextRequiredError } from '../../lib/profile-scoping.js';
 import { idempotencyMiddleware } from '../middleware/idempotency.js';
 
@@ -398,6 +399,7 @@ router.post(
         // the seat instead of squatting on it forever.
         select: {
           capacity: true,
+          runStatus: true,
           _count: { select: { enrollments: { where: { status: 'active' } } } },
         },
       });
@@ -414,6 +416,7 @@ router.post(
       if (student.role !== Role.STUDENT) {
         throw AppError.badRequest('يمكن التسجيل في المقررات للطلاب فقط');
       }
+      assertRunTakesSeats(offering.runStatus);
       if (offering._count.enrollments >= offering.capacity) {
         throw AppError.conflict('اكتمل العدد في هذا المقرر');
       }
