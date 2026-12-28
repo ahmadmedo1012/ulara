@@ -192,4 +192,14 @@ describe('provider courses and runs', () => {
     expect((await enroll(teacherWithAdminMembership)).status).toBe(400);
     await expect(consumeInvite('D6CODE', teacherWithAdminMembership)).rejects.toThrow();
   });
+
+  it('tells the course form when a department may be left out', async () => {
+    const flag = async (auth: Actor) => {
+      const res = await fetch(`${baseUrl}/api/v1/admin/courses`, { headers: auth });
+      return ((await res.json()) as { meta: { departmentOptional: boolean } }).meta.departmentOptional;
+    };
+    expect(await flag(w.center)).toBe(true);
+    expect(await flag(w.scoped)).toBe(false);
+    expect(await flag(w.university)).toBe(false);
+  });
 });

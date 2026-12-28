@@ -8,8 +8,8 @@ import { validate } from '../validate.js';
 import { cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagination.js';
 import { AppError } from '../../lib/errors.js';
 import { resolveCallerInstitutionScope } from '../../lib/profile-scoping.js';
-import { allowsDepartmentlessCourses } from '../../lib/institution-capabilities.js';
 import { getGovernanceScope } from '../../lib/governance.js';
+import { mayOmitDepartment } from '../../lib/institution-capabilities.js';
 
 const router = Router();
 router.use(authMiddleware);
@@ -193,20 +193,6 @@ async function resolveCatalogueInstitution(req: {
   return institutionId;
 }
 
-/** A course with no department: provider kinds only, and no faculty-scoped admin. */
-async function assertMayOmitDepartment(actorId: string, institutionId: string): Promise<void> {
-  const institution = await prisma.institution.findUnique({
-    where: { id: institutionId },
-    select: { kind: { select: { code: true } } },
-  });
-  if (!allowsDepartmentlessCourses(institution?.kind?.code)) {
-    throw AppError.badRequest('القسم الأكاديمي مطلوب لمقررات هذه المؤسسة');
-  }
-  if (await getGovernanceScope(actorId)) {
-    throw AppError.forbidden('هذا المقرر خارج نطاق كليتك');
-  }
-}
-
 /**
  * r178 — the department→faculty→institution chain guard for course
  * writes: the department must exist and its faculty must belong to the
@@ -248,7 +234,10 @@ router.post('/', requireRole(Role.ADMIN, Role.OWNER), validate(createCourseSchem
     if (body.departmentId) {
       await assertDepartmentInInstitution(body.departmentId, institutionId);
     } else {
-      await assertMayOmitDepartment(req.user!.id, institutionId);
+      if (!(await mayOmitDepartment(req.user!.id, institutionId))) {
+        if (await getGovernanceScope(req.user!.id)) throw AppError.forbidden('هذا المقرر خارج نطاق كليتك');
+        throw AppError.badRequest('القسم الأكاديمي مطلوب لمقررات هذه المؤسسة');
+      }
     }
     const { institutionId: _ownerExplicit, ...courseData } = body;
     const created = await prisma.$transaction(async (tx) => {

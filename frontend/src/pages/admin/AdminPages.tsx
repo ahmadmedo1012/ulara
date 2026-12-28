@@ -1647,15 +1647,17 @@ export function AdminCoursesPage() {
    * success. Per-call onSuccess composes with the hook-level cache
    * invalidations (React Query v5 runs both). */
   const submit = () => {
+    // No department is omitted, never sent as ''.
+    const payload = { ...form, departmentId: form.departmentId || undefined };
     if (formMode === 'edit' && editing) {
-      updateCourse.mutate(form as Partial<CourseFormInput>, {
+      updateCourse.mutate(payload as Partial<CourseFormInput>, {
         onSuccess: () => {
           toast.success(`حُفظت تعديلات «${form.name}».`, { title: 'تمّ الحفظ' });
           closeForm();
         },
       });
     } else {
-      createCourse.mutate(form, {
+      createCourse.mutate(payload, {
         onSuccess: () => {
           toast.success(`أُضيف مقرّر «${form.name}» إلى السجلّ.`, { title: 'تمّت الإضافة' });
           closeForm();
@@ -1703,6 +1705,8 @@ export function AdminCoursesPage() {
     facultyId: facultyId || undefined,
   });
   const hasFilters = debouncedQ !== '' || facultyId !== '';
+  // A course that already has a department keeps one: the API cannot clear it.
+  const departmentOptional = coursesQ.data?.meta.departmentOptional === true && !editing?.departmentId;
   const clearFilters = () => {
     setQ('');
     setDebouncedQ('');
@@ -1982,7 +1986,7 @@ export function AdminCoursesPage() {
               onChange={(e) => setForm({ ...form, departmentId: e.target.value })}
               disabled={facQ.isPending}
             >
-              <option value="">اختر القسم…</option>
+              <option value="">{departmentOptional ? 'بلا قسم' : 'اختر القسم…'}</option>
               {facQ.data?.flatMap((f) =>
                 f.departments.map((d) => (
                   <option key={d.id} value={d.id}>{f.name} · {d.name}</option>
@@ -2015,7 +2019,7 @@ export function AdminCoursesPage() {
             type="button"
             className="btn primary"
             onClick={submit}
-            disabled={!form.code || !form.name || !form.departmentId ||
+            disabled={!form.code || !form.name || (!departmentOptional && !form.departmentId) ||
               !(form.credits >= 1) || form.credits > 10 || !Number.isInteger(Number(form.credits)) ||
               createCourse.isPending || updateCourse.isPending}
           >

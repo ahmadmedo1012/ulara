@@ -13,6 +13,7 @@ import {
 import { cursorPaginationSchema, buildMeta, pageWindow, pageResult } from '../../lib/pagination.js';
 import { AppError } from '../../lib/errors.js';
 import { isSanctionedMediaUrl } from '../../lib/sanctioned-url.js';
+import { mayOmitDepartment } from '../../lib/institution-capabilities.js';
 import { resolveCallerInstitutionScope, institutionContextRequiredError } from '../../lib/profile-scoping.js';
 
 const router = Router();
@@ -1443,7 +1444,12 @@ router.get(
         };
       });
 
-    res.json({ data, meta: paged.meta });
+      // Lets the course form offer «no department» exactly when create accepts it.
+      const departmentOptional = adminInstitution
+        ? await mayOmitDepartment(req.user!.id, adminInstitution)
+        : false;
+
+    res.json({ data, meta: { ...paged.meta, departmentOptional } });
   } catch (e) { next(e); }
 });
 

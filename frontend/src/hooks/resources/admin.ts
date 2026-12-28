@@ -98,6 +98,8 @@ interface AdminCoursesMeta {
   limit: number;
   total: number;
   totalPages: number;
+  /** The caller may create a course with no academic department (training providers). */
+  departmentOptional?: boolean;
 }
 /**
  * 5-B4 (audit 5-A8 P2-1 — the silent 20-row cap): /admin/courses is
@@ -164,7 +166,7 @@ export interface CourseFormInput {
   credits: number;
   iconEmoji?: string;
   themeColor?: string;
-  departmentId: string;
+  departmentId?: string;
 }
 function invalidateCourses(qc: ReturnType<typeof useQueryClient>) {
   qc.invalidateQueries({ queryKey: ['admin', 'courses'] });

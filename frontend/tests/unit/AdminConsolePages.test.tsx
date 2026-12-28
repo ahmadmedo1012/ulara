@@ -593,6 +593,30 @@ describe('AdminCoursesPage — CRUD wiring (r153i)', () => {
     expect(postMock.mock.calls.some((c) => c[0] === '/admin/courses')).toBe(false);
   });
 
+  it('lets a training provider create a course with no department, and only then', async () => {
+    for (const departmentOptional of [false, true]) {
+      postMock.mockClear();
+      installApi({
+        courses: () => ({ data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 1, departmentOptional } }),
+      });
+      const view = renderPage(<AdminCoursesPage />);
+      fireEvent.click(await screen.findByRole('button', { name: 'إضافة مقرّر جديد' }));
+      fireEvent.change(screen.getByLabelText('كود المقرّر'), { target: { value: 'PR1' } });
+      fireEvent.change(screen.getByLabelText('اسم المقرّر'), { target: { value: 'دورة محاسبة' } });
+      const submit = screen.getByRole('button', { name: 'إضافة المقرّر' });
+      if (!departmentOptional) {
+        await waitFor(() => expect(coursesCalls().length).toBeGreaterThan(0));
+        expect(submit).toBeDisabled();
+      } else {
+        await waitFor(() => expect(submit).toBeEnabled());
+        fireEvent.click(submit);
+        await waitFor(() => expect(postMock).toHaveBeenCalled());
+        expect(postMock.mock.calls[0]?.[1]).toMatchObject({ code: 'PR1', departmentId: undefined });
+      }
+      view.unmount();
+    }
+  });
+
   it('edits via PATCH /courses/:id after the department is re-picked by id', async () => {
     installApi();
     renderPage(<AdminCoursesPage />);
