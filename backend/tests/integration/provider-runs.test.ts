@@ -145,4 +145,14 @@ describe('provider courses and runs', () => {
     expect(refused.status).toBe(403);
     expect(JSON.stringify(refused.body)).toContain('التي تنتمي إليها');
   });
+
+  it('a moderator cannot clone or approve another institution\'s template', async () => {
+    const theirs = await prisma.examTemplate.create({
+      data: { facultyId: w.foreignFacultyId, title: 'خارجي', authorId: w.trainerId, status: 'PENDING_REVIEW' },
+    });
+    const path = `/exams/templates/${theirs.id}`;
+    expect((await send('POST', `${path}/clone`, w.moderator, {})).status).toBe(404);
+    expect((await send('POST', `${path}/moderate`, w.moderator, { approve: true })).status).toBe(404);
+    expect((await prisma.examTemplate.findUniqueOrThrow({ where: { id: theirs.id } })).status).toBe('PENDING_REVIEW');
+  });
 });

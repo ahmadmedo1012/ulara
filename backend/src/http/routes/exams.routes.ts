@@ -544,6 +544,33 @@ router.get('/exams/templates/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+/** Outside OWNER, a template aimed at another institution does not exist. */
+async function assertTemplateInCallerInstitution(
+  template: { offeringId: string | null; facultyId: string | null },
+  user: { id: string; role: Role; institutionId: string | null },
+): Promise<void> {
+  if (user.role === Role.OWNER || (!template.offeringId && !template.facultyId)) return;
+  const institutionId = await resolveCallerInstitutionScope(user.id, user.institutionId);
+  if (!institutionId) throw institutionContextRequiredError();
+  const [offering, faculty] = await Promise.all([
+    template.offeringId
+      ? prisma.courseOffering.findUnique({
+          where: { id: template.offeringId },
+          select: { course: { select: { institutionId: true } } },
+        })
+      : null,
+    template.facultyId
+      ? prisma.faculty.findUnique({ where: { id: template.facultyId }, select: { institutionId: true } })
+      : null,
+  ]);
+  if (
+    (template.offeringId && offering?.course.institutionId !== institutionId) ||
+    (template.facultyId && faculty?.institutionId !== institutionId)
+  ) {
+    throw AppError.notFound('قالب الاختبار غير موجود');
+  }
+}
+
 /** Quality moderation: approve/reject template */
 router.post(
   '/exams/templates/:id/moderate',
@@ -552,6 +579,12 @@ router.post(
   async (req, res, next) => {
     try {
       const status = req.body.approve ? 'APPROVED' : 'REJECTED';
+      const existing = await prisma.examTemplate.findUnique({
+        where: { id: req.params.id },
+        select: { offeringId: true, facultyId: true },
+      });
+      if (!existing) throw AppError.notFound('قالب الاختبار غير موجود');
+      await assertTemplateInCallerInstitution(existing, req.user!);
       const updated = await prisma.examTemplate.update({
         where: { id: req.params.id },
         data: {
@@ -743,6 +776,7 @@ router.post('/exams/templates/:id/clone', requireCapability('EXAMS_AUTHOR'), asy
     ) {
       throw AppError.forbidden('لا يمكنك استنساخ قالب لا تملك صلاحية الاطلاع عليه');
     }
+    await assertTemplateInCallerInstitution(template, req.user!);
 
     const clone = await prisma.examTemplate.create({
       data: {
