@@ -203,6 +203,14 @@ export function accessiblePaperWhere(
 }
 
 /**
+ * A course belongs to the institution through department → faculty. A course
+ * with no department (training provider) is matched on its own institution.
+ */
+const courseInInstitution = (institutionId: string): Prisma.CourseWhereInput => ({
+  OR: [{ department: { faculty: { institutionId } } }, { departmentId: null, institutionId }],
+});
+
+/**
  * The institution-aware grant predicate for serving a material file
  * (r179b). Material keeps the ownership chain (NO denormalized
  * institutionId column — frozen schema): Material → offering →
@@ -226,7 +234,7 @@ export function accessibleMaterialWhere(
   return {
     url: { endsWith: `/${filename}` },
     offering: {
-      course: { department: { faculty: { institutionId: callerInstitutionId } } },
+      course: courseInInstitution(callerInstitutionId),
       ...(isPaperOversightRole(role)
         ? {} // ADMIN/QUALITY: same-institution oversight, no per-row grant.
         : {
@@ -263,11 +271,13 @@ export async function assertOfferingInstitutionForUpload(
   const offering = await prisma.courseOffering.findUnique({
     where: { id: offeringId },
     select: {
-      course: { select: { department: { select: { faculty: { select: { institutionId: true } } } } } },
+      course: {
+        select: { institutionId: true, department: { select: { faculty: { select: { institutionId: true } } } } },
+      },
     },
   });
   if (!offering) throw AppError.notFound('المقرر المطلوب غير موجود');
-  if (offering.course.department.faculty.institutionId !== callerInstitutionId) {
+  if ((offering.course.department?.faculty.institutionId ?? offering.course.institutionId) !== callerInstitutionId) {
     throw AppError.forbidden('لا تملك صلاحية الوصول إلى هذا المقرر');
   }
 }

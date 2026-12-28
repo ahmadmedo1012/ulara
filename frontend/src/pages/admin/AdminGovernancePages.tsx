@@ -552,8 +552,8 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
           <FactRow label="الدرجة العلمية" value={DEGREE_LABEL[data.teacher.degreeLevel] ?? data.teacher.degreeLevel} />
           <FactRow label="الرتبة الأكاديمية" value={RANK_LABEL[data.teacher.rank] ?? data.teacher.rank} />
           <FactRow label="سنوات الخبرة" value={`${data.teacher.yearsExperience} سنة`} />
-          <FactRow label="القسم" value={data.teacher.department} />
-          <FactRow label="الكلّيّة" value={data.teacher.faculty} />
+          <FactRow label="القسم" value={data.teacher.department ?? '—'} />
+          <FactRow label="الكلّيّة" value={data.teacher.faculty ?? '—'} />
         </div>
         {data.teacher.subjectKeywords.length > 0 && (
           <div className="gov-keywords">
@@ -677,8 +677,8 @@ function PositionAssignmentCard({
 }: {
   teacher: {
     id: string;
-    facultyId: string;
-    departmentId: string;
+    facultyId: string | null;
+    departmentId: string | null;
     position: 'DEAN' | 'ASSOCIATE_DEAN' | 'DEPARTMENT_HEAD' | null;
     positionFacultyId: string | null;
     positionDepartmentId: string | null;
@@ -694,8 +694,8 @@ function PositionAssignmentCard({
   // resetting on it clobbered selects the admin had already changed
   // toward the next save (audit 15-e P1-5).
   const [position, setPosition] = useState<'NONE' | 'DEAN' | 'ASSOCIATE_DEAN' | 'DEPARTMENT_HEAD'>(teacher.position ?? 'NONE');
-  const [facultyId, setFacultyId] = useState<string>(teacher.positionFacultyId ?? teacher.facultyId);
-  const [departmentId, setDepartmentId] = useState<string>(teacher.positionDepartmentId ?? teacher.departmentId);
+  const [facultyId, setFacultyId] = useState<string>(teacher.positionFacultyId ?? teacher.facultyId ?? '');
+  const [departmentId, setDepartmentId] = useState<string>(teacher.positionDepartmentId ?? teacher.departmentId ?? '');
 
   const facultyOptions = facs.data ?? [];
   const departmentsForFaculty = facultyOptions.find((f) => f.id === facultyId)?.departments ?? [];
@@ -747,6 +747,7 @@ function PositionAssignmentCard({
               value={facultyId}
               onChange={(e) => setFacultyId(e.target.value)}
             >
+              {!facultyId && <option value="">— اختر —</option>}
               {facultyOptions.map((f) => (
                 <option key={f.id} value={f.id}>{f.name}</option>
               ))}
@@ -766,6 +767,7 @@ function PositionAssignmentCard({
                   if (first) setDepartmentId(first.id);
                 }}
               >
+                {!facultyId && <option value="">— اختر —</option>}
                 {facultyOptions.map((f) => (
                   <option key={f.id} value={f.id}>{f.name}</option>
                 ))}
@@ -777,6 +779,7 @@ function PositionAssignmentCard({
                 value={departmentId}
                 onChange={(e) => setDepartmentId(e.target.value)}
               >
+                {!departmentId && <option value="">— اختر —</option>}
                 {departmentsForFaculty.map((d) => (
                   <option key={d.id} value={d.id}>{d.name}</option>
                 ))}
@@ -791,7 +794,9 @@ function PositionAssignmentCard({
           type="button"
           className="btn primary"
           onClick={onSave}
-          disabled={assign.isPending || !dirty}
+          disabled={assign.isPending || !dirty
+            || ((position === 'DEAN' || position === 'ASSOCIATE_DEAN') && !facultyId)
+            || (position === 'DEPARTMENT_HEAD' && !departmentId)}
         >
           {assign.isPending ? 'جارٍ الحفظ…'
             : position === 'NONE' ? 'إلغاء التعيين'

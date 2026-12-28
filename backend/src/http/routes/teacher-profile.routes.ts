@@ -44,12 +44,15 @@ router.get(
           where: { id: userId },
           select: { firstName: true, lastName: true, email: true, avatarColor: true, avatarInitials: true },
         }),
-        prisma.department.findUnique({
-          where: { id: profile.departmentId },
-          include: { faculty: { select: { name: true } } },
-        }),
+        profile.departmentId
+          ? prisma.department.findUnique({
+              where: { id: profile.departmentId },
+              include: { faculty: { select: { name: true } } },
+            })
+          : null,
       ]);
-      if (!profileUser || !profileDepartment) {
+      // A training provider's trainer has no department; that is not a missing file.
+      if (!profileUser || (profile.departmentId && !profileDepartment)) {
         throw AppError.notFound('لا يوجد ملف أكاديمي للأستاذ لهذا المستخدم');
       }
 
@@ -89,8 +92,8 @@ router.get(
         websiteUrl: profile.websiteUrl,
         subjectKeywords: profile.subjectKeywords,
         verifiedAt: profile.verifiedAt,
-        department: profileDepartment.name,
-        faculty: profileDepartment.faculty.name,
+        department: profileDepartment?.name ?? null,
+        faculty: profileDepartment?.faculty.name ?? null,
         courses: offerings.map((o) => ({
           offeringId: o.id,
           code: o.course.code,

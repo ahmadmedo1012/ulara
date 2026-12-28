@@ -387,7 +387,7 @@ router.get('/:id', async (req, res, next) => {
       assertWithinScope(scopeFacultyId, {
         role: user.role,
         studentFacultyId: studentProfile?.facultyId ?? null,
-        teacherFacultyId: teacherProfile?.department.facultyId ?? null,
+        teacherFacultyId: teacherProfile?.department?.facultyId ?? null,
       });
     }
 

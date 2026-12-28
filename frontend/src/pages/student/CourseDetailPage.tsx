@@ -446,7 +446,7 @@ export default function CourseDetailPage() {
             {countAr(data.course.credits, ['ساعة معتمدة واحدة', 'ساعتان معتمدتان', 'ساعات معتمدة', 'ساعة معتمدة'])} · <span style={{ whiteSpace: 'nowrap' }}>الفصل <bdi>{data.term}</bdi></span>
           </>
         }
-        meta={<><Badge><bdi className="font-mono">{data.course.code}</bdi></Badge> · {data.course.department.name}</>}
+        meta={<><Badge><bdi className="font-mono">{data.course.code}</bdi></Badge>{data.course.department && <> · {data.course.department.name}</>}</>}
       />
       </div>
 

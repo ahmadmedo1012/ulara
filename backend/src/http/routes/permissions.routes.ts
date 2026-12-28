@@ -475,7 +475,7 @@ router.post(
       assertWithinScope(actorScopeFacultyId, {
         role: target.role,
         studentFacultyId: studentProfile?.facultyId ?? null,
-        teacherFacultyId: teacherProfile?.department.facultyId ?? null,
+        teacherFacultyId: teacherProfile?.department?.facultyId ?? null,
       });
 
       // ── Profile provisioning for TEACHER promotions ────────────

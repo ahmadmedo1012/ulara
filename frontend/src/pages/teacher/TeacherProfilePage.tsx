@@ -291,10 +291,18 @@ export default function TeacherProfilePage() {
             <div className="teacher-meta">
               <Badge color="brand">{RANK_LABEL[profile.rank] ?? profile.rank}</Badge>
               <span>{profile.specialty}</span>
-              <span>·</span>
-              <span>{profile.department}</span>
-              <span>·</span>
-              <span>{profile.faculty}</span>
+              {profile.department && (
+                <>
+                  <span>·</span>
+                  <span>{profile.department}</span>
+                </>
+              )}
+              {profile.faculty && (
+                <>
+                  <span>·</span>
+                  <span>{profile.faculty}</span>
+                </>
+              )}
             </div>
             <div className="teacher-contact font-mono text-xxs">
               {/* email is a Latin run inside an RTL line — isolate it so

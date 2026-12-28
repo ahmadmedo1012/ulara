@@ -336,7 +336,7 @@ router.get('/announcements/feed', async (req, res, next) => {
     const teacherProfile = role === Role.TEACHER
       ? await resolveTeacherProfile(userId, institutionId)
       : null;
-    const teacherDepartment = teacherProfile
+    const teacherDepartment = teacherProfile?.departmentId
       ? await prisma.department.findUnique({
           where: { id: teacherProfile.departmentId },
           select: { facultyId: true },
@@ -450,7 +450,7 @@ router.post(
           // VERIFIED institution context; taught offerings are scoped
           // through the course→institution chain.
           const tp = await resolveTeacherProfile(uid, authorInstitutionId!);
-          const tpDepartment = tp
+          const tpDepartment = tp?.departmentId
             ? await prisma.department.findUnique({
                 where: { id: tp.departmentId },
                 select: { facultyId: true },
@@ -462,7 +462,7 @@ router.post(
           });
           permitted = {
             faculty: tpDepartment?.facultyId ? [tpDepartment.facultyId] : [],
-            department: tp ? [tp.departmentId] : [],
+            department: tp?.departmentId ? [tp.departmentId] : [],
             offering: own.map((o) => o.id),
           };
         } else {

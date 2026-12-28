@@ -311,7 +311,7 @@ export async function loadGovernanceTarget(
     role: user.role,
     isActive: user.isActive,
     studentFacultyId: user.studentProfiles[0]?.facultyId ?? null,
-    teacherFacultyId: user.teacherProfiles[0]?.department.facultyId ?? null,
+    teacherFacultyId: user.teacherProfiles[0]?.department?.facultyId ?? null,
   };
 }
 

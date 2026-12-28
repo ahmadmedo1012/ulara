@@ -377,7 +377,7 @@ router.post(
       });
       if (
         offering &&
-        !isOfferingWithinScope(scopeFacultyId, offering.course.department.facultyId)
+        !isOfferingWithinScope(scopeFacultyId, offering.course.department?.facultyId ?? null)
       ) {
         throw AppError.forbidden('هذا المقرر خارج نطاق الكلّيّة التي تديرها');
       }
@@ -511,7 +511,7 @@ router.delete('/:id', requireRole(Role.ADMIN, Role.OWNER), async (req, res, next
           assertWithinScope(scopeFacultyId, {
             role: enrollment.student.role,
             studentFacultyId: enrollment.student.studentProfiles[0]?.facultyId ?? null,
-            teacherFacultyId: enrollment.student.teacherProfiles[0]?.department.facultyId ?? null,
+            teacherFacultyId: enrollment.student.teacherProfiles[0]?.department?.facultyId ?? null,
           });
         }
       }

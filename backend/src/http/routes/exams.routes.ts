@@ -327,7 +327,7 @@ router.post('/exams/templates', requireCapability('EXAMS_AUTHOR'), validate(crea
         resolveTeacherProfile(req.user!.id, authorInstitution),
         getEffectiveCapabilities(req.user!.id, req.user!.role, req.user!.institutionId),
       ]);
-      const homeDepartment = teacherProfile
+      const homeDepartment = teacherProfile?.departmentId
         ? await prisma.department.findUnique({
             where: { id: teacherProfile.departmentId },
             select: { facultyId: true },

@@ -360,7 +360,7 @@ describe('GET /files/materials/:filename wiring (gated material serving)', () =>
     // r179b chain comparison (offering → course → department → faculty
     // → institution) rides INSIDE the same predicate.
     expect(filesRouteSource).toMatch(
-      /url: \{ endsWith: `\/\$\{filename\}` \},\s*offering: \{\s*course: \{ department: \{ faculty: \{ institutionId: callerInstitutionId \} \} \},/,
+      /url: \{ endsWith: `\/\$\{filename\}` \},\s*offering: \{\s*course: courseInInstitution\(callerInstitutionId\),/,
     );
     expect(filesRouteSource).toMatch(
       /OR: \[\s*\{ teacherId: userId \},\s*\{ enrollments: \{ some: \{ studentId: userId, status: 'active' \} \} \},\s*\],/,

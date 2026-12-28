@@ -302,7 +302,7 @@ describe('GET /api/v1/files/materials/:filename — same serving, Material-gated
         offering: {
           // r179b: the ownership chain offering → course → department →
           // faculty → institution, compared against the caller context.
-          course: { department: { faculty: { institutionId: INST_A } } },
+          course: { OR: [{ department: { faculty: { institutionId: INST_A } } }, { departmentId: null, institutionId: INST_A }] },
           OR: [
             { teacherId: 'student-1' },
             { enrollments: { some: { studentId: 'student-1', status: 'active' } } },

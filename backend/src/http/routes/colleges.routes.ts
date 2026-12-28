@@ -409,21 +409,21 @@ router.get('/colleges/leaderboard', optionalAuthMiddleware, async (req, res, nex
     );
     const teachersByFaculty = rollupCounts(
       new Map(teacherGroups.map((g) => [g.departmentId, g._count._all] as const)),
-      (departmentId) => deptToFaculty.get(departmentId),
+      (departmentId) => (departmentId ? deptToFaculty.get(departmentId) : undefined),
     );
     const papersByFaculty = rollupCounts(
       new Map(paperGroups.map((g) => [g.offeringId, g._count._all] as const)),
       (offeringId) => {
         if (offeringId === null) return undefined;
         const departmentId = offeringToDept.get(offeringId);
-        return departmentId === undefined ? undefined : deptToFaculty.get(departmentId);
+        return departmentId ? deptToFaculty.get(departmentId) : undefined;
       },
     );
     const attemptsByFaculty = rollupCounts(
       new Map(attemptGroups.map((g) => [g.templateId, g._count._all] as const)),
       (templateId) => {
         const departmentId = templateToDept.get(templateId);
-        return departmentId === undefined ? undefined : deptToFaculty.get(departmentId);
+        return departmentId ? deptToFaculty.get(departmentId) : undefined;
       },
     );
     const labsByFaculty = rollupCounts(

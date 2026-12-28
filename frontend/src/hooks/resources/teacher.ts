@@ -475,8 +475,8 @@ interface TeacherFullProfile {
   websiteUrl: string | null;
   subjectKeywords: string[];
   verifiedAt: string | null;
-  department: string;
-  faculty: string;
+  department: string | null;
+  faculty: string | null;
   courses: Array<{
     offeringId: string;
     code: string;

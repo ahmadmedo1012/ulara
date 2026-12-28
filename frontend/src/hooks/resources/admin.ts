@@ -459,10 +459,10 @@ interface TeacherSuggestionResponse {
     yearsExperience: number;
     certifications: Array<{ title: string; issuer: string; year: number }>;
     subjectKeywords: string[];
-    department: string;
-    departmentId: string;
-    faculty: string;
-    facultyId: string;
+    department: string | null;
+    departmentId: string | null;
+    faculty: string | null;
+    facultyId: string | null;
     verified: boolean;
     position: 'DEAN' | 'ASSOCIATE_DEAN' | 'DEPARTMENT_HEAD' | null;
     positionFacultyId: string | null;

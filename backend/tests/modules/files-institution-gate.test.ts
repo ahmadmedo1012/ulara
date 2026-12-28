@@ -120,7 +120,7 @@ describe('accessibleMaterialWhere (materials grant predicate, chain-bound)', () 
     expect(accessibleMaterialWhere(FILE, Role.STUDENT, 'stu-1', 'inst-a')).toEqual({
       url: { endsWith: `/${FILE}` },
       offering: {
-        course: { department: { faculty: { institutionId: 'inst-a' } } },
+        course: { OR: [{ department: { faculty: { institutionId: 'inst-a' } } }, { departmentId: null, institutionId: 'inst-a' }] },
         OR: [
           { teacherId: 'stu-1' },
           { enrollments: { some: { studentId: 'stu-1', status: 'active' } } },
@@ -132,7 +132,7 @@ describe('accessibleMaterialWhere (materials grant predicate, chain-bound)', () 
   it('TEACHER: the same chain + grant shape (the teacherId branch is the teacher rule)', () => {
     const where = accessibleMaterialWhere(FILE, Role.TEACHER, 'tea-1', 'inst-a');
     expect(where.offering).toEqual({
-      course: { department: { faculty: { institutionId: 'inst-a' } } },
+      course: { OR: [{ department: { faculty: { institutionId: 'inst-a' } } }, { departmentId: null, institutionId: 'inst-a' }] },
       OR: [
         { teacherId: 'tea-1' },
         { enrollments: { some: { studentId: 'tea-1', status: 'active' } } },
@@ -145,7 +145,7 @@ describe('accessibleMaterialWhere (materials grant predicate, chain-bound)', () 
       expect(accessibleMaterialWhere(FILE, role, 'adm-1', 'inst-a')).toEqual({
         url: { endsWith: `/${FILE}` },
         offering: {
-          course: { department: { faculty: { institutionId: 'inst-a' } } },
+          course: { OR: [{ department: { faculty: { institutionId: 'inst-a' } } }, { departmentId: null, institutionId: 'inst-a' }] },
         },
       });
     }
@@ -155,7 +155,7 @@ describe('accessibleMaterialWhere (materials grant predicate, chain-bound)', () 
     // Material carries NO denormalized institutionId (frozen schema) —
     // the pin keeps the chain walk from drifting into a wrong hop.
     const where = accessibleMaterialWhere(FILE, Role.STUDENT, 'stu-1', 'inst-x');
-    expect(where.offering).toHaveProperty('course.department.faculty.institutionId', 'inst-x');
+    expect(where.offering).toHaveProperty('course.OR.0.department.faculty.institutionId', 'inst-x');
   });
 });
 

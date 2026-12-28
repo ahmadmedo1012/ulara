@@ -356,7 +356,7 @@ interface OfferingFull {
     themeColor?: string | null;
     description?: string | null;
     credits: number;
-    department: { id: string; name: string; faculty: { id: string; name: string } };
+    department: { id: string; name: string; faculty: { id: string; name: string } } | null;
   };
   teacher: { id: string; firstName: string; lastName: string; avatarInitials?: string | null; avatarColor?: string | null };
   schedule: Array<{ id: string; dayOfWeek: number; startTime: string; endTime: string; room?: string | null }>;

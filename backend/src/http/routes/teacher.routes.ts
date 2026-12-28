@@ -733,10 +733,12 @@ async function assertTeacherWithinGovernanceScope(teacherId: string, actorId: st
   if (scopeFacultyId === null) return;
   const target = await resolveTeacherProfile(teacherId, actorInstitutionId);
   if (!target) throw AppError.notFound('الملف الأكاديمي للأستاذ غير موجود');
-  const department = await prisma.department.findUnique({
-    where: { id: target.departmentId },
-    select: { facultyId: true },
-  });
+  const department = target.departmentId
+    ? await prisma.department.findUnique({
+        where: { id: target.departmentId },
+        select: { facultyId: true },
+      })
+    : null;
   assertWithinScope(scopeFacultyId, {
     role: Role.TEACHER,
     studentFacultyId: null,
@@ -760,27 +762,36 @@ router.get(
           where: { id: teacherId },
           select: { firstName: true, lastName: true, email: true },
         }),
-        prisma.department.findUnique({
-          where: { id: profile.departmentId },
-          include: { faculty: true },
-        }),
+        profile.departmentId
+          ? prisma.department.findUnique({
+              where: { id: profile.departmentId },
+              include: { faculty: true },
+            })
+          : null,
       ]);
-      if (!profileUser || !profileDepartment) {
+      if (!profileUser || (profile.departmentId && !profileDepartment)) {
         throw AppError.notFound('الملف الأكاديمي للأستاذ غير موجود');
       }
 
-      // Get all courses, prefer same department first then same faculty
-      const sameDeptCourses = await prisma.course.findMany({
-        where: { departmentId: profile.departmentId },
-        include: { department: { include: { faculty: true } } },
-      });
-      const sameFacultyCourses = await prisma.course.findMany({
-        where: {
-          department: { facultyId: profileDepartment.facultyId },
-          NOT: { departmentId: profile.departmentId },
-        },
-        include: { department: { include: { faculty: true } } },
-      });
+      // Get all courses, prefer same department first then same faculty.
+      // With no department there is nothing to match: `departmentId: null`
+      // would select every department-less course in every institution.
+      const sameDeptCourses = profileDepartment
+        ? await prisma.course.findMany({
+            where: { institutionId, departmentId: profileDepartment.id },
+            include: { department: { include: { faculty: true } } },
+          })
+        : [];
+      const sameFacultyCourses = profileDepartment
+        ? await prisma.course.findMany({
+            where: {
+              institutionId,
+              department: { facultyId: profileDepartment.facultyId },
+              NOT: { departmentId: profileDepartment.id },
+            },
+            include: { department: { include: { faculty: true } } },
+          })
+        : [];
 
       const keywords = [profile.specialty.toLowerCase(), ...profile.subjectKeywords.map((k) => k.toLowerCase())];
 
@@ -828,10 +839,10 @@ router.get(
             yearsExperience: profile.yearsExperience,
             certifications: profile.certifications ?? [],
             subjectKeywords: profile.subjectKeywords,
-            department: profileDepartment.name,
+            department: profileDepartment?.name ?? null,
             departmentId: profile.departmentId,
-            faculty: profileDepartment.faculty.name,
-            facultyId: profileDepartment.facultyId,
+            faculty: profileDepartment?.faculty.name ?? null,
+            facultyId: profileDepartment?.facultyId ?? null,
             verified: !!profile.verifiedAt,
             position: profile.position,
             positionFacultyId: profile.positionFacultyId,
@@ -841,7 +852,7 @@ router.get(
           eligibilityNote: degreeEligibility[profile.degreeLevel],
           suggestedCourses: ranked.map((r) => ({
             id: r.c.id, code: r.c.code, name: r.c.name, iconEmoji: r.c.iconEmoji,
-            departmentName: r.c.department.name, facultyName: r.c.department.faculty.name,
+            departmentName: r.c.department?.name ?? null, facultyName: r.c.department?.faculty.name ?? null,
             matchScore: r.scoreVal, reason: r.reason,
           })),
         },

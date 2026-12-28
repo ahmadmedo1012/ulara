@@ -582,8 +582,8 @@ model TeacherProfile {
   membership           Membership        @relation(fields: [membershipId], references: [id], onDelete: Cascade)
   specialty            String
   rank                 AcademicRank      @default(LECTURER)
-  departmentId         String
-  department           Department        @relation("TeacherHomeDepartment", fields: [departmentId], references: [id])
+  departmentId         String?
+  department           Department?       @relation("TeacherHomeDepartment", fields: [departmentId], references: [id], onDelete: Restrict)
   bio                  String?
   // Onboarding / suitability detection
   degreeLevel          DegreeLevel       @default(MASTERS)
@@ -704,8 +704,8 @@ model Course {
   // invariant) so course codes stay unique per institution.
   institutionId String
   institution   Institution        @relation(fields: [institutionId], references: [id])
-  departmentId  String
-  department    Department         @relation(fields: [departmentId], references: [id])
+  departmentId  String?
+  department    Department?        @relation(fields: [departmentId], references: [id], onDelete: Restrict)
   // r352 hardening §5 — additive organizational ownership: technical
   // programs define courses through their REAL org units without
   // fabricating faculties/departments. Nullable: the legacy Department
@@ -726,6 +726,26 @@ model Course {
   @@index([orgUnitId])
 }
 
+enum DeliveryMode {
+  IN_PERSON
+  ONLINE
+  HYBRID
+}
+
+/// Private by default; public listing is an explicit publish step (D10).
+enum RunVisibility {
+  PRIVATE
+  UNLISTED
+  PUBLIC
+}
+
+enum RunStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  CANCELLED
+}
+
 model CourseOffering {
   id        String   @id @default(cuid())
   courseId  String
@@ -736,6 +756,18 @@ model CourseOffering {
   room      String?
   capacity  Int      @default(40)
   createdAt DateTime @default(now())
+
+  // PROMPT 19 D1: a dated run of a course. All optional or defaulted: an
+  // academic term offering leaves them empty and behaves as before.
+  startsAt             DateTime?
+  endsAt               DateTime?
+  registrationOpensAt  DateTime?
+  registrationClosesAt DateTime?
+  deliveryMode         DeliveryMode?
+  visibility           RunVisibility @default(PRIVATE)
+  runStatus            RunStatus?
+  // Thousandths of a Libyan dinar (1 LYD = 1000), never a float.
+  priceMillimes        Int?
 
   enrollments    Enrollment[]
   schedule       ScheduleSlot[]
