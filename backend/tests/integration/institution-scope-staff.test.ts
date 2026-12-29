@@ -257,3 +257,21 @@ describe('reported capabilities', () => {
     expect((await mine()).capabilities).not.toContain('RESEARCH_PROJECTS_MANAGE');
   });
 });
+
+describe('write checks', () => {
+  it('follow a membership lowered after the token was issued', async () => {
+    const writes = async () => [
+      (await api(a.admin.auth, 'POST', '/operations/equipment', { nameAr: 'جهاز' })).status,
+      (await api(a.admin.auth, 'POST', '/operations/facilities', { nameAr: 'معمل', type: 'LABORATORY' })).status,
+      (await api(a.admin.auth, 'POST', '/research-projects', { titleAr: 'مشروع بحثي' })).status,
+      // A role gate with no capability behind it.
+      (await api(a.admin.auth, 'GET', '/enrollments')).status,
+    ];
+    expect(await writes()).toEqual([201, 201, 201, 200]);
+    await db().membership.updateMany({
+      where: { userId: a.admin.id, institutionId: a.institution.id },
+      data: { role: 'TEACHER' },
+    });
+    expect(await writes()).toEqual([403, 403, 403, 403]);
+  });
+});

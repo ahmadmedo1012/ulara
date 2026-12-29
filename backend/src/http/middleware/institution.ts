@@ -1,4 +1,5 @@
 import type { RequestHandler } from 'express';
+import { effectiveRole } from '../../lib/effective-role.js';
 import type { Institution, InstitutionStatus, Membership, Role } from '@prisma/client';
 import { prisma } from '../../db.js';
 import { AppError } from '../../lib/errors.js';
@@ -115,6 +116,8 @@ export const requireInstitution: RequestHandler = async (req, _res, next) => {
 
     req.membership = membership as Membership & { institution: Institution };
     req.institution = institution;
+    // Inline role checks further down see the role a new token would carry.
+    req.user.role = effectiveRole(req.user.role, institutionId, [membership]);
     req.studentProfile = studentProfile;
     req.teacherProfile = teacherProfile;
     next();
