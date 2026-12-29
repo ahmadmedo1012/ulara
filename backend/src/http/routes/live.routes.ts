@@ -266,6 +266,7 @@ router.post('/live/sessions/:id/join', authMiddleware, async (req, res, next) =>
     const session = await prisma.liveSession.findUnique({ where: { id } });
     if (!session) throw AppError.notFound('الحصة المباشرة غير موجودة');
     await assertOfferingAccess(session.offeringId, req.user!.id, req.user!.role);
+    await assertOfferingInCallerInstitution(session.offeringId, req.user!, 'read');
 
     const verdict = canJoin(session.status as LiveStatus, session.scheduledAt);
     if (!verdict.ok) throw AppError.conflict(verdict.reason!);

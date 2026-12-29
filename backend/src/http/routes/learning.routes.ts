@@ -281,6 +281,7 @@ router.post('/lectures/:id/watch', validate(watchSchema), async (req, res, next)
     });
     if (!lectureStub) throw AppError.notFound();
     await assertOfferingAccess(lectureStub.offeringId, studentId, req.user!.role);
+    await assertOfferingInCallerInstitution(lectureStub.offeringId, req.user!, 'read');
 
     // One transaction for the whole flow — prior-state read, high-water
     // clamp, watch-event upsert and both attendance upserts — so the
@@ -452,6 +453,7 @@ router.post(
       // this, any student could inflate their StudentMastery for
       // concepts in courses they aren't enrolled in.
       await assertOfferingAccess(cp.lecture.offeringId, req.user!.id, req.user!.role);
+      await assertOfferingInCallerInstitution(cp.lecture.offeringId, req.user!, 'read');
       // Validate the answer against THIS checkpoint's options length —
       // a hardcoded .max(10) accepted indices that point past the options.
       const optionCount = Array.isArray(cp.options) ? cp.options.length : 0;

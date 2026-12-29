@@ -37,7 +37,7 @@ async function world(categoryId: string) {
   for (const capability of ['EXAMS_AUTHOR', 'RESEARCH_GRADE_ANY'] as const) {
     await db().userPermission.create({ data: { userId: admin.id, capability } });
   }
-  const course = await db().course.create({ data: { institutionId: institution.id, code: `C-${uniqueSuffix()}`, name: 'مقرر' } });
+  const course = await db().course.create({ data: { institutionId: institution.id, code: `C-${uniqueSuffix()}`, name: `مقرر ${institution.slug}` } });
   const offering = await db().courseOffering.create({ data: { courseId: course.id, teacherId: teacher.id, term: 't', capacity: 10 } });
   await db().enrollment.create({ data: { offeringId: offering.id, studentId: student.id } });
   const question = await db().question.create({
@@ -61,11 +61,14 @@ async function world(categoryId: string) {
     data: { studentId: student.id, offeringId: offering.id, institutionId: institution.id, title: 'بحث', abstract: 'ملخص', fileUrl: 'https://example.org/p.pdf', status: 'CHECKS_PASSED' },
   });
   const note = await db().paperAnnotation.create({ data: { paperId: paper.id, authorId: teacher.id, page: 1, comment: 'ملاحظة' } });
-  const live = await db().liveSession.create({ data: { offeringId: offering.id, teacherId: teacher.id, title: 'حصة', scheduledAt: new Date() } });
+  const live = await db().liveSession.create({ data: { offeringId: offering.id, teacherId: teacher.id, title: 'حصة', scheduledAt: new Date(), status: 'LIVE', joinUrl: 'https://example.org/join' } });
   const lecture = await db().lecture.create({
     data: { offeringId: offering.id, title: 'محاضرة', videoUrl: 'https://example.org/v.mp4', transcriptStatus: 'DONE', transcriptUrl: 'https://example.org/t.vtt' },
   });
-  return { institution, admin, teacher, student, quality, offering, question, pending, loose, published, attempt, answer, paper, note, live, lecture };
+  const checkpoint = await db().lectureCheckpoint.create({
+    data: { lectureId: lecture.id, triggerSec: 1, question: 'سؤال', options: ['أ', 'ب'], correctIndex: 1 },
+  });
+  return { checkpoint, course, institution, admin, teacher, student, quality, offering, question, pending, loose, published, attempt, answer, paper, note, live, lecture };
 }
 
 let a: Awaited<ReturnType<typeof world>>;
@@ -155,5 +158,35 @@ describe('research, live sessions and transcripts', () => {
     expect((await api(a.admin.auth, 'DELETE', `/research/annotations/${a.note.id}`)).status).toBe(200);
     expect(ids((await api(a.admin.auth, 'GET', '/live/sessions')).data)).toEqual([a.live.id]);
     expect((await api(a.teacher.auth, 'GET', `/lectures/${a.lecture.id}/transcript/status`)).status).toBe(200);
+  });
+});
+
+describe('runs seen by oversight roles', () => {
+  const tick = { watchedSec: 5, totalSec: 10, completed: false };
+  const calls = () =>
+    [
+      [`/live/sessions/${a.live.id}/join`, {}],
+      [`/lectures/${a.lecture.id}/watch`, tick],
+      [`/lectures/${a.lecture.id}/checkpoints/${a.checkpoint.id}/answer`, { answerIndex: 1 }],
+    ] as const;
+  const courseHits = async (auth: Record<string, string>) =>
+    (await api(auth, 'GET', `/search/global?q=${encodeURIComponent(a.institution.slug)}`)).data.courses.length;
+
+  it('follow the institution', async () => {
+    for (const auth of [b.admin.auth, b.quality.auth]) {
+      for (const [path, body] of calls()) await denied(auth, 'POST', path, body);
+      expect(await courseHits(auth)).toBe(0);
+      expect((await api(auth, 'GET', `/courses/${a.course.id}`)).data.offerings).toEqual([]);
+    }
+    expect(await db().attendanceRecord.count()).toBe(0);
+    expect(await db().watchEvent.count()).toBe(0);
+  });
+
+  it('serves the owning institution', async () => {
+    for (const auth of [a.admin.auth, a.quality.auth]) {
+      for (const [path, body] of calls()) expect((await api(auth, 'POST', path, body)).status, path).toBe(200);
+      expect(await courseHits(auth)).toBe(1);
+      expect(ids((await api(auth, 'GET', `/courses/${a.course.id}`)).data.offerings)).toEqual([a.offering.id]);
+    }
   });
 });

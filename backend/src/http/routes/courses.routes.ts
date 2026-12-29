@@ -120,6 +120,20 @@ export function offeringVisibilityFilter(role: Role, userId: string): Prisma.Cou
   return {};
 }
 
+/**
+ * ADMIN and QUALITY see every run of their own institution and no other's
+ * (none at all without a verified context). Spread beside the role filter.
+ */
+export async function oversightFence(user: {
+  id: string;
+  role: Role;
+  institutionId: string | null;
+}): Promise<Prisma.CourseOfferingWhereInput> {
+  if (user.role !== Role.ADMIN && user.role !== Role.QUALITY) return {};
+  const institutionId = await resolveCallerInstitutionScope(user.id, user.institutionId);
+  return institutionId ? { course: { institutionId } } : { id: { in: [] } };
+}
+
 router.get('/:id', async (req, res, next) => {
   try {
     // Course metadata (name/code/department/faculty) is visible to any
@@ -135,7 +149,7 @@ router.get('/:id', async (req, res, next) => {
         department: { include: { faculty: true } },
         institution: { select: courseInstitutionSelect },
         offerings: {
-          where: offeringVisibilityFilter(req.user!.role, req.user!.id),
+          where: { ...offeringVisibilityFilter(req.user!.role, req.user!.id), ...(await oversightFence(req.user!)) },
           include: {
             teacher: { select: { id: true, firstName: true, lastName: true } },
             schedule: true,

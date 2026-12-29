@@ -3,7 +3,7 @@ import type { Role } from '@prisma/client';
 import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { normalizeArabicSearch, matchesNormalizedQuery } from '../../modules/search/normalize.js';
-import { offeringVisibilityFilter } from './courses.routes.js';
+import { offeringVisibilityFilter, oversightFence } from './courses.routes.js';
 import { resolveCallerInstitutionScope } from '../../lib/profile-scoping.js';
 import { getEffectiveCapabilities } from '../../lib/permissions.js';
 
@@ -110,7 +110,8 @@ export function trackHitHref(role: Role, slug: string): string | null {
  *  - STUDENT: only offerings with an ACTIVE enrollment (the platform-wide
  *    convention — dropped/completed leftovers never grant content access)
  *  - TEACHER: only the offerings they teach
- *  - ADMIN/QUALITY/OWNER: everything (oversight)
+ *  - ADMIN/QUALITY: their own institution's offerings (oversightFence)
+ *  - OWNER: everything
  *
  * Arabic-aware matching (per retired spec 011 …/contracts/search.md, read-time half):
  * the incoming q is normalized with the canonical `normalizeArabicSearch`
@@ -150,7 +151,7 @@ router.get('/search/global', async (req, res, next) => {
     // offering-visibility filter (courses.routes.ts) — the same role
     // matrix as assertOfferingAccess; only status 'active' enrollments
     // count (lib/permissions.ts).
-    const offeringFilter = offeringVisibilityFilter(role, userId);
+    const offeringFilter = { ...offeringVisibilityFilter(role, userId), ...(await oversightFence(req.user!)) };
 
     /* r342 t14 (security sweep — cross-institution PII): paper hits
      * are institution-scoped to the caller's VERIFIED context. The
