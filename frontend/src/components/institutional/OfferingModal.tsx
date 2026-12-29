@@ -83,7 +83,12 @@ export function OfferingModal({ scope, course, form, onChange, onClose, onSubmit
             placeholder="قاعة A12"
           />
         </FormField>
-        <FormField label="السعة" id={`${prefix}-capacity`} hint={scope.role === 'owner' ? 'أقصى عدد طلاب يمكن تسجيلهم في الشعبة' : undefined}>
+        <FormField
+          label="السعة"
+          id={`${prefix}-capacity`}
+          hint={scope.role === 'owner' ? 'أقصى عدد طلاب يمكن تسجيلهم في الشعبة' : undefined}
+          error={Number.isInteger(form.capacity) ? undefined : 'السعة عدد صحيح دون كسور'}
+        >
           <input
             className="input"
             type="number"
@@ -114,7 +119,7 @@ export function OfferingModal({ scope, course, form, onChange, onClose, onSubmit
           type="button"
           className="btn primary"
           onClick={onSubmit}
-          disabled={!form.term.trim() || !form.teacherId || !(form.capacity >= 1) || form.capacity > 10000 || runError !== null || submission.isPending}
+          disabled={!form.term.trim() || !form.teacherId || !Number.isInteger(form.capacity) || !(form.capacity >= 1) || form.capacity > 10000 || runError !== null || submission.isPending}
         >
           {submission.isPending ? 'جارٍ الفتح…' : run ? 'فتح الدفعة' : 'فتح الشعبة'}
         </button>

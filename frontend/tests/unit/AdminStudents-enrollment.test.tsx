@@ -189,9 +189,9 @@ describe('EnrollmentModal — the drop gate (r157 / 6A9 #4)', () => {
     const dropButtons = await screen.findAllByRole('button', { name: 'إلغاء التسجيل' });
     fireEvent.click(dropButtons[0]!);
 
-    // The message names the course and the progress it destroys.
+    // The message names the student, the course and the progress it destroys.
     expect(
-      await screen.findByText(/سيُحذف تسجيل الطالب في «هندسة البرمجيات» وتقدُّمه نهائيًا/),
+      await screen.findByText(/سيُحذف تسجيل أحمد الزروق في «هندسة البرمجيات» وتقدُّمه نهائيًا/),
     ).toBeInTheDocument();
     // The confirm is the destructive label, not a generic «تأكيد».
     expect(screen.getByRole('button', { name: 'إلغاء نهائي' })).toBeInTheDocument();

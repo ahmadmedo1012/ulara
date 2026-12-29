@@ -510,7 +510,7 @@ function EnrollmentModal({ student, onClose }: { student: AdminStudentRow; onClo
         open={confirmingDrop !== null}
         title="إلغاء التسجيل"
         message={confirmingDrop
-          ? `سيُحذف تسجيل الطالب في «${confirmingDrop.courseName}» وتقدُّمه نهائيًا. لا يمكن التراجع عن هذا الإجراء.`
+          ? `سيُحذف تسجيل ${student.firstName} ${student.lastName} في «${confirmingDrop.courseName}» وتقدُّمه نهائيًا. لا يمكن التراجع عن هذا الإجراء.`
           : ''}
         confirmLabel="إلغاء نهائي"
         danger
