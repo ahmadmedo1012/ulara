@@ -31,6 +31,8 @@ vi.mock('../../src/db.js', () => ({
     examTemplate: { findUnique: vi.fn(), updateMany: vi.fn(), create: vi.fn() },
     userPermission: { findMany: vi.fn() },
     rolePermission: { findMany: vi.fn() },
+    membership: { findFirst: vi.fn() },
+    unitCapabilityGrant: { findMany: vi.fn(async () => []) },
   },
   // Defensive: other modules in the app graph import withRetry from db.js.
   withRetry: vi.fn(),
@@ -471,7 +473,13 @@ describe('POST /api/v1/exams/templates/:id/clone', () => {
           ? [{ capability: 'EXAMS_AUTHOR' as const, grant: true }]
           : []) as unknown as Parameters<typeof userPermissionFindMany.mockImplementation>[0],
     );
-    const res = await post(`/exams/templates/${TEMPLATE_ID}/clone`, QUALITY_ID, Role.QUALITY);
+    // A template aimed at no course or faculty belongs to its author's institution.
+    vi.mocked(prisma.membership.findFirst).mockResolvedValue({ id: 'm1', institutionId: 'inst-1' } as never);
+    const res = await fetch(`${baseUrl}/api/v1/exams/templates/${TEMPLATE_ID}/clone`, {
+      headers: { authorization: `Bearer ${signAccessToken(QUALITY_ID, Role.QUALITY, 'inst-1')}`, 'content-type': 'application/json' },
+      method: 'POST',
+      body: '{}',
+    });
     expect(res.status).toBe(201);
     expect(examTemplateCreate).toHaveBeenCalledTimes(1);
   });

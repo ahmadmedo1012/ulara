@@ -1,0 +1,159 @@
+/** Institution context on staff routes. */
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { AddressInfo } from 'node:net';
+import { Role } from '@prisma/client';
+import { createApp } from '../../src/app.js';
+import { bearer, db, seedInstitution, seedMembership, seedUser, truncateAll, uniqueSuffix } from './helpers.js';
+
+let baseUrl: string;
+let server: ReturnType<ReturnType<typeof createApp>['listen']>;
+beforeAll(async () => {
+  server = createApp().listen(0);
+  baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1`;
+});
+afterAll(async () => {
+  await new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
+});
+
+async function api(auth: Record<string, string>, method: string, path: string, body?: unknown) {
+  const res = await fetch(`${baseUrl}${path}`, {
+    method,
+    headers: { 'content-type': 'application/json', ...auth },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await res.text();
+  return { status: res.status, data: text ? (JSON.parse(text) as { data: any }).data : null };
+}
+
+async function world(categoryId: string) {
+  const institution = await seedInstitution();
+  const person = async (role: Role) => {
+    const user = await seedUser({ role });
+    await seedMembership(user.id, institution.id, role);
+    return { id: user.id, auth: bearer(user.id, role, institution.id) };
+  };
+  const [admin, teacher, student, quality] = [await person(Role.ADMIN), await person(Role.TEACHER), await person(Role.STUDENT), await person(Role.QUALITY)];
+  // The admin also holds the grants an institution can give for authoring and grading.
+  for (const capability of ['EXAMS_AUTHOR', 'RESEARCH_GRADE_ANY'] as const) {
+    await db().userPermission.create({ data: { userId: admin.id, capability } });
+  }
+  const course = await db().course.create({ data: { institutionId: institution.id, code: `C-${uniqueSuffix()}`, name: 'مقرر' } });
+  const offering = await db().courseOffering.create({ data: { courseId: course.id, teacherId: teacher.id, term: 't', capacity: 10 } });
+  await db().enrollment.create({ data: { offeringId: offering.id, studentId: student.id } });
+  const question = await db().question.create({
+    data: { categoryId, type: 'MCQ', prompt: `سؤال ${institution.slug}`, choices: ['أ', 'ب'], correctAnswer: 1, authorId: teacher.id, isApproved: true },
+  });
+  const template = (status: 'PENDING_REVIEW' | 'PUBLISHED', scoped = true) =>
+    db().examTemplate.create({
+      data: {
+        offeringId: scoped ? offering.id : null, title: 'اختبار', status, authorId: teacher.id,
+        questions: { create: [{ questionId: question.id, order: 1 }] },
+      },
+    });
+  const pending = await template('PENDING_REVIEW');
+  const loose = await template('PENDING_REVIEW', false);
+  const published = await template('PUBLISHED');
+  const attempt = await db().examAttempt.create({
+    data: { templateId: published.id, studentId: student.id, expiresAt: new Date(), maxScore: 1, status: 'SUBMITTED' },
+  });
+  const answer = await db().examAnswer.create({ data: { attemptId: attempt.id, questionId: question.id, choiceIndex: 0 } });
+  const paper = await db().researchPaper.create({
+    data: { studentId: student.id, offeringId: offering.id, institutionId: institution.id, title: 'بحث', abstract: 'ملخص', fileUrl: 'https://example.org/p.pdf', status: 'CHECKS_PASSED' },
+  });
+  const note = await db().paperAnnotation.create({ data: { paperId: paper.id, authorId: teacher.id, page: 1, comment: 'ملاحظة' } });
+  const live = await db().liveSession.create({ data: { offeringId: offering.id, teacherId: teacher.id, title: 'حصة', scheduledAt: new Date() } });
+  const lecture = await db().lecture.create({
+    data: { offeringId: offering.id, title: 'محاضرة', videoUrl: 'https://example.org/v.mp4', transcriptStatus: 'DONE', transcriptUrl: 'https://example.org/t.vtt' },
+  });
+  return { institution, admin, teacher, student, quality, offering, question, pending, loose, published, attempt, answer, paper, note, live, lecture };
+}
+
+let a: Awaited<ReturnType<typeof world>>;
+let b: Awaited<ReturnType<typeof world>>;
+let categoryId: string;
+beforeEach(async () => {
+  await truncateAll(db());
+  categoryId = (await db().questionCategory.create({ data: { slug: `g-${uniqueSuffix()}`, title: 'عام' } })).id;
+  a = await world(categoryId);
+  b = await world(categoryId);
+});
+
+const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
+/** Refused or not found. */
+const denied = async (auth: Record<string, string>, method: string, path: string, body?: unknown) =>
+  expect([403, 404], `${method} ${path}`).toContain((await api(auth, method, path, body)).status);
+
+describe('question bank', () => {
+  it('asks for an authoring or moderation capability', async () => {
+    await denied(a.student.auth, 'GET', '/question-bank');
+    await denied(a.student.auth, 'GET', '/question-bank/categories');
+  });
+
+  it('lists and counts by institution', async () => {
+    const bank = await api(a.teacher.auth, 'GET', '/question-bank');
+    expect(ids(bank.data)).toEqual([a.question.id]);
+    const cats = await api(a.teacher.auth, 'GET', '/question-bank/categories');
+    expect(cats.data.map((c: any) => c._count.questions)).toEqual([1]);
+  });
+
+  it('builds and moderates by institution', async () => {
+    const body = (questionId: string) => ({ offeringId: b.offering.id, title: 'قالب', questionIds: [questionId] });
+    expect((await api(b.teacher.auth, 'POST', '/exams/templates', body(a.question.id))).status).toBe(400);
+    expect((await api(b.teacher.auth, 'POST', '/exams/templates', body(b.question.id))).status).toBe(201);
+    await denied(b.quality.auth, 'POST', `/question-bank/${a.question.id}/moderate`, { approve: false });
+    expect((await api(a.quality.auth, 'POST', `/question-bank/${a.question.id}/moderate`, { approve: true })).status).toBe(200);
+  });
+});
+
+describe('exam templates and attempts', () => {
+  it('queues by institution', async () => {
+    const queue = await api(a.quality.auth, 'GET', '/exams/moderation-queue');
+    expect(ids(queue.data).sort()).toEqual([a.pending.id, a.loose.id].sort());
+  });
+
+  it('reads and decisions follow the institution', async () => {
+    for (const template of [a.published, a.pending, a.loose]) {
+      await denied(b.admin.auth, 'GET', `/exams/templates/${template.id}`);
+      await denied(b.teacher.auth, 'GET', `/exams/templates/${template.id}`);
+    }
+    await denied(b.admin.auth, 'PATCH', `/exams/templates/${a.pending.id}`, { title: 'غيره' });
+    await denied(b.quality.auth, 'POST', `/exams/templates/${a.loose.id}/moderate`, { approve: true });
+    await denied(b.admin.auth, 'GET', `/exams/templates/${a.published.id}/attempts`);
+    await denied(b.admin.auth, 'POST', `/exams/attempts/${a.attempt.id}/grade`, { answers: [{ answerId: a.answer.id, isCorrect: true }] });
+  });
+
+  it('serves the owning institution', async () => {
+    for (const auth of [a.admin.auth, a.teacher.auth]) {
+      for (const template of [a.published, a.loose]) {
+        expect((await api(auth, 'GET', `/exams/templates/${template.id}`)).status).toBe(200);
+      }
+    }
+    expect((await api(a.admin.auth, 'PATCH', `/exams/templates/${a.pending.id}`, { title: 'عنوان' })).status).toBe(200);
+    expect((await api(a.admin.auth, 'GET', `/exams/templates/${a.published.id}/attempts`)).status).toBe(200);
+    expect((await api(a.admin.auth, 'POST', `/exams/attempts/${a.attempt.id}/grade`, { answers: [{ answerId: a.answer.id, isCorrect: true }] })).status).toBe(200);
+  });
+});
+
+describe('research, live sessions and transcripts', () => {
+  it('follow the institution', async () => {
+    await denied(b.admin.auth, 'POST', `/research/${a.paper.id}/grade`, { grade: 1 });
+    await denied(b.admin.auth, 'GET', `/research/${a.paper.id}/annotations`);
+    await denied(b.admin.auth, 'POST', `/research/${a.paper.id}/annotations`, { page: 1, comment: 'x y z' });
+    await denied(b.admin.auth, 'DELETE', `/research/annotations/${a.note.id}`);
+    await db().researchPaper.update({ where: { id: a.paper.id }, data: { status: 'GRADED' } });
+    await denied(b.admin.auth, 'POST', `/research/${a.paper.id}/publish`);
+    expect(ids((await api(b.admin.auth, 'GET', '/live/sessions')).data)).toEqual([b.live.id]);
+    await denied(b.admin.auth, 'GET', `/lectures/${a.lecture.id}/transcript/status`);
+    await denied(b.teacher.auth, 'GET', `/lectures/${a.lecture.id}/transcript/status`);
+    await denied(b.admin.auth, 'POST', `/lectures/${a.lecture.id}/transcript/generate`);
+  });
+
+  it('serves the owning institution', async () => {
+    expect((await api(a.admin.auth, 'GET', `/research/${a.paper.id}/annotations`)).status).toBe(200);
+    expect((await api(a.admin.auth, 'POST', `/research/${a.paper.id}/grade`, { grade: 15 })).status).toBe(200);
+    expect((await api(a.admin.auth, 'POST', `/research/${a.paper.id}/publish`)).status).toBe(200);
+    expect((await api(a.admin.auth, 'DELETE', `/research/annotations/${a.note.id}`)).status).toBe(200);
+    expect(ids((await api(a.admin.auth, 'GET', '/live/sessions')).data)).toEqual([a.live.id]);
+    expect((await api(a.teacher.auth, 'GET', `/lectures/${a.lecture.id}/transcript/status`)).status).toBe(200);
+  });
+});

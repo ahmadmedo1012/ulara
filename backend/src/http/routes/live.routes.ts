@@ -8,7 +8,11 @@ import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { validate } from '../validate.js';
 import { getEffectiveCapabilities, assertOfferingAccess, assertOwnsOffering } from '../../lib/permissions.js';
-import { assertOfferingInCallerInstitution } from '../../lib/profile-scoping.js';
+import {
+  assertOfferingInCallerInstitution,
+  institutionContextRequiredError,
+  resolveCallerInstitutionScope,
+} from '../../lib/profile-scoping.js';
 import { HTTPS_URL_PATTERN } from '../../lib/sanctioned-url.js';
 import { utcDayStart } from '../../lib/dates.js';
 // r323 B3.3 — a scheduled session tells its roster (degraded fire: the
@@ -117,20 +121,26 @@ async function assertOffersOwnership(offeringId: string, req: { user?: { id: str
 
 /** The caller-scoped where: students → their ACTIVE enrollments;
  * teachers → their own offerings; the CURRICULUM_EDIT_ANY bypass → all. */
-async function callerSessionWhere(userId: string, role: Role) {
+async function callerSessionWhere({ id: userId, role, institutionId }: { id: string; role: Role; institutionId: string | null }) {
   if (role === Role.STUDENT) {
     return {
       offering: { enrollments: { some: { studentId: userId, status: 'active' as const } } },
     } as const;
   }
   const caps = await getEffectiveCapabilities(userId, role);
-  if (caps.has('CURRICULUM_EDIT_ANY')) return {} as const;
+  if (caps.has('CURRICULUM_EDIT_ANY')) {
+    if (role === Role.OWNER) return {} as const;
+    // "Any" means any run of the caller's own institution.
+    const own = await resolveCallerInstitutionScope(userId, institutionId);
+    if (!own) throw institutionContextRequiredError();
+    return { offering: { course: { institutionId: own } } } as const;
+  }
   return { teacherId: userId } as const;
 }
 
 router.get('/live/sessions', authMiddleware, async (req, res, next) => {
   try {
-    const where = await callerSessionWhere(req.user!.id, req.user!.role);
+    const where = await callerSessionWhere(req.user!);
     // Two buckets, LIVE first. One `take: 100, orderBy scheduledAt desc`
     // query could hide a running session behind 100 newer scheduled rows;
     // the bucket is separate and merged ahead of the recency window.

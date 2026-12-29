@@ -1090,12 +1090,24 @@ export const gradePaperSchema = z.object({
 
 
 
+/** RESEARCH_GRADE_ANY and oversight roles reach any paper of their own institution only. */
+async function assertPaperInCallerInstitution(
+  paperId: string,
+  user: { id: string; role: Role; institutionId: string | null },
+): Promise<void> {
+  if (user.role === Role.OWNER) return;
+  const institutionId = await requireFileInstitutionScope(user.id, user.role, user.institutionId);
+  const paper = await prisma.researchPaper.findUnique({ where: { id: paperId }, select: { institutionId: true } });
+  if (!paper || paper.institutionId !== institutionId) throw AppError.notFound('الورقة البحثية غير موجودة');
+}
+
 router.post('/research/:id/grade', requireCapability('RESEARCH_GRADE_OWN', 'RESEARCH_GRADE_ANY'), validate(gradePaperSchema), async (req, res, next) => {
   try {
     const id = req.params.id!;
     // Per-row ownership: teacher must own the offering the paper belongs to,
     // unless they hold RESEARCH_GRADE_ANY.
     await assertOwnsResearchPaper(id, req.user!.id, req.user!.role);
+    await assertPaperInCallerInstitution(id, req.user!);
     // Status precondition (fast path): the scan step cannot be skipped,
     // and a published paper is final.
     const paper = await prisma.researchPaper.findUnique({
@@ -1224,6 +1236,7 @@ router.post('/research/:id/publish', requireRole(Role.TEACHER, Role.ADMIN, Role.
     // Per-row ownership check: a teacher may publish only papers tied to
     // offerings they teach. ADMIN/OWNER bypass via assertOwnsResearchPaper.
     await assertOwnsResearchPaper(id, req.user!.id, req.user!.role);
+    await assertPaperInCallerInstitution(id, req.user!);
     // Fast-path precondition; the conditional claim below is the
     // race-safe backstop. Narrow select — status is all this handler
     // needs; never hydrate extractedText.
@@ -1494,6 +1507,7 @@ router.get('/research/:id/annotations', async (req, res, next) => {
     ) {
       throw AppError.forbidden('لا تملك صلاحية عرض الملاحظات على هذه الورقة');
     }
+    if (role === Role.ADMIN || role === Role.QUALITY) await assertPaperInCallerInstitution(req.params.id!, req.user!);
 
     const data = await prisma.paperAnnotation.findMany({
       where: { paperId: req.params.id! },
@@ -1527,6 +1541,7 @@ router.post('/research/:id/annotations', requireRole(Role.TEACHER, Role.ADMIN, R
     ) {
       throw AppError.forbidden('الملاحظات متاحة لمراجع الورقة أو أستاذ المقرر المرتبطة بها فقط');
     }
+    if (req.user!.role === Role.ADMIN) await assertPaperInCallerInstitution(paper.id, req.user!);
 
     const created = await prisma.paperAnnotation.create({
       data: {
@@ -1551,6 +1566,7 @@ router.delete('/research/annotations/:id', async (req, res, next) => {
     if (note.authorId !== req.user!.id && req.user!.role !== Role.ADMIN && req.user!.role !== Role.OWNER) {
       throw AppError.forbidden('لا يمكنك حذف إلا ملاحظاتك الخاصة');
     }
+    if (note.authorId !== req.user!.id) await assertPaperInCallerInstitution(note.paperId, req.user!);
     await prisma.paperAnnotation.delete({ where: { id: note.id } });
     res.json({ data: { ok: true } });
   } catch (e) { next(e); }

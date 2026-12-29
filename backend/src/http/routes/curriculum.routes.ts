@@ -769,6 +769,7 @@ router.post(
       });
       if (!lecture) throw AppError.notFound('المحاضرة غير موجودة');
       await assertOwnsOffering(lecture.offeringId, req.user!.id, req.user!.role);
+      await assertOfferingInCallerInstitution(lecture.offeringId, req.user!, 'write');
 
       if (!isSttConfigured(env)) {
         throw AppError.conflict(
@@ -815,10 +816,13 @@ router.get(
     try {
       const lecture = await prisma.lecture.findUnique({
         where: { id: req.params.id! },
-        select: { transcriptStatus: true, transcriptError: true, transcriptUrl: true },
+        select: { offeringId: true, transcriptStatus: true, transcriptError: true, transcriptUrl: true },
       });
       if (!lecture) throw AppError.notFound('المحاضرة غير موجودة');
-      res.json({ data: lecture });
+      const { offeringId, ...status } = lecture;
+      await assertOwnsOffering(offeringId, req.user!.id, req.user!.role);
+      await assertOfferingInCallerInstitution(offeringId, req.user!, 'read');
+      res.json({ data: status });
     } catch (e) { next(e); }
   },
 );

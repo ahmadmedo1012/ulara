@@ -114,9 +114,44 @@ type AttemptWithAnswers = ExamAttempt & { answers: ExamAnswer[] };
 //  Question bank
 // ════════════════════════════════════════════════════════════════
 
+type Caller = { id: string; role: Role; institutionId: string | null };
+
+/** The caller's verified institution; null only for the platform OWNER, who spans all. */
+async function bankInstitution(user: Caller): Promise<string | null> {
+  if (user.role === Role.OWNER) return null;
+  const institutionId = await resolveCallerInstitutionScope(user.id, user.institutionId);
+  if (!institutionId) throw institutionContextRequiredError();
+  return institutionId;
+}
+
+/** General categories, and those filed under this institution's own faculties. */
+function categoryScope(institutionId: string | null): Prisma.QuestionCategoryWhereInput {
+  if (!institutionId) return {};
+  return {
+    AND: [
+      { OR: [{ facultyId: null }, { faculty: { institutionId } }] },
+      { OR: [{ departmentId: null }, { department: { faculty: { institutionId } } }] },
+    ],
+  };
+}
+
+/**
+ * A question carries no institution of its own, so it belongs where its author
+ * is a member (the platform OWNER's questions are shared), within that
+ * institution's categories.
+ */
+function questionScope(institutionId: string | null): Prisma.QuestionWhereInput {
+  if (!institutionId) return {};
+  return {
+    author: { OR: [{ role: Role.OWNER }, { memberships: { some: { institutionId } } }] },
+    category: categoryScope(institutionId),
+  };
+}
+
 /** GET /question-bank — browse with filters */
-router.get('/question-bank', async (req, res, next) => {
+router.get('/question-bank', requireCapability('EXAMS_AUTHOR', 'EXAMS_MODERATE'), async (req, res, next) => {
   try {
+    const institutionId = await bankInstitution(req.user!);
     const categoryId = typeof req.query.categoryId === 'string' ? req.query.categoryId : undefined;
     const difficulty = typeof req.query.difficulty === 'string' ? req.query.difficulty : undefined;
     const type = typeof req.query.type === 'string' ? req.query.type : undefined;
@@ -127,6 +162,7 @@ router.get('/question-bank', async (req, res, next) => {
 
     const questions = await prisma.question.findMany({
       where: {
+        ...questionScope(institutionId),
         isApproved: true,
         ...(categoryId ? { categoryId } : {}),
         ...(difficulty && Object.values(DifficultyLevel).includes(difficulty as DifficultyLevel)
@@ -161,13 +197,15 @@ router.get('/question-bank', async (req, res, next) => {
 });
 
 /** GET /question-bank/categories — list */
-router.get('/question-bank/categories', async (_req, res, next) => {
+router.get('/question-bank/categories', requireCapability('EXAMS_AUTHOR', 'EXAMS_MODERATE'), async (req, res, next) => {
   try {
+    const institutionId = await bankInstitution(req.user!);
     const cats = await prisma.questionCategory.findMany({
+      where: categoryScope(institutionId),
       include: {
         faculty: { select: { name: true } },
         department: { select: { name: true } },
-        _count: { select: { questions: true } },
+        _count: { select: { questions: { where: questionScope(institutionId) } } },
       },
       orderBy: { title: 'asc' },
     });
@@ -223,6 +261,12 @@ export const createQuestionSchema = z
 router.post('/question-bank', requireCapability('EXAMS_AUTHOR'), validate(createQuestionSchema), async (req, res, next) => {
   try {
     const body = req.body as z.infer<typeof createQuestionSchema>;
+    const institutionId = await bankInstitution(req.user!);
+    const category = await prisma.questionCategory.findFirst({
+      where: { ...categoryScope(institutionId), id: body.categoryId },
+      select: { id: true },
+    });
+    if (!category) throw AppError.notFound('التصنيف المطلوب غير موجود');
     const q = await prisma.question.create({
       data: {
         categoryId: body.categoryId,
@@ -255,6 +299,11 @@ router.post(
   validate(moderateSchema),
   async (req, res, next) => {
     try {
+      const target = await prisma.question.findFirst({
+        where: { ...questionScope(await bankInstitution(req.user!)), id: req.params.id },
+        select: { id: true },
+      });
+      if (!target) throw AppError.notFound('السؤال غير موجود');
       const updated = await prisma.question.update({
         where: { id: req.params.id },
         data: {
@@ -371,7 +420,7 @@ router.post('/exams/templates', requireCapability('EXAMS_AUTHOR'), validate(crea
     // approved. The question-bank listing only offers approved
     // questions, so this enforces what the UI already promises.
     const questions = await prisma.question.findMany({
-      where: { id: { in: body.questionIds } },
+      where: { ...questionScope(await bankInstitution(req.user!)), id: { in: body.questionIds } },
       select: { id: true, isApproved: true },
     });
     const approvedIds = new Set(questions.filter((q) => q.isApproved).map((q) => q.id));
@@ -489,6 +538,9 @@ router.get('/exams/templates/:id', async (req, res, next) => {
       throw AppError.forbidden();
     }
 
+    // Staff reach a template only inside their own institution; its author always does.
+    if (req.user!.role !== Role.STUDENT) await assertTemplateInCallerInstitution(template, req.user!);
+
     // Scoping for students — mirror /exams/me: the template must belong to
     // an offering the student is enrolled in, or to the student's faculty.
     // Without this, any student could fetch any published template by ID.
@@ -544,14 +596,23 @@ router.get('/exams/templates/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-/** Outside OWNER, a template aimed at another institution does not exist. */
+/** Outside OWNER and its author, a template of another institution does not exist. */
 async function assertTemplateInCallerInstitution(
-  template: { offeringId: string | null; facultyId: string | null },
-  user: { id: string; role: Role; institutionId: string | null },
+  template: { offeringId: string | null; facultyId: string | null; authorId: string },
+  user: Caller,
 ): Promise<void> {
-  if (user.role === Role.OWNER || (!template.offeringId && !template.facultyId)) return;
+  if (user.role === Role.OWNER || template.authorId === user.id) return;
   const institutionId = await resolveCallerInstitutionScope(user.id, user.institutionId);
   if (!institutionId) throw institutionContextRequiredError();
+  // Aimed at no course or faculty: it belongs where its author is a member.
+  if (!template.offeringId && !template.facultyId) {
+    const member = await prisma.membership.findFirst({
+      where: { userId: template.authorId, institutionId },
+      select: { id: true },
+    });
+    if (!member) throw AppError.notFound('قالب الاختبار غير موجود');
+    return;
+  }
   const [offering, faculty] = await Promise.all([
     template.offeringId
       ? prisma.courseOffering.findUnique({
@@ -581,7 +642,7 @@ router.post(
       const status = req.body.approve ? 'APPROVED' : 'REJECTED';
       const existing = await prisma.examTemplate.findUnique({
         where: { id: req.params.id },
-        select: { offeringId: true, facultyId: true },
+        select: { offeringId: true, facultyId: true, authorId: true },
       });
       if (!existing) throw AppError.notFound('قالب الاختبار غير موجود');
       await assertTemplateInCallerInstitution(existing, req.user!);
@@ -672,6 +733,7 @@ router.patch(
       const isAuthor = template.authorId === req.user!.id;
       const isOversight = req.user!.role === Role.ADMIN || req.user!.role === Role.OWNER;
       if (!isAuthor && !isOversight) throw AppError.forbidden('هذا القالب ليس من إنشائك');
+      await assertTemplateInCallerInstitution(template, req.user!);
 
       const decision = decideTemplateEdit(template.status);
       if (!decision.ok) throw AppError.conflict(decision.conflictMessage);
@@ -1585,6 +1647,7 @@ router.get(
       if (!access.ok) throw AppError.forbidden('هذا الاختبار ليس من إنشائك');
       if (access.via === 'offering') {
         await assertOwnsOffering(access.offeringId, req.user!.id, req.user!.role);
+        await assertOfferingInCallerInstitution(access.offeringId, req.user!, 'read');
       }
 
       const status = parseAttemptStatusFilter(req.query.status);
@@ -1655,6 +1718,7 @@ router.post(
       // offering belong to their author.
       if (attempt.template.offeringId) {
         await assertOwnsOffering(attempt.template.offeringId, req.user!.id, req.user!.role);
+        await assertOfferingInCallerInstitution(attempt.template.offeringId, req.user!, 'write');
       } else if (req.user!.role !== Role.OWNER && attempt.template.authorId !== req.user!.id) {
         throw AppError.forbidden('هذا الاختبار ليس من إنشائك');
       }
@@ -1746,9 +1810,25 @@ router.post(
 );
 
 /** Quality moderation queue — pending review templates */
-router.get('/exams/moderation-queue', requireCapability('EXAMS_MODERATE'), async (_req, res, next) => {
+router.get('/exams/moderation-queue', requireCapability('EXAMS_MODERATE'), async (req, res, next) => {
   try {
-    const queue = await prisma.examTemplate.findMany(moderationQueueArgs());
+    const institutionId = await bankInstitution(req.user!);
+    const args = moderationQueueArgs();
+    const queue = await prisma.examTemplate.findMany({
+      ...args,
+      where: {
+        ...args.where,
+        ...(institutionId
+          ? {
+              OR: [
+                { offering: { course: { institutionId } } },
+                { faculty: { institutionId } },
+                { offeringId: null, facultyId: null, author: { memberships: { some: { institutionId } } } },
+              ],
+            }
+          : {}),
+      },
+    });
     res.json({ data: queue });
   } catch (e) { next(e); }
 });
