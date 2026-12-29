@@ -20,7 +20,9 @@
  * tracking, keyboard tracking, portal layering — those need a device
  * (see docs/mobile/foundations/sheets.md).
  */
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { useState } from "react";
+import { BackHandler } from "react-native";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -53,9 +55,14 @@ jest.mock("@gorhom/bottom-sheet", () => {
   /** The ref contract AppSheet drives (present/dismiss + no-op nav). */
   const BottomSheetModal = React.forwardRef(function BottomSheetModal(props: any, ref: any) {
     const [presented, setPresented] = React.useState(false);
+    // gorhom 5 fires onDismiss after ANY dismissal, the programmatic one too.
+    const gone = () => {
+      setPresented(false);
+      props.onDismiss?.();
+    };
     React.useImperativeHandle(ref, () => ({
       present: () => setPresented(true),
-      dismiss: () => setPresented(false),
+      dismiss: gone,
       snapToIndex: () => undefined,
       snapToPosition: () => undefined,
       expand: () => undefined,
@@ -68,6 +75,8 @@ jest.mock("@gorhom/bottom-sheet", () => {
     return React.createElement(
       View,
       { accessibilityLabel: props.accessibilityLabel },
+      // Stands for a pan-down or backdrop dismissal by the engine itself.
+      React.createElement(View, { testID: "sheet-gesture", onTouchEnd: gone }),
       props.handleComponent === null ? null : React.createElement(View, { testID: "sheet-handle" }),
       props.children,
       Footer ? React.createElement(Footer, {}) : null,
@@ -111,7 +120,7 @@ describe("ConfirmSheet", () => {
     expect(view.getByText("لا يمكن التراجع عن هذا الإجراء.")).toBeTruthy();
     // The header close affordance is labeled in Arabic.
     expect(view.getByLabelText("إغلاق")).toBeTruthy();
-    fireEvent.press(view.getByText("حذف"));
+    await fireEvent.press(view.getByText("حذف"));
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
@@ -162,7 +171,7 @@ describe("PickerSheet", () => {
     expect(view.getByLabelText("علوم الحاسب").props.accessibilityState).toMatchObject({
       selected: false,
     });
-    fireEvent.press(selected);
+    await fireEvent.press(selected);
     expect(onSelect).toHaveBeenCalledWith("eng");
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -208,7 +217,7 @@ describe("ActionSheet", () => {
     await waitFor(() => view.getByText("إجراءات المقرر"));
     expect(view.getByLabelText("مشاركة")).toBeTruthy();
     expect(view.getByLabelText("حذف")).toBeTruthy();
-    fireEvent.press(view.getByLabelText("مشاركة"));
+    await fireEvent.press(view.getByLabelText("مشاركة"));
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(act).toHaveBeenCalledTimes(1);
     expect(view.getByText("إلغاء")).toBeTruthy();
@@ -226,9 +235,9 @@ describe("FilterSheet", () => {
     );
     await waitFor(() => view.getByText("تصفية"));
     expect(view.getByText("محتوى التصفية")).toBeTruthy();
-    fireEvent.press(view.getByText("تطبيق"));
+    await fireEvent.press(view.getByText("تطبيق"));
     expect(onApply).toHaveBeenCalledTimes(1);
-    fireEvent.press(view.getByText("إعادة تعيين"));
+    await fireEvent.press(view.getByText("إعادة تعيين"));
     expect(onReset).toHaveBeenCalledTimes(1);
   });
 });
@@ -250,6 +259,76 @@ describe("SHEET_ANIMATION (reduced-motion fast path)", () => {
   test("exposes the ds cadence + a faster reduced path", () => {
     expect(SHEET_ANIMATION.durationMs).toBeGreaterThan(SHEET_ANIMATION.reducedDurationMs);
     expect(SHEET_ANIMATION.easing).toBeTruthy();
+  });
+});
+
+describe("AppSheet dismissal", () => {
+  const onClose = jest.fn();
+  const Host = ({ open }: { open?: boolean }) => {
+    const [own, setOwn] = useState(true);
+    return (
+      <ConfirmSheet
+        open={open ?? own}
+        onClose={() => {
+          onClose();
+          setOwn(false);
+        }}
+        title="ورقة"
+        onConfirm={jest.fn()}
+      />
+    );
+  };
+  beforeEach(() => onClose.mockClear());
+
+  const gone = (view: Awaited<ReturnType<typeof render>>) => waitFor(() => expect(view.queryByText("ورقة")).toBeNull());
+
+  test("the header button takes the sheet down and reports once", async () => {
+    const view = await render(<Host />);
+    await flush();
+    await waitFor(() => view.getByText("ورقة"));
+    await fireEvent.press(view.getByLabelText("إغلاق"));
+    await gone(view);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  test("a gesture dismissal reports once", async () => {
+    const view = await render(<Host />);
+    await flush();
+    await waitFor(() => view.getByText("ورقة"));
+    await fireEvent(view.getByTestId("sheet-gesture"), "touchEnd");
+    await gone(view);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  test("a programmatic close is not reported back as a user dismissal", async () => {
+    const view = await render(<Host open />);
+    await flush();
+    await waitFor(() => view.getByText("ورقة"));
+    await view.rerender(<Host open={false} />);
+    await gone(view);
+    expect(onClose).not.toHaveBeenCalled();
+    await view.rerender(<Host open />);
+    await flush();
+    await waitFor(() => view.getByText("ورقة"));
+  });
+
+  test("Android Back closes the open sheet instead of leaving the screen", async () => {
+    const handlers: Parameters<typeof BackHandler.addEventListener>[1][] = [];
+    const spy = jest.spyOn(BackHandler, "addEventListener").mockImplementation((_event, handler) => {
+      handlers.push(handler);
+      return { remove: () => handlers.splice(handlers.indexOf(handler), 1) };
+    });
+    const view = await render(<Host />);
+    await flush();
+    await waitFor(() => view.getByText("ورقة"));
+    expect(handlers).toHaveLength(1);
+    await act(async () => {
+      expect(handlers[0]!({ timeStamp: 0 } as never)).toBe(true);
+    });
+    await gone(view);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(handlers).toHaveLength(0);
+    spy.mockRestore();
   });
 });
 

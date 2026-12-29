@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, type ComponentProps, type ReactNode } from "react";
-import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { BackHandler, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, { Easing, ReduceMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Check from "lucide-react-native/icons/check";
@@ -227,16 +227,36 @@ export function AppSheet({
       ref.present();
       wasOpen.current = true;
     } else if (!open && wasOpen.current) {
-      ref.dismiss();
+      // Cleared first: handleDismiss must see this close as ours.
       wasOpen.current = false;
+      ref.dismiss();
     }
   }, [open]);
 
-  // Dismissed by pan / backdrop tap / Android back — sync the controlled prop.
+  // gorhom fires onDismiss after every dismissal. Only one it started itself
+  // (pan, backdrop) is news to the caller: after a controlled close wasOpen is
+  // already false.
   const handleDismiss = () => {
+    if (!wasOpen.current) return;
     wasOpen.current = false;
     onClose();
   };
+
+  // gorhom has no Android Back handling: without this, Back leaves the screen
+  // and the sheet stays up. The newest subscriber runs first, so a stacked
+  // sheet closes before the one under it.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+  useEffect(() => {
+    if (!open) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      onCloseRef.current();
+      return true;
+    });
+    return () => sub.remove();
+  }, [open]);
 
   // Sticky footer for the scrollable variant — rides the sheet's own
   // footerComponent slot so it stays pinned above the scrolling body.
@@ -282,7 +302,7 @@ export function AppSheet({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="إغلاق"
-          onPress={handleDismiss}
+          onPress={onClose}
           hitSlop={6}
           style={{ width: touchFloor, height: touchFloor, alignItems: "center", justifyContent: "center" }}
         >
