@@ -11,6 +11,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    setupFiles: ['tests/setup-current-role.ts'],
     // Collect both the top-level test tree and the co-located `__tests__`
     // suites inside src/ (e.g. src/modules/search/__tests__/normalize.test.ts).
     // Without the second glob those files silently never run in CI.

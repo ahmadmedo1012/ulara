@@ -60,8 +60,6 @@ const state = {
 
 vi.mock('../../src/db.js', () => ({
   prisma: {
-    // The role and capability gates read the membership; none here.
-    membership: { findFirst: vi.fn(async () => null) },
     userNotificationPreference: {
       findUnique: vi.fn(async () => state.preferenceRow),
       upsert: vi.fn(async ({ create }: { create: Record<string, unknown> }) => {

@@ -1,24 +1,56 @@
-import type { Request } from 'express';
 import { Role } from '@prisma/client';
+import type { RequestHandler } from 'express';
+import { verifyAccessToken } from '../../lib/jwt.js';
 import { prisma } from '../../db.js';
 import { effectiveRole } from '../../lib/effective-role.js';
 
+type Caller = { id: string; role: Role; institutionId: string | null };
+
 /** OWNER is never read from a membership, and STUDENT cannot go lower. */
-export const mayBeLowered = (req: Request): boolean =>
-  !!req.user?.institutionId && req.user.role !== Role.OWNER && req.user.role !== Role.STUDENT;
+export const mayBeLowered = (user: Caller): boolean => user.role !== Role.OWNER && user.role !== Role.STUDENT;
 
 /**
- * The token keeps the role it was issued with until it expires. Before a role
- * or capability check, lower it to what the membership allows now, which is
- * what a new token would carry.
+ * A token keeps the role it was issued with until it expires. Work out the
+ * role from the memberships as they are now, the way a new token would, taking
+ * the token's role as the ceiling. It never raises; after a change in the
+ * other direction it can stay lower until the token is refreshed.
  */
-export async function applyMembershipRole(req: Request): Promise<void> {
-  const user = req.user!;
-  const institutionId = user.institutionId!;
-  const membership = await prisma.membership.findFirst({
-    where: { userId: user.id, institutionId, isActive: true, institution: { status: 'ACTIVE' } },
+export async function currentRole({ id, role, institutionId }: Caller): Promise<{ role: Role; lost: boolean }> {
+  const memberships = await prisma.membership.findMany({
+    where: {
+      userId: id,
+      isActive: true,
+      institution: { status: 'ACTIVE' },
+      ...(institutionId ? { institutionId } : {}),
+    },
     select: { institutionId: true, role: true },
   });
-  // No active membership: the institution-context checks already refuse it.
-  if (membership?.role) user.role = effectiveRole(user.role, institutionId, [membership]);
+  return {
+    role: effectiveRole(role, institutionId ?? null, memberships),
+    // The chosen institution no longer has this caller.
+    lost: !!institutionId && memberships.length === 0,
+  };
 }
+
+/**
+ * Mounted once for /api/v1, ahead of the routers: authMiddleware then gives
+ * every guard and inline role check the current role. A missing or bad token
+ * is left for authMiddleware to answer.
+ */
+export const membershipRole: RequestHandler = (req, _res, next) => {
+  const header = req.header('authorization');
+  if (!header?.toLowerCase().startsWith('bearer ')) return next();
+  let caller: Caller;
+  try {
+    const payload = verifyAccessToken(header.slice(7).trim());
+    caller = { id: payload.sub, role: payload.role, institutionId: payload.inst };
+  } catch {
+    return next();
+  }
+  if (!mayBeLowered(caller)) return next();
+  currentRole(caller).then(({ role, lost }) => {
+    req.membershipRole = role;
+    req.membershipLost = lost;
+    next();
+  }, next);
+};

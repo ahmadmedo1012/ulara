@@ -275,3 +275,22 @@ describe('write checks', () => {
     expect(await writes()).toEqual([403, 403, 403, 403]);
   });
 });
+
+describe('a token older than a membership change', () => {
+  it('does not keep its role after removal, or without a chosen institution', async () => {
+    const announce = async (auth: Record<string, string>) =>
+      (await api(auth, 'POST', '/announcements', { title: 'إعلان', body: 'نص الإعلان', scope: 'PLATFORM' })).status;
+    await db().membership.updateMany({ where: { userId: a.admin.id }, data: { isActive: false } });
+    expect(await announce(a.admin.auth)).toBe(403);
+    await db().membership.updateMany({ where: { userId: a.quality.id }, data: { role: 'STUDENT' } });
+    const contextless = bearer(a.quality.id, 'QUALITY');
+    expect((await api(contextless, 'GET', '/quality/overview')).status).toBe(403);
+  });
+
+  it('is lowered for role checks written inside the route', async () => {
+    const edit = async () => (await api(a.admin.auth, 'PATCH', `/users/${a.student.id}`, { firstName: 'اسم' })).status;
+    expect(await edit()).toBe(200);
+    await db().membership.updateMany({ where: { userId: a.admin.id }, data: { role: 'TEACHER' } });
+    expect(await edit()).toBe(403);
+  });
+});

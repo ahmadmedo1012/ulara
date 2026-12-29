@@ -2,8 +2,8 @@ import type { RequestHandler } from 'express';
 import { Role, type Capability } from '@prisma/client';
 import { assertCapability, assertCapabilityIn } from '../../lib/permissions.js';
 import { AppError } from '../../lib/errors.js';
+import { lostContext } from './lostContext.js';
 import { effectiveRole } from '../../lib/effective-role.js';
-import { applyMembershipRole, mayBeLowered } from './currentRole.js';
 
 /**
  * Allow only users that have any of the listed capabilities.
@@ -19,8 +19,9 @@ export const requireCapability =
   (...caps: Capability[]): RequestHandler =>
   async (req, _res, next) => {
     if (!req.user) return next(AppError.unauthenticated());
+    const lost = lostContext(req);
+    if (lost) return next(lost);
     try {
-      if (mayBeLowered(req)) await applyMembershipRole(req);
       const { id, role, institutionId } = req.user;
       if (institutionId) {
         await assertCapabilityIn(id, role, institutionId, ...caps);

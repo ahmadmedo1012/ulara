@@ -15,6 +15,7 @@ import { buildIdFromEnv } from './lib/build-id.js';
 
 import { errorHandler } from './http/middleware/errorHandler.js';
 import { requestContext } from './http/middleware/requestContext.js';
+import { membershipRole } from './http/middleware/currentRole.js';
 import { createRouteLimiter, globalRateLimiter } from './http/middleware/rateLimit.js';
 
 import authRoutes from './http/routes/auth.routes.js';
@@ -410,6 +411,7 @@ export function createApp() {
 
   // ── Global rate limit on the API surface ─────────────────
   app.use('/api/v1', globalRateLimiter);
+  app.use('/api/v1', membershipRole);
 
   // r323 B5/B6 + r342 t08 — the public status surface, AFTER the global
   // limiter (its 1000 req / 15 min / IP budget applies — honest against

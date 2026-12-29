@@ -12,6 +12,10 @@ declare global {
        * trust this claim alone.
        */
       user?: { id: string; role: Role; institutionId: string | null };
+      /** The role the memberships allow now, when the token's role may be lowered (`membershipRole`). */
+      membershipRole?: Role;
+      /** The chosen institution no longer has the caller (`membershipRole`). */
+      membershipLost?: boolean;
       /** r388 — correlation id attached by `requestContext` (also echoed as X-Request-Id). */
       requestId?: string;
       /** Attached by `requireInstitution` (DB-resolved, ACTIVE membership). */
