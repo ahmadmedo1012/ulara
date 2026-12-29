@@ -237,6 +237,21 @@ regenerated the client and type-checked the backend at `c48797cb`: 20 errors.
 
 ## 8. Repository state
 
-Open PRs: #179 and #181 (useful parts already ported), #180 and #182 (old blue design; not to be
-merged), #210 (dependency group; earlier group with the Playwright bump failed Pixel). Rescue and
+Open PRs: #179 and #181 (ported in part), #180 and #182 (not to be merged, see below), #210
+(dependency group; earlier group with the Playwright bump failed Pixel). Rescue and
 P17/P10 wip branches are kept. The mobile stack is landing separately.
+
+### Old redesign PRs #180 and #182 (status 2026-12-29)
+
+- **Decision: do not merge either.** #180 is the blue-led redesign and #182 combines the
+  #179, #180 and #181 branches. `DESIGN.md` sets Petrol and Lime, and the PROMPT 19 brief rules
+  out wholesale merges of old redesign PRs and reviving the blue identity. Reviewed by the lead
+  and confirmed by the independent reviewer on 2026-12-27.
+- **What was taken** came through the #179 and #181 branches: the student attendance ledger
+  (`e69336539`), announcements on the alerts page (`7eb9cbd4c`), named confirmations and the
+  capacity limit (`d92ebc532`), and opening the roll call on the linked or today's course
+  (`aa9820764`).
+- **Still not on `main`** (from #179): the teacher-verification retry runs without reopening its
+  confirm dialog, and the teacher performance page fails as a whole if analytics fails.
+- **GitHub state:** both are still open drafts. Closing them has not been done, and no owner
+  decision to close them is recorded. Their branches are kept.
