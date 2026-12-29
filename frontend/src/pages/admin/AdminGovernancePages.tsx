@@ -466,7 +466,9 @@ export function AdminTeachersPage() {
             </>
           )
         }
-        detail={selectedId ? <TeacherProfileCard teacherId={selectedId} /> : null}
+        /* Keyed by teacher: a failed verify and its retry must not carry over
+         * to the next profile, where the retry would verify someone else. */
+        detail={selectedId ? <TeacherProfileCard key={selectedId} teacherId={selectedId} /> : null}
         detailOpen={selectedId !== null}
         onDetailClose={() => setSelectedId(null)}
       />
@@ -643,6 +645,8 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
         onConfirm={async () => {
           try {
             await verify.mutateAsync({ id: teacherId, verified: true });
+          } catch {
+            // The AlertRow above reports the failure.
           } finally {
             setVerifyConfirm(false);
           }

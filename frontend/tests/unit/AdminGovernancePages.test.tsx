@@ -78,6 +78,7 @@ const suggestion = (over: {
   position?: 'DEAN' | 'ASSOCIATE_DEAN' | 'DEPARTMENT_HEAD' | null;
   positionFacultyId?: string | null;
   appointedAt?: string | null;
+  specialty?: string;
 } = {}) => ({
   teacher: {
     id: 't1',
@@ -440,6 +441,38 @@ describe('PositionAssignmentCard — invalidation refetch must not clobber draft
     // from HER server state, not carry the previous draft.
     fireEvent.click(screen.getByRole('button', { name: /مريم/ }));
     await waitFor(() => expect(screen.getByLabelText('المنصب')).toHaveValue('NONE'));
+  });
+});
+
+describe('TeacherProfileCard — a failed verify stays with its teacher', () => {
+  it('does not offer the retry on the next profile', async () => {
+    getMock.mockImplementation(async (url: string, config?: { params?: Record<string, unknown> }) => {
+      if (url === '/admin/users') {
+        const params = config!.params as { limit: number };
+        return params.limit === 1
+          ? { data: usersBody([], { page: 1, limit: 1, total: 2, totalPages: 2 }) }
+          : { data: usersBody([teacherRow('t1', 'سالم'), teacherRow('t2', 'مريم')], { page: 1, limit: 20, total: 2, totalPages: 1 }) };
+      }
+      if (url === '/faculties') return { data: { data: faculties } };
+      if (url === '/admin/teachers/t1/suggestions') return { data: { data: suggestion() } };
+      if (url === '/admin/teachers/t2/suggestions') return { data: { data: suggestion({ specialty: 'برمجيات' }) } };
+      throw new Error(`unexpected GET ${url}`);
+    });
+    postMock.mockRejectedValue(new Error('down'));
+
+    renderTeachersPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: /سالم/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'توثيق الأستاذ' }));
+    fireEvent.click(screen.getByRole('button', { name: 'توثيق' }));
+    expect(await screen.findByText('تعذّر توثيق الأستاذ')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /مريم/ }));
+    // Wait for the second profile itself, not its skeleton.
+    expect(await screen.findByText('برمجيات')).toBeInTheDocument();
+    expect(screen.queryByText('تعذّر توثيق الأستاذ')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'إعادة المحاولة' })).toBeNull();
+    expect(postMock).toHaveBeenCalledTimes(1);
   });
 });
 
