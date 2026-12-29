@@ -19,7 +19,7 @@ export type EstimateDraft = Record<EstimateField['key'], string>;
 export const initialEstimateDraft = Object.fromEntries(estimateFields.map(field => [field.key, field.initial])) as EstimateDraft;
 export const latinDigits = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
 
-export const estimateTasks = [
+const estimateTasks = [
   { key: 'attendance', label: 'تسجيل الحضور' },
   { key: 'grades', label: 'رصد الدرجات' },
   { key: 'coordination', label: 'الجداول والتنسيق' },

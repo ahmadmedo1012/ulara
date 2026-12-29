@@ -356,7 +356,7 @@ export interface RunSession {
   trainer: { id: string; firstName: string; lastName: string };
   facility: { id: string; nameAr: string } | null;
 }
-export interface SessionInput {
+interface SessionInput {
   startsAt: string;
   endsAt: string;
   trainerId?: string;
@@ -390,7 +390,7 @@ export function useCancelSession(offeringId: string) {
   });
 }
 export type RollStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
-export interface RollRow {
+interface RollRow {
   studentId: string;
   name: string;
   status: RollStatus | null;
@@ -448,7 +448,7 @@ export function useRevokeCertificate(offeringId: string) {
   return useCompletionMutation(offeringId, ({ id, reason }: { id: string; reason: string }) =>
     unwrap(api.post(`/offerings/${offeringId}/certificates/${id}/revoke`, { reason })));
 }
-export interface NewPerson { email: string; firstName: string; lastName: string }
+interface NewPerson { email: string; firstName: string; lastName: string }
 export function useAddTrainee(offeringId: string) {
   const qc = useQueryClient();
   return useMutation({

@@ -38,7 +38,7 @@ export interface RunValues {
   runStatus: RunStatusValue | null;
 }
 
-export interface RunEditDraft extends RunDraft {
+interface RunEditDraft extends RunDraft {
   status: RunStatusValue | '';
 }
 
