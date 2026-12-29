@@ -69,8 +69,9 @@ export default function InstitutionResearch() {
   const caps = useMyCapabilities();
   const mayRead = registerShown(caps, "RESEARCH_PROJECTS_MANAGE");
   const denied = !!caps.data && !mayRead;
+  const kindReason = kindKnown ? sectionHiddenReason("/institution/research", kind) : null;
   const hiddenReason =
-    (kindKnown ? sectionHiddenReason("/institution/research", kind) : null) ??
+    kindReason ??
     (denied ? "سجل البحث متاح لإدارة المؤسسة وضمان الجودة ومن مُنح صلاحية إدارة المشاريع البحثية." : null);
 
   const projects = useResearchProjectsPaged(
@@ -86,7 +87,7 @@ export default function InstitutionResearch() {
         <StackHeader title="البحث المؤسسي" kicker="سجل المشاريع" />
         <View style={{ flex: 1, padding: sp[16] }}>
           <EmptyState
-            title={denied ? "لا تملك صلاحية الاطلاع" : "القسم غير مفعّل لنوع مؤسستك"}
+            title={kindReason ? "القسم غير مفعّل لنوع مؤسستك" : "لا تملك صلاحية الاطلاع"}
             message={hiddenReason}
             actionLabel="الرجوع إلى مساحة العمل"
             onAction={() => router.push("/institution" as never)}
