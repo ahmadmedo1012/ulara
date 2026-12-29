@@ -35,7 +35,33 @@ export interface TeacherDashboardData {
   [k: string]: unknown;
 }
 
+export type RollStatus = "PRESENT" | "LATE" | "ABSENT" | "EXCUSED";
+
+/** One dated session of a provider's course run. Term courses have none. */
+export interface RunSession {
+  id: string;
+  startsAt: string;
+  endsAt: string;
+  room: string | null;
+  link: string | null;
+  topic: string | null;
+  cancelledAt: string | null;
+  trainer: { id: string; firstName: string; lastName: string } | null;
+  facility: { id: string; nameAr: string } | null;
+}
+
+export interface RollRow {
+  studentId: string;
+  name: string;
+  status: RollStatus | null;
+}
+
 export const teacherApi = {
+  runSessions: (offeringId: string) => get<RunSession[]>(`/offerings/${offeringId}/sessions`),
+  sessionRoll: (offeringId: string, sessionId: string) =>
+    get<RollRow[]>(`/offerings/${offeringId}/sessions/${sessionId}/attendance`),
+  saveSessionRoll: (offeringId: string, sessionId: string, records: { studentId: string; status: RollStatus }[]) =>
+    post<{ count: number }>(`/offerings/${offeringId}/sessions/${sessionId}/attendance`, { records }),
   dashboard: () => get<TeacherDashboardData>("/teacher/dashboard"),
   offerings: () => get<TeacherOffering[]>("/teacher/me/offerings"),
   students: (offeringId: string) => get<RosterStudent[]>(`/teacher/offerings/${offeringId}/students`),

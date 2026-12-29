@@ -5,14 +5,15 @@
  */
 import { humanizeError } from "@/lib/errors";
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { StackHeader } from "@/components/shell/AppTopBar";
-import { teacherApi } from "@/api/teacher";
+import { teacherApi, type RunSession } from "@/api/teacher";
+import { ATT_OPTIONS, RunSessionList, SessionRoll, StatusToggle, type AttStatus } from "@/features/teacher/run-sessions";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { latn } from "@/lib/format";
 import { usePalette, useStatusTones } from "@/design/theme";
-import { sp, toneForAttendanceStatus, touchFloor } from "@/design/tokens";
+import { sp } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { Screen, SectionBar } from "@/components/ui/screen";
 import { Card } from "@/components/ui/surfaces";
@@ -22,60 +23,10 @@ import { Field } from "@/components/ui/fields";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
 import { OfferingPicker, toRosterEntry, useTeacherOfferings } from "@/features/teacher/components";
-import { pressFeedback } from "@/motion";
-
-type AttStatus = "PRESENT" | "LATE" | "ABSENT" | "EXCUSED";
-
-const ATT_OPTIONS: { v: AttStatus; label: string }[] = [
-  { v: "PRESENT", label: "حاضر" },
-  { v: "LATE", label: "متأخر" },
-  { v: "ABSENT", label: "غائب" },
-  { v: "EXCUSED", label: "بعذر" },
-];
 
 /** 'YYYY-MM-DD' of the client-local day (the roll-call default). */
 function localDayKey(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-function StatusToggle({
-  status,
-  value,
-  onPick,
-  name,
-}: {
-  status: AttStatus;
-  value: AttStatus;
-  onPick: (s: AttStatus) => void;
-  name: string;
-}) {
-  const tones = useStatusTones();
-  const p = usePalette();
-  const on = value === status;
-  const t = tones[toneForAttendanceStatus(status)];
-  const label = ATT_OPTIONS.find((o) => o.v === status)?.label ?? "";
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`حضور ${name}: ${label}`}
-      accessibilityState={{ selected: on }}
-      onPress={() => onPick(status)}
-      style={({ pressed }) => [{
-        minHeight: touchFloor,
-        justifyContent: "center",
-        alignItems: "center",
-        paddingHorizontal: sp[8],
-        backgroundColor: on ? t.bg : "transparent",
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: on ? t.ink : p.border,
-        flex: 1,
-      }, pressed && { opacity: pressFeedback.linkOpacity }]}
-    >
-      <T variant="sm" weight={on ? "bold" : "medium"} style={on ? { color: t.ink } : undefined}>
-        {label}
-      </T>
-    </Pressable>
-  );
 }
 
 function SummaryBar({ label, ratio, tone }: { label: string; ratio: number; tone: "mint" | "yellow" | "rose" | "sky" }) {
@@ -127,6 +78,16 @@ export default function Attendance() {
     staleTime: 0,
   });
   const sheetUnread = !sessions.isFetchedAfterMount || sessions.isError;
+  // Dated sessions exist only for provider runs; term courses get an empty list.
+  const runQ = useQuery({
+    queryKey: ["teacher", "offering", effectiveId, "run-sessions", scope],
+    queryFn: () => teacherApi.runSessions(effectiveId),
+    enabled: effectiveId !== "",
+  });
+  const runSessions = (Array.isArray(runQ.data) ? runQ.data : []).filter((s) => !s.cancelledAt);
+  const scheduledDay = runSessions.some((s) => s.startsAt.slice(0, 10) === date); // UTC day, as the server reads it
+  const [rolling, setRolling] = useState<RunSession | null>(null);
+  const closeRoll = useCallback(() => setRolling(null), []);
   const saved = sessions.data?.find((s) => s.date.slice(0, 10) === date);
   const savedByStudent = useMemo(() => new Map(saved?.records.map((r) => [r.studentId, r])), [saved]);
   const topic = topicEdit ?? saved?.topic ?? "";
@@ -195,6 +156,8 @@ export default function Attendance() {
     );
   }
 
+  if (rolling) return <SessionRoll offeringId={effectiveId} session={rolling} onDone={closeRoll} />;
+
   return (
     <Screen scroll={false} padded={false}>
       <StackHeader title="الحضور والغياب" kicker="سجِّل الحضور لكلّ محاضرة" />
@@ -202,8 +165,10 @@ export default function Attendance() {
           ScrollView+map mounted the WHOLE roster at once (~4 pressables
           per student; a 200-student class = ~800 live pressables). */}
       <DataList
-        data={rows}
+        data={scheduledDay ? [] : rows}
         extraData={statusOf}
+        // The course and date pickers must stay when a roster is empty or closed.
+        keepHeaderInFallback
         renderItem={({ item }) => (
           <View style={{ paddingHorizontal: sp[16], paddingVertical: sp[12], gap: sp[8] }}>
             <T variant="body" weight="medium" numberOfLines={1}>
@@ -230,8 +195,8 @@ export default function Attendance() {
         isError={roster.isError}
         errorMessage={humanizeError(roster.error)}
         onRetry={() => roster.refetch()}
-        emptyTitle="لا يوجد طلاب"
-        emptyMessage="لا توجد تسجيلات نشطة في هذا المقرّر بعد."
+        emptyTitle={scheduledDay ? "الحضور من الجلسة" : "لا يوجد طلاب"}
+        emptyMessage={scheduledDay ? "لهذا اليوم جلسة مجدولة. خذ الحضور من الجلسة أعلاه." : "لا توجد تسجيلات نشطة في هذا المقرّر بعد."}
         ItemSeparatorComponent={RollSeparator}
         ListHeaderComponent={
           /* Session + live summary + save stay ABOVE the roster: on a long
@@ -263,67 +228,80 @@ export default function Attendance() {
               error={dateError}
               accessibilityLabel="تاريخ الجلسة"
             />
-            <Field
-              label="الموضوع (اختياريّ)"
-              value={topic}
-              onChangeText={setTopic}
-              placeholder="مثال: مقدّمة في UML"
-              accessibilityLabel="الموضوع"
-            />
-
-            <Card>
-              <T variant="h4" weight="bold">إحصائيّات الجلسة</T>
-              <View style={{ gap: sp[10], paddingTop: sp[8] }}>
-                <SummaryBar
-                  label={`الحضور (${latn(counts.present)})`}
-                  ratio={counts.total > 0 ? counts.present / counts.total : 0}
-                  tone="mint"
-                />
-                <SummaryBar
-                  label={`التأخّر (${latn(counts.late)})`}
-                  ratio={counts.total > 0 ? counts.late / counts.total : 0}
-                  tone="yellow"
-                />
-                <SummaryBar
-                  label={`الغياب (${latn(counts.absent)})`}
-                  ratio={counts.total > 0 ? counts.absent / counts.total : 0}
-                  tone="rose"
-                />
-                <SummaryBar
-                  label={`بعذر (${latn(counts.excused)})`}
-                  ratio={counts.total > 0 ? counts.excused / counts.total : 0}
-                  tone="sky"
-                />
-              </View>
-            </Card>
-
-            {sessions.isError ? (
-              <ErrorState message={humanizeError(sessions.error)} onRetry={() => sessions.refetch()} />
-            ) : saved ? (
-              <T variant="sm" color="secondary">
-                لهذا التاريخ سجلّ محفوظ، والعلامات المعروضة منه. الحفظ يحدّثه.
-              </T>
+            {runQ.isError ? (
+              <ErrorState message={humanizeError(runQ.error)} onRetry={() => runQ.refetch()} />
+            ) : runSessions.length > 0 ? (
+              <>
+                <T variant="h4" weight="bold">جلسات الدفعة</T>
+                <RunSessionList sessions={runSessions} onRoll={setRolling} />
+              </>
             ) : null}
 
-            <Button
-              label={saved ? "تحديث السجلّ" : "حفظ السجلّ"}
-              kind="accent"
-              loading={save.isPending}
-              disabled={effectiveId === "" || rows.length === 0 || sheetUnread}
-              onPress={() => {
-                if (!date) {
-                  setDateError("حدّد تاريخ الجلسة قبل الحفظ.");
-                  return;
-                }
-                // The saved-session lookup matches the text exactly, while Date
-                // also accepts "2026-12" or "2026-02-30" and writes another day.
-                if (!isDayKey(date)) {
-                  setDateError("اكتب التاريخ بصيغة YYYY-MM-DD.");
-                  return;
-                }
-                save.mutate();
-              }}
-            />
+            {scheduledDay ? null : (
+              <>
+                <Field
+                  label="الموضوع (اختياريّ)"
+                  value={topic}
+                  onChangeText={setTopic}
+                  placeholder="مثال: مقدّمة في UML"
+                  accessibilityLabel="الموضوع"
+                />
+
+                <Card>
+                  <T variant="h4" weight="bold">إحصائيّات الجلسة</T>
+                  <View style={{ gap: sp[10], paddingTop: sp[8] }}>
+                    <SummaryBar
+                      label={`الحضور (${latn(counts.present)})`}
+                      ratio={counts.total > 0 ? counts.present / counts.total : 0}
+                      tone="mint"
+                    />
+                    <SummaryBar
+                      label={`التأخّر (${latn(counts.late)})`}
+                      ratio={counts.total > 0 ? counts.late / counts.total : 0}
+                      tone="yellow"
+                    />
+                    <SummaryBar
+                      label={`الغياب (${latn(counts.absent)})`}
+                      ratio={counts.total > 0 ? counts.absent / counts.total : 0}
+                      tone="rose"
+                    />
+                    <SummaryBar
+                      label={`بعذر (${latn(counts.excused)})`}
+                      ratio={counts.total > 0 ? counts.excused / counts.total : 0}
+                      tone="sky"
+                    />
+                  </View>
+                </Card>
+
+                {sessions.isError ? (
+                  <ErrorState message={humanizeError(sessions.error)} onRetry={() => sessions.refetch()} />
+                ) : saved ? (
+                  <T variant="sm" color="secondary">
+                    لهذا التاريخ سجلّ محفوظ، والعلامات المعروضة منه. الحفظ يحدّثه.
+                  </T>
+                ) : null}
+
+                <Button
+                  label={saved ? "تحديث السجلّ" : "حفظ السجلّ"}
+                  kind="accent"
+                  loading={save.isPending}
+                  disabled={effectiveId === "" || rows.length === 0 || sheetUnread}
+                  onPress={() => {
+                    if (!date) {
+                      setDateError("حدّد تاريخ الجلسة قبل الحفظ.");
+                      return;
+                    }
+                    // The saved-session lookup matches the text exactly, while Date
+                    // also accepts "2026-12" or "2026-02-30" and writes another day.
+                    if (!isDayKey(date)) {
+                      setDateError("اكتب التاريخ بصيغة YYYY-MM-DD.");
+                      return;
+                    }
+                    save.mutate();
+                  }}
+                />
+              </>
+            )}
           </View>
         }
         contentPadding={{ horizontal: 20, top: 16, bottom: 24 }}

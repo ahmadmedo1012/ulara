@@ -1,0 +1,71 @@
+/** A provider trainer takes attendance on the dated session, never on a date sheet for that day. */
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { teacherApi, type RunSession } from "@/api/teacher";
+import { toast } from "@/components/ui/toast";
+import Attendance from "../../app/teacher/attendance";
+
+jest.mock("@/hooks/useInstitutionScope", () => ({ useInstitutionScope: () => null }));
+
+const offering = { id: "off1", term: "دورة", course: { id: "c1", name: "الإسعاف", code: "FA1" } };
+const session = (startsAt: string): RunSession => ({
+  id: "ses1", startsAt, endsAt: startsAt, room: "قاعة 2", link: null, topic: null,
+  cancelledAt: null, trainer: null, facility: null,
+});
+
+afterEach(() => {
+  toast.hideAll();
+  jest.restoreAllMocks();
+});
+
+async function open(startsAt: string) {
+  jest.spyOn(teacherApi, "offerings").mockResolvedValue([offering] as never);
+  jest.spyOn(teacherApi, "students").mockResolvedValue([{ studentId: "s1", name: "آمنة" }] as never);
+  jest.spyOn(teacherApi, "attendanceSessions").mockResolvedValue([]);
+  jest.spyOn(teacherApi, "runSessions").mockResolvedValue([session(startsAt)]);
+  jest.spyOn(teacherApi, "sessionRoll").mockResolvedValue([
+    { studentId: "s1", name: "آمنة", status: null },
+    { studentId: "s2", name: "سالم", status: null },
+  ]);
+  const dateSheet = jest.spyOn(teacherApi, "attendance").mockResolvedValue({});
+  const save = jest.spyOn(teacherApi, "saveSessionRoll").mockResolvedValue({ count: 1 });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const ui = await render(
+    <QueryClientProvider client={client}>
+      <SafeAreaProvider><Attendance /></SafeAreaProvider>
+    </QueryClientProvider>,
+  );
+  return { ui, save, dateSheet, close: async () => { await ui.unmount(); client.clear(); } };
+}
+
+it("offers no date sheet on a session day and saves only the marked trainees", async () => {
+  const started = new Date(Date.now() - 60_000).toISOString();
+  const { ui, save, dateSheet, close } = await open(started);
+  try {
+    // The session day is the UTC day, as the server reads it.
+    await ui.findByText("آمنة");
+    await fireEvent.changeText(ui.getByDisplayValue(/^\d{4}-\d{2}-\d{2}$/), started.slice(0, 10));
+    await ui.findByText("الحضور من الجلسة");
+    expect(ui.queryByRole("button", { name: "حفظ السجلّ" })).toBeNull();
+    await fireEvent.press(await ui.findByRole("button", { name: /^حضور جلسة/ }));
+    await fireEvent.press(await ui.findByRole("button", { name: "حضور آمنة: غائب" }));
+    await fireEvent.press(ui.getByRole("button", { name: "حفظ الحضور" }));
+    await waitFor(() => expect(save).toHaveBeenCalledWith("off1", "ses1", [{ studentId: "s1", status: "ABSENT" }]));
+    expect(dateSheet).not.toHaveBeenCalled();
+  } finally {
+    await close();
+  }
+});
+
+it("does not open a roll call before the session", async () => {
+  const { ui, close } = await open("2099-01-01T09:00:00.000Z");
+  try {
+    await ui.findByText("لم تبدأ بعد");
+    expect(ui.queryByRole("button", { name: /^حضور جلسة/ })).toBeNull();
+    // Other days keep the ordinary sheet.
+    ui.getByRole("button", { name: "حفظ السجلّ" });
+  } finally {
+    await close();
+  }
+});
