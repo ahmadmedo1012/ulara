@@ -72,7 +72,8 @@ export function StatusToggle({
 /** The server takes a roll call from half an hour before the session. */
 const EARLY_MS = 30 * 60 * 1000;
 
-const sessionName = (s: RunSession) => `${weekdayOf(s.startsAt)} ${shortDate(s.startsAt)} ${timeOf(s.startsAt)}`;
+const sessionName = (s: RunSession) =>
+  [s.courseName, `${weekdayOf(s.startsAt)} ${shortDate(s.startsAt)} ${timeOf(s.startsAt)}`].filter(Boolean).join(" · ");
 
 export function RunSessionList({ sessions, onRoll }: { sessions: RunSession[]; onRoll: (s: RunSession) => void }) {
   const [now] = useState(() => Date.now());

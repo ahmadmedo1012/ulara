@@ -57,6 +57,7 @@ vi.mock('../../src/hooks/useResources', () => ({
   }),
   useRecordAttendance: () => mocks.record,
   useRunSessions: () => mocks.sessions,
+  useSubstituteSessions: () => ({ data: [] }),
   useSessionRoll: () => ({ data: [], isPending: false, isError: false, error: null }),
   useSaveRoll: () => ({ mutate: vi.fn(), isPending: false, isError: false }),
   useOfferingAttendance: () => mocks.att,

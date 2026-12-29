@@ -90,6 +90,19 @@ export default function Attendance() {
   const scheduledDay = runSessions.some((s) => s.startsAt.slice(0, 10) === date); // UTC day, as the server reads it
   const [rolling, setRolling] = useState<RunSession | null>(null);
   const closeRoll = useCallback(() => setRolling(null), []);
+  const subQ = useQuery({
+    queryKey: ["teacher", "substitute-sessions", scope],
+    queryFn: () => teacherApi.substituteSessions(),
+  });
+  const substitute = Array.isArray(subQ.data) ? subQ.data : [];
+  const substituteBlock = subQ.isError ? (
+    <ErrorState message={humanizeError(subQ.error)} onRetry={() => subQ.refetch()} />
+  ) : substitute.length > 0 ? (
+    <>
+      <T variant="h4" weight="bold">جلسات أُسندت إليك بديلاً</T>
+      <RunSessionList sessions={substitute} onRoll={setRolling} />
+    </>
+  ) : null;
   const saved = sessions.data?.find((s) => s.date.slice(0, 10) === date);
   const savedByStudent = useMemo(() => new Map(saved?.records.map((r) => [r.studentId, r])), [saved]);
   const topic = topicEdit ?? saved?.topic ?? "";
@@ -141,6 +154,8 @@ export default function Attendance() {
     onError: (e) => toast.error(humanizeError(e), "تعذَّر الحفظ"),
   });
 
+  if (rolling) return <SessionRoll offeringId={rolling.offeringId ?? effectiveId} session={rolling} onDone={closeRoll} />;
+
   /* Offerings gate — the honest tri-state screen (no roster to draw). */
   if (offs.isLoading || offs.isError || offerings.length === 0) {
     return (
@@ -152,13 +167,11 @@ export default function Attendance() {
         ) : offs.isError ? (
           <ErrorState message={humanizeError(offs.error)} onRetry={() => offs.refetch()} />
         ) : (
-          <EmptyState title="لا توجد مقرّرات" message="ستظهر المقرّرات هنا حين تُسنَد إليك." />
+          substituteBlock ?? <EmptyState title="لا توجد مقرّرات" message="ستظهر المقرّرات هنا حين تُسنَد إليك." />
         )}
       </Screen>
     );
   }
-
-  if (rolling) return <SessionRoll offeringId={effectiveId} session={rolling} onDone={closeRoll} />;
 
   return (
     <Screen scroll={false} padded={false}>
@@ -230,6 +243,8 @@ export default function Attendance() {
               error={dateError}
               accessibilityLabel="تاريخ الجلسة"
             />
+            {substituteBlock}
+
             {runQ.isError ? (
               <ErrorState message={humanizeError(runQ.error)} onRetry={() => runQ.refetch()} />
             ) : runSessions.length > 0 ? (

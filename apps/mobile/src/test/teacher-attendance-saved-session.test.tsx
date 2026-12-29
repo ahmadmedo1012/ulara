@@ -17,6 +17,7 @@ afterEach(() => {
 });
 
 async function open() {
+  jest.spyOn(teacherApi, "substituteSessions").mockResolvedValue([]);
   jest.spyOn(teacherApi, "runSessions").mockResolvedValue([]);
   jest.spyOn(teacherApi, "offerings").mockResolvedValue([offering] as never);
   jest.spyOn(teacherApi, "students").mockResolvedValue([student] as never);

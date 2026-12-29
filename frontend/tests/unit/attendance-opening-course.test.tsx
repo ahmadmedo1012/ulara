@@ -13,11 +13,14 @@ const offerings = [
   offering('offC', 'هندسة البرمجيات', [{ dayOfWeek: 1, startTime: '12:00' }]),
 ];
 
+const substitute = vi.hoisted(() => [] as Array<Record<string, unknown>>);
+
 vi.mock('../../src/hooks/useResources', () => ({
   useTeacherOfferings: () => ({ data: offerings, isPending: false, isError: false, error: null, refetch: vi.fn() }),
   useTeacherStudents: () => ({ data: [], isPending: false, isError: false, error: null, refetch: vi.fn() }),
   useRecordAttendance: () => ({ mutate: vi.fn(), isPending: false, isError: false }),
   useRunSessions: () => ({ data: [] }),
+  useSubstituteSessions: () => ({ data: substitute }),
   useOfferingAttendance: () => ({ data: [], isPending: false, isError: false, error: null, refetch: vi.fn() }),
 }));
 
@@ -60,5 +63,18 @@ describe('roll call opening course', () => {
 
   it('falls back when the linked course is not the teacher\'s', () => {
     expect(openAt('2026-03-09T09:00:00', '/teacher/attendance?offering=nope')).toBe('offB');
+  });
+
+  it('lists a session I substitute on, named by its course', () => {
+    substitute.push({
+      id: 's1', offeringId: 'other', courseName: 'السلامة المهنية', startsAt: '2026-03-09T06:00:00Z',
+      endsAt: '2026-03-09T07:00:00Z', room: null, link: null, topic: null, cancelledAt: null, facility: null,
+    });
+    try {
+      openAt('2026-03-09T09:00:00');
+      expect(screen.getByRole('button', { name: /^حضور جلسة السلامة المهنية/ })).toBeTruthy();
+    } finally {
+      substitute.pop();
+    }
   });
 });

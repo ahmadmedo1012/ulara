@@ -6,12 +6,15 @@ const day = new Intl.DateTimeFormat('ar-LY-u-nu-latn', { weekday: 'long', day: '
 const clock = new Intl.DateTimeFormat('ar-LY-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
 
 /** The trainer's side of a run's dated sessions: pick one that has started and take its roll call. */
-export function TrainerSessions({ offeringId, sessions }: { offeringId: string; sessions: RunSession[] }) {
-  const [rolling, setRolling] = useState<RunSession | null>(null);
+/** A substitute session names its own run, which is not in the trainer's course list. */
+type Session = RunSession & { offeringId?: string; courseName?: string };
+
+export function TrainerSessions({ offeringId = '', sessions }: { offeringId?: string; sessions: Session[] }) {
+  const [rolling, setRolling] = useState<Session | null>(null);
   if (rolling) {
     return (
       <SessionRoll
-        offeringId={offeringId}
+        offeringId={rolling.offeringId ?? offeringId}
         session={rolling}
         title={day.format(new Date(rolling.startsAt))}
         onDone={() => setRolling(null)}
@@ -21,11 +24,12 @@ export function TrainerSessions({ offeringId, sessions }: { offeringId: string; 
   return (
     <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 'var(--sp-3)' }}>
       {sessions.map((session) => {
-        const name = `${day.format(new Date(session.startsAt))} ${clock.format(new Date(session.startsAt))}`;
+        const name = [session.courseName, `${day.format(new Date(session.startsAt))} ${clock.format(new Date(session.startsAt))}`]
+          .filter(Boolean).join(' · ');
         return (
           <li key={session.id} className="flex items-center justify-between" style={{ gap: 'var(--sp-3)', flexWrap: 'wrap' }}>
             <span className="ulara-break" style={{ flex: '1 1 14rem' }}>
-              <strong>{day.format(new Date(session.startsAt))}</strong>
+              <strong>{[session.courseName, day.format(new Date(session.startsAt))].filter(Boolean).join(' · ')}</strong>
               <span className="text-sm text-muted" style={{ display: 'block' }}>
                 {[
                   `${clock.format(new Date(session.startsAt))} إلى ${clock.format(new Date(session.endsAt))}`,

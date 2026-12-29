@@ -72,6 +72,32 @@ router.get('/teacher/me/offerings', requireRole(Role.TEACHER, Role.OWNER), async
   } catch (e) { next(e); }
 });
 
+/**
+ * GET /teacher/me/substitute-sessions — dated sessions booked to me on runs
+ * taught by someone else. Those runs are not in /teacher/me/offerings, so this
+ * is the only way a substitute reaches the roll call.
+ */
+router.get('/teacher/me/substitute-sessions', requireRole(Role.TEACHER), async (req, res, next) => {
+  try {
+    const userId = req.user!.id;
+    const institutionId = await resolveCallerInstitutionScope(userId, req.user!.institutionId);
+    if (!institutionId) { res.json({ data: [] }); return; }
+    // ponytail: the latest 100 by date; page it if a substitute ever books more.
+    const rows = await prisma.courseSession.findMany({
+      where: { trainerId: userId, institutionId, cancelledAt: null, offering: { teacherId: { not: userId } } },
+      orderBy: [{ startsAt: 'desc' }, { id: 'asc' }],
+      take: 100,
+      select: {
+        id: true, offeringId: true, startsAt: true, endsAt: true, room: true, link: true, topic: true, cancelledAt: true,
+        trainer: { select: { id: true, firstName: true, lastName: true } },
+        facility: { select: { id: true, nameAr: true } },
+        offering: { select: { course: { select: { name: true } } } },
+      },
+    });
+    res.json({ data: rows.map(({ offering, ...row }) => ({ ...row, courseName: offering.course.name })) });
+  } catch (e) { next(e); }
+});
+
 // ════════════════════════════════════════════════════════════════
 //  Roster + per-student academic intelligence
 // ════════════════════════════════════════════════════════════════

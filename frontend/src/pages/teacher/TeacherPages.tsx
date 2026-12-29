@@ -29,6 +29,7 @@ import {
   useRecordAttendance,
   useOfferingAttendance,
   useRunSessions,
+  useSubstituteSessions,
   useTeacherMaterials,
   useTeacherAssignments,
   usePendingSubmissions,
@@ -475,6 +476,8 @@ export function AttendancePage() {
   const sessionsQ = useRunSessions(effectiveOfferingId);
   // Until they are read, today may be a session day: no date sheet yet.
   const runUnread = !!effectiveOfferingId && (sessionsQ.isPending || sessionsQ.isError);
+  const substituteQ = useSubstituteSessions();
+  const substitute = Array.isArray(substituteQ.data) ? substituteQ.data : [];
   const sessions = Array.isArray(sessionsQ.data) ? sessionsQ.data.filter((s) => !s.cancelledAt) : [];
   const scheduledDay = sessions.some((s) => s.startsAt.slice(0, 10) === date); // UTC day, as the server reads it
 
@@ -587,6 +590,15 @@ export function AttendancePage() {
       {/* R359 (A3 · W2-c) — the roll-call sheet: [01] SESSION carries
           the session facts; the roster + the live session stats ride
           the 7:5 split as [02]/[03]. */}
+      {substituteQ.isError && (
+        <ErrorState error={substituteQ.error} onRetry={() => void substituteQ.refetch()} />
+      )}
+      {substitute.length > 0 && (
+        <SheetSection title="جلسات أُسندت إليك بديلاً">
+          <TrainerSessions sessions={substitute} />
+        </SheetSection>
+      )}
+
       <SheetSection title="الجلسة" className="tpg-session">
         <div className="form-row-3">
           <FormField

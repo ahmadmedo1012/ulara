@@ -135,9 +135,17 @@ describe('course sessions', () => {
     const made = await send('POST', path(w.runB), w.admin, { ...at('19:00', '20:00'), trainerId: w.substituteId });
     expect(made.status).toBe(201);
     expect((await send('GET', path(w.runB), w.substitute)).status).toBe(200);
+    // The run is not theirs, so the booked session is listed on its own.
+    const mine = async (auth: typeof w.substitute) =>
+      ((await send('GET', '/teacher/me/substitute-sessions', auth)).body.data as unknown as { id: string; offeringId: string }[])
+        .map((s) => [s.id, s.offeringId]);
+    expect(await mine(w.substitute)).toEqual([[made.body.data.id, w.runB]]);
+    expect(await mine(w.trainerA)).toEqual([]);
+    expect((await send('GET', '/teacher/me/substitute-sessions', w.student)).status).toBe(403);
     expect((await send('PATCH', `/offerings/${w.runB}`, w.admin, { runStatus: 'CANCELLED' })).status).toBe(200);
     expect(await prisma.courseSession.count({ where: { offeringId: w.runB, cancelledAt: null } })).toBe(0);
     expect((await send('GET', path(w.runB), w.substitute)).status).toBe(403);
+    expect(await mine(w.substitute)).toEqual([]);
   });
 
   it('takes one roll call per dated session, by its trainers or staff', async () => {

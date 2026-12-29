@@ -366,6 +366,16 @@ interface SessionInput {
   topic?: string;
 }
 const sessionsKey = (offeringId: string) => ['admin', 'courses', 'sessions', offeringId];
+/** Sessions booked to me on runs someone else teaches. */
+export function useSubstituteSessions() {
+  const inst = useInstitutionScope();
+  return useQuery({
+    queryKey: withInstitutionScope(['teacher', 'substitute-sessions'], inst),
+    queryFn: ({ signal }) =>
+      unwrap<Array<RunSession & { offeringId: string; courseName: string }>>(api.get('/teacher/me/substitute-sessions', { signal })),
+  });
+}
+
 export function useRunSessions(offeringId: string) {
   const inst = useInstitutionScope();
   return useQuery({

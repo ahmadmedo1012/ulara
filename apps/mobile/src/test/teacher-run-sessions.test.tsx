@@ -23,6 +23,7 @@ async function open(startsAt: string, runs?: () => Promise<RunSession[]>) {
   jest.spyOn(teacherApi, "offerings").mockResolvedValue([offering] as never);
   jest.spyOn(teacherApi, "students").mockResolvedValue([{ studentId: "s1", name: "آمنة" }] as never);
   jest.spyOn(teacherApi, "attendanceSessions").mockResolvedValue([]);
+  jest.spyOn(teacherApi, "substituteSessions").mockResolvedValue([]);
   jest.spyOn(teacherApi, "runSessions").mockImplementation(runs ?? (async () => [session(startsAt)]));
   jest.spyOn(teacherApi, "sessionRoll").mockResolvedValue([
     { studentId: "s1", name: "آمنة", status: null },
@@ -97,5 +98,26 @@ it("offers no date sheet when the sessions cannot be read, and retries", async (
     await ui.findByText("آمنة");
   } finally {
     await close();
+  }
+});
+
+it("lists a substitute session for a trainer with no course of their own", async () => {
+  jest.spyOn(teacherApi, "offerings").mockResolvedValue([]);
+  jest.spyOn(teacherApi, "substituteSessions").mockResolvedValue([
+    { ...session(new Date(Date.now() - 60_000).toISOString()), offeringId: "other", courseName: "السلامة" },
+  ]);
+  const roll = jest.spyOn(teacherApi, "sessionRoll").mockResolvedValue([]);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const ui = await render(
+    <QueryClientProvider client={client}>
+      <SafeAreaProvider><Attendance /></SafeAreaProvider>
+    </QueryClientProvider>,
+  );
+  try {
+    await fireEvent.press(await ui.findByRole("button", { name: /^حضور جلسة السلامة/ }));
+    await waitFor(() => expect(roll).toHaveBeenCalledWith("other", "ses1"));
+  } finally {
+    await ui.unmount();
+    client.clear();
   }
 });

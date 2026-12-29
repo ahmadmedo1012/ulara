@@ -48,6 +48,9 @@ export interface RunSession {
   cancelledAt: string | null;
   trainer: { id: string; firstName: string; lastName: string } | null;
   facility: { id: string; nameAr: string } | null;
+  /** Set on substitute sessions, whose run is not among my courses. */
+  offeringId?: string;
+  courseName?: string;
 }
 
 export interface RollRow {
@@ -57,6 +60,7 @@ export interface RollRow {
 }
 
 export const teacherApi = {
+  substituteSessions: () => get<RunSession[]>("/teacher/me/substitute-sessions"),
   runSessions: (offeringId: string) => get<RunSession[]>(`/offerings/${offeringId}/sessions`),
   sessionRoll: (offeringId: string, sessionId: string) =>
     get<RollRow[]>(`/offerings/${offeringId}/sessions/${sessionId}/attendance`),
