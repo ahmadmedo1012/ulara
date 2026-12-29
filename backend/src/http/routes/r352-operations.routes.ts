@@ -4,7 +4,8 @@
  * maintenance work orders, reservations, safety incidents.
  *
  * Mounted at '/api/v1/operations' (see app.ts). Writes need
- * FACILITIES_MANAGE; reads need the institution context.
+ * FACILITIES_MANAGE. Facility reads need the institution context; the
+ * equipment register (values, notes) is requireInstitutionRead.
  */
 import { Router } from 'express';
 import { Prisma } from '@prisma/client';
@@ -224,7 +225,7 @@ router.patch(
 );
 
 // ── equipment ──────────────────────────────────────────────────────
-router.get('/equipment', validate(equipmentListSchema, 'query'), async (req, res, next) => {
+router.get('/equipment', requireInstitutionRead('FACILITIES_MANAGE'), validate(equipmentListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, q, status, facilityId } = req.query as unknown as z.infer<typeof equipmentListSchema>;
     const where: Prisma.EquipmentWhereInput = {

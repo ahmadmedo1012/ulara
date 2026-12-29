@@ -225,3 +225,15 @@ describe('catalogue and research register', () => {
     }
   });
 });
+
+describe('equipment register', () => {
+  it('shows values and notes to register readers only', async () => {
+    await db().equipment.create({
+      data: { institutionId: a.institution.id, nameAr: 'جهاز', value: 100, notes: 'داخلي' },
+    });
+    for (const person of [a.student, a.teacher]) await denied(person.auth, 'GET', '/operations/equipment');
+    for (const person of [a.admin, a.quality]) {
+      expect((await api(person.auth, 'GET', '/operations/equipment')).data).toHaveLength(1);
+    }
+  });
+});
