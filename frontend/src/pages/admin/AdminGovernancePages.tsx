@@ -57,6 +57,7 @@ import {
   type AcademicPositionInput,
 } from '../../hooks/useResources';
 import { api, unwrap } from '../../lib/api';
+import { toast } from '../../lib/toast';
 import { useInstitutionScope } from '../../stores/auth.store';
 import { withInstitutionScope } from '../../lib/queryClient';
 import { countAr } from '../../lib/format';
@@ -484,8 +485,15 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
   /* r251: verifying a teacher is a privilege change — the badge gates
    * eligibility surfaces across the platform — so the CTA asks first.
    * The dialog names the consequence; the mutation fires only from the
-   * confirm (retry path re-fires the same payload, inline AlertRow). */
+   * confirm, and the retry on the inline AlertRow asks again. */
   const [verifyConfirm, setVerifyConfirm] = useState(false);
+  // A failure that lands after this profile is gone has no AlertRow to
+  // show it, so it goes to a toast that names the teacher.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   if (isLoading) return <CardSkeleton lines={5} />;
   if (isError) {
@@ -538,8 +546,7 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
               <button
                 type="button"
                 className="btn ghost sm"
-                onClick={() => verify.mutate({ id: teacherId, verified: true })}
-                disabled={verify.isPending}
+                onClick={() => { verify.reset(); setVerifyConfirm(true); }}
               >
                 إعادة المحاولة
               </button>
@@ -645,8 +652,11 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
         onConfirm={async () => {
           try {
             await verify.mutateAsync({ id: teacherId, verified: true });
-          } catch {
-            // The AlertRow above reports the failure.
+          } catch (failure) {
+            // While the profile is open the AlertRow above reports it.
+            if (!mounted.current) {
+              toast.error(`تعذّر توثيق «${data.teacher.name}». ${apiErrorMessage(failure, 'لم يستجب الخادم للطلب.')}`);
+            }
           } finally {
             setVerifyConfirm(false);
           }

@@ -45,6 +45,7 @@ import {
 } from '../../src/pages/admin/AdminGovernancePages';
 import { pageList as ownerPageList } from '../../src/pages/owner/OwnerUsersPage';
 import { api } from '../../src/lib/api';
+import { useToastStore } from '../../src/lib/toast';
 import type { AdminUserRow } from '../../src/pages/admin/AdminGovernancePages';
 
 const getMock = api.get as unknown as Mock;
@@ -109,14 +110,14 @@ function renderTeachersPage() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  render(
+  const { unmount } = render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
         <AdminTeachersPage />
       </MemoryRouter>
     </QueryClientProvider>,
   );
-  return { client };
+  return { client, unmount };
 }
 
 interface UsersCallConfig { params?: Record<string, unknown> }
@@ -441,6 +442,58 @@ describe('PositionAssignmentCard — invalidation refetch must not clobber draft
     // from HER server state, not carry the previous draft.
     fireEvent.click(screen.getByRole('button', { name: /مريم/ }));
     await waitFor(() => expect(screen.getByLabelText('المنصب')).toHaveValue('NONE'));
+  });
+});
+
+describe('TeacherProfileCard — retrying and leaving a verify', () => {
+  const serveOneTeacher = () => getMock.mockImplementation(async (url: string, config?: { params?: Record<string, unknown> }) => {
+    if (url === '/admin/users') {
+      const params = config!.params as { limit: number };
+      return params.limit === 1
+        ? { data: usersBody([], { page: 1, limit: 1, total: 1, totalPages: 1 }) }
+        : { data: usersBody([teacherRow('t1', 'سالم')], { page: 1, limit: 20, total: 1, totalPages: 1 }) };
+    }
+    if (url === '/faculties') return { data: { data: faculties } };
+    if (url === '/admin/teachers/t1/suggestions') return { data: { data: suggestion() } };
+    throw new Error(`unexpected GET ${url}`);
+  });
+
+  const confirmVerify = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: /سالم/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'توثيق الأستاذ' }));
+    fireEvent.click(screen.getByRole('button', { name: 'توثيق' }));
+  };
+
+  it('asks again before retrying', async () => {
+    serveOneTeacher();
+    postMock.mockRejectedValue(new Error('down'));
+    renderTeachersPage();
+    await confirmVerify();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'إعادة المحاولة' }));
+    expect(screen.getByText(/هل تريد توثيق «سالم الفيتوري»/)).toBeInTheDocument();
+    expect(postMock).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'توثيق' }));
+    await waitFor(() => expect(postMock).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText('تعذّر توثيق الأستاذ')).toBeInTheDocument();
+  });
+
+  it('reports a failure that lands after the profile is gone', async () => {
+    serveOneTeacher();
+    let fail!: (reason: Error) => void;
+    postMock.mockReturnValue(new Promise((_, reject) => { fail = reject; }));
+    useToastStore.setState({ items: [] });
+    const { unmount } = renderTeachersPage();
+    await confirmVerify();
+    await waitFor(() => expect(postMock).toHaveBeenCalledTimes(1));
+
+    unmount();
+    await act(async () => { fail(new Error('down')); });
+
+    const messages = useToastStore.getState().items.map((t) => t.message);
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toContain('تعذّر توثيق «سالم الفيتوري»');
   });
 });
 
