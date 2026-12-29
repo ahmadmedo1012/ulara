@@ -9,7 +9,7 @@ import { cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagina
 import { AppError } from '../../lib/errors.js';
 import { resolveCallerInstitutionScope } from '../../lib/profile-scoping.js';
 import { getGovernanceScope } from '../../lib/governance.js';
-import { mayOmitDepartment } from '../../lib/institution-capabilities.js';
+import { mayOmitDepartment, PROVIDER_KIND_CODES } from '../../lib/institution-capabilities.js';
 
 const router = Router();
 router.use(authMiddleware);
@@ -50,6 +50,22 @@ const listQuerySchema = cursorPaginationSchema.extend({
   institutionSlug: z.string().trim().min(1).max(64).optional(),
 });
 
+/**
+ * University catalogues are readable across institutions. A training provider's
+ * courses are private until it can publish them (PROGRAM.md D10), so only its
+ * own members and the platform OWNER see them.
+ */
+async function catalogueFence(user: {
+  id: string;
+  role: Role;
+  institutionId: string | null;
+}): Promise<Prisma.CourseWhereInput> {
+  if (user.role === Role.OWNER) return {};
+  const own = await resolveCallerInstitutionScope(user.id, user.institutionId);
+  const shared = { NOT: { institution: { kind: { code: { in: [...PROVIDER_KIND_CODES] } } } } };
+  return { AND: [{ OR: own ? [shared, { institutionId: own }] : [shared] }] };
+}
+
 router.get('/', validate(listQuerySchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, q, departmentId, institutionSlug, cursor } = req.query as unknown as z.infer<
@@ -65,6 +81,7 @@ router.get('/', validate(listQuerySchema, 'query'), async (req, res, next) => {
         })
       : [];
     const where = {
+      ...(await catalogueFence(req.user!)),
       ...(departmentId ? { departmentId } : {}),
       // An unmatched/suspended slug yields `in: []` — matches nothing,
       // same as an unknown departmentId (never a 404 on a public list).
@@ -143,8 +160,8 @@ router.get('/:id', async (req, res, next) => {
     // the shared offeringVisibilityFilter above. Un-enrolled students
     // must not be able to enumerate offerings the rest of the API
     // carefully gates.
-    const course = await prisma.course.findUnique({
-      where: { id: req.params.id! },
+    const course = await prisma.course.findFirst({
+      where: { id: req.params.id!, ...(await catalogueFence(req.user!)) },
       include: {
         department: { include: { faculty: true } },
         institution: { select: courseInstitutionSelect },

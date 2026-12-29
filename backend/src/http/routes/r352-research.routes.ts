@@ -5,8 +5,8 @@
  *
  * Mounted at '/api/v1/research-projects' + '/research-outputs' (see
  * app.ts — the router mounts at '/api/v1' and declares both prefixes).
- * Writes need RESEARCH_PROJECTS_MANAGE; reads need the institution
- * context.
+ * Writes need RESEARCH_PROJECTS_MANAGE. Reads are a register (budgets, notes):
+ * requireInstitutionRead, as the workspace screens that show them assume.
  */
 import { Router } from 'express';
 import { Prisma } from '@prisma/client';
@@ -14,7 +14,7 @@ import { z } from 'zod';
 import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireInstitution } from '../middleware/institution.js';
-import { requireCapability } from '../middleware/requireCapability.js';
+import { requireCapability, requireInstitutionRead } from '../middleware/requireCapability.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
 import { pageWindow, pageResult } from '../../lib/pagination.js';
@@ -76,7 +76,7 @@ async function assertResearchApplicableToKind(institutionId: string): Promise<vo
   }
 }
 
-router.get('/research-projects', validate(researchProjectListSchema, 'query'), async (req, res, next) => {
+router.get('/research-projects', requireInstitutionRead('RESEARCH_PROJECTS_MANAGE'), validate(researchProjectListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, q, status } = req.query as unknown as z.infer<typeof researchProjectListSchema>;
     const where: Prisma.ResearchProjectWhereInput = {
@@ -169,7 +169,7 @@ router.post(
   },
 );
 
-router.get('/research-projects/:id', async (req, res, next) => {
+router.get('/research-projects/:id', requireInstitutionRead('RESEARCH_PROJECTS_MANAGE'), async (req, res, next) => {
   try {
     const project = await requireProject(req.institution!.id, req.params.id!);
     const detail = await prisma.researchProject.findUnique({
@@ -305,7 +305,7 @@ router.delete('/research-projects/:id/members/:personId', requireCapability('RES
 });
 
 // ── outputs ────────────────────────────────────────────────────────
-router.get('/research-outputs', validate(researchOutputListSchema, 'query'), async (req, res, next) => {
+router.get('/research-outputs', requireInstitutionRead('RESEARCH_PROJECTS_MANAGE'), validate(researchOutputListSchema, 'query'), async (req, res, next) => {
   try {
     const { page, limit, cursor, q, projectId, type } = req.query as unknown as z.infer<typeof researchOutputListSchema>;
     const where: Prisma.ResearchOutputWhereInput = {

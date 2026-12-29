@@ -190,3 +190,38 @@ describe('runs seen by oversight roles', () => {
     }
   });
 });
+
+describe('catalogue and research register', () => {
+  it('keeps a training provider\'s courses to its members', async () => {
+    const kind = await db().institutionType.upsert({
+      where: { code: 'PRIVATE_TRAINING_PROVIDER' },
+      update: {},
+      create: { code: 'PRIVATE_TRAINING_PROVIDER', nameAr: 'مزوّد', sector: 'TECHNICAL_VOCATIONAL_PROFESSIONAL' },
+    });
+    const listed = async (auth: Record<string, string>) => ids((await api(auth, 'GET', '/courses')).data);
+    // A university catalogue stays readable from outside.
+    expect(await listed(b.student.auth)).toContain(a.course.id);
+    await db().institution.update({ where: { id: a.institution.id }, data: { kindId: kind.id } });
+    for (const person of [b.admin, b.quality, b.teacher, b.student]) {
+      expect(await listed(person.auth)).toEqual([b.course.id]);
+      await denied(person.auth, 'GET', `/courses/${a.course.id}`);
+    }
+    expect(await listed(a.student.auth)).toContain(a.course.id);
+    expect((await api(a.student.auth, 'GET', `/courses/${a.course.id}`)).status).toBe(200);
+  });
+
+  it('shows research projects and outputs to register readers only', async () => {
+    const project = await db().researchProject.create({
+      data: { institutionId: a.institution.id, titleAr: 'مشروع', budget: 100, notes: 'داخلي' },
+    });
+    for (const person of [a.student, a.teacher]) {
+      for (const path of ['/research-projects', `/research-projects/${project.id}`, '/research-outputs']) {
+        await denied(person.auth, 'GET', path);
+      }
+    }
+    for (const person of [a.admin, a.quality]) {
+      expect((await api(person.auth, 'GET', `/research-projects/${project.id}`)).status).toBe(200);
+      expect((await api(person.auth, 'GET', '/research-outputs')).status).toBe(200);
+    }
+  });
+});
