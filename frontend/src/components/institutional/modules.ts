@@ -39,6 +39,9 @@ interface InstModule {
    * it for members who lack the grant. Undefined = the module's read
    * is a context read (the registry's default law). */
   readCapability?: InstCapability;
+  /** A register the server opens to ADMIN/QUALITY/OWNER or a holder of
+   * this capability (requireInstitutionRead); hidden from anyone else. */
+  registerRead?: InstCapability;
   /** True when the institution's kind makes the module foreign
    * (function, not array —keeps the rule next to its reason). */
   foreignToKind?: (kindCode?: string | null) => boolean;
@@ -58,7 +61,7 @@ export const INST_MODULES: InstModule[] = [
   { to: '/institution/licenses', label: 'التراخيص والتفتيش', icon: FileCheck2, manage: 'ACCREDITATION_MANAGE' },
   { to: '/institution/facilities', label: 'المعامل والموارد', icon: FlaskConical, manage: 'FACILITIES_MANAGE' },
   {
-    to: '/institution/research', label: 'البحث المؤسسي', icon: Microscope, manage: 'RESEARCH_PROJECTS_MANAGE',
+    to: '/institution/research', label: 'البحث المؤسسي', icon: Microscope, manage: 'RESEARCH_PROJECTS_MANAGE', registerRead: 'RESEARCH_PROJECTS_MANAGE',
     // Law 21/2023 Art. 4 stages 1–2 (intermediate institutes, formation
     // and vocational-training centers) carry no research mandate — the
     // module is foreign to those kinds. LEGAL-MATRIX.md §A.3.
@@ -88,12 +91,13 @@ export const QUALITY_INTERNAL_CAPABILITY: InstCapability = 'QUALITY_INTERNAL_MAN
  * pre-audit behaviour for the thirteen context modules. */
 export function visibleModules(
   profile: InstitutionProfile | null | undefined,
-  capabilities?: { has: (cap: string) => boolean } | null,
+  capabilities?: { has: (cap: string) => boolean; mayRead?: (cap: string) => boolean } | null,
 ): InstModule[] {
   const kind = profile?.kind?.code ?? null;
   return INST_MODULES.filter((m) =>
     !m.foreignToKind?.(kind) &&
-    (m.readCapability === undefined || !capabilities || capabilities.has(m.readCapability)));
+    (m.readCapability === undefined || !capabilities || capabilities.has(m.readCapability)) &&
+    (m.registerRead === undefined || (capabilities?.mayRead?.(m.registerRead) ?? true)));
 }
 
 /** Why a deep-linked module is hidden — kind vs nothing-to-show. */

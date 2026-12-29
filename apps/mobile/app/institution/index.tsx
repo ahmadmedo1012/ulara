@@ -36,7 +36,10 @@ export default function InstitutionOverview() {
 
   const inst = profile.data ?? null;
   const kind = inst?.kind?.code ?? null;
-  const sections = visibleSections(kind);
+  // Research is a register: members who would only get a 403 do not see it.
+  const sections = visibleSections(kind).filter(
+    (s) => s.to !== "/institution/research" || (caps.data?.mayRead?.("RESEARCH_PROJECTS_MANAGE") ?? true),
+  );
   const has = (cap: string) => caps.data?.has(cap) ?? false;
 
   /* LIFE — the workspace tells its story in order: masthead settles first,

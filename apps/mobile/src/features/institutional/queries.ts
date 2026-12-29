@@ -24,6 +24,7 @@
  *    lacks — never role-name inference).
  *  · Toast feedback stays at PAGE call sites; hooks never toast.
  */
+import { mayReadRegister } from "./registerRead";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useInstitutionScope, withScope } from "@/hooks/useInstitutionScope";
 import { usePagedList } from "@/components/ui/data";
@@ -79,9 +80,10 @@ export function useMyCapabilities() {
     queryFn: () => institutionalApi.getMyPermissions(),
     enabled: scope !== null,
     staleTime: 30_000,
-    select: (p: MyPermissions): MyPermissions & { has: (cap: string) => boolean } => ({
+    select: (p: MyPermissions): MyPermissions & { has: (cap: string) => boolean; mayRead: (cap: string) => boolean } => ({
       ...p,
       has: (cap: string) => p.capabilities.includes(cap),
+      mayRead: (cap: string) => mayReadRegister(p, cap),
     }),
   });
 }

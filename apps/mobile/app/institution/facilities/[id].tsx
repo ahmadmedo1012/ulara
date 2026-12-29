@@ -59,6 +59,8 @@ export default function InstitutionFacilityDetail() {
   const caps = useMyCapabilities();
   const canBook = caps.data?.has("FACILITIES_MANAGE") ?? false;
 
+  const seesEquipment = caps.data?.mayRead?.("FACILITIES_MANAGE") ?? true;
+
   const data = facility.data ?? null;
   /* the work-orders / safety-incidents registers cannot be filtered by
    * facility server-side (the contract's filters are status/equipment
@@ -108,40 +110,44 @@ export default function InstitutionFacilityDetail() {
               </View>
             </View>
 
-            {/* ── the equipment register ── */}
-            <T variant="h4" weight="bold">المعدات</T>
-            {equipment.isLoading ? (
-              <SkeletonList rows={3} />
-            ) : equipment.isError ? (
-              <T variant="sm" color="muted">تعذّر تحميل معدات هذه المنشأة.</T>
-            ) : equipment.items.length === 0 ? (
-              <T variant="sm" color="muted">لا معدات مسجلة لهذه المنشأة.</T>
-            ) : (
+            {seesEquipment ? (
               <>
-                <RowList>
-                  {equipment.items.map((eq) => (
-                    <LedgerRow key={eq.id} last={eq === equipment.items[equipment.items.length - 1]}>
-                      <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
-                        <View style={{ flex: 1, gap: 2 }}>
-                          <T variant="body" weight="medium">{eq.nameAr}</T>
-                          <T variant="xs" color="muted">
-                            {eq.category ?? "—"}
-                            {eq.condition ? ` · ${labelOf(EQUIPMENT_CONDITION_LABELS, eq.condition)}` : ""}
-                            {eq.serialNumber ? ` · ${eq.serialNumber}` : ""}
-                          </T>
-                        </View>
-                        <Badge label={labelOf(EQUIPMENT_STATUS_LABELS, eq.status)} tone={toneOf(eq.status)} />
-                      </View>
-                    </LedgerRow>
-                  ))}
-                </RowList>
-                {equipment.meta && equipment.meta.total > equipment.items.length ? (
-                  <T variant="xs" color="faint">
-                    {latn(equipment.items.length)} من {latn(equipment.meta.total)} معدة — القائمة الكاملة من سجل المعدات.
-                  </T>
-                ) : null}
+                {/* ── the equipment register ── */}
+                <T variant="h4" weight="bold">المعدات</T>
+                {equipment.isLoading ? (
+                  <SkeletonList rows={3} />
+                ) : equipment.isError ? (
+                  <T variant="sm" color="muted">تعذّر تحميل معدات هذه المنشأة.</T>
+                ) : equipment.items.length === 0 ? (
+                  <T variant="sm" color="muted">لا معدات مسجلة لهذه المنشأة.</T>
+                ) : (
+                  <>
+                    <RowList>
+                      {equipment.items.map((eq) => (
+                        <LedgerRow key={eq.id} last={eq === equipment.items[equipment.items.length - 1]}>
+                          <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
+                            <View style={{ flex: 1, gap: 2 }}>
+                              <T variant="body" weight="medium">{eq.nameAr}</T>
+                              <T variant="xs" color="muted">
+                                {eq.category ?? "—"}
+                                {eq.condition ? ` · ${labelOf(EQUIPMENT_CONDITION_LABELS, eq.condition)}` : ""}
+                                {eq.serialNumber ? ` · ${eq.serialNumber}` : ""}
+                              </T>
+                            </View>
+                            <Badge label={labelOf(EQUIPMENT_STATUS_LABELS, eq.status)} tone={toneOf(eq.status)} />
+                          </View>
+                        </LedgerRow>
+                      ))}
+                    </RowList>
+                    {equipment.meta && equipment.meta.total > equipment.items.length ? (
+                      <T variant="xs" color="faint">
+                        {latn(equipment.items.length)} من {latn(equipment.meta.total)} معدة — القائمة الكاملة من سجل المعدات.
+                      </T>
+                    ) : null}
+                  </>
+                )}
               </>
-            )}
+            ) : null}
 
             {/* ── reservations + the gated booking write ── */}
             <T variant="h4" weight="bold">الحجوزات</T>

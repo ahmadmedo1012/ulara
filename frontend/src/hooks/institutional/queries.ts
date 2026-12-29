@@ -17,6 +17,7 @@ import { useMemo } from 'react';
 import { useAuthStore, useInstitutionScope } from '../../stores/auth.store';
 import { withInstitutionScope } from '../../lib/queryClient';
 import * as instApi from '../../lib/institutional/api';
+import { mayReadRegister } from '../../lib/institutional/registerRead';
 import type { ID, LearnerProfileRow, Paged } from '../../lib/institutional/types';
 import { LEARNER_CATEGORY_LABELS } from '../../lib/institutional/labels';
 
@@ -169,6 +170,7 @@ export function useMyCapabilities() {
     select: (p) => ({
       ...p,
       has: (cap: string) => p.capabilities.includes(cap),
+      mayRead: (cap: string) => mayReadRegister(p, cap),
     }),
   });
 }

@@ -49,6 +49,7 @@ export function InstitutionFacilitiesPage() {
   const navigate = useNavigate();
   const caps = useMyCapabilities();
   const canManage = caps.data?.has('FACILITIES_MANAGE') ?? false;
+  const seesEquipment = caps.data?.mayRead?.('FACILITIES_MANAGE') ?? true;
 
   const [type, setType] = useState('');
   const [status, setStatus] = useState('');
@@ -187,13 +188,13 @@ export function InstitutionFacilitiesPage() {
             value: facilitiesQuery.data?.meta.total ?? 0,
             empty: facilitiesQuery.data == null,
           },
-          {
+          ...(seesEquipment ? [{
             index: '02',
             caption: 'EQUIPMENT',
             label: 'الأجهزة والمعدات (الاستعلام الحالي)',
             value: equipmentQuery.data?.meta.total ?? 0,
             empty: equipmentQuery.data == null,
-          },
+          }] : []),
         ]}
       />
 
@@ -227,35 +228,37 @@ export function InstitutionFacilitiesPage() {
         />
       </InstSection>
 
-      <InstSection
-        index="02"
-        caption="EQUIPMENT"
-        title="الأجهزة والمعدات"
-        description="جرد الأصول وحالتها الفنية ومسؤوليها. وربطها بالبرامج التي تخدمها من صفحة تفاصيل المنشأة."
-        actions={canManage ? (
-          <button type="button" className="btn primary sm" onClick={() => setEqOpen(true)}>
-            <Icon icon={Plus} size={16} /> جهاز جديد
-          </button>
-        ) : null}
-      >
-        <InstFilters>
-          <InstSelect
-            ariaLabel="تصفية بحالة الجهاز"
-            anyLabel="كل الحالات"
-            value={eqStatus}
-            onChange={(v) => { setEqStatus(v); setEqPage(1); }}
-            options={Object.entries(EQUIPMENT_STATUS_LABELS).map(([value, label]) => ({ value, label }))}
+      {seesEquipment && (
+        <InstSection
+          index="02"
+          caption="EQUIPMENT"
+          title="الأجهزة والمعدات"
+          description="جرد الأصول وحالتها الفنية ومسؤوليها. وربطها بالبرامج التي تخدمها من صفحة تفاصيل المنشأة."
+          actions={canManage ? (
+            <button type="button" className="btn primary sm" onClick={() => setEqOpen(true)}>
+              <Icon icon={Plus} size={16} /> جهاز جديد
+            </button>
+          ) : null}
+        >
+          <InstFilters>
+            <InstSelect
+              ariaLabel="تصفية بحالة الجهاز"
+              anyLabel="كل الحالات"
+              value={eqStatus}
+              onChange={(v) => { setEqStatus(v); setEqPage(1); }}
+              options={Object.entries(EQUIPMENT_STATUS_LABELS).map(([value, label]) => ({ value, label }))}
+            />
+          </InstFilters>
+          <InstPagedTable
+            query={equipmentQuery}
+            columns={eqColumns}
+            rowKey={(e) => e.id}
+            ariaLabel="قائمة الأجهزة"
+            unit={EQ_UNIT}
+            onPage={setEqPage}
           />
-        </InstFilters>
-        <InstPagedTable
-          query={equipmentQuery}
-          columns={eqColumns}
-          rowKey={(e) => e.id}
-          ariaLabel="قائمة الأجهزة"
-          unit={EQ_UNIT}
-          onPage={setEqPage}
-        />
-      </InstSection>
+        </InstSection>
+      )}
 
       <InstFormDialog open={facOpen} title="منشأة مادية جديدة" fields={facFields} submitLabel="إضافة" busy={busy} wide onCancel={() => setFacOpen(false)} onSubmit={submit} />
       <InstFormDialog open={eqOpen} title="جهاز/معدة جديدة" fields={eqFields} submitLabel="إضافة" busy={busy} wide onCancel={() => setEqOpen(false)} onSubmit={submitEquipment} />
@@ -445,14 +448,16 @@ export function InstitutionFacilityDetailPage() {
               />
             </InstSection>
 
-            <FacilityEquipmentLedger
-              key={JSON.stringify([scope, facility.id, 'equipment'])}
-              facilityId={facility.id}
-              canManage={canManage}
-              busy={busy}
-              scope={scope}
-              onSave={submitLink}
-            />
+            {(caps.data?.mayRead?.('FACILITIES_MANAGE') ?? true) && (
+              <FacilityEquipmentLedger
+                key={JSON.stringify([scope, facility.id, 'equipment'])}
+                facilityId={facility.id}
+                canManage={canManage}
+                busy={busy}
+                scope={scope}
+                onSave={submitLink}
+              />
+            )}
 
             <FacilityMaintenanceLedger
               key={JSON.stringify([scope, facility.id, 'maintenance'])}
