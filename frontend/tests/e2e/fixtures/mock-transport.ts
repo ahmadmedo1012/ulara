@@ -94,6 +94,7 @@ import {
   OWNER_FEATURE_FLAGS,
   OWNER_GOVERNANCE,
   OWNER_INSTITUTIONS,
+  OWNER_LICENSES,
   OWNER_LOGIN_ANALYTICS,
   OWNER_REALTIME,
   OWNER_SETTINGS,
@@ -384,6 +385,7 @@ export function standardRoutes(): MockRouteDef[] {
     { method: 'GET', path: '/quality/curriculum', json: ok(QUALITY_CURRICULUM) },
     // owner
     { method: 'GET', path: '/owner/institutions', json: ok(OWNER_INSTITUTIONS) },
+    { method: 'GET', path: '/owner/institutions/:id/licenses', json: ok(OWNER_LICENSES) },
     { method: 'GET', path: '/owner/users', json: OWNER_USERS_PAGE },
     { method: 'GET', path: '/owner/feature-flags', json: ok(OWNER_FEATURE_FLAGS) },
     { method: 'GET', path: '/owner/settings', json: ok(OWNER_SETTINGS) },

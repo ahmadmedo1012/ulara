@@ -2277,6 +2277,21 @@ export const OWNER_INSTITUTIONS = [
   },
 ];
 
+/** GET /owner/institutions/:id/licenses — Owner licence status panel. */
+export const OWNER_LICENSES = [
+  {
+    id: 'lic_e2e_owner_1',
+    kind: 'OPERATING_PERMIT',
+    licenseNumber: 'OP-2026-001',
+    status: 'ACTIVE',
+    expiresAt: iso(24 * 365),
+    documentRef: 'E2E-OP-001',
+    verifiedAt: null,
+    updatedAt: iso(-24),
+    authority: { nameAr: 'الهيئة العامة للتعليم التقني' },
+  },
+];
+
 /** GET /owner/users — OwnerUsersPage (paginated, 3 rows). */
 export const OWNER_USERS_PAGE = {
   data: [
