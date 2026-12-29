@@ -2225,7 +2225,6 @@ function StatStripSkeleton({ cells = 3 }: { cells?: number }) {
 export function PerformancePage() {
   const { offsQ, offerings, effectiveOfferingId, setOfferingId, offering } = useOfferingPicker();
   const stuQ = useTeacherStudents(effectiveOfferingId || undefined);
-  const analytics = useOfferingAnalytics(effectiveOfferingId || undefined);
   const students = useMemo(() => stuQ.data ?? [], [stuQ.data]);
 
   // Derive the grade distribution from the SAME gradeBand the grades
@@ -2312,7 +2311,7 @@ export function PerformancePage() {
         /* r351 A2 (Q3): empty-state prose retired — the picker sits
          * directly above. */
         <EmptyState title="اختر مقرّراً" description="" illustration="empty-courses" />
-      ) : stuQ.isPending || analytics.isPending ? (
+      ) : stuQ.isPending ? (
         /* 5-C3 (A9 P2-2): bare spinner → the shapes that land — the
            stat strip + the distribution card — so the data-land swap
            doesn't move the page (A9 V1 measured the spinner→content
@@ -2323,8 +2322,6 @@ export function PerformancePage() {
         </>
       ) : stuQ.isError ? (
         <ErrorState error={stuQ.error} onRetry={() => stuQ.refetch()} />
-      ) : analytics.isError ? (
-        <ErrorState message="تعذَّر تحميل مؤشّرات المقرّر" error={analytics.error} onRetry={() => analytics.refetch()} />
       ) : (
         <>
           {/* R359 (A3 · W2-c) — the ONE KpiBand: roster-derived pass
