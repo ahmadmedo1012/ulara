@@ -252,12 +252,10 @@ P17/P10 wip branches are kept. The mobile stack is landing separately.
   (`e69336539`), announcements on the alerts page (`7eb9cbd4c`), named confirmations and the
   capacity limit (`d92ebc532`), and opening the roll call on the linked or today's course
   (`aa9820764`).
-- **Known still not on `main`** (from #179, not a full audit): the teacher-verification retry runs
-  without reopening its confirm dialog, and the owner dashboard's empty-chart message was skipped on
-  purpose. Fixed since: a failed verification no longer follows the admin to another teacher
-  (`3bdc401a9`), and the teacher performance page no longer depends on analytics (`6bb68b513`).
-- **Small follow-ups, not blocking:** switching teachers while a verification is still in flight
-  hides its failure; the drop-enrolment confirm dialog does not name the student; a fractional
-  course capacity is only refused by the server.
+- **Known still not on `main`** (from #179, not a full audit): the owner dashboard's empty-chart
+  message, skipped on purpose. The other gaps noted on review are fixed: the teacher performance
+  page no longer depends on analytics (`6bb68b513`); the drop dialog names the student and a
+  fractional capacity is refused in the form (`9dc029e40`); a teacher verification stays with its
+  teacher (`3bdc401a9`), and its retry asks again (the commit just before this one).
 - **GitHub state:** both are still open (#182 is a draft, #180 is not). Closing them has not been
   done, and no owner decision to close them is recorded. Their branches are kept.
