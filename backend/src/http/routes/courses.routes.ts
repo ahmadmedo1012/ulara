@@ -53,17 +53,19 @@ const listQuerySchema = cursorPaginationSchema.extend({
 /**
  * University catalogues are readable across institutions. A training provider's
  * courses are private until it can publish them (PROGRAM.md D10), so only its
- * own members and the platform OWNER see them.
+ * active members (whichever institution they are signed into) and the platform
+ * OWNER see them.
  */
-async function catalogueFence(user: {
-  id: string;
-  role: Role;
-  institutionId: string | null;
-}): Promise<Prisma.CourseWhereInput> {
+function catalogueFence(user: { id: string; role: Role }): Prisma.CourseWhereInput {
   if (user.role === Role.OWNER) return {};
-  const own = await resolveCallerInstitutionScope(user.id, user.institutionId);
-  const shared = { NOT: { institution: { kind: { code: { in: [...PROVIDER_KIND_CODES] } } } } };
-  return { AND: [{ OR: own ? [shared, { institutionId: own }] : [shared] }] };
+  return {
+    AND: [{
+      OR: [
+        { NOT: { institution: { kind: { code: { in: [...PROVIDER_KIND_CODES] } } } } },
+        { institution: { status: 'ACTIVE', memberships: { some: { userId: user.id, isActive: true } } } },
+      ],
+    }],
+  };
 }
 
 router.get('/', validate(listQuerySchema, 'query'), async (req, res, next) => {
@@ -81,7 +83,7 @@ router.get('/', validate(listQuerySchema, 'query'), async (req, res, next) => {
         })
       : [];
     const where = {
-      ...(await catalogueFence(req.user!)),
+      ...(catalogueFence(req.user!)),
       ...(departmentId ? { departmentId } : {}),
       // An unmatched/suspended slug yields `in: []` — matches nothing,
       // same as an unknown departmentId (never a 404 on a public list).
@@ -161,7 +163,7 @@ router.get('/:id', async (req, res, next) => {
     // must not be able to enumerate offerings the rest of the API
     // carefully gates.
     const course = await prisma.course.findFirst({
-      where: { id: req.params.id!, ...(await catalogueFence(req.user!)) },
+      where: { id: req.params.id!, ...(catalogueFence(req.user!)) },
       include: {
         department: { include: { faculty: true } },
         institution: { select: courseInstitutionSelect },

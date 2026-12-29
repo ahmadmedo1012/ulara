@@ -207,6 +207,12 @@ describe('catalogue and research register', () => {
       await denied(person.auth, 'GET', `/courses/${a.course.id}`);
     }
     expect(await listed(a.student.auth)).toContain(a.course.id);
+    // A member stays a member while signed into their other institution.
+    await db().membership.create({
+      data: { userId: b.student.id, institutionId: a.institution.id, role: 'STUDENT' },
+    });
+    expect(await listed(b.student.auth)).toContain(a.course.id);
+    expect((await api(b.student.auth, 'GET', `/courses/${a.course.id}`)).status).toBe(200);
     expect((await api(a.student.auth, 'GET', `/courses/${a.course.id}`)).status).toBe(200);
   });
 
