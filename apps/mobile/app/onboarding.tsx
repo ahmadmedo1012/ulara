@@ -96,6 +96,7 @@ export default function OnboardingScreen() {
   const qc = useQueryClient();
   const { palette: p } = useTheme();
   const user = useSession((s) => s.user);
+  const applyUser = useSession((s) => s.applyUser);
   // r383: wide/landscape seats (tablet) lay art + copy side by side and
   // cap the art at half the viewport height, so the copy never draws
   // over the plate. Phones in portrait stay a stacked column; the cap
@@ -179,11 +180,12 @@ export default function OnboardingScreen() {
        * re-offers it if the server never recorded the completion. */
     }
     if (user) {
-      useSession.setState({ user: { ...user, onboardingCompletedAt: new Date().toISOString() } });
+      // applyUser also saves it: a reopened app must not tour this user again.
+      applyUser({ ...user, onboardingCompletedAt: new Date().toISOString() });
     }
     void qc.invalidateQueries({ queryKey: ["session", "me"] });
     router.replace("/");
-  }, [completing, qc, router, user]);
+  }, [applyUser, completing, qc, router, user]);
 
   const goNext = useCallback(() => {
     if (isLast) {

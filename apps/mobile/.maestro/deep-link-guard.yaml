@@ -66,6 +66,10 @@ name: "r430 — deep link guard (role route logged-out + malformed continue)"
 # tcp:8081), ride out the bundle fetch, dismiss the dev-menu intro
 # («Continue») and tools sheet («Go home» → «Close») if they appear.
 # Release builds have no launcher, so the `when` skips it untouched.
+# As in smoke-role: wait for the launcher or the Welcome before the one-shot check.
+- extendedWaitUntil:
+    visible: "Development Build|رحلة تعلم واحدة"
+    timeout: 120000
 - runFlow:
     when:
       visible: "Development Build"

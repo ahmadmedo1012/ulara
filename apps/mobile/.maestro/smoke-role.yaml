@@ -62,6 +62,12 @@ appId: ly.ulara.app
 # reverse maps the device's 8081) with the dev-client deep link, first
 # bundle compile can take a minute. The release lane has no launcher,
 # so the `when` guard leaves it untouched.
+# A clear state takes a while to draw its first screen. Wait for the dev
+# launcher or the Welcome before the one-shot `when` below looks for the
+# launcher (run 52416738946: it appeared just after the check had skipped).
+- extendedWaitUntil:
+    visible: "Development Build|رحلة تعلم واحدة"
+    timeout: 120000
 - runFlow:
     when:
       visible: "Development Build"
