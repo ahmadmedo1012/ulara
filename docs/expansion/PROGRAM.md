@@ -69,7 +69,7 @@ record attendance and assessment, complete learners, issue a verifiable certific
   expiring seat hold). ULARA holds no funds. A gateway later uses the provider's own merchant account.
 - **D10. Private by default.** Public listing is an explicit publish step. A public paid listing
   needs a licence declaration; whether an unverified provider may publish at all waits for counsel.
-- **D10. Owner decisions (Telegram 291764884, 28 Dec 2026).** (1) Production gets the institution
+- **D11. Owner decisions (Telegram 291764884, 28 Dec 2026).** (1) Production gets the institution
   type "مزوّد تدريب خاص" (migration `0014_p19_private_training_provider`, that one row only).
   (2) A provider cannot issue certificates until the platform owner has checked a current licence
   (migration `0015_p19_licence_verification`; any edit of the record clears the check). (3) Certificates
@@ -126,7 +126,7 @@ students who reach the run's minimum percentage. Unlike the teaching dashboards,
 an excused absence both count as not attended. Assessment results are not part of the rule yet.
 Deleting a user deletes their certificates, so the code then finds nothing (intended: the name goes
 with the account). Issuing now needs a current licence the platform owner has checked
-(D10); the owner checks it on the institution page. The public check is `GET /api/v1/certificates/verify/:code`, shown at `/verify/:code`.
+(D11); the owner checks it on the institution page. The public check is `GET /api/v1/certificates/verify/:code`, shown at `/verify/:code`.
 Admins set the rule, issue and revoke from the run list. Trainees have no "my certificates" screen yet.
 
 Provider people (no migration). A provider could not get trainers or trainees at all: sign-up and

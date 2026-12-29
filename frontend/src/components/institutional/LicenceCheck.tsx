@@ -3,6 +3,7 @@ import { api } from '../../lib/api';
 import { apiErrorMessage, formatDateWithYearAr } from '../../lib/format';
 import { toast } from '../../lib/toast';
 import { Card } from '../primitives';
+import { ErrorState } from '../primitives/States';
 
 interface RecordedLicence {
   id: string;
@@ -19,6 +20,10 @@ interface RecordedLicence {
 const KIND = { TECHNICAL_LICENSE: 'ترخيص فني', OPERATING_PERMIT: 'إذن مزاولة', ESTABLISHMENT_DECISION: 'قرار إنشاء', OTHER: 'ترخيص آخر' };
 const STATUS: Record<string, string> = { PENDING: 'قيد الإجراء', ACTIVE: 'ساري', RENEWED: 'مجدَّد', SUSPENDED: 'موقوف', REVOKED: 'ملغى', EXPIRED: 'منتهٍ' };
 
+/** The server only accepts a check of a licence that is in force. */
+const isCurrent = (l: RecordedLicence) =>
+  (l.status === 'ACTIVE' || l.status === 'RENEWED') && (!l.expiresAt || new Date(l.expiresAt) > new Date());
+
 /** Owner: the licences an institution recorded, and whether ULARA has checked them. */
 export function LicenceCheck({ institutionId }: { institutionId: string }) {
   const queryClient = useQueryClient();
@@ -34,6 +39,14 @@ export function LicenceCheck({ institutionId }: { institutionId: string }) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
     onError: (error) => toast.error(apiErrorMessage(error, 'تعذّر حفظ التحقّق'), { title: 'لم يُحفظ التحقّق' }),
   });
+  if (licences.isError) {
+    return (
+      <Card>
+        <h2 style={{ fontSize: 'var(--fs-lg)' }}>تراخيص الجهة</h2>
+        <ErrorState error={licences.error} onRetry={() => licences.refetch()} />
+      </Card>
+    );
+  }
   if (!Array.isArray(licences.data) || licences.data.length === 0) return null;
   return (
     <Card>
@@ -52,14 +65,14 @@ export function LicenceCheck({ institutionId }: { institutionId: string }) {
                 {licence.verifiedAt && <> · تحقّقتَ منه في {formatDateWithYearAr(licence.verifiedAt)}</>}
               </span>
             </span>
-            <button
+            {(licence.verifiedAt || isCurrent(licence)) && <button
               type="button"
               className="btn ghost sm"
               disabled={check.isPending}
               onClick={() => check.mutate({ licence, verified: !licence.verifiedAt })}
             >
               {licence.verifiedAt ? 'سحب التحقّق' : 'تأكيد التحقّق'}
-            </button>
+            </button>}
           </li>
         ))}
       </ul>
