@@ -243,3 +243,17 @@ describe('equipment register', () => {
     }
   });
 });
+
+describe('reported capabilities', () => {
+  it('follow a membership lowered after the token was issued', async () => {
+    const mine = async () => (await api(a.admin.auth, 'GET', '/me/permissions')).data as unknown as {
+      capabilities: string[];
+    };
+    expect((await mine()).capabilities).toContain('RESEARCH_PROJECTS_MANAGE');
+    await db().membership.updateMany({
+      where: { userId: a.admin.id, institutionId: a.institution.id },
+      data: { role: 'TEACHER' },
+    });
+    expect((await mine()).capabilities).not.toContain('RESEARCH_PROJECTS_MANAGE');
+  });
+});

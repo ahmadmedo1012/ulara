@@ -25,6 +25,7 @@ import {
   getEffectiveCapabilities,
   DEFAULT_ROLE_CAPABILITIES,
 } from '../../lib/permissions.js';
+import { effectiveRole } from '../../lib/effective-role.js';
 
 const router = Router();
 router.use(authMiddleware);
@@ -36,7 +37,6 @@ router.get('/me/permissions', async (req, res, next) => {
     // one is present (institution-scoped UserPermission grants apply on
     // top of the global ones); a contextless session sees global grants
     // only (a scoped grant must never leak into it).
-    const caps = await getEffectiveCapabilities(req.user!.id, req.user!.role, req.user!.institutionId);
     // r178: the effective membership role when a context is selected
     // (null for contextless sessions) — the FE can label the source of
     // the capability set. Resolved from the DB for the token's inst
@@ -54,11 +54,18 @@ router.get('/me/permissions', async (req, res, next) => {
           select: { role: true },
         }))?.role ?? null
       : null;
+    // The token's role can outlive a membership change. Report what the
+    // membership allows now; it only ever lowers the token's role.
+    const { id, institutionId } = req.user!;
+    const role = institutionId
+      ? effectiveRole(req.user!.role, institutionId, membershipRole ? [{ institutionId, role: membershipRole }] : [])
+      : req.user!.role;
+    const caps = await getEffectiveCapabilities(id, role, institutionId);
     res.json({
       data: {
         role: req.user!.role,
         capabilities: Array.from(caps),
-        roleDefaults: DEFAULT_ROLE_CAPABILITIES[req.user!.role],
+        roleDefaults: DEFAULT_ROLE_CAPABILITIES[role],
         membershipRole,
       },
     });
