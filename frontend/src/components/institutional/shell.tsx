@@ -14,7 +14,8 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useMyCapabilities, useMyInstitutionProfile } from '../../hooks/institutional/queries';
-import { moduleHiddenReason, visibleModules } from './modules';
+import { moduleHiddenReason, registerFor, visibleModules } from './modules';
+import { registerShown } from '../../lib/institutional/registerRead';
 import { INSTITUTION_STATUS_LABELS, SECTOR_LABELS } from '../../lib/institutional/labels';
 import { EnumChip, ModuleHiddenState } from './kit';
 import { Icon } from '../Icon';
@@ -30,9 +31,12 @@ export function InstitutionWorkspaceLayout() {
    * (audit): while the caps load, `undefined` keeps the pre-audit
    * nav (no flash); the filter only ever hides. */
   const capsQuery = useMyCapabilities();
-  const caps = capsQuery.data ?? undefined;
+  // Registers stay out of the rail until permissions are known.
+  const caps = capsQuery.data ?? (capsQuery.isLoading ? { has: () => true, mayRead: () => false } : undefined);
   const sections = useMemo(() => visibleModules(profile, caps), [profile, caps]);
   const hiddenReason = moduleHiddenReason(location.pathname, profile);
+  const register = registerFor(location.pathname);
+  const registerClosed = !!register && !registerShown(capsQuery, register);
   const railRef = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -88,6 +92,13 @@ export function InstitutionWorkspaceLayout() {
         {masthead}
         {hiddenReason ? (
           <ModuleHiddenState reason={hiddenReason} />
+        ) : registerClosed && capsQuery.data ? (
+          <ModuleHiddenState
+            title="لا تملك صلاحية الاطلاع"
+            reason="هذا السجل متاح لإدارة المؤسسة وضمان الجودة ومن مُنح صلاحية إدارته."
+          />
+        ) : registerClosed ? (
+          <Skeleton width={220} height={20} />
         ) : (
           <Outlet />
         )}

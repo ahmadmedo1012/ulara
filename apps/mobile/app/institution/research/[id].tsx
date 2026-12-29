@@ -9,7 +9,8 @@ import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
 import { latn } from "@/lib/format";
-import { useMyInstitutionProfile, useResearchProject, useResearchOutputsPaged } from "@/features/institutional/queries";
+import { useMyCapabilities, useMyInstitutionProfile, useResearchProject, useResearchOutputsPaged } from "@/features/institutional/queries";
+import { registerShown } from "@/features/institutional/registerRead";
 import { sectionHiddenReason } from "@/features/institutional/sections";
 import type { ResearchOutput } from "@/api/institutional";
 import {
@@ -53,10 +54,15 @@ export default function InstitutionResearchDetail() {
   const profile = useMyInstitutionProfile();
   const kind = profile.data?.kind?.code ?? null;
   const kindKnown = profile.data != null;
-  const hiddenReason = kindKnown ? sectionHiddenReason("/institution/research", kind) : null;
+  const caps = useMyCapabilities();
+  const mayRead = registerShown(caps, "RESEARCH_PROJECTS_MANAGE");
+  const denied = !!caps.data && !mayRead;
+  const hiddenReason =
+    (kindKnown ? sectionHiddenReason("/institution/research", kind) : null) ??
+    (denied ? "سجل البحث متاح لإدارة المؤسسة وضمان الجودة ومن مُنح صلاحية إدارة المشاريع البحثية." : null);
 
-  const project = useResearchProject(id || null, kindKnown && hiddenReason === null);
-  const outputs = useResearchOutputsPaged({ projectId: id || undefined }, kindKnown && hiddenReason === null);
+  const project = useResearchProject(id || null, kindKnown && mayRead && hiddenReason === null);
+  const outputs = useResearchOutputsPaged({ projectId: id || undefined }, kindKnown && mayRead && hiddenReason === null);
 
   const data = project.data ?? null;
   const total = outputs.meta?.total ?? outputs.items.length;
@@ -67,7 +73,7 @@ export default function InstitutionResearchDetail() {
         <StackHeader title="سجل المشروع" kicker="البحث المؤسسي" />
         <View style={{ flex: 1, padding: sp[16] }}>
           <EmptyState
-            title="القسم غير مفعّل لنوع مؤسستك"
+            title={denied ? "لا تملك صلاحية الاطلاع" : "القسم غير مفعّل لنوع مؤسستك"}
             message={hiddenReason}
             actionLabel="الرجوع إلى مساحة العمل"
             onAction={() => router.push("/institution" as never)}
@@ -77,7 +83,7 @@ export default function InstitutionResearchDetail() {
     );
   }
 
-  if (project.isLoading) {
+  if (project.isLoading || caps.isLoading) {
     return (
       <Screen scroll padded={false}>
         <StackHeader title="سجل المشروع" kicker="البحث المؤسسي" />

@@ -100,6 +100,11 @@ export function visibleModules(
     (m.registerRead === undefined || (capabilities?.mayRead?.(m.registerRead) ?? true)));
 }
 
+/** The module, or one of its records, is a register behind this capability. */
+export function registerFor(path: string): InstCapability | undefined {
+  return INST_MODULES.find((m) => m.registerRead && (path === m.to || path.startsWith(`${m.to}/`)))?.registerRead;
+}
+
 /** Why a deep-linked module is hidden — kind vs nothing-to-show. */
 export function moduleHiddenReason(
   path: string,

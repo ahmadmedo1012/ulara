@@ -417,8 +417,8 @@ export function useFacility(id: ID | null) {
   return useInstItem(['facilities', 'detail', id], () => instApi.getFacility(id!), id !== null);
 }
 
-export function useEquipment(params: Record<string, unknown>) {
-  return useInstList(['equipment'], instApi.listEquipment, params);
+export function useEquipment(params: Record<string, unknown>, enabled = true) {
+  return useInstList(['equipment'], instApi.listEquipment, params, { enabled });
 }
 
 export function useWorkOrders(params: Record<string, unknown>) {

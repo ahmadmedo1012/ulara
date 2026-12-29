@@ -335,12 +335,12 @@ export function useFacility(id: ID | null) {
   return useInstItem(["inst", "facilities", "detail", id], () => institutionalApi.getFacility(id!), id !== null);
 }
 
-export function useEquipmentPaged(q: { facilityId?: ID } = {}) {
+export function useEquipmentPaged(q: { facilityId?: ID } = {}, enabled = true) {
   const scope = useInstitutionScope();
   return usePagedList({
     queryKey: withScope(["inst", "equipment", "list", q], scope),
     fetchPage: (page: number) => institutionalApi.listEquipment({ facilityId: q.facilityId, page, limit: PAGE_LIMIT }),
-    enabled: scope !== null,
+    enabled: enabled && scope !== null,
     placeholderData: sameScopePlaceholder(scope),
   });
 }

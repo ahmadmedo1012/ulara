@@ -17,6 +17,7 @@ import {
   useFacility, useEquipmentPaged, useReservationsPaged, useWorkOrdersPaged,
   useSafetyIncidentsPaged, useMyCapabilities, useCreateReservation,
 } from "@/features/institutional/queries";
+import { registerShown } from "@/features/institutional/registerRead";
 import {
   FACILITY_TYPE_LABELS, FACILITY_STATUS_LABELS, EQUIPMENT_STATUS_LABELS,
   EQUIPMENT_CONDITION_LABELS, RESERVATION_STATUS_LABELS, WORK_ORDER_STATUS_LABELS,
@@ -52,14 +53,13 @@ export default function InstitutionFacilityDetail() {
   const id = typeof params.id === "string" ? params.id : Array.isArray(params.id) ? params.id[0] : "";
 
   const facility = useFacility(id || null);
-  const equipment = useEquipmentPaged({ facilityId: id || undefined });
   const reservations = useReservationsPaged({ facilityId: id || undefined });
   const workOrders = useWorkOrdersPaged();
   const incidents = useSafetyIncidentsPaged();
   const caps = useMyCapabilities();
+  const seesEquipment = registerShown(caps, "FACILITIES_MANAGE");
+  const equipment = useEquipmentPaged({ facilityId: id || undefined }, seesEquipment);
   const canBook = caps.data?.has("FACILITIES_MANAGE") ?? false;
-
-  const seesEquipment = caps.data?.mayRead?.("FACILITIES_MANAGE") ?? true;
 
   const data = facility.data ?? null;
   /* the work-orders / safety-incidents registers cannot be filtered by

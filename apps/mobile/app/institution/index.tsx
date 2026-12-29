@@ -11,6 +11,7 @@ import { fadeInUp, useEntrance, useStaggerEntrance } from "@/motion";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
 import { useMyInstitutionProfile, useMyCapabilities } from "@/features/institutional/queries";
+import { registerShown } from "@/features/institutional/registerRead";
 import {
   SECTOR_LABELS, OWNERSHIP_LABELS, INSTITUTION_STATUS_LABELS,
   labelOf, toneOf,
@@ -38,7 +39,7 @@ export default function InstitutionOverview() {
   const kind = inst?.kind?.code ?? null;
   // Research is a register: members who would only get a 403 do not see it.
   const sections = visibleSections(kind).filter(
-    (s) => s.to !== "/institution/research" || (caps.data?.mayRead?.("RESEARCH_PROJECTS_MANAGE") ?? true),
+    (s) => s.to !== "/institution/research" || registerShown(caps, "RESEARCH_PROJECTS_MANAGE"),
   );
   const has = (cap: string) => caps.data?.has(cap) ?? false;
 

@@ -11,7 +11,8 @@ import { EmptyState } from "@/components/ui/states";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
 import { latn } from "@/lib/format";
-import { useMyInstitutionProfile, useResearchProjectsPaged } from "@/features/institutional/queries";
+import { useMyCapabilities, useMyInstitutionProfile, useResearchProjectsPaged } from "@/features/institutional/queries";
+import { registerShown } from "@/features/institutional/registerRead";
 import { sectionHiddenReason } from "@/features/institutional/sections";
 import type { ResearchProject } from "@/api/institutional";
 import { RESEARCH_STATUS_LABELS, labelOf, toneOf } from "@/features/institutional/labels";
@@ -65,12 +66,17 @@ export default function InstitutionResearch() {
   /* Unknown until the profile resolves → queries stay OFF (no foreign
    * reads, no premature empty state). */
   const kindKnown = profile.data != null;
-  const hiddenReason = kindKnown ? sectionHiddenReason("/institution/research", kind) : null;
+  const caps = useMyCapabilities();
+  const mayRead = registerShown(caps, "RESEARCH_PROJECTS_MANAGE");
+  const denied = !!caps.data && !mayRead;
+  const hiddenReason =
+    (kindKnown ? sectionHiddenReason("/institution/research", kind) : null) ??
+    (denied ? "سجل البحث متاح لإدارة المؤسسة وضمان الجودة ومن مُنح صلاحية إدارة المشاريع البحثية." : null);
 
   const projects = useResearchProjectsPaged(
     { status: status || undefined },
     /* enabled: scope + NOT a foreign kind (hidden ⇒ disabled). */
-    kindKnown && hiddenReason === null,
+    kindKnown && mayRead && hiddenReason === null,
   );
   const total = projects.meta?.total ?? projects.items.length;
 
@@ -80,7 +86,7 @@ export default function InstitutionResearch() {
         <StackHeader title="البحث المؤسسي" kicker="سجل المشاريع" />
         <View style={{ flex: 1, padding: sp[16] }}>
           <EmptyState
-            title="القسم غير مفعّل لنوع مؤسستك"
+            title={denied ? "لا تملك صلاحية الاطلاع" : "القسم غير مفعّل لنوع مؤسستك"}
             message={hiddenReason}
             actionLabel="الرجوع إلى مساحة العمل"
             onAction={() => router.push("/institution" as never)}
@@ -104,7 +110,7 @@ export default function InstitutionResearch() {
           data={projects.items}
           renderItem={({ item }) => <ResearchRow item={item} />}
           keyExtractor={(pr) => pr.id}
-          isLoading={projects.isLoading}
+          isLoading={projects.isLoading || caps.isLoading}
           isError={projects.isError}
           emptyTitle="لا مشاريع بعد"
           emptyMessage="لا مشاريع بحثية مؤسسية مسجلة بعد."

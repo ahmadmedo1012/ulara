@@ -124,10 +124,10 @@ function ContextRequiredState() {
 }
 
 /** The workspace's gate for module sections hidden by kind policy. */
-export function ModuleHiddenState({ reason }: { reason: string }) {
+export function ModuleHiddenState({ reason, title = 'هذا القسم غير متاح لمؤسستك' }: { reason: string; title?: string }) {
   return (
     <div className="inst-state">
-      <EmptyState title="هذا القسم غير متاح لمؤسستك" description={reason} />
+      <EmptyState title={title} description={reason} />
     </div>
   );
 }

@@ -27,6 +27,7 @@ import {
   RESERVATION_STATUS_LABELS, WORK_ORDER_KIND_LABELS, WORK_ORDER_STATUS_LABELS,
 } from '../../lib/institutional/labels';
 import type { Equipment, Facility } from '../../lib/institutional/types';
+import { registerShown } from '../../lib/institutional/registerRead';
 import { flattenUnits } from '../../lib/institutional/orgUnitOptions';
 import { EquipmentProgramDialog, type EquipmentProgramTarget } from './EquipmentProgramDialog';
 
@@ -49,7 +50,7 @@ export function InstitutionFacilitiesPage() {
   const navigate = useNavigate();
   const caps = useMyCapabilities();
   const canManage = caps.data?.has('FACILITIES_MANAGE') ?? false;
-  const seesEquipment = caps.data?.mayRead?.('FACILITIES_MANAGE') ?? true;
+  const seesEquipment = registerShown(caps, 'FACILITIES_MANAGE');
 
   const [type, setType] = useState('');
   const [status, setStatus] = useState('');
@@ -58,7 +59,7 @@ export function InstitutionFacilitiesPage() {
   const [eqPage, setEqPage] = useState(1);
 
   const facilitiesQuery = useFacilities({ type: type || undefined, status: status || undefined, page, limit: 10 });
-  const equipmentQuery = useEquipment({ status: eqStatus || undefined, page: eqPage, limit: 10 });
+  const equipmentQuery = useEquipment({ status: eqStatus || undefined, page: eqPage, limit: 10 }, seesEquipment);
   const treeQuery = useOrgUnitTree();
   const mutations = useInstActions(['facilities'], {
     create: (i: Parameters<typeof instApi.createFacility>[0]) => instApi.createFacility(i),
@@ -448,7 +449,7 @@ export function InstitutionFacilityDetailPage() {
               />
             </InstSection>
 
-            {(caps.data?.mayRead?.('FACILITIES_MANAGE') ?? true) && (
+            {registerShown(caps, 'FACILITIES_MANAGE') && (
               <FacilityEquipmentLedger
                 key={JSON.stringify([scope, facility.id, 'equipment'])}
                 facilityId={facility.id}

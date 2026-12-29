@@ -14,3 +14,11 @@ export function mayReadRegister(
   if (effective === "ADMIN" || effective === "QUALITY") return true;
   return me.capabilities.includes(cap);
 }
+
+/** Hidden while permissions load; a failed load leaves the section to report its own error. */
+export function registerShown(
+  caps: { data?: { mayRead?: (cap: string) => boolean }; isError?: boolean },
+  cap: string,
+): boolean {
+  return caps.data ? (caps.data.mayRead?.(cap) ?? true) : !!caps.isError;
+}
