@@ -16,6 +16,7 @@ import { AppError } from '../../lib/errors.js';
 import { hashPassword } from '../../lib/password.js';
 import { mayLearnIn } from '../../lib/eligibility.js';
 import { assertRunTakesSeats } from '../../lib/offering-run.js';
+import { settleApplication } from '../../lib/seats.js';
 import { mayOmitDepartment } from '../../lib/institution-capabilities.js';
 import { institutionContextRequiredError, resolveCallerInstitutionScope } from '../../lib/profile-scoping.js';
 import { arabicInitials } from '../../modules/auth/auth.service.js';
@@ -128,6 +129,7 @@ router.post('/:id/trainees', authMiddleware, requireRole(Role.ADMIN, Role.OWNER)
         create: { studentId, offeringId, status: 'active' },
         update: { status: 'active' },
       });
+      await settleApplication(tx, studentId, offeringId);
       await tx.auditLog.create({
         data: {
           userId: req.user!.id,

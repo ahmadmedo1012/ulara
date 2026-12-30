@@ -14,6 +14,7 @@ import {
   loadGovernanceTarget,
 } from '../../lib/governance.js';
 import { mayLearnIn } from '../../lib/eligibility.js';
+import { settleApplication } from '../../lib/seats.js';
 import { assertRunTakesSeats } from '../../lib/offering-run.js';
 import { resolveCallerInstitutionScope, institutionContextRequiredError } from '../../lib/profile-scoping.js';
 import { idempotencyMiddleware } from '../middleware/idempotency.js';
@@ -440,6 +441,7 @@ router.post(
         throw AppError.conflict('الطالب مسجّل مسبقاً في هذا المقرر');
       }
       const enrollment = await tx.enrollment.create({ data: { studentId, offeringId } });
+      await settleApplication(tx, studentId, offeringId);
       // Seat changes are governance-visible mutations — write the audit
       // row in the SAME transaction (never a seat without a trail).
       await tx.auditLog.create({
