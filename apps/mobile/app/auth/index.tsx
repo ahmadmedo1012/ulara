@@ -103,6 +103,14 @@ export default function Welcome() {
 
           <Animated.View entering={enter(3)} style={{ marginTop: sp[24], gap: sp[8] }}>
             <Hairline />
+            {/* Checking a certificate needs no account (web /verify). */}
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => router.push("/verify")}
+              style={({ pressed }) => ({ minHeight: touchFloor, justifyContent: "center", opacity: pressed ? 0.6 : 1 })}
+            >
+              <T variant="sm" color="muted">التحقّق من شهادة</T>
+            </Pressable>
             <T variant="xs" color="faint">
               أُلارا منصّة تعليمية مستقلّة عربية-أولًا من ليبيا — بيانات مؤسّسة العرض المرجعية بوضع الطيار الحالي.
             </T>
