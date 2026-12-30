@@ -15,7 +15,7 @@
 | Web routes (pages) | 141 |
 | Web redirects | 10 |
 | Web ROUTES constants resolved | 115 |
-| Mobile routes (expo-router) | 138 |
+| Mobile routes (expo-router) | 139 |
 | Backend mount points | 55 |
 | Backend route registrations | 412 |
 | Prisma models | 141 |
@@ -284,7 +284,7 @@
 | `/vision` | VisionGalleryPage |
 | `/vision/:slug` | VisionDetailPage |
 
-## Mobile routes (138)
+## Mobile routes (139)
 
 ```
 /
@@ -393,6 +393,7 @@
 /student/mooc
 /student/online-exams
 /student/online-exams/:templateId
+/student/open-runs
 /student/payment
 /student/research
 /student/results
