@@ -255,8 +255,9 @@ describe('ai.routes.ts — the r323 SSE + quota wiring', () => {
   it('stream turn writes stay ONE transaction after a complete reply, telemetry honest', () => {
     expect(aiRouteSource).toContain('model: engineModel');
     expect(aiRouteSource).toContain('tokens: outputTokens');
-    // A client abort persists NOTHING and writes honest failure telemetry.
-    expect(aiRouteSource).toContain("new AiProviderError('client aborted the stream', 'transport')");
+    // A client abort persists NOTHING and is recorded as a stop, not a provider
+    // failure (behaviour: tests/integration/ai-chat-provider-path.test.ts).
+    expect(aiRouteSource).toContain('errorMessage: AI_STOPPED');
   });
 
   it('the local mode streams its composed reply through chunkLocalReply (never an LLM pretense)', () => {

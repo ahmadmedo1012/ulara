@@ -56,6 +56,8 @@ let server: ReturnType<ReturnType<AppModule['createApp']>['listen']>;
 /** Every provider request the stub saw (for prompt-content pins). */
 const wireCalls: Array<{ body: unknown }> = [];
 let provider: ReturnType<typeof createServer>;
+/** Provider responses closed by the server before the stub finished them. */
+let providerCancelled = 0;
 
 beforeAll(async () => {
   // The OpenAI-compatible stub: echoes a fixed completion carrying the
@@ -67,6 +69,13 @@ beforeAll(async () => {
     });
     req.on('end', () => {
       wireCalls.push({ body: JSON.parse(raw) });
+      if (raw.includes('سؤال يطول')) {
+        // One token, then nothing: the turn stays open until the client gives up.
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: 'بداية' } }] })}\n\n`);
+        res.on('close', () => { providerCancelled += 1; });
+        return;
+      }
       if ((JSON.parse(raw) as { stream?: boolean }).stream) {
         res.writeHead(200, { 'content-type': 'text/event-stream' });
         res.end(`data: ${JSON.stringify({ model: 'stub/echoed-free-model:free', choices: [{ delta: { content: 'جواب متدفّق' } }] })}\n\ndata: [DONE]\n\n`);
@@ -646,5 +655,54 @@ describe('GET /api/v1/ai/conversations — past the first 50', () => {
     expect(rest.meta!.nextCursor).toBeNull();
     expect((await list(`?q=${encodeURIComponent('انظمه')}`)).data.map((c) => c.title)).toEqual(['أنظمةُ التشغيل']);
     expect((await list(`?q=${encodeURIComponent('الأنظمة')}`)).data.map((c) => c.title)).toEqual(['أنظمةُ التشغيل']);
+  });
+});
+
+describe('POST /api/v1/ai/chat — stop and refusals', () => {
+  it('stop cancels the provider call, saves nothing, charges one ask and is not a provider failure', async () => {
+    const student = await helpers.seedUser({ role: Role.STUDENT });
+    const owner = await helpers.seedUser({ role: Role.OWNER });
+    const inst = await helpers.seedInstitution();
+    await helpers.seedMembership(student.id, inst.id, Role.STUDENT);
+
+    const stop = new AbortController();
+    const res = await fetch(`${baseUrl}/api/v1/ai/chat?stream=1`, {
+      method: 'POST',
+      headers: { ...helpers.bearer(student.id, Role.STUDENT, inst.id), 'content-type': 'application/json' },
+      body: JSON.stringify({ message: 'سؤال يطول' }),
+      signal: stop.signal,
+    });
+    const reader = res.body!.getReader();
+    expect(new TextDecoder().decode((await reader.read()).value)).toContain('event: token');
+    const cancelledBefore = providerCancelled;
+    stop.abort();
+
+    await expect.poll(() => providerCancelled, { timeout: 5000 }).toBe(cancelledBefore + 1);
+    await expect.poll(() => prisma.aiTelemetry.count({ where: { userId: student.id } }), { timeout: 5000 }).toBe(1);
+    const [row] = await prisma.aiTelemetry.findMany({ where: { userId: student.id } });
+    expect(row).toMatchObject({ success: false, errorMessage: 'stopped' });
+    expect(wireCalls).toHaveLength(1);
+    expect(await prisma.aiConversation.count()).toBe(0);
+    expect(await prisma.aiMessage.count()).toBe(0);
+    const quota = await prisma.aiQuota.findUniqueOrThrow({ where: { userId: student.id } });
+    expect(quota.used).toBe(1);
+
+    const ownerGet = async (path: string) =>
+      ((await (await fetch(`${baseUrl}/api/v1${path}`, { headers: helpers.bearer(owner.id, Role.OWNER) })).json()) as { data: Record<string, unknown> }).data;
+    expect((await ownerGet('/ai/status')).lastError).toBeNull();
+    expect(await ownerGet('/owner/ai-metrics')).toMatchObject({ totalRequests: 1, successRate: 0 });
+  });
+
+  it('a refused request is not recorded as a provider failure', async () => {
+    const student = await helpers.seedUser({ role: Role.STUDENT });
+    const inst = await helpers.seedInstitution();
+    await helpers.seedMembership(student.id, inst.id, Role.STUDENT);
+    const res = await fetch(`${baseUrl}/api/v1/ai/chat`, {
+      method: 'POST',
+      headers: { ...helpers.bearer(student.id, Role.STUDENT, inst.id), 'content-type': 'application/json' },
+      body: JSON.stringify({ message: 'سؤال', conversationId: 'cmissing000000000000000000' }),
+    });
+    expect(res.status).toBe(404);
+    expect(await prisma.aiTelemetry.count()).toBe(0);
   });
 });

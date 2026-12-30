@@ -14,6 +14,9 @@ function turnOf(line) {
   }
 }
 
+const total = (turns, field) => turns.reduce((sum, t) => sum + (Number.isFinite(t[field]) ? t[field] : 0), 0);
+const tally = (values) => values.reduce((counts, v) => ({ ...counts, [v]: (counts[v] ?? 0) + 1 }), {});
+
 /** Nearest-rank percentile. */
 const percentile = (sorted, p) => sorted[Math.max(0, Math.ceil((p / 100) * sorted.length) - 1)];
 
@@ -26,6 +29,9 @@ export function summarize(lines) {
   }
   return Object.fromEntries([...groups].map(([key, turns]) => [key, {
     turns: turns.length,
+    retries: total(turns, 'retries'),
+    fallbacks: total(turns, 'fallbacks'),
+    errors: tally(turns.map((t) => t.errorKind).filter(Boolean)),
     ...Object.fromEntries(FIELDS.flatMap((field) => {
       const values = turns.map((t) => t[field]).filter(Number.isFinite).sort((a, b) => a - b);
       return values.length ? [[field, { n: values.length, p50: percentile(values, 50), p95: percentile(values, 95) }]] : [];

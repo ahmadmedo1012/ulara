@@ -3,6 +3,7 @@ import { AttendanceStatus, Prisma, Role } from '@prisma/client';
 import { attendancePctFromStatusCounts } from '../../lib/risk.js';
 import { z } from 'zod';
 import { prisma } from '../../db.js';
+import { AI_STOPPED } from '../../lib/ai.js';
 import { env } from '../../env.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
@@ -913,7 +914,7 @@ router.get('/ai-metrics', async (_req, res, next) => {
   try {
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
-    const [totals, byFeatureRaw, trend, successCount] = await Promise.all([
+    const [totals, byFeatureRaw, trend, successCount, stoppedCount] = await Promise.all([
       prisma.aiTelemetry.aggregate({
         _count: { _all: true },
         _sum: { inputTokens: true, outputTokens: true },
@@ -935,10 +936,13 @@ router.get('/ai-metrics', async (_req, res, next) => {
         GROUP BY 1
         ORDER BY 1`,
       prisma.aiTelemetry.count({ where: { success: true } }),
+      prisma.aiTelemetry.count({ where: { success: false, errorMessage: AI_STOPPED } }),
     ]);
 
     const totalCount = totals._count._all;
-    const successRate = totalCount > 0 ? (successCount / totalCount) * 100 : 0;
+    // A turn the student stopped is neither a success nor a failure.
+    const settledCount = totalCount - stoppedCount;
+    const successRate = settledCount > 0 ? (successCount / settledCount) * 100 : 0;
 
     // Transform byFeature into { feature, count, tokens }[]
     const byFeature = byFeatureRaw.map((f) => ({

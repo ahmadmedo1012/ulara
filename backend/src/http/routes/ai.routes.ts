@@ -34,6 +34,8 @@ import {
   AI_HISTORY_CHAR_CAP,
   type AiChatMessage,
   type MasteryFact,
+  AI_STOPPED,
+  type AiFailureKind,
 } from '../../lib/ai.js';
 import {
   consumeDailyAskQuota,
@@ -454,7 +456,8 @@ async function composeReplyWithProvider(
   role: Role,
   history: readonly AiChatMessage[],
   context: ChatContextLines,
-  ragBlock = '',
+  ragBlock: string,
+  timing: TurnTiming,
 ): Promise<{ reply: string; inputTokens: number; outputTokens: number; model: string }> {
   const persona = isMasteryAwareRole(role)
     ? buildStudentSystemPrompt(context.masteryLines, context.courseLines)
@@ -463,7 +466,7 @@ async function composeReplyWithProvider(
   const completion = await callProviderWithRetry(
     aiProvider!,
     buildChatMessages(system, history, message),
-    (obj, msg) => logger.warn(obj, msg),
+    providerLog(timing),
   );
   return {
     reply: completion.content,
@@ -633,11 +636,23 @@ interface TurnTiming {
   retrievalMs: number;
   citations: number;
   firstTokenMs?: number;
+  /** Same-model retries and next-model fall-throughs the chain made. */
+  retries: number;
+  fallbacks: number;
+  /** The classified failure kind; on a turn that still answered, the reply is the local fallback. */
+  errorKind?: AiFailureKind;
 }
+
+/** The chain driver's log sink: counts what it did, then logs it as before. */
+const providerLog = (timing: TurnTiming) => (obj: Record<string, unknown>, msg: string): void => {
+  if ('retryInMs' in obj) timing.retries += 1;
+  if ('nextModel' in obj) timing.fallbacks += 1;
+  logger.warn(obj, msg);
+};
 
 function logTurnTiming(
   timing: TurnTiming,
-  turn: { transport: 'sse' | 'json'; outcome: 'ok' | 'failed'; model: string | null; totalMs: number; inputTokens?: number; outputTokens?: number },
+  turn: { transport: 'sse' | 'json'; outcome: 'ok' | 'fallback' | 'stopped' | 'failed'; model: string | null; totalMs: number; inputTokens?: number; outputTokens?: number },
 ): void {
   logger.info({ aiTurn: { ...timing, ...turn } }, 'ai turn timing');
 }
@@ -720,7 +735,7 @@ async function handleChatStream(args: ChatStreamArgs): Promise<void> {
       });
       return { conversationId: conversation.id, messageId: assistantMsg.id };
     });
-    logTurnTiming(timing, { transport: 'sse', outcome: 'ok', model: engineModel, totalMs: Date.now() - startedAt, inputTokens, outputTokens });
+    logTurnTiming(timing, { transport: 'sse', outcome: timing.errorKind ? 'fallback' : 'ok', model: engineModel, totalMs: Date.now() - startedAt, inputTokens, outputTokens });
     // Budget bookkeeping AFTER the turn is persisted (best-effort).
     await recordBudgetBestEffort(inputTokens + outputTokens);
     return { conversationId: finalId, messageId };
@@ -743,6 +758,7 @@ async function handleChatStream(args: ChatStreamArgs): Promise<void> {
       logger.warn({ err: telemetryErr }, 'aiTelemetry write failed (non-blocking)');
     }
     logger.warn({ err: e, kind: failureKind }, 'AI stream failed');
+    timing.errorKind = failureKind;
     logTurnTiming(timing, { transport: 'sse', outcome: 'failed', model: model ?? aiRouteId, totalMs: Date.now() - startedAt });
     writeEvent('error', {
       code: failureKind === 'rate_limited' ? 'PROVIDER_RATE_LIMITED' : 'PROVIDER_FAILURE',
@@ -752,6 +768,23 @@ async function handleChatStream(args: ChatStreamArgs): Promise<void> {
       message: providerFailureMessage(failureKind, e instanceof AiProviderError ? e.status : undefined),
       retryable: failureKind !== 'invalid_response',
     });
+  };
+
+  /* The student pressed stop or left: nothing is persisted, and it is not a
+   * provider failure, so the owner's error card and success rate skip it. */
+  const recordStopped = async (): Promise<void> => {
+    try {
+      await writeAiTelemetry(prisma, {
+        userId,
+        latencyMs: Date.now() - startedAt,
+        success: false,
+        errorMessage: AI_STOPPED,
+        model: aiRouteId ?? undefined,
+      });
+    } catch (telemetryErr) {
+      logger.warn({ err: telemetryErr }, 'aiTelemetry write failed (non-blocking)');
+    }
+    logTurnTiming(timing, { transport: 'sse', outcome: 'stopped', model: aiRouteId, totalMs: Date.now() - startedAt });
   };
 
   /* ULARA 3-b: the degraded 429 path's telemetry HALF — persists the
@@ -772,6 +805,7 @@ async function handleChatStream(args: ChatStreamArgs): Promise<void> {
     } catch (telemetryErr) {
       logger.warn({ err: telemetryErr }, 'aiTelemetry write failed (non-blocking)');
     }
+    timing.errorKind = failureKind;
     logger.warn({ err: e, kind: failureKind }, 'AI stream 429 — honest local fallback follows');
   };
 
@@ -791,11 +825,14 @@ async function handleChatStream(args: ChatStreamArgs): Promise<void> {
           (delta) => {
             writeEvent('token', { t: delta });
           },
-          (obj, msg) => logger.warn(obj, msg),
+          providerLog(timing),
           abort.signal,
         );
         // An abort that raced the final chunk: nothing persists, no done.
-        if (abort.signal.aborted || res.writableEnded) return;
+        if (abort.signal.aborted || res.writableEnded) {
+          await recordStopped();
+          return;
+        }
         const model = attributedModel(completion.model, aiRouteId!);
         const { conversationId: finalId, messageId } = await finishTurnWrites(
           model,
@@ -825,10 +862,7 @@ async function handleChatStream(args: ChatStreamArgs): Promise<void> {
         });
       } catch (e) {
         if (abort.signal.aborted || res.writableEnded) {
-          // The student stopped generation — a cancellation, not an
-          // outage: honest failure telemetry, no error frame (nobody is
-          // listening), nothing persisted.
-          await emitFailure(new AiProviderError('client aborted the stream', 'transport'), undefined);
+          await recordStopped();
           return;
         }
         /* ULARA 3-b (owner rule 2026-11-12): quota exhaustion (the
@@ -916,6 +950,7 @@ async function handleChatStream(args: ChatStreamArgs): Promise<void> {
 
 router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => {
   const startedAt = Date.now();
+  let timing: TurnTiming | undefined;
   try {
     const userId = req.user!.id;
     const { conversationId, message, regenerate } = req.body as z.infer<typeof chatSchema>;
@@ -962,7 +997,8 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
      * content-clipped (AI_HISTORY_CHAR_CAP) — the turn window alone
      * can still overflow small free-model context windows; the NEW
      * user message below is never clipped. */
-    const timing: TurnTiming = { contextMs: 0, retrievalMs: 0, citations: 0 };
+    const turn: TurnTiming = { contextMs: 0, retrievalMs: 0, citations: 0, retries: 0, fallbacks: 0 };
+    timing = turn;
     let history: AiChatMessage[] = [];
     let context: ChatContextLines = { masteryLines: [], courseLines: [], teachingLines: [] };
     const repeated = conv && regenerate ? await repeatedExchange(conv.id, message) : [];
@@ -995,7 +1031,7 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
           AI_HISTORY_CHAR_CAP,
         );
       }
-      timing.contextMs = Date.now() - startedAt;
+      turn.contextMs = Date.now() - startedAt;
     };
 
     /* r323 B1.2 — the per-question retrieval (course-truth grounding).
@@ -1010,13 +1046,13 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
         return { block: '', citations: [] as KnowledgeCitation[] };
       })
       .finally(() => {
-        timing.retrievalMs = Date.now() - retrievalStarted;
+        turn.retrievalMs = Date.now() - retrievalStarted;
       });
 
     // Independent reads: the wait is the slower of the two, not their sum.
     const retrievalStarted = Date.now();
     const [, rag] = await Promise.all([loadPrompt(), retrieve()]);
-    timing.citations = rag.citations.length;
+    turn.citations = rag.citations.length;
 
     /* r323 B1.1 — the transport switch. The SAME endpoint serves both
      * grammars: `?stream=1` (or `Accept: text/event-stream`) streams
@@ -1038,7 +1074,7 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
         quota,
         startedAt,
         rag,
-        timing,
+        timing: turn,
         repeated,
       });
       return;
@@ -1057,9 +1093,10 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
     let degradedNotice: string | undefined;
     if (aiProvider) {
       try {
-        engine = await composeReplyWithProvider(message, req.user!.role, history, context, rag.block);
+        engine = await composeReplyWithProvider(message, req.user!.role, history, context, rag.block, turn);
       } catch (err) {
         if (classifyProviderFailure(err) !== 'rate_limited') throw err;
+        turn.errorKind = 'rate_limited';
         try {
           await writeAiTelemetry(prisma, {
             userId,
@@ -1140,7 +1177,7 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
     // r323 B1.1 monthly AiBudget counter — REAL tokens only).
     logTurnTiming(timing, {
       transport: 'json',
-      outcome: 'ok',
+      outcome: degradedNotice ? 'fallback' : 'ok',
       model: engine.model,
       totalMs: Date.now() - startedAt,
       inputTokens: engine.inputTokens,
@@ -1199,20 +1236,29 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
     // future row-surfacing route could leak provider diagnostics.
     const failureKind = classifyProviderFailure(e);
     const failureDetail = e instanceof AiProviderError && e.status ? ` (HTTP ${e.status})` : '';
-    await writeAiTelemetry(prisma, {
-      // authMiddleware guarantees req.user on every route in this router
-      // (the handler itself already relies on req.user!.id above); the old
-      // 'unknown' fallback would have violated the aiTelemetry.userId FK.
-      userId: req.user!.id,
-      latencyMs: Date.now() - startedAt,
-      success: false,
-      errorMessage: `${failureKind}${failureDetail}`.slice(0, 200),
-      // P4: a provider failure is attributed to the route that was
-      // attempted (local-mode failures keep the composer tag). r176i:
-      // with an AI_MODELS list the attempted route is the LIST
-      // (joined), not the stale `openrouter/free` router id.
-      model: aiRouteId ?? undefined,
-    });
+    if (timing) {
+      timing.errorKind = failureKind;
+      // Failed before the transport branch: label it by what the client asked for.
+      logTurnTiming(timing, { transport: req.query.stream === '1' ? 'sse' : 'json', outcome: 'failed', model: aiRouteId, totalMs: Date.now() - startedAt });
+    }
+    // A refused request (quota spent, no institution, unknown conversation)
+    // never reached a provider: recording it would read as an outage.
+    if (!(e instanceof AppError)) {
+      await writeAiTelemetry(prisma, {
+        // authMiddleware guarantees req.user on every route in this router
+        // (the handler itself already relies on req.user!.id above); the old
+        // 'unknown' fallback would have violated the aiTelemetry.userId FK.
+        userId: req.user!.id,
+        latencyMs: Date.now() - startedAt,
+        success: false,
+        errorMessage: `${failureKind}${failureDetail}`.slice(0, 200),
+        // P4: a provider failure is attributed to the route that was
+        // attempted (local-mode failures keep the composer tag). r176i:
+        // with an AI_MODELS list the attempted route is the LIST
+        // (joined), not the stale `openrouter/free` router id.
+        model: aiRouteId ?? undefined,
+      });
+    }
     // r176a: classified client-safe Arabic messages — a free-tier 429
     // ("wait a minute"), a timeout ("try again — the router will likely
     // pick another model"), and a rejected payload are no longer the
@@ -1465,7 +1511,8 @@ router.get('/status', aiStatusLimiter, requireRole(Role.OWNER), async (_req, res
      * one glance. errorMessage stores `kind (HTTP nnn)` — the kind is
      * the part before the paren. */
     const lastFailure = await prisma.aiTelemetry.findFirst({
-      where: { success: false },
+      // A student's stop is not a failure (success rows carry no message).
+      where: { success: false, OR: [{ errorMessage: null }, { errorMessage: { not: AI_STOPPED } }] },
       orderBy: { createdAt: 'desc' },
       select: { errorMessage: true, createdAt: true },
     });

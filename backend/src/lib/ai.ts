@@ -471,6 +471,9 @@ export type AiFailureKind =
   | 'transport' // network-layer failure before a status existed
   | 'invalid_response'; // 2xx but unparseable/empty content
 
+/** Telemetry `errorMessage` of a turn the student stopped: not a failure. */
+export const AI_STOPPED = 'stopped';
+
 /** Provider transport failure — carries the HTTP status when there was
  * one (4xx/5xx) and the classified failure KIND (r176a) so the log
  * line, the client message, and telemetry agree without string
