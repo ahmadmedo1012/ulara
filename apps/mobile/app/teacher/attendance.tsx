@@ -19,7 +19,7 @@ import { Screen, SectionBar } from "@/components/ui/screen";
 import { Card } from "@/components/ui/surfaces";
 import { DataList } from "@/components/ui/data";
 import { Button } from "@/components/ui/pressables";
-import { Field } from "@/components/ui/fields";
+import { Field, normalizeDigits } from "@/components/ui/fields";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
 import { OfferingPicker, toRosterEntry, useTeacherOfferings } from "@/features/teacher/components";
@@ -234,7 +234,7 @@ export default function Attendance() {
               label="تاريخ الجلسة"
               value={date}
               onChangeText={(v) => {
-                setDate(v);
+                setDate(normalizeDigits(v));
                 setDateError(null);
                 setStatusByStudent({});
                 setTopic(null);

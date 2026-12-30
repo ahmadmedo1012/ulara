@@ -137,7 +137,7 @@ const PURPOSE_MAP: Record<FieldPurpose, PurposeDefaults> = {
 export type FieldMask = "digits" | "phone" | "username";
 
 /** Arabic-Indic (٠-٩) and Persian (۰-۹) numerals → ASCII digits. */
-function normalizeDigits(text: string): string {
+export function normalizeDigits(text: string): string {
   const arabic = "٠١٢٣٤٥٦٧٨٩";
   const persian = "۰۱۲۳۴۵۶۷۸۹";
   return text.replace(/[٠-٩۰-۹]/g, (d) => {
