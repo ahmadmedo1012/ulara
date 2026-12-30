@@ -14,7 +14,7 @@ import { test, expect } from './fixtures/e2e';
 test.use({ e2eRole: 'guest', reducedMotion: 'no-preference' });
 
 /* The accessible product title is the page-ready sentinel. */
-const HERO_READY = 'أُلارا، نظام تشغيل الجامعة';
+const HERO_READY = 'أُلارا، نظام تشغيل المؤسسة التعليمية';
 
 test.describe('R312 — the guest route reveal (§R D7)', () => {
   test('landing → /colleges: the sweep plays on the colleges mount and settles', async ({ page }) => {

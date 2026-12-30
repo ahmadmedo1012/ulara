@@ -41,8 +41,8 @@ const ROUTES = [
   '/legal/cookies',
 ];
 
-const DEFAULT_TITLE = 'أُلارا · نظام تشغيل الجامعة';
-const DEFAULT_DESC_PREFIX = 'أُلارا — نظام تشغيل الجامعة';
+const DEFAULT_TITLE = 'أُلارا · نظام تشغيل المؤسسة التعليمية';
+const DEFAULT_DESC_PREFIX = 'أُلارا — نظام تشغيل المؤسسة التعليمية';
 
 const findings = [];
 const densityLog = [];

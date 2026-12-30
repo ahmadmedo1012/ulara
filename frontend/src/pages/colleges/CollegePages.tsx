@@ -189,7 +189,7 @@ function formatRelative(iso: string): string {
  * payload can land in the SAME commit as the shell's pathname effect,
  * and child effects run BEFORE the parent's — the task schedules
  * after every effect in that commit, so the payload title survives. */
-const GUEST_TITLE_BASE = 'أُلارا · نظام تشغيل الجامعة'; // AppShell's DOC_TITLE_BASE (keep in sync)
+const GUEST_TITLE_BASE = 'أُلارا · نظام تشغيل المؤسسة التعليمية'; // AppShell's DOC_TITLE_BASE (keep in sync)
 function useDocTitle(title: string | null) {
   useEffect(() => {
     if (title === null) return;

@@ -138,7 +138,7 @@ for (const viewport of [
     if (viewport.width === 390) {
       test('the first hero title and exploration link are not covered after boot', async ({ page }) => {
         await page.goto('/');
-        await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText('أُلارا، نظام تشغيل الجامعة');
+        await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText('أُلارا، نظام تشغيل المؤسسة التعليمية');
         const title = page.locator('.tl-hero-line[data-active="true"]');
         await expect(title).toBeVisible();
         await expect(title).toHaveCSS('opacity', '1');

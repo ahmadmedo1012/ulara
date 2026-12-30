@@ -7,7 +7,7 @@ test('يظهر تعريف أُلارا وطريق الإمكانات في أول
   const hero = page.locator('#hero');
   const name = hero.locator('.tl-hero-name');
   const explore = hero.getByRole('link', { name: 'مرّر للاستكشاف' });
-  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('أُلارا، نظام تشغيل الجامعة');
+  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('أُلارا، نظام تشغيل المؤسسة التعليمية');
   await expect(name).toBeInViewport({ ratio: 1 });
   await expect(explore).toBeInViewport({ ratio: 1 });
   await explore.focus();

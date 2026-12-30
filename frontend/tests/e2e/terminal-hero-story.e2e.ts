@@ -34,7 +34,7 @@ async function scrub(hero: Locator, fraction: number) {
   await hero.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
 }
 
-const titles = ['هكذا تُبنى الجامعة', 'هنا يبدأ عمل المقرّر', 'أُلارا، نظام تشغيل الجامعة'] as const;
+const titles = ['هكذا تُبنى الجامعة', 'هنا يبدأ عمل المقرّر', 'أُلارا، نظام تشغيل المؤسسة التعليمية'] as const;
 
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 430, height: 932 }]) {
   test(`the hero draws three acts in order and on reverse scroll at ${viewport.width}px`, async ({ page }) => {

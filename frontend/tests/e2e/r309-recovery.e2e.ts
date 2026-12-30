@@ -10,7 +10,7 @@
 import { test, expect } from './fixtures/e2e';
 
 /* The accessible product title is the page-ready sentinel. */
-const HERO_READY = 'أُلارا، نظام تشغيل الجامعة';
+const HERO_READY = 'أُلارا، نظام تشغيل المؤسسة التعليمية';
 
 const VW = { desktop: { width: 1440, height: 900 }, tablet: { width: 768, height: 1024 } };
 

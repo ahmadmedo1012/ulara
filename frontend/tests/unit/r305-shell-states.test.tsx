@@ -284,7 +284,7 @@ describe('r305 shell — document.title resolution table (single source: nav.ts)
 
   it('resolves the bare product fallback to the full platform title', () => {
     renderShell('/no/such/route');
-    expect(document.title).toBe('أُلارا · نظام تشغيل الجامعة');
+    expect(document.title).toBe('أُلارا · نظام تشغيل المؤسسة التعليمية');
   });
 });
 
