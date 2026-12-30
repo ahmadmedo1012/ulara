@@ -34,7 +34,8 @@ export function AttendanceCertificates({ query }: { query: UseQueryResult<MyRunC
                 <T variant="xs" color="muted">
                   {`${row.institutionName} · ${fullDate(row.issuedAt)}${row.revokedAt ? " · ملغاة" : ""}`}
                 </T>
-                <T variant="xs" color="faint">{formatCertificateCode(row.code)}</T>
+                {/* left-to-right mark: groups of digits must not reorder in Arabic text */}
+                <T variant="xs" color="faint">{`\u200E${formatCertificateCode(row.code)}\u200E`}</T>
               </LedgerRow>
             ))}
           </RowList>

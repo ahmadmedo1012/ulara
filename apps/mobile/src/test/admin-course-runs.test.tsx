@@ -222,7 +222,7 @@ it("sets the completion rule, issues to the eligible and revokes with a reason",
   );
   try {
     await fireEvent.press(await ui.findByRole("button", { name: "شهادات دفعة دورة مارس" }));
-    await ui.findByText("الشهادة ABCD-1234");
+    await ui.findByText(/^الشهادة \u2066ABCD-1234\u2069$/);
     // A live certificate fixes the rule.
     expect(ui.queryByRole("button", { name: "حفظ الشرط" })).toBeNull();
     await fireEvent.press(ui.getByRole("button", { name: "إصدار الشهادات للمستوفين (1)" }));

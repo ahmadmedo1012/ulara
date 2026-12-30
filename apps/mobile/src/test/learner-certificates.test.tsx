@@ -8,6 +8,7 @@ import { ApiError } from "@/api/client";
 import { trainingApi } from "@/api/training";
 import Achievements from "../../app/achievements";
 import Verify from "../../app/verify";
+import Welcome from "../../app/auth";
 
 jest.mock("@/hooks/useInstitutionScope", () => ({
   ...jest.requireActual("@/hooks/useInstitutionScope"),
@@ -97,5 +98,16 @@ it("never presents a saved answer as the check", async () => {
     onlineManager.setOnline(true);
     await ui.unmount();
     client.clear();
+  }
+});
+
+it("a signed-out visitor can reach the check from the welcome screen", async () => {
+  const push = jest.spyOn(router, "push").mockImplementation(() => {});
+  const { ui, close } = await mount(<Welcome />);
+  try {
+    await fireEvent.press(ui.getByRole("link", { name: "التحقّق من شهادة" }));
+    expect(push).toHaveBeenCalledWith("/verify");
+  } finally {
+    await close();
   }
 });

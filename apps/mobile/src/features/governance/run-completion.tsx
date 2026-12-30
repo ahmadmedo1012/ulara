@@ -100,7 +100,7 @@ function Roster({ offeringId, data }: { offeringId: string; data: Completion }) 
           </T>
           {s.certificate ? (
             <>
-              <T variant="xs" selectable>الشهادة {grouped(s.certificate.code)}</T>
+              <T variant="xs" selectable>{`الشهادة \u2066${grouped(s.certificate.code)}\u2069`}</T>
               {revoking === s.certificate.id ? (
                 <>
                   <Field label="سبب الإلغاء" value={reason} onChangeText={setReason} maxLength={500} hint="يُحفظ في السجلّ ولا يظهر للعموم" accessibilityLabel="سبب الإلغاء" />
