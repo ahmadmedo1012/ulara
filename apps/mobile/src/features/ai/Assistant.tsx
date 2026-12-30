@@ -1,11 +1,10 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AccessibilityInfo, FlatList, Pressable, Share, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, FlatList, Pressable, Share, StyleSheet, TextInput, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Animated from "react-native-reanimated";
 import { KeyboardAvoidingView, KeyboardToolbar } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ArrowRight from "lucide-react-native/icons/arrow-right";
-import Check from "lucide-react-native/icons/check";
 import Copy from "lucide-react-native/icons/copy";
 import Clock from "lucide-react-native/icons/clock";
 import Plus from "lucide-react-native/icons/plus";
@@ -26,11 +25,10 @@ import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette, useSemanticTheme } from "@/design/theme";
 import { AppStatusBar } from "@/design/statusbar";
 import { radius, sp, type, touchFloor } from "@/design/tokens";
-import { T, wrapLineLimit } from "@/components/ui/text";
+import { T } from "@/components/ui/text";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { Button, IconButton } from "@/components/ui/pressables";
 import { ActionSheet, AppSheet, ConfirmSheet } from "@/components/ui/sheet";
-import { DataList } from "@/components/ui/data";
 import { toast } from "@/components/ui/toast";
 import { SkeletonList } from "@/components/ui/states";
 import { haptics } from "@/haptics";
@@ -38,6 +36,7 @@ import { PressableScale, Skeleton, slideInFromEnd, useEntrance, useStaggerEntran
 import { humanizeError } from "@/lib/errors";
 import type { AiCitation } from "./stream";
 import { canStreamAi, isStreamAbortError, streamAiChat } from "./stream";
+import { HistoryList } from "./HistoryList";
 import { AssistantMarkdown } from "./Markdown";
 import { copyTextWithToast } from "./clipboard";
 import {
@@ -169,15 +168,6 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
     staleTime: 5 * 60_000,
   });
   const provider = config.data?.provider ?? null;
-
-  /* ── conversation history (the AppSheet) ────────────────────────────── */
-
-  const history = useQuery({
-    queryKey: ["ai", "conversations", userId, scope],
-    queryFn: () => aiApi.conversations(),
-    enabled: historyOpen && userId !== null && scope !== null,
-    staleTime: 30_000,
-  });
 
   const cancelConversationWork = useCallback(() => {
     generation.current += 1;
@@ -724,28 +714,14 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
               />
             }
           >
-            <View style={{ height: 360 }}>
-              <DataList
-                data={history.data ?? []}
-                keyExtractor={(c) => c.id}
-                isLoading={history.isLoading}
-                isError={history.isError}
-                errorMessage={humanizeError(history.error)}
-                onRetry={() => void history.refetch()}
-                emptyTitle="لا توجد محادثات سابقة"
-                emptyMessage="ابدأ أول سؤال — ستظهر محادثاتك هنا."
-                refetch={() => void history.refetch()}
-                isRefetching={history.isRefetching}
-                renderItem={({ item }) => (
-                  <HistoryRow
-                    title={item.title?.trim() || "محادثة"}
-                    active={item.id === conversationId}
-                    onPress={() => void openConversation(item.id)}
-                    onDelete={() => setConfirmDeleteId(item.id)}
-                  />
-                )}
-              />
-            </View>
+            <HistoryList
+              enabled={historyOpen && userId !== null && scope !== null}
+              userId={userId}
+              scope={scope}
+              activeId={conversationId}
+              onOpen={(id) => void openConversation(id)}
+              onDelete={setConfirmDeleteId}
+            />
           </AppSheet>
 
           {/* Per-message copy/share */}
@@ -806,51 +782,6 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
 }
 
 /* ── subcomponents (module scope — stable under React Compiler) ───────── */
-
-function HistoryRow({
-  title,
-  active,
-  onPress,
-  onDelete,
-}: {
-  title: string;
-  active: boolean;
-  onPress: () => void;
-  onDelete: () => void;
-}) {
-  const { colors } = useSemanticTheme();
-  const p = usePalette();
-  /* r383 — a session title is identity: at OS text ≥ 150 % it wraps to
-   * two lines instead of ellipsizing; the row grows, glyphs never shrink. */
-  const { fontScale } = useWindowDimensions();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      accessibilityState={{ selected: active }}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        minHeight: 56,
-        justifyContent: "center",
-        backgroundColor: pressed ? colors.sunken : "transparent",
-        paddingHorizontal: sp[8],
-      })}
-    >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8], paddingVertical: sp[6] }}>
-        {active ? <Check size={16} color={p.text} /> : null}
-        <View style={{ flex: 1 }}>
-          <T variant="body" weight={active ? "bold" : "medium"} numberOfLines={wrapLineLimit(fontScale, 1)}>
-            {title}
-          </T>
-        </View>
-        <IconButton accessibilityLabel={`حذف ${title}`} onPress={onDelete}>
-          <Trash2 size={16} color={p.textFaint} />
-        </IconButton>
-      </View>
-      <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: p.border }} />
-    </Pressable>
-  );
-}
 
 const TurnBubble = memo(function TurnBubble({
   turn,
