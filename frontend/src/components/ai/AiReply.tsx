@@ -3,7 +3,7 @@
  * as a React text node (no HTML injection path); links are emitted only
  * for http(s) targets.
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { Icon } from '../Icon';
 import { formatReplyBlocks } from '../../pages/student/aiReplyFormat';
@@ -66,7 +66,9 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
 
 const HEADING = /^#{1,6}\s+/;
 
-export function AiReply({ text }: { text: string }) {
+/* Memoised: every streamed token re-renders the transcript, and only the
+ * growing bubble has new text to parse. */
+export const AiReply = memo(function AiReply({ text }: { text: string }) {
   return (
     <>
       {formatReplyBlocks(text, (line) => line).map((block, i) => {
@@ -106,4 +108,4 @@ export function AiReply({ text }: { text: string }) {
       })}
     </>
   );
-}
+});

@@ -56,23 +56,36 @@ function CitationChips({ citations }: { citations: AiCitation[] }) {
     <div className="ai-cite-row" aria-label="المصادر">
       {citations.map((c) => {
         const href = citationHref(c.url, role);
-        return href ? (
-          <a
-            key={c.index}
-            className="ai-cite-chip"
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={c.locator ?? c.title}
-          >
+        const label = (
+          <>
             <span className="ai-cite-index">[{c.index}]</span>
             {c.title}
-          </a>
+            {c.locator && <span className="ai-cite-index">{c.locator}</span>}
+          </>
+        );
+        if (href) {
+          return (
+            <a
+              key={c.index}
+              className="ai-cite-chip"
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={c.locator ?? c.title}
+            >
+              {label}
+            </a>
+          );
+        }
+        /* No page to open: the excerpt itself is the source, one tap away
+         * (a hover title never reaches a touch screen). */
+        return c.snippet ? (
+          <details key={c.index} className="ai-cite-source">
+            <summary className="ai-cite-chip ai-cite-chip--info">{label}</summary>
+            <p className="ai-cite-snippet" dir="auto">{c.snippet}</p>
+          </details>
         ) : (
-          <span key={c.index} className="ai-cite-chip ai-cite-chip--info" title={c.locator ?? c.snippet}>
-            <span className="ai-cite-index">[{c.index}]</span>
-            {c.title}
-          </span>
+          <span key={c.index} className="ai-cite-chip ai-cite-chip--info">{label}</span>
         );
       })}
     </div>
