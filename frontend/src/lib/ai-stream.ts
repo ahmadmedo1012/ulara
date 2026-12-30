@@ -185,6 +185,8 @@ export function canStreamAi(): boolean {
 interface AiStreamRequest {
   conversationId?: string;
   message: string;
+  /** Asking the last question again: the server stores it once. */
+  regenerate?: boolean;
   signal: AbortSignal;
   /** Every token delta, the moment it decodes. */
   onToken: (delta: string) => void;
@@ -215,7 +217,11 @@ export async function streamAiChat(req: AiStreamRequest): Promise<AiStreamDone> 
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     credentials: 'include',
-    body: JSON.stringify({ conversationId: req.conversationId, message: req.message }),
+    body: JSON.stringify({
+      conversationId: req.conversationId,
+      message: req.message,
+      regenerate: req.regenerate || undefined,
+    }),
     signal: req.signal,
   });
   if (req.signal.aborted) {

@@ -27,7 +27,7 @@ export function useAiChat() {
   // for many vendors.
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: { conversationId?: string; message: string }) =>
+    mutationFn: (input: { conversationId?: string; message: string; regenerate?: true }) =>
       unwrap<{
         conversationId: string;
         reply: string;
@@ -85,6 +85,10 @@ export interface AiMessageRow {
   role: 'USER' | 'ASSISTANT' | 'SYSTEM';
   content: string;
   createdAt: string;
+  /* Absent from an older backend; null on replies stored before they were kept. */
+  model?: string | null;
+  citations?: AiCitation[] | null;
+  rating?: 1 | -1 | null;
 }
 
 /** The caller's conversations in the CURRENT institution context

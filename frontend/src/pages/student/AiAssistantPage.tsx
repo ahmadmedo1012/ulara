@@ -221,7 +221,7 @@ function AiAssistantSession() {
     });
   };
 
-  const deliverStreamed = async (t: string): Promise<void> => {
+  const deliverStreamed = async (t: string, regenerate?: true): Promise<void> => {
     const controller = new AbortController();
     abortRef.current = controller;
     setStreamPhase('connecting');
@@ -231,6 +231,7 @@ function AiAssistantSession() {
       const done = await streamAiChat({
         conversationId,
         message: t,
+        regenerate,
         signal: controller.signal,
         onToken: (delta) => {
           openStreamingBubble(streamed);
@@ -301,9 +302,9 @@ function AiAssistantSession() {
     }
   };
 
-  const deliverJson = async (t: string): Promise<void> => {
+  const deliverJson = async (t: string, regenerate?: true): Promise<void> => {
     try {
-      const res = await chat.mutateAsync({ conversationId, message: t });
+      const res = await chat.mutateAsync({ conversationId, message: t, ...(regenerate && { regenerate }) });
       setConversationId(res.conversationId);
       setMessages((m) => [
         ...m,
@@ -336,10 +337,11 @@ function AiAssistantSession() {
     }
   };
 
-  const deliver = async (t: string): Promise<void> => {
+  /* `regenerate` rides only «إعادة توليد» and «اسأل مجدّدًا». */
+  const deliver = async (t: string, regenerate?: true): Promise<void> => {
     if (canStreamAi()) {
       try {
-        await deliverStreamed(t);
+        await deliverStreamed(t, regenerate);
         return;
       } catch (err) {
         // Only a 401 escapes as typed; anything else failed before the
@@ -347,7 +349,7 @@ function AiAssistantSession() {
         if (!(err instanceof AiStreamHttpError) && !(err instanceof TypeError)) throw err;
       }
     }
-    await deliverJson(t);
+    await deliverJson(t, regenerate);
   };
 
   const send = async (text?: string) => {
@@ -370,7 +372,7 @@ function AiAssistantSession() {
     // The partial text of the same failed turn goes with its error row.
     const from = failed.error && messages[index - 1]?.interrupted ? index - 1 : index;
     setMessages((m) => m.slice(0, from));
-    void deliver(failed.retryText);
+    void deliver(failed.retryText, failed.interrupted === 'stopped' || undefined);
   };
 
   const stopStreaming = () => {
@@ -394,9 +396,10 @@ function AiAssistantSession() {
   };
 
   const rateAnswer = (index: number, messageId: string, rating: 1 | -1) => {
+    const previous = messages[index]?.rating;
     setMessages((m) => m.map((msg, j) => (j === index ? { ...msg, rating } : msg)));
     sendAiFeedback(messageId, rating).catch(() => {
-      setMessages((m) => m.map((msg) => (msg.messageId === messageId ? { ...msg, rating: undefined } : msg)));
+      setMessages((m) => m.map((msg) => (msg.messageId === messageId ? { ...msg, rating: previous } : msg)));
     });
   };
 
@@ -413,7 +416,7 @@ function AiAssistantSession() {
     }
     if (!question) return;
     setMessages((m) => m.slice(0, botIndex));
-    void deliver(question);
+    void deliver(question, true);
   };
 
   const openConversation = async (id: string) => {

@@ -159,7 +159,7 @@ export function AiMessage({
               {m.notice}
             </div>
           )}
-          {m.engine && (
+          {(m.model ?? m.engine) && (
             <div className="font-mono text-xxs text-subtle ai-engine-tag">
               {m.model ?? m.engine}
             </div>
