@@ -558,41 +558,45 @@ function AiAssistantSession() {
                 محادثة جديدة
               </button>
             )}
+            {/* The one honest disclosure, beside the tools where it fits and
+                under them where it does not. */}
+            <div className="ai-toolbar-note">
+              {isRealLlm && <p className="ai-privacy-line">{PRIVACY_DISCLOSURE}</p>}
+              {/* r425 FS2 — the context line: what the assistant can see,
+                  in one honest line (the gaps it reads, for students).
+                  The remaining-quota count already rides the composer
+                  (AiComposer's counter) — stating it twice would spend
+                  the screen's words for no new information. */}
+              {(isStudent && gaps.data && gaps.data.length > 0) && (
+                <p className="ai-context-line" role="status">
+                  {`يرى المساعد ${countAr(Math.min(gaps.data.length, 3), ['فجوة إتقان واحدة', 'فجوتَي إتقان', 'فجوات إتقان', 'فجوة إتقان'])} من فجواتك`}
+                </p>
+              )}
+            </div>
           </div>
-          {isRealLlm && <p className="ai-privacy-line">{PRIVACY_DISCLOSURE}</p>}
-          {/* r425 FS2 — the context line: what the assistant can see,
-              in one honest line (the gaps it reads, for students).
-              The remaining-quota count already rides the composer
-              (AiComposer's counter) — stating it twice would spend
-              the screen's words for no new information. */}
-          {(isStudent && gaps.data && gaps.data.length > 0) && (
-            <p className="ai-context-line" role="status">
-              {`يرى المساعد ${countAr(Math.min(gaps.data.length, 3), ['فجوة إتقان واحدة', 'فجوتَي إتقان', 'فجوات إتقان', 'فجوة إتقان'])} من فجواتك`}
-            </p>
-          )}
           {/* The mastery gaps stay one tap away in every state, as a single compact row. */}
           {gaps.isPending ? (
-                  <AiGapsSkeleton />
-                ) : gaps.isError ? (
-                  <div className="ai-gaps" role="alert">
-                    <AlertRow
-                      color="red"
-                      icon={AlertCircle}
-                      title="تعذّر تحميل فجوات إتقانك"
-                      actions={(
-                        <button
-                          type="button"
-                          className="chat-retry"
-                          onClick={() => void gaps.refetch()}
-                        >
-                          إعادة المحاولة
-                        </button>
-                      )}
-                    />
-                  </div>
-                ) : gaps.data && gaps.data.length > 0 ? (
-                  <AiGaps gaps={gaps.data} busy={busy} onAsk={askAboutGap} />
-                ) : null}
+            <AiGapsSkeleton />
+          ) : gaps.isError ? (
+            <div className="ai-gaps" role="alert">
+              <AlertRow
+                color="red"
+                icon={AlertCircle}
+                title="تعذّر تحميل فجوات إتقانك"
+                actions={(
+                  <button
+                    type="button"
+                    className="chat-retry"
+                    onClick={() => void gaps.refetch()}
+                  >
+                    إعادة المحاولة
+                  </button>
+                )}
+              />
+            </div>
+          ) : gaps.data && gaps.data.length > 0 ? (
+            <AiGaps gaps={gaps.data} busy={busy} onAsk={askAboutGap} />
+          ) : null}
           <div
             className="chat-area"
             ref={scroller}

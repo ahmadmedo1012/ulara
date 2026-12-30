@@ -86,6 +86,14 @@ describe('AiReply', () => {
     expect(links[0]!.getAttribute('href')).toBe('https://example.invalid/x');
   });
 
+  it('a fence whose info line has spaces is still one code block', () => {
+    const { container } = render(<AiReply text={'```js title="a b"\nconst a_b = 1;\n```\nبعده'} />);
+    expect(container.querySelectorAll('pre')).toHaveLength(1);
+    expect(container.querySelector('pre')?.textContent).toBe('const a_b = 1;');
+    expect(container.querySelector('.ai-code-lang')?.textContent).toBe('js');
+    expect(container.textContent).toContain('بعده');
+  });
+
   it('treats a fence still open mid-stream as code', () => {
     const { container } = render(<AiReply text={'```js\nconst a_b = 1;'} />);
     expect(container.querySelector('pre')?.textContent).toBe('const a_b = 1;');

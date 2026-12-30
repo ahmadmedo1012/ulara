@@ -50,7 +50,9 @@ export function stripInlineMarkdown(line: string): string {
  * model already numbers them. */
 const LIST_LINE = /^\s*(?:[-*•])\s+(.*)$/;
 
-const FENCE = /^\s*```\s*([\w+#.-]*)\s*$/;
+/* The info line may carry words after the language (```js title="a b"). A
+ * backtick in it means inline code, not a fence. */
+const FENCE = /^\s*```[ \t]*([^\s`]*)[^`]*$/;
 const TABLE_DIVIDER = /^\s*\|?(\s*:?-{3,}:?\s*\|)+(\s*:?-{3,}:?\s*)?$/;
 
 function tableCells(line: string): string[] {

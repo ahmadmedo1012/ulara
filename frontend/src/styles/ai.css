@@ -17,7 +17,8 @@
   gap: var(--sp-5);
   align-items: stretch;
   /* One viewport-bound workspace: both columns scroll inside it. */
-  block-size: clamp(480px, calc(100dvh - 260px), 960px);
+  /* Viewport less the topbar (64), the one-line page header (about 44) and gutters. */
+  block-size: clamp(460px, calc(100dvh - 132px), 1100px);
 }
 .ai-layout[data-history='collapsed'] { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 1200px) {
@@ -31,7 +32,7 @@
 }
 @media (max-width: 760px) {
   .ai-layout,
-  .ai-layout[data-history='collapsed'] { block-size: clamp(420px, calc(100dvh - 120px), 960px); }
+  .ai-layout[data-history='collapsed'] { block-size: clamp(420px, calc(100dvh - 80px), 1100px); }
 }
 .ai-layout > .ai-side {
   overflow-y: auto;
@@ -682,11 +683,26 @@ a.ai-cite-chip:focus-visible {
   .ai-surface .ai-msg-action { min-block-size: 44px; }
 }
 
-/* The assistant is a workspace: a compact page header hands the height
-   to the conversation. */
-.ai-page .pf-page-header { margin-block-end: var(--sp-3); padding-block-end: var(--sp-2); }
-.ai-page .pf-page-title { font-size: var(--fs-h3); }
-.ai-page .pf-page-desc { font-size: var(--fs-sm); margin-block-start: 0; }
+/* The assistant is a workspace: the page header is one line and the
+   shell gutters shrink, so the conversation gets the height. */
+.content-inner:has(> .ai-page),
+.content-inner:has(.ai-page) { padding-block: var(--sp-2); }
+.content-inner .ai-page .pf-page { gap: var(--sp-2); padding-block: 0; }
+.content-inner .ai-page .pf-page-header {
+  margin: 0;
+  padding-block: 0;
+  gap: 0;
+}
+.content-inner .ai-page .pf-page-header-main { align-items: center; gap: var(--sp-3); }
+.content-inner .ai-page .pf-page-header-text {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: var(--sp-3);
+}
+.content-inner .ai-page .pf-page-title { font-size: var(--fs-h3); margin: 0; }
+.content-inner .ai-page .pf-page-desc { font-size: var(--fs-sm); margin: 0; }
 .ai-surface .ai-context-line { margin: 0; padding: 0 var(--sp-4); font-size: var(--fs-xs); }
 .ai-surface .r405-ai-welcome { flex-shrink: 0; margin-block: var(--sp-2) var(--sp-4); }
 
@@ -702,7 +718,7 @@ a.ai-cite-chip:focus-visible {
   align-items: center;
   flex-shrink: 0;
   gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3);
+  padding: var(--sp-1) var(--sp-3);
   border-block-end: 1px solid var(--surface-divider);
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -730,4 +746,42 @@ a.ai-cite-chip:focus-visible {
 .ai-surface > .ai-gaps .ai-gap-name { white-space: nowrap; }
 @media (max-width: 760px) {
   .ai-surface > .ai-gaps .ai-side-label { display: none; }
+}
+
+/* ── height goes to the conversation ──────────────────────────────── */
+.ai-surface .ai-toolbar { align-items: center; padding-block: var(--sp-1); }
+.ai-toolbar-note { flex: 1 1 16rem; min-inline-size: 0; }
+.ai-surface .ai-toolbar-note .ai-privacy-line,
+.ai-surface .ai-toolbar-note .ai-context-line {
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-xxs);
+  line-height: var(--lh-base);
+}
+.ai-surface .ai-composer { padding: var(--sp-2) var(--sp-3); gap: 0; }
+.ai-surface .ai-composer .ai-quick-actions { padding: 0 0 var(--sp-1); }
+.ai-surface .ai-composer .chat-input-row { padding: 0; }
+
+@media (max-width: 760px) {
+  .content-inner:has(.ai-page) { padding-inline: var(--sp-2); }
+  /* The gap cards under this line say the same thing. */
+  .ai-surface .ai-toolbar-note .ai-context-line {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* Cards first, and a faded trailing edge plus a thin bar say «more». */
+  .ai-surface > .ai-gaps {
+    scrollbar-width: thin;
+    padding-inline-end: var(--sp-8);
+    mask-image: linear-gradient(to left, var(--text) calc(100% - var(--sp-8)), transparent);
+  }
+  .ai-surface > .ai-gaps .ai-gaps-head { order: 1; }
+  .ai-surface > .ai-gaps .ai-gap-name {
+    max-inline-size: 36vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
