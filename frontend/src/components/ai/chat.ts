@@ -21,6 +21,8 @@ export interface ChatMsg {
   error?: boolean;
   /** The user text to re-send when retrying a failed exchange. */
   retryText?: string;
+  /** The unfinished turn was an asked-again one, so a re-send is too. */
+  regenerate?: true;
   /** The backend envelope's own support code (UPPER_SNAKE), verbatim. */
   code?: string;
   /** Per-turn engine attribution (the honest provider label). */
