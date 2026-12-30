@@ -65,10 +65,13 @@ import '../../styles/student/student-ai.css';
 // (inline-block stack, clipped reads). Scoped selectors, safe here.
 import '../../styles/student/student-alerts.css';
 
+/** GET /ai/conversations/:id/messages returns the newest 200 rows. */
+const TRANSCRIPT_LIMIT = 200;
+
 /** A conversation switch in flight / failed. */
 type ConvLoad =
   | { phase: 'idle' }
-  | { phase: 'loading' }
+  | { phase: 'loading'; id: string }
   | { phase: 'error'; id: string; message: string };
 
 /* The transcript is session state that belongs to one account in one
@@ -145,7 +148,18 @@ function AiAssistantSession() {
 
   /* Everything that could strand or duplicate an in-flight exchange is
    * disabled while a reply or a conversation switch is pending. */
-  const busy = chat.isPending || convLoad.phase === 'loading' || streamPhase !== 'idle';
+  const replying = chat.isPending || streamPhase !== 'idle';
+  const busy = replying || convLoad.phase === 'loading';
+  /* Switching stays open while a conversation loads: the latest choice
+   * wins and an earlier, slower answer is dropped. */
+  const openSeq = useRef(0);
+  const latest = useRef<{ conversationId?: string; loadingId?: string }>({});
+  latest.current = {
+    conversationId,
+    loadingId: convLoad.phase === 'loading' ? convLoad.id : undefined,
+  };
+  const openingAtBottom = useRef(false);
+  const [cut, setCut] = useState(false);
 
   /* a11y — the busy-window focus restore: disabling the FOCUSED control
    * drops focus to <body>; track the last focused element and hand
@@ -194,8 +208,10 @@ function AiAssistantSession() {
       top: welcome ? 0 : scroller.current.scrollHeight,
       /* A smooth scroll restarted per token never arrives, and its
        * mid-flight offset reads as «the reader scrolled away». */
-      behavior: reducedMotion || streamPhase === 'writing' ? 'auto' : 'smooth',
+      /* An opened history lands on its newest turn without travelling. */
+      behavior: reducedMotion || streamPhase === 'writing' || openingAtBottom.current ? 'auto' : 'smooth',
     });
+    openingAtBottom.current = false;
   }, [messages, chat.isPending, reducedMotion, streamPhase]);
 
   /* ── the reply delivery dispatcher ──────────────────────────────
@@ -422,27 +438,50 @@ function AiAssistantSession() {
     void deliver(question, true);
   };
 
+  /* Back to an empty conversation; a load still in flight is dropped. */
+  const clearConversation = () => {
+    openSeq.current += 1;
+    setConversationId(undefined);
+    setMessages([{ role: 'bot', text: greeting }]);
+    setConvLoad({ phase: 'idle' });
+    setCut(false);
+  };
+
   const openConversation = async (id: string) => {
-    if (busy || id === conversationId) return;
+    if (replying) return;
+    const loading = convLoad.phase === 'loading' ? convLoad.id : null;
+    if (id === loading) return;
+    if (id === conversationId) {
+      // Choosing the one on screen again cancels the other load.
+      if (loading) {
+        openSeq.current += 1;
+        setConvLoad({ phase: 'idle' });
+      }
+      return;
+    }
+    const seq = (openSeq.current += 1);
     setConfirmDeleteId(null);
+    setCopiedIdx(null);
     autoScroll.current = true;
     setShowJump(false);
-    setConvLoad({ phase: 'loading' });
+    setConvLoad({ phase: 'loading', id });
     try {
       const rows = await fetchAiConversationMessages(id);
+      if (seq !== openSeq.current) return;
+      openingAtBottom.current = true;
       setConversationId(id);
       setMessages(transcriptFromRows(rows, greeting));
+      setCut(rows.length >= TRANSCRIPT_LIMIT);
       setConvLoad({ phase: 'idle' });
     } catch (err) {
+      if (seq !== openSeq.current) return;
       setConvLoad({ phase: 'error', id, message: apiErrorMessage(err, 'تعذَّر فتح المحادثة.') });
     }
   };
 
   const startNewConversation = () => {
-    if (busy) return;
-    setConversationId(undefined);
-    setMessages([{ role: 'bot', text: greeting }]);
-    setConvLoad({ phase: 'idle' });
+    if (replying) return;
+    clearConversation();
     setConfirmDeleteId(null);
   };
 
@@ -451,11 +490,7 @@ function AiAssistantSession() {
       await delConversation.mutateAsync(id);
       history.remove(id);
       setConfirmDeleteId(null);
-      if (id === conversationId) {
-        setConversationId(undefined);
-        setMessages([{ role: 'bot', text: greeting }]);
-        setConvLoad({ phase: 'idle' });
-      }
+      if (id === latest.current.conversationId || id === latest.current.loadingId) clearConversation();
     } catch {
       setConfirmDeleteId(null);
     }
@@ -499,15 +534,15 @@ function AiAssistantSession() {
               : null
           }
           deletePending={delConversation.isPending}
-          conversationId={conversationId}
+          conversationId={convLoad.phase === 'loading' ? convLoad.id : conversationId}
           confirmDeleteId={confirmDeleteId}
-          busy={busy}
+          busy={replying}
           suggestions={suggestions}
           /* r405 W6 — one seat per state: while the canvas carries the
            * welcome deck, the sidebar suggestion card rests (the same
            * prompts may not own two visible seats); it returns with the
            * first real exchange. */
-          showSuggestions={!(greetingOnly && !busy)}
+          showSuggestions={!(greetingOnly && !busy) && convLoad.phase !== 'loading'}
           onOpen={(id: string) => {
             setHistoryOpen(false);
             void openConversation(id);
@@ -561,7 +596,7 @@ function AiAssistantSession() {
               {narrow ? 'المحادثات' : historyCollapsed ? 'أظهر السجلّ' : 'أخفِ السجلّ'}
             </button>
             {(narrow || historyCollapsed) && (
-              <button type="button" className="btn ghost sm" onClick={startNewConversation} disabled={busy}>
+              <button type="button" className="btn ghost sm" onClick={startNewConversation} disabled={replying}>
                 <Icon icon={Plus} size={16} />
                 محادثة جديدة
               </button>
@@ -628,6 +663,9 @@ function AiAssistantSession() {
               </div>
             ) : (
               <>
+                {cut && (
+                  <p className="ai-cut-note">تظهر آخر {TRANSCRIPT_LIMIT} رسالة من هذه المحادثة.</p>
+                )}
                 {transcript.map((m, i) => (
                   <AiMessage
                     key={i}

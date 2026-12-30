@@ -788,3 +788,17 @@ a.ai-cite-chip:focus-visible {
 
 /* Older pages and older results, under the list. */
 .ai-side .ai-history-more { min-block-size: 44px; flex-shrink: 0; }
+
+/* A source with no page of its own opens in place. */
+.ai-cite-source { max-inline-size: 100%; }
+.ai-cite-source[open] { flex-basis: 100%; }
+.ai-cite-source > summary { cursor: pointer; min-block-size: 44px; align-items: center; }
+.ai-cite-snippet {
+  margin: var(--sp-1) 0 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-inline-start: 2px solid var(--border-strong);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.ai-cut-note { margin: 0; padding: var(--sp-2) 0; text-align: center; font-size: var(--fs-xs); color: var(--text-muted); }
