@@ -185,6 +185,9 @@ Restore points taken:
 - Migrations `0014_p19_private_training_provider` and `0015_p19_licence_verification`: PITR restore
   point recorded 2026-12-29 00:14:37 UTC, before the main push, on production build `94a4898a4dea`.
   Window: Free-plan 6h per docs, plan/history NOT verified live. No manual snapshot was taken.
+- Migration `0016_p20_ai_message_sources`: PITR restore point recorded 2026-12-30 09:45:47 UTC, before the main push, on production build `5e9c6aadebae`.
+  Window: Free-plan 6h per docs, plan/history NOT verified live. No manual snapshot was taken because zero-cost was not
+  established. A restore needs the owner's approval.
 
 ### Migration runbook
 
