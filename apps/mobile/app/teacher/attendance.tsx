@@ -133,20 +133,11 @@ export default function Attendance() {
     return { present, late, absent, excused, total: rows.length };
   }, [rows, statusOf]);
 
+  // The sheet travels with the request: an offline write runs later, when the
+  // course or date on screen may have changed.
   const save = useMutation({
-    mutationFn: async () => {
-      if (!date) throw new Error("حدّد تاريخ الجلسة قبل الحفظ.");
-      return teacherApi.attendance(effectiveId, {
-        date: new Date(`${date}T12:00:00`).toISOString(),
-        // "" clears a saved topic; omitting it keeps the saved one.
-        topic: topic.trim() || (saved?.topic ? "" : undefined),
-        records: rows.map((r) => ({
-          studentId: r.id,
-          status: statusOf(r.id),
-          notes: savedByStudent.get(r.id)?.notes ?? undefined,
-        })),
-      });
-    },
+    mutationFn: (v: { offeringId: string; sheet: Parameters<typeof teacherApi.attendance>[1] }) =>
+      teacherApi.attendance(v.offeringId, v.sheet),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["teacher"] });
       toast.success("تمّ حفظ سجلّ الحضور لهذا التاريخ.", "تمّ الحفظ");
@@ -314,7 +305,19 @@ export default function Attendance() {
                       setDateError("اكتب التاريخ بصيغة YYYY-MM-DD.");
                       return;
                     }
-                    save.mutate();
+                    save.mutate({
+                      offeringId: effectiveId,
+                      sheet: {
+                        date: new Date(`${date}T12:00:00`).toISOString(),
+                        // "" clears a saved topic; omitting it keeps the saved one.
+                        topic: topic.trim() || (saved?.topic ? "" : undefined),
+                        records: rows.map((r) => ({
+                          studentId: r.id,
+                          status: statusOf(r.id),
+                          notes: savedByStudent.get(r.id)?.notes ?? undefined,
+                        })),
+                      },
+                    });
                   }}
                 />
               </>

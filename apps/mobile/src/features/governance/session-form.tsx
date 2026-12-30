@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { adminApi } from "@/api/admin";
+import { adminApi, type SessionInput } from "@/api/admin";
 import { institutionalApi } from "@/api/institutional";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { humanizeError } from "@/lib/errors";
@@ -52,17 +52,9 @@ export function SessionForm({ offeringId, onAdded }: { offeringId: string; onAdd
         ? "وقت النهاية يجب أن يكون بعد وقت البداية"
         : null;
 
+  // What was on screen travels with the request: an offline write runs later.
   const create = useMutation({
-    mutationFn: () =>
-      adminApi.createSession(offeringId, {
-        startsAt: startsAt!.toISOString(),
-        endsAt: endsAt!.toISOString(),
-        ...(draft.trainerId ? { trainerId: draft.trainerId } : {}),
-        ...(draft.facilityId ? { facilityId: draft.facilityId } : {}),
-        ...(draft.room.trim() ? { room: draft.room.trim() } : {}),
-        ...(draft.link.trim() ? { link: draft.link.trim() } : {}),
-        ...(draft.topic.trim() ? { topic: draft.topic.trim() } : {}),
-      }),
+    mutationFn: (v: { offeringId: string; body: SessionInput }) => adminApi.createSession(v.offeringId, v.body),
     onSuccess: () => {
       toast.success("أُضيفت الجلسة.", "تمّ الحفظ");
       // Keep the trainer and place: the next session usually shares them.
@@ -102,7 +94,20 @@ export function SessionForm({ offeringId, onAdded }: { offeringId: string; onAdd
         kind="accent"
         loading={create.isPending}
         disabled={!startsAt || !endsAt || !!error || create.isPending}
-        onPress={() => create.mutate()}
+        onPress={() =>
+          create.mutate({
+            offeringId,
+            body: {
+              startsAt: startsAt!.toISOString(),
+              endsAt: endsAt!.toISOString(),
+              ...(draft.trainerId ? { trainerId: draft.trainerId } : {}),
+              ...(draft.facilityId ? { facilityId: draft.facilityId } : {}),
+              ...(draft.room.trim() ? { room: draft.room.trim() } : {}),
+              ...(draft.link.trim() ? { link: draft.link.trim() } : {}),
+              ...(draft.topic.trim() ? { topic: draft.topic.trim() } : {}),
+            },
+          })
+        }
       />
     </View>
   );
