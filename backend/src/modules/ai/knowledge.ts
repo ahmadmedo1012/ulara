@@ -6,7 +6,7 @@
  * fact came from («المصدر: محاضرة 2 · الدقيقة 14:20»), as a link that
  * opens the player at the timestamp. No vector store, no new infra —
  * the retrieval is honest lexical scoring over `AiKnowledgeChunk` rows
- * (trigram prefilter in Postgres, Arabic-aware re-scoring in JS).
+ * (folded token prefilter in Postgres, Arabic-aware re-scoring in JS).
  *
  * Pure layer (DB-free testable):
  *   · parseSrtVtt / groupTranscriptWindows — captions → windows
@@ -17,9 +17,9 @@
  * DB layer:
  *   · indexLectureKnowledge — (re)index one lecture (transcript +
  *     checkpoints) into AiKnowledgeChunk, idempotent per source
- *   · searchKnowledge — trigram prefilter → JS re-score → top hits
+ *   · searchKnowledge — prefilter → JS re-score → top hits
  */
-import { Prisma } from '@prisma/client';
+import { Prisma, Role } from '@prisma/client';
 import type { PrismaClient } from '@prisma/client';
 import { normalizeArabicSearch } from '../search/normalize.js';
 
@@ -156,27 +156,41 @@ export interface ScoredKnowledgeHit extends KnowledgeHitRow {
   score: number;
 }
 
-const TOKEN_SPLIT = /[\s,،.؛:!?()«»"'\-_/]+/;
+const TOKEN_SPLIT = /[\s,،.؛:!?؟()[\]{}«»"'\-_/]+/;
+
+/** Question and filler words (folded form): matching one says nothing about the topic. */
+const STOP_WORDS = new Set(
+  ('ماذا ماهو ماهي هذا هذه ذلك تلك التي الذي الذين كيف متي اين لماذا علي الي بين مع عند عندما اذا حتي غير كان يكون تكون ' +
+    'يتم وهو وهي انا انت يمكن يمكنني ممكن اشرح فسر قارن علاقه فضلك لنا كل بعض هناك احصل تساعدني ' +
+    'what are the how why when where does explain with please and for this that').split(' '),
+);
+
+/** Folded tokens of 3+ characters, without stop words or an attached article. */
+export function contentTokens(text: string): string[] {
+  return normalizeArabicSearch(text)
+    .split(TOKEN_SPLIT)
+    .filter((t) => t.length >= 3 && !STOP_WORDS.has(t))
+    .map((t) => t.replace(/^(?:[وبفك]?ال|لل)(?=.{3})/, ''));
+}
 
 /**
- * The ranker: normalized token overlap between the question and the
- * chunk (title+body), with a substring bonus for partial matches the
- * tokenization misses. Tokens under 3 chars are noise (Arabic
- * prepositions) and never match.
+ * The ranker: folded content-word overlap between the question and the chunk
+ * (title+body), with a bonus when a word matches as written or with an attached
+ * prefix or suffix. Matching inside another word does not count: «دولة» is not
+ * in «جدولة».
  */
 export function scoreKnowledgeHits(query: string, rows: readonly KnowledgeHitRow[], limit = 6): ScoredKnowledgeHit[] {
-  const qTokens = normalizeArabicSearch(query)
-    .split(TOKEN_SPLIT)
-    .filter((t) => t.length >= 3);
+  const qTokens = [...new Set(contentTokens(query))];
   if (qTokens.length === 0) return [];
-  const qSet = new Set(qTokens);
   const scored = rows.map((row) => {
-    const hNormalized = normalizeArabicSearch(`${row.title} ${row.content}`);
-    const hSet = new Set(hNormalized.split(TOKEN_SPLIT).filter((t) => t.length >= 3));
+    const words = contentTokens(`${row.title} ${row.content}`);
+    const hSet = new Set(words);
     let overlap = 0;
-    for (const t of qSet) if (hSet.has(t)) overlap += 1;
-    const substringBonus = qTokens.some((t) => hNormalized.includes(t)) ? 0.5 : 0;
-    return { ...row, score: overlap / qTokens.length + substringBonus };
+    for (const t of qTokens) if (hSet.has(t)) overlap += 1;
+    const wordBonus = qTokens.some((t) => words.some((w) => w.startsWith(t) || (/^[وبفلك]/.test(w) && w.slice(1) === t)))
+      ? 0.5
+      : 0;
+    return { ...row, score: overlap / qTokens.length + wordBonus };
   });
   return scored
     .filter((h) => h.score >= 0.25)
@@ -194,13 +208,18 @@ export interface KnowledgeCitation {
   snippet: string;
 }
 
+/** Rows indexed earlier point at `/student/lectures?lecture=…`, a route the web app does not have. */
+function playerUrl(url: string | null): string | null {
+  return url?.replace(/^\/student\/lectures\?lecture=([^&]+)&/, '/student/lectures/$1?') ?? null;
+}
+
 /** A hit row + its chunk body → the citation the UI renders. */
 export function toCitation(index: number, hit: KnowledgeHitRow): KnowledgeCitation {
   return {
     index,
     title: hit.title,
     locator: hit.locator,
-    url: hit.url,
+    url: playerUrl(hit.url),
     snippet: hit.content.length > 160 ? `${hit.content.slice(0, 160)}…` : hit.content,
   };
 }
@@ -290,51 +309,65 @@ export async function indexLectureTranscript(
   return rows.length;
 }
 
+/** Who is asking. */
+export interface KnowledgeViewer {
+  userId: string;
+  role: Role;
+}
+
 /**
- * The chat-side retrieval: trigram prefilter in Postgres (bounded
- * candidates over the GIN index) → Arabic-aware re-score in JS → top
- * hits. The raw query and the normalized query BOTH prefilter (the
- * stored text is as-written; folding happens only in the ranker), so
- * a hamza/diacritic mismatch still finds its chunk.
- *
- * r327 (P4b, measured live on the local PG16 build): pg_trgm's `%`
- * operator extracts NO trigrams from Arabic script —
- * `similarity('الذاكرة', 'الذاكرة')` returns 0.000, so for Arabic
- * questions the trigram half of the prefilter is dead and only the
- * whole-phrase ILIKE branch carried recall (a natural question with
- * different word order or extra words retrieved NOTHING → the answer
- * shipped ungrounded with zero citations). The fix: a per-token ILIKE
- * branch — the query's own tokens (≥3 chars, first 6, deduped) each
- * prefilter content OR title via `ILIKE ANY(...)` (the re-ranker
- * scores title+content, so the prefilter must see both — a question
- * naming the LECTURE topic often appears only in the chunk's title),
- * restoring Arabic recall. The Arabic-aware re-ranker
- * (scoreKnowledgeHits, ≥0.25 gate) stays the sole arbiter of
- * relevance; the prefilter only widens the candidate set (still
- * capped at 60).
+ * The SQL half of `assertOfferingAccess` for indexed chunks. Course
+ * descriptions are catalog text for every member. Lecture text needs an active
+ * enrolment or teaching the run, and a learner sees a checkpoint (which
+ * carries its explanation) only after answering it.
+ */
+function viewerScope({ userId, role }: KnowledgeViewer): Prisma.Sql {
+  if (role === Role.ADMIN || role === Role.OWNER || role === Role.QUALITY) return Prisma.empty;
+  if (role !== Role.STUDENT && role !== Role.TEACHER) return Prisma.sql` AND "sourceType" = 'course'`;
+  const runs = role === Role.STUDENT
+    ? Prisma.sql`SELECT "offeringId" FROM "Enrollment" WHERE "studentId" = ${userId} AND status = 'active'`
+    : Prisma.sql`SELECT id FROM "CourseOffering" WHERE "teacherId" = ${userId}`;
+  const answered = role === Role.STUDENT
+    ? Prisma.sql` AND EXISTS (SELECT 1 FROM "CheckpointAnswer" a WHERE a."checkpointId" = c.id AND a."studentId" = ${userId})`
+    : Prisma.empty;
+  return Prisma.sql` AND ("sourceType" = 'course'
+    OR ("sourceType" = 'lecture' AND "sourceId" IN (SELECT l.id FROM "Lecture" l WHERE l."offeringId" IN (${runs})))
+    OR ("sourceType" = 'checkpoint' AND "sourceId" IN (
+      SELECT c.id FROM "LectureCheckpoint" c JOIN "Lecture" l ON l.id = c."lectureId"
+      WHERE l."offeringId" IN (${runs})${answered})))`;
+}
+
+// The SQL twin of normalizeArabicSearch, so the prefilter and the ranker agree
+// on hamza, taa marbuta, alif maqsura and diacritics.
+const SQL_DROPPED = '[\u064B-\u0652\u0670\u06D6-\u06ED\u0640\u0621]';
+const SQL_FROM = 'آأإٱؤئىة';
+const SQL_TO = 'ااااوييه';
+
+/**
+ * The chat-side retrieval: folded token prefilter in Postgres, best matches
+ * first, then the ranker above.
  */
 export async function searchKnowledge(
   prisma: PrismaLike,
   institutionId: string,
   query: string,
+  viewer: KnowledgeViewer,
   limit = 6,
 ): Promise<ScoredKnowledgeHit[]> {
   const trimmed = query.trim();
-  if (trimmed.length < 3) return [];
-  const tokens = [...new Set(trimmed.split(TOKEN_SPLIT).map((t) => t.trim()).filter((t) => t.length >= 3 && t.length <= 40))].slice(0, 6);
-  const tokenPatterns = knowledgeTokenPatterns(tokens);
-  const tokenClause =
-    tokenPatterns.length > 0
-      ? Prisma.sql` OR ("content" ILIKE ANY(${tokenPatterns}) OR title ILIKE ANY(${tokenPatterns}))`
-      : Prisma.empty;
+  const tokens = [...new Set(contentTokens(trimmed).filter((t) => t.length <= 40))].slice(0, 8);
+  if (tokens.length === 0) return [];
+  const patterns = knowledgeTokenPatterns(tokens);
   const candidates = await prisma.$queryRaw<KnowledgeHitRow[]>`
-    SELECT id, "sourceType" AS "sourceType", "sourceId" AS "sourceId",
-           title, locator, url, content
-    FROM "AiKnowledgeChunk"
-    WHERE "institutionId" = ${institutionId}
-      AND ("content" % ${trimmed} OR "content" ILIKE ${'%' + escapeLikeLiteral(trimmed.slice(0, 60)) + '%'}${tokenClause})
-    ORDER BY GREATEST(similarity("content", ${trimmed}), 0)
+    SELECT id, "sourceType", "sourceId", title, locator, url, content
+    FROM (
+      SELECT k.*, translate(lower(regexp_replace(k.title || ' ' || k.content, ${SQL_DROPPED}, '', 'g')), ${SQL_FROM}, ${SQL_TO}) AS folded
+      FROM "AiKnowledgeChunk" k
+      WHERE k."institutionId" = ${institutionId}${viewerScope(viewer)}
+      OFFSET 0
+    ) scoped
+    WHERE folded LIKE ANY(${patterns})
+    ORDER BY (SELECT count(*) FROM unnest(${patterns}::text[]) p WHERE folded LIKE p) DESC, id
     LIMIT 60`;
-  if (candidates.length === 0) return [];
   return scoreKnowledgeHits(trimmed, candidates, limit);
 }

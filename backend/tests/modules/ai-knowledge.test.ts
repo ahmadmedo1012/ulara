@@ -178,7 +178,8 @@ describe('buildRagContextBlock', () => {
     expect(block).toContain('[1] محاضرة القانون الثاني · الدقيقة 3:15');
     expect(block).toContain('اذكر المصدر');
     expect(citations).toHaveLength(1);
-    expect(citations[0]).toMatchObject({ index: 1, locator: 'الدقيقة 3:15', url: hit.url! });
+    // The stored pre-fix link is rewritten to the player's real route.
+    expect(citations[0]).toMatchObject({ index: 1, locator: 'الدقيقة 3:15', url: '/student/lectures/lec1?t=195' });
   });
 
   it('is empty for no hits (and the ungrounded note exists for the caller)', () => {

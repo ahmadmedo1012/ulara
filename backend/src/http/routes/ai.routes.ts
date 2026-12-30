@@ -558,6 +558,23 @@ interface ChatStreamArgs {
    * them into the system prompt and returns their citations; local
    * mode ignores the block (the composer never pretends to cite). */
   rag: RagResult;
+  timing: TurnTiming;
+}
+
+/** Where one turn's wait went, in ms from the request. Numbers only: no
+ * message, context or reply text ever goes to this log line. */
+interface TurnTiming {
+  contextMs: number;
+  retrievalMs: number;
+  citations: number;
+  firstTokenMs?: number;
+}
+
+function logTurnTiming(
+  timing: TurnTiming,
+  turn: { transport: 'sse' | 'json'; outcome: 'ok' | 'failed'; model: string | null; totalMs: number; inputTokens?: number; outputTokens?: number },
+): void {
+  logger.info({ aiTurn: { ...timing, ...turn } }, 'ai turn timing');
 }
 
 /** r323 B1.2 — the per-turn retrieval result (bounded, honest-empty). */
@@ -567,7 +584,7 @@ interface RagResult {
 }
 
 async function handleChatStream(args: ChatStreamArgs): Promise<void> {
-  const { req, res, userId, message, conv, institutionId, history, context, quota, startedAt, rag } = args;
+  const { req, res, userId, message, conv, institutionId, history, context, quota, startedAt, rag, timing } = args;
 
   // SSE headers — before anything else. `Content-Encoding: identity`
   // opts the stream OUT of the platform's gzip middleware (its
@@ -592,6 +609,7 @@ async function handleChatStream(args: ChatStreamArgs): Promise<void> {
 
   const writeEvent = (event: 'token' | 'done' | 'error', data: unknown): void => {
     if (res.writableEnded || res.destroyed) return;
+    if (event === 'token') timing.firstTokenMs ??= Date.now() - startedAt;
     res.write(sseFrame(event, data));
   };
 
@@ -631,6 +649,7 @@ async function handleChatStream(args: ChatStreamArgs): Promise<void> {
       });
       return { conversationId: conversation.id, messageId: assistantMsg.id };
     });
+    logTurnTiming(timing, { transport: 'sse', outcome: 'ok', model: engineModel, totalMs: Date.now() - startedAt, inputTokens, outputTokens });
     // Budget bookkeeping AFTER the turn is persisted (best-effort).
     await recordBudgetBestEffort(inputTokens + outputTokens);
     return { conversationId: finalId, messageId };
@@ -653,6 +672,7 @@ async function handleChatStream(args: ChatStreamArgs): Promise<void> {
       logger.warn({ err: telemetryErr }, 'aiTelemetry write failed (non-blocking)');
     }
     logger.warn({ err: e, kind: failureKind }, 'AI stream failed');
+    logTurnTiming(timing, { transport: 'sse', outcome: 'failed', model: model ?? aiRouteId, totalMs: Date.now() - startedAt });
     writeEvent('error', {
       code: failureKind === 'rate_limited' ? 'PROVIDER_RATE_LIMITED' : 'PROVIDER_FAILURE',
       // r351 AI-1: the provider status (when the failure carried one)
@@ -870,47 +890,59 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
      * content-clipped (AI_HISTORY_CHAR_CAP) — the turn window alone
      * can still overflow small free-model context windows; the NEW
      * user message below is never clipped. */
+    const timing: TurnTiming = { contextMs: 0, retrievalMs: 0, citations: 0 };
     let history: AiChatMessage[] = [];
     let context: ChatContextLines = { masteryLines: [], courseLines: [], teachingLines: [] };
-    if (aiProvider) {
-      const [rows, ctx] = await Promise.all([
-        conv
-          ? prisma.aiMessage.findMany({
-              where: { conversationId: conv.id },
-              orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-              take: AI_HISTORY_TURNS,
-            })
-          : Promise.resolve([]),
-        loadChatContext(userId, req.user!.role, chatInstitutionId),
-      ]);
-      context = ctx;
-      history = clipHistoryContent(
-        windowHistory(rows, AI_HISTORY_TURNS)
-          .map((row): AiChatMessage =>
-            row.role === AiMessageRole.USER
-              ? { role: 'user', content: row.content }
-              : row.role === AiMessageRole.ASSISTANT
-                ? { role: 'assistant', content: row.content }
-                : { role: 'system', content: row.content },
-          )
-          // A stored SYSTEM row (none are written today) would collide
-          // with the fresh system prompt above — drop them.
-          .filter((m) => m.role !== 'system'),
-        AI_HISTORY_CHAR_CAP,
-      );
-    }
+    const loadPrompt = async (): Promise<void> => {
+      if (aiProvider) {
+        const [rows, ctx] = await Promise.all([
+          conv
+            ? prisma.aiMessage.findMany({
+                where: { conversationId: conv.id },
+                orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+                take: AI_HISTORY_TURNS,
+              })
+            : Promise.resolve([]),
+          loadChatContext(userId, req.user!.role, chatInstitutionId),
+        ]);
+        context = ctx;
+        history = clipHistoryContent(
+          windowHistory(rows, AI_HISTORY_TURNS)
+            .map((row): AiChatMessage =>
+              row.role === AiMessageRole.USER
+                ? { role: 'user', content: row.content }
+                : row.role === AiMessageRole.ASSISTANT
+                  ? { role: 'assistant', content: row.content }
+                  : { role: 'system', content: row.content },
+            )
+            // A stored SYSTEM row (none are written today) would collide
+            // with the fresh system prompt above — drop them.
+            .filter((m) => m.role !== 'system'),
+          AI_HISTORY_CHAR_CAP,
+        );
+      }
+      timing.contextMs = Date.now() - startedAt;
+    };
 
     /* r323 B1.2 — the per-question retrieval (course-truth grounding).
      * Best-effort by construction: a knowledge-index outage must NEVER
      * take the chat down — an empty result degrades to the historical
      * ungrounded behaviour (the honest local-mode rule applies: the
      * reply simply carries no citations). */
-    const rag = await searchKnowledge(prisma, chatInstitutionId, message)
+    const retrieve = (): Promise<RagResult> => searchKnowledge(prisma, chatInstitutionId, message, { userId, role: req.user!.role })
       .then((hits) => buildRagContextBlock(hits))
       .catch((err) => {
         logger.warn({ err }, 'ai knowledge retrieval failed (non-blocking)');
         return { block: '', citations: [] as KnowledgeCitation[] };
+      })
+      .finally(() => {
+        timing.retrievalMs = Date.now() - retrievalStarted;
       });
+
+    // Independent reads: the wait is the slower of the two, not their sum.
+    const retrievalStarted = Date.now();
+    const [, rag] = await Promise.all([loadPrompt(), retrieve()]);
+    timing.citations = rag.citations.length;
 
     /* r323 B1.1 — the transport switch. The SAME endpoint serves both
      * grammars: `?stream=1` (or `Accept: text/event-stream`) streams
@@ -932,6 +964,7 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
         quota,
         startedAt,
         rag,
+        timing,
       });
       return;
     }
@@ -1026,6 +1059,14 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
 
     // Budget bookkeeping after the turn is persisted (best-effort; the
     // r323 B1.1 monthly AiBudget counter — REAL tokens only).
+    logTurnTiming(timing, {
+      transport: 'json',
+      outcome: 'ok',
+      model: engine.model,
+      totalMs: Date.now() - startedAt,
+      inputTokens: engine.inputTokens,
+      outputTokens: engine.outputTokens,
+    });
     await recordBudgetBestEffort(engine.inputTokens + engine.outputTokens);
 
     // r323 B1.1 (additive): the daily quota state rides the response
@@ -1207,7 +1248,7 @@ router.post('/knowledge/reindex', knowledgeReindexLimiter, requireRole(Role.ADMI
               sourceId: lecture.id,
               title: lecture.title,
               locator: formatMinSec(w.startSec),
-              url: `${deepLinkBase}?lecture=${lecture.id}&t=${Math.floor(w.startSec)}`,
+              url: `${deepLinkBase}/${lecture.id}?t=${Math.floor(w.startSec)}`,
               content: w.text,
             })),
           });
@@ -1226,7 +1267,7 @@ router.post('/knowledge/reindex', knowledgeReindexLimiter, requireRole(Role.ADMI
           sourceId: cp.id,
           title: lecture.title,
           locator: formatMinSec(cp.triggerSec),
-          url: `/student/lectures?lecture=${lecture.id}&t=${Math.floor(cp.triggerSec)}`,
+          url: `/student/lectures/${lecture.id}?t=${Math.floor(cp.triggerSec)}`,
           content: body,
         }];
       });

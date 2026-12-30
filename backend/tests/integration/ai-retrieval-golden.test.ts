@@ -1,0 +1,114 @@
+/**
+ * Offline retrieval evaluation: the golden set against the real SQL prefilter
+ * and ranker on a disposable Postgres. No model call, no credentials.
+ * The printed report is the baseline to compare a change against.
+ */
+import { beforeAll, describe, expect, it } from 'vitest';
+import { searchKnowledge } from '../../src/modules/ai/knowledge.js';
+import { db, seedInstitution, seedMembership, seedUser, truncateAll } from './helpers.js';
+import { GOLDEN_CORPUS, GOLDEN_QUERIES, type CorpusScope } from '../fixtures/ai-golden.js';
+
+const LIMIT = 6;
+let institutionId = '';
+let studentId = '';
+let teacherId = '';
+const keyOf = new Map<string, string>(); // chunk id -> golden key
+const lectureIds: Record<CorpusScope, string> = { os: '', net: '', other: '' };
+
+async function seed() {
+  await truncateAll(db());
+  const home = await seedInstitution();
+  const away = await seedInstitution();
+  institutionId = home.id;
+  const teacher = await seedUser({ role: 'TEACHER' });
+  const student = await seedUser({ role: 'STUDENT' });
+  teacherId = teacher.id;
+  studentId = student.id;
+  await seedMembership(teacher.id, home.id, 'TEACHER');
+  await seedMembership(student.id, home.id, 'STUDENT');
+  const colleague = await seedUser({ role: 'TEACHER' });
+  for (const scope of ['os', 'net', 'other'] as const) {
+    const institution = scope === 'other' ? away : home;
+    const course = await db().course.create({ data: { institutionId: institution.id, code: `G-${scope}`, name: scope } });
+    const offering = await db().courseOffering.create({
+      data: { courseId: course.id, term: 't', capacity: 10, teacherId: scope === 'os' ? teacher.id : colleague.id },
+    });
+    if (scope === 'os') await db().enrollment.create({ data: { offeringId: offering.id, studentId: student.id } });
+    const lecture = await db().lecture.create({ data: { offeringId: offering.id, title: scope, videoUrl: 'https://example.org/v.mp4' } });
+    lectureIds[scope] = lecture.id;
+    for (const chunk of GOLDEN_CORPUS.filter((c) => c.scope === scope)) {
+      const row = await db().aiKnowledgeChunk.create({
+        data: { institutionId: institution.id, sourceType: 'lecture', sourceId: lecture.id, title: chunk.title, content: chunk.content },
+      });
+      keyOf.set(row.id, chunk.key);
+    }
+  }
+}
+
+async function run(viewer: { userId: string; role: 'STUDENT' | 'TEACHER' | 'ADMIN' }) {
+  return Promise.all(GOLDEN_QUERIES.map(async (q) => {
+    const started = performance.now();
+    const hits = await searchKnowledge(db(), institutionId, q.question, viewer, LIMIT);
+    return { q, got: hits.map((h) => keyOf.get(h.id)!), ms: performance.now() - started };
+  }));
+}
+
+const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / (values.length || 1);
+
+function score(results: Awaited<ReturnType<typeof run>>) {
+  const answerable = results.filter((r) => r.q.expect.length > 0);
+  const recall = mean(answerable.map((r) => r.q.expect.filter((k) => r.got.includes(k)).length / r.q.expect.length));
+  const mrr = mean(answerable.map((r) => {
+    const at = r.got.findIndex((k) => r.q.expect.includes(k));
+    return at === -1 ? 0 : 1 / (at + 1);
+  }));
+  const hit1 = mean(answerable.map((r) => (r.got[0] !== undefined && r.q.expect.includes(r.got[0]) ? 1 : 0)));
+  const returned = results.flatMap((r) => r.got.map((k) => (r.q.expect.includes(k) ? 1 : 0)));
+  const precision = mean(returned);
+  const falseAnswers = results.filter((r) => r.q.expect.length === 0 && r.got.length > 0).map((r) => r.q.id);
+  return { recall, mrr, hit1, precision, falseAnswers };
+}
+
+describe('AI retrieval: golden set', () => {
+  beforeAll(seed);
+
+  it('keeps recall and precision on the golden set', async () => {
+    const results = await run({ userId: studentId, role: 'STUDENT' });
+    const s = score(results);
+    const report = {
+      ...s,
+      msP95: [...results.map((r) => r.ms)].sort((a, b) => a - b)[Math.floor(results.length * 0.95)],
+      failures: results
+        .filter((r) => r.q.expect.some((k) => !r.got.includes(k)) || (r.q.expect.length === 0 && r.got.length > 0))
+        .map((r) => ({ id: r.q.id, kind: r.q.kind, expect: r.q.expect, got: r.got })),
+    };
+    console.log('AI_RETRIEVAL_REPORT', JSON.stringify(report));
+    const outside = results.flatMap((r) => r.got).filter((k) => GOLDEN_CORPUS.find((c) => c.key === k)!.scope !== 'os');
+    expect(outside).toEqual([]);
+    expect(s.recall).toBeGreaterThanOrEqual(0.9);
+    expect(s.mrr).toBeGreaterThanOrEqual(0.85);
+    expect(s.precision).toBeGreaterThanOrEqual(0.55);
+    expect(s.falseAnswers).toEqual([]);
+  });
+
+  it('handles staff roles', async () => {
+    const tcp = async (userId: string, role: 'TEACHER' | 'ADMIN') =>
+      (await searchKnowledge(db(), institutionId, 'المصافحة الثلاثية TCP', { userId, role })).map((h) => keyOf.get(h.id));
+    expect(await tcp(teacherId, 'TEACHER')).not.toContain('tcp');
+    expect(await tcp(teacherId, 'ADMIN')).toContain('tcp');
+    expect(await tcp(teacherId, 'ADMIN')).not.toContain('foreign');
+  });
+
+  it('handles checkpoint chunks', async () => {
+    const cp = await db().lectureCheckpoint.create({
+      data: { lectureId: lectureIds.os, triggerSec: 5, question: 'سؤال', options: ['أ', 'ب'], correctIndex: 1 },
+    });
+    await db().aiKnowledgeChunk.create({
+      data: { institutionId, sourceType: 'checkpoint', sourceId: cp.id, title: 'نقطة', content: 'ما ناتج قسمة الزمكان؟ الشرح: الجواب هو الزمكان.' },
+    });
+    const ask = () => searchKnowledge(db(), institutionId, 'قسمة الزمكان', { userId: studentId, role: 'STUDENT' });
+    expect(await ask()).toEqual([]);
+    await db().checkpointAnswer.create({ data: { checkpointId: cp.id, studentId, answerIndex: 1, correct: true } });
+    expect(await ask()).toHaveLength(1);
+  });
+});
