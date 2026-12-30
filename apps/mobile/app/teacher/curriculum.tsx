@@ -25,6 +25,7 @@ import { Field } from "@/components/ui/fields";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
 import { OfferingPicker, arCount, useTeacherOfferings } from "@/features/teacher/components";
+import { useSheetMark } from "@/hooks/useSheetMark";
 
 const TRANSCRIPT_LABEL: Record<string, string> = {
   NONE: "بلا نص",
@@ -70,6 +71,7 @@ export default function Curriculum() {
   const [durationSec, setDurationSec] = useState("");
   const [lectureError, setLectureError] = useState<string | null>(null);
 
+  const lectureForm = useSheetMark(adding || editing !== null, [editing?.id, title, videoUrl, description, durationSec]);
   const saveLecture = useMutation({
     mutationFn: async () => {
       if (title.trim().length < 2) throw new Error("عنوان المحاضرة مطلوب.");
@@ -91,9 +93,11 @@ export default function Curriculum() {
         durationSec: dur,
       });
     },
-    onSuccess: () => {
+    onMutate: () => ({ mine: lectureForm(), edited: editing !== null }),
+    onSuccess: (_data, _vars, sent) => {
       invalidate();
-      toast.success(editing ? "حُفظت تعديلات المحاضرة." : "أُضيفت المحاضرة إلى المنهج.", "تمّ الحفظ");
+      toast.success(sent?.edited ? "حُفظت تعديلات المحاضرة." : "أُضيفت المحاضرة إلى المنهج.", "تمّ الحفظ");
+      if (!sent?.mine()) return; // a later sheet is not this reply's to clear
       setAdding(false);
       setEditing(null);
       setTitle("");
@@ -326,6 +330,7 @@ function LectureStructure({ lectureId, onInvalidated }: { lectureId: string; onI
     onInvalidated();
   };
 
+  const chapterForm = useSheetMark(chapterSheet, [chTitle, chStart, chEnd]);
   const addChapter = useMutation({
     mutationFn: async () => {
       if (chTitle.trim().length < 2) throw new Error("عنوان الفصل مطلوب.");
@@ -337,9 +342,11 @@ function LectureStructure({ lectureId, onInvalidated }: { lectureId: string; onI
       if (end <= start) throw new Error("نهاية الفصل يجب أن تكون بعد بدايته.");
       return learningApi.addChapter(lectureId, { title: chTitle.trim(), startSec: start, endSec: end });
     },
-    onSuccess: () => {
+    onMutate: () => chapterForm(),
+    onSuccess: (_data, _vars, mine) => {
       invalidateLecture();
       toast.success("أُضيف الفصل إلى المحاضرة.", "تمّت الإضافة");
+      if (!mine?.()) return; // a later sheet is not this reply's to clear
       setChapterSheet(false);
       setChTitle("");
       setChStart("");
@@ -358,6 +365,7 @@ function LectureStructure({ lectureId, onInvalidated }: { lectureId: string; onI
     onError: (e) => toast.error(humanizeError(e), "تعذَّر الحذف"),
   });
 
+  const checkpointForm = useSheetMark(cpSheet, [cpTrigger, cpQuestion, cpOptions, cpCorrect, cpExplanation]);
   const addCheckpoint = useMutation({
     mutationFn: async () => {
       if (cpQuestion.trim().length < 3) throw new Error("نص السؤال مطلوب.");
@@ -374,9 +382,11 @@ function LectureStructure({ lectureId, onInvalidated }: { lectureId: string; onI
         explanation: cpExplanation.trim() || undefined,
       });
     },
-    onSuccess: () => {
+    onMutate: () => checkpointForm(),
+    onSuccess: (_data, _vars, mine) => {
       invalidateLecture();
       toast.success("أُضيف سؤال التفاعل إلى المحاضرة.", "تمّت الإضافة");
+      if (!mine?.()) return; // a later sheet is not this reply's to clear
       setCpSheet(false);
       setCpTrigger("");
       setCpQuestion("");

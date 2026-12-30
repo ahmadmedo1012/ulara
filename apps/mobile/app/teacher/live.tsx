@@ -43,6 +43,7 @@ import {
   useSheetMounted,
   useTeacherOfferings,
 } from "@/features/teacher/components";
+import { useSheetMark } from "@/hooks/useSheetMark";
 
 const NO_SESSIONS: Awaited<ReturnType<typeof liveApi.sessions>> = [];
 
@@ -124,6 +125,7 @@ export default function TeacherLive() {
   const createSheetMounted = useSheetMounted(creating);
   const confirmSheetMounted = useSheetMounted(confirmAction !== null);
 
+  const createForm = useSheetMark(creating, [offeringId, title, topic, description, schedDate, schedTime, joinUrl]);
   const create = useMutation({
     mutationFn: async () => {
       const effId = offeringId || offerings[0]?.id || "";
@@ -141,10 +143,12 @@ export default function TeacherLive() {
         joinUrl: joinUrl.trim() || undefined,
       });
     },
-    onSuccess: () => {
+    onMutate: () => createForm(),
+    onSuccess: (_data, _vars, mine) => {
       haptics.notify("success");
       qc.invalidateQueries({ queryKey: ["live", "sessions"] });
       toast.success("جُدولت الجلسة وستظهر لطلاب المقرّر.", "تمّت الجدولة");
+      if (!mine?.()) return; // a later sheet is not this reply's to clear
       setCreating(false);
       setTitle("");
       setTopic("");

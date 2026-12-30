@@ -34,6 +34,7 @@ import {
   StatusBadge,
   arCount,
 } from "@/features/teacher/components";
+import { useSheetMark } from "@/hooks/useSheetMark";
 
 type QuestionCategory = { id: string; title?: string; name?: string };
 
@@ -81,10 +82,10 @@ export default function Exams() {
   });
   const publish = useMutation({
     mutationFn: (id: string) => examsApi.publishTemplate(id),
-    onSuccess: () => {
+    onSuccess: (_data, id) => {
       qc.invalidateQueries({ queryKey: ["exams", "templates"] });
-      qc.invalidateQueries({ queryKey: ["exams", "template", publishTarget?.id] });
-      setPublishTarget(null);
+      qc.invalidateQueries({ queryKey: ["exams", "template", id] });
+      setPublishTarget((shown) => (shown?.id === id ? null : shown));
       toast.success("نُشر الاختبار وسيظهر للطلاب حسب نطاقه.", "تمّ نشر الاختبار");
     },
     onError: (e) => toast.error(humanizeError(e), "تعذَّر النشر"),
@@ -102,6 +103,7 @@ export default function Exams() {
   const [points, setPoints] = useState("1");
   const [qError, setQError] = useState<string | null>(null);
 
+  const questionForm = useSheetMark(creating, [categoryId, type, prompt, choices, correctIndex, modelAnswer, points, difficulty]);
   const createQuestion = useMutation({
     mutationFn: async () => {
       if (prompt.trim().length < 3) throw new Error("اكتب نص السؤال كما سيظهر للطالب.");
@@ -136,12 +138,14 @@ export default function Exams() {
         points: pts,
       });
     },
-    onSuccess: () => {
+    onMutate: () => questionForm(),
+    onSuccess: (_data, _vars, mine) => {
       qc.invalidateQueries({ queryKey: ["exams", "question-bank"] });
       toast.success(
         "أُرسل السؤال إلى مراجعة الجودة — سيظهر في البنك ويصبح متاحاً للقوالب بعد الاعتماد.",
         "أُرسل السؤال",
       );
+      if (!mine?.()) return; // a later sheet is not this reply's to clear
       setCreating(false);
       setPrompt("");
       setChoices(["", ""]);
