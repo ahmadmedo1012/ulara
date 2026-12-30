@@ -45,6 +45,15 @@ export interface AdminUserPermissions {
   overrides: { id: string; capability: string; grant: boolean; reason: string | null; grantedAt: string }[];
 }
 
+export interface CourseRun {
+  id: string;
+  term: string;
+  capacity: number;
+  enrolled: number;
+  teacher: string | null;
+  runStatus: "DRAFT" | "OPEN" | "CLOSED" | "CANCELLED" | null;
+}
+
 export const adminApi = {
   stats: () => get<AdminStats>("/admin/stats"),
   faculties: (institutionSlug?: string) =>
@@ -53,9 +62,11 @@ export const adminApi = {
     post<unknown>("/admin/faculties", payload),
   createDepartment: (payload: { facultyId: string; name: string }) => post<unknown>("/admin/departments", payload),
   reports: () => get<unknown>("/admin/reports"),
+  /** A course's runs, for the staff who manage them. */
+  courseRuns: (courseId: string) => get<CourseRun[]>("/offerings/runs", { courseId }),
   courses: (q?: { page?: number; limit?: number; q?: string; facultyId?: string; institutionSlug?: string }) =>
     getPaged<unknown>("/admin/courses", q),
-  createCourse: (payload: { code: string; name: string; nameEn?: string; description?: string; credits?: number; departmentId: string; iconEmoji?: string; themeColor?: string }) =>
+  createCourse: (payload: { code: string; name: string; nameEn?: string; description?: string; credits?: number; departmentId?: string; iconEmoji?: string; themeColor?: string }) =>
     post<unknown>("/courses", payload),
   updateCourse: (id: string, payload: Record<string, unknown>) => patch<unknown>(`/courses/${id}`, payload),
   deleteCourse: (id: string) => del<void>(`/courses/${id}`),
