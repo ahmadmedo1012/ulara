@@ -51,7 +51,7 @@ export function onboardingScreens(role: OnboardingRole | string): OnboardingScre
   return [
     {
       index: 1,
-      kicker: "أُلارا — نظام تشغيل الجامعة",
+      kicker: "أُلارا — نظام تشغيل المؤسسة التعليمية",
       title: "أهلًا بك",
       body: "من المحاضرة الأولى إلى الشهادة، أُلارا تجمع حياتك الجامعية في مكان واحد — بسيطة كورقة، دقيقة كمسطرة.",
       art: 1,
