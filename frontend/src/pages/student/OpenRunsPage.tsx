@@ -48,7 +48,8 @@ export default function OpenRunsPage() {
 
   const send = (run: OpenRun) =>
     apply.mutate(run.id, {
-      onSuccess: () => toast.success(run.full ? 'أنت الآن في قائمة الانتظار.' : 'أُرسل طلبك وينتظر القرار.', { title: run.course.name }),
+      // The server decides the queue: a seat may have gone or freed since this list loaded.
+      onSuccess: ({ status }) => toast.success(status === 'WAITLISTED' ? 'أنت الآن في قائمة الانتظار.' : 'أُرسل طلبك وينتظر القرار.', { title: run.course.name }),
       onError: (error) => toast.error(apiErrorMessage(error, 'تعذّر إرسال الطلب. إعادة المحاولة.'), { title: run.course.name }),
     });
   const withdraw = (row: MyApplication) =>
@@ -63,6 +64,12 @@ export default function OpenRunsPage() {
         title="دورات مفتوحة للتسجيل"
         description="تطلب مقعدًا، وتقرّر الجهة المنظِّمة. إذا اكتمل العدد تدخل قائمة الانتظار."
       />
+
+      {mine.isError && !mine.data && (
+        <div style={{ marginBlockEnd: 'var(--sp-5)' }}>
+          <ErrorState message={`تعذّر تحميل طلباتك. ${apiErrorMessage(mine.error, 'لم يستجب الخادم للطلب.')}`} onRetry={() => mine.refetch()} />
+        </div>
+      )}
 
       {!!mine.data?.length && (
         <section aria-labelledby="my-applications" style={{ marginBlockEnd: 'var(--sp-5)' }}>

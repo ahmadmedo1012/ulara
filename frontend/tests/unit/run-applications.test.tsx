@@ -6,16 +6,22 @@ const mocks = vi.hoisted(() => ({
   queue: [] as unknown[],
   runs: [] as unknown[],
   mine: [] as unknown[],
+  mineError: false,
+  refetchMine: vi.fn(),
+  toast: vi.fn(),
   decide: vi.fn(),
   apply: vi.fn(),
   cancel: vi.fn(),
 }));
+vi.mock('../../src/lib/toast', () => ({ toast: { success: mocks.toast, error: vi.fn() } }));
 vi.mock('../../src/hooks/useResources', () => ({ apiErrorMessage: () => 'خطأ' }));
 vi.mock('../../src/hooks/resources/applications', () => ({
   useRunApplications: () => ({ data: mocks.queue, isPending: false, isError: false }),
   useDecideApplication: () => ({ mutate: mocks.decide, isPending: false, isError: false }),
   useOpenRuns: () => ({ data: mocks.runs, isPending: false, isError: false }),
-  useMyApplications: () => ({ data: mocks.mine }),
+  useMyApplications: () => (mocks.mineError
+    ? { data: undefined, isError: true, error: new Error('x'), refetch: mocks.refetchMine }
+    : { data: mocks.mine, isError: false }),
   useApply: () => ({ mutate: mocks.apply, isPending: false }),
   useCancelApplication: () => ({ mutate: mocks.cancel, isPending: false }),
 }));
@@ -36,7 +42,7 @@ const open = (id: string, name: string, over: object = {}) => ({ ...summary(id, 
 
 beforeEach(() => {
   vi.clearAllMocks();
-  Object.assign(mocks, { queue: [], runs: [], mine: [] });
+  Object.assign(mocks, { queue: [], runs: [], mine: [], mineError: false });
 });
 
 describe('admin queue', () => {
@@ -84,6 +90,22 @@ describe('learner open runs', () => {
     expect(screen.queryByRole('button', { name: 'إلغاء طلب المحاسبة' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'إلغاء طلب اللحام' }));
     expect(mocks.cancel.mock.calls[0]![0]).toBe('w');
+  });
+
+  it('words the confirmation from the server answer, not the list it loaded', () => {
+    mocks.runs = [open('r1', 'السلامة')];
+    mocks.apply.mockImplementation((_id, options) => options.onSuccess({ status: 'WAITLISTED' }));
+    page();
+    fireEvent.click(screen.getByRole('button', { name: 'طلب التسجيل في السلامة' }));
+    expect(mocks.toast.mock.calls[0]![0]).toBe('أنت الآن في قائمة الانتظار.');
+  });
+
+  it('says so and offers a retry when the learner’s applications do not load', () => {
+    mocks.mineError = true;
+    page();
+    expect(screen.getByText(/تعذّر تحميل طلباتك/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /المحاولة/ }));
+    expect(mocks.refetchMine).toHaveBeenCalled();
   });
 
   it('stays out of the catalogue when there is nothing to apply for', () => {

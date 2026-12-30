@@ -51,7 +51,7 @@ export function useMyApplications() {
     queryFn: ({ signal }) => unwrap<MyApplication[]>(api.get('/applications/me', { signal })),
   });
 }
-function useLearnerMutation<T>(mutationFn: (input: T) => Promise<unknown>) {
+function useLearnerMutation<T, R>(mutationFn: (input: T) => Promise<R>) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn,
@@ -60,7 +60,7 @@ function useLearnerMutation<T>(mutationFn: (input: T) => Promise<unknown>) {
   });
 }
 export function useApply() {
-  return useLearnerMutation((offeringId: string) => unwrap(api.post('/applications', { offeringId })));
+  return useLearnerMutation((offeringId: string) => unwrap<{ status: ApplicationStatus }>(api.post('/applications', { offeringId })));
 }
 export function useCancelApplication() {
   return useLearnerMutation((id: string) => unwrap(api.post(`/applications/${id}/cancel`)));

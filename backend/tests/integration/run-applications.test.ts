@@ -132,6 +132,8 @@ describe('course run applications', () => {
     expect((await apply(w.outsider, run)).status).toBe(404);
     expect((await send('GET', '/applications/runs', w.outsider.auth)).body.data).toEqual([]);
     expect((await send('POST', `/applications/${id}/reject`, w.admin)).status).toBe(200);
+    const notice = await prisma.notification.findFirstOrThrow({ where: { userId: a.id }, orderBy: { createdAt: 'desc' } });
+    expect(notice.link).toBe('/student/open-runs');
     expect((await apply(a, run)).status).toBe(409);
     expect(await seats(run)).toBe(0);
   });

@@ -98,6 +98,6 @@ export function applicationDecidedPayload(courseName: string, offeringId: string
     icon: approved ? '✅' : '✉️',
     title: approved ? 'قُبل طلب تسجيلك' : 'لم يُقبل طلب تسجيلك',
     body: courseName.slice(0, 120),
-    link: approved ? `/student/courses/${offeringId}` : '/student/dashboard',
+    link: approved ? `/student/courses/${offeringId}` : '/student/open-runs',
   };
 }
