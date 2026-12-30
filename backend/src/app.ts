@@ -151,7 +151,7 @@ const THEME_BOOTSTRAP_SHA256 = 'R2hVHzJqBGC8pGg9wV2cEqk5ksJFPyAIS9IQpPDqVkA='; /
 // fictional-university tenant.
 // r436: pin refreshed — the description carries the one quiet «عيّنة»
 // wording (owner C1 copy round).
-const JSON_LD_SHA256 = 'A2zES8a+fkfPcUFptiSkitbnce8yjkkqvmFQOzuMIEA=';
+const JSON_LD_SHA256 = 'K3nPSz52jzmcfMl8Q3aR9cX2TnE8mSKoCLGWs3zbgJg=';
 
 /* r441 (N7) — the zod pre-seed (frontend/index.html, <script
  * data-ula-zod-preseed>): seeds globalThis.__zod_globalConfig with
