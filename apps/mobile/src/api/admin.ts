@@ -45,6 +45,12 @@ export interface AdminUserPermissions {
   overrides: { id: string; capability: string; grant: boolean; reason: string | null; grantedAt: string }[];
 }
 
+export interface NewPerson {
+  firstName: string;
+  lastName: string;
+  email: string;
+}
+
 export interface SessionInput {
   startsAt: string;
   endsAt: string;
@@ -80,6 +86,11 @@ export const adminApi = {
   reports: () => get<unknown>("/admin/reports"),
   /** A course's runs, for the staff who manage them. */
   courseRuns: (courseId: string) => get<CourseRun[]>("/offerings/runs", { courseId }),
+  addTrainee: (offeringId: string, person: NewPerson) =>
+    post<{ userId: string; created: boolean }>(`/offerings/${offeringId}/trainees`, person),
+  addTrainer: (person: NewPerson & { specialty: string }) => post<{ userId: string }>("/offerings/trainers", person),
+  /** A one-time, 30-minute link for someone to set their own password. */
+  passwordLink: (userId: string) => post<{ url: string }>(`/users/${userId}/reset-link`),
   updateRun: (offeringId: string, payload: RunUpdate) => patch<unknown>(`/offerings/${offeringId}`, payload),
   createSession: (offeringId: string, payload: SessionInput) => post<{ id: string }>(`/offerings/${offeringId}/sessions`, payload),
   cancelSession: (offeringId: string, sessionId: string) => post<unknown>(`/offerings/${offeringId}/sessions/${sessionId}/cancel`),
