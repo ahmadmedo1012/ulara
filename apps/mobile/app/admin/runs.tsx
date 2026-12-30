@@ -1,12 +1,12 @@
 /**
- * A provider course's dated runs, their sessions and each session's roll call
- * (web CourseRunsModal, read and attendance parts). Scheduling and run editing
- * are still web-only.
+ * A provider course's dated runs, their sessions and each session's roll call,
+ * with scheduling and cancelling (web CourseRunsModal + RunSessions). Run
+ * editing and certificates are still web-only.
  */
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { adminApi, type CourseRun } from "@/api/admin";
 import { teacherApi, type RunSession } from "@/api/teacher";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -20,6 +20,9 @@ import { Button } from "@/components/ui/pressables";
 import { RowList, LedgerRow } from "@/components/ui/data";
 import { SkeletonList, EmptyState, ErrorState } from "@/components/ui/states";
 import { RunSessionList, SessionRoll } from "@/features/teacher/run-sessions";
+import { SessionForm } from "@/features/governance/session-form";
+import { ConfirmSheet } from "@/components/ui/sheet";
+import { toast } from "@/components/ui/toast";
 
 const STATUS: Record<NonNullable<CourseRun["runStatus"]>, string> = {
   DRAFT: "مسودة",
@@ -45,6 +48,17 @@ export default function CourseRuns() {
     enabled: run !== null,
   });
   const scheduled = (sessions.data ?? []).filter((s) => !s.cancelledAt);
+  const [cancelling, setCancelling] = useState<RunSession | null>(null);
+  const cancel = useMutation({
+    mutationFn: (s: RunSession) => adminApi.cancelSession(run!.id, s.id),
+    onSuccess: () => {
+      toast.success("أُلغيت الجلسة.", "تمّ الإلغاء");
+      void sessions.refetch();
+    },
+    // e.g. a session that already has a roll call cannot be cancelled.
+    onError: (e) => toast.error(humanizeError(e), "تعذّر إلغاء الجلسة"),
+    onSettled: () => setCancelling(null),
+  });
 
   if (run && rolling) return <SessionRoll offeringId={run.id} session={rolling} onDone={closeRoll} />;
 
@@ -60,10 +74,11 @@ export default function CourseRuns() {
             ) : sessions.isError ? (
               <ErrorState message={humanizeError(sessions.error)} onRetry={() => sessions.refetch()} />
             ) : scheduled.length === 0 ? (
-              <EmptyState title="لا توجد جلسات" message="تُضاف الجلسات من لوحة الويب." />
+              <EmptyState title="لا توجد جلسات" message="أضف أول جلسة من النموذج أدناه." />
             ) : (
-              <RunSessionList sessions={scheduled} onRoll={setRolling} />
+              <RunSessionList sessions={scheduled} onRoll={setRolling} onCancel={setCancelling} />
             )}
+            <SessionForm key={run.id} offeringId={run.id} onAdded={() => void sessions.refetch()} />
           </>
         ) : runs.isLoading ? (
           <SkeletonList rows={3} />
@@ -87,6 +102,19 @@ export default function CourseRuns() {
           </RowList>
         )}
       </View>
+      {cancelling ? (
+        <ConfirmSheet
+          open
+          onClose={() => setCancelling(null)}
+          title="إلغاء الجلسة"
+          message="تُلغى هذه الجلسة من جدول الدفعة."
+          confirmLabel="تأكيد الإلغاء"
+          cancelLabel="رجوع"
+          destructive
+          loading={cancel.isPending}
+          onConfirm={() => cancel.mutate(cancelling)}
+        />
+      ) : null}
     </Screen>
   );
 }
