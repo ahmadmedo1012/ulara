@@ -116,7 +116,7 @@ const config: ExpoConfig = {
   orientation: "default",
   icon: "./assets/images/icon.png",
   userInterfaceStyle: "automatic",
-  description: "أُلارا — نظام تشغيل الجامعة (تطبيق الجوال الرسمي)",
+  description: "أُلارا — نظام تشغيل المؤسسة التعليمية (تطبيق الجوال الرسمي)",
   backgroundColor: launchPalette.semantic.light.terminalCanvas,
   primaryColor: launchPalette.brand.primary,
   ios: {

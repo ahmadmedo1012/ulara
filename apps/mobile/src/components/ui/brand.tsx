@@ -39,7 +39,7 @@ export function LaunchSheet({ label }: { label?: string }) {
         {label ?? "أُلارا"}
       </T>
       <T variant="sm" color="muted">
-        نظام تشغيل الجامعة
+        نظام تشغيل المؤسسة التعليمية
       </T>
     </View>
   );
