@@ -5,6 +5,7 @@
  * teacher surface. R341 M4 — the flat 17-row hub is grouped by concern
  * (muted in-ledger headers), same discipline as the student profile.
  */
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { humanizeError } from "@/lib/errors";
 import { Fragment, useState } from "react";
 import { View } from "react-native";
@@ -104,6 +105,7 @@ const MENU_GROUPS: { title: string; items: { label: string; to: string }[] }[] =
 ];
 
 export default function TeacherProfile() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const scope = useInstitutionScope();
   const qc = useQueryClient();
@@ -135,7 +137,7 @@ export default function TeacherProfile() {
       qc.invalidateQueries({ queryKey: ["teacher", "profile"] });
       setEditing(false);
       setSaveError(null);
-      toast.success("تمّ حفظ تعديلات ملفك الأكاديمي.", "تمّ الحفظ");
+      toast.success(provider ? "تمّ حفظ تعديلات ملفك." : "تمّ حفظ تعديلات ملفك الأكاديمي.", "تمّ الحفظ");
     },
     onError: (e) => {
       setSaveError(humanizeError(e));
@@ -152,8 +154,8 @@ export default function TeacherProfile() {
     <Screen scroll>
       <AppTopBar alertsPath="/teacher/alerts" />
       <PageHeader
-        title="الملف الأكاديمي"
-        kicker="ملفك الأكاديمي كما يظهر للمسجل العام، مكتب الجودة، والطلاب."
+        title={provider ? "ملف المدرّب" : "الملف الأكاديمي"}
+        kicker={provider ? "ملفك كما يظهر لإدارة المركز والمتدرّبين." : "ملفك الأكاديمي كما يظهر للمسجل العام، مكتب الجودة، والطلاب."}
       />
 
       {profile.isLoading ? (
@@ -162,8 +164,8 @@ export default function TeacherProfile() {
         <ErrorState message={humanizeError(profile.error)} onRetry={() => profile.refetch()} />
       ) : !me ? (
         <EmptyState
-          title="لا يوجد ملف أستاذ مرتبط بهذا الحساب"
-          message="تواصل مع المسجل العام لربط ملفك الأكاديمي بهذا الحساب."
+          title={provider ? "لا يوجد ملف مدرّب مرتبط بهذا الحساب" : "لا يوجد ملف أستاذ مرتبط بهذا الحساب"}
+          message={provider ? "تواصل مع إدارة المركز لربط ملفك بهذا الحساب." : "تواصل مع المسجل العام لربط ملفك الأكاديمي بهذا الحساب."}
         />
       ) : (
         <>
@@ -185,7 +187,7 @@ export default function TeacherProfile() {
                   ) : null}
                 </View>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: sp[6] }}>
-                  <Badge label={user ? ROLE_LABELS[user.role] ?? "أستاذ" : "أستاذ"} tone="grey" />
+                  <Badge label={provider ? "مدرّب" : user ? ROLE_LABELS[user.role] ?? "أستاذ" : "أستاذ"} tone="grey" />
                   {rank ? <Badge label={RANK_LABELS[rank] ?? "غير محدَّدة"} tone="lavender" /> : null}
                   {positionLabel ? <Badge label={positionLabel} tone="copper" /> : null}
                 </View>
@@ -201,7 +203,7 @@ export default function TeacherProfile() {
               <View style={{ flexDirection: "row", alignItems: "center", gap: sp[4], paddingTop: sp[8] }}>
                 <ShieldCheck size={14} color={p.accentInk} />
                 <T variant="xs" color="muted">
-                  موثَّق لدى الجهة الأكاديمية
+                  {provider ? "موثَّق لدى المركز" : "موثَّق لدى الجهة الأكاديمية"}
                 </T>
               </View>
             ) : null}
@@ -210,8 +212,8 @@ export default function TeacherProfile() {
           {/* Workload — the wire's own numbers. */}
           {me.workload ? (
             <Card>
-              <StatLine label="المقرّرات هذا الفصل" value={latn(me.workload.courseCount)} />
-              <StatLine label="إجمالي التسجيلات" value={latn(me.workload.totalEnrolled)} hint="يُحتسب الطالب مرة لكل مقرّر" />
+              <StatLine label={provider ? "الدورات الحالية" : "المقرّرات هذا الفصل"} value={latn(me.workload.courseCount)} />
+              <StatLine label="إجمالي التسجيلات" value={latn(me.workload.totalEnrolled)} hint={provider ? "يُحتسب المتدرّب مرة لكل دورة" : "يُحتسب الطالب مرة لكل مقرّر"} />
               {me.yearsExperience !== null && me.yearsExperience !== undefined ? (
                 <StatLine
                   label="سنوات الخبرة"
@@ -248,7 +250,7 @@ export default function TeacherProfile() {
               </T>
             ) : (
               <T variant="sm" color="muted">
-                لم تُضف نبذة بعد. اضغط «تحرير السيرة» لإضافة وصف عن خلفيتك الأكاديمية.
+                {provider ? "لم تُضف نبذة بعد. اضغط «تحرير السيرة» لإضافة وصف عن خلفيتك المهنية." : "لم تُضف نبذة بعد. اضغط «تحرير السيرة» لإضافة وصف عن خلفيتك الأكاديمية."}
               </T>
             )}
             <StatLine label="موقع المكتب" value={me.officeLocation ?? "—"} />
@@ -264,7 +266,7 @@ export default function TeacherProfile() {
           </Card>
 
           {/* المقرّرات الحالية. */}
-          <SectionBar index={2} title="المقرّرات الحالية" />
+          <SectionBar index={2} title={provider ? "الدورات الحالية" : "المقرّرات الحالية"} />
           {Array.isArray(me.courses) && me.courses.length > 0 ? (
             <RowList>
               {me.courses.map((c, i) => (
@@ -272,21 +274,21 @@ export default function TeacherProfile() {
                   key={c.offeringId}
                   last={i === me.courses!.length - 1}
                   onPress={() => router.push(`/teacher/students/${c.offeringId}` as never)}
-                  accessibilityLabel={`طلاب ${c.name}`}
+                  accessibilityLabel={(provider ? `متدرّبو ${c.name}` : `طلاب ${c.name}`)}
                 >
                   <T variant="body" weight="medium" numberOfLines={1}>
                     {c.name}
                   </T>
                   <T variant="xs" color="muted">
                     {c.code} · {c.term} ·{" "}
-                    {c.enrolled === 0 ? "لا طلاب" : arCount(c.enrolled, ["طالب واحد", "طالبان", "طلاب", "طالباً"])}
+                    {c.enrolled === 0 ? (provider ? "لا متدرّبين" : "لا طلاب") : arCount(c.enrolled, (provider ? ["متدرّب واحد", "متدرّبان", "متدرّبين", "متدرّباً"] : ["طالب واحد", "طالبان", "طلاب", "طالباً"]))}
                   </T>
                 </LedgerRow>
               ))}
             </RowList>
           ) : (
             <Card>
-              <T variant="sm" color="muted">لم يُسند إليك أي مقرّر بعد</T>
+              <T variant="sm" color="muted">{provider ? "لم تُسند إليك أي دورة بعد" : "لم يُسند إليك أي مقرّر بعد"}</T>
             </Card>
           )}
 
@@ -302,10 +304,10 @@ export default function TeacherProfile() {
                     key={m.to}
                     last={gi === MENU_GROUPS.length - 1 && i === group.items.length - 1}
                     onPress={() => router.push(m.to as never)}
-                    accessibilityLabel={m.label}
+                    accessibilityLabel={provider && m.to === "/teacher/students" ? "المتدرّبون" : m.label}
                   >
                     <T variant="body" weight="medium">
-                      {m.label}
+                      {provider && m.to === "/teacher/students" ? "المتدرّبون" : m.label}
                     </T>
                   </LedgerRow>
                 ))}
@@ -322,7 +324,7 @@ export default function TeacherProfile() {
           value={bio}
           onChangeText={setBio}
           multiline
-          placeholder="اكتب نبذة عن خبرتك الأكاديمية والبحثية وأهم اهتماماتك العلمية…"
+          placeholder={provider ? "اكتب نبذة عن خبرتك التدريبية والمهنية…" : "اكتب نبذة عن خبرتك الأكاديمية والبحثية وأهم اهتماماتك العلمية…"}
           accessibilityLabel="نبذة"
         />
         <Field

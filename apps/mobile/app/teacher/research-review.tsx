@@ -5,6 +5,7 @@
  * simulated scan cells, grade 0–20 + التقدير, publish with ConfirmDialog,
  * the PDF reader deep link).
  */
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { humanizeError } from "@/lib/errors";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
@@ -39,6 +40,7 @@ function taqdir(score: number): string {
 }
 
 export default function ResearchReview() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const qc = useQueryClient();
   const queue = useQuery({
@@ -104,7 +106,7 @@ export default function ResearchReview() {
       qc.invalidateQueries({ queryKey: ["research", "queue"] });
       setSelected((shown) => (shown?.id === id ? null : shown));
       setConfirmPublish(false);
-      toast.success("أصبح البحث متاحاً للطلاب في مكتبة الجامعة.", "تمّ نشر البحث");
+      toast.success((provider ? "أصبح البحث متاحاً للمتدرّبين في مكتبة المؤسسة." : "أصبح البحث متاحاً للطلاب في مكتبة الجامعة."), "تمّ نشر البحث");
     },
     onError: (e) => toast.error(humanizeError(e), "تعذَّر النشر"),
   });
@@ -120,7 +122,7 @@ export default function ResearchReview() {
 
   const QueueRow = ({ paper }: { paper: ResearchPaper }) => {
     const student = paper.student;
-    const name = student ? `${student.firstName} ${student.lastName}` : "طالب";
+    const name = student ? `${student.firstName} ${student.lastName}` : (provider ? "متدرّب" : "طالب");
     const isGraded = paper.status === "GRADED" || paper.status === "PUBLISHED";
     return (
       <LedgerRow
@@ -181,7 +183,7 @@ export default function ResearchReview() {
           {passed.length === 0 ? (
             <EmptyState
               title="لا بحوث في الانتظار"
-              message="ستظهر هنا بحوث الطلاب بعد اجتيازها الفحص الآلي للانتحال والمحتوى الآلي."
+              message={provider ? "ستظهر هنا بحوث المتدرّبين بعد اجتيازها الفحص الآلي للانتحال والمحتوى الآلي." : "ستظهر هنا بحوث الطلاب بعد اجتيازها الفحص الآلي للانتحال والمحتوى الآلي."}
             />
           ) : (
             <RowList>
@@ -223,7 +225,7 @@ export default function ResearchReview() {
               {selected.title}
             </T>
             <T variant="sm" color="muted">
-              {selected.student ? `${selected.student.firstName} ${selected.student.lastName}` : "طالب"}
+              {selected.student ? `${selected.student.firstName} ${selected.student.lastName}` : (provider ? "متدرّب" : "طالب")}
               {selected.uploadedAt ? ` · رُفع ${fromNow(selected.uploadedAt)}` : ""}
             </T>
 
@@ -273,11 +275,11 @@ export default function ResearchReview() {
                   التقدير: {taqdir(Number(score) || 0)}
                 </T>
                 <Field
-                  label="ملاحظات للطالب"
+                  label={provider ? "ملاحظات للمتدرّب" : "ملاحظات للطالب"}
                   value={feedback}
                   onChangeText={setFeedback}
                   placeholder="اكتب ملاحظاتك على البحث…"
-                  accessibilityLabel="ملاحظات للطالب"
+                  accessibilityLabel={provider ? "ملاحظات للمتدرّب" : "ملاحظات للطالب"}
                 />
                 {gradeError ? (
                   <T variant="sm" color="danger">
@@ -319,7 +321,7 @@ export default function ResearchReview() {
       <ConfirmDialog
         open={confirmPublish}
         title="نشر البحث"
-        message="سيصبح البحث متاحاً للطلاب في مكتبة الجامعة. هل تريد النشر الآن؟"
+        message={provider ? "سيصبح البحث متاحاً للمتدرّبين في مكتبة المؤسسة. هل تريد النشر الآن؟" : "سيصبح البحث متاحاً للطلاب في مكتبة الجامعة. هل تريد النشر الآن؟"}
         confirmLabel="نشر"
         loading={publish.isPending}
         onConfirm={() => selected && publish.mutate(selected.id)}

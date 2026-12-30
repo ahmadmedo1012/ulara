@@ -4,6 +4,7 @@
  * two-channel add sheet: «رفع PDF» (raw-bytes uploadRawPdf with progress)
  * | «رابط خارجي» (the by-link addMaterial contract).
  */
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { humanizeError } from "@/lib/errors";
 import { useState } from "react";
 import { View } from "react-native";
@@ -43,6 +44,7 @@ type MaterialWire = {
 const TYPE_OPTIONS = ["PDF", "PPT", "VIDEO", "DOC", "ZIP", "IMAGE", "OTHER"];
 
 export default function Materials() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const qc = useQueryClient();
   const offs = useTeacherOfferings();
@@ -70,7 +72,7 @@ export default function Materials() {
   const materialForm = useSheetMark(sheetOpen, [name, description, type, url, sizeBytes, file?.name]);
   const addLink = useMutation({
     mutationFn: async () => {
-      if (effectiveOfferingId === "") throw new Error("اختر المقرّر أولاً.");
+      if (effectiveOfferingId === "") throw new Error((provider ? "اختر الدورة أولاً." : "اختر المقرّر أولاً."));
       if (name.trim().length < 1) throw new Error("اسم الملف مطلوب.");
       if (!/^https:\/\//.test(url.trim())) throw new Error("الرابط يجب أن يبدأ بـ https://");
       return teacherApi.addMaterial(effectiveOfferingId, {
@@ -84,7 +86,7 @@ export default function Materials() {
     onMutate: () => materialForm(),
     onSuccess: (_data, _vars, mine) => {
       qc.invalidateQueries({ queryKey: ["teacher", "me", "materials"] });
-      toast.success("أُضيف الملف إلى المقرّر وسيظهر لطلابه فوراً.", "تمّت الإضافة");
+      toast.success((provider ? "أُضيف الملف إلى الدورة وسيظهر لمتدرّبيها فوراً." : "أُضيف الملف إلى المقرّر وسيظهر لطلابه فوراً."), "تمّت الإضافة");
       if (!mine?.()) return; // a later sheet is not this reply's to clear
       setSheetOpen(false);
       resetForm();
@@ -94,7 +96,7 @@ export default function Materials() {
 
   const uploadPdf = useMutation({
     mutationFn: async () => {
-      if (effectiveOfferingId === "") throw new Error("اختر المقرّر أولاً.");
+      if (effectiveOfferingId === "") throw new Error((provider ? "اختر الدورة أولاً." : "اختر المقرّر أولاً."));
       if (name.trim().length < 1) throw new Error("اسم الملف مطلوب.");
       if (!file) throw new Error("اختر ملف PDF للرفع.");
       await validatePdf(file);
@@ -107,7 +109,7 @@ export default function Materials() {
     onMutate: () => materialForm(),
     onSuccess: (_data, _vars, mine) => {
       qc.invalidateQueries({ queryKey: ["teacher", "me", "materials"] });
-      toast.success("أُضيف الملف إلى المقرّر وسيظهر لطلابه فوراً.", "تمّت الإضافة");
+      toast.success((provider ? "أُضيف الملف إلى الدورة وسيظهر لمتدرّبيها فوراً." : "أُضيف الملف إلى المقرّر وسيظهر لطلابه فوراً."), "تمّت الإضافة");
       if (!mine?.()) return; // a later sheet is not this reply's to clear
       setSheetOpen(false);
       resetForm();
@@ -131,7 +133,7 @@ export default function Materials() {
 
   return (
     <Screen scroll>
-      <StackHeader title="الملفات التعليمية" kicker="ملفّات مقرّراتك وعدد المشاهدات والتحميلات" />
+      <StackHeader title="الملفات التعليمية" kicker={provider ? "ملفّات دوراتك وعدد المشاهدات والتحميلات" : "ملفّات مقرّراتك وعدد المشاهدات والتحميلات"} />
       <SectionBar
         index={1}
         title="ملفاتك"
@@ -146,7 +148,7 @@ export default function Materials() {
       ) : rows.length === 0 ? (
         <EmptyState
           title="لم ترفع ملفات بعد"
-          message="أضف أول مادة بزر «إضافة مادة» بالأعلى — سيظهر لطلاب المقرّر فوراً."
+          message={provider ? "أضف أول مادة بزر «إضافة مادة» بالأعلى — سيظهر لمتدرّبي الدورة فوراً." : "أضف أول مادة بزر «إضافة مادة» بالأعلى — سيظهر لطلاب المقرّر فوراً."}
           actionLabel="إضافة مادة"
           onAction={() => setSheetOpen(true)}
         />
@@ -267,7 +269,7 @@ export default function Materials() {
           label="الوصف (اختياري)"
           value={description}
           onChangeText={setDescription}
-          placeholder="وصف مختصر يساعد الطالب على معرفة محتوى المادة…"
+          placeholder={provider ? "وصف مختصر يساعد المتدرّب على معرفة محتوى المادة…" : "وصف مختصر يساعد الطالب على معرفة محتوى المادة…"}
           accessibilityLabel="الوصف"
         />
         {error ? (

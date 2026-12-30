@@ -3,6 +3,7 @@
  * TeacherIntelligencePage (global at-risk panel + per-offering analytics
  * + the template-simulated curriculum suggestion with its honest badge).
  */
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { humanizeError } from "@/lib/errors";
 import { haptics } from "@/haptics";
 import { useStaggerEntrance } from "@/motion";
@@ -137,6 +138,7 @@ function OutlineText({ outline }: { outline: unknown }) {
 }
 
 export default function TeacherIntelligence() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const scope = useInstitutionScope();
   const offs = useTeacherOfferings();
@@ -191,19 +193,19 @@ export default function TeacherIntelligence() {
           header + risk panel + analytics block take the kit stagger. */}
       <Animated.View entering={entering(0)}>
       <PageHeader
-        title="الذكاء الأكاديمي"
+        title={provider ? "تحليلات التدريب" : "الذكاء الأكاديمي"}
         kicker="تحليل لحظي للحضور والدرجات مع توصيات تدخّل."
       />
 
       {/* طلاب يحتاجون متابعة — the global at-risk panel. */}
-      <SectionBar index={1} title="طلاب يحتاجون متابعة" />
+      <SectionBar index={1} title={provider ? "متدرّبون يحتاجون متابعة" : "طلاب يحتاجون متابعة"} />
       {risks.isLoading ? (
         <SkeletonList rows={3} />
       ) : risks.isError ? (
         <ErrorState message={humanizeError(risks.error)} onRetry={() => risks.refetch()} compact />
       ) : riskRows.length === 0 ? (
         <EmptyState
-          title="جميع طلابك في وضع جيد"
+          title={provider ? "جميع متدرّبيك في وضع جيد" : "جميع طلابك في وضع جيد"}
           message="لا حاجة لتدخّل عاجل."
         />
       ) : (
@@ -220,7 +222,7 @@ export default function TeacherIntelligence() {
                 <LedgerRow
                   key={r.key || i}
                   last={i === riskRows.length - 1}
-                  accessibilityLabel={`طالب ${r.name}${
+                  accessibilityLabel={`${provider ? "متدرّب" : "طالب"} ${r.name}${
                     r.courseName ? ` في ${r.courseName}` : ""
                   }${info ? ` — ${info.label}` : ""}${
                     r.riskScore !== null ? ` — درجة الخطر ${pct(r.riskScore)}` : ""
@@ -274,14 +276,14 @@ export default function TeacherIntelligence() {
       )}
 
       {/* مؤشّرات المقرّر — per-offering analytics, rendered honestly. */}
-      <SectionBar index={2} title="مؤشّرات المقرّر" />
+      <SectionBar index={2} title={provider ? "مؤشّرات الدورة" : "مؤشّرات المقرّر"} />
       {offerings.length === 0 ? (
         offs.isLoading ? (
           <SkeletonList rows={2} rowHeight={48} />
         ) : offs.isError ? (
           <ErrorState message={humanizeError(offs.error)} onRetry={() => offs.refetch()} />
         ) : (
-          <EmptyState title="لم تُسند إليك مقرّرات بعد" message="ستظهر مقرّراتك هنا فور إسنادها." />
+          <EmptyState title={provider ? "لم تُسند إليك دورات بعد" : "لم تُسند إليك مقرّرات بعد"} message={provider ? "ستظهر دوراتك هنا فور إسنادها." : "ستظهر مقرّراتك هنا فور إسنادها."} />
         )
       ) : (
         <>
@@ -308,7 +310,7 @@ export default function TeacherIntelligence() {
                 .map(([key, v]) => (
                   <StatLine
                     key={key}
-                    label={ANALYTICS_LABELS[key] ?? "مؤشّر"}
+                    label={provider && key === "activeStudents" ? "متدرّبون نشطون" : ANALYTICS_LABELS[key] ?? "مؤشّر"}
                     value={typeof v === "number" || typeof v === "string" ? analyticsValue(key, v) : "—"}
                   />
                 ))}
@@ -324,7 +326,7 @@ export default function TeacherIntelligence() {
               <SimulatedBadge note="اقتراح قالبيّ" />
             </View>
             <T variant="sm" color="muted" style={{ paddingVertical: sp[4] }}>
-              مطابقة بقالب اسم المقرّر — لا تحليل ذكيّ للمحتوى.
+              {provider ? "مطابقة بقالب اسم الدورة — لا تحليل ذكيّ للمحتوى." : "مطابقة بقالب اسم المقرّر — لا تحليل ذكيّ للمحتوى."}
             </T>
             <Button
               label={suggest.data ? "إعادة الاقتراح" : "اقتراح هيكل المنهج"}

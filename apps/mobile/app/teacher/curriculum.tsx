@@ -6,6 +6,7 @@
  * action (presign requires an S3 backend) — this screen manages links.
  */
 
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { humanizeError } from "@/lib/errors";
 import { useState } from "react";
 import { View } from "react-native";
@@ -43,6 +44,7 @@ function durationLabel(sec: number | null | undefined): string {
 }
 
 export default function Curriculum() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const qc = useQueryClient();
   const offs = useTeacherOfferings();
@@ -153,14 +155,14 @@ export default function Curriculum() {
 
   return (
     <Screen scroll>
-      <StackHeader title="بناء المنهج" kicker="محاضرات المقرّر وفصولها ومحطات الفحص" />
+      <StackHeader title="بناء المنهج" kicker={provider ? "محاضرات الدورة وفصولها ومحطات الفحص" : "محاضرات المقرّر وفصولها ومحطات الفحص"} />
       {offerings.length === 0 ? (
         offs.isLoading ? (
           <SkeletonList rows={3} />
         ) : offs.isError ? (
           <ErrorState message={humanizeError(offs.error)} onRetry={() => offs.refetch()} />
         ) : (
-          <EmptyState title="لم تُسند إليك مقرّرات بعد" message="ستظهر مقرّراتك هنا فور إسنادها." />
+          <EmptyState title={provider ? "لم تُسند إليك دورات بعد" : "لم تُسند إليك مقرّرات بعد"} message={provider ? "ستظهر دوراتك هنا فور إسنادها." : "ستظهر مقرّراتك هنا فور إسنادها."} />
         )
       ) : (
         <>
@@ -298,6 +300,7 @@ export default function Curriculum() {
 /* ─── هيكل المحاضرة — chapters + checkpoints + transcript ──────────── */
 
 function LectureStructure({ lectureId, onInvalidated }: { lectureId: string; onInvalidated: () => void }) {
+  const provider = useIsTrainingProvider();
   const qc = useQueryClient();
   const scope = useInstitutionScope();
   const detail = useQuery({
@@ -491,7 +494,7 @@ function LectureStructure({ lectureId, onInvalidated }: { lectureId: string; onI
       />
       {checkpoints.length === 0 ? (
         <Card>
-          <T variant="sm" color="muted">لا أسئلة تفاعلية بعد — تظهر للطالب عند نقطة زمنية داخل المحاضرة.</T>
+          <T variant="sm" color="muted">{provider ? "لا أسئلة تفاعلية بعد — تظهر للمتدرّب عند نقطة زمنية داخل المحاضرة." : "لا أسئلة تفاعلية بعد — تظهر للطالب عند نقطة زمنية داخل المحاضرة."}</T>
         </Card>
       ) : (
         <RowList>
@@ -560,7 +563,7 @@ function LectureStructure({ lectureId, onInvalidated }: { lectureId: string; onI
             setCpQuestion(v);
             setCpError(null);
           }}
-          placeholder="سؤال يظهر للطالب عند نقطة زمنية داخل المحاضرة"
+          placeholder={provider ? "سؤال يظهر للمتدرّب عند نقطة زمنية داخل المحاضرة" : "سؤال يظهر للطالب عند نقطة زمنية داخل المحاضرة"}
           accessibilityLabel="نص السؤال"
         />
         <Field
@@ -614,7 +617,7 @@ function LectureStructure({ lectureId, onInvalidated }: { lectureId: string; onI
           label="الشرح (اختياري)"
           value={cpExplanation}
           onChangeText={setCpExplanation}
-          hint="يظهر للطالب بعد الإجابة"
+          hint={provider ? "يظهر للمتدرّب بعد الإجابة" : "يظهر للطالب بعد الإجابة"}
           accessibilityLabel="الشرح"
         />
         {cpError ? (

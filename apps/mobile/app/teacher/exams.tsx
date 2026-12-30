@@ -4,6 +4,7 @@
  * / view) | «بنك الأسئلة» (searchable bank rows + «سؤال جديد» with the
  * per-type choices/correct-answer editor).
  */
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { humanizeError } from "@/lib/errors";
 import { haptics } from "@/haptics";
 import { useStaggerEntrance } from "@/motion";
@@ -49,6 +50,7 @@ function publishGateReason(status: string): string | null {
 }
 
 export default function Exams() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const qc = useQueryClient();
   const [tab, setTab] = useState<"templates" | "bank">("templates");
@@ -86,7 +88,7 @@ export default function Exams() {
       qc.invalidateQueries({ queryKey: ["exams", "templates"] });
       qc.invalidateQueries({ queryKey: ["exams", "template", id] });
       setPublishTarget((shown) => (shown?.id === id ? null : shown));
-      toast.success("نُشر الاختبار وسيظهر للطلاب حسب نطاقه.", "تمّ نشر الاختبار");
+      toast.success((provider ? "نُشر الاختبار وسيظهر للمتدرّبين حسب نطاقه." : "نُشر الاختبار وسيظهر للطلاب حسب نطاقه."), "تمّ نشر الاختبار");
     },
     onError: (e) => toast.error(humanizeError(e), "تعذَّر النشر"),
   });
@@ -106,7 +108,7 @@ export default function Exams() {
   const questionForm = useSheetMark(creating, [categoryId, type, prompt, choices, correctIndex, modelAnswer, points, difficulty]);
   const createQuestion = useMutation({
     mutationFn: async () => {
-      if (prompt.trim().length < 3) throw new Error("اكتب نص السؤال كما سيظهر للطالب.");
+      if (prompt.trim().length < 3) throw new Error((provider ? "اكتب نص السؤال كما سيظهر للمتدرّب." : "اكتب نص السؤال كما سيظهر للطالب."));
       const pts = Number(points);
       if (points.trim() === "" || Number.isNaN(pts) || pts < 1 || pts > 20) {
         throw new Error("النقاط عدد بين 1 و20.");
@@ -318,7 +320,7 @@ export default function Exams() {
       <ConfirmDialog
         open={publishTarget !== null}
         title="نشر الاختبار"
-        message="بعد النشر يظهر الاختبار للطلاب حسب نطاقه (المقرّر أو الكلّيّة) ولا يمكن سحبه من هذه الصفحة. هل تريد النشر الآن؟"
+        message={provider ? "بعد النشر يظهر الاختبار للمتدرّبين حسب نطاقه ولا يمكن سحبه من هذه الصفحة. هل تريد النشر الآن؟" : "بعد النشر يظهر الاختبار للطلاب حسب نطاقه (المقرّر أو الكلّيّة) ولا يمكن سحبه من هذه الصفحة. هل تريد النشر الآن؟"}
         confirmLabel="نشر نهائي"
         loading={publish.isPending}
         onConfirm={() => publishTarget && publish.mutate(publishTarget.id)}
@@ -367,7 +369,7 @@ export default function Exams() {
               setQError(null);
             }}
             multiline
-            placeholder="اكتب نص السؤال كما سيظهر للطالب…"
+            placeholder={provider ? "اكتب نص السؤال كما سيظهر للمتدرّب…" : "اكتب نص السؤال كما سيظهر للطالب…"}
             accessibilityLabel="نص السؤال"
           />
           {type === "MCQ" ? (
@@ -434,7 +436,7 @@ export default function Exams() {
               label="الإجابة النموذجية"
               value={modelAnswer}
               onChangeText={setModelAnswer}
-              hint="تُصحَّح إجابة الطالب آلياً بمطابقتها مع هذا النص"
+              hint={provider ? "تُصحَّح إجابة المتدرّب آلياً بمطابقتها مع هذا النص" : "تُصحَّح إجابة الطالب آلياً بمطابقتها مع هذا النص"}
               accessibilityLabel="الإجابة النموذجية"
             />
           ) : null}

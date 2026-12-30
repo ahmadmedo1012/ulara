@@ -4,6 +4,7 @@
  * student's answer + «متأخر» chip), «جميع الواجبات» (due chips, ceiling),
  * and «واجب جديد» (offering/title/type/due/weight/maxScore/description).
  */
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { humanizeError } from "@/lib/errors";
 import { useState } from "react";
 import { View } from "react-native";
@@ -43,10 +44,10 @@ type PendingWire = Submission & {
   student?: { firstName?: string; lastName?: string; avatarInitials?: string | null; avatarColor?: string | null } | null;
 };
 
-function pendingView(s: PendingWire) {
+function pendingView(s: PendingWire, provider: boolean) {
   return {
     id: s.id,
-    studentName: s.student ? `${s.student.firstName} ${s.student.lastName}`.trim() : "طالب",
+    studentName: s.student ? `${s.student.firstName} ${s.student.lastName}`.trim() : (provider ? "متدرّب" : "طالب"),
     assignmentTitle: s.assignment?.title ?? "تسليم",
     courseCode: s.assignment?.offering?.course?.code ?? "",
     maxScore: s.assignment?.maxScore ?? null,
@@ -81,6 +82,7 @@ function dueLabel(iso: string | null): { text: string; tone: "mint" | "yellow" |
 }
 
 export default function Assignments() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const qc = useQueryClient();
   const offs = useTeacherOfferings();
@@ -132,7 +134,7 @@ export default function Assignments() {
     onSuccess: (sentId) => {
       qc.invalidateQueries({ queryKey: ["teacher", "me", "pending-submissions"] });
       qc.invalidateQueries({ queryKey: ["teacher"] });
-      toast.success("تمّ حفظ الدرجة وسيصل الطالب إشعار بالنتيجة.", "تمّ التقييم");
+      toast.success((provider ? "تمّ حفظ الدرجة وسيصل المتدرّب إشعار بالنتيجة." : "تمّ حفظ الدرجة وسيصل الطالب إشعار بالنتيجة."), "تمّ التقييم");
       // A late reply must not close a sheet since opened for someone else.
       if (gradeTarget?.id !== sentId) return;
       setGradeTarget(null);
@@ -147,7 +149,7 @@ export default function Assignments() {
   const create = useMutation({
     mutationFn: async () => {
       const effId = offeringId || offerings[0]?.id || "";
-      if (effId === "") throw new Error("اختر المقرّر أولاً.");
+      if (effId === "") throw new Error((provider ? "اختر الدورة أولاً." : "اختر المقرّر أولاً."));
       if (title.trim().length < 2) throw new Error("العنوان حرفان على الأقل.");
       if (!dueDate) throw new Error("حدّد الموعد النهائي للتسليم.");
       const when = `${dueDate}T${dueTime.trim() === "" ? "23:59" : dueTime}`;
@@ -170,7 +172,7 @@ export default function Assignments() {
     onSuccess: (_data, _vars, mine) => {
       qc.invalidateQueries({ queryKey: ["teacher", "me", "assignments"] });
       qc.invalidateQueries({ queryKey: ["teacher"] });
-      toast.success("أُنشئ الواجب وسيظهر لطلاب المقرّر فوراً.", "تمّ الإنشاء");
+      toast.success((provider ? "أُنشئ الواجب وسيظهر لمتدرّبي الدورة فوراً." : "أُنشئ الواجب وسيظهر لطلاب المقرّر فوراً."), "تمّ الإنشاء");
       if (!mine?.()) return; // a later sheet is not this reply's to clear
       setCreating(false);
       setTitle("");
@@ -185,7 +187,7 @@ export default function Assignments() {
     onError: (e) => setCreateError(humanizeError(e)),
   });
 
-  const pendingRows = ((pending.data ?? []) as unknown as PendingWire[]).map(pendingView);
+  const pendingRows = ((pending.data ?? []) as unknown as PendingWire[]).map((row) => pendingView(row, provider));
   const assignmentRows = (assignments.data ?? []) as unknown as AssignmentWire[];
 
   return (
@@ -205,7 +207,7 @@ export default function Assignments() {
       ) : pending.isError ? (
         <ErrorState message={humanizeError(pending.error)} onRetry={() => pending.refetch()} />
       ) : pendingRows.length === 0 ? (
-        <EmptyState title="لا تسليمات بانتظار التصحيح" message="ستظهر هنا تسليمات طلابك فور وصولها." />
+        <EmptyState title="لا تسليمات بانتظار التصحيح" message={provider ? "ستظهر هنا تسليمات متدرّبيك فور وصولها." : "ستظهر هنا تسليمات طلابك فور وصولها."} />
       ) : (
         <RowList>
           {pendingRows.map((s, i) => (
@@ -253,7 +255,7 @@ export default function Assignments() {
       ) : assignmentRows.length === 0 ? (
         <EmptyState
           title="لا توجد واجبات بعد"
-          message="أنشئ أول واجب بزر «واجب جديد» بالأعلى — سيظهر لطلاب المقرّر فوراً."
+          message={provider ? "أنشئ أول واجب بزر «واجب جديد» بالأعلى — سيظهر لمتدرّبي الدورة فوراً." : "أنشئ أول واجب بزر «واجب جديد» بالأعلى — سيظهر لطلاب المقرّر فوراً."}
         />
       ) : (
         <RowList>
@@ -303,7 +305,7 @@ export default function Assignments() {
             </T>
             {gradeTarget.textAnswer ? (
               <Card>
-                <T variant="sm" weight="bold">إجابة الطالب</T>
+                <T variant="sm" weight="bold">{provider ? "إجابة المتدرّب" : "إجابة الطالب"}</T>
                 <T variant="body" color="secondary">
                   {gradeTarget.textAnswer}
                 </T>
@@ -342,11 +344,11 @@ export default function Assignments() {
               accessibilityLabel="الدرجة"
             />
             <Field
-              label="ملاحظات للطالب (اختياري)"
+              label={provider ? "ملاحظات للمتدرّب (اختياري)" : "ملاحظات للطالب (اختياري)"}
               value={feedback}
               onChangeText={setFeedback}
               placeholder="اكتب ملاحظاتك على الإجابة…"
-              accessibilityLabel="ملاحظات للطالب"
+              accessibilityLabel={provider ? "ملاحظات للمتدرّب" : "ملاحظات للطالب"}
             />
             {gradeError ? (
               <T variant="sm" color="danger">

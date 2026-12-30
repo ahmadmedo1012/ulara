@@ -27,6 +27,7 @@ import LineChart from "lucide-react-native/icons/chart-line";
 import Microscope from "lucide-react-native/icons/microscope";
 import Radio from "lucide-react-native/icons/radio";
 import TriangleAlert from "lucide-react-native/icons/triangle-alert";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { LargeTitleScreen } from "@/components/shell/LargeTitleScreen";
 import { teacherApi } from "@/api/teacher";
 import { useNow } from "@/hooks/useNow";
@@ -119,6 +120,7 @@ function minutesInTripoli(now: Date): number {
 }
 
 export default function TeacherDashboard() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const scope = useInstitutionScope();
   const now = useNow();
@@ -159,7 +161,7 @@ export default function TeacherDashboard() {
 
   if (dash.isPending && dash.isPaused) {
     return (
-      <LargeTitleScreen title="لوحة الأستاذ" alertsPath="/teacher/alerts">
+      <LargeTitleScreen title={provider ? "لوحة المدرّب" : "لوحة الأستاذ"} alertsPath="/teacher/alerts">
         <OfflineState />
       </LargeTitleScreen>
     );
@@ -167,14 +169,14 @@ export default function TeacherDashboard() {
 
   if (dash.isLoading) {
     return (
-      <LargeTitleScreen title="لوحة الأستاذ" alertsPath="/teacher/alerts">
+      <LargeTitleScreen title={provider ? "لوحة المدرّب" : "لوحة الأستاذ"} alertsPath="/teacher/alerts">
         <SkeletonList rows={6} />
       </LargeTitleScreen>
     );
   }
   if (!d) {
     return (
-      <LargeTitleScreen title="لوحة الأستاذ" alertsPath="/teacher/alerts">
+      <LargeTitleScreen title={provider ? "لوحة المدرّب" : "لوحة الأستاذ"} alertsPath="/teacher/alerts">
         <ErrorState message={humanizeError(dash.error)} onRetry={() => dash.refetch()} />
       </LargeTitleScreen>
     );
@@ -186,7 +188,7 @@ export default function TeacherDashboard() {
   return (
     /* r351 N2 — the collapsing large title (the explainer kicker is cut:
      * the screen's own sections explain the day). */
-    <LargeTitleScreen title="لوحة الأستاذ" kicker="التدريس" alertsPath="/teacher/alerts">
+    <LargeTitleScreen title={provider ? "لوحة المدرّب" : "لوحة الأستاذ"} kicker="التدريس" alertsPath="/teacher/alerts">
 
       {/* إحصاءات الفصل — hierarchy: one hero card, no card grid.
           The attendance RingProgress carries the screen's ONE accent. */}
@@ -196,7 +198,7 @@ export default function TeacherDashboard() {
             <EmptyState
               icon={<ClipboardCheck size={22} color={p.textMuted} />}
               title="لا بيانات فصلية بعد"
-              message="لا طلاب مسجّلين لديك حاليًا — عند تسجيل الطلاب في شُعَبك ستظهر هنا معدلات الدرجات ونسب الحضور أسبوعًا بعد أسبوع."
+              message={provider ? "لا متدرّبين مسجّلين لديك حاليًا — عند تسجيل المتدرّبين في دفعاتك ستظهر هنا معدلات الدرجات ونسب الحضور أسبوعًا بعد أسبوع." : "لا طلاب مسجّلين لديك حاليًا — عند تسجيل الطلاب في شُعَبك ستظهر هنا معدلات الدرجات ونسب الحضور أسبوعًا بعد أسبوع."}
             />
           </Card>
         </Animated.View>
@@ -206,7 +208,7 @@ export default function TeacherDashboard() {
           <View testID="teacher-hero" style={{ flexDirection: heroStacked ? "column" : "row", alignItems: heroStacked ? "stretch" : "center", gap: sp[16] }}>
             <View style={heroStacked ? null : { flex: 1 }}>
               <T variant="sm" color="muted">
-                طلابي هذا الفصل
+                {provider ? "المتدرّبون الحاليون" : "طلابي هذا الفصل"}
               </T>
               <CountUp value={kpi?.studentCount ?? 0} />
             </View>
@@ -518,14 +520,14 @@ export default function TeacherDashboard() {
 
       {/* مقرّراتي — one tap into each offering's roster. */}
       <Animated.View entering={entering(6)} style={{ gap: sp[8] }}>
-        <SectionBar index={5} title="مقرّراتي" />
+        <SectionBar index={5} title={provider ? "دوراتي" : "مقرّراتي"} />
         {offerings.length === 0 ? (
           offs.isError ? (
             <ErrorState message={humanizeError(offs.error)} onRetry={() => offs.refetch()} />
           ) : (
             <EmptyState
               room="library"
-              title="لم تُسند إليك مقرّرات بعد"
+              title={provider ? "لم تُسند إليك دورات بعد" : "لم تُسند إليك مقرّرات بعد"}
               message=""
             />
           )
@@ -536,7 +538,7 @@ export default function TeacherDashboard() {
               key={o.id}
               last={i === offerings.length - 1}
               onPress={() => router.push(`/teacher/students/${o.id}` as never)}
-              accessibilityLabel={`طلاب ${o.course.name}`}
+              accessibilityLabel={(provider ? `متدرّبو ${o.course.name}` : `طلاب ${o.course.name}`)}
             >
               <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
                 <ClipboardCheck size={18} color={p.textMuted} />
@@ -546,7 +548,7 @@ export default function TeacherDashboard() {
                   </T>
                   <T variant="xs" color="muted">
                     {o.course.code} · {o.term}
-                    {o.studentsCount !== undefined ? ` · ${arCount(o.studentsCount, ["طالب واحد", "طالبان", "طلاب", "طالباً"])}` : ""}
+                    {o.studentsCount !== undefined ? ` · ${arCount(o.studentsCount, (provider ? ["متدرّب واحد", "متدرّبان", "متدرّبين", "متدرّباً"] : ["طالب واحد", "طالبان", "طلاب", "طالباً"]))}` : ""}
                   </T>
                 </View>
               </View>

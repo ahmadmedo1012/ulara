@@ -2,6 +2,7 @@
  * (tabs)/schedule — جدول المحاضرات. Web parity: TeacherSchedulePage
  * (dayName sections + «اليوم» marker + slot rows with time/room/code).
  */
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { humanizeError } from "@/lib/errors";
 import { useMemo } from "react";
 import { View } from "react-native";
@@ -27,6 +28,7 @@ type Slot = {
 };
 
 export default function TeacherSchedule() {
+  const provider = useIsTrainingProvider();
   const offs = useTeacherOfferings();
 
   const days = useMemo(() => {
@@ -68,7 +70,7 @@ export default function TeacherSchedule() {
       ) : days.length === 0 ? (
         <EmptyState
           title="لا يوجد جدول مسجَّل"
-          message="ستظهر محاضراتك هنا فور تسجيل الجداول لمقرّراتك من قِبَل المسجل العام."
+          message={provider ? "ستظهر محاضراتك هنا فور تسجيل جداول دوراتك من قِبَل إدارة المركز." : "ستظهر محاضراتك هنا فور تسجيل الجداول لمقرّراتك من قِبَل المسجل العام."}
         />
       ) : (
         days.map((d, di) => (
@@ -95,8 +97,8 @@ export default function TeacherSchedule() {
                         {it.enrolled === undefined
                           ? ""
                           : it.enrolled === 0
-                            ? "لا طلاب مسجَّلين"
-                            : arCount(it.enrolled, ["طالب واحد", "طالبان", "طلاب", "طالباً"])}
+                            ? (provider ? "لا متدرّبين مسجَّلين" : "لا طلاب مسجَّلين")
+                            : arCount(it.enrolled, (provider ? ["متدرّب واحد", "متدرّبان", "متدرّبين", "متدرّباً"] : ["طالب واحد", "طالبان", "طلاب", "طالباً"]))}
                       </T>
                     </View>
                     <T variant="sm" color="secondary">

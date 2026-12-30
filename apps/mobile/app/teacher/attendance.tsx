@@ -3,6 +3,7 @@
  * offering + date + topic; the 4-state roll call; live summary counts;
  * the save button posts one record per student).
  */
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { humanizeError } from "@/lib/errors";
 import { useCallback, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -56,6 +57,7 @@ function isDayKey(v: string): boolean {
 }
 
 export default function Attendance() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const qc = useQueryClient();
   const offs = useTeacherOfferings();
@@ -158,7 +160,7 @@ export default function Attendance() {
         ) : offs.isError ? (
           <ErrorState message={humanizeError(offs.error)} onRetry={() => offs.refetch()} />
         ) : (
-          substituteBlock ?? <EmptyState title="لا توجد مقرّرات" message="ستظهر المقرّرات هنا حين تُسنَد إليك." />
+          substituteBlock ?? <EmptyState title={provider ? "لا توجد دورات" : "لا توجد مقرّرات"} message={provider ? "ستظهر الدورات هنا حين تُسنَد إليك." : "ستظهر المقرّرات هنا حين تُسنَد إليك."} />
         )}
       </Screen>
     );
@@ -201,8 +203,8 @@ export default function Attendance() {
         isError={roster.isError}
         errorMessage={humanizeError(roster.error)}
         onRetry={() => roster.refetch()}
-        emptyTitle={runQ.isError ? "تعذَّر التحقّق من الجلسات" : scheduledDay ? "الحضور من الجلسة" : "لا يوجد طلاب"}
-        emptyMessage={runQ.isError ? "يظهر سجلّ الحضور بعد قراءة جلسات الدفعة. أعد المحاولة أعلاه." : scheduledDay ? "لهذا اليوم جلسة مجدولة. خذ الحضور من الجلسة أعلاه." : "لا توجد تسجيلات نشطة في هذا المقرّر بعد."}
+        emptyTitle={runQ.isError ? "تعذَّر التحقّق من الجلسات" : scheduledDay ? "الحضور من الجلسة" : (provider ? "لا يوجد متدرّبون" : "لا يوجد طلاب")}
+        emptyMessage={runQ.isError ? "يظهر سجلّ الحضور بعد قراءة جلسات الدفعة. أعد المحاولة أعلاه." : scheduledDay ? "لهذا اليوم جلسة مجدولة. خذ الحضور من الجلسة أعلاه." : provider ? "لا توجد تسجيلات نشطة في هذه الدورة بعد." : "لا توجد تسجيلات نشطة في هذا المقرّر بعد."}
         ItemSeparatorComponent={RollSeparator}
         ListHeaderComponent={
           /* Session + live summary + save stay ABOVE the roster: on a long

@@ -15,6 +15,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { PanResponder, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { teacherApi } from "@/api/teacher";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -46,6 +47,7 @@ type Draft = { score: string; feedback: string };
 const SWIPE_DX = 48;
 
 export default function Grades() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const qc = useQueryClient();
   const offs = useTeacherOfferings();
@@ -149,10 +151,10 @@ export default function Grades() {
         throw new Error("الوزن عدد صحيح بين 0 و100.");
       }
       if (!focus || !focusDraft) {
-        throw new Error("اختر طالبًا من القائمة أولًا.");
+        throw new Error((provider ? "اختر متدرّبًا من القائمة أولًا." : "اختر طالبًا من القائمة أولًا."));
       }
       if (!focusDirty) {
-        throw new Error("أدخل درجة أو ملاحظة لهذا الطالب قبل الحفظ.");
+        throw new Error((provider ? "أدخل درجة أو ملاحظة لهذا المتدرّب قبل الحفظ." : "أدخل درجة أو ملاحظة لهذا الطالب قبل الحفظ."));
       }
       const value = Number(focusDraft.score);
       if (focusDraft.score.trim() === "" || Number.isNaN(value)) throw new Error("أدخل درجة صحيحة.");
@@ -197,7 +199,7 @@ export default function Grades() {
       setScaleTouched(false);
       setFormError(null);
       qc.invalidateQueries({ queryKey: ["teacher"] });
-      toast.success("حُفظت الدرجة وستظهر للطالب فوراً.", "تمّ الحفظ");
+      toast.success((provider ? "حُفظت الدرجة وستظهر للمتدرّب فوراً." : "حُفظت الدرجة وستظهر للطالب فوراً."), "تمّ الحفظ");
       if (focus?.id === row.studentId) moveTo(1); // auto-advance: grade the next student.
     },
     onError: (e) => {
@@ -231,14 +233,14 @@ export default function Grades() {
 
   return (
     <Screen scroll={false} padded={false}>
-      <StackHeader title="درجات الطلاب" kicker="صحِّح طالبًا تلو الآخر — اسحب للانتقال للتالي" />
+      <StackHeader title={provider ? "درجات المتدرّبين" : "درجات الطلاب"} kicker={provider ? "صحِّح متدرّبًا تلو الآخر — اسحب للانتقال للتالي" : "صحِّح طالبًا تلو الآخر — اسحب للانتقال للتالي"} />
       <View style={{ paddingHorizontal: sp[20], gap: sp[12] }}>
         {offs.isLoading ? (
           <SkeletonList rows={4} />
         ) : offs.isError ? (
           <ErrorState message={humanizeError(offs.error)} onRetry={() => offs.refetch()} />
         ) : offerings.length === 0 ? (
-          <EmptyState fill title="لم تُسند إليك مقرّرات بعد" message="ستظهر مقرّراتك هنا فور إسنادها." />
+          <EmptyState fill title={provider ? "لم تُسند إليك دورات بعد" : "لم تُسند إليك مقرّرات بعد"} message={provider ? "ستظهر دوراتك هنا فور إسنادها." : "ستظهر مقرّراتك هنا فور إسنادها."} />
         ) : (
           <OfferingPicker offerings={offerings} value={effectiveId} onChange={setOfferingId} />
         )}
@@ -331,7 +333,7 @@ export default function Grades() {
                     </View>
                   </View>
                   <Field
-                    label="ملاحظات للطالب (اختياري)"
+                    label={provider ? "ملاحظات للمتدرّب (اختياري)" : "ملاحظات للطالب (اختياري)"}
                     value={focusDraft?.feedback ?? ""}
                     onChangeText={(v) =>
                       focus &&
@@ -340,7 +342,7 @@ export default function Grades() {
                         [draftKey(focus.id)]: { score: focusDraft?.score ?? "", feedback: v },
                       }))
                     }
-                    placeholder="ملاحظة قصيرة تصل الطالب مع الدرجة…"
+                    placeholder={provider ? "ملاحظة قصيرة تصل المتدرّب مع الدرجة…" : "ملاحظة قصيرة تصل الطالب مع الدرجة…"}
                     accessibilityLabel={`ملاحظات ${focus?.name ?? ""}`}
                   />
                   {formError ? (
@@ -358,7 +360,7 @@ export default function Grades() {
                     }}
                   />
                   <T variant="xs" color="faint">
-                    اسحب البطاقة يمينًا أو يسارًا للتنقّل بين الطلاب.
+                    {provider ? "اسحب البطاقة يمينًا أو يسارًا للتنقّل بين المتدرّبين." : "اسحب البطاقة يمينًا أو يسارًا للتنقّل بين الطلاب."}
                   </T>
                 </View>
               </Card>
@@ -371,14 +373,14 @@ export default function Grades() {
           ) : roster.isError ? (
             <ErrorState message={humanizeError(roster.error)} onRetry={() => roster.refetch()} />
           ) : rows.length === 0 ? (
-            <EmptyState fill title="لا يوجد طلاب" message="لا توجد تسجيلات في هذا المقرّر بعد." />
+            <EmptyState fill title={provider ? "لا يوجد متدرّبون" : "لا يوجد طلاب"} message={provider ? "لا توجد تسجيلات في هذه الدورة بعد." : "لا توجد تسجيلات في هذا المقرّر بعد."} />
           ) : (
             <DataList
               data={rows}
               renderItem={renderRow}
               keyExtractor={rosterKeyExtractor}
-              emptyTitle="لا يوجد طلاب"
-              emptyMessage="لا توجد تسجيلات في هذا المقرّر بعد."
+              emptyTitle={provider ? "لا يوجد متدرّبون" : "لا يوجد طلاب"}
+              emptyMessage={provider ? "لا توجد تسجيلات في هذه الدورة بعد." : "لا توجد تسجيلات في هذا المقرّر بعد."}
               contentPadding={{ horizontal: 20, bottom: 24 }}
             />
           )}

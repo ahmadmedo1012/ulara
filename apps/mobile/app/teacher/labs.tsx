@@ -4,6 +4,7 @@
  * it does: recording a lab session exactly the way the student labs
  * explorer does (studentApi.recordLab).
  */
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { humanizeError } from "@/lib/errors";
 import { useState } from "react";
 import { View } from "react-native";
@@ -35,6 +36,7 @@ type LabRow = {
 };
 
 export default function TeacherLabs() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const scope = useInstitutionScope();
   const qc = useQueryClient();
@@ -49,7 +51,7 @@ export default function TeacherLabs() {
       studentApi.recordLab(labId, experimentName),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["me", "lab-sessions"] });
-      toast.success("سُجّلت جلسة معمل (معاينة كطالب) — تظهر في سجل جلساتك.", "معاينة المعمل");
+      toast.success((provider ? "سُجّلت جلسة معمل (معاينة كمتدرّب) — تظهر في سجل جلساتك." : "سُجّلت جلسة معمل (معاينة كطالب) — تظهر في سجل جلساتك."), "معاينة المعمل");
     },
     onError: (e) => toast.error(humanizeError(e), "تعذَّر تسجيل الجلسة"),
   });
@@ -61,7 +63,7 @@ export default function TeacherLabs() {
       <StackHeader title="المعامل الافتراضية" />
       <PageHeader
         title="المعامل الافتراضية"
-        kicker="استعرض المعامل المتاحة على المنصة ووجّه طلابك إليها كمكمّل عملي للمحاضرات."
+        kicker={provider ? "استعرض المعامل المتاحة على المنصة ووجّه متدرّبيك إليها كمكمّل عملي للمحاضرات." : "استعرض المعامل المتاحة على المنصة ووجّه طلابك إليها كمكمّل عملي للمحاضرات."}
       />
 
       {/* التنويه الأكاديمي — web parity, verbatim. */}
@@ -69,8 +71,10 @@ export default function TeacherLabs() {
         <View style={{ flexDirection: "row", gap: sp[8], alignItems: "flex-start" }}>
           <TriangleAlert size={16} color={p.goldInk} />
           <T variant="sm" color="secondary" style={{ flex: 1 }}>
-            <T variant="sm" weight="bold">تنويه أكاديمي: </T>
-            المعامل الافتراضية هي بيئات محاكاة معتمدة في الجامعة. استخدمها لتعزيز فهم الطلاب للمحتوى النظري — ليست بديلاً عن المختبر الواقعي.
+            <T variant="sm" weight="bold">{provider ? "تنويه: " : "تنويه أكاديمي: "}</T>
+            {provider
+              ? "المعامل الافتراضية هي بيئات محاكاة. استخدمها لتعزيز فهم المتدرّبين للمحتوى النظري — ليست بديلاً عن التدريب العملي الواقعي."
+              : "المعامل الافتراضية هي بيئات محاكاة معتمدة في الجامعة. استخدمها لتعزيز فهم الطلاب للمحتوى النظري — ليست بديلاً عن المختبر الواقعي."}
           </T>
         </View>
       </Card>
@@ -104,7 +108,7 @@ export default function TeacherLabs() {
                   ? ` · ${arCount(lab.experiments.length, ["تجربة معدّة واحدة", "تجربتان معدّتان", "تجارب معدّة", "تجربة معدّة"])}`
                   : ""}
               </T>
-              <Button label="معاينة كطالب" kind="ghost" small onPress={() => setPreview(lab)} />
+              <Button label={provider ? "معاينة كمتدرّب" : "معاينة كطالب"} kind="ghost" small onPress={() => setPreview(lab)} />
             </LedgerRow>
           ))}
         </RowList>
@@ -115,7 +119,7 @@ export default function TeacherLabs() {
         {preview ? (
           <View style={{ gap: sp[8] }}>
             <T variant="sm" color="muted">
-              «معاينة كطالب» تسجّل جلسة معمل باسمك كما يفعل الطالب في صفحة المعامل — تجربة المعمل نفسها تُدار من واجهة الطالب.
+              {provider ? "«معاينة كمتدرّب» تسجّل جلسة معمل باسمك كما يفعل المتدرّب في صفحة المعامل — تجربة المعمل نفسها تُدار من واجهة المتدرّب." : "«معاينة كطالب» تسجّل جلسة معمل باسمك كما يفعل الطالب في صفحة المعامل — تجربة المعمل نفسها تُدار من واجهة الطالب."}
             </T>
             {preview.description ? (
               <T variant="body" color="secondary">

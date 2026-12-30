@@ -19,6 +19,7 @@ import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Play from "lucide-react-native/icons/play";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { liveApi } from "@/api/live";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -96,6 +97,7 @@ function SheetField({
 }
 
 export default function TeacherLive() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const qc = useQueryClient();
   const offs = useTeacherOfferings();
@@ -129,7 +131,7 @@ export default function TeacherLive() {
   const create = useMutation({
     mutationFn: async () => {
       const effId = offeringId || offerings[0]?.id || "";
-      if (effId === "") throw new Error("اختر مقرراً أولاً.");
+      if (effId === "") throw new Error((provider ? "اختر دورة أولاً." : "اختر مقرراً أولاً."));
       if (title.trim().length < 3) throw new Error("عنوان الجلسة حرفان على الأقل.");
       if (!schedDate) throw new Error("حدّد موعد الجلسة.");
       const t = Date.parse(`${schedDate}T${schedTime.trim() === "" ? "09:00" : schedTime}`);
@@ -147,7 +149,7 @@ export default function TeacherLive() {
     onSuccess: (_data, _vars, mine) => {
       haptics.notify("success");
       qc.invalidateQueries({ queryKey: ["live", "sessions"] });
-      toast.success("جُدولت الجلسة وستظهر لطلاب المقرّر.", "تمّت الجدولة");
+      toast.success((provider ? "جُدولت الجلسة وستظهر لمتدرّبي الدورة." : "جُدولت الجلسة وستظهر لطلاب المقرّر."), "تمّت الجدولة");
       if (!mine?.()) return; // a later sheet is not this reply's to clear
       setCreating(false);
       setTitle("");
@@ -171,7 +173,7 @@ export default function TeacherLive() {
       haptics.notify("success");
       qc.invalidateQueries({ queryKey: ["live", "sessions"] });
       setConfirmAction(null);
-      if (vars.action === "START") toast.success("بدأ البث الآن — الطلاب يرون الجلسة مباشرة.", "بدء البث");
+      if (vars.action === "START") toast.success((provider ? "بدأ البث الآن — المتدرّبون يرون الجلسة مباشرة." : "بدأ البث الآن — الطلاب يرون الجلسة مباشرة."), "بدء البث");
       else if (vars.action === "END") toast.success("انتهى البث — أصبحت الجلسة في السجل.", "انتهاء البث");
       else toast.success("أُلغيت الجلسة.", "إلغاء الجلسة");
     },
@@ -219,7 +221,7 @@ export default function TeacherLive() {
             <T variant="xs" color="muted" numberOfLines={1}>
               {session.offering?.course?.code ?? ""}
               {session.topic ? ` · ${session.topic}` : ""} · {dateTime(session.scheduledAt)}
-              {enrolled !== undefined ? ` · ${arCount(enrolled, ["طالب واحد في المقرّر", "طالبان في المقرّر", "طلاب المقرّر", "طالباً في المقرّر"])}` : ""}
+              {enrolled !== undefined ? ` · ${arCount(enrolled, (provider ? ["متدرّب واحد في الدورة", "متدرّبان في الدورة", "متدرّبين في الدورة", "متدرّباً في الدورة"] : ["طالب واحد في المقرّر", "طالبان في المقرّر", "طلاب المقرّر", "طالباً في المقرّر"]))}` : ""}
             </T>
           </View>
           <StatusBadge status={session.status} map={LIVE_STATUS_MAP} />
@@ -432,8 +434,8 @@ export default function TeacherLive() {
         title={confirmAction?.action === "END" ? "إنهاء البث" : "إلغاء الجلسة"}
         message={
           confirmAction?.action === "END"
-            ? `إنهاء «${confirmAction?.title ?? ""}» ينهي البث للطلاب فورًا وتنتقل الجلسة إلى السجل. هل تريد الإنهاء؟`
-            : `إلغاء «${confirmAction?.title ?? ""}» يحذفها من جدول الطلاب. هل تريد الإلغاء؟`
+            ? (provider ? `إنهاء «${confirmAction?.title ?? ""}» ينهي البث للمتدرّبين فورًا وتنتقل الجلسة إلى السجل. هل تريد الإنهاء؟` : `إنهاء «${confirmAction?.title ?? ""}» ينهي البث للطلاب فورًا وتنتقل الجلسة إلى السجل. هل تريد الإنهاء؟`)
+            : (provider ? `إلغاء «${confirmAction?.title ?? ""}» يحذفها من جدول المتدرّبين. هل تريد الإلغاء؟` : `إلغاء «${confirmAction?.title ?? ""}» يحذفها من جدول الطلاب. هل تريد الإلغاء؟`)
         }
         confirmLabel={confirmAction?.action === "END" ? "إنهاء" : "إلغاء الجلسة"}
         destructive={confirmAction?.action === "CANCEL"}
