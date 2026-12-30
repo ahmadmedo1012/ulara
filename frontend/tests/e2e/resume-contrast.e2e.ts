@@ -107,6 +107,9 @@ for (const theme of ['light','dark'] as const) {
     });
     test('quiet class chip stays readable without changing its meaning', async ({ page }, info) => {
       await page.setViewportSize({ width: 1280, height: 844 });
+      // P20: the live class has no row while the «now» card shows it, so read the
+      // row after it ends (11:00 on the fixture clock).
+      await page.clock.setFixedTime('2026-03-15T11:00:00.000Z');
       await page.goto('/student/dashboard');
       const row = page.locator('.pf-today-item').filter({ hasText: 'قاعة A2' }).first();
       const selector = '.r319s-chip--quiet';

@@ -51,7 +51,7 @@ for (const theme of THEMES) {
       /* r351 A2 (Q2/Q3): the [0N] index retired; «أسبوعك القادم»
          retired (the week strip + calendar own beyond-today); the
          gaps section renamed. */
-      expect(titles).toEqual(['الفصل الدراسي', 'اليوم', 'مقرّراتك', 'فجوات الإتقان']);
+      expect(titles).toEqual(['اليوم', 'الفصل الدراسي', 'مقرّراتك', 'فجوات الإتقان']);
 
       // r351 A2 (Q2): the [nn] gutter index retired everywhere.
       await expect(bars.locator('.r319s-bar-index')).toHaveCount(0);
@@ -110,6 +110,9 @@ for (const theme of THEMES) {
     });
 
     test('status chips: square mono Latin chips on the agenda rows', async ({ page }) => {
+      // P20: the live class has no row while the «now» card shows it, so read the
+      // row after it ends (11:00 on the fixture clock).
+      await page.clock.setFixedTime('2026-03-15T11:00:00.000Z');
       await page.goto('/student/dashboard');
       await expect(page.locator('h1.pf-page-title')).toBeVisible({ timeout: 20000 });
       // The TodayList's seat sits below the fold since r421f/r425f-fs6 —

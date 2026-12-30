@@ -65,11 +65,12 @@ test.describe('لوحة تحكم الطالب', () => {
     await expect(page.getByRole('heading', { name: 'اليوم', exact: true })).toBeVisible();
     await expect(page.getByText('المهام والفصول القادمة', { exact: true })).toHaveCount(0);
 
-    // حصة اليوم — في سجلّ «اليوم»، التسمية الحرفية «اليوم» من DAY_LABEL.
-    // (R287: نحدّد بالـhref — صفّ «أكمل من حيث توقفت» يحمل نفس اسم المقرّر في عنوانه.)
-    const todayRow = page.locator('li.pf-today-item', { hasText: 'قاعة A2' });
-    await expect(todayRow).toContainText('مقدمة في الخوارزميات');
-    await expect(todayRow).toContainText('اليوم');
+    // P20: the live class is announced once, by the «now» card, which keeps
+    // it one tap away; «اليوم» does not repeat it.
+    const nowCard = page.locator('section.dline');
+    await expect(nowCard.locator('.dline-title')).toHaveText('الآن: مقدمة في الخوارزميات');
+    await expect(nowCard.locator('a[href="/student/courses/offr_e2e_algorithms"]')).toBeVisible();
+    await expect(page.locator('li.pf-today-item', { hasText: 'قاعة A2' })).toHaveCount(0);
     /* r351 A2 (Q3): the «أسبوعك القادم» section retired — the task
        after 3 days rides the TODAY list's upcoming row (the week strip
        carries the week glance; the calendar owns beyond-today). */
@@ -78,11 +79,19 @@ test.describe('لوحة تحكم الطالب', () => {
        relative-date meta retired with the week section). */
     await expect(taskRow.first()).toContainText('واجب الأسبوع الثالث');
     await expect(taskRow.first().locator('.r319s-chip')).toContainText('بعد 3 أيام');
-    // صف الأجندة: العنوان نفسه هو الرابط (PP-X2 audit P1-8 — Link على مستوى الصف).
-    // الحصة والواجب كلاهما يقود إلى المقرّر نفسه، فالتحديد على صفّ الحصة
-    // لا على الـhref وحده (r351 A2: الواجب صار صفًّا في القائمة نفسها).
+  });
+
+  test('حصة غير جارية تبقى صفًّا في «اليوم» برابطها', async ({ page }) => {
+    // 11:00 on the fixture clock: the 09:00–10:30 class is over.
+    await page.clock.setFixedTime('2026-03-15T11:00:00.000Z');
+    await page.goto('/student/dashboard');
+    await page.locator('section[aria-label="اليوم"]').scrollIntoViewIfNeeded();
+    const todayRow = page.locator('li.pf-today-item', { hasText: 'قاعة A2' });
+    await expect(todayRow).toContainText('مقدمة في الخوارزميات');
+    await expect(todayRow).toContainText('اليوم');
     await expect(
       todayRow.locator('a.pf-today-link[href="/student/courses/offr_e2e_algorithms"]'),
     ).toBeVisible();
+    await expect(todayRow.locator('.r319s-chip')).toContainText('محاضرة');
   });
 });

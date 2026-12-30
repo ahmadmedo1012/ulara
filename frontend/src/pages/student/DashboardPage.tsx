@@ -1,4 +1,4 @@
-import { useMemo, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import { Play, Eye, AlertCircle, ArrowLeft, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
@@ -662,6 +662,14 @@ export default function StudentDashboardPage() {
       )
       .sort((a, b) => a.start.localeCompare(b.start));
   }, [enrollments.data]);
+  /* P20 — the class the «now» card is announcing, re-read each minute so
+     its row returns to «اليوم» once it ends. */
+  const [nowMin, setNowMin] = useState(() => clockMinutes(new Date()));
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMin(clockMinutes(new Date())), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  const liveSlot = buildDayLine(todaySlots, nowMin).current;
 
   const focus = resumeFocus(resume, trainingCatalog);
   if (dash.isPending) {
@@ -796,8 +804,12 @@ export default function StudentDashboardPage() {
   // class; equal keys keep the stable per-kind order).
   // Latin runs (course codes, time ranges) are bdi-wrapped so the bidi
   // algorithm never scrambles them inside the Arabic sentence.
+  const isLive = (c: { when: string; offeringId: string; startTime: string }) =>
+    liveSlot !== null && c.when === 'today' && c.startTime === liveSlot.start
+    && `/student/courses/${c.offeringId}` === liveSlot.to;
+  const liveHidden = d.agenda.classes.some(isLive);
   const agenda: AgendaItem[] = [
-    ...d.agenda.classes.slice(0, 4).map<AgendaItem>((c) => ({
+    ...d.agenda.classes.filter((c) => !isLive(c)).slice(0, 4).map<AgendaItem>((c) => ({
       kind: 'class', id: `c-${c.id}`,
       whenMs: classWhenMs(c),
       to: `/student/courses/${c.offeringId}`,
@@ -981,19 +993,6 @@ export default function StudentDashboardPage() {
         <DayLine name={studentName} slots={todaySlots} pending={enrollments.isPending} />
 
 
-      <section aria-label="الفصل الدراسي" className="dash-section" ref={semesterLife} data-life-reveal="meter">
-          <SectionBar
-            title={<KineticHeading text="الفصل الدراسي" />}
-            meta={<bdi className="r319s-mono" dir="ltr">{d.term.code}</bdi>}
-          />
-          <div className="r319s-term">
-            <SemesterRuler
-              startsAt={d.term.startsAt}
-              endsAt={d.term.endsAt}
-              progressPct={termPct}
-            />
-          </div>
-        </section>
 
       {/* [02] اليوم — the ONE TodayList (r220): today's commitments first,
           then every still-actable exam. R319 (c2-G1): the section opens
@@ -1069,8 +1068,8 @@ export default function StudentDashboardPage() {
             /* R319 (c2-G1): the bare «راحة» prose is now a HATCHED EMPTY
                CELL — the sheet's reserved-but-empty region (§B2). */
             <EmptyCell
-              label="راحة"
-              note="لا التزامات اليوم."
+              label={liveHidden ? 'الآن' : 'راحة'}
+              note={liveHidden ? 'لا شيء آخر اليوم. محاضرتك الجارية في الأعلى.' : 'لا التزامات اليوم.'}
             />
           }
         />
@@ -1083,9 +1082,23 @@ export default function StudentDashboardPage() {
         <DashResumeHero
           focus={focus}
           inNowCard={focus.kind === 'lecture'
-            && buildDayLine(todaySlots, clockMinutes(now)).current?.to === `/student/courses/${focus.offeringId}`}
+            && liveSlot?.to === `/student/courses/${focus.offeringId}`}
         />
       )}
+
+      <section aria-label="الفصل الدراسي" className="dash-section" ref={semesterLife} data-life-reveal="meter">
+          <SectionBar
+            title={<KineticHeading text="الفصل الدراسي" />}
+            meta={<bdi className="r319s-mono" dir="ltr">{d.term.code}</bdi>}
+          />
+          <div className="r319s-term">
+            <SemesterRuler
+              startsAt={d.term.startsAt}
+              endsAt={d.term.endsAt}
+              progressPct={termPct}
+            />
+          </div>
+        </section>
 
 
 
