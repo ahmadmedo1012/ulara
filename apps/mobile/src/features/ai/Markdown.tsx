@@ -20,6 +20,7 @@ import { sp, touchFloor } from "@/design/tokens";
 import { T, MonoLabel } from "@/components/ui/text";
 import { Markdown } from "@/components/ui/markdown";
 import { copyTextWithToast } from "./clipboard";
+import type { CitationTarget } from "./logic";
 import { pressFeedback } from "@/motion";
 
 /** One parsed segment: prose, or a fenced code block. */
@@ -133,7 +134,7 @@ function CodeBlock({ text, lang }: { text: string; lang?: string }) {
         </Pressable>
       </View>
       {/* Code is an LTR island inside RTL prose — never mirrored. */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ direction: "ltr" }}>
         <T
           variant="mono"
           style={{ textAlign: "left", writingDirection: "ltr" }}
@@ -151,9 +152,10 @@ export function AssistantMarkdown({
   citations,
 }: {
   source: string;
-  /** Rendered citation chips under the reply (the done frame's list). */
-  citations?: { label: string; openable: boolean; url?: string | null }[];
-  onCitationPress?: (url: string) => void;
+  /** Rendered citation chips under the reply (the done frame's list). The
+   * index matches the [n] the answer prints. */
+  citations?: { index?: number; label: string; target: CitationTarget | null }[];
+  onCitationPress?: (target: CitationTarget) => void;
 }) {
   const { colors, hairlines } = useSemanticTheme();
   const segments = splitCodeFences(source);
@@ -170,13 +172,14 @@ export function AssistantMarkdown({
       {blocks}
       {citations && citations.length > 0 ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: sp[6], paddingTop: sp[4] }}>
-          {citations.map((c, i) =>
-            c.openable && c.url ? (
+          {citations.map((c, i) => {
+            const label = c.index ? `[${c.index}] ${c.label}` : c.label;
+            return c.target ? (
               <Pressable
                 key={`${c.label}-${i}`}
                 accessibilityRole="link"
                 accessibilityLabel={`مصدر: ${c.label}`}
-                onPress={() => onCitationPress?.(c.url as string)}
+                onPress={() => onCitationPress?.(c.target as CitationTarget)}
                 style={({ pressed }) => [[
                   {
                     backgroundColor: colors.sunken,
@@ -190,7 +193,7 @@ export function AssistantMarkdown({
                 ], pressed && { opacity: pressFeedback.linkOpacity }]}
               >
                 <T variant="xs" color="accentInk">
-                  {c.label}
+                  {label}
                 </T>
               </Pressable>
             ) : (
@@ -206,11 +209,11 @@ export function AssistantMarkdown({
                 ]}
               >
                 <T variant="xs" color="secondary">
-                  {c.label}
+                  {label}
                 </T>
               </View>
-            ),
-          )}
+            );
+          })}
         </View>
       ) : null}
     </View>

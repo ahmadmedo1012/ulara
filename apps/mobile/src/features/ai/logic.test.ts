@@ -18,7 +18,8 @@ import {
   completeTurn,
   dropFailedTurn,
   failTurn,
-  isCitationOpenable,
+  citationTarget,
+  createDeltaBuffer,
   isQuotaError,
   nextTurnKey,
   pickSuggestions,
@@ -141,8 +142,8 @@ describe("the chat turn state machine", () => {
 });
 
 describe("quota classification", () => {
-  it("recognizes the backend's Arabic quota marker and bare 429s", () => {
-    expect(isQuotaError({ status: 429, message: "أي شيء" })).toBe(true);
+  it("treats only the Arabic quota marker as the daily limit, not a bare 429", () => {
+    expect(isQuotaError({ status: 429, message: "طلبات كثيرة" })).toBe(false);
     expect(isQuotaError({ status: 200, message: "وصلتَ حدَّ الأسئلة اليوميّ — عُد غدًا" })).toBe(true);
     expect(isQuotaError({ status: 500, message: "خطأ في الخادم" })).toBe(false);
     expect(isQuotaError(null)).toBe(false);
@@ -158,10 +159,43 @@ describe("citation chips", () => {
     expect(citationChipLabel({ index: 3, title: "  ", locator: " ", url: null, snippet: "" })).toBe("مصدر");
   });
 
-  it("only http(s) citations are openable (no dead links)", () => {
-    expect(isCitationOpenable({ index: 1, title: "t", locator: null, url: "https://x.example", snippet: "" })).toBe(true);
-    expect(isCitationOpenable({ index: 1, title: "t", locator: null, url: "javascript:alert(1)", snippet: "" })).toBe(false);
-    expect(isCitationOpenable({ index: 1, title: "t", locator: null, url: null, snippet: "" })).toBe(false);
+  const cite = (url: string | null) => ({ index: 1, title: "t", locator: null, url, snippet: "" });
+
+  it("opens web pages, and both lecture link forms inside the app", () => {
+    expect(citationTarget(cite("https://x.example"), "student")).toEqual({ kind: "web", url: "https://x.example" });
+    expect(citationTarget(cite("/student/lectures/lec_1?t=195"), "student")).toEqual({ kind: "lecture", lectureId: "lec_1", t: 195 });
+    expect(citationTarget(cite("/student/lectures?lecture=lec-1&t=0"), "student")).toEqual({ kind: "lecture", lectureId: "lec-1", t: 0 });
+    expect(citationTarget(cite("/student/lectures/lec1"), "student")).toEqual({ kind: "lecture", lectureId: "lec1" });
+  });
+
+  it("leaves everything else informational", () => {
+    for (const url of [null, "", "javascript:alert(1)", "httpx://x", "/admin/users", "/student/lectures/a/../../owner", "//evil.example"]) {
+      expect(citationTarget(cite(url), "student")).toBeNull();
+    }
+    // The lecture player sits behind the student role gate.
+    expect(citationTarget(cite("/student/lectures/lec1?t=1"), "teacher")).toBeNull();
+  });
+});
+
+describe("delta batching", () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it("applies the first delta at once and coalesces the rest without losing text", () => {
+    const applied: string[] = [];
+    const buffer = createDeltaBuffer((t) => applied.push(t), 50);
+    buffer.push("a");
+    expect(applied).toEqual(["a"]);
+    for (const d of ["b", "c", "d"]) buffer.push(d);
+    expect(applied).toEqual(["a"]);
+    jest.advanceTimersByTime(50);
+    expect(applied).toEqual(["a", "bcd"]);
+    buffer.push("e");
+    buffer.flush();
+    buffer.push("f");
+    buffer.cancel();
+    jest.advanceTimersByTime(500);
+    expect(applied).toEqual(["a", "bcd", "e"]);
   });
 });
 

@@ -204,11 +204,11 @@ export function streamingKey(messages: ChatTurn[]): string | null {
 /** The backend's Arabic daily-quota marker (mirrors AI_QUOTA_MARKER). */
 export const QUOTA_MARKER = "وصلتَ حدَّ الأسئلة اليوميّ";
 
-/** 429 with the quota marker (or a bare 429) → the «وصلت حدّ اليوم» card. */
+/** Only the backend's quota marker means the day is spent. The chat route also
+ * answers 429 for its short request-rate window, which clears in a minute. */
 export function isQuotaError(err: unknown): boolean {
   const e = err as { status?: unknown; message?: unknown } | null;
   if (e && typeof e === "object") {
-    if (e.status === 429) return true;
     if (typeof e.message === "string" && e.message.includes(QUOTA_MARKER)) return true;
   }
   return false;
@@ -222,9 +222,67 @@ export function citationChipLabel(c: AiCitation): string {
   return c.locator && c.locator.trim() ? `${base} (${c.locator.trim()})` : base;
 }
 
-/** Openable citations only — a chip without a URL is informational. */
-export function isCitationOpenable(c: AiCitation): boolean {
-  return typeof c.url === "string" && c.url.startsWith("http");
+/** Where a citation chip leads: a web page, or a lecture inside the app. */
+export type CitationTarget =
+  | { kind: "web"; url: string }
+  | { kind: "lecture"; lectureId: string; t?: number };
+
+const LECTURE_PATH = /^\/student\/lectures\/([A-Za-z0-9_-]+)(?:\?t=(\d+))?$/;
+/* Rows indexed before the server rewrote them carry the query form. */
+const LEGACY_LECTURE_PATH = /^\/student\/lectures\?lecture=([A-Za-z0-9_-]+)(?:&t=(\d+))?$/;
+
+/**
+ * Null means the chip is informational. The lecture player sits behind the
+ * student role gate, so a teacher cannot open a lecture link.
+ */
+export function citationTarget(c: AiCitation, role: AssistantRole): CitationTarget | null {
+  const url = typeof c.url === "string" ? c.url.trim() : "";
+  if (/^https?:\/\//i.test(url)) return { kind: "web", url };
+  if (role !== "student") return null;
+  const match = LECTURE_PATH.exec(url) ?? LEGACY_LECTURE_PATH.exec(url);
+  if (!match) return null;
+  return { kind: "lecture", lectureId: match[1], ...(match[2] ? { t: Number(match[2]) } : {}) };
+}
+
+/* ── token batching ──────────────────────────────────────────────────── */
+
+export const DELTA_FLUSH_MS = 50;
+
+/**
+ * Coalesce stream deltas so the transcript renders at most about twenty times
+ * a second. The first delta is applied at once, so the reply starts no later.
+ */
+export function createDeltaBuffer(apply: (text: string) => void, delayMs = DELTA_FLUSH_MS) {
+  let pending = "";
+  let started = false;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const clear = () => {
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+  };
+  const flush = () => {
+    clear();
+    if (!pending) return;
+    const text = pending;
+    pending = "";
+    apply(text);
+  };
+  return {
+    push(delta: string) {
+      pending += delta;
+      if (!started) {
+        started = true;
+        flush();
+      } else if (timer === null) {
+        timer = setTimeout(flush, delayMs);
+      }
+    },
+    flush,
+    cancel() {
+      clear();
+      pending = "";
+    },
+  };
 }
 
 /* ── the provider badge (r351 AI-6 — extracted for pins + gemini) ────── */
