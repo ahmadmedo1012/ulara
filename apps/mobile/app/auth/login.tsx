@@ -115,7 +115,7 @@ export default function SignIn() {
         <View style={{ alignItems: "center", gap: sp[8], paddingTop: sp[16] }}>
           <Logo variant="mark" size={48} />
           <T variant="h2" weight="bold" maxFontSizeMultiplier={1.4}>تسجيل الدخول</T>
-          <T variant="sm" color="muted" maxFontSizeMultiplier={1.4}>أُلارا — نظام تشغيل الجامعة</T>
+          <T variant="sm" color="muted" maxFontSizeMultiplier={1.4}>أُلارا — نظام تشغيل المؤسسة التعليمية</T>
         </View>
 
         <View style={{ gap: sp[12] }}>
@@ -123,7 +123,7 @@ export default function SignIn() {
             {...form.field("identifier")}
             fieldId="identifier"
             label="البريد الإلكتروني أو رقم التسجيل"
-            placeholder="name@university.ly"
+            placeholder="name@example.ly"
             testID="login-email"
             purpose="username"
             inputMode="email"

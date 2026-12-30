@@ -97,7 +97,7 @@ it("discloses the server's per-answer template fallback despite an external prov
   const reply = { conversationId: "a1", messageId: "m1", reply: "رد قالبي", notice: "تعذّر المزوّد الخارجي. هذا رد قالبي." };
   jest.mocked(aiApi.chat).mockResolvedValue(reply);
   const r = await mount();
-  await r.findByText("مزوّد: openrouter");
+  await r.findByText(/مزوّد خارجي \(openrouter\)/);
   await fireEvent.changeText(r.getByLabelText("سؤالك للمساعد"), "سؤال");
   await fireEvent.press(r.getByLabelText("إرسال"));
   await r.findByText(reply.notice);
