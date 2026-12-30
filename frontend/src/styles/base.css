@@ -299,7 +299,7 @@
        themes ≥4.5:1 by construction. */
     color: var(--accent-fg);
     padding: var(--sp-2-5) 18px; /* spacing-gate: allow — floating CTA pill compact grade 10/18 (vertical is sp-2-5) */
-    border-radius: var(--r-md);
+    border-radius: var(--r-control);
     text-decoration: none;
     font-weight: var(--fw-semibold);
     /* T3-F4 — was var(--elev-3)/var(--ease-spring-soft) (the polish

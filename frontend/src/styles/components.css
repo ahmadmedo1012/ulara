@@ -600,7 +600,7 @@
        chips are square (radius 0); a pill is a control, not a circular
        primitive — the --r-full exception is reserved for avatars and
        status dots. */
-    border-radius: var(--r-sm);
+    border-radius: var(--r-control);
     font-size: var(--type-label-size-sm);
     font-weight: var(--fw-semibold);
     color: var(--text-secondary);
@@ -1865,7 +1865,7 @@
   .modal-card {
     background: var(--surface);
     border: 1px solid var(--rule);
-    border-radius: var(--r-xl);
+    border-radius: var(--r-sheet);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
     inline-size: min(560px, 100%);
     /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
@@ -2356,7 +2356,7 @@
     min-block-size: 44px;
     background: transparent;
     border: 1px solid transparent;
-    border-radius: var(--r-md);
+    border-radius: var(--r-control);
     color: var(--text-muted);
     cursor: pointer;
     font: inherit;

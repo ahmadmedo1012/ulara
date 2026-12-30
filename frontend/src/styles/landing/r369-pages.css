@@ -24,7 +24,7 @@
   align-items: center;
   min-block-size: 44px;
   padding-inline: var(--sp-3);
-  border-radius: 0;
+  border-radius: var(--r-control);
   font-size: var(--fs-chrome); line-height: var(--lh-normal);
   font-weight: var(--fw-semibold);
   color: var(--text-secondary);

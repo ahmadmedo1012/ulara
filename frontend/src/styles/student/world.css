@@ -309,7 +309,7 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
 
 /* Pills / chips / tabs — immediate press feedback (≤100ms) */
 .content-inner .pill {
-  border-radius: var(--w-r-pill);
+  border-radius: var(--r-control);
   border: 1px solid var(--w-line-strong);
   background: var(--w-surface);
   color: var(--w-ink-2);
@@ -460,7 +460,7 @@ body:has(.has-shell) .sheet-grain { opacity: 0; }
 /* StatusChip — soft state pills (live = the one amber signal). */
 .r319s-chip {
   border: 0;
-  border-radius: var(--w-r-pill);
+  border-radius: var(--r-control);
   padding: var(--w-s1) var(--w-s3);
   background: var(--w-paper-3);
   color: var(--w-ink-2);
@@ -1288,7 +1288,7 @@ body > .modal-overlay .modal-card {
   background: var(--w-surface);
   color: var(--w-ink);
   border: 1px solid var(--w-line);
-  border-radius: var(--w-r-xl);
+  border-radius: var(--r-sheet);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
 }
 body > .modal-overlay .modal-header {

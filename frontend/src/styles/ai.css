@@ -194,6 +194,7 @@
   color: var(--text-muted);
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
+  border-radius: var(--r-control);
   cursor: pointer;
   transition: var(--t-clean);
 }

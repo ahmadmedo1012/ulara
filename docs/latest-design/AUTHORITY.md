@@ -11,17 +11,21 @@ Marker: `LATEST-DESIGN-AUTHORITY`. Read this before implementing any skill findi
 
 ## The identity that may not be replaced (binding)
 
-- Warm paper ground `#FBF6EC` family · indigo ink `#1E1A3C` · one amber signal `#F29A1F`;
-  royal is for info/links only.
-- Type: Baloo Bhaijaan 2 (display) + Readex Pro (body). No third font.
-- Shape: 22 px card radii, pill buttons, 58-glyph duotone icon set through `Icon.tsx` (Lucide only).
-- Voice: warm academic Arabic, RTL, no game-speak; mascot only in empty/error states;
-  exam and assignment screens are motion- and interruption-silent.
-- Numerals: one formatter, Arabic-Indic with «٧٨٫٤٪» separators.
-- Contrast AA minimum; targets 44 px web / 48 dp app; every effect has a reduced-motion equivalent.
-- Bundle ceiling 878 KB gz (read the constant in `scripts/check-bundle-size.mjs`).
-- Lenis stays OFF on coarse pointers. Motion/colour/spacing values come only from tokens.
-- No third-party asset copying. Zero-trace: never name the private reference site or its maker.
+`DESIGN.md` § "Current contract: Petrol and Lime" is the source; this is a summary.
+
+- Petrol `#052424` and Lime `#ABFF02` on white (light) or Petrol (dark) grounds. Lime is the primary action fill,
+  with Petrol text. Orange is a warning signal, never a brand action.
+- Type: IBM Plex Sans Arabic for Arabic, Geist for Latin, Geist Mono for technical metadata. No other faces.
+- Shape: one radius scale from `shared/design-tokens.json`: `control` 8, `card` 16, `sheet` 24.
+  `full` is for circular marks and progress/toggle tracks only. Icons through `Icon.tsx` (Lucide).
+- Buttons: one set (`.btn` / `Button`) with rest, hover, focus-visible, active, disabled and loading states.
+  Loading never changes the button's width.
+- Voice: warm academic Arabic, RTL, no game-speak; exam and assignment screens are motion- and interruption-silent.
+- Contrast AA minimum; targets 44 px web / 48 dp app.
+- Motion comes from tokens, without overshoot, and every effect has a reduced-motion equivalent.
+- Bundle ceiling: read the constant in `scripts/check-bundle-size.mjs`.
+- Lenis stays OFF on coarse pointers. No third-party asset copying. Zero-trace: never name the private reference
+  site or its maker.
 
 ## How a conflicting finding is recorded
 

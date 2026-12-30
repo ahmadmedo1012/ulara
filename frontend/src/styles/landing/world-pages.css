@@ -56,7 +56,7 @@
 /* ── tactile buttons (the contract press recipes) ──────────────── */
 .w369 .w369-btn {
   min-block-size: 48px;
-  border-radius: 0;
+  border-radius: var(--r-control);
   border: none;
   font-weight: 600;
   /* flat-surface canon: hairline carries the rhythm, no shadow */
@@ -212,7 +212,7 @@
 .w369 textarea,
 .w369 select {
   font-size: var(--fs-body-lg);
-  border-radius: 0;
+  border-radius: var(--r-control);
   border: 1px solid var(--w-line-strong);
   background: var(--w-surface);
   color: var(--w-ink);
@@ -264,7 +264,7 @@
 }
 /* Match the LTR password field so the eye and reserved padding share
    the same logical end, even on an RTL page. */
-.w369 .auth-input { border-radius: 0; }
+.w369 .auth-input { border-radius: var(--r-control); }
 .w369 .auth-input-wrap.has-toggle { direction: ltr; }
 .w369 .auth-input-wrap.has-toggle .auth-input { padding-inline-end: 56px; }
 .w369 .auth-input-wrap.has-toggle .auth-input-toggle { inset-inline-end: 6px; }

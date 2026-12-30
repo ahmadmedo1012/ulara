@@ -4,7 +4,7 @@
   /* This viewport seat must not shrink with the dashboard’s fluid rem. */
   inline-size: min(920px, 100%);
   max-block-size: calc(100dvh - var(--sp-4) * 2);
-  border-radius: var(--terminal-radius-card);
+  border-radius: var(--r-sheet);
 }
 
 .onboarding-flow {

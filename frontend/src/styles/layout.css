@@ -866,7 +866,7 @@
     padding-inline: var(--sp-1) var(--sp-2-5);
     /* R313 (WP-F · D16): square chip on the hairline (the avatar keeps
        its own circle — circular primitives only). */
-    border-radius: var(--r-xs);
+    border-radius: var(--r-control);
     border: 1px solid var(--rule);
     background: var(--surface);
     /* R329 (gate:clean): the transition is r305-shell.css's unlayered
@@ -1365,7 +1365,7 @@
     background: var(--_bg);
     color: var(--_fg);
     /* R313 (WP-F · D16): square option on the square track. */
-    border-radius: var(--r-xs);
+    border-radius: var(--r-control);
     /* R359: the reserved 1px border seat — the is-active thumb's
        hairline outline lands with zero layout shift. */
     border: 1px solid transparent;

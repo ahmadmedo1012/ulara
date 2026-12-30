@@ -267,7 +267,7 @@
   .modal-card {
     background: var(--w-surface);
     border: 1px solid var(--w-line);
-    border-radius: var(--terminal-radius-card);
+    border-radius: var(--r-sheet);
     animation: w-modal-in var(--motion-duration-terminal-dialog) var(--terminal-ease);
   }
   @keyframes w-modal-in {

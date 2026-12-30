@@ -4,11 +4,11 @@
   --terminal-font-mono: 'Terminal Geist Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   --terminal-hairline: color-mix(in srgb, var(--terminal-petrol) 15%, transparent);
   --terminal-hairline-strong: color-mix(in srgb, var(--terminal-petrol) 24%, transparent);
-  --terminal-radius-control: 8px;
+  --terminal-radius-control: var(--r-control);
   --terminal-cross-size: 11px;
-  --terminal-radius-card: 24px;
-  --terminal-radius-media: 12px;
-  --terminal-radius-expandable: 20px;
+  --terminal-radius-card: var(--r-card);
+  --terminal-radius-media: var(--r-card);
+  --terminal-radius-expandable: var(--r-card);
   --terminal-margin: min(3.646vw, 93.33px);
   --terminal-gutter: min(1.042vw, 26.67px);
   --terminal-columns: 12;

@@ -95,6 +95,21 @@
     cursor: progress;
     opacity: 0.85;
   }
+  /* loading keeps the label's box, so the button never changes width */
+  .btn[data-loading='true'] > .spinner { position: absolute; inset: 0; margin: auto; }
+  .btn[data-loading='true'] > .visually-hidden {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--w-s2);
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    clip-path: none;
+    opacity: 0;
+  }
   .btn[data-loading='true'] .spinner {
     width: var(--state-loading-spinner-size);
     height: var(--state-loading-spinner-size);
@@ -171,7 +186,7 @@
     min-block-size: 40px;
     min-inline-size: 40px;
     padding: 0;
-    border-radius: var(--w-r-pill);
+    border-radius: var(--r-control);
     background: transparent;
     color: var(--w-ink-2);
     box-shadow: 0 0 0 1px var(--w-line);

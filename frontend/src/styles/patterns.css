@@ -325,6 +325,39 @@
   .pf-page-header { gap: var(--sp-3); }
 }
 
+/* Compact page header under 600px: glyph beside the text, smaller title,
+   and header actions on an even two-column grid (an odd last one spans). */
+@media (width < 600px) {
+  .pf-page-header,
+  .page-header { gap: var(--sp-3); }
+  /* two classes + type beat the shell and public frame rhythm */
+  main .pf-page { padding-block-start: var(--sp-2); }
+  main .pf-page .pf-page-header,
+  main .page .page-header { padding-block: 0 var(--sp-3); margin-block-start: 0; }
+  .pf-page-header-main:has(> .page-glyph) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--sp-3);
+  }
+  .pf-page-header-main > .pf-page-actions { grid-column: 1 / -1; inline-size: 100%; }
+  .pf-page-header .page-glyph,
+  .page-header .page-glyph { inline-size: 40px; block-size: 40px; min-inline-size: 40px; margin: 0; }
+  .pf-page-header .pf-page-title,
+  .page-header .page-title { font-size: var(--w-fs-h4); line-height: var(--w-lh-h4); margin: 0; }
+  .pf-page-header .pf-page-desc,
+  .page-header .page-subtitle { font-size: var(--fs-sm); margin: 0; }
+  .pf-page-header .pf-eyebrow { margin: 0; }
+  .pf-page-actions,
+  .ai-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
+  :is(.pf-page-actions, .ai-quick-actions) > * { inline-size: 100%; min-inline-size: 0; }
+  :is(.pf-page-actions, .ai-quick-actions) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
 /* ═══ SectionHeader ═══════════════════════════════════════════ */
 .pf-section-header {
   display: flex;
@@ -663,7 +696,7 @@ a.pf-row-link {
      #B3B3AF hairline, square corners (the old surface well + pill
      radius are retired). */
   border: 1px solid var(--border-strong);
-  border-radius: var(--r-md);
+  border-radius: var(--r-control);
   background: transparent;
   color: var(--text);
   font: inherit;
