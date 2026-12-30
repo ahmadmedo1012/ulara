@@ -116,3 +116,33 @@ it("gives screen readers copy and share on the user's own message", async () => 
   expect(await r.findByText("نسخ النص")).toBeTruthy();
   expect(r.getByText("مشاركة")).toBeTruthy();
 });
+
+it("flags only the re-ask of a stopped reply, and its retry, as regenerate", async () => {
+  const stream = controlStream();
+  jest.mocked(streamAiChat).mockClear();
+  const r = await ask();
+  const sent = () => jest.mocked(streamAiChat).mock.calls.map(([req]) => req.regenerate);
+  await act(async () => stream.fail(Object.assign(new Error("انقطع"), { code: "STREAM_TRUNCATED", status: 200 })));
+  await fireEvent.press(r.getByText("إعادة المحاولة"));
+  await act(async () => stream.fail(aborted()));
+  await fireEvent.press(r.getByText("اسأل مجدّدًا"));
+  await act(async () => stream.fail(Object.assign(new Error("انقطع"), { code: "STREAM_TRUNCATED", status: 200 })));
+  await fireEvent.press(r.getByText("إعادة المحاولة"));
+  expect(sent()).toEqual([undefined, undefined, true, true]);
+});
+
+it("restores citations and the rating on reopening, and tolerates older replies", async () => {
+  jest.mocked(aiApi.conversations).mockResolvedValue([{ id: "c1", title: "محادثة محفوظة" }]);
+  jest.mocked(aiApi.messages).mockResolvedValue([
+    { id: "old", role: "ASSISTANT", content: "ردّ قديم", model: null, citations: null, rating: null },
+    { id: "new", role: "ASSISTANT", content: "ردّ جديد", model: "m", rating: -1, citations: [{ index: 1, title: "المكدسات", locator: null, url: "/student/lectures/lec1?t=5" }] },
+  ]);
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } });
+  const r = await render(<QueryClientProvider client={qc}><Assistant /></QueryClientProvider>);
+  await fireEvent.press(r.getByLabelText("سجلّ المحادثات"));
+  await fireEvent.press(await r.findByLabelText("محادثة محفوظة"));
+  expect(await r.findByLabelText("مصدر: المكدسات")).toBeTruthy();
+  expect(r.getByLabelText("تقييم غير مفيد، محدد")).toBeTruthy();
+  expect(r.getAllByLabelText("تقييم غير مفيد")).toHaveLength(1);
+  expect(r.getAllByLabelText("تقييم مفيد")).toHaveLength(2);
+});
