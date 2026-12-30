@@ -4190,7 +4190,27 @@
             }
           }
         },
-        "security": []
+        "security": [],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          }
+        ]
       }
     },
     "/api/v1/ai/conversations/{id}": {
@@ -37323,7 +37343,7 @@
   },
   "x-generator": {
     "tool": "backend/scripts/generate-openapi.ts (hand-rolled: express-stack walk + zod-v3 walker)",
-    "generatedAt": "2026-12-30T08:35:01.423Z",
+    "generatedAt": "2026-12-30T11:12:59.333Z",
     "operationCount": 410,
     "pathCount": 334,
     "contractSnapshotCovered": 13,

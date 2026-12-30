@@ -619,3 +619,32 @@ describe('POST /api/v1/ai/chat — history after lecture access ends', () => {
     expect(data.map((m) => m.content)).toContain('from the lecture');
   });
 });
+
+describe('GET /api/v1/ai/conversations — past the first 50', () => {
+  it('keeps the plain list, pages older ones and finds a title whatever its spelling', async () => {
+    const student = await helpers.seedUser({ role: Role.STUDENT });
+    const inst = await helpers.seedInstitution();
+    await helpers.seedMembership(student.id, inst.id, Role.STUDENT);
+    await prisma.aiConversation.createMany({
+      data: Array.from({ length: 53 }, (_, i) => ({
+        userId: student.id, institutionId: inst.id,
+        title: i === 0 ? 'أنظمةُ التشغيل' : `محادثة ${i}`,
+        createdAt: new Date(Date.UTC(2026, 0, 1, 0, i)),
+      })),
+    });
+    const list = async (query: string) => {
+      const res = await fetch(`${baseUrl}/api/v1/ai/conversations${query}`, { headers: helpers.bearer(student.id, Role.STUDENT, inst.id) });
+      return (await res.json()) as { data: Array<{ id: string; title: string }>; meta?: { nextCursor: string | null } };
+    };
+
+    const plain = await list('');
+    expect(plain.data).toHaveLength(50);
+    expect(plain.meta).toBeUndefined();
+    const first = await list('?cursor=');
+    const rest = await list(`?cursor=${first.meta!.nextCursor}`);
+    expect(rest.data).toHaveLength(3);
+    expect(rest.meta!.nextCursor).toBeNull();
+    expect((await list(`?q=${encodeURIComponent('انظمه')}`)).data.map((c) => c.title)).toEqual(['أنظمةُ التشغيل']);
+    expect((await list(`?q=${encodeURIComponent('الأنظمة')}`)).data.map((c) => c.title)).toEqual(['أنظمةُ التشغيل']);
+  });
+});

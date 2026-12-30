@@ -7,6 +7,8 @@ import { requireRole } from '../middleware/requireRole.js';
 import { resolveCallerInstitutionScope } from '../../lib/profile-scoping.js';
 import { createRouteLimiter } from '../middleware/rateLimit.js';
 import { validate } from '../validate.js';
+import { idWindow } from '../../lib/pagination.js';
+import { matchesNormalizedQuery, normalizeArabicSearch } from '../../modules/search/normalize.js';
 import { AppError } from '../../lib/errors.js';
 import { offeringVisibilityFilter } from './courses.routes.js';
 import { logger } from '../../logger.js';
@@ -1534,15 +1536,33 @@ router.post('/status/check', aiStatusLimiter, requireRole(Role.OWNER), async (_r
  * context is B: the findFirst simply does not resolve it → 404, the
  * same envelope as a nonexistent id (no cross-institution existence
  * leak). A contextless institutional caller is 403 fail-closed. */
-router.get('/conversations', async (req, res, next) => {
+/** Without parameters: the newest 50, as before. `q` searches titles and
+ * `cursor` (the last id held) continues, over the newest 500. */
+const conversationsQuerySchema = z.object({
+  q: z.string().trim().max(120).optional(),
+  cursor: z.string().trim().max(64).optional(),
+});
+
+router.get('/conversations', validate(conversationsQuerySchema, 'query'), async (req, res, next) => {
   try {
     const institutionId = await requireChatInstitution(req.user!.id, req.user!.institutionId);
-    const data = await prisma.aiConversation.findMany({
+    const { q, cursor } = req.query as z.infer<typeof conversationsQuerySchema>;
+    const paged = q !== undefined || cursor !== undefined;
+    const rows = await prisma.aiConversation.findMany({
       where: { userId: req.user!.id, institutionId },
-      orderBy: { createdAt: 'desc' },
-      take: 50,
+      // The id tiebreaker keeps a cursor walk stable.
+      orderBy: paged ? [{ createdAt: 'desc' }, { id: 'desc' }] : { createdAt: 'desc' },
+      take: paged ? 500 : 50,
     });
-    res.json({ data });
+    if (!paged) {
+      res.json({ data: rows });
+      return;
+    }
+    // Same folding as search: hamza, taa marbuta, diacritics and a leading «ال».
+    const wanted = normalizeArabicSearch(q ?? '');
+    const matches = wanted === '' ? rows : rows.filter((c) => matchesNormalizedQuery(c.title ?? '', wanted));
+    const page = idWindow(matches, { cursor: cursor ?? '', limit: 50 });
+    res.json({ data: page.rows, meta: { nextCursor: page.nextCursor } });
   } catch (e) {
     next(e);
   }
