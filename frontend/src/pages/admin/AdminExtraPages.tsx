@@ -715,7 +715,7 @@ export function AdminSettingsPage() {
           <div className="settings-row">
             <div>
               <div className="settings-label">اسم المنصّة</div>
-              <div className="settings-value">أُلارا — نظام تشغيل الجامعة</div>
+              <div className="settings-value">أُلارا — نظام تشغيل المؤسسة التعليمية</div>
             </div>
           </div>
           <div className="settings-row">

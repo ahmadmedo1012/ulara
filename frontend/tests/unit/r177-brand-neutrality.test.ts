@@ -71,7 +71,7 @@ describe('r177 — public metadata is platform-neutral (index.html)', () => {
   const html = read('index.html');
 
   it('title and description carry the independent platform identity', () => {
-    expect(html).toContain('<title>أُلارا · نظام تشغيل الجامعة</title>');
+    expect(html).toContain('<title>أُلارا · نظام تشغيل المؤسسة التعليمية</title>');
     // ULARA takeover: the meta description is the platform's own
     // one-line identity — the full Arabic-first descriptor.
     expect(html).toContain('منظومة لإدارة المؤسّسة');
@@ -79,7 +79,7 @@ describe('r177 — public metadata is platform-neutral (index.html)', () => {
   });
 
   it('OG / Twitter cards describe Ulara, not a university', () => {
-    expect(html).toContain('<meta property="og:site_name" content="أُلارا — نظام تشغيل الجامعة" />');
+    expect(html).toContain('<meta property="og:site_name" content="أُلارا — نظام تشغيل المؤسسة التعليمية" />');
     expect(html).not.toMatch(new RegExp(`og:(site_name|title)" content="[^"]*${RETIRED_UNI_AR}`));
     expect(html).not.toMatch(new RegExp(`twitter:title" content="[^"]*${RETIRED_UNI_AR}`));
   });
@@ -161,8 +161,8 @@ describe('r177 — landing/auth copy is affiliation-free', () => {
   it('document-title bases drop the university co-branding (kept in sync)', () => {
     const shell = read('src/components/layout/AppShell.tsx');
     const colleges = read('src/pages/colleges/CollegePages.tsx');
-    expect(shell).toContain("const DOC_TITLE_BASE = 'أُلارا · نظام تشغيل الجامعة'");
-    expect(colleges).toContain("const GUEST_TITLE_BASE = 'أُلارا · نظام تشغيل الجامعة'");
+    expect(shell).toContain("const DOC_TITLE_BASE = 'أُلارا · نظام تشغيل المؤسسة التعليمية'");
+    expect(colleges).toContain("const GUEST_TITLE_BASE = 'أُلارا · نظام تشغيل المؤسسة التعليمية'");
   });
 });
 
@@ -253,7 +253,7 @@ describe('r183 — brand-identity closure (the surfaces r177 missed)', () => {
   it('DESIGN.md header describes the independent platform; canon doc-accuracy stays true', () => {
     const design = readRepo('DESIGN.md');
     expect(design).toContain('منصّة تعليم ذكي مستقلّة عربية-أولًا · the design canon as it ships in code');
-    expect(design).not.toContain(`نظام تشغيل الجامعة لـ${RETIRED_UNI_AR}`);
+    expect(design).not.toContain(`نظام تشغيل المؤسسة التعليمية لـ${RETIRED_UNI_AR}`);
     // A3 read-verified doc accuracy: CI census, spinner arc reality, polish header name
     expect(design).toContain(
       '9 jobs: lint · typecheck · build · frontend tests · backend tests · db-integration · e2e · design gates',
@@ -283,7 +283,7 @@ describe('r183 — brand-identity closure (the surfaces r177 missed)', () => {
 
   it('admin settings card names the platform consistently (no self-contradicting rows)', () => {
     const admin = read('src/pages/admin/AdminExtraPages.tsx');
-    expect(admin).toContain('أُلارا — نظام تشغيل الجامعة');
+    expect(admin).toContain('أُلارا — نظام تشغيل المؤسسة التعليمية');
     expect(admin).not.toContain(`${RETIRED_PLATFORM_AR} للتعليم الذكيّ`);
   });
 

@@ -651,7 +651,7 @@ export default function LifeLabPage() {
             </div>
             <div className="ll-type-sample">
               <small dir="ltr">--w-fs-h1 / --w-lh-h1</small>
-              <span style={{ fontSize: 'var(--w-fs-h1, 2rem)', lineHeight: 'var(--w-lh-h1, 1.3)', fontWeight: 800 }}>نظام تشغيل الجامعة</span>
+              <span style={{ fontSize: 'var(--w-fs-h1, 2rem)', lineHeight: 'var(--w-lh-h1, 1.3)', fontWeight: 800 }}>نظام تشغيل المؤسسة التعليمية</span>
             </div>
             <div className="ll-type-sample">
               <small dir="ltr">--w-fs-body / --w-lh-body + tabular numerals</small>

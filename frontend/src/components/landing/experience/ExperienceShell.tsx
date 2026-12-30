@@ -734,7 +734,7 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
 
             <WelcomeGate
               title={EXPERIENCE_COPY.act0.enterHint}
-              caption="حبر وورق · نظام تشغيل الجامعة"
+              caption="حبر وورق · نظام تشغيل المؤسسة التعليمية"
               audioPrompt={EXPERIENCE_COPY.act0.audioPrompt}
               audioYes={EXPERIENCE_COPY.act0.audioYes}
               audioNo={EXPERIENCE_COPY.act0.audioNo}

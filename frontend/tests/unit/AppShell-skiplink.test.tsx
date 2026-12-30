@@ -137,7 +137,7 @@ describe('AppShell — document.title per route (15-g P2-3)', () => {
     // The fallback used to read a doubled brand suffix (the retired
     // university platform, not the product) with a doubled
     // suffix. The product name alone resolves to the base title.
-    expect(document.title).toBe('أُلارا · نظام تشغيل الجامعة');
+    expect(document.title).toBe('أُلارا · نظام تشغيل المؤسسة التعليمية');
   });
 
   it('resolves the previously-unmapped teacher/admin routes (4-A14 P2-1)', () => {
@@ -170,7 +170,7 @@ describe('AppShell — document.title per route (15-g P2-3)', () => {
     const { unmount } = renderShell('محتوى', '/student/dashboard');
     expect(document.title).toBe('لوحة التحكم · أُلارا');
     unmount();
-    expect(document.title).toBe('أُلارا · نظام تشغيل الجامعة');
+    expect(document.title).toBe('أُلارا · نظام تشغيل المؤسسة التعليمية');
   });
 });
 

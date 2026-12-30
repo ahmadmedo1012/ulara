@@ -501,7 +501,7 @@ export default function AuthPage() {
                     type="text"
                     dir="ltr"
                     className="input auth-input"
-                    placeholder="البريد أو رقم القيد"
+                    placeholder="name@example.ly"
                     autoComplete="username"
                     inputMode="email"
                     enterKeyHint="next"
@@ -538,7 +538,6 @@ export default function AuthPage() {
                       type={showPassword ? 'text' : 'password'}
                       dir="ltr"
                       className="input auth-input"
-                      placeholder="••••••••"
                       autoComplete="current-password"
                       enterKeyHint="go"
                       aria-invalid={!!loginForm.formState.errors.password}

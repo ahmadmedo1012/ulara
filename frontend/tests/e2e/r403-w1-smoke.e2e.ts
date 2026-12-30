@@ -32,7 +32,7 @@ test.describe('r403 W1 — the landing is non-blank and its doors work', () => {
     await page.goto('/');
 
     const title = page.locator('#tl-hero-title');
-    await expect(title).toHaveText('أُلارا، نظام تشغيل الجامعة');
+    await expect(title).toHaveText('أُلارا، نظام تشغيل المؤسسة التعليمية');
     await expect(page.getByRole('banner')).toBeVisible();
     await expect(page.locator('#tl-hero-description li')).toHaveText([
       /البنية الأكاديمية/, /تشغيل المقرّر/, /الأدوار والصلاحيات/,

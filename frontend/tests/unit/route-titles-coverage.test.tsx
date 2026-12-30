@@ -134,7 +134,7 @@ describe('useEntityPageTitle — the authed entity-name layer (r183-B6, A4 P3-4)
     // shell's own resolution owns the tab then.
     rerender(<TitleProbe name={null} />);
     expect(document.title).toBe('قواعد البيانات · أُلارا');
-    document.title = 'أُلارا · نظام تشغيل الجامعة';
+    document.title = 'أُلارا · نظام تشغيل المؤسسة التعليمية';
   });
 
   it('the seven authed entity surfaces adopt the hook (fs pin)', () => {
@@ -242,7 +242,7 @@ describe('route-title coverage — every App.tsx route resolves a title (WCAG 2.
     // mounts a title effect, so the static <title> IS the landing title
     // (and every titled page restores it on unmount). Pin the string.
     const m = read('index.html').match(/<title>([^<]+)<\/title>/);
-    expect(m?.[1]).toBe('أُلارا · نظام تشغيل الجامعة');
+    expect(m?.[1]).toBe('أُلارا · نظام تشغيل المؤسسة التعليمية');
   });
 });
 

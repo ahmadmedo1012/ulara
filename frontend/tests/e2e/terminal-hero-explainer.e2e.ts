@@ -10,7 +10,7 @@ for (const viewport of [{ width: 320, height: 740 }, { width: 360, height: 800 }
     const hero = page.locator('[data-terminal-hero]');
     await expect(hero).toHaveAttribute('data-terminal-hero-ready', '');
     const current = hero.locator('[data-terminal-hero-card]:has([data-active=true])');
-    await expect(current.getByText('أُلارا، نظام تشغيل الجامعة', { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(current.getByText('أُلارا، نظام تشغيل المؤسسة التعليمية', { exact: true })).toBeInViewport({ ratio: 1 });
     await expect(current.locator('[data-terminal-hero-detail]')).toContainText('الجداول والتدريس والتقييم والعمل الإداري');
     await expect(current.locator('[data-terminal-hero-detail]')).toContainText('للطالب والمدرّس وإدارة الجامعة');
     const rail = hero.locator('.tl-hero-runway');

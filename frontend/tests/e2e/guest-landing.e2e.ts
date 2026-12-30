@@ -5,7 +5,7 @@ test.describe('الصفحة العامة للزوار', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     const hero = page.locator('[data-terminal-hero]');
-    await expect(hero.getByRole('heading', { level: 1 })).toHaveText('أُلارا، نظام تشغيل الجامعة');
+    await expect(hero.getByRole('heading', { level: 1 })).toHaveText('أُلارا، نظام تشغيل المؤسسة التعليمية');
     await expect(hero.locator('[data-terminal-hero-title]')).toHaveCount(3);
     await expect(hero.locator('[data-terminal-campus-scene="scroll"]')).toBeVisible();
     const banner = page.getByRole('banner');
@@ -26,7 +26,7 @@ test.describe('الصفحة العامة للزوار', () => {
     await page.goto('/');
     const hero = page.locator('[data-terminal-hero]');
     const heading = hero.getByRole('heading', { level: 1 });
-    await expect(heading).toHaveText('أُلارا، نظام تشغيل الجامعة');
+    await expect(heading).toHaveText('أُلارا، نظام تشغيل المؤسسة التعليمية');
     await expect(hero).not.toHaveAttribute('data-terminal-hero-ready');
     await expect(hero.locator('.tl-hero-stage')).toHaveCSS('position', 'relative');
     const chapters = hero.locator('[data-terminal-hero-card]');
