@@ -55,6 +55,17 @@
 .student-course-workspace .course-header-placeholder .course-header-glyph::before { content: none; }
 
 .student-course-workspace .course-header-placeholder .pf-page-title { inline-size: min(20ch, 100%); }
+.student-course-workspace .course-header-placeholder .pf-page-title .course-header-line + .course-header-line {
+  display: none;
+}
+@media (max-width: 360px) {
+  /* P20 compact header puts the glyph beside the title. At 320px long
+     course names wrap to two lines, so reserve that line while pending. */
+  .student-course-workspace .course-header-placeholder .pf-page-title .course-header-line + .course-header-line {
+    display: block;
+    inline-size: min(12ch, 100%);
+  }
+}
 .student-course-workspace .course-header-placeholder .pf-eyebrow { inline-size: min(12ch, 100%); }
 .student-course-workspace .course-header-placeholder .pf-page-meta { inline-size: min(24ch, 100%); }
 .student-course-workspace .course-header-placeholder .pf-page-desc .course-header-line { inline-size: min(36ch, 100%); }

@@ -140,7 +140,10 @@ function CourseHeaderPlaceholder() {
         <span className="page-glyph icon-container icon-container--lg icon-chip icon-duo course-header-glyph" />
         <div className="pf-page-header-text">
           <p className="pf-eyebrow"><span className="course-header-line" /></p>
-          <div className="pf-page-title"><span className="course-header-line" /></div>
+          <div className="pf-page-title">
+            <span className="course-header-line" />
+            <span className="course-header-line" />
+          </div>
           <p className="pf-page-desc"><span className="course-header-line" /><span className="course-header-line" /></p>
           <div className="pf-page-meta"><span className="course-header-line" /></div>
         </div>
