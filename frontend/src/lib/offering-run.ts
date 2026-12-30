@@ -35,6 +35,8 @@ export function runPayload(run: RunDraft) {
 
 export type RunStatusValue = 'DRAFT' | 'OPEN' | 'CLOSED' | 'CANCELLED';
 
+export type RunVisibilityValue = 'PRIVATE' | 'UNLISTED' | 'PUBLIC';
+
 export interface RunValues {
   startsAt: string | null;
   endsAt: string | null;
@@ -42,11 +44,13 @@ export interface RunValues {
   priceMillimes: number | null;
   runStatus: RunStatusValue | null;
   capacity?: number;
+  visibility?: RunVisibilityValue;
 }
 
 interface RunEditDraft extends RunDraft {
   status: RunStatusValue | '';
   capacity: string;
+  visibility: RunVisibilityValue;
 }
 
 export const RUN_STATUS_LABEL: Record<RunStatusValue, string> = {
@@ -70,6 +74,7 @@ export function runEditDraft(run: RunValues): RunEditDraft {
     deliveryMode: run.deliveryMode ?? '',
     price: run.priceMillimes === null ? '' : String(run.priceMillimes / 1000),
     status: run.runStatus ?? '',
+    visibility: run.visibility ?? 'PRIVATE',
     capacity: run.capacity === undefined ? '' : String(run.capacity),
   };
 }
@@ -83,6 +88,7 @@ export function runChanges(before: RunEditDraft, after: RunEditDraft) {
     ...(after.deliveryMode !== before.deliveryMode ? { deliveryMode: full.deliveryMode ?? null } : {}),
     ...(after.price !== before.price ? { priceMillimes: full.priceMillimes ?? null } : {}),
     ...(after.status !== before.status ? { runStatus: after.status || null } : {}),
+    ...(after.visibility !== before.visibility ? { visibility: after.visibility } : {}),
     ...(after.capacity !== before.capacity ? { capacity: Number(after.capacity) } : {}),
   };
 }

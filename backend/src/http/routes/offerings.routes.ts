@@ -187,6 +187,7 @@ router.get(
           endsAt: true,
           deliveryMode: true,
           runStatus: true,
+          visibility: true,
           priceMillimes: true,
           teacher: { select: { firstName: true, lastName: true } },
           _count: { select: { enrollments: { where: { status: 'active' } } } },

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import { apiErrorMessage, useCourseRuns, useUpdateRun, type AdminCourse, type CourseRun } from '../../hooks/useResources';
-import { RUN_STATUS_LABEL, capacityError, runChanges, runDraftError, runEditDraft, type RunStatusValue } from '../../lib/offering-run';
+import { RUN_STATUS_LABEL, capacityError, runChanges, runDraftError, runEditDraft, type RunStatusValue, type RunVisibilityValue } from '../../lib/offering-run';
 import { toast } from '../../lib/toast';
 import { Icon } from '../Icon';
 import { Modal } from '../overlays/Modal';
 import { AlertRow, FormField } from '../primitives';
 import { AddPerson } from './AddPerson';
+import { RunApplications } from './RunApplications';
 import { RunCompletion } from './RunCompletion';
 import { RunFields } from './RunFields';
 import { RunSessions } from './RunSessions';
@@ -25,6 +26,7 @@ function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void })
   const [editing, setEditing] = useState<CourseRun | null>(null);
   const [timetable, setTimetable] = useState<CourseRun | null>(null);
   const [completing, setCompleting] = useState<CourseRun | null>(null);
+  const [reviewing, setReviewing] = useState<CourseRun | null>(null);
   // `run: null` adds a trainer; a run adds a trainee to it.
   const [adding, setAdding] = useState<{ run: CourseRun | null } | null>(null);
   return (
@@ -42,6 +44,8 @@ function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void })
           <RunSessions key={timetable.id} run={timetable} onDone={() => setTimetable(null)} />
         ) : adding ? (
           <AddPerson run={adding.run} onDone={() => setAdding(null)} />
+        ) : reviewing ? (
+          <RunApplications key={reviewing.id} run={reviewing} onDone={() => setReviewing(null)} />
         ) : completing ? (
           <RunCompletion key={completing.id} run={completing} onDone={() => setCompleting(null)} />
         ) : runs.isPending ? (
@@ -72,6 +76,9 @@ function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void })
                   <button type="button" className="btn ghost sm" onClick={() => setAdding({ run })} aria-label={`إضافة متدرّب إلى دفعة ${run.term}`}>
                     متدرّب +
                   </button>
+                  <button type="button" className="btn ghost sm" onClick={() => setReviewing(run)} aria-label={`طلبات التسجيل في دفعة ${run.term}`}>
+                    الطلبات
+                  </button>
                   <button type="button" className="btn ghost sm" onClick={() => setCompleting(run)} aria-label={`شهادات دفعة ${run.term}`}>
                     الشهادات
                   </button>
@@ -86,7 +93,7 @@ function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void })
             ))}
           </ul>
         )}
-        {!editing && !timetable && !completing && !adding && (
+        {!editing && !timetable && !completing && !reviewing && !adding && (
           <button type="button" className="btn ghost sm" onClick={() => setAdding({ run: null })} style={{ marginBlockStart: 'var(--sp-4)' }}>
             مدرّب جديد
           </button>
@@ -126,6 +133,21 @@ function RunEditor({ run, onDone }: { run: CourseRun; onDone: () => void }) {
           {Object.entries(RUN_STATUS_LABEL).map(([value, label]) => (
             <option key={value} value={value}>{label}</option>
           ))}
+        </select>
+      </FormField>
+      <FormField
+        label="طلب التسجيل من المتعلّمين"
+        id="run-visibility"
+        hint="المتعلّم يطلب وأنت تقبل أو ترفض. لا يصل طلب إلا والدفعة «مفتوحة»"
+      >
+        <select
+          className="input"
+          value={draft.visibility}
+          onChange={(event) => setDraft({ ...draft, visibility: event.target.value as RunVisibilityValue })}
+        >
+          <option value="PRIVATE">مغلق: أضيف المتدرّبين بنفسي</option>
+          <option value="PUBLIC">متاح: تظهر الدفعة لمتعلّمي المؤسسة</option>
+          {before.visibility === 'UNLISTED' && <option value="UNLISTED">غير معلنة</option>}
         </select>
       </FormField>
       <FormField label="السعة" id="run-capacity">

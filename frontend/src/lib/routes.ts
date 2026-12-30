@@ -88,6 +88,7 @@ export const ROUTES = {
   studentAr: '/student/ar',
   studentCalendar: '/student/calendar',
   studentCatalog: '/student/catalog',
+  studentOpenRuns: '/student/open-runs',
   studentCourses: '/student/courses',
   studentDashboard: '/student/dashboard',
   studentDownloads: '/student/downloads',

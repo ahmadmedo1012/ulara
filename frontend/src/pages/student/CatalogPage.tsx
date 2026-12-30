@@ -12,6 +12,7 @@ import { PageFrame, PageHeader } from '../../components/patterns';
 import { SheetSection } from '../../components/patterns';
 import { BarCount, EmptyCell } from '../../components/student';
 import { Icon } from '../../components/Icon';
+import { OpenRunsNotice } from '../../components/student/OpenRunsNotice';
 import { courseIcon, courseTint } from '../../lib/courseMeta';
 import { countAr } from '../../lib/format';
 import { useAuthStore } from '../../stores/auth.store';
@@ -189,6 +190,8 @@ export default function CatalogPage() {
           </Link>
         }
       />
+
+      <OpenRunsNotice />
 
       {/* The honest-door banner (the CoursesPage empty-state contract,
           now on the surface that invites the question): enrollment is

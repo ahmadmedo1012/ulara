@@ -244,6 +244,9 @@ export function standardRoutes(): MockRouteDef[] {
      * the /student/catalog page reads (useCoursesCatalog). Was a loud
      * 501 (the leak the round-0 review measured). Paginated RAW shape
      * ({data,meta}) like /library/books. */
+    // Self-enrolment: the catalogue asks; the seeded university takes no applications.
+    { method: 'GET', path: '/applications/runs', json: ok([]) },
+    { method: 'GET', path: '/applications/me', json: ok([]) },
     { method: 'GET', path: '/courses', json: { data: CATALOG_COURSES, meta: { page: 1, limit: 12, total: CATALOG_COURSES.length, totalPages: 1 } } },
     { method: 'GET', path: `/offerings/${OFFERING_ID}/full`, json: ok(OFFERING_FULL) },
     { method: 'GET', path: `/offerings/${OFFERING_ID}/lectures`, json: ok(OFFERING_LECTURES) },

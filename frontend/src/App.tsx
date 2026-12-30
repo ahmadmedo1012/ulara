@@ -94,6 +94,7 @@ const StudentDashboardPage = lazy(() => import('./pages/student/DashboardPage'))
 // r164-c: the student one-calendar view (schedule + assignments + exam
 // windows + live sessions in a month grid).
 const StudentCalendarPage = lazy(() => import('./pages/student/CalendarPage'));
+const OpenRunsPage = lazy(() => import('./pages/student/OpenRunsPage'));
 const StudentCoursesPage = lazy(() => import('./pages/student/CoursesPage'));
 // r180-F4: the student-facing institution course catalogue (admin-mediated
 // enrollment — the catalogue names the real door, no fake enroll button).
@@ -537,6 +538,7 @@ export function AppRoutes() {
             {/* r180-F4: the institution catalogue — the discovery surface the
                 enrolled-courses page deliberately is not. */}
             <Route path={ROUTES.studentCatalog} element={<CatalogPage />} />
+            <Route path={ROUTES.studentOpenRuns} element={<OpenRunsPage />} />
             <Route path={ROUTES.studentSchedule} element={<SchedulePage />} />
             <Route path={ROUTES.studentResults} element={<ResultsPage />} />
             <Route path={ROUTES.studentLibrary} element={<LibraryPage />} />

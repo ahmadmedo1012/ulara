@@ -136,6 +136,13 @@ describe('course run applications', () => {
     expect(await seats(run)).toBe(0);
   });
 
+  it('lets the admin see and change who may apply', async () => {
+    const run = await newRun({ visibility: 'PRIVATE' });
+    expect((await send('PATCH', `/offerings/${run}`, w.admin, { visibility: 'PUBLIC' })).status).toBe(200);
+    const rows = (await send('GET', `/offerings/runs?courseId=${w.courseId}`, w.admin)).body.data;
+    expect(rows.find((r: { id: string }) => r.id === run).visibility).toBe('PUBLIC');
+  });
+
   it('takes applications only for an open, listed run inside its window', async () => {
     const a = w.learners[0]!;
     const hidden = await newRun({ visibility: 'PRIVATE' });

@@ -148,8 +148,11 @@ Step 5, first part, server (migration `0018_p20_run_applications`; owner directi
 learner applies, the provider approves, a full run keeps an ordered waiting list, no online payment).
 A learner who already belongs to the institution applies for an open run that is publicly listed or
 unlisted (`/api/v1/applications`); only approval creates the enrolment. A seat given any other way
-closes the open application. There is no screen yet, no public catalogue, no way for someone outside
-the institution to apply, and a learner cannot give up an approved seat.
+closes the open application. On the web the admin opens a run to applications in the run editor and
+decides in its queue; a learner reaches the open runs from the course catalogue. Setting a run to
+`PUBLIC` today shows it to the institution's own learners only: a public catalogue must ask for that
+separately, never inherit it. There is no mobile screen, no public catalogue, no way for someone
+outside the institution to apply, and a learner cannot give up an approved seat.
 
 Remaining acceptance criteria (H review, 2026-12-28; some parts exist elsewhere in the product but
 are untested for a provider):
