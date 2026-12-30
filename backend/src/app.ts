@@ -25,6 +25,7 @@ import enrollmentsRoutes from './http/routes/enrollments.routes.js';
 import offeringsRoutes from './http/routes/offerings.routes.js';
 import courseSessionRoutes from './http/routes/course-sessions.routes.js';
 import runCertificateRoutes from './http/routes/run-certificates.routes.js';
+import runApplicationsRoutes from './http/routes/run-applications.routes.js';
 import providerPeopleRoutes from './http/routes/provider-people.routes.js';
 import certificateVerifyRoutes from './http/routes/certificate-verify.routes.js';
 import meRoutes from './http/routes/me.routes.js';
@@ -441,6 +442,7 @@ export function createApp() {
   app.use('/api/v1/users', usersRoutes);
   app.use('/api/v1/courses', coursesRoutes);
   app.use('/api/v1/enrollments', enrollmentsRoutes);
+  app.use('/api/v1/applications', runApplicationsRoutes);
   // Sessions first: it authenticates per route, so other /offerings paths pass straight through.
   app.use('/api/v1/offerings', courseSessionRoutes);
   app.use('/api/v1/offerings', runCertificateRoutes);

@@ -1,0 +1,138 @@
+/** Learners apply for a course run; the provider decides; a full run queues. Real DB and routes. */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { AddressInfo } from 'node:net';
+import { Role } from '@prisma/client';
+
+type Helpers = typeof import('./helpers.js');
+let helpers: Helpers;
+let prisma: typeof import('../../src/db.js')['prisma'];
+let baseUrl: string;
+let server: ReturnType<ReturnType<typeof import('../../src/app.js')['createApp']>['listen']>;
+type Actor = Record<string, string>;
+type Learner = { id: string; auth: Actor };
+const w = {} as { admin: Actor; otherAdmin: Actor; courseId: string; teacherId: string; institutionId: string; learners: Learner[]; outsider: Learner };
+let terms = 0;
+
+const send = async (method: string, path: string, auth: Actor, body?: unknown) => {
+  const res = await fetch(`${baseUrl}/api/v1${path}`, {
+    method,
+    headers: { ...auth, 'content-type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return { status: res.status, body: (await res.json()) as { data: any } };
+};
+const newRun = async (extra: Record<string, unknown> = {}) =>
+  (await prisma.courseOffering.create({
+    data: { courseId: w.courseId, teacherId: w.teacherId, term: `دفعة ${++terms}`, capacity: 1, runStatus: 'OPEN', visibility: 'PUBLIC', ...extra },
+  })).id;
+const apply = (learner: Learner, offeringId: string) => send('POST', '/applications', learner.auth, { offeringId });
+const seats = (offeringId: string) => prisma.enrollment.count({ where: { offeringId, status: 'active' } });
+
+beforeAll(async () => {
+  helpers = await import('./helpers.js');
+  const { createApp } = await import('../../src/app.js');
+  prisma = (await import('../../src/db.js')).prisma;
+  server = createApp().listen(0);
+  baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  await helpers.truncateAll(prisma);
+
+  const member = async (institutionId: string, role: Role): Promise<Learner> => {
+    const user = await helpers.seedUser({ role });
+    await helpers.seedMembership(user.id, institutionId, role);
+    return { id: user.id, auth: helpers.bearer(user.id, role, institutionId) };
+  };
+  const provider = await helpers.seedInstitution();
+  const other = await helpers.seedInstitution();
+  const course = await prisma.course.create({ data: { code: 'S-1', name: 'السلامة', institutionId: provider.id } });
+  Object.assign(w, {
+    institutionId: provider.id,
+    courseId: course.id,
+    teacherId: (await member(provider.id, Role.TEACHER)).id,
+    admin: (await member(provider.id, Role.ADMIN)).auth,
+    otherAdmin: (await member(other.id, Role.ADMIN)).auth,
+    outsider: await member(other.id, Role.STUDENT),
+    learners: [] as Learner[],
+  });
+  for (let i = 0; i < 4; i++) w.learners.push(await member(provider.id, Role.STUDENT));
+});
+afterAll(async () => {
+  await new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
+});
+
+describe('course run applications', () => {
+  it('queues a full run in order, and only an approval takes the seat', async () => {
+    const [a, b, c] = w.learners as [Learner, Learner, Learner];
+    const run = await newRun();
+    const first = await apply(a, run);
+    expect([first.status, first.body.data.status, first.body.data.position]).toEqual([201, 'PENDING', null]);
+    expect(await seats(run)).toBe(0);
+    expect((await apply(a, run)).status).toBe(409);
+
+    expect((await send('POST', `/applications/${first.body.data.id}/approve`, w.admin)).status).toBe(200);
+    expect(await seats(run)).toBe(1);
+    expect((await send('POST', `/applications/${first.body.data.id}/approve`, w.admin)).status).toBe(409);
+    expect(await prisma.notification.count({ where: { userId: a.id } })).toBe(1);
+
+    const second = await apply(b, run);
+    const third = await apply(c, run);
+    expect([second.body.data.status, second.body.data.position, third.body.data.position]).toEqual(['WAITLISTED', 1, 2]);
+    // No seat: the approval is refused and the place in the queue is kept.
+    expect((await send('POST', `/applications/${second.body.data.id}/approve`, w.admin)).status).toBe(409);
+    expect((await prisma.runApplication.findUniqueOrThrow({ where: { id: second.body.data.id } })).status).toBe('WAITLISTED');
+
+    // Leaving and coming back goes to the end of the queue.
+    expect((await send('POST', `/applications/${second.body.data.id}/cancel`, b.auth)).status).toBe(200);
+    expect((await apply(b, run)).body.data.position).toBe(2);
+    const queue = await send('GET', `/applications?offeringId=${run}`, w.admin);
+    expect(queue.body.data.map((r: { student: { id: string } }) => r.student.id)).toEqual([c.id, b.id]);
+  });
+
+  it('does not let a newcomer pass the queue when a seat frees up', async () => {
+    const [a, b, c] = w.learners as [Learner, Learner, Learner];
+    const run = await newRun();
+    await prisma.enrollment.create({ data: { offeringId: run, studentId: a.id } });
+    await apply(b, run);
+    await prisma.enrollment.deleteMany({ where: { offeringId: run } });
+    expect((await apply(c, run)).body.data.status).toBe('WAITLISTED');
+    const listed = (await send('GET', '/applications/runs', c.auth)).body.data.find((r: { id: string }) => r.id === run);
+    expect([listed.full, listed.application.status]).toEqual([true, 'WAITLISTED']);
+  });
+
+  it('gives the last seat once when two approvals race', async () => {
+    const [a, b] = w.learners as [Learner, Learner];
+    const run = await newRun();
+    const ids = [(await apply(a, run)).body.data.id, (await apply(b, run)).body.data.id];
+    const race = await Promise.all(ids.map((id) => send('POST', `/applications/${id}/approve`, w.admin)));
+    expect(race.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(await seats(run)).toBe(1);
+  });
+
+  it('keeps a rejection, and another institution out', async () => {
+    const [a, b] = w.learners as [Learner, Learner];
+    const run = await newRun();
+    const id = (await apply(a, run)).body.data.id;
+    expect((await send('GET', `/applications?offeringId=${run}`, w.otherAdmin)).status).toBe(403);
+    expect((await send('POST', `/applications/${id}/approve`, w.otherAdmin)).status).toBe(403);
+    expect((await send('POST', `/applications/${id}/approve`, b.auth)).status).toBe(403);
+    expect((await send('POST', `/applications/${id}/cancel`, b.auth)).status).toBe(404);
+    expect((await apply(w.outsider, run)).status).toBe(404);
+    expect((await send('GET', '/applications/runs', w.outsider.auth)).body.data).toEqual([]);
+    expect((await send('POST', `/applications/${id}/reject`, w.admin)).status).toBe(200);
+    expect((await apply(a, run)).status).toBe(409);
+    expect(await seats(run)).toBe(0);
+  });
+
+  it('takes applications only for an open, listed run inside its window', async () => {
+    const a = w.learners[0]!;
+    const hidden = await newRun({ visibility: 'PRIVATE' });
+    const unlisted = await newRun({ visibility: 'UNLISTED' });
+    const draft = await newRun({ runStatus: 'DRAFT' });
+    const early = await newRun({ registrationOpensAt: new Date(Date.now() + 86_400_000) });
+    const over = await newRun({ endsAt: new Date(Date.now() - 86_400_000) });
+    const statuses = [];
+    for (const run of [hidden, unlisted, draft, early, over]) statuses.push((await apply(a, run)).status);
+    expect(statuses).toEqual([404, 201, 409, 409, 409]);
+    const listed = (await send('GET', '/applications/runs', a.auth)).body.data.map((r: { id: string }) => r.id);
+    for (const run of [hidden, unlisted, draft, early, over]) expect(listed).not.toContain(run);
+  });
+});
