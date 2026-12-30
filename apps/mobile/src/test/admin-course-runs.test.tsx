@@ -160,3 +160,41 @@ it("saves only what changed on a run", async () => {
     client.clear();
   }
 });
+
+it("adds a trainee, offers a password link for a new account, and adds a trainer", async () => {
+  jest.spyOn(adminApi, "courseRuns").mockResolvedValue([
+    { id: "off1", term: "دورة مارس", capacity: 20, enrolled: 3, teacher: null, runStatus: "OPEN", startsAt: null, endsAt: null, deliveryMode: null, priceMillimes: null },
+  ]);
+  const trainee = jest.spyOn(adminApi, "addTrainee").mockResolvedValue({ userId: "u1", created: true });
+  const trainer = jest.spyOn(adminApi, "addTrainer").mockResolvedValue({ userId: "u2" });
+  const link = jest.spyOn(adminApi, "passwordLink").mockResolvedValue({ url: "https://example.test/set" });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const ui = await render(
+    <QueryClientProvider client={client}><SafeAreaProvider><CourseRuns /></SafeAreaProvider></QueryClientProvider>,
+  );
+  const fill = async () => {
+    await fireEvent.changeText(ui.getByLabelText("الاسم"), " سلمى ");
+    await fireEvent.changeText(ui.getByLabelText("اللقب"), "علي");
+    await fireEvent.changeText(ui.getByLabelText("البريد الإلكتروني"), "s@example.test");
+  };
+  try {
+    await fireEvent.press(await ui.findByRole("button", { name: "إضافة متدرّب إلى دفعة دورة مارس" }));
+    await fill();
+    await fireEvent.press(ui.getByRole("button", { name: "إضافة" }));
+    await waitFor(() => expect(trainee).toHaveBeenCalledWith("off1", { firstName: "سلمى", lastName: "علي", email: "s@example.test" }));
+    await fireEvent.press(await ui.findByRole("button", { name: "رابط تعيين كلمة المرور" }));
+    await ui.findByText("https://example.test/set");
+    expect(link).toHaveBeenCalledWith("u1");
+
+    await fireEvent.press(ui.getByRole("button", { name: "رجوع إلى الدفعات" }));
+    await fireEvent.press(await ui.findByRole("button", { name: "مدرّب جديد" }));
+    await fill();
+    expect(ui.getByRole("button", { name: "إضافة" }).props.accessibilityState?.disabled).toBe(true);
+    await fireEvent.changeText(ui.getByLabelText("التخصّص"), "إسعاف");
+    await fireEvent.press(ui.getByRole("button", { name: "إضافة" }));
+    await waitFor(() => expect(trainer).toHaveBeenCalledWith({ firstName: "سلمى", lastName: "علي", email: "s@example.test", specialty: "إسعاف" }));
+  } finally {
+    await ui.unmount();
+    client.clear();
+  }
+});
