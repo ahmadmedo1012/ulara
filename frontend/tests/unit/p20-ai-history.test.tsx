@@ -22,6 +22,7 @@ function Harness({ newest }: { newest: AiConversation[] }) {
   return (
     <>
       <button type="button" onClick={() => history.remove('c0')}>drop</button>
+      <button type="button" onClick={() => history.remove('c51')}>drop-last</button>
       <AiSidebar
         conversations={newest} history={history} isPending={false} isError={false}
         refetch={vi.fn()} deleteError={null} deletePending={false} confirmDeleteId={null}
@@ -63,6 +64,18 @@ describe('older conversations', () => {
     expect(rows()).toHaveLength(53);
     fireEvent.click(screen.getByText('drop'));
     expect(rows()).toHaveLength(52);
+  });
+
+  it('after the last row held is deleted, asks from the one before it', async () => {
+    get.mockResolvedValueOnce(page([row(50), row(51)], 'c51') as never)
+      .mockResolvedValueOnce(page([row(52)], null) as never);
+    render(<Harness newest={NEWEST} />);
+    fireEvent.click(screen.getByRole('button', { name: 'محادثات أقدم' }));
+    await waitFor(() => expect(rows()).toHaveLength(52));
+    fireEvent.click(screen.getByText('drop-last'));
+    fireEvent.click(screen.getByRole('button', { name: 'محادثات أقدم' }));
+    await waitFor(() => expect(rows()).toHaveLength(52));
+    expect(params()).toEqual([{ cursor: 'c49' }, { cursor: 'c50' }]);
   });
 
   it('a server without meta has no further pages', async () => {

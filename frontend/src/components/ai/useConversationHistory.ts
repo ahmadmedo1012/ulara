@@ -25,6 +25,15 @@ function unique(rows: AiConversation[], removed: ReadonlySet<string>): AiConvers
   return rows.filter((r) => !seen.has(r.id) && Boolean(seen.add(r.id)));
 }
 
+/* The server restarts from the top on a cursor it no longer has, so a
+ * deleted one is replaced by the oldest row still held. */
+function resumeFrom(cursor: string, held: AiConversation[], removed: ReadonlySet<string>): string {
+  if (!removed.has(cursor)) return cursor;
+  const left = unique(held, removed);
+  if (left.length === 0) return '';
+  return left.reduce((a, b) => (b.createdAt < a.createdAt || (b.createdAt === a.createdAt && b.id < a.id) ? b : a)).id;
+}
+
 export function useConversationHistory(newest: AiConversation[]) {
   const [query, setQuery] = useState('');
   const [older, setOlder] = useState<AiConversation[]>([]);
@@ -83,8 +92,10 @@ export function useConversationHistory(newest: AiConversation[]) {
 
   const loadMore = async () => {
     if (inFlight.current) return;
-    const from = results ? results.nextCursor : (cursor ?? newest[newest.length - 1]?.id);
-    if (!from) return;
+    const held = results ? results.rows : [...newest, ...older];
+    const last = results ? results.nextCursor : (cursor ?? newest[newest.length - 1]?.id);
+    if (!last) return;
+    const from = resumeFrom(last, held, removed);
     inFlight.current = true;
     setFailed(null);
     const kind = results ? 'search' : 'older';
