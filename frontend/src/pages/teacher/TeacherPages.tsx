@@ -474,6 +474,7 @@ export function AttendancePage() {
   const sheetUnread = !!effectiveOfferingId && (attQ.isPending || attQ.isError);
   // Dated sessions exist only for provider runs; term courses get an empty list.
   const sessionsQ = useRunSessions(effectiveOfferingId);
+  const [rollDirty, setRollDirty] = useState(false); // switching course would drop the marks
   // Until they are read, today may be a session day: no date sheet yet.
   const runUnread = !!effectiveOfferingId && (sessionsQ.isPending || sessionsQ.isError);
   const substituteQ = useSubstituteSessions();
@@ -603,7 +604,9 @@ export function AttendancePage() {
         <div className="form-row-3">
           <FormField
             label="المقرّر"
-            hint={offering ? <>المحدَّد: <bdi dir="ltr">{offering.course.code}</bdi> · <bdi>{offering.term}</bdi></> : undefined}
+            hint={rollDirty
+              ? 'احفظ حضور الجلسة أو ارجع منه قبل تغيير المقرّر.'
+              : offering ? <>المحدَّد: <bdi dir="ltr">{offering.course.code}</bdi> · <bdi>{offering.term}</bdi></> : undefined}
           >
             {/* r416: the attendance sheet is one record per (offering,
                 date) — the backend's `@@unique([offeringId, date])` upsert
@@ -614,6 +617,7 @@ export function AttendancePage() {
             <select
               className="input"
               value={effectiveOfferingId}
+              disabled={rollDirty}
               onChange={(e) => {
                 setOfferingId(e.target.value);
                 setStatusByStudent({});
@@ -686,7 +690,7 @@ export function AttendancePage() {
 
       {sessions.length > 0 && (
         <SheetSection title="جلسات الدفعة">
-          <TrainerSessions key={effectiveOfferingId} offeringId={effectiveOfferingId} sessions={sessions} />
+          <TrainerSessions key={effectiveOfferingId} offeringId={effectiveOfferingId} sessions={sessions} onDirtyChange={setRollDirty} />
         </SheetSection>
       )}
 

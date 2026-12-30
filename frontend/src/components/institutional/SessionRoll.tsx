@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { AlertTriangle } from 'lucide-react';
 import { apiErrorMessage, useSaveRoll, useSessionRoll, type RollStatus, type RunSession } from '../../hooks/useResources';
 import { toast } from '../../lib/toast';
@@ -8,7 +9,11 @@ import { ConfirmDialog } from '../owner/ConfirmDialog';
 const LABEL: Record<RollStatus, string> = { PRESENT: 'حاضر', ABSENT: 'غائب', LATE: 'متأخّر', EXCUSED: 'بعذر' };
 
 /** Roll call of one dated session. Nobody is marked until the user says so. */
-export function SessionRoll({ offeringId, session, title, onDone }: { offeringId: string; session: RunSession; title: string; onDone: () => void }) {
+export function SessionRoll({ offeringId, session, title, onDone, onDirtyChange }: {
+  offeringId: string; session: RunSession; title: string; onDone: () => void;
+  /** Lets the host lock whatever would swap this roll out. */
+  onDirtyChange?: (dirty: boolean) => void;
+}) {
   const roll = useSessionRoll(offeringId, session.id);
   const save = useSaveRoll(offeringId, session.id);
   const [picked, setPicked] = useState<Record<string, RollStatus>>({});
@@ -21,12 +26,34 @@ export function SessionRoll({ offeringId, session, title, onDone }: { offeringId
   const unmarked = rows.length - records.length;
   const dirty = rows.some((row) => statusOf(row.studentId, row.status) !== row.status);
   const [asking, setAsking] = useState(false);
+  const [followed, setFollowed] = useState<HTMLAnchorElement | null>(null);
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    // In-app links never unload the page, so catch the click before the router does.
+    // ponytail: the browser's Back button is not caught; that needs a data router.
+    const hold = (e: MouseEvent) => {
+      const link = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!link || link.target === '_blank' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setFollowed(link);
+    };
     window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+    document.addEventListener('click', hold, true);
+    onDirtyChange?.(true);
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      document.removeEventListener('click', hold, true);
+      onDirtyChange?.(false);
+    };
+  }, [dirty, onDirtyChange]);
+  const leave = () => {
+    if (!followed) return onDone();
+    // Drop the marks first so the guard is gone, then replay the click.
+    flushSync(() => { setPicked({}); setFollowed(null); setAsking(false); });
+    followed.click();
+  };
 
   return (
     <>
@@ -35,14 +62,14 @@ export function SessionRoll({ offeringId, session, title, onDone }: { offeringId
         <button type="button" className="btn ghost sm" onClick={() => (dirty ? setAsking(true) : onDone())}>رجوع</button>
       </div>
       <ConfirmDialog
-        open={asking}
+        open={asking || followed !== null}
         title="علامات غير محفوظة"
         message="الخروج الآن يُسقط العلامات التي لم تُحفظ."
         confirmLabel="خروج دون حفظ"
         cancelLabel="متابعة التسجيل"
         danger
-        onConfirm={onDone}
-        onCancel={() => setAsking(false)}
+        onConfirm={leave}
+        onCancel={() => { setAsking(false); setFollowed(null); }}
       />
       {roll.isPending ? (
         <p className="text-sm text-muted">جارٍ تحميل المتدرّبين…</p>

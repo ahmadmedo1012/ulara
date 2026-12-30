@@ -17,7 +17,9 @@ function todayFirst<S extends { startsAt: string }>(sessions: S[], now: number):
 /** A substitute session names its own run, which is not in the trainer's course list. */
 type Session = RunSession & { offeringId?: string; courseName?: string };
 
-export function TrainerSessions({ offeringId = '', sessions }: { offeringId?: string; sessions: Session[] }) {
+export function TrainerSessions({ offeringId = '', sessions, onDirtyChange }: {
+  offeringId?: string; sessions: Session[]; onDirtyChange?: (dirty: boolean) => void;
+}) {
   const [rolling, setRolling] = useState<Session | null>(null);
   // Ticks, so a session opens its roll call while the list is on screen.
   const [now, setNow] = useState(() => Date.now());
@@ -32,6 +34,7 @@ export function TrainerSessions({ offeringId = '', sessions }: { offeringId?: st
         session={rolling}
         title={day.format(new Date(rolling.startsAt))}
         onDone={() => setRolling(null)}
+        onDirtyChange={onDirtyChange}
       />
     );
   }

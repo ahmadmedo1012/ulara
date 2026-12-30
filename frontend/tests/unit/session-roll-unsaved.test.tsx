@@ -23,4 +23,22 @@ describe('session roll call', () => {
     fireEvent.click(screen.getByRole('button', { name: 'خروج دون حفظ' }));
     expect(onDone).toHaveBeenCalledTimes(2);
   });
+
+  it('holds an in-app link until confirmed, and tells the host it is dirty', () => {
+    const followed = vi.fn();
+    const onDirty = vi.fn();
+    render(
+      <>
+        <a href="#elsewhere" onClick={(e) => { e.preventDefault(); followed(); }}>الرئيسية</a>
+        <SessionRoll offeringId="o1" session={{ id: 'ses1' } as never} title="الأحد" onDone={vi.fn()} onDirtyChange={onDirty} />
+      </>,
+    );
+    fireEvent.change(screen.getByRole('combobox', { name: 'حضور آمنة' }), { target: { value: 'ABSENT' } });
+    expect(onDirty).toHaveBeenLastCalledWith(true);
+    fireEvent.click(screen.getByRole('link', { name: 'الرئيسية' }));
+    expect(followed).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'خروج دون حفظ' }));
+    expect(followed).toHaveBeenCalledTimes(1);
+    expect(onDirty).toHaveBeenLastCalledWith(false);
+  });
 });
