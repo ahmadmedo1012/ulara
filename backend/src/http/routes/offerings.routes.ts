@@ -12,7 +12,8 @@ import { AppError } from '../../lib/errors.js';
 import { getGovernanceScope } from '../../lib/governance.js';
 import { mayTeachIn } from '../../lib/eligibility.js';
 import { assertRunWindows, runFieldsShape } from '../../lib/offering-run.js';
-import { sessionsCountingFor } from '../../lib/risk.js';
+import { attendancePctFromSessions, sessionsCountingFor } from '../../lib/risk.js';
+import { issuesRunCertificates } from '../../lib/institution-capabilities.js';
 import {
   resolveCallerInstitutionScope,
   institutionContextRequiredError,
@@ -197,6 +198,93 @@ router.get(
           teacher: teacher ? `${teacher.firstName} ${teacher.lastName}` : null,
           enrolled: _count.enrollments,
         })),
+      });
+    } catch (e) {
+      next(e);
+    }
+  },
+);
+
+/**
+ * A training provider's runs across all its courses, each with its attendance.
+ * The rate is the learner's own rule (lib/risk): over sessions with a roll
+ * call, a late mark counts half, an unmarked learner counts as absent and an
+ * excused one is left out. Certificates are stricter: excused counts against.
+ */
+router.get(
+  '/runs/report',
+  requireRole(Role.ADMIN, Role.OWNER),
+  validate(cursorPaginationSchema.extend({ limit: z.coerce.number().int().positive().max(50).default(20) }), 'query'),
+  async (req, res, next) => {
+    try {
+      const { page, limit, cursor } = req.query as unknown as { page: number; limit: number; cursor?: string };
+      const institutionId = await resolveCallerInstitutionScope(req.user!.id, req.user!.institutionId);
+      if (!institutionId) throw institutionContextRequiredError();
+      const institution = await prisma.institution.findUniqueOrThrow({
+        where: { id: institutionId },
+        select: { kind: { select: { code: true } } },
+      });
+      if (!issuesRunCertificates(institution.kind?.code)) {
+        throw AppError.forbidden('تقرير الدفعات متاح لمزوّدي التدريب فقط');
+      }
+      const scopeFacultyId = await getGovernanceScope(req.user!.id);
+      const where = {
+        course: { institutionId, ...(scopeFacultyId ? { department: { facultyId: scopeFacultyId } } : {}) },
+      };
+      const [rows, total] = await Promise.all([
+        prisma.courseOffering.findMany({
+          where,
+          ...pageWindow({ page, limit, cursor }),
+          orderBy: [{ startsAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }, { id: 'asc' }],
+          select: {
+            id: true,
+            term: true,
+            capacity: true,
+            startsAt: true,
+            endsAt: true,
+            deliveryMode: true,
+            runStatus: true,
+            course: { select: { id: true, code: true, name: true } },
+            teacher: { select: { firstName: true, lastName: true } },
+            enrollments: { where: { status: 'active' }, select: { studentId: true } },
+            sessions: {
+              where: { cancelledAt: null },
+              select: { attendance: { select: { records: { select: { studentId: true, status: true } } } } },
+            },
+          },
+        }),
+        prisma.courseOffering.count({ where }),
+      ]);
+      const paged = pageResult(rows, { page, limit, cursor }, total);
+      res.json({
+        data: paged.rows.map(({ teacher, enrollments, sessions, ...run }) => {
+          const enrolled = new Set(enrollments.map((e) => e.studentId));
+          const rolls = sessions.flatMap((s) => (s.attendance ? [s.attendance] : []));
+          const marks = { PRESENT: 0, LATE: 0, ABSENT: 0, EXCUSED: 0 };
+          for (const roll of rolls) {
+            for (const r of roll.records) if (enrolled.has(r.studentId)) marks[r.status] += 1;
+          }
+          const opportunities = enrolled.size * rolls.length;
+          return {
+            ...run,
+            teacher: teacher ? `${teacher.firstName} ${teacher.lastName}` : null,
+            enrolled: enrolled.size,
+            sessions: sessions.length,
+            rollsTaken: rolls.length,
+            attendance: {
+              present: marks.PRESENT,
+              late: marks.LATE,
+              absent: marks.ABSENT,
+              excused: marks.EXCUSED,
+              unmarked: opportunities - marks.PRESENT - marks.LATE - marks.ABSENT - marks.EXCUSED,
+              ratePct: attendancePctFromSessions(
+                Object.entries(marks).map(([status, count]) => ({ status: status as keyof typeof marks, count })),
+                opportunities,
+              ),
+            },
+          };
+        }),
+        meta: paged.meta,
       });
     } catch (e) {
       next(e);
