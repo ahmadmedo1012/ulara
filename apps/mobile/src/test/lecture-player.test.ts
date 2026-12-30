@@ -16,6 +16,7 @@ import type { Book } from "@/api/types";
 import type { MaterialRow } from "@/api/student";
 import type { VttCue } from "@/features/student/components";
 import {
+  openingSeek,
   PLAYBACK_RATES,
   activeCueAt,
   clampSeek,
@@ -221,5 +222,23 @@ describe("materialMatches", () => {
   test("both filters AND together", () => {
     expect(materialMatches(row, "مقدمة في الحاسب", "PDF")).toBe(true);
     expect(materialMatches(row, "فيزياء", "PDF")).toBe(false);
+  });
+});
+
+describe("openingSeek — a cited second wins over resume", () => {
+  const watch = { completed: false, watchedSec: 120 };
+
+  it("opens at the cited second, including zero and on a finished lecture", () => {
+    expect(openingSeek("195", watch)).toEqual({ sec: 195, from: "citation" });
+    expect(openingSeek("0", watch)).toEqual({ sec: 0, from: "citation" });
+    expect(openingSeek("30", { completed: true, watchedSec: 600 })).toEqual({ sec: 30, from: "citation" });
+  });
+
+  it("falls back to resume when the value is missing or malformed", () => {
+    for (const bad of [undefined, "", "-5", "abc", "1.5", ["1", "2"]]) {
+      expect(openingSeek(bad, watch)).toEqual({ sec: 117, from: "resume" });
+    }
+    expect(openingSeek(undefined, { completed: true, watchedSec: 600 })).toBeNull();
+    expect(openingSeek(undefined, undefined)).toBeNull();
   });
 });
