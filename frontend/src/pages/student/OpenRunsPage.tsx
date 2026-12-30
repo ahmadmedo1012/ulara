@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { CalendarPlus } from 'lucide-react';
+import { MyCertificates } from '../../components/student/MyCertificates';
 import { EmptyState, ErrorState, Skeleton } from '../../components/primitives/States';
 import { PageFrame, PageHeader } from '../../components/patterns';
 import { apiErrorMessage } from '../../hooks/useResources';
@@ -126,6 +127,11 @@ export default function OpenRunsPage() {
           ))}
         </ul>
       )}
+
+      {/* Requests, runs and certificates in one place. Renders nothing without one. */}
+      <div style={{ marginBlockStart: 'var(--sp-5)' }}>
+        <MyCertificates />
+      </div>
     </PageFrame>
   );
 }

@@ -31,6 +31,7 @@ vi.mock('../../src/hooks/resources/applications', () => ({
   useCancelApplication: () => ({ mutate: mocks.cancel, isPending: false }),
 }));
 
+vi.mock('../../src/components/student/MyCertificates', () => ({ MyCertificates: () => <p>شهاداتي</p> }));
 import { CourseRunsModal } from '../../src/components/institutional/CourseRunsModal';
 import { RunApplications } from '../../src/components/institutional/RunApplications';
 import { OpenRunsNotice } from '../../src/components/student/OpenRunsNotice';
@@ -90,6 +91,7 @@ describe('learner open runs', () => {
     fireEvent.click(screen.getByRole('button', { name: 'طلب التسجيل في السلامة' }));
     fireEvent.click(screen.getByRole('button', { name: 'الانضمام إلى قائمة انتظار اللحام' }));
     expect(mocks.apply.mock.calls.map((c) => c[0])).toEqual(['r1', 'r2']);
+    expect(screen.getByText('شهاداتي')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /المحاسبة|الشبكات/ })).toBeNull();
     expect(screen.getByRole('link', { name: 'أنت مسجّل، افتح الدورة' })).toHaveAttribute('href', '/student/courses/r4');
   });
