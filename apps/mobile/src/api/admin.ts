@@ -68,7 +68,7 @@ export interface CourseRun {
   priceMillimes: number | null;
 }
 
-export type RunUpdate = Partial<Pick<CourseRun, "runStatus" | "startsAt" | "endsAt" | "deliveryMode" | "priceMillimes">>;
+export type RunUpdate = Partial<Pick<CourseRun, "runStatus" | "startsAt" | "endsAt" | "deliveryMode" | "priceMillimes" | "capacity">>;
 
 export const adminApi = {
   stats: () => get<AdminStats>("/admin/stats"),

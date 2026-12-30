@@ -10,6 +10,11 @@ export const emptyRunDraft: RunDraft = { startDate: '', endDate: '', deliveryMod
 
 const MAX_PRICE_DINARS = 1_000_000;
 
+export function capacityError(capacity: string): string | null {
+  const n = Number(capacity);
+  return Number.isInteger(n) && n >= 1 && n <= 10000 ? null : 'السعة عدد صحيح من 1 إلى 10000';
+}
+
 /** A sentence to show, or null when the draft can be sent. */
 export function runDraftError(run: RunDraft): string | null {
   if (run.startDate && run.endDate && run.endDate < run.startDate) return 'تاريخ النهاية يسبق تاريخ البداية';
@@ -36,10 +41,12 @@ export interface RunValues {
   deliveryMode: 'IN_PERSON' | 'ONLINE' | 'HYBRID' | null;
   priceMillimes: number | null;
   runStatus: RunStatusValue | null;
+  capacity?: number;
 }
 
 interface RunEditDraft extends RunDraft {
   status: RunStatusValue | '';
+  capacity: string;
 }
 
 export const RUN_STATUS_LABEL: Record<RunStatusValue, string> = {
@@ -63,6 +70,7 @@ export function runEditDraft(run: RunValues): RunEditDraft {
     deliveryMode: run.deliveryMode ?? '',
     price: run.priceMillimes === null ? '' : String(run.priceMillimes / 1000),
     status: run.runStatus ?? '',
+    capacity: run.capacity === undefined ? '' : String(run.capacity),
   };
 }
 
@@ -75,5 +83,6 @@ export function runChanges(before: RunEditDraft, after: RunEditDraft) {
     ...(after.deliveryMode !== before.deliveryMode ? { deliveryMode: full.deliveryMode ?? null } : {}),
     ...(after.price !== before.price ? { priceMillimes: full.priceMillimes ?? null } : {}),
     ...(after.status !== before.status ? { runStatus: after.status || null } : {}),
+    ...(after.capacity !== before.capacity ? { capacity: Number(after.capacity) } : {}),
   };
 }

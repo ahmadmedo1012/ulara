@@ -31763,6 +31763,7 @@ export interface components {
             visibility?: "PRIVATE" | "UNLISTED" | "PUBLIC";
             runStatus?: ("DRAFT" | "OPEN" | "CLOSED" | "CANCELLED") | null;
             priceMillimes?: number | null;
+            capacity?: number;
         };
         offeringsassignmentCreateSchema: {
             title: string;
