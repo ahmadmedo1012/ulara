@@ -189,6 +189,8 @@ Restore points taken:
   Window: Free-plan 6h per docs, plan/history NOT verified live. No manual snapshot was taken because zero-cost was not
   established. A restore needs the owner's approval.
 
+
+- Migration `0017_p19_accreditor_rows`: PITR restore point recorded 2026-12-30 18:05:06.984 UTC, before the main push, on production build `7898a064fd8e`. Window: Free-plan 6h per docs; project plan/history not verified live. No manual snapshot was taken because its cost is unverified. A restore needs the owner's approval.
 ### Migration runbook
 
 Neon facts from its [plans](https://neon.com/docs/introduction/plans) and
