@@ -28,7 +28,7 @@ export function AttendanceCertificates({ query }: { query: UseQueryResult<MyRunC
                 key={row.id}
                 last={i === rows.length - 1}
                 accessibilityLabel={`التحقّق من شهادة ${row.courseName}`}
-                onPress={() => router.push({ pathname: "/verify" as never, params: { code: row.code } })}
+                onPress={() => router.push({ pathname: "/verify", params: { code: row.code } })}
               >
                 <T variant="body" weight="bold">{row.courseName}</T>
                 <T variant="xs" color="muted">
@@ -40,7 +40,7 @@ export function AttendanceCertificates({ query }: { query: UseQueryResult<MyRunC
           </RowList>
         </>
       ) : null}
-      <Button label="تحقّق من شهادة برمز" kind="ghost" small onPress={() => router.push("/verify" as never)} />
+      <Button label="تحقّق من شهادة برمز" kind="ghost" small onPress={() => router.push("/verify")} />
     </View>
   );
 }
