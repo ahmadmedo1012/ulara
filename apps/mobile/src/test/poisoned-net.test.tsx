@@ -54,6 +54,7 @@ const POISONS: PoisonKind[] = ["null-data", "missing-fields", "empty-list", "401
 // nothing still fails the text assertion, even if a mock Redirect is present.
 const REDIRECT_DESTINATIONS: ReadonlyMap<string, Href> = new Map([
   ["student/announcements", { pathname: "/community", params: { tab: "announcements" } }],
+  ["student/open-runs", "/student/dashboard"],
 ]);
 
 /* Every route module is required at FILE scope, not inside test bodies:
