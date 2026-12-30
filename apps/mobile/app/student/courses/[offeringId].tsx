@@ -44,6 +44,7 @@ import { humanizeError } from "@/lib/errors";
 import { dayName, fromNow, latn, pct, sizeLabel } from "@/lib/format";
 import { countAr } from "@/features/student/more";
 import { CourseWell, mmss, openMaterial } from "@/features/student/components";
+import { LearnerSessionRow, upcomingFirst } from "@/features/student/run-session-row";
 import {
   isOfferingAnnouncement,
   lectureChip,
@@ -53,7 +54,7 @@ import {
 
 /* ══ shared bits ══════════════════════════════════════════════════════ */
 
-type CourseTab = "lectures" | "materials" | "announcements";
+type CourseTab = "sessions" | "lectures" | "materials" | "announcements";
 
 const COURSE_TABS: { key: CourseTab; label: string }[] = [
   { key: "lectures", label: "المحاضرات" },
@@ -67,7 +68,7 @@ const COURSE_TABS: { key: CourseTab; label: string }[] = [
  * instead of a flush full-bleed square block whose corners clashed
  * with the identity card's radius below it. */
 
-function CourseTabs({ tab, onChange }: { tab: CourseTab; onChange: (t: CourseTab) => void }) {
+function CourseTabs({ tab, onChange, sessions }: { tab: CourseTab; onChange: (t: CourseTab) => void; sessions: boolean }) {
   const p = usePalette();
   return (
     <View
@@ -82,7 +83,7 @@ function CourseTabs({ tab, onChange }: { tab: CourseTab; onChange: (t: CourseTab
         backgroundColor: p.surface,
       }}
     >
-      {COURSE_TABS.map(({ key, label }) => {
+      {(sessions ? [{ key: "sessions" as const, label: "الجلسات" }, ...COURSE_TABS] : COURSE_TABS).map(({ key, label }) => {
         const active = tab === key;
         return (
           <Pressable
@@ -346,7 +347,17 @@ export default function CourseDetailScreen() {
     enabled: !!offeringId,
   });
 
-  const [tab, setTab] = useState<CourseTab>("lectures");
+  // Dated sessions exist only for runs that schedule them; a failed or offline
+  // read still gets the tab, so it is never mistaken for "no sessions".
+  const sessions = useQuery({
+    queryKey: ["offerings", offeringId, "sessions", scope],
+    queryFn: () => learningApi.runSessions(offeringId),
+    enabled: !!offeringId,
+  });
+  const hasSessions = sessions.data ? sessions.data.length > 0 : sessions.isError || sessions.isPaused;
+
+  const [picked, setTab] = useState<CourseTab | null>(null);
+  const [now] = useState(() => Date.now());
   /** Mount-on-demand: the sheet engine loads on first OPEN, not on screen mount. */
   const [actionsMounted, setActionsMounted] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
@@ -363,6 +374,7 @@ export default function CourseDetailScreen() {
   const course = full.data?.course;
   const teacher = full.data?.teacher;
   const progress = lecturesProgress(lectures);
+  const tab: CourseTab = picked ?? (hasSessions && lectures.length === 0 ? "sessions" : "lectures");
 
   const offeringAnnouncements = useMemo(
     () =>
@@ -529,12 +541,25 @@ export default function CourseDetailScreen() {
           </T>
         </Card>
 
-        <CourseTabs tab={tab} onChange={setTab} />
+        <CourseTabs tab={tab} onChange={setTab} sessions={hasSessions} />
       </View>
 
       {/* the tab body — DataList IS the scroller (flex: 1) */}
       <View style={{ flex: 1, paddingTop: sp[12] }}>
-        {tab === "lectures" ? (
+        {tab === "sessions" ? (
+          <DataList
+            data={upcomingFirst(sessions.data ?? [], now)}
+            renderItem={({ item }) => <LearnerSessionRow session={item} now={now} />}
+            keyExtractor={(s) => s.id}
+            isError={sessions.isError && !sessions.data}
+            errorMessage={humanizeError(sessions.error)}
+            onRetry={() => sessions.refetch()}
+            refetch={() => sessions.refetch()}
+            isRefetching={sessions.isRefetching}
+            emptySlot={<OfflineState />}
+            contentPadding={{ horizontal: 20, bottom: 24 }}
+          />
+        ) : tab === "lectures" ? (
           <DataList
             data={lectures}
             renderItem={({ item, index }) => <LectureRow item={item} index={index} />}
