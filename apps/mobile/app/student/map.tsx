@@ -109,7 +109,7 @@ export default function CampusMapScreen() {
                         {f.iconEmoji && f.iconEmoji.trim().length > 0 ? f.iconEmoji : "🏛️"}
                       </T>
                       <View style={{ flex: 1, gap: 2 }}>
-                        <T variant="body" weight="medium" numberOfLines={1}>
+                        <T variant="body" weight="medium" numberOfLines={2}>
                           {f.name}
                         </T>
                         {f.departments && f.departments.length > 0 ? (

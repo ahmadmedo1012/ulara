@@ -167,7 +167,7 @@ const StudentRow = makeRow<AdminUserRow, { onSelect: (row: AdminUserRow) => void
           size={36}
         />
         <View style={{ flex: 1, gap: 2 }}>
-          <T variant="body" weight="bold" numberOfLines={1}>
+          <T variant="body" weight="bold" numberOfLines={2}>
             {item.firstName} {item.lastName}
           </T>
           <T variant="xs" color="muted" numberOfLines={1}>

@@ -446,7 +446,7 @@ export default function ExamTemplateDetail() {
             <LedgerRow key={a.id} last={i === attemptRows.length - 1} accessibilityLabel={`محاولة ${a.studentName}`}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
                 <View style={{ flex: 1 }}>
-                  <T variant="body" weight="medium" numberOfLines={1}>
+                  <T variant="body" weight="medium" numberOfLines={2}>
                     {a.studentName}
                   </T>
                   <T variant="xs" color="muted">

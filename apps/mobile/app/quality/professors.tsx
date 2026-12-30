@@ -80,7 +80,7 @@ export default function QualityProfessors() {
                         size={36}
                       />
                       <View style={{ flex: 1, gap: 2 }}>
-                        <T variant="body" weight="bold" numberOfLines={1}>
+                        <T variant="body" weight="bold" numberOfLines={2}>
                           د. {t.firstName ?? ""} {t.lastName ?? ""}
                         </T>
                         <T variant="xs" color="muted" numberOfLines={1}>

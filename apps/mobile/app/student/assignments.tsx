@@ -224,7 +224,7 @@ const AssignmentRow = makeRow<
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <T variant="body" weight="bold" numberOfLines={1}>
+          <T variant="body" weight="bold" numberOfLines={2}>
             {a.title}
           </T>
           <T variant="sm" color="muted" numberOfLines={1}>

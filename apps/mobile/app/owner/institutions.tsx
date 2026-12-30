@@ -117,7 +117,7 @@ export default function OwnerInstitutions() {
                       </View>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                         <View style={{ flex: 1, gap: 2 }}>
-                          <T variant="body" weight="bold" numberOfLines={1}>
+                          <T variant="body" weight="bold" numberOfLines={2}>
                             {inst.name}
                           </T>
                           {inst.nameEn ? (

@@ -550,7 +550,7 @@ export default function StudentDashboard() {
                     onPress={() => router.push("/student/assignments" as never)}
                   >
                     <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
-                      <T variant="body" weight="bold" style={{ flex: 1 }} numberOfLines={1}>
+                      <T variant="body" weight="bold" style={{ flex: 1 }} numberOfLines={2}>
                         {a.courseCode ? `${a.title} (${a.courseCode})` : a.title}
                       </T>
                       <Badge label={due.text} tone={due.overdue ? "rose" : "yellow"} />
@@ -575,7 +575,7 @@ export default function StudentDashboard() {
                     accessibilityLabel={`اختبار: ${e.title}`}
                     onPress={() => router.push("/student/online-exams" as never)}
                   >
-                    <T variant="body" weight="bold" numberOfLines={1}>
+                    <T variant="body" weight="bold" numberOfLines={2}>
                       {e.title}
                     </T>
                     <T variant="sm" color="muted">
@@ -592,7 +592,7 @@ export default function StudentDashboard() {
                   onPress={() => router.push("/student/live" as never)}
                 >
                   <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
-                    <T variant="body" weight="bold" style={{ flex: 1 }} numberOfLines={1}>
+                    <T variant="body" weight="bold" style={{ flex: 1 }} numberOfLines={2}>
                       {l.title}
                     </T>
                     <Badge label="LIVE" tone="yellow" mono />

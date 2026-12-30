@@ -298,7 +298,7 @@ export default function Grades() {
                 <View {...swipe.panHandlers} style={{ gap: sp[10] }}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
                     <View style={{ flex: 1 }}>
-                      <T variant="body" weight="bold" numberOfLines={1}>
+                      <T variant="body" weight="bold" numberOfLines={2}>
                         {focus?.name ?? "—"}
                       </T>
                       <T variant="xs" color="muted">
@@ -404,7 +404,7 @@ const GradesRow = makeRow<
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
         <View style={{ flex: 1 }}>
-          <T variant="body" weight={active ? "bold" : "medium"} numberOfLines={1}>
+          <T variant="body" weight={active ? "bold" : "medium"} numberOfLines={2}>
             {item.name}
           </T>
           <T variant="xs" color="muted">

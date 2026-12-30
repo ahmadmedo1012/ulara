@@ -96,7 +96,7 @@ export default function OwnerEducation() {
                     <LedgerRow key={`${c.code ?? ""}·${c.facultyName ?? ""}·${i}`} last={i === arr.length - 1}>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                         {c.code ? <MonoLabel>{c.code}</MonoLabel> : null}
-                        <T variant="body" weight="bold" numberOfLines={1} style={{ flex: 1 }}>
+                        <T variant="body" weight="bold" numberOfLines={2} style={{ flex: 1 }}>
                           {c.name ?? "—"}
                         </T>
                       </View>

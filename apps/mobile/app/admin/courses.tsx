@@ -1,4 +1,5 @@
 
+import { ActionGrid } from "@/components/ui/screen";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { humanizeError } from "@/lib/errors";
@@ -215,7 +216,7 @@ export default function AdminCourses() {
                   <View style={{ gap: 4 }}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                       <View style={{ flex: 1 }}>
-                        <T variant="body" weight="bold" numberOfLines={1}>
+                        <T variant="body" weight="bold" numberOfLines={2}>
                           {c.name}
                         </T>
                       </View>
@@ -230,7 +231,7 @@ export default function AdminCourses() {
                       {latn(c.offeringCount ?? 0)} شعبة
                     </T>
                   </View>
-                  <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap", paddingTop: 8 }}>
+                  <ActionGrid style={{ paddingTop: 8 }}>
                     {isProvider ? (
                       <Button
                         label="الدفعات"
@@ -270,7 +271,7 @@ export default function AdminCourses() {
                       icon={<Trash2 size={13} color={p.accentInk} />}
                       onPress={() => setDeleting(c)}
                     />
-                  </View>
+                  </ActionGrid>
                 </LedgerRow>
               ))}
             </RowList>

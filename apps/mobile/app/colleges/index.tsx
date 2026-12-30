@@ -89,7 +89,7 @@ export default function CollegesIndex() {
                     <T variant="h4">{typeof c.iconEmoji === "string" && c.iconEmoji ? c.iconEmoji : "🏛️"}</T>
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
-                    <T variant="body" weight="bold" numberOfLines={1}>
+                    <T variant="body" weight="bold" numberOfLines={2}>
                       {c.name}
                     </T>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6], flexWrap: "wrap" }}>

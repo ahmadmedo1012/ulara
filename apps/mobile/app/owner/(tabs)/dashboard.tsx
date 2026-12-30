@@ -185,7 +185,7 @@ export default function OwnerDashboard() {
                         {fromNow(a.createdAt)}
                       </T>
                     </View>
-                    <T variant="body" weight="medium" numberOfLines={1}>
+                    <T variant="body" weight="medium" numberOfLines={2}>
                       {a.title ?? "—"}
                     </T>
                   </LedgerRow>

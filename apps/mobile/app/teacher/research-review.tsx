@@ -141,7 +141,7 @@ export default function ResearchReview() {
             size={36}
           />
           <View style={{ flex: 1, gap: 2 }}>
-            <T variant="body" weight="medium" numberOfLines={1}>
+            <T variant="body" weight="medium" numberOfLines={2}>
               {paper.title}
             </T>
             <T variant="xs" color="muted" numberOfLines={1}>

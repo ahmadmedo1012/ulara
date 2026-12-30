@@ -145,7 +145,7 @@ export default function ResultsScreen() {
               <Card key={c.offeringId} style={{ gap: sp[8] }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
                   <View style={{ flex: 1, gap: sp[2] }}>
-                    <BidiText variant="bodyLg" weight="bold" numberOfLines={1}>
+                    <BidiText variant="bodyLg" weight="bold" numberOfLines={2}>
                       {c.courseName}
                     </BidiText>
                     <T variant="xs" color="muted">

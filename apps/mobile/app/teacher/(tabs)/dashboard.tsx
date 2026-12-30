@@ -319,7 +319,7 @@ export default function TeacherDashboard() {
                   {latn(g.count)}
                 </T>
                 <View style={{ flex: 1 }}>
-                  <T variant="body" weight="medium" numberOfLines={1}>
+                  <T variant="body" weight="medium" numberOfLines={2}>
                     {g.title}
                   </T>
                   <T variant="xs" color="muted" numberOfLines={1}>
@@ -407,7 +407,7 @@ export default function TeacherDashboard() {
                     tone={phase === "ongoing" ? "rose" : phase === "done" ? "grey" : "sky"}
                   />
                 </View>
-                <T variant="body" weight="medium" numberOfLines={1}>
+                <T variant="body" weight="medium" numberOfLines={2}>
                   {s.courseName}
                 </T>
                 <T variant="xs" color="muted" numberOfLines={1}>
@@ -543,7 +543,7 @@ export default function TeacherDashboard() {
               <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
                 <ClipboardCheck size={18} color={p.textMuted} />
                 <View style={{ flex: 1 }}>
-                  <T variant="body" weight="medium" numberOfLines={1}>
+                  <T variant="body" weight="medium" numberOfLines={2}>
                     {o.course.name}
                   </T>
                   <T variant="xs" color="muted">

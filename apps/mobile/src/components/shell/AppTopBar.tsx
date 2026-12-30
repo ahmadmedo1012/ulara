@@ -103,7 +103,8 @@ export function AppTopBar({
             </T>
           </Animated.View>
           <Animated.View style={[styles.seatFill, titleSeatStyle]} pointerEvents="none">
-            <T variant="h4" weight="bold" numberOfLines={1}>
+            {/* two lines: «لوحة إدارة المؤسسة» was cut at 320 */}
+            <T variant="body" weight="bold" numberOfLines={2}>
               {collapsedTitle}
             </T>
           </Animated.View>
@@ -208,7 +209,7 @@ export function StackHeader({
       </Pressable>
       <View style={{ flex: 1, gap: 0 }}>
         {kicker ? (
-          <T variant="xs" color="muted" numberOfLines={1}>
+          <T variant="xs" color="muted" numberOfLines={2}>
             {kicker}
           </T>
         ) : null}

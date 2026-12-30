@@ -89,7 +89,7 @@ export default function TeacherSchedule() {
                 >
                   <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
                     <View style={{ flex: 1 }}>
-                      <T variant="body" weight="medium" numberOfLines={1}>
+                      <T variant="body" weight="medium" numberOfLines={2}>
                         {it.courseName}
                       </T>
                       <T variant="xs" color="muted">

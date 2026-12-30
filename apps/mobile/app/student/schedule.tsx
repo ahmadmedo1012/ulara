@@ -386,7 +386,7 @@ const SlotRow = makeRow<DaySlot, { status: SlotStatus | null }>(({ item: s, stat
       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
         <MonoLabel>{`${s.startTime}–${s.endTime}`}</MonoLabel>
         <View style={{ flex: 1 }}>
-          <T variant="body" weight="bold" numberOfLines={1}>
+          <T variant="body" weight="bold" numberOfLines={2}>
             {`${s.courseCode} — ${s.courseName}`}
           </T>
         </View>

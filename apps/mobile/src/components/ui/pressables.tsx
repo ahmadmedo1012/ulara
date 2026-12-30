@@ -110,6 +110,8 @@ export function Button({
                 // resting size is a look, not a licence to shrink the target.
                 minHeight: Math.max(height, touchFloor),
                 paddingVertical: sp[8],
+                // small actions share grid rows at 320: give the label the room
+                paddingHorizontal: small ? sp[8] : sp[16],
                 backgroundColor: pressed ? pressedBg : kind === "plain" ? "transparent" : bg,
                 borderRadius: terminalNativeRadius.control,
                 borderCurve: "continuous",

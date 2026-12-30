@@ -32,7 +32,7 @@
  * device-UNVERIFIED from this sandbox (no emulator).
  */
 import { type ReactNode } from "react";
-import { RefreshControl, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { RefreshControl, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePalette } from "@/design/theme";
@@ -76,6 +76,8 @@ export function LargeTitleScreen({
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const reduced = useReduceMotion();
+  /* phone web parity: the eyebrow is not shown under 600 */
+  const phone = useWindowDimensions().width < 600;
 
   /* ONE scroll write; every consumer reads the shared value on the UI
    * thread. scrollEventThrottle 16 = one write per frame, not per event
@@ -126,8 +128,8 @@ export function LargeTitleScreen({
         ]}
       >
         <Animated.View style={[styles.head, titleStyle]}>
-          {kicker ? <MonoLabel>{kicker}</MonoLabel> : null}
-          <T variant="h1" weight="bold">
+          {kicker && !phone ? <MonoLabel>{kicker}</MonoLabel> : null}
+          <T variant="h2" weight="bold" accessibilityHint={phone ? kicker : undefined}>
             {title}
           </T>
         </Animated.View>
@@ -140,5 +142,5 @@ export function LargeTitleScreen({
 const styles = StyleSheet.create({
   body: { flexGrow: 1, gap: sp[16] },
   pad: { paddingHorizontal: sp[20] },
-  head: { gap: sp[6], paddingTop: sp[12], paddingBottom: sp[4] },
+  head: { gap: sp[4], paddingTop: sp[8] },
 });
