@@ -13,11 +13,14 @@ import { Icon } from '../Icon';
 import { formatRelativeAr } from '../../lib/format';
 import { normalizeArabicSearch } from '../../lib/search';
 import type { AiConversation } from '../../hooks/resources/ai';
+import { HISTORY_LIMIT, type ConversationHistory } from './useConversationHistory';
 
 /* Local (de-exported in the r351 A3 debt-pay): no importer anywhere —
  * the component is consumed as JSX via the barrel, never as a type. */
 interface AiSidebarProps {
   conversations: AiConversation[];
+  /** Older pages and server search; without it the list filters locally. */
+  history?: ConversationHistory;
   isPending: boolean;
   isError: boolean;
   refetch: () => void;
@@ -40,6 +43,7 @@ interface AiSidebarProps {
 
 export function AiSidebar({
   conversations,
+  history,
   isPending,
   isError,
   refetch,
@@ -56,15 +60,19 @@ export function AiSidebar({
   onDelete,
   onSuggestion,
 }: AiSidebarProps) {
-  /* r425 FS2 — conversation search: the list filters by title as the
-   * student types (Arabic substring, case inherent). Local state —
-   * no fetch; the column already holds every conversation. */
-  const [query, setQuery] = useState('');
-  const visibleConversations = useMemo(() => {
-    const q = normalizeArabicSearch(query.trim());
+  /* r425 FS2 — conversation search. Loaded titles filter as the student
+   * types; `history` adds the server's answer and the older pages. */
+  const [localQuery, setLocalQuery] = useState('');
+  const localRows = useMemo(() => {
+    const q = normalizeArabicSearch(localQuery.trim());
     if (!q) return conversations;
     return conversations.filter((c) => normalizeArabicSearch(c.title ?? 'محادثة').includes(q));
-  }, [conversations, query]);
+  }, [conversations, localQuery]);
+  const query = history ? history.query : localQuery;
+  const setQuery = history ? history.setQuery : setLocalQuery;
+  const visibleConversations = history ? history.rows : localRows;
+  const total = history ? history.total : conversations.length;
+  const searching = query.trim() !== '';
   return (
     /* R359 final: a plain div, not <aside> — the column lives INSIDE the
      * route's <main>, and axe's landmark-complementary-is-top-level rule
@@ -79,7 +87,7 @@ export function AiSidebar({
           جديدة
         </button>
       </div>
-      {conversations.length > 0 && (
+      {total > 0 && (
         <div className="ai-conv-search">
           <Icon icon={Search} size={16} aria-hidden />
           <input
@@ -92,9 +100,8 @@ export function AiSidebar({
           />
         </div>
       )}
-      {conversations.length >= 50 && (
-        /* GET /ai/conversations is capped at 50: say what search covers. */
-        <p className="ai-empty-note">تظهر أحدث 50 محادثة فقط، والبحث ضمنها.</p>
+      {searching && history?.searched && (
+        <p className="ai-empty-note" role="status">البحث ضمن أحدث {HISTORY_LIMIT} محادثة.</p>
       )}
       <Card className="ai-conv-card">
         {isPending ? (
@@ -120,12 +127,16 @@ export function AiSidebar({
               </button>
             }
           />
-        ) : conversations.length === 0 ? (
+        ) : total === 0 ? (
           /* The family's reserved-but-empty region (the §B2 hatched
            * cell) — r351 AI-3: the SHORT copy (one label, one note). */
           <EmptyCell label="لا محادثات بعد" note="ابدأ بسؤال وستظهر هنا." />
         ) : visibleConversations.length === 0 ? (
-          <EmptyCell label="لا نتائج مطابقة" note="جرّب كلمة أخرى أو امسح البحث." />
+          history?.pending === 'search' ? (
+            <p className="ai-empty-note" role="status">جارٍ البحث…</p>
+          ) : (
+            <EmptyCell label="لا نتائج مطابقة" note="جرّب كلمة أخرى أو امسح البحث." />
+          )
         ) : (
           <div className="flex-col">
             {deleteError && (
@@ -195,6 +206,33 @@ export function AiSidebar({
           </div>
         )}
       </Card>
+
+      {history?.failed ? (
+        <div role="alert">
+          <AlertRow
+            color="red"
+            icon={AlertCircle}
+            title={history.failed === 'search' ? 'تعذَّر البحث في المحادثات الأقدم' : 'تعذَّر تحميل المحادثات الأقدم'}
+            actions={
+              <button type="button" className="btn ghost sm ai-history-more" onClick={history.retry}>
+                <Icon icon={RefreshCw} size={16} />
+                إعادة المحاولة
+              </button>
+            }
+          />
+        </div>
+      ) : history?.hasMore ? (
+        <button
+          type="button"
+          className="btn ghost sm ai-history-more"
+          onClick={history.loadMore}
+          disabled={history.pending !== null}
+        >
+          {history.pending ? 'جارٍ التحميل…' : searching ? 'نتائج أقدم' : 'محادثات أقدم'}
+        </button>
+      ) : !searching && total >= HISTORY_LIMIT ? (
+        <p className="ai-empty-note">تظهر هنا أحدث {HISTORY_LIMIT} محادثة فقط.</p>
+      ) : null}
 
       {showSuggestions && (
         <>

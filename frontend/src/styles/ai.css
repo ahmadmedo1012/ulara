@@ -785,3 +785,6 @@ a.ai-cite-chip:focus-visible {
     text-overflow: ellipsis;
   }
 }
+
+/* Older pages and older results, under the list. */
+.ai-side .ai-history-more { min-block-size: 44px; flex-shrink: 0; }

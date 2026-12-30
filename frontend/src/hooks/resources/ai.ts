@@ -105,6 +105,23 @@ export function useAiConversations() {
 }
 
 /**
+ * One page of the history walk (`cursor` = last id held, '' = start),
+ * optionally searched by title. `meta` only comes from a server that
+ * pages; without it `paged` is false and there is nothing further.
+ */
+export async function fetchAiConversationPage(
+  params: { q?: string; cursor: string },
+  signal?: AbortSignal,
+): Promise<{ rows: AiConversation[]; nextCursor: string | null; paged: boolean }> {
+  const res = await api.get<{ data: AiConversation[]; meta?: { nextCursor: string | null } }>(
+    '/ai/conversations',
+    { params, signal },
+  );
+  const { data, meta } = res.data;
+  return { rows: data, nextCursor: meta?.nextCursor ?? null, paged: meta !== undefined };
+}
+
+/**
  * Fetch one conversation's transcript (chronological, newest-200
  * window the server enforces). Deliberately an imperative helper,
  * NOT a query: the transcript it feeds is session state (optimistic

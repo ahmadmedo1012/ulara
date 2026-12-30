@@ -39,6 +39,7 @@ import {
   AiGaps,
   AiGapsSkeleton,
 } from '../../components/ai';
+import { useConversationHistory } from '../../components/ai/useConversationHistory';
 import {
   LOCAL_GREETING_STUDENT,
   LOCAL_GREETING_OTHER,
@@ -85,6 +86,7 @@ function AiAssistantSession() {
   const gaps = useGaps();
   const conversations = useAiConversations();
   const delConversation = useDeleteAiConversation();
+  const history = useConversationHistory(conversations.data ?? []);
   /* Which engine answers — drives the badge, the one-line description
    * and the greeting. Any non-local, non-null label is a REAL external
    * LLM; the label itself stays honest (gemini/openrouter/openai/…). */
@@ -447,6 +449,7 @@ function AiAssistantSession() {
   const deleteConversation = async (id: string) => {
     try {
       await delConversation.mutateAsync(id);
+      history.remove(id);
       setConfirmDeleteId(null);
       if (id === conversationId) {
         setConversationId(undefined);
@@ -486,6 +489,7 @@ function AiAssistantSession() {
   const sidebar = (
     <AiSidebar
           conversations={convList}
+          history={history}
           isPending={conversations.isPending}
           isError={conversations.isError}
           refetch={() => void conversations.refetch()}
