@@ -775,5 +775,14 @@ describe('POST /api/v1/ai/chat — nothing retrieved', () => {
       expect(await system('متى تأسست الدولة العثمانية', query)).toContain('ليست من مواد المقرر');
       expect(await system('اشرح الذاكرة الافتراضية', query)).not.toContain('لم يُعثر على مقطع');
     }
+    // A search that failed says nothing about what the course holds.
+    await prisma.$executeRawUnsafe('ALTER TABLE "AiKnowledgeChunk" RENAME TO "AiKnowledgeChunk_away"');
+    try {
+      for (const query of ['', '?stream=1']) {
+        expect(await system('اشرح الذاكرة الافتراضية', query)).not.toContain('لم يُعثر على مقطع');
+      }
+    } finally {
+      await prisma.$executeRawUnsafe('ALTER TABLE "AiKnowledgeChunk_away" RENAME TO "AiKnowledgeChunk"');
+    }
   });
 });

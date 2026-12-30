@@ -465,7 +465,7 @@ async function composeReplyWithProvider(
   const persona = isMasteryAwareRole(role)
     ? buildStudentSystemPrompt(context.masteryLines, context.courseLines)
     : buildGenericSystemPrompt(context.teachingLines);
-  const system = `${persona}\n\n${ragBlock || RAG_UNGROUNDED_NOTE}`;
+  const system = ragBlock !== '' ? `${persona}\n\n${ragBlock}` : persona;
   const completion = await callProviderWithRetry(
     aiProvider!,
     buildChatMessages(system, history, message),
@@ -826,7 +826,7 @@ async function handleChatStream(args: ChatStreamArgs): Promise<void> {
       const persona = isMasteryAwareRole(req.user!.role)
         ? buildStudentSystemPrompt(context.masteryLines, context.courseLines)
         : buildGenericSystemPrompt(context.teachingLines);
-      const system = `${persona}\n\n${rag.block || RAG_UNGROUNDED_NOTE}`;
+      const system = rag.block !== '' ? `${persona}\n\n${rag.block}` : persona;
       try {
         const completion = await streamProviderWithChain(
           aiProvider,
@@ -1049,7 +1049,11 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
      * ungrounded behaviour (the honest local-mode rule applies: the
      * reply simply carries no citations). */
     const retrieve = (): Promise<RagResult> => searchKnowledge(prisma, chatInstitutionId, retrievalQuery(message, history), { userId, role: req.user!.role })
-      .then((hits) => buildRagContextBlock(hits))
+      .then((hits) => {
+        const found = buildRagContextBlock(hits);
+        // Only a search that ran may say the course has nothing on this.
+        return found.block === '' ? { ...found, block: RAG_UNGROUNDED_NOTE } : found;
+      })
       .catch((err) => {
         logger.warn({ err }, 'ai knowledge retrieval failed (non-blocking)');
         return { block: '', citations: [] as KnowledgeCitation[] };
