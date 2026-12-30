@@ -6,6 +6,7 @@ import BookOpen from "lucide-react-native/icons/book-open";
 import FileText from "lucide-react-native/icons/file-text";
 import Inbox from "lucide-react-native/icons/inbox";
 import Landmark from "lucide-react-native/icons/landmark";
+import FileCheck from "lucide-react-native/icons/file-check";
 import ShieldCheck from "lucide-react-native/icons/shield-check";
 import { LargeTitleScreen } from "@/components/shell/LargeTitleScreen";
 import { SectionBar } from "@/components/ui";
@@ -19,6 +20,7 @@ import { haptics } from "@/haptics";
 import { adminApi } from "@/api/admin";
 import { useSession, ROLE_LABELS } from "@/auth/session";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { usePalette } from "@/design/theme";
 import { humanizeError } from "@/lib/errors";
 import { latn, fromNow } from "@/lib/format";
@@ -67,6 +69,8 @@ export default function AdminDashboard() {
   });
 
   const s = stats.data;
+  // A provider has trainees, trainers and runs; no faculties and no research register.
+  const provider = useIsTrainingProvider();
 
   return (
     /* r351 N2 — the collapsing large title (the explainer subtitle is cut;
@@ -101,18 +105,19 @@ export default function AdminDashboard() {
           </Animated.View>
         ) : s ? (
           <Animated.View entering={entering(1)} style={{ gap: 8 }}>
-            <MetricHero label="الطلاب المسجَّلون" value={s.totalStudents ?? null} />
+            <MetricHero label={provider ? "المتدرّبون" : "الطلاب المسجَّلون"} value={s.totalStudents ?? null} />
             <View style={{ flexDirection: "row", gap: 8 }}>
-              <MetricTile label="الأساتذة" value={s.totalTeachers ?? null} />
-              <MetricTile label="المقرّرات" value={s.totalCourses ?? null} />
+              <MetricTile label={provider ? "المدرّبون" : "الأساتذة"} value={s.totalTeachers ?? null} />
+              <MetricTile label={provider ? "الدورات" : "المقرّرات"} value={s.totalCourses ?? null} />
             </View>
             <View style={{ flexDirection: "row", gap: 8 }}>
-              <MetricTile label="الشُّعب" value={s.totalOfferings ?? null} />
-              <MetricTile label="الكلّيات والأقسام" value={s.totalFaculties == null && s.totalDepartments == null ? null : (s.totalFaculties ?? 0) + (s.totalDepartments ?? 0)} />
+              <MetricTile label={provider ? "الدفعات" : "الشُّعب"} value={s.totalOfferings ?? null} />
+              {provider ? null : (<MetricTile label="الكلّيات والأقسام" value={s.totalFaculties == null && s.totalDepartments == null ? null : (s.totalFaculties ?? 0) + (s.totalDepartments ?? 0)} />)}
             </View>
           </Animated.View>
         ) : null}
 
+        {provider ? null : (
         <Animated.View entering={entering(2)}>
           <SectionBar
             index={1}
@@ -160,9 +165,10 @@ export default function AdminDashboard() {
             </View>
           ) : null}
         </Animated.View>
+        )}
 
         <Animated.View entering={entering(3)}>
-          <SectionBar index={2} title="صفحات إدارة المؤسسة" />
+          <SectionBar index={provider ? 1 : 2} title="صفحات إدارة المؤسسة" />
           <View style={{ gap: 8 }}>
             {/* r342 t13 — the «المزامنة مع البيانات الرسمية» quick-action row
                 (GET /admin/sync console) left with the zu-sync retirement:
@@ -174,9 +180,14 @@ export default function AdminDashboard() {
                    ADMIN_NAV parity: the first item after the dashboard).
                    The 13 statutory sections live under /institution. */
                 [Landmark, "مساحة العمل المؤسسية", "الهيكل والكوادر والمجالس والبرامج والجودة", "/institution"],
-                [BookOpen, "إدارة المقرّرات", "المقرّرات والشُّعب مع البحث والإضافة", "/admin/courses"],
+                ...(provider
+                  ? ([
+                      [BookOpen, "الدورات والدفعات", "الدورات ودفعاتها وجلساتها وشهاداتها", "/admin/courses"],
+                      [FileCheck, "التراخيص", "تراخيص الجهة وتحقّق ULARA منها", "/institution/licenses"],
+                    ] as const)
+                  : ([[BookOpen, "إدارة المقرّرات", "المقرّرات والشُّعب مع البحث والإضافة", "/admin/courses"]] as const)),
                 [ShieldCheck, "التحوّل الرقميّ", "مؤشّرات تبنّي المنصّة الرقميّة", "/admin/digital"],
-                [Inbox, "دعوات التسجيل", "أكواد الانضمام للطلاب والأساتذة", "/admin/invites"],
+                [Inbox, "دعوات التسجيل", provider ? "أكواد الانضمام للمتدرّبين والمدرّبين" : "أكواد الانضمام للطلاب والأساتذة", "/admin/invites"],
                 [FileText, "صندوق التغذية الراجعة", "تقارير المستخدمين وسياقها الكامل", "/admin/feedback"],
               ] as const
             ).map(([Icon, title, sub, href], i, arr) => (

@@ -66,6 +66,9 @@ export const INST_SECTIONS: InstSection[] = [
   },
 ];
 
+/** Training centres and private providers: trainees, trainers and dated runs. */
+export const PROVIDER_KIND_CODES: readonly string[] = ["VOCATIONAL_TRAINING_CENTER", "PRIVATE_TRAINING_PROVIDER"];
+
 /** Sections the caller sees: kind-relevant rows only — capabilities
  *  gate the WRITE controls inside, not the read surface. */
 export function visibleSections(kindCode: string | null | undefined): InstSection[] {
