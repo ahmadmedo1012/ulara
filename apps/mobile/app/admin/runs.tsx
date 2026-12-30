@@ -1,7 +1,7 @@
 /**
  * A provider course's dated runs, their sessions and each session's roll call,
- * with scheduling, cancelling, run editing and adding trainees or trainers
- * (web CourseRunsModal + RunSessions). Certificates are still web-only.
+ * with scheduling, cancelling, run editing, adding trainees or trainers, and
+ * completion certificates (web CourseRunsModal).
  */
 import { useCallback, useEffect, useState } from "react";
 import { BackHandler, View } from "react-native";
@@ -22,6 +22,7 @@ import { SkeletonList, EmptyState, ErrorState } from "@/components/ui/states";
 import { RunSessionList, SessionRoll } from "@/features/teacher/run-sessions";
 import { SessionForm } from "@/features/governance/session-form";
 import { AddPerson } from "@/features/governance/add-person";
+import { RunCompletion } from "@/features/governance/run-completion";
 import { RUN_STATUS_LABEL, RunEditor } from "@/features/governance/run-editor";
 import { ConfirmSheet } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
@@ -35,7 +36,9 @@ export default function CourseRuns() {
   const [editing, setEditing] = useState<CourseRun | null>(null);
   // `run: null` adds a trainer; a run adds a trainee to it.
   const [adding, setAdding] = useState<{ run: CourseRun | null } | null>(null);
+  const [completing, setCompleting] = useState<CourseRun | null>(null);
   const toList = useCallback(() => {
+    setCompleting(null);
     setRun(null);
     setEditing(null);
     setAdding(null);
@@ -44,13 +47,13 @@ export default function CourseRuns() {
   // Back from a run's sessions returns to the runs, not out of the screen.
   // The roll call registers its own listener later, so it is asked first.
   useEffect(() => {
-    if (!run && !editing && !adding) return;
+    if (!run && !editing && !adding && !completing) return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       toList();
       return true;
     });
     return () => sub.remove();
-  }, [run, editing, adding, toList]);
+  }, [run, editing, adding, completing, toList]);
   const runs = useQuery({
     queryKey: ["admin", "courses", "runs", courseId, scope],
     queryFn: () => adminApi.courseRuns(courseId),
@@ -83,10 +86,11 @@ export default function CourseRuns() {
           run ? `جلسات دفعة ${run.term}`
           : editing ? `تعديل دفعة ${editing.term}`
           : adding ? (adding.run ? `متدرّب جديد في ${adding.run.term}` : "مدرّب جديد")
+          : completing ? `شهادات دفعة ${completing.term}`
           : "الدفعات"
         }
         kicker={name}
-        onBack={run || editing || adding ? toList : undefined}
+        onBack={run || editing || adding || completing ? toList : undefined}
       />
       <View style={{ gap: sp[12], paddingTop: sp[16] }}>
         {editing ? (
@@ -103,6 +107,11 @@ export default function CourseRuns() {
           <>
             <Button label="رجوع إلى الدفعات" kind="ghost" small onPress={toList} />
             <AddPerson run={adding.run} onAdded={() => void runs.refetch()} />
+          </>
+        ) : completing ? (
+          <>
+            <Button label="رجوع إلى الدفعات" kind="ghost" small onPress={toList} />
+            <RunCompletion key={completing.id} run={completing} />
           </>
         ) : run ? (
           <>
@@ -137,11 +146,12 @@ export default function CourseRuns() {
                 <Button label="الجلسات" kind="ghost" small accessibilityLabel={`جلسات دفعة ${r.term}`} onPress={() => setRun(r)} />
                 <Button label="تعديل" kind="ghost" small accessibilityLabel={`تعديل دفعة ${r.term}`} onPress={() => setEditing(r)} />
                 <Button label="متدرّب +" kind="ghost" small accessibilityLabel={`إضافة متدرّب إلى دفعة ${r.term}`} onPress={() => setAdding({ run: r })} />
+                <Button label="الشهادات" kind="ghost" small accessibilityLabel={`شهادات دفعة ${r.term}`} onPress={() => setCompleting(r)} />
               </LedgerRow>
             ))}
           </RowList>
         )}
-        {!run && !editing && !adding ? (
+        {!run && !editing && !adding && !completing ? (
           <Button label="مدرّب جديد" kind="ghost" small onPress={() => setAdding({ run: null })} />
         ) : null}
       </View>

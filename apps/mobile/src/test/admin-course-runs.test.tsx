@@ -198,3 +198,41 @@ it("adds a trainee, offers a password link for a new account, and adds a trainer
     client.clear();
   }
 });
+
+it("sets the completion rule, issues to the eligible and revokes with a reason", async () => {
+  jest.spyOn(adminApi, "courseRuns").mockResolvedValue([
+    { id: "off1", term: "دورة مارس", capacity: 20, enrolled: 2, teacher: null, runStatus: "OPEN", startsAt: null, endsAt: null, deliveryMode: null, priceMillimes: null },
+  ]);
+  jest.spyOn(adminApi, "runCompletion").mockResolvedValue({
+    minAttendancePct: 75, sessionCount: 4, blocker: null, licence: "VERIFIED",
+    students: [
+      { studentId: "s1", name: "آمنة", attendancePct: 100, eligible: true, certificate: null },
+      { studentId: "s2", name: "سالم", attendancePct: 90, eligible: true, certificate: { id: "cert1", studentId: "s2", code: "ABCD1234", issuedAt: "2026-12-01T00:00:00.000Z" } },
+    ],
+  });
+  const rule = jest.spyOn(adminApi, "setCompletionRule").mockResolvedValue({});
+  const issue = jest.spyOn(adminApi, "issueCertificates").mockResolvedValue({});
+  const revoke = jest.spyOn(adminApi, "revokeCertificate").mockResolvedValue({});
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const ui = await render(
+    <QueryClientProvider client={client}><SafeAreaProvider><CourseRuns /></SafeAreaProvider></QueryClientProvider>,
+  );
+  try {
+    await fireEvent.press(await ui.findByRole("button", { name: "شهادات دفعة دورة مارس" }));
+    await ui.findByText("الشهادة ABCD-1234");
+    // A live certificate fixes the rule.
+    expect(ui.queryByRole("button", { name: "حفظ الشرط" })).toBeNull();
+    await fireEvent.press(ui.getByRole("button", { name: "إصدار الشهادات للمستوفين (1)" }));
+    await waitFor(() => expect(issue).toHaveBeenCalledWith("off1", ["s1"]));
+    await fireEvent.press(ui.getByRole("button", { name: "إلغاء شهادة سالم" }));
+    const confirm = () => ui.getByRole("button", { name: "تأكيد إلغاء الشهادة" });
+    expect(confirm().props.accessibilityState?.disabled).toBe(true);
+    await fireEvent.changeText(ui.getByLabelText("سبب الإلغاء"), " خطأ في الاسم ");
+    await fireEvent.press(confirm());
+    await waitFor(() => expect(revoke).toHaveBeenCalledWith("off1", "cert1", "خطأ في الاسم"));
+    expect(rule).not.toHaveBeenCalled();
+  } finally {
+    await ui.unmount();
+    client.clear();
+  }
+});
