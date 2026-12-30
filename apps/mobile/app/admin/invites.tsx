@@ -13,6 +13,7 @@ import { RowList, LedgerRow, StatLine } from "@/components/ui/data";
 import { Field, Segmented, SelectField } from "@/components/ui/fields";
 import { SkeletonList, EmptyState, ErrorState } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
+import { useSheetMark } from "@/hooks/useSheetMark";
 import { adminApi } from "@/api/admin";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette } from "@/design/theme";
@@ -68,6 +69,7 @@ const [maxUses, setMaxUses] = useState("1");
   });
 
 
+  const inviteForm = useSheetMark(createOpen, [role, scopeKind, scopeId, days, maxUses]);
   const create = useMutation({
     mutationFn: () =>
       adminApi.createInvite({
@@ -78,9 +80,11 @@ const [maxUses, setMaxUses] = useState("1");
         expiresInDays: Number(days) || 7,
         maxUses: Number(maxUses) || 1,
       }),
-    onSuccess: () => {
+    onMutate: () => inviteForm(),
+    onSuccess: (_data, _vars, mine) => {
       qc.invalidateQueries({ queryKey: ["admin", "invites"] });
       toast.success("أُنشئت الدعوة.", "دعوة جديدة");
+      if (!mine?.()) return; // a later sheet is not this reply's to clear
       setCreateOpen(false);
       setScopeKind("none");
       setScopeId(null);
@@ -92,10 +96,10 @@ const [maxUses, setMaxUses] = useState("1");
 
   const remove = useMutation({
     mutationFn: (id: string) => adminApi.deleteInvite(id),
-    onSuccess: () => {
+    onSuccess: (_data, id) => {
       qc.invalidateQueries({ queryKey: ["admin", "invites"] });
       toast.success("حُذف كود الدعوة.", "تمّ الحذف");
-      setDeleting(null);
+      setDeleting((shown) => (shown?.id === id ? null : shown));
     },
     onError: (e) => toast.error(humanizeError(e), "تعذّر حذف الدعوة"),
   });

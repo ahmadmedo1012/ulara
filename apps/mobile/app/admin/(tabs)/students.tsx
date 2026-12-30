@@ -212,22 +212,24 @@ function EnrollmentManager({
 
   const enroll = useMutation({
     mutationFn: () => adminApi.enroll({ studentId: student.id, offeringId: picked! }),
-    onSuccess: () => {
+    onMutate: () => picked,
+    onSuccess: (_data, _vars, sent) => {
       invalidate(student.id);
       onChanged();
       toast.success("تمّ التسجيل في المقرّر");
-      setPicked(null);
+      // Keep a course chosen since this one was sent.
+      setPicked((shown) => (shown === sent ? null : shown));
     },
     onError: (e) => toast.error(humanizeError(e), "تعذَّر التسجيل"),
   });
 
   const unenroll = useMutation({
     mutationFn: (enrollmentId: string) => adminApi.unenroll(enrollmentId),
-    onSuccess: () => {
+    onSuccess: (_data, enrollmentId) => {
       invalidate(student.id);
       onChanged();
       toast.success("تمّ إلغاء التسجيل");
-      setConfirming(null);
+      setConfirming((shown) => (shown?.id === enrollmentId ? null : shown));
     },
     onError: (e) => toast.error(humanizeError(e), "تعذَّر إلغاء التسجيل"),
   });
