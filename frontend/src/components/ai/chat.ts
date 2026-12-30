@@ -101,15 +101,15 @@ export function apiErrorCode(error: unknown): string | null {
   return typeof code === 'string' && code.length > 0 && code.length < 64 ? code : null;
 }
 
-/* Stored knowledge chunks cite lectures as `/student/lectures?lecture=ID&t=SEC`,
- * which is not a web route. The player is `/student/lectures/ID?t=SEC`,
- * reachable by students only. */
-const LECTURE_CITATION = /^\/student\/lectures\?lecture=([\w-]+)&t=(\d+)$/;
+/* The player is `/student/lectures/ID?t=SEC`, reachable by students only.
+ * Older stored citations use `/student/lectures?lecture=ID&t=SEC`, which is
+ * not a web route. */
+const LECTURE_CITATION = /^\/student\/lectures(?:\?lecture=([\w-]+)&|\/([\w-]+)\?)t=(\d+)$/;
 
 export function citationHref(url: string | null, role: string | undefined): string | null {
   if (!url) return null;
   const lecture = LECTURE_CITATION.exec(url);
   if (!lecture) return url;
   if (role !== undefined && role !== 'STUDENT') return null;
-  return `/student/lectures/${lecture[1]}?t=${lecture[2]}`;
+  return `/student/lectures/${lecture[1] ?? lecture[2]}?t=${lecture[3]}`;
 }

@@ -150,6 +150,8 @@ describe('cited moments', () => {
   it('maps the stored citation URL onto the player route, for students only', () => {
     expect(citationHref('/student/lectures?lecture=lec1&t=860', 'STUDENT')).toBe('/student/lectures/lec1?t=860');
     expect(citationHref('/student/lectures?lecture=lec1&t=860', 'TEACHER')).toBeNull();
+    expect(citationHref('/student/lectures/lec1?t=860', 'STUDENT')).toBe('/student/lectures/lec1?t=860');
+    expect(citationHref('/student/lectures/lec1?t=860', 'TEACHER')).toBeNull();
     expect(citationHref('https://example.invalid/a', 'TEACHER')).toBe('https://example.invalid/a');
   });
 
