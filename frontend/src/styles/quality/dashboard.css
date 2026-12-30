@@ -20,3 +20,8 @@
 }
 
 .qlt-dashboard .pf-page-header .page-glyph::before { content: none; }
+
+/* P20 — the read-only badge keeps its own width in the phone action grid. */
+@media (width < 600px) {
+  .pf-page-actions > .badge { inline-size: auto; justify-self: start; align-self: center; }
+}

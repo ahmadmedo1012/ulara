@@ -137,3 +137,10 @@
   background: var(--terminal-control-border);
   box-shadow: none;
 }
+
+/* P20 — on phones the ring stays beside the title instead of taking a row. */
+@media (width < 600px) {
+  .pf-page-header .pf-page-header-main:has(.td-hero-ring) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .pf-page-header .pf-page-header-main:has(.td-hero-ring) > .pf-page-actions { grid-column: auto; inline-size: auto; display: flex; }
+  .pf-page-header .pf-page-actions > .td-hero-ring { inline-size: auto; }
+}
