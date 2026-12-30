@@ -181,6 +181,16 @@ export function filterCues(cues: readonly VttCue[], query: string): readonly Vtt
  * mount the engine) while on device the sheet behaves normally, close
  * animation included (armed stays true after the first open).
  */
+/** Where playback opens: a cited second wins over the saved resume point. */
+export function openingSeek(
+  cited: string | string[] | undefined,
+  watch: { completed?: boolean | null; watchedSec: number } | undefined,
+): { sec: number; from: "citation" | "resume" } | null {
+  if (typeof cited === "string" && /^\d+$/.test(cited)) return { sec: Number(cited), from: "citation" };
+  if (watch && !watch.completed && watch.watchedSec > 5) return { sec: Math.max(0, watch.watchedSec - 3), from: "resume" };
+  return null;
+}
+
 function useArmOnOpen(open: boolean): boolean {
   const [armed, setArmed] = useState(false);
   useEffect(() => {
@@ -190,7 +200,7 @@ function useArmOnOpen(open: boolean): boolean {
 }
 
 export default function LecturePlayerScreen() {
-  const params = useLocalSearchParams<{ lectureId?: string | string[] }>();
+  const params = useLocalSearchParams<{ lectureId?: string | string[]; t?: string | string[] }>();
   const rawId = params.lectureId;
   const lectureId = typeof rawId === "string" ? rawId : Array.isArray(rawId) ? rawId[0] : undefined;
   const scope = useInstitutionScope();
@@ -233,7 +243,7 @@ export default function LecturePlayerScreen() {
       </ScrollFrame>
     );
   }
-  return <LectureBody key={lectureId} lecture={lecture.data} scope={scope} />;
+  return <LectureBody key={lectureId} lecture={lecture.data} scope={scope} citedSec={params.t} />;
 }
 
 /** Minimal frame for the shell states (no video yet). */
@@ -254,7 +264,7 @@ function seekPlayer(player: VideoPlayer, sec: number) {
   player.currentTime = Math.max(0, sec);
 }
 
-function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | null }) {
+function LectureBody({ lecture, scope, citedSec }: { lecture: Lecture; scope: string | null; citedSec?: string | string[] }) {
   const qc = useQueryClient();
   const p = usePalette();
   const tones = useStatusTones();
@@ -366,12 +376,11 @@ function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | nul
       setMediaDuration(dur);
       if (pl.status === "readyToPlay" && !resumeSeekedRef.current) {
         resumeSeekedRef.current = true;
-        const we = lecture.watchEvents?.[0];
-        if (we && !we.completed && we.watchedSec > 5) {
-          const target = Math.max(0, we.watchedSec - 3);
-          const dur2 = player.duration;
-          seekPlayer(player, clampSeek(target, dur2));
-          toast.info("استأنفنا من حيث توقفت", "استئناف المشاهدة");
+        const opening = openingSeek(citedSec, lecture.watchEvents?.[0]);
+        if (opening) {
+          seekPlayer(player, clampSeek(opening.sec, player.duration));
+          if (opening.from === "resume") toast.info("استأنفنا من حيث توقفت", "استئناف المشاهدة");
+          else toast.info("انتقلنا إلى موضع المصدر", "من المساعد الأكاديمي");
         }
       }
     });
@@ -384,7 +393,7 @@ function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | nul
       statusSub.remove();
       endSub.remove();
     };
-  }, [player, lecture.id, lecture.watchEvents, report, lecture.videoUrl]);
+  }, [player, lecture.id, lecture.watchEvents, report, lecture.videoUrl, citedSec]);
 
   /* The 10s reporting ticker (while playing — web cadence). */
   useEffect(() => {
