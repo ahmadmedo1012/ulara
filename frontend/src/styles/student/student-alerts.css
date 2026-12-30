@@ -109,7 +109,7 @@
     gap: var(--sp-2);
     padding: var(--sp-3) var(--sp-4);
     border: 1px solid var(--rule);
-    border-radius: var(--r-lg);
+    border-radius: var(--r-control);
     background: var(--surface);
     color: var(--text);
     font: inherit;

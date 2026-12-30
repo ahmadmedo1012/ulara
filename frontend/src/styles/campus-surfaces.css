@@ -385,4 +385,4 @@
    public sheet's seats speak the landing's square bar). */
 .cs-seat .progress-track,
 .cs-seat .progress-fill { border-radius: 0; }
-.cs-seat .pill { border-radius: 0; }
+.cs-seat .pill { border-radius: var(--r-control); }

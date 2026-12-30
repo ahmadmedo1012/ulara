@@ -144,7 +144,7 @@
      circular at a square box size, this just keeps the box square. */
   .btn.icon-btn,
   .icon-btn {
-    border-radius: var(--r-full);
+    border-radius: var(--r-control);
     aspect-ratio: 1;
     padding-inline: 0;
   }
@@ -323,8 +323,8 @@
     .dialog-card {
       border-end-start-radius: 0;
       border-end-end-radius: 0;
-      border-start-start-radius: var(--r-2xl);
-      border-start-end-radius: var(--r-2xl);
+      border-start-start-radius: var(--r-sheet);
+      border-start-end-radius: var(--r-sheet);
     }
   }
 

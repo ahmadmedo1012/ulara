@@ -320,7 +320,7 @@
   padding: var(--sp-5) var(--sp-5) var(--sp-4);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 0;
+  border-radius: var(--r-card);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
   overflow: hidden;
 }
@@ -407,7 +407,7 @@
   /* The clear button needs 44px. The empty field reserves more room
      for both keys, including their padding, gap and inset. */
   padding-inline: calc(var(--sp-4) * 2 + 8px) calc(var(--sp-4) + 48px);
-  border-radius: 0;
+  border-radius: var(--r-control);
   border: 1px solid var(--rule);
   background: var(--surface);
   color: var(--text);

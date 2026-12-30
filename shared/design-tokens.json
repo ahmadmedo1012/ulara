@@ -411,12 +411,15 @@
     }
   },
   "radius": {
-    "$doc": "Terminal control 8, media 12, expandable 20, card 24; use full only for circular marks.",
+    "$doc": "One scale: control 8 (buttons, inputs, chips, nav), card 16 (cards, panels, media), sheet 24 (dialogs, drawers, bottom sheets). full only for circular marks and tracks. Older rungs alias these; new work uses control/card/sheet.",
+    "control": 8,
+    "card": 16,
+    "sheet": 24,
     "xs": 4,
     "sm": 8,
-    "md": 12,
-    "lg": 24,
-    "xl": 24,
+    "md": 16,
+    "lg": 16,
+    "xl": 16,
     "2xl": 24,
     "3xl": 24,
     "full": 9999

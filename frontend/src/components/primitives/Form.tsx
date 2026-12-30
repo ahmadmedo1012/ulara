@@ -214,6 +214,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
           <span className="visually-hidden">
             {leadingIcon}
             {children}
+            {iconRight != null && <span aria-hidden="true">{iconRight}</span>}
           </span>
         </>
       ) : (
