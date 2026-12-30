@@ -62,7 +62,13 @@ export interface CourseRun {
   enrolled: number;
   teacher: string | null;
   runStatus: "DRAFT" | "OPEN" | "CLOSED" | "CANCELLED" | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  deliveryMode: "IN_PERSON" | "ONLINE" | "HYBRID" | null;
+  priceMillimes: number | null;
 }
+
+export type RunUpdate = Partial<Pick<CourseRun, "runStatus" | "startsAt" | "endsAt" | "deliveryMode" | "priceMillimes">>;
 
 export const adminApi = {
   stats: () => get<AdminStats>("/admin/stats"),
@@ -74,6 +80,7 @@ export const adminApi = {
   reports: () => get<unknown>("/admin/reports"),
   /** A course's runs, for the staff who manage them. */
   courseRuns: (courseId: string) => get<CourseRun[]>("/offerings/runs", { courseId }),
+  updateRun: (offeringId: string, payload: RunUpdate) => patch<unknown>(`/offerings/${offeringId}`, payload),
   createSession: (offeringId: string, payload: SessionInput) => post<{ id: string }>(`/offerings/${offeringId}/sessions`, payload),
   cancelSession: (offeringId: string, sessionId: string) => post<unknown>(`/offerings/${offeringId}/sessions/${sessionId}/cancel`),
   courses: (q?: { page?: number; limit?: number; q?: string; facultyId?: string; institutionSlug?: string }) =>
