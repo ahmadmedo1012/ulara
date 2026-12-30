@@ -67,7 +67,7 @@ export default function CourseRuns() {
   const scheduled = (sessions.data ?? []).filter((s) => !s.cancelledAt);
   const [cancelling, setCancelling] = useState<RunSession | null>(null);
   const cancel = useMutation({
-    mutationFn: (s: RunSession) => adminApi.cancelSession(run!.id, s.id),
+    mutationFn: (v: { offeringId: string; sessionId: string }) => adminApi.cancelSession(v.offeringId, v.sessionId),
     onSuccess: () => {
       toast.success("أُلغيت الجلسة.", "تمّ الإلغاء");
       void sessions.refetch();
@@ -165,7 +165,7 @@ export default function CourseRuns() {
           cancelLabel="رجوع"
           destructive
           loading={cancel.isPending}
-          onConfirm={() => cancel.mutate(cancelling)}
+          onConfirm={() => cancel.mutate({ offeringId: run!.id, sessionId: cancelling.id })}
         />
       ) : null}
     </Screen>

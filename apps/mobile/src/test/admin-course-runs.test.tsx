@@ -13,7 +13,10 @@ import { MOCK_ROUTER_PARAMS } from "./setup";
 jest.mock("@/hooks/useInstitutionScope", () => ({ useInstitutionScope: () => null }));
 
 beforeEach(() => { MOCK_ROUTER_PARAMS.courseId = "c1"; });
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => {
+  jest.restoreAllMocks();
+  onlineManager.setOnline(true);
+});
 
 it("lists the runs, then the run's sessions, then the roll call", async () => {
   jest.spyOn(adminApi, "courseRuns").mockResolvedValue([
@@ -268,6 +271,30 @@ it("a revoke queued offline keeps the reason it was confirmed with", async () =>
     await ui.unmount();
     client.unmount();
     onlineManager.setOnline(true);
+    client.clear();
+  }
+});
+
+it("sends a queued offline edit as it was pressed, not as the form reads later", async () => {
+  jest.spyOn(adminApi, "courseRuns").mockResolvedValue([
+    { id: "off1", term: "دورة مارس", capacity: 20, enrolled: 3, teacher: null, runStatus: "OPEN", startsAt: null, endsAt: null, deliveryMode: null, priceMillimes: null },
+  ]);
+  const update = jest.spyOn(adminApi, "updateRun").mockResolvedValue({});
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const ui = await render(
+    <QueryClientProvider client={client}><SafeAreaProvider><CourseRuns /></SafeAreaProvider></QueryClientProvider>,
+  );
+  try {
+    await fireEvent.press(await ui.findByRole("button", { name: "تعديل دفعة دورة مارس" }));
+    await fireEvent.changeText(ui.getByLabelText("السعة"), "25");
+    await act(async () => onlineManager.setOnline(false));
+    await fireEvent.press(ui.getByRole("button", { name: "حفظ الدفعة" }));
+    await fireEvent.changeText(ui.getByLabelText("السعة"), "90");
+    expect(update).not.toHaveBeenCalled();
+    await act(async () => onlineManager.setOnline(true));
+    await waitFor(() => expect(update).toHaveBeenCalledWith("off1", { capacity: 25 }));
+  } finally {
+    await ui.unmount();
     client.clear();
   }
 });
