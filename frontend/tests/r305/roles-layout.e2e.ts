@@ -61,7 +61,7 @@ test.describe('الزائر — الأسطح العامة', () => {
     // states the platform truth and the rows list the workspace's REAL
     // faculties (mock /colleges payload), no campus grouping at all.
     await expect(page.locator('h1.pf-page-title')).toContainText('كلياتك تُبنى على أُلارا');
-    const gallery = page.getByRole('group', { name: 'كليات مساحة العرض' });
+    const gallery = page.getByRole('group', { name: 'كليات تجريبية' });
     await expect(gallery).toBeVisible();
     await expect(gallery).toContainText('كلية الهندسة');
     await expect(gallery).toContainText('كلية العلوم');

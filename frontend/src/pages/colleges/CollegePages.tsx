@@ -77,6 +77,7 @@ interface CollegeDetail {
   nameEn?: string | null;
   iconEmoji?: string | null;
   city: string;
+  institution?: { name: string; slug: string };
   stats: {
     studentCount: number;
     teacherCount: number;
@@ -317,7 +318,7 @@ export function CollegesIndexPage() {
           /* r351 A2 (Q3): the multi-tenancy explainer description trimmed
            * to the honest showcase note — the «كيف تُبنى» section below
            * carries the how. */
-          description="هذه كليات تجريبية تبيّن كيف تظهر كليات مؤسستك، وليست دليلًا للجامعات."
+          description={isGuest ? 'هذه كليات تجريبية تبيّن كيف تظهر كليات مؤسستك، وليست دليلًا للجامعات.' : 'كليات مؤسستك وأقسامها.'}
           actions={isGuest ? <GuestJoinRow /> : undefined}
         />
 
@@ -417,13 +418,13 @@ export function CollegesIndexPage() {
           ) : (
             <Reveal as="section" className="college-city-section" distance="medium">
               <header className="college-city-header">
-                <h2 className="college-city-name">كليات تجريبية</h2>
+                <h2 className="college-city-name">{isGuest ? 'كليات تجريبية' : 'الكليات'}</h2>
                 <span className="college-city-count">{countAr(result.total, ['كلّيّة واحدة', 'كلّيّتان', 'كلّيّات', 'كلّيّة'])}</span>
               </header>
               {/* r264: صفوف كلية هادئة (عقد RowList/RowItem) — الاسم هو
                   باب الصف، الإنجليزية والعدادات سطر ثانوي، شارات
                   الأعداد في الطرف مع سهم العبور. */}
-              <RowList aria-label="كليات تجريبية">
+              <RowList aria-label={isGuest ? 'كليات تجريبية' : 'الكليات'}>
                 {result.items.map((c) => {
                   /* r264: العدادات نصّ هادئ في السطر الثانوي لا شارات
                       في الطرف — الصف يبقى سطرًا واحدًا على كلّ عرض.
@@ -650,7 +651,8 @@ export function CollegeDetailPage() {
       <SectionAccent kind="scene-paint" as="header" className="college-hero page-header">
         <div className="college-hero-emoji" aria-hidden><EmojiIcon emoji={c.iconEmoji ?? '🏛️'} size={36} /></div>
         <div className="college-hero-titles">
-          <div className="college-hero-eyebrow">كلية تجريبية</div>
+          {/* Only the showcase institution's colleges are samples. */}
+          <div className="college-hero-eyebrow">{c.institution?.slug === 'ulara-demo' ? 'كلية تجريبية' : c.institution?.name ?? 'كلية'}</div>
           <h1 className="page-title college-hero-name">{c.name}</h1>
           {c.nameEn && <div className="college-hero-sub">{c.nameEn}</div>}
         </div>
