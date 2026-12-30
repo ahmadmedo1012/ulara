@@ -62,7 +62,8 @@ export function HistoryList({
   }, [history.data]);
 
   const loadOlder = () => {
-    if (history.hasNextPage && !history.isFetchingNextPage) void history.fetchNextPage();
+    // cancelRefetch would drop the refresh that follows a delete, leaving the row on screen.
+    if (history.hasNextPage && !history.isFetchingNextPage) void history.fetchNextPage({ cancelRefetch: false });
   };
 
   return (
@@ -85,6 +86,8 @@ export function HistoryList({
       <DataList
         style={{ flex: 1 }}
         data={rows}
+        // Without this the first tap under the open search keyboard only closes it.
+        scrollProps={{ keyboardShouldPersistTaps: "handled" }}
         extraData={activeId}
         keyExtractor={(c) => c.id}
         isLoading={history.isLoading}

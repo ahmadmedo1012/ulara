@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { aiApi } from "@/api/ai";
 import { get, getPaged } from "@/api/client";
@@ -58,4 +58,23 @@ it("loads older pages without repeating a row, and stops when meta is missing", 
   expect(r.getAllByLabelText("الثانية")).toHaveLength(1);
   expect(getPaged).toHaveBeenCalledTimes(2);
   expect(list()).toBeUndefined();
+});
+
+it("keeps the post-delete refresh when the list end is reached meanwhile, and lets rows be tapped under the keyboard", async () => {
+  let release: (() => void) | undefined;
+  let deleted = false;
+  jest.mocked(getPaged).mockImplementation((async (path: string) => {
+    if (!path.endsWith("cursor=")) return { data: [], meta: { nextCursor: null } };
+    if (deleted) await new Promise<void>((done) => { release = done; });
+    return { data: deleted ? [row("a", "الأولى")] : [row("a", "الأولى"), row("b", "الثانية")], meta: { nextCursor: deleted ? "a" : "b" } };
+  }) as never);
+  const { r, qc } = await mount();
+  await r.findByLabelText("الأولى");
+  const list = () => r.container.queryAll((n) => typeof n.props.onEndReached === "function")[0];
+  expect(list().props.keyboardShouldPersistTaps).toBe("handled");
+  deleted = true;
+  await act(async () => { void qc.invalidateQueries({ queryKey: ["ai", "conversations"] }); });
+  await act(async () => list().props.onEndReached({ distanceFromEnd: 0 }));
+  await act(async () => release?.());
+  await waitFor(() => expect(r.queryByLabelText("الثانية")).toBeNull());
 });
