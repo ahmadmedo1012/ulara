@@ -49,7 +49,6 @@ import '../../styles/landing/inner.css';
 import '../../styles/public/public-editorial.css';
 import '../../styles/public/stage2-public.css';
 import { formatDate } from '../../utils/numbers';
-import { EditorialHowPlate } from '../../components/landing/ink/editorial-how';
 
 interface CollegeListItem {
   id: string;
@@ -322,13 +321,6 @@ export function CollegesIndexPage() {
           actions={isGuest ? <GuestJoinRow /> : undefined}
         />
 
-        {/* r364 art v2 — the registry sheet's hero: the campus site's
-            thick-wall plan (the buildings the faculties live in) under
-            its title bar, with the honest dark card. r442: when the data
-            source is unreachable the designed unavailable seat takes this
-            seat (right under the page title, in the first viewport) and
-            the decorative plan returns with the data. */}
-        {!(q.isError && isDataUnavailableError(q.error)) && <EditorialHowPlate />}
       </div>
 
       {q.isLoading && (

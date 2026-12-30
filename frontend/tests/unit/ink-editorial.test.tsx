@@ -61,15 +61,24 @@ describe('MT-B7 editorial ink plates — seed 20261206', () => {
     expect(host?.hasAttribute('aria-hidden')).toBe(false);
   });
 
-  it('pins the four editorial seats and keeps the canonical brand construction drawing', () => {
+  it('pins the editorial seats and keeps the canonical brand construction drawing', () => {
     /* r420e · A — the about/help wireframe plate seats are retired
      * (placeholder frames pushing real content below the fold; the
      * heads are type-only now). The plate components and their
-     * render/seed contracts above stay pinned; the how/brand seats
-     * below stay pinned as seats. */
+     * render/seed contracts above stay pinned. P20 retired the colleges
+     * «how» drawing too; the page is pinned to its real content, and the
+     * brand seat stays. */
     expect(src('pages/PublicPages.tsx')).not.toContain('<EditorialAboutPlate />');
     expect(src('pages/PublicPages.tsx')).not.toContain('<EditorialHelpPlate />');
-    expect(src('pages/colleges/CollegePages.tsx')).toContain('<EditorialHowPlate />');
+    const colleges = src('pages/colleges/CollegePages.tsx');
+    expect(colleges).not.toContain('<EditorialHowPlate />');
+    expect(colleges).toContain('title="كلياتك تُبنى على أُلارا"');
+    expect(colleges).toContain('<RowList aria-label=');
+    expect(colleges).toContain('to={`/colleges/${c.id}`}');
+    expect(colleges).toContain('كيف تُبنى كليات مؤسستك');
+    for (const step of ['الهيكل الأكاديمي', 'المقرّرات والمحتوى', 'العزل والملكية']) {
+      expect(colleges).toContain(`<h3 className="r405-how-title">${step}</h3>`);
+    }
     expect(src('pages/BrandPage.tsx')).toContain('<EditorialBrandPlate />');
     expect(src('pages/BrandPage.tsx')).toContain('MARK_VESSEL_PATH');
     expect(src('pages/colleges/CollegePages.tsx')).not.toContain('plan="plan-campus"');

@@ -27,3 +27,19 @@
    so the resume band leads with the lecture and keeps the course as a label. */
 .r404-dash .dash-resume--in-now .dash-resume-course-name { font-size: var(--fs-sm); font-weight: 500; line-height: var(--lh-base); }
 .r404-dash .dash-resume--in-now .dash-resume-lecture { font-size: var(--fs-app-h3); font-weight: 600; }
+
+/* P20 — a course code never breaks mid-code in the week strip. A phone
+   column is too narrow for it, so the slot shows a dot and the code stays
+   in the accessibility tree. */
+.r404-dash .ind-sched-code { white-space: nowrap; }
+@media (max-width: 640px) {
+  .r404-dash .ind-sched-slot { position: relative; justify-items: center; }
+  .r404-dash .ind-sched-slot::before {
+    content: '';
+    inline-size: var(--sp-2);
+    block-size: var(--sp-2);
+    border-radius: var(--r-full);
+    background: currentColor;
+  }
+  .r404-dash .ind-sched-code { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+}
