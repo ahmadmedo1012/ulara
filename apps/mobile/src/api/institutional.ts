@@ -417,6 +417,8 @@ export interface OperationalLicense {
   notes: string | null;
   authority?: { id: ID; code: string; nameAr: string } | null;
   orgUnit?: { id: ID; nameAr: string } | null;
+  /** When the platform owner checked it; any later edit clears this. */
+  verifiedAt?: string | null;
 }
 
 export interface RegulatoryInspection {
@@ -639,9 +641,30 @@ export interface UnitCapabilityGrant {
   user?: { id: ID; email: string; firstName: string; lastName: string } | null;
 }
 
+export interface LicenseInput {
+  kind: string;
+  authorityCode: string;
+  licenseNumber?: string;
+  issuedAt?: string;
+  expiresAt?: string;
+  conditions?: string;
+  documentRef?: string;
+}
+
 /* ── §2 institution classification ───────────────────────────────── */
 
 export const institutionalApi = {
+  /* ── operational licences (web LicensesPage) ─────────────────── */
+
+  listRegulatoryAuthorities: () =>
+    get<{ id: ID; code: string; nameAr: string }[]>("/catalog/regulatory-authorities"),
+
+  createLicense: (input: LicenseInput) => post<OperationalLicense>("/compliance/licenses", input),
+
+  /** The server owns the allowed transitions (409 otherwise). */
+  updateLicenseStatus: (id: ID, status: string) =>
+    patch<OperationalLicense>(`/compliance/licenses/${id}`, { status }),
+
   getMyInstitutionProfile: () =>
     get<{ institution: InstitutionProfile }>("/institutions/me/profile"),
 

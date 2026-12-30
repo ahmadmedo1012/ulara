@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Screen } from "@/components/ui/screen";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { DataList, LedgerRow, makeRow, StatLine } from "@/components/ui/data";
@@ -8,18 +8,32 @@ import { Badge } from "@/components/ui/surfaces";
 import { Segmented } from "@/components/ui/fields";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
-import { latn } from "@/lib/format";
-import { useLicensesPaged, useInspectionsPaged, useFindingsPaged } from "@/features/institutional/queries";
+import { latn, fullDate } from "@/lib/format";
+import { useLicensesPaged, useInspectionsPaged, useFindingsPaged, useMyInstitutionProfile, useMyCapabilities } from "@/features/institutional/queries";
 import type { OperationalLicense, RegulatoryInspection, ComplianceFinding } from "@/api/institutional";
+import { Button } from "@/components/ui/pressables";
+import { PROVIDER_KIND_CODES } from "@/features/institutional/sections";
+import { LICENSE_TRANSITIONS, LicenceRegisterSheet, LicenceStatusSheet } from "@/features/institutional/licence-forms";
 import {
   LICENSE_KIND_LABELS, LICENSE_STATUS_LABELS, INSPECTION_KIND_LABELS, INSPECTION_STATUS_LABELS,
   FINDING_SEVERITY_LABELS, FINDING_STATUS_LABELS, labelOf, toneOf,
 } from "@/features/institutional/labels";
 
+/** ULARA's check of a licence in force; a provider is also told when there is none. */
+function licenceCheck(l: OperationalLicense, provider: boolean): string | null {
+  const inForce =
+    (l.status === "ACTIVE" || l.status === "RENEWED") && (!l.expiresAt || new Date(l.expiresAt) > new Date());
+  if (!inForce) return null;
+  if (l.verifiedAt) return `تحقّقت منه ULARA في ${fullDate(l.verifiedAt)}`;
+  return provider ? "لم تتحقّق منه ULARA بعد" : null;
+}
+
 /* ── the three registers' rows — memoized at module scope ────────── */
 
 const LicenseRow = makeRow<OperationalLicense>(({ item }) => {
   const p = usePalette();
+  const profile = useMyInstitutionProfile();
+  const check = licenceCheck(item, PROVIDER_KIND_CODES.includes(profile.data?.kind?.code ?? ""));
   return (
     <LedgerRow style={{ backgroundColor: p.surface }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
@@ -32,6 +46,11 @@ const LicenseRow = makeRow<OperationalLicense>(({ item }) => {
             {item.authority?.nameAr ?? "—"}
             {item.expiresAt ? ` · ينتهي ${item.expiresAt.slice(0, 10)}` : ""}
           </T>
+          {check ? (
+            <T variant="xs" color="muted">
+              {check}
+            </T>
+          ) : null}
         </View>
         <Badge label={labelOf(LICENSE_STATUS_LABELS, item.status)} tone={toneOf(item.status)} />
       </View>
@@ -79,12 +98,16 @@ const FindingRow = makeRow<ComplianceFinding>(({ item }) => {
 
 /**
  * /institution/licenses — the compliance surface (web LicensesPage
- * parity, read surface): operational licenses, the regulatory
+ * parity): operational licenses (recorded here), the regulatory
  * inspections, and the findings with severity — three registers in
  * one segmented surface, each its own fully-paged DataList.
  */
 export default function InstitutionLicenses() {
   const [tab, setTab] = useState("licenses");
+  const caps = useMyCapabilities();
+  const canManage = caps.data?.has("ACCREDITATION_MANAGE") ?? false;
+  const [registering, setRegistering] = useState(false);
+  const [moving, setMoving] = useState<OperationalLicense | null>(null);
 
   const licenses = useLicensesPaged();
   const inspections = useInspectionsPaged();
@@ -107,6 +130,9 @@ export default function InstitutionLicenses() {
           selectedId={tab}
           onSelect={setTab}
         />
+        {tab === "licenses" && canManage ? (
+          <Button label="ترخيص جديد" kind="accent" small onPress={() => setRegistering(true)} />
+        ) : null}
         {tab === "findings" && findings.items.length > 0 ? (
           <StatLine
             label="الملاحظات المفتوحة"
@@ -127,7 +153,19 @@ export default function InstitutionLicenses() {
         {tab === "licenses" ? (
           <DataList
             data={licenses.items}
-            renderItem={({ item }) => <LicenseRow item={item} />}
+            renderItem={({ item }) =>
+              canManage && LICENSE_TRANSITIONS[item.status] ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`حالة الترخيص ${item.licenseNumber ?? labelOf(LICENSE_KIND_LABELS, item.kind)}`}
+                  onPress={() => setMoving(item)}
+                >
+                  <LicenseRow item={item} />
+                </Pressable>
+              ) : (
+                <LicenseRow item={item} />
+              )
+            }
             keyExtractor={(r) => r.id}
             isLoading={licenses.isLoading}
             isError={licenses.isError}
@@ -183,6 +221,8 @@ export default function InstitutionLicenses() {
           />
         )}
       </View>
+      <LicenceRegisterSheet open={registering} onClose={() => setRegistering(false)} />
+      <LicenceStatusSheet licence={moving} onClose={() => setMoving(null)} />
     </Screen>
   );
 }

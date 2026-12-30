@@ -7,6 +7,7 @@ import { T } from "@/components/ui/text";
 import { RowList, LedgerRow } from "@/components/ui/data";
 import { SkeletonList, ErrorState, EmptyState } from "@/components/ui/states";
 import { adminApi } from "@/api/admin";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { latn } from "@/lib/format";
 import { countAr, HonestLedger } from "@/features/governance/components";
@@ -38,6 +39,7 @@ export default function AdminReports() {
     queryFn: () => adminApi.reports(),
   });
 
+  const provider = useIsTrainingProvider();
   let sectionIndex = 0;
   const nextIndex = () => ++sectionIndex;
 
@@ -50,7 +52,7 @@ export default function AdminReports() {
             التقارير المؤسسية
           </T>
           <T variant="body" color="muted">
-            مؤشرات أداء الجامعة على مستوى المخرجات الأكاديمية.
+            {provider ? "مؤشرات أداء الجهة التدريبية." : "مؤشرات أداء الجامعة على مستوى المخرجات الأكاديمية."}
           </T>
         </View>
 
@@ -80,6 +82,7 @@ export default function AdminReports() {
                   </RowList>
                 </View>
 
+                {provider ? null : (
                 <View>
                   <SectionBar index={nextIndex()} title="حركة البحوث العلمية" />
                   {!trend || trend.length === 0 ? (
@@ -100,13 +103,18 @@ export default function AdminReports() {
                     </RowList>
                   )}
                 </View>
+                )}
 
                 <View>
-                  <SectionBar index={nextIndex()} title="أكثر المقرّرات تسجيلاً" />
+                  <SectionBar index={nextIndex()} title={provider ? "أكثر الدورات تسجيلاً" : "أكثر المقرّرات تسجيلاً"} />
                   {!topCourses || topCourses.length === 0 ? (
                     <EmptyState
                       title="لا توجد تسجيلات بعد"
-                      message="ستظهر المقرّرات الأعلى تسجيلاً هنا فور تسجيل الطلاب في مقرّراتهم."
+                      message={
+                        provider
+                          ? "ستظهر الدورات الأعلى تسجيلاً هنا فور تسجيل المتدرّبين في دفعاتها."
+                          : "ستظهر المقرّرات الأعلى تسجيلاً هنا فور تسجيل الطلاب في مقرّراتهم."
+                      }
                     />
                   ) : (
                     <RowList>
@@ -117,12 +125,12 @@ export default function AdminReports() {
                           </T>
                           <T variant="xs" color="muted">
                             {c.code ?? "—"} ·{" "}
-                            {countAr(c.enrollments ?? 0, [
-                              "طالب مسجَّل واحد",
-                              "طالبان مسجَّلان",
-                              "طلاب مسجَّلون",
-                              "طالباً مسجَّلاً",
-                            ])}{" "}
+                            {countAr(
+                              c.enrollments ?? 0,
+                              provider
+                                ? ["متدرّب مسجَّل واحد", "متدرّبان مسجَّلان", "متدرّبين مسجَّلين", "متدرّباً مسجَّلاً"]
+                                : ["طالب مسجَّل واحد", "طالبان مسجَّلان", "طلاب مسجَّلون", "طالباً مسجَّلاً"],
+                            )}{" "}
                             · {latn(c.lectures ?? 0)} محاضرة
                           </T>
                         </LedgerRow>
@@ -142,9 +150,11 @@ export default function AdminReports() {
                   </View>
                 ) : null}
 
+                {provider ? null : (
                 <T variant="xs" color="faint">
                   سجلّ البحوث الكامل مع تصفية الحالة متاح من لوحة إدارة المؤسسة على الويب.
                 </T>
+                )}
               </>
             );
           })()
