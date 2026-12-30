@@ -442,6 +442,7 @@ model User {
   teacherProfiles TeacherProfile[]
 
   enrollments         Enrollment[]         @relation("StudentEnrollments")
+  runApplications RunApplication[]
   taughtOfferings     CourseOffering[]     @relation("TeacherOfferings")
   submissions         Submission[]
   grades              Grade[]              @relation("StudentGrades")
@@ -776,6 +777,7 @@ model CourseOffering {
   minAttendancePct     Int?
 
   enrollments    Enrollment[]
+  applications   RunApplication[]
   schedule       ScheduleSlot[]
   materials      Material[]
   assignments    Assignment[]
@@ -808,6 +810,32 @@ model Enrollment {
 
   @@unique([studentId, offeringId])
   @@index([offeringId])
+}
+
+enum RunApplicationStatus {
+  PENDING
+  WAITLISTED
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+// A learner's request for a seat in a course run (D3: an application is not an
+// enrolment). Approval creates the Enrollment under the offering row lock.
+model RunApplication {
+  id          String               @id @default(cuid())
+  offeringId  String
+  offering    CourseOffering       @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  studentId   String
+  student     User                 @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  status      RunApplicationStatus
+  // Place in the queue; renewed when a cancelled application is made again.
+  queuedAt    DateTime             @default(now())
+  decidedAt   DateTime?
+  decidedById String?
+
+  @@unique([studentId, offeringId])
+  @@index([offeringId, status, queuedAt])
 }
 
 // PROMPT 19 D4: a training provider's certificate of attendance for one run.

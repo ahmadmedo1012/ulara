@@ -90,3 +90,14 @@ export function announcementPayload(title: string, iconEmoji: string | null): No
     link: '/student/announcements',
   };
 }
+
+/** The admin's answer to a learner's application for a course run. */
+export function applicationDecidedPayload(courseName: string, offeringId: string, approved: boolean): NotificationPayload {
+  return {
+    type: 'ACADEMIC',
+    icon: approved ? '✅' : '✉️',
+    title: approved ? 'قُبل طلب تسجيلك' : 'لم يُقبل طلب تسجيلك',
+    body: courseName.slice(0, 120),
+    link: approved ? `/student/courses/${offeringId}` : '/student',
+  };
+}
