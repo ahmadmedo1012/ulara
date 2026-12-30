@@ -181,7 +181,7 @@ export default function MatrixScreen() {
                   <View key={c.courseId} style={{ gap: sp[8] }}>
                     <Card style={{ gap: sp[8] }}>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
-                        <CourseWell emoji="📘" color={c.themeColor} />
+                        <CourseWell color={c.themeColor} />
                         <View style={{ flex: 1, gap: 2 }}>
                           <T variant="bodyLg" weight="bold" numberOfLines={1}>
                             {c.courseName}
