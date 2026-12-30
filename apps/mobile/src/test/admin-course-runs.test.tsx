@@ -1,5 +1,6 @@
 /** A provider admin reaches a run's sessions and takes a roll call. */
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { BackHandler } from "react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { adminApi } from "@/api/admin";
@@ -82,15 +83,45 @@ it("schedules a session with the typed local times and cancels one after confirm
     await waitFor(() => expect(cancel).toHaveBeenCalledWith("off1", "ses1"));
 
     await fireEvent.changeText(ui.getByLabelText("التاريخ"), "2099-02-30");
-    await fireEvent.changeText(ui.getByLabelText("من"), "09:00");
-    await fireEvent.changeText(ui.getByLabelText("إلى"), "11:00");
+    await fireEvent.changeText(ui.getByLabelText("من"), "٠٩:٠٠");
+    await fireEvent.changeText(ui.getByLabelText("إلى"), "۱۱:00");
     ui.getByText(/بصيغة YYYY-MM-DD والوقت/);
-    await fireEvent.changeText(ui.getByLabelText("التاريخ"), "2099-03-10");
+    await fireEvent.changeText(ui.getByLabelText("التاريخ"), "٢٠٩٩-٠٣-١٠");
     await fireEvent.press(ui.getByRole("button", { name: "إضافة الجلسة" }));
     await waitFor(() => expect(create).toHaveBeenCalledWith("off1", {
       startsAt: new Date(2099, 2, 10, 9, 0).toISOString(),
       endsAt: new Date(2099, 2, 10, 11, 0).toISOString(),
     }));
+  } finally {
+    await ui.unmount();
+    client.clear();
+  }
+});
+
+it("Android Back returns from a run's sessions to the runs", async () => {
+  const listeners = new Set<Parameters<typeof BackHandler.addEventListener>[1]>();
+  jest.spyOn(BackHandler, "addEventListener").mockImplementation((_, fn) => {
+    listeners.add(fn);
+    return { remove: () => void listeners.delete(fn) };
+  });
+  jest.spyOn(adminApi, "courseRuns").mockResolvedValue([
+    { id: "off1", term: "دورة مارس", capacity: 20, enrolled: 3, teacher: null, runStatus: "OPEN" },
+  ]);
+  jest.spyOn(adminApi, "users").mockResolvedValue({ data: [] } as never);
+  jest.spyOn(institutionalApi, "listFacilities").mockResolvedValue({ data: [] } as never);
+  jest.spyOn(teacherApi, "runSessions").mockResolvedValue([]);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const ui = await render(
+    <QueryClientProvider client={client}><SafeAreaProvider><CourseRuns /></SafeAreaProvider></QueryClientProvider>,
+  );
+  try {
+    await fireEvent.press(await ui.findByRole("button", { name: "جلسات دفعة دورة مارس" }));
+    await ui.findByText("لا توجد جلسات");
+    let handled: boolean | null | undefined;
+    await act(async () => { handled = [...listeners].at(-1)?.({} as never); });
+    expect(handled).toBe(true);
+    await ui.findByRole("button", { name: "جلسات دفعة دورة مارس" });
+    expect(listeners.size).toBe(0);
   } finally {
     await ui.unmount();
     client.clear();

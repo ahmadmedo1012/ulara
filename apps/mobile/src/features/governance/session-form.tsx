@@ -9,7 +9,7 @@ import { humanizeError } from "@/lib/errors";
 import { sp } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { Button } from "@/components/ui/pressables";
-import { Field, SelectField } from "@/components/ui/fields";
+import { Field, SelectField, normalizeDigits } from "@/components/ui/fields";
 import { toast } from "@/components/ui/toast";
 
 const EMPTY = { date: "", from: "", to: "", trainerId: "", facilityId: "", room: "", link: "", topic: "" };
@@ -75,9 +75,9 @@ export function SessionForm({ offeringId, onAdded }: { offeringId: string; onAdd
   return (
     <View style={{ gap: sp[12] }}>
       <T variant="h4" weight="bold">جلسة جديدة</T>
-      <Field label="التاريخ" value={draft.date} onChangeText={(date) => set({ date })} hint="بصيغة YYYY-MM-DD" accessibilityLabel="التاريخ" />
-      <Field label="من" value={draft.from} onChangeText={(from) => set({ from })} hint="بصيغة HH:MM" accessibilityLabel="من" />
-      <Field label="إلى" value={draft.to} onChangeText={(to) => set({ to })} hint="بصيغة HH:MM" accessibilityLabel="إلى" />
+      <Field label="التاريخ" value={draft.date} onChangeText={(v) => set({ date: normalizeDigits(v) })} hint="بصيغة YYYY-MM-DD" accessibilityLabel="التاريخ" />
+      <Field label="من" value={draft.from} onChangeText={(v) => set({ from: normalizeDigits(v) })} hint="بصيغة HH:MM" accessibilityLabel="من" />
+      <Field label="إلى" value={draft.to} onChangeText={(v) => set({ to: normalizeDigits(v) })} hint="بصيغة HH:MM" accessibilityLabel="إلى" />
       {error ? <T variant="sm" color="danger">{error}</T> : null}
       <SelectField
         label="المدرّب"
