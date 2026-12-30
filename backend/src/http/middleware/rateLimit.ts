@@ -176,10 +176,12 @@ export const resetPasswordRateLimiter = rateLimit({
  *
  * Usage: `router.post('/heavy', createRouteLimiter({ limit: 5 }), handler)`
  */
-export const createRouteLimiter = (overrides: Partial<Options> = {}): RateLimitRequestHandler =>
+export const createRouteLimiter = ({ max, ...overrides }: Partial<Options> = {}): RateLimitRequestHandler =>
   rateLimit({
     windowMs: 60_000,
-    limit: 20,
+    // `max` is the library's older name for `limit`. It has to be mapped here:
+    // a default `limit` in this factory would otherwise win over it.
+    limit: max ?? 20,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     // r170c: 429s from this factory used to fall back to

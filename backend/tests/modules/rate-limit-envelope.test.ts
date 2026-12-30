@@ -90,3 +90,25 @@ describe('createRouteLimiter 429 envelope (r170c)', () => {
     expect(fresh.status).toBe(200);
   });
 });
+
+describe('createRouteLimiter effective limit', () => {
+  it.each([
+    ['max below the default', { max: 3 }, 3],
+    ['max above the default', { max: 30 }, 30],
+    ['limit', { limit: 5 }, 5],
+    ['the default', {}, 20],
+  ])('honours %s', async (_name, options, allowed) => {
+    const app = express();
+    app.post('/n', fakeAuth, createRouteLimiter(options), (_req, res) => {
+      res.status(200).json({});
+    });
+    const own = app.listen(0);
+    const url = `http://127.0.0.1:${(own.address() as AddressInfo).port}/n`;
+    const statuses: number[] = [];
+    for (let i = 0; i <= allowed; i++) {
+      statuses.push((await fetch(url, { method: 'POST', headers: { 'x-test-user': 'n' } })).status);
+    }
+    await new Promise<void>((resolve) => own.close(() => resolve()));
+    expect(statuses).toEqual([...Array<number>(allowed).fill(200), 429]);
+  });
+});

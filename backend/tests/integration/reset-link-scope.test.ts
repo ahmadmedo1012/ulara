@@ -1,5 +1,5 @@
 /** Who may mint a password-reset link for whom. A link is the account, so this is takeover-critical. */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AddressInfo } from 'node:net';
 import { Role } from '@prisma/client';
 
@@ -10,6 +10,7 @@ let baseUrl: string;
 let server: ReturnType<ReturnType<typeof import('../../src/app.js')['createApp']>['listen']>;
 type Actor = Record<string, string>;
 const w = {} as { admin: Actor; owner: Actor; ids: Record<string, string> };
+let newAdmin: () => Promise<void>;
 
 beforeAll(async () => {
   helpers = await import('./helpers.js');
@@ -26,9 +27,12 @@ beforeAll(async () => {
     for (const [institutionId, as] of memberships) await helpers.seedMembership(user.id, institutionId, as);
     return user.id;
   };
-  const adminId = await person(Role.ADMIN, [here.id, Role.ADMIN]);
+  newAdmin = async () => {
+    const id = await person(Role.ADMIN, [here.id, Role.ADMIN]);
+    w.admin = helpers.bearer(id, Role.ADMIN, here.id);
+    w.ids.self = id;
+  };
   const ownerId = await person(Role.OWNER);
-  w.admin = helpers.bearer(adminId, Role.ADMIN, here.id);
   w.owner = helpers.bearer(ownerId, Role.OWNER);
   w.ids = {
     student: await person(Role.STUDENT, [here.id, Role.STUDENT]),
@@ -41,7 +45,6 @@ beforeAll(async () => {
     quality: await person(Role.QUALITY, [here.id, Role.QUALITY]),
     adminByMembership: await person(Role.TEACHER, [here.id, Role.ADMIN]),
     alsoElsewhere: await person(Role.TEACHER, [here.id, Role.TEACHER], [there.id, Role.TEACHER]),
-    self: adminId,
   };
 });
 afterAll(async () => {
@@ -53,6 +56,15 @@ const mint = async (actor: Actor, target: string) =>
 const tokensFor = (target: string) => prisma.passwordResetToken.count({ where: { userId: w.ids[target] } });
 
 describe('POST /users/:id/reset-link', () => {
+  // The route allows ten a minute for each actor, so every case signs in its own admin.
+  beforeEach(() => newAdmin());
+
+  it('stops one admin after ten requests in a minute', async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 11; i++) statuses.push(await mint(w.admin, 'student'));
+    expect(statuses).toEqual([...Array<number>(10).fill(201), 429]);
+  });
+
   it.each([
     ['foreignStudent', 404],
     ['foreignAdmin', 404],
