@@ -155,12 +155,14 @@ for (const theme of THEMES) {
       const frames = page.locator('main .sg-section');
       const radii = await frames.evaluateAll((els) => els.map((el) => getComputedStyle(el).borderRadius));
       expect(radii.length).toBeGreaterThan(0);
-      expect(radii, 'sheet frames are square').toEqual(radii.map(() => '0px'));
+      const card = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--r-card').trim());
+      expect(card, 'the card rung').toBe('16px');
+      expect(radii, 'sheet frames ride the card rung').toEqual(radii.map(() => card));
       const cardRadii = await page.locator('main .card').evaluateAll((els) => els.map((el) => getComputedStyle(el).borderRadius));
       expect(cardRadii.every((radius) => (R369_RADII as readonly string[]).includes(radius)), cardRadii.join(', ')).toBe(true);
     });
 
-    test('tabs: active = the world ink pill (the ::after underline retires, the seat shadow is the declared one)', async ({ page }) => {
+    test('tabs: active = the world ink seat on the control radius (the ::after underline retires, the seat shadow is the declared one)', async ({ page }) => {
       await page.goto('/student/library');
       const active = page.locator('.tabs .tab.on, .tabs .tab[aria-selected="true"]');
       await expect(active).toBeVisible({ timeout: 20000 });
@@ -179,7 +181,7 @@ for (const theme of THEMES) {
         sample.remove();
         return {
           radius: cs.borderRadius,
-          pillRadius: cs.getPropertyValue('--w-r-pill').trim(),
+          controlRadius: cs.getPropertyValue('--r-control').trim(),
           boxShadow: cs.boxShadow,
           bg: cs.backgroundColor,
           color: cs.color,
@@ -188,16 +190,15 @@ for (const theme of THEMES) {
           paper,
         };
       });
-      // The active tab rides the world pill, ink fill, paper label and inset seam.
+      // The active tab rides the control radius, ink fill, paper label and inset seam.
       // Compare to its actual semantic seat, not the RGB values of an old palette.
-      expect(tab.pillRadius, 'the pill token must be a full rounding radius').toMatch(/^\d+px$/);
-      expect(parseFloat(tab.pillRadius)).toBeGreaterThanOrEqual(999);
-      expect(tab.radius, 'the active tab uses the pill token').toBe(tab.pillRadius);
+      expect(tab.controlRadius, 'the control rung').toBe('8px');
+      expect(tab.radius, 'the active tab uses the control token').toBe(tab.controlRadius);
       expect(tab.ink, 'the world ink must be opaque').toMatch(/^rgb\(\d+, \d+, \d+\)$/);
       expect(tab.paper, 'the world paper must be opaque').toMatch(/^rgb\(\d+, \d+, \d+\)$/);
       expect(tab.bg, 'the active tab is the ink fill').toBe(tab.ink);
       expect(tab.color, 'the label rides the paper pair').toBe(tab.paper);
-      expect(tab.afterDisplay, 'the underline retires on the pill register').toBe('none');
+      expect(tab.afterDisplay, 'the underline retires on the filled register').toBe('none');
       expect(tab.boxShadow, 'the declared seat shadow: inset inner seam + soft drop').toContain('0px -2px 0px 0px inset');
     });
   });

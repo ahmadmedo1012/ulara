@@ -234,8 +234,8 @@ test.describe('student pages A — §B2 sheet grammar (chromium · light)', () =
     const loansPanel = page.locator('section.sg-section').filter({ has: page.getByRole('heading', { name: 'استعاراتي', exact: true }) });
     await expect(loansPanel).toContainText('لا استعارات نشطة');
 
-    // The loans section is a square sheet frame, not a rounded card.
-    await expect(loansPanel).toHaveCSS('border-radius', '0px');
+    // The loans section is a sheet frame on the card radius.
+    await expectRadiusToken(loansPanel, '--r-card');
 
     await expectSheetContract(page);
   });

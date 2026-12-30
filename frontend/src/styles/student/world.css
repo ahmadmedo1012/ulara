@@ -1483,7 +1483,7 @@ body > [class*='toast'] {
 .content-inner .tabs .tab {
   min-block-size: var(--w-touch);
   padding-inline: var(--w-s4);
-  border-radius: var(--w-r-pill);
+  border-radius: var(--r-control);
   border: 1px solid transparent;
   background: transparent;
   color: var(--w-ink-2);

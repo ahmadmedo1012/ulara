@@ -91,10 +91,10 @@ test.describe('student pages B — §B2 sheet grammar (chromium · light)', () =
     const linksBar = page.locator('.sg-head', { hasText: 'الحسابات الأكاديمية' });
     await expect(linksBar.locator('.sg-aside bdi[dir=ltr]')).toHaveText('0/3');
 
-    // The account section is a square SheetSection, not a rounded card.
+    // The account section is a SheetSection frame on the card radius.
     const card = page.locator('section.sg-section').filter({ has: linksBar });
     await expect(card).toBeVisible();
-    await expect(card).toHaveCSS('border-radius', '0px');
+    await expectRadiusToken(card, '--r-card');
 
     await expectSheetContract(page);
   });
@@ -236,7 +236,7 @@ test.describe('student pages B — §B2 sheet grammar (chromium · light)', () =
 
     // The gap card owns the medium rung.
     const gapCard = page.locator('.ai-gap-card').first();
-    await expectRadiusToken(gapCard, '--r-md');
+    await expectRadiusToken(gapCard, '--r-control');
 
     await expectSheetContract(page);
   });

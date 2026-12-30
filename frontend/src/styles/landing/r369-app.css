@@ -7,7 +7,7 @@
    the head's bottom rule. */
 .has-shell .sg-section {
   border: 1px solid var(--rule);
-  border-radius: 0;
+  border-radius: var(--r-card);
   background: var(--surface);
   /* flat-surface canon: hairline carries the rhythm, no shadow */
   overflow: clip;
