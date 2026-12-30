@@ -28,6 +28,7 @@ import {
   type CourseRow,
   type FacultyNode,
 } from "@/features/governance/components";
+import { useSheetMark } from "@/hooks/useSheetMark";
 
 const PAGE_LIMIT = 20;
 
@@ -92,6 +93,7 @@ export default function AdminCourses() {
     qc.invalidateQueries({ queryKey: ["admin", "reports"] });
   };
 
+  const courseForm = useSheetMark(draft !== null, [draft, editingId]);
   const createCourse = useMutation({
     mutationFn: () =>
       adminApi.createCourse({
@@ -102,9 +104,11 @@ export default function AdminCourses() {
         credits: Number(draft!.credits) || 3,
         departmentId: draft!.departmentId ?? undefined,
       }),
-    onSuccess: () => {
+    onMutate: () => ({ mine: courseForm(), name: draft?.name }),
+    onSuccess: (_data, _vars, sent) => {
       invalidateCourses();
-      toast.success(`أُضيف مقرّر «${draft?.name}» إلى السجلّ.`, "تمّت الإضافة");
+      toast.success(`أُضيف مقرّر «${sent?.name}» إلى السجلّ.`, "تمّت الإضافة");
+      if (!sent?.mine()) return; // a later sheet is not this reply's to clear
       setDraft(null);
       setEditingId(null);
     },
@@ -123,20 +127,25 @@ export default function AdminCourses() {
       if (draft!.departmentId) payload.departmentId = draft!.departmentId;
       return adminApi.updateCourse(editingId!, payload);
     },
-    onSuccess: () => {
+    onMutate: () => ({ mine: courseForm(), name: draft?.name }),
+    onSuccess: (_data, _vars, sent) => {
       invalidateCourses();
-      toast.success(`حُفظت تعديلات «${draft?.name}».`, "تمّ الحفظ");
+      toast.success(`حُفظت تعديلات «${sent?.name}».`, "تمّ الحفظ");
+      if (!sent?.mine()) return; // a later sheet is not this reply's to clear
       setDraft(null);
       setEditingId(null);
     },
     onError: (e) => toast.error(humanizeError(e), "تعذّر حفظ المقرّر"),
   });
 
+  const deleteDialog = useSheetMark(deleting !== null, [deleting?.id]);
   const deleteCourse = useMutation({
     mutationFn: (id: string) => adminApi.deleteCourse(id),
-    onSuccess: () => {
+    onMutate: () => ({ mine: deleteDialog(), name: deleting?.name }),
+    onSuccess: (_data, _vars, sent) => {
       invalidateCourses();
-      toast.success(`حُذف «${deleting?.name}» من السجلّ.`, "تمّ الحذف");
+      toast.success(`حُذف «${sent?.name}» من السجلّ.`, "تمّ الحذف");
+      if (!sent?.mine()) return; // a later sheet is not this reply's to clear
       setDeleting(null);
     },
     onError: (e) =>
@@ -406,6 +415,15 @@ function OfferingSheet({
     staleTime: 60_000,
   });
 
+  // Closed and reopened for another course: a late reply must not close that one.
+  const shown = useRef(true);
+  useEffect(() => {
+    shown.current = true;
+    return () => {
+      shown.current = false;
+    };
+  }, []);
+
   const create = useMutation({
     mutationFn: () =>
       adminApi.createOffering({
@@ -421,7 +439,7 @@ function OfferingSheet({
         `فُتحت شعبة «${course.name}» للفصل «${term.trim()}».`,
         "تمّ فتح الشعبة",
       );
-      onClose();
+      if (shown.current) onClose();
     },
     onError: (e) => toast.error(humanizeError(e), "تعذّر فتح الشعبة"),
   });

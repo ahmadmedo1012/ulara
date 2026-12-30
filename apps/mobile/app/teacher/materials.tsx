@@ -24,6 +24,7 @@ import { Field, Segmented, SelectField } from "@/components/ui/fields";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
 import { MATERIAL_TYPE_LABEL, OfferingPicker, useTeacherOfferings } from "@/features/teacher/components";
+import { useSheetMark } from "@/hooks/useSheetMark";
 
 type MaterialWire = {
   id: string;
@@ -66,6 +67,7 @@ export default function Materials() {
 
   const effectiveOfferingId = offeringId || offerings[0]?.id || "";
 
+  const materialForm = useSheetMark(sheetOpen, [name, description, type, url, sizeBytes, file?.name]);
   const addLink = useMutation({
     mutationFn: async () => {
       if (effectiveOfferingId === "") throw new Error("اختر المقرّر أولاً.");
@@ -79,9 +81,11 @@ export default function Materials() {
         sizeBytes: sizeBytes.trim() !== "" && Number.isFinite(Number(sizeBytes)) ? Number(sizeBytes) : undefined,
       });
     },
-    onSuccess: () => {
+    onMutate: () => materialForm(),
+    onSuccess: (_data, _vars, mine) => {
       qc.invalidateQueries({ queryKey: ["teacher", "me", "materials"] });
       toast.success("أُضيف الملف إلى المقرّر وسيظهر لطلابه فوراً.", "تمّت الإضافة");
+      if (!mine?.()) return; // a later sheet is not this reply's to clear
       setSheetOpen(false);
       resetForm();
     },
@@ -100,9 +104,11 @@ export default function Materials() {
         `&type=PDF&description=${encodeURIComponent(description.trim())}`;
       return uploadRawPdf(file, path, (fraction) => setProgress(Math.round(fraction * 100)));
     },
-    onSuccess: () => {
+    onMutate: () => materialForm(),
+    onSuccess: (_data, _vars, mine) => {
       qc.invalidateQueries({ queryKey: ["teacher", "me", "materials"] });
       toast.success("أُضيف الملف إلى المقرّر وسيظهر لطلابه فوراً.", "تمّت الإضافة");
+      if (!mine?.()) return; // a later sheet is not this reply's to clear
       setSheetOpen(false);
       resetForm();
     },

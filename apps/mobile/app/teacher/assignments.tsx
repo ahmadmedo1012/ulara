@@ -29,6 +29,7 @@ import {
   OfferingPicker,
   useTeacherOfferings,
 } from "@/features/teacher/components";
+import { useSheetMark } from "@/hooks/useSheetMark";
 
 /** Wire shape of /teacher/me/pending-submissions (teacher-dashboard.routes.ts). */
 type PendingWire = Submission & {
@@ -142,6 +143,7 @@ export default function Assignments() {
     onError: (e) => setGradeError(humanizeError(e)),
   });
 
+  const createForm = useSheetMark(creating, [offeringId, title, description, type, dueDate, dueTime, weight, maxScore]);
   const create = useMutation({
     mutationFn: async () => {
       const effId = offeringId || offerings[0]?.id || "";
@@ -164,10 +166,12 @@ export default function Assignments() {
         maxScore: mx,
       });
     },
-    onSuccess: () => {
+    onMutate: () => createForm(),
+    onSuccess: (_data, _vars, mine) => {
       qc.invalidateQueries({ queryKey: ["teacher", "me", "assignments"] });
       qc.invalidateQueries({ queryKey: ["teacher"] });
       toast.success("أُنشئ الواجب وسيظهر لطلاب المقرّر فوراً.", "تمّ الإنشاء");
+      if (!mine?.()) return; // a later sheet is not this reply's to clear
       setCreating(false);
       setTitle("");
       setType("HOMEWORK");

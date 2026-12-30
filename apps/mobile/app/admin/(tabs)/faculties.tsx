@@ -23,6 +23,7 @@ import {
   useExpanded,
   type FacultyNode,
 } from "@/features/governance/components";
+import { useSheetMark } from "@/hooks/useSheetMark";
 
 /** (tabs) Faculties & departments — «الكلّيّات والأقسام» (web AdminFacultiesPage parity). */
 export default function AdminFaculties() {
@@ -45,6 +46,7 @@ export default function AdminFaculties() {
   const [deptTarget, setDeptTarget] = useState<FacultyNode | null>(null);
   const [dName, setDName] = useState("");
 
+  const facultyForm = useSheetMark(facultyOpen, [fName, fNameEn, fCity, fEmoji]);
   const createFaculty = useMutation({
     mutationFn: () =>
       adminApi.createFaculty({
@@ -54,10 +56,12 @@ export default function AdminFaculties() {
         nameEn: fNameEn.trim() || undefined,
         iconEmoji: fEmoji.trim() || undefined,
       }),
-    onSuccess: () => {
+    onMutate: () => ({ mine: facultyForm(), name: fName.trim() }),
+    onSuccess: (_data, _vars, sent) => {
       qc.invalidateQueries({ queryKey: ["admin", "faculties"] });
       qc.invalidateQueries({ queryKey: ["admin", "stats"] });
-      toast.success(`أُضيفت كلّيّة «${fName.trim()}».`, "تمّت الإضافة");
+      toast.success(`أُضيفت كلّيّة «${sent?.name}».`, "تمّت الإضافة");
+      if (!sent?.mine()) return; // a later sheet is not this reply's to clear
       setFacultyOpen(false);
       setFName("");
       setFNameEn("");
@@ -67,11 +71,14 @@ export default function AdminFaculties() {
     onError: (e) => toast.error(humanizeError(e), "تعذّرت إضافة الكلّيّة"),
   });
 
+  const departmentForm = useSheetMark(deptTarget !== null, [deptTarget?.id, dName]);
   const createDepartment = useMutation({
     mutationFn: () => adminApi.createDepartment({ facultyId: deptTarget!.id, name: dName.trim() }),
-    onSuccess: () => {
+    onMutate: () => ({ mine: departmentForm(), name: dName.trim(), faculty: deptTarget?.name }),
+    onSuccess: (_data, _vars, sent) => {
       qc.invalidateQueries({ queryKey: ["admin", "faculties"] });
-      toast.success(`أُضيف قسم «${dName.trim()}» إلى «${deptTarget?.name}».`, "تمّت الإضافة");
+      toast.success(`أُضيف قسم «${sent?.name}» إلى «${sent?.faculty}».`, "تمّت الإضافة");
+      if (!sent?.mine()) return; // a later sheet is not this reply's to clear
       setDeptTarget(null);
       setDName("");
     },
