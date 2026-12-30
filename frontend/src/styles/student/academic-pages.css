@@ -130,3 +130,12 @@
     }
   }
 }
+
+/* P20 — the loan card on phones: author and dates wrap instead of being cut,
+   the state flag keeps its own width, and the book needs no column label. */
+@media (max-width: 640px) {
+  .r305rp.r319s-page .sg-table .sg-cell-sub { white-space: normal; }
+  .r305rp.r319s-page .sg-table .sg-flag { justify-self: start; }
+  .r305rp.r319s-page .sg-table tbody td:first-child { grid-template-columns: minmax(0, 1fr); }
+  .r305rp.r319s-page .sg-table tbody td:first-child::before { content: none; }
+}

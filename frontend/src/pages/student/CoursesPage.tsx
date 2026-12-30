@@ -117,15 +117,15 @@ function CourseMetaLine({ e }: { e: MyEnrollment }) {
   return (
     <span className="sg-cell-sub courses-enrollment-meta">
       <bdi dir="ltr">{c.code}</bdi>
-      {' · '}
+      {'\u00a0· '}
       {teacher}
       {lectureCount !== undefined && lectureCount > 0 && (
         <>
-          {' · '}
+          {'\u00a0· '}
           {countAr(lectureCount, ['محاضرة واحدة', 'محاضرتان', 'محاضرات', 'محاضرة'])}
         </>
       )}
-      {lectureCount === 0 && <>{' · '}بانتظار محتوى المقرّر</>}
+      {lectureCount === 0 && <>{'\u00a0· '}بانتظار محتوى المقرّر</>}
     </span>
   );
 }

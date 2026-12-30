@@ -572,7 +572,7 @@ export default function LibraryPage() {
           <span className="sg-cell-title">{l.book.title}</span>
           <span className="sg-cell-sub">
             {l.book.author}
-            {l.book.category ? ` · ${categoryLabel(l.book.category)}` : ''}
+            {l.book.category ? `\u00a0· ${categoryLabel(l.book.category)}` : ''}
           </span>
         </span>
       ),

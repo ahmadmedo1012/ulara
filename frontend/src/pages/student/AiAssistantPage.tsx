@@ -123,6 +123,8 @@ function AiAssistantSession() {
    * below the layout breakpoint. */
   const narrow = useIsNarrowLayout(980);
   const [historyOpen, setHistoryOpen] = useState(false);
+  /* Phones keep the gap strip folded so the conversation has the height. */
+  const [gapsOpen, setGapsOpen] = useState(false);
   const [historyCollapsed, setHistoryCollapsed] = useState(false);
   const [showJump, setShowJump] = useState(false);
   const [announcement, setAnnouncement] = useState('');
@@ -581,7 +583,7 @@ function AiAssistantSession() {
       />
 
       <div className="ai-layout" data-history={!narrow && historyCollapsed ? 'collapsed' : undefined}>
-        <section className="ai-surface" aria-label="محادثتك مع المساعد">
+        <section className="ai-surface" aria-label="محادثتك مع المساعد" data-gaps={gapsOpen ? 'open' : 'closed'}>
           {/* The one honest disclosure of the real-engine mode (one
            * quiet line — the old banded head duplicated the header). */}
           <div className="ai-toolbar">
@@ -599,6 +601,12 @@ function AiAssistantSession() {
               <button type="button" className="btn ghost sm" onClick={startNewConversation} disabled={replying}>
                 <Icon icon={Plus} size={16} />
                 محادثة جديدة
+              </button>
+            )}
+            {gaps.data && gaps.data.length > 0 && (
+              <button type="button" className="btn ghost sm ai-gaps-toggle" aria-expanded={gapsOpen} onClick={() => setGapsOpen((v) => !v)}>
+                <Icon icon={AlertCircle} size={16} />
+                <span>فجواتك (<bdi>{Math.min(gaps.data.length, 3)}</bdi>)</span>
               </button>
             )}
             {/* The one honest disclosure, beside the tools where it fits and
@@ -638,7 +646,7 @@ function AiAssistantSession() {
               />
             </div>
           ) : gaps.data && gaps.data.length > 0 ? (
-            <AiGaps gaps={gaps.data} busy={busy} onAsk={askAboutGap} />
+            <AiGaps gaps={gaps.data} busy={busy} onAsk={(concept) => { setGapsOpen(false); askAboutGap(concept); }} />
           ) : null}
           <div
             className="chat-area"

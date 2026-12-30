@@ -15,3 +15,12 @@
   padding-block-end: var(--w-s2);
   border-block-end: 1px solid var(--terminal-hairline-strong);
 }
+
+/* P20 — on phones the course link drops under the graded work, so the title
+   and marks get the full width. */
+@media (max-width: 600px) {
+  .student-results-workspace bdi.font-mono { white-space: nowrap; }
+  .student-results-workspace .alert { flex-wrap: wrap; }
+  .student-results-workspace .alert-body { flex: 1 1 calc(100% - var(--sp-10)); }
+  .student-results-workspace .alert > .btn { margin-inline-start: auto; }
+}

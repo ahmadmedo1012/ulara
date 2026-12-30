@@ -423,3 +423,21 @@ describe('AiAssistantPage — r168b quick-chip honesty gate', () => {
     expect(screen.queryByRole('button', { name: 'أسوأ فجواتي' })).toBeNull();
   });
 });
+
+describe('AiAssistantPage — phone gap strip', () => {
+  it('the toolbar button opens and closes the strip; asking about a gap closes it', async () => {
+    mocks.gaps = { data: [{ concept: 'التطبيع', score: 40 }], isPending: false, isError: false, refetch: () => undefined };
+    mocks.chat.mutateAsync.mockResolvedValue({ reply: 'تم', conversationId: 'c1' });
+    const { container } = renderPage();
+    const toggle = screen.getByRole('button', { name: 'فجواتك (1)' });
+    const surface = container.querySelector('.ai-surface')!;
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(surface).toHaveAttribute('data-gaps', 'closed');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(surface).toHaveAttribute('data-gaps', 'open');
+    fireEvent.click(container.querySelector('.ai-gap-card')!);
+    await waitFor(() => expect(surface).toHaveAttribute('data-gaps', 'closed'));
+    expect(mocks.chat.mutateAsync).toHaveBeenCalledTimes(1);
+  });
+});
