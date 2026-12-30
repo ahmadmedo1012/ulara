@@ -990,3 +990,8 @@ body:has(.r305ao) .owner-confirm-actions .btn.danger {
   .r305ao .pf-page-actions:has(> :nth-child(3):last-child) > * { white-space: nowrap; }
   .r305ao .pf-page-actions:has(> :nth-child(3):last-child) > :last-child { grid-column: auto; }
 }
+
+/* P20 — the provider badge keeps its own width in the two-up phone grid. */
+@media (width < 600px) {
+  .r305ao .pf-page-actions > .badge { inline-size: auto; justify-self: start; align-self: center; }
+}
