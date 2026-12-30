@@ -86,7 +86,18 @@ export const QUOTA_UNKNOWN = -1;
 export function transcriptFromRows(rows: readonly AiMessageRow[], greeting: string): ChatMsg[] {
   const mapped = rows
     .filter((r) => r.role !== 'SYSTEM')
-    .map((r): ChatMsg => ({ role: r.role === 'USER' ? 'user' : 'bot', text: r.content }));
+    .map((r): ChatMsg => {
+      if (r.role === 'USER') return { role: 'user', text: r.content };
+      return {
+        role: 'bot',
+        text: r.content,
+        ...(r.model ? { model: r.model } : {}),
+        ...(r.citations?.length ? { citations: r.citations } : {}),
+        /* A `rating` key marks a backend whose stored rows take feedback. */
+        ...(r.rating !== undefined ? { messageId: r.id } : {}),
+        ...(r.rating ? { rating: r.rating } : {}),
+      };
+    });
   return mapped.length > 0 ? mapped : [{ role: 'bot', text: greeting }];
 }
 

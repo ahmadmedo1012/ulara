@@ -7,7 +7,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { MemoryRouter } from 'react-router-dom';
 import AiAssistantPage from '../../src/pages/student/AiAssistantPage';
 import { AiReply } from '../../src/components/ai/AiReply';
-import { citationHref } from '../../src/components/ai/chat';
+import { citationHref, transcriptFromRows } from '../../src/components/ai/chat';
+import { AiMessage } from '../../src/components/ai/AiMessage';
 import { deepLinkSec } from '../../src/pages/student/LecturePlayerPage';
 import { useAuthStore, type AuthUser } from '../../src/stores/auth.store';
 
@@ -48,6 +49,9 @@ function liveStream() {
     drop: () => controller.error(new TypeError('network lost')),
   };
 }
+
+const sentBody = (fetchMock: ReturnType<typeof liveStream>['fetchMock']) =>
+  JSON.parse(String((fetchMock.mock.calls[0]![1] as RequestInit).body)) as Record<string, unknown>;
 
 const renderPage = () => render(<MemoryRouter><AiAssistantPage /></MemoryRouter>);
 const ask = (text: string) => {
@@ -116,6 +120,8 @@ describe('interrupted turns', () => {
     await waitFor(() => expect(again.fetchMock).toHaveBeenCalledTimes(1));
     expect(screen.queryByText('نصف جواب')).toBeNull();
     expect(screen.getAllByText('سؤال')).toHaveLength(1);
+    expect(sentBody(stream.fetchMock)).not.toHaveProperty('regenerate');
+    expect(sentBody(again.fetchMock)).toMatchObject({ message: 'سؤال', regenerate: true });
   });
 
   it('a network drop after tokens never re-asks over the JSON fallback', async () => {
@@ -130,6 +136,10 @@ describe('interrupted turns', () => {
     expect(screen.getByRole('alert').textContent).toContain('انقطع الردّ قبل اكتماله');
     expect(mocks.chat.mutateAsync).not.toHaveBeenCalled();
     expect(container.querySelector('.ai-stream-cursor')).toBeNull();
+    const retry = liveStream();
+    fireEvent.click(screen.getByRole('button', { name: 'أعد الإرسال' }));
+    await waitFor(() => expect(retry.fetchMock).toHaveBeenCalledTimes(1));
+    expect(sentBody(retry.fetchMock)).not.toHaveProperty('regenerate');
   });
 
   it('an expired token on the stream goes to the JSON transport, which refreshes', async () => {
@@ -151,6 +161,51 @@ describe('interrupted turns', () => {
     expect(screen.queryByText('سؤال المؤسسة الأولى')).toBeNull();
     expect((stream.fetchMock.mock.calls[0]![1] as RequestInit).signal!.aborted).toBe(true);
     useAuthStore.setState({ currentInstitution: null });
+  });
+});
+
+describe('regenerate and stored history', () => {
+  const done = frame('done', { conversationId: 'c1', messageId: 'm1', reply: 'جواب' });
+
+  it('«إعادة توليد» flags the stream request; a new question does not', async () => {
+    const first = liveStream();
+    renderPage();
+    ask('سؤال');
+    await waitFor(() => expect(first.fetchMock).toHaveBeenCalledTimes(1));
+    act(() => first.push(done));
+    const again = liveStream();
+    fireEvent.click(await screen.findByRole('button', { name: 'إعادة توليد' }));
+    await waitFor(() => expect(again.fetchMock).toHaveBeenCalledTimes(1));
+    expect(sentBody(first.fetchMock)).not.toHaveProperty('regenerate');
+    expect(sentBody(again.fetchMock)).toMatchObject({ conversationId: 'c1', message: 'سؤال', regenerate: true });
+  });
+
+  it('the JSON fallback carries the flag too', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 401 })));
+    mocks.chat.mutateAsync = vi.fn(async () => ({ conversationId: 'c1', reply: 'جواب' }));
+    renderPage();
+    ask('سؤال');
+    fireEvent.click(await screen.findByRole('button', { name: 'إعادة توليد' }));
+    await waitFor(() => expect(mocks.chat.mutateAsync).toHaveBeenCalledTimes(2));
+    expect(mocks.chat.mutateAsync.mock.calls[0]![0]).not.toHaveProperty('regenerate');
+    expect(mocks.chat.mutateAsync.mock.calls[1]![0]).toMatchObject({ regenerate: true });
+  });
+
+  it('restores model, sources and rating; older replies stay bare', () => {
+    const base = { role: 'ASSISTANT' as const, content: 'جواب', createdAt: '2026-12-30T00:00:00Z' };
+    const cite = { index: 1, title: 'مصدر', locator: null, url: null, snippet: '' };
+    expect(transcriptFromRows([
+      { ...base, id: 'new', model: 'm', citations: [cite], rating: -1 },
+      { ...base, id: 'old', model: null, citations: null, rating: null },
+    ], '')).toEqual([
+      { role: 'bot', text: 'جواب', model: 'm', citations: [cite], messageId: 'new', rating: -1 },
+      { role: 'bot', text: 'جواب', messageId: 'old' },
+    ]);
+    render(<AiMessage msg={{ role: 'bot', text: 'جواب', model: 'stored-model', messageId: 'new', rating: -1 }}
+      index={0} greetingOnly={false} isLastAnswer={false} busy={false} copied={false}
+      onCopy={vi.fn()} onRate={vi.fn()} onRegenerate={vi.fn()} onRetry={vi.fn()} />);
+    expect(screen.getByText('stored-model')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'ليس ردًّا مفيدًا' }).getAttribute('aria-pressed')).toBe('true');
   });
 });
 
