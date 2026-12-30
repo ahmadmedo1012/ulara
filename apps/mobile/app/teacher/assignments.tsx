@@ -121,15 +121,19 @@ export default function Assignments() {
         throw new Error(`الدرجة يجب ألّا تتجاوز ${latn(gradeTarget.maxScore)}.`);
       }
       const rounded = Math.round(value * 100) / 100;
-      return teacherApi.gradeSubmission(gradeTarget!.id, {
+      const sentId = gradeTarget!.id;
+      await teacherApi.gradeSubmission(sentId, {
         grade: rounded,
         feedback: feedback.trim() || undefined,
       });
+      return sentId;
     },
-    onSuccess: () => {
+    onSuccess: (sentId) => {
       qc.invalidateQueries({ queryKey: ["teacher", "me", "pending-submissions"] });
       qc.invalidateQueries({ queryKey: ["teacher"] });
       toast.success("تمّ حفظ الدرجة وسيصل الطالب إشعار بالنتيجة.", "تمّ التقييم");
+      // A late reply must not close a sheet since opened for someone else.
+      if (gradeTarget?.id !== sentId) return;
       setGradeTarget(null);
       setScore("");
       setFeedback("");

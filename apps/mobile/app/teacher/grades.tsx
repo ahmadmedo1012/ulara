@@ -158,45 +158,39 @@ export default function Grades() {
       if (focusDraft.score.trim() === "" || Number.isNaN(value)) throw new Error("أدخل درجة صحيحة.");
       if (value < 0) throw new Error("لا يمكن أن تكون الدرجة سالبة.");
       if (value > mx) throw new Error(`الدرجة يجب ألّا تتجاوز ${latn(mx)}.`);
-      return teacherApi.upsertGrades(effectiveId, [
-        {
-          studentId: focus.id,
-          kind,
-          score: value,
-          maxScore: mx,
-          weight: wt,
-          feedback: focusDraft.feedback.trim() || undefined,
-        },
-      ]);
+      const row = {
+        studentId: focus.id,
+        kind,
+        score: value,
+        maxScore: mx,
+        weight: wt,
+        feedback: focusDraft.feedback.trim() || undefined,
+      };
+      await teacherApi.upsertGrades(effectiveId, [row]);
+      return { offeringId: effectiveId, row };
     },
-    onSuccess: () => {
+    // Only what was sent: the screen may show another student by now.
+    onSuccess: ({ offeringId: sentTo, row }) => {
       haptics.notify("success");
-      if (focus) {
+      {
         // Optimistic merge into the grades cache (server reconcile follows
         // via invalidation — the UI never waits for it).
-        const saved = {
-          studentId: focus.id,
-          kind,
-          score: Number(focusDraft?.score ?? 0),
-          maxScore: Number(maxScore),
-          weight: Number(weight),
-          feedback: focusDraft?.feedback.trim() || null,
-        };
-        qc.setQueryData<unknown[]>(["teacher", "offering", effectiveId, "grades", scope], (old) => {
+        const saved = { ...row, feedback: row.feedback ?? null };
+        qc.setQueryData<unknown[]>(["teacher", "offering", sentTo, "grades", scope], (old) => {
           const rest = (old ?? []).filter(
             (r) =>
               !(
                 typeof r === "object" &&
                 r !== null &&
-                (r as { studentId?: unknown }).studentId === focus.id &&
-                (r as { kind?: unknown }).kind === kind
+                (r as { studentId?: unknown }).studentId === row.studentId &&
+                (r as { kind?: unknown }).kind === row.kind
               ),
           );
           return [...rest, saved];
         });
         setDrafts((m) => {
           const next = { ...m };
-          delete next[draftKey(focus.id)];
+          delete next[`${row.kind}:${row.studentId}`];
           return next;
         });
       }
@@ -204,7 +198,7 @@ export default function Grades() {
       setFormError(null);
       qc.invalidateQueries({ queryKey: ["teacher"] });
       toast.success("حُفظت الدرجة وستظهر للطالب فوراً.", "تمّ الحفظ");
-      moveTo(1); // auto-advance: grade the next student.
+      if (focus?.id === row.studentId) moveTo(1); // auto-advance: grade the next student.
     },
     onError: (e) => {
       haptics.notify("error");
