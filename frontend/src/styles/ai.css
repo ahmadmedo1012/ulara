@@ -803,3 +803,11 @@ a.ai-cite-chip:focus-visible {
   overflow-wrap: anywhere;
 }
 .ai-cut-note { margin: 0; padding: var(--sp-2) 0; text-align: center; font-size: var(--fs-xs); color: var(--text-muted); }
+
+/* P20 — on phones the gap chips wrap instead of scrolling out of sight. */
+@media (max-width: 760px) {
+  .ai-surface > .ai-gaps { flex-wrap: wrap; overflow: visible; }
+  .ai-surface > .ai-gaps .ai-gaps-row { flex: 1 1 100%; flex-wrap: wrap; min-inline-size: 0; }
+  .ai-surface > .ai-gaps .ai-gap-card { max-inline-size: 100%; }
+  .ai-surface > .ai-gaps .ai-gap-name { white-space: normal; }
+}

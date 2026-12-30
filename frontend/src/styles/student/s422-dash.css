@@ -22,3 +22,8 @@
   color: var(--terminal-ink);
   background: var(--terminal-raised);
 }
+
+/* P20 — the live class already names this course in the «now» card above,
+   so the resume band leads with the lecture and keeps the course as a label. */
+.r404-dash .dash-resume--in-now .dash-resume-course-name { font-size: var(--fs-sm); font-weight: 500; line-height: var(--lh-base); }
+.r404-dash .dash-resume--in-now .dash-resume-lecture { font-size: var(--fs-app-h3); font-weight: 600; }

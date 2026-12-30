@@ -33,7 +33,7 @@ import { useFlipList } from '../../lib/life/flip';
 /* r403 (B2 · lane B): the course → course-detail shared element —
    the VT-armed navigation for the «مقرّراتك» rows + its scoped VT CSS. */
 import { courseVtName, useCourseVtNavigate, LectureVtLink, lectureVtName } from '../../components/student';
-import DayLine, { type DaySlot } from '../../components/student/DayLine';
+import DayLine, { buildDayLine, clockMinutes, roomText, type DaySlot } from '../../components/student/DayLine';
 import '../../styles/student/course-vt.css';
 import '../../styles/student/dayline.css';
 import { Num } from '../../components/primitives/Num';
@@ -392,7 +392,7 @@ function formatClock(totalSec: number): string {
    drafting ruler — solid fill, clear end-tick, mono numerals) whose
    currentColor inks make it deep-band-proof by construction; the side
    note keeps the course code + lecture clock (data, never decoration). */
-function DashResumeHero({ focus }: { focus: ResumeFocus }) {
+function DashResumeHero({ focus, inNowCard = false }: { focus: ResumeFocus; inNowCard?: boolean }) {
   /* LIFE v1 — the hero is the sheet's ONE primary action: it settles
    * first (children cascade), its ruler draws to the real value once
    * seen (RulerGauge life-draw). Response tier, one-time, reduced
@@ -422,7 +422,7 @@ function DashResumeHero({ focus }: { focus: ResumeFocus }) {
     const doneCount = segments ? segments.filter((s) => s === 'full').length : 0;
     return (
       <section aria-label="الخطوة التعليمية التالية" ref={heroLife} data-life-reveal="children">
-        <div className="dash-resume-card stu-hero r305s-band--deep dash-hero-deep">
+        <div className={`dash-resume-card stu-hero r305s-band--deep dash-hero-deep${inNowCard ? ' dash-resume--in-now' : ''}`}>
           <div className="dash-resume-main">
             <span className="dash-resume-eyebrow r305s-eyebrow">{focus.continuing ? 'تابع' : 'الخطوة التالية'}</span>
             <span className="dash-resume-course-name">{focus.courseName}</span>
@@ -700,6 +700,7 @@ export default function StudentDashboardPage() {
             </div>
           </header>
           <DayLine slots={[]} pending />
+          <ListSkeleton rows={3} />
           {focus ? <DashResumeHero focus={focus} /> : (resume.isPending || trainingCatalog.isPending) && (
             /* The hero slot — reserved at the band's footprint so the
                pending → resolved handoff moves nothing (the r172b
@@ -721,7 +722,6 @@ export default function StudentDashboardPage() {
               <Skeleton width={170} height={48} rounded="var(--r-full)" />
             </div>
           )}
-          <ListSkeleton rows={3} />
           {/* r365 — the momentum strip mirrors the RESOLVED register now:
               the KPI band's grid (same .sg-kpis class → same columns →
               the handoff moves nothing), each cell holding the label +
@@ -801,7 +801,7 @@ export default function StudentDashboardPage() {
       kind: 'class', id: `c-${c.id}`,
       whenMs: classWhenMs(c),
       to: `/student/courses/${c.offeringId}`,
-      title: <>{c.courseName}{c.room ? <> · قاعة <bdi>{c.room}</bdi></> : ''}</>,
+      title: <>{c.courseName}{c.room ? <> · <bdi>{roomText(c.room)}</bdi></> : ''}</>,
       meta: <>{DAY_LABEL[c.when]} · <bdi>{c.startTime}–{c.endTime}</bdi></>,
       tone: c.when === 'today' ? 'accent' : 'gold',
     })),
@@ -980,24 +980,6 @@ export default function StudentDashboardPage() {
 
         <DayLine name={studentName} slots={todaySlots} pending={enrollments.isPending} />
 
-      {/* الخطوة التالية — the hero band (R304): the ONE next learning
-          action, its own surface above the lists (r164-c arms kept:
-          lecture first, then the training track). */}
-      {focus && <DashResumeHero focus={focus} />}
-
-      <section aria-label="الفصل الدراسي" className="dash-section" ref={semesterLife} data-life-reveal="meter">
-          <SectionBar
-            title={<KineticHeading text="الفصل الدراسي" />}
-            meta={<bdi className="r319s-mono" dir="ltr">{d.term.code}</bdi>}
-          />
-          <div className="r319s-term">
-            <SemesterRuler
-              startsAt={d.term.startsAt}
-              endsAt={d.term.endsAt}
-              progressPct={termPct}
-            />
-          </div>
-        </section>
 
       {/* [02] اليوم — the ONE TodayList (r220): today's commitments first,
           then every still-actable exam. R319 (c2-G1): the section opens
@@ -1079,6 +1061,32 @@ export default function StudentDashboardPage() {
           }
         />
       </section>
+
+      {/* الخطوة التالية (P20): one «now» card (DayLine), then what is due, then
+          where to pick up. When the live class is this same course the band
+          steps down so the lecture is not announced twice. */}
+      {focus && (
+        <DashResumeHero
+          focus={focus}
+          inNowCard={focus.kind === 'lecture'
+            && buildDayLine(todaySlots, clockMinutes(now)).current?.to === `/student/courses/${focus.offeringId}`}
+        />
+      )}
+
+      <section aria-label="الفصل الدراسي" className="dash-section" ref={semesterLife} data-life-reveal="meter">
+          <SectionBar
+            title={<KineticHeading text="الفصل الدراسي" />}
+            meta={<bdi className="r319s-mono" dir="ltr">{d.term.code}</bdi>}
+          />
+          <div className="r319s-term">
+            <SemesterRuler
+              startsAt={d.term.startsAt}
+              endsAt={d.term.endsAt}
+              progressPct={termPct}
+            />
+          </div>
+        </section>
+
 
       {/* التعلّم — the workspace band (R304): مقرّراتك carries the main
           column (in-progress first), the gaps rail sits beside it.

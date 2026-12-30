@@ -94,7 +94,7 @@ function toMinutes(value: string): number | null {
   return Math.min(DAY_MIN, h * 60 + min);
 }
 
-function clockMinutes(date: Date): number {
+export function clockMinutes(date: Date): number {
   return date.getHours() * 60 + date.getMinutes();
 }
 
@@ -233,7 +233,7 @@ export function dayFocusAt(blocks: readonly DayBlock[], atMin: number): DayFocus
 }
 
 /** «قاعة A2» once: fixture wire rooms may already carry the word. */
-function roomText(room?: string | null): string {
+export function roomText(room?: string | null): string {
   if (!room) return '';
   return room.trimStart().startsWith('قاعة') ? room : `قاعة ${room}`;
 }

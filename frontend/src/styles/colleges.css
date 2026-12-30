@@ -1528,3 +1528,20 @@ a.comp-card {
    fresh-eyes round B). Generous leading, balanced wrap, no clipping. */
 .guest-cta-title { line-height: 1.45; }
 .college-hero-name { line-height: 1.45; }
+
+/* P20 — the detail counters had no styles outside the staff workspaces, so
+   label and number stacked as bare text. */
+.college-detail .stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--sp-3);
+}
+.college-detail .stat-cell {
+  padding: var(--sp-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+.college-detail .stat-cell dl { display: flex; flex-direction: column-reverse; gap: var(--sp-1); margin: 0; }
+.college-detail .stat-cell dt { font-size: var(--fs-sm); color: var(--text-secondary); }
+.college-detail .stat-cell dd { margin: 0; font-size: var(--fs-metric-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
