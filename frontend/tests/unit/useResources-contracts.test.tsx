@@ -435,10 +435,11 @@ describe('r180-F2 — offering grades entry pair', () => {
 
   it('useUpsertOfferingGrades posts the grades body to the offering and refreshes the grades read + teacher families', async () => {
     const { wrapper, invalidatedKeys } = makeClient();
-    const { result } = renderHook(() => useUpsertOfferingGrades('off-1'), { wrapper });
+    const { result } = renderHook(() => useUpsertOfferingGrades(), { wrapper });
 
     await act(async () => {
       await result.current.mutateAsync({
+        offeringId: 'off-1',
         grades: [
           { studentId: 'st-1', kind: 'MIDTERM', score: 78.5, maxScore: 100, weight: 30, feedback: 'أحسنت' },
           { studentId: 'st-2', kind: 'MIDTERM', score: 64 },

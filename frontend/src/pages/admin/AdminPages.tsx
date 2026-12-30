@@ -1620,9 +1620,15 @@ export function AdminCoursesPage() {
   });
   const [confirmingDelete, setConfirmingDelete] = useState<AdminCourse | null>(null);
   const createCourse = useCreateCourse();
-  const updateCourse = useUpdateCourse(editing?.id ?? '');
+  const updateCourse = useUpdateCourse();
   const deleteCourse = useDeleteCourse();
-  const closeForm = () => { setFormMode(null); setEditing(null); };
+  const closeForm = () => {
+    setFormMode(null);
+    setEditing(null);
+    // A reply still in flight belongs to the form being closed, not the next one.
+    createCourse.reset();
+    updateCourse.reset();
+  };
 
   const openCreate = () => {
     setForm({ code: '', name: '', credits: 3, departmentId: '' });
@@ -1651,7 +1657,7 @@ export function AdminCoursesPage() {
     // No department is omitted, never sent as ''.
     const payload = { ...form, departmentId: form.departmentId || undefined };
     if (formMode === 'edit' && editing) {
-      updateCourse.mutate(payload as Partial<CourseFormInput>, {
+      updateCourse.mutate({ id: editing.id, body: payload as Partial<CourseFormInput> }, {
         onSuccess: () => {
           toast.success(`حُفظت تعديلات «${form.name}».`, { title: 'تمّ الحفظ' });
           closeForm();

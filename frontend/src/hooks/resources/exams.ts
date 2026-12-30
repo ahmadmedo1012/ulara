@@ -448,6 +448,8 @@ export function useStartExam() {
 
 export function useSubmitAnswer() {
   return useMutation({
+    // The exam page holds and flushes these itself: an offline save waits.
+    networkMode: 'online',
     mutationFn: ({ attemptId, questionId, answerText, choiceIndex }: { attemptId: string; questionId: string; answerText?: string; choiceIndex?: number }) =>
       unwrap<{ ok: boolean }>(api.post(`/exams/attempts/${attemptId}/answer`, { questionId, answerText, choiceIndex })),
   });
@@ -456,6 +458,8 @@ export function useSubmitAnswer() {
 export function useFinishExam() {
   const qc = useQueryClient();
   return useMutation({
+    // Waits with the answer saves it follows.
+    networkMode: 'online',
     // `passed` is null while manual grading pends (needsManual > 0) —
     // the backend deliberately withholds the verdict (15-c P1-1);
     // consumers must render a neutral state, never a failed one.

@@ -551,12 +551,13 @@ interface UpsertOfferingGradesInput {
   grades: OfferingGradeItem[];
 }
 
-export function useUpsertOfferingGrades(offeringId: string) {
+export function useUpsertOfferingGrades() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: UpsertOfferingGradesInput) =>
+    // The offering travels with the grades, never read from the screen at send time.
+    mutationFn: ({ offeringId, ...input }: UpsertOfferingGradesInput & { offeringId: string }) =>
       unwrap<unknown>(api.post(`/offerings/${offeringId}/grades`, input)),
-    onSuccess: () => {
+    onSuccess: (_data, { offeringId }) => {
       /* The grades read this entry grid prefills from, plus the same
        * invalidation families useRecordAttendance ships (a landed Grade
        * row feeds the roster's avgGrade, the analytics rollup, the risk

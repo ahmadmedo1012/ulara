@@ -35,7 +35,9 @@ export const queryClient = new QueryClient({
       retry: shouldRetryQuery,
       refetchOnWindowFocus: false,
     },
-    mutations: { retry: 0 },
+    /* A write made offline fails at once. Held back, it would be sent later
+     * against whatever the screen shows by then. */
+    mutations: { retry: 0, networkMode: 'always' },
   },
 });
 

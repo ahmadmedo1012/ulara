@@ -1229,6 +1229,7 @@ describe('r180-F2 — GradesPage semester-grade entry', () => {
       expect(mocks.upsertGrades.mutateAsync).toHaveBeenCalledTimes(1);
     });
     expect(mocks.upsertGrades.mutateAsync).toHaveBeenCalledWith({
+      offeringId: expect.any(String),
       grades: [{
         studentId: 'st1',
         kind: 'HOMEWORK',

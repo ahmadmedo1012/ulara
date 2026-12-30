@@ -875,3 +875,23 @@ describe('AdminDigitalPage — one adoption register (§6 step 4)', () => {
     expect(screen.getByText('نسبة التبنّي')).toBeInTheDocument();
   });
 });
+
+describe('AdminCoursesPage — a late save reply', () => {
+  it('leaves a form opened since as it was', async () => {
+    installApi();
+    let reply: () => void = () => {};
+    patchMock.mockImplementationOnce(() => new Promise((r) => { reply = () => r({ data: { data: {} } }); }));
+    renderPage(<AdminCoursesPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'تعديل مقدمة في الحاسوب' }));
+    fireEvent.change(screen.getByLabelText('القسم'), { target: { value: 'd1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'حفظ التعديلات' }));
+    await waitFor(() => expect(patchMock).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: 'إلغاء' }));
+    fireEvent.click(screen.getByRole('button', { name: 'إضافة مقرّر جديد' }));
+    fireEvent.change(screen.getByLabelText('اسم المقرّر'), { target: { value: 'نص جديد' } });
+    reply();
+    // The reply lands after the list refetch; give it room to misbehave.
+    await new Promise((r) => setTimeout(r, 1500));
+    expect((screen.queryByLabelText('اسم المقرّر') as HTMLInputElement | null)?.value).toBe('نص جديد');
+  });
+});

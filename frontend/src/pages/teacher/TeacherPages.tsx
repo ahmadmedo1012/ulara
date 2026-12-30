@@ -1083,7 +1083,7 @@ function SemesterGradeEntry({
   studentsQ: ReturnType<typeof useTeacherStudents>;
 }) {
   const gradesQ = useOfferingGrades(offeringId || undefined);
-  const upsert = useUpsertOfferingGrades(offeringId);
+  const upsert = useUpsertOfferingGrades();
 
   const [kind, setKind] = useState<GradeKindFE>('HOMEWORK');
   const [maxScore, setMaxScore] = useState('100');
@@ -1277,7 +1277,7 @@ function SemesterGradeEntry({
     });
     setSaveScope({ offeringId, kind });
     try {
-      await upsert.mutateAsync({ grades: savedPayload });
+      await upsert.mutateAsync({ offeringId, grades: savedPayload });
       // Remove only the acknowledged drafts, never a different or newer edit.
       setDrafts((current) => {
         const next = { ...current };

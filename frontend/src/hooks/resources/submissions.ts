@@ -100,6 +100,8 @@ export function validateSubmissionDraft(draft: SubmitAssignmentInput): string | 
 export function useSubmitAssignment(offeringId: string, assignmentId: string) {
   const qc = useQueryClient();
   return useMutation({
+    // The submit dialog stays locked and says it is waiting for the connection.
+    networkMode: 'online',
     // Envelope matches WS-B1's mounted route: 201 → { data: <submission> }
     // (the submission row sits directly in `data`).
     mutationFn: (input: SubmitAssignmentInput) =>

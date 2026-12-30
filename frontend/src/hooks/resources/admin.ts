@@ -199,11 +199,12 @@ export function useCreateCourse(institutionId?: string) {
   });
 }
 /** PATCH /courses/:id — edit (the list had no edit path). */
-export function useUpdateCourse(id: string) {
+export function useUpdateCourse() {
   const qc = useQueryClient();
   return useMutation({
-    mutationKey: ['course', id],
-    mutationFn: (body: Partial<CourseFormInput>) => unwrap(api.patch(`/courses/${id}`, body)),
+    mutationKey: ['course'],
+    mutationFn: ({ id, body }: { id: string; body: Partial<CourseFormInput> }) =>
+      unwrap(api.patch(`/courses/${id}`, body)),
     onSuccess: () => invalidateCourses(qc),
   });
 }
