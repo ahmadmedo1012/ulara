@@ -88,3 +88,31 @@ it("keeps the partial text when the stream fails, including the unflushed tail",
   });
   expect(r.getByText("بداية الردّ")).toBeTruthy();
 });
+
+const aborted = () => Object.assign(new Error("aborted"), { name: "AbortError" });
+
+it("re-asks a stopped reply once and keeps its actions reachable", async () => {
+  const stream = controlStream();
+  jest.mocked(streamAiChat).mockClear();
+  const r = await ask();
+  await act(async () => {
+    stream.req.onToken("جزء من الردّ");
+    stream.fail(aborted());
+  });
+  expect(r.getByLabelText("خيارات الرسالة")).toBeTruthy();
+  await fireEvent.press(r.getByText("اسأل مجدّدًا"));
+  expect(streamAiChat).toHaveBeenCalledTimes(2);
+  expect(stream.req.message).toBe("ما هو المكدس؟");
+  expect(r.getAllByText("ما هو المكدس؟")).toHaveLength(1);
+  expect(r.queryByText("جزء من الردّ")).toBeNull();
+});
+
+it("gives screen readers copy and share on the user's own message", async () => {
+  controlStream();
+  const r = await ask();
+  const own = r.getByLabelText("ما هو المكدس؟");
+  expect(own.props.accessibilityActions).toEqual([{ name: "options", label: "خيارات الرسالة" }]);
+  await fireEvent(own, "accessibilityAction", { nativeEvent: { actionName: "options" } });
+  expect(await r.findByText("نسخ النص")).toBeTruthy();
+  expect(r.getByText("مشاركة")).toBeTruthy();
+});

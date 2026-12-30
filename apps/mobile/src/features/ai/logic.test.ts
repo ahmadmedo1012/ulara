@@ -107,7 +107,9 @@ describe("the chat turn state machine", () => {
     msgs = appendDelta(msgs, "a-1", "نصف جواب");
     msgs = stopTurn(msgs, "a-1");
     expect(msgs[1]).toMatchObject({ status: "stopped", content: "نصف جواب" });
-    expect(retryTarget(msgs)).toBeNull(); // a stop is not a failure
+    expect(retryTarget(msgs)).toEqual({ key: "a-1", prompt: "س" });
+    // Once a newer question exists, the older stopped turn offers nothing.
+    expect(retryTarget(beginTurn(msgs, "ص", "a-2"))).toBeNull();
     expect(canSend(msgs)).toBe(true);
   });
 
