@@ -294,6 +294,7 @@ export function standardRoutes(): MockRouteDef[] {
      * hooks. All enveloped (their hooks unwrap). */
     { method: 'GET', path: '/teacher/dashboard', json: ok(TEACHER_DASHBOARD) },
     { method: 'GET', path: '/teacher/me/offerings', json: ok(TEACHER_OFFERINGS) },
+    { method: 'GET', path: '/teacher/me/substitute-sessions', json: ok([]) },
     { method: 'GET', path: '/admin/stats', json: ok(ADMIN_STATS) },
     { method: 'GET', path: '/admin/faculties', json: ok(ADMIN_FACULTIES) },
     { method: 'GET', path: '/admin/reports', json: ok(ADMIN_REPORTS) },
