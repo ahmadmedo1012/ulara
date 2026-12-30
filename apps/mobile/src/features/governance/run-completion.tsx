@@ -55,7 +55,8 @@ function Roster({ offeringId, data }: { offeringId: string; data: Completion }) 
   const [revoking, setRevoking] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const revoke = useMutation({
-    mutationFn: (id: string) => adminApi.revokeCertificate(offeringId, id, reason.trim()),
+    // The reason travels with the request: one queued offline must not pick up later typing.
+    mutationFn: (v: { id: string; reason: string }) => adminApi.revokeCertificate(offeringId, v.id, v.reason),
     ...after,
     onSuccess: () => setRevoking(null),
   });
@@ -109,7 +110,7 @@ function Roster({ offeringId, data }: { offeringId: string; data: Completion }) 
                     small
                     loading={revoke.isPending}
                     disabled={reason.trim().length < 3 || revoke.isPending}
-                    onPress={() => revoke.mutate(s.certificate!.id)}
+                    onPress={() => revoke.mutate({ id: s.certificate!.id, reason: reason.trim() })}
                   />
                   <Button label="تراجع" kind="ghost" small onPress={() => setRevoking(null)} />
                 </>
