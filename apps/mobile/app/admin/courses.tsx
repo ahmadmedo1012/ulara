@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { humanizeError } from "@/lib/errors";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { router } from "expo-router";
 import Plus from "lucide-react-native/icons/plus";
 import Trash2 from "lucide-react-native/icons/trash";
 import { Screen } from "@/components/ui";
@@ -99,7 +100,7 @@ export default function AdminCourses() {
         nameEn: draft!.nameEn.trim() || undefined,
         description: draft!.description.trim() || undefined,
         credits: Number(draft!.credits) || 3,
-        departmentId: draft!.departmentId!,
+        departmentId: draft!.departmentId ?? undefined,
       }),
     onSuccess: () => {
       invalidateCourses();
@@ -150,6 +151,8 @@ export default function AdminCourses() {
   );
 
   const rows = courses.data?.rows ?? [];
+  // A training provider: courses need no department, and offerings are dated runs.
+  const isProvider = courses.data?.meta?.departmentOptional === true;
 
   return (
     <Screen scroll>
@@ -219,6 +222,15 @@ export default function AdminCourses() {
                     </T>
                   </View>
                   <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap", paddingTop: 8 }}>
+                    {isProvider ? (
+                      <Button
+                        label="الدفعات"
+                        kind="ghost"
+                        small
+                        accessibilityLabel={`دفعات ${c.name}`}
+                        onPress={() => router.push({ pathname: "/admin/runs", params: { courseId: c.id, name: c.name } })}
+                      />
+                    ) : null}
                     <Button
                       label="شعبة جديدة"
                       kind="ghost"
@@ -287,7 +299,7 @@ export default function AdminCourses() {
               !draft ||
               !draft.code.trim() ||
               !draft.name.trim() ||
-              (!editingId && !draft.departmentId) ||
+              (!editingId && !isProvider && !draft.departmentId) ||
               createCourse.isPending ||
               updateCourse.isPending
             }
