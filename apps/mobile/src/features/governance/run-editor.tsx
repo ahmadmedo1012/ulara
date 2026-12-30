@@ -41,6 +41,7 @@ const draftOf = (run: CourseRun) => ({
   end: localDate(run.endsAt),
   mode: run.deliveryMode ?? "",
   price: run.priceMillimes === null ? "" : String(run.priceMillimes / 1000),
+  capacity: String(run.capacity),
 });
 
 export function RunEditor({ run, onSaved }: { run: CourseRun; onSaved: () => void }) {
@@ -53,6 +54,7 @@ export function RunEditor({ run, onSaved }: { run: CourseRun; onSaved: () => voi
   const endsAt = draft.end ? localInstant(draft.end, "23:59") : null;
   endsAt?.setSeconds(59);
   const price = Number(draft.price);
+  const capacity = Number(draft.capacity);
   const error =
     (draft.start && !startsAt) || (draft.end && !endsAt)
       ? "اكتب التاريخ بصيغة YYYY-MM-DD."
@@ -60,7 +62,9 @@ export function RunEditor({ run, onSaved }: { run: CourseRun; onSaved: () => voi
         ? "تاريخ النهاية يسبق تاريخ البداية"
         : draft.price && !(price >= 0 && price <= MAX_PRICE_DINARS)
           ? "السعر غير صالح"
-          : null;
+          : draft.capacity !== before.capacity && !(Number.isInteger(capacity) && capacity >= 1 && capacity <= 10000)
+            ? "السعة عدد صحيح من 1 إلى 10000"
+            : null;
 
   // Only what changed, so untouched times are not rewritten. A cleared field is null.
   const changes: RunUpdate = {
@@ -69,6 +73,7 @@ export function RunEditor({ run, onSaved }: { run: CourseRun; onSaved: () => voi
     ...(draft.end !== before.end ? { endsAt: endsAt?.toISOString() ?? null } : {}),
     ...(draft.mode !== before.mode ? { deliveryMode: (draft.mode || null) as CourseRun["deliveryMode"] } : {}),
     ...(draft.price !== before.price ? { priceMillimes: draft.price ? Math.round(price * 1000) : null } : {}),
+    ...(draft.capacity !== before.capacity ? { capacity } : {}),
   };
 
   const save = useMutation({
@@ -102,6 +107,7 @@ export function RunEditor({ run, onSaved }: { run: CourseRun; onSaved: () => voi
         options={modeOptions}
         onSelect={(mode) => set({ mode: mode as typeof before.mode })}
       />
+      <Field label="السعة" value={draft.capacity} onChangeText={(v) => set({ capacity: normalizeDigits(v) })} keyboardType="number-pad" accessibilityLabel="السعة" />
       <Field
         label="السعر بالدينار (اختياري)"
         value={draft.price}

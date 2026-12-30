@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import { apiErrorMessage, useCourseRuns, useUpdateRun, type AdminCourse, type CourseRun } from '../../hooks/useResources';
-import { RUN_STATUS_LABEL, runChanges, runDraftError, runEditDraft, type RunStatusValue } from '../../lib/offering-run';
+import { RUN_STATUS_LABEL, capacityError, runChanges, runDraftError, runEditDraft, type RunStatusValue } from '../../lib/offering-run';
 import { toast } from '../../lib/toast';
 import { Icon } from '../Icon';
 import { Modal } from '../overlays/Modal';
@@ -101,6 +101,7 @@ function RunEditor({ run, onDone }: { run: CourseRun; onDone: () => void }) {
   const [draft, setDraft] = useState(before);
   const update = useUpdateRun(run.id);
   const changes = runChanges(before, draft);
+  const seats = draft.capacity === before.capacity ? null : capacityError(draft.capacity);
   const save = () =>
     update.mutate(changes, {
       onSuccess: () => {
@@ -127,6 +128,19 @@ function RunEditor({ run, onDone }: { run: CourseRun; onDone: () => void }) {
           ))}
         </select>
       </FormField>
+      <FormField label="السعة" id="run-capacity">
+        <input
+          className="input"
+          type="number"
+          min={1}
+          max={10000}
+          step={1}
+          inputMode="numeric"
+          value={draft.capacity}
+          onChange={(event) => setDraft({ ...draft, capacity: event.target.value })}
+        />
+      </FormField>
+      {seats && <AlertRow color="red" icon={AlertTriangle} title={seats} />}
       <RunFields prefix="run" value={draft} onChange={setDraft} />
       {update.isError && (
         <AlertRow
@@ -141,7 +155,7 @@ function RunEditor({ run, onDone }: { run: CourseRun; onDone: () => void }) {
           type="button"
           className="btn primary"
           onClick={save}
-          disabled={Object.keys(changes).length === 0 || runDraftError(draft) !== null || update.isPending}
+          disabled={Object.keys(changes).length === 0 || runDraftError(draft) !== null || seats !== null || update.isPending}
         >
           {update.isPending ? 'جارٍ الحفظ…' : 'حفظ الدفعة'}
         </button>

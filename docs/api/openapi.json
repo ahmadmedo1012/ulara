@@ -35531,6 +35531,11 @@
                 "type": "null"
               }
             ]
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
           }
         },
         "additionalProperties": false,
@@ -37210,7 +37215,7 @@
   },
   "x-generator": {
     "tool": "backend/scripts/generate-openapi.ts (hand-rolled: express-stack walk + zod-v3 walker)",
-    "generatedAt": "2026-12-30T00:23:58.013Z",
+    "generatedAt": "2026-12-30T02:08:35.142Z",
     "operationCount": 409,
     "pathCount": 333,
     "contractSnapshotCovered": 13,
