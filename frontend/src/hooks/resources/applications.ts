@@ -29,7 +29,7 @@ export interface MyApplication {
   position: number | null;
   offering: RunSummary;
 }
-export interface QueuedApplication {
+interface QueuedApplication {
   id: string;
   status: 'PENDING' | 'WAITLISTED';
   student: { id: string; firstName: string; lastName: string; email: string };
