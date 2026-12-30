@@ -300,7 +300,7 @@ export default function StudentProfile() {
         )}
 
         {/* التفضيلات */}
-        <SectionBar index={2} title="التفضيلات" />
+        <SectionBar index={provider ? 1 : 2} title="التفضيلات" />
         <Card style={{ gap: sp[8] }}>
           <T variant="body" weight="bold">المظهر</T>
           <Segmented
@@ -395,7 +395,7 @@ export default function StudentProfile() {
 
         {/* الأقسام — the menu hub, grouped by concern (R341 M4): one ledger,
             muted group headers, hairline rhythm between groups. */}
-        <SectionBar index={3} title="الأقسام" />
+        <SectionBar index={provider ? 2 : 3} title="الأقسام" />
         <RowList>
           {MENU_GROUPS.map((group, gi) => (
             <Fragment key={group.title}>

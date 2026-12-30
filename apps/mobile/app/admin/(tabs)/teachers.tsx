@@ -193,7 +193,7 @@ function TeacherSheet({ teacher, onClose }: { teacher: AdminUserRow; onClose: ()
     onSuccess: (_d, verified) => {
       qc.invalidateQueries({ queryKey: ["admin", "users"] });
       qc.invalidateQueries({ queryKey: ["admin", "teachers"] });
-      toast.success(verified ? `تمّ توثيق «${teacher.firstName} ${teacher.lastName}».` : "أُلغي توثيق الأستاذ.");
+      toast.success(verified ? `تمّ توثيق «${teacher.firstName} ${teacher.lastName}».` : provider ? "أُلغي توثيق المدرّب." : "أُلغي توثيق الأستاذ.");
     },
     onError: (e) => toast.error(humanizeError(e), "تعذّر تحديث التوثيق"),
   });
@@ -343,7 +343,7 @@ function TeacherSheet({ teacher, onClose }: { teacher: AdminUserRow; onClose: ()
 
       <ConfirmDialog
         open={unverifyConfirm}
-        title="إلغاء توثيق الأستاذ"
+        title={provider ? "إلغاء توثيق المدرّب" : "إلغاء توثيق الأستاذ"}
         message={`سيُفقد «${teacher.firstName} ${teacher.lastName}» شارة التوثيق، ويُسجَّل الإجراء في سجلّ النشاط.`}
         confirmLabel="إلغاء التوثيق"
         danger
