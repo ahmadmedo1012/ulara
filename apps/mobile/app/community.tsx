@@ -29,6 +29,7 @@ import { Field, Segmented } from "@/components/ui/fields";
 import { Avatar, DataList, LedgerRow, RowList, makeRow } from "@/components/ui/data";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
+import { useSheetMark } from "@/hooks/useSheetMark";
 import { haptics } from "@/haptics";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import {
@@ -152,17 +153,20 @@ function PostsPanel({ header }: { header: ReactNode }) {
     onError: (e) => toast.error(apiMessage(e, "تعذّر تسجيل تفاعلك.")),
   });
 
+  const composer = useSheetMark(composing, [draft]);
   const publish = useMutation({
     mutationFn: () => {
       const tags = draft.match(/#[\u0600-\u06FF\w_]+/g)?.map((t) => t.slice(1));
       return socialApi.createPost({ body: draft.trim(), hashtags: tags });
     },
-    onSuccess: () => {
+    onMutate: () => composer(),
+    onSuccess: (_data, _vars, mine) => {
       qc.invalidateQueries({ queryKey: ["community", "posts", scope] });
-      setDraft("");
-      setComposing(false);
       haptics.notify("success");
       toast.success("تم نشر منشورك.");
+      if (!mine?.()) return; // a later sheet is not this reply's to clear
+      setDraft("");
+      setComposing(false);
     },
     onError: (e) => toast.error(apiMessage(e, "تعذّر نشر المنشور — نصّك ما زال محفوظًا.")),
   });
@@ -573,15 +577,18 @@ function RoomsPanel() {
     },
     onError: (e) => toast.error(apiMessage(e, "تعذّرت مغادرة الغرفة.")),
   });
+  const roomForm = useSheetMark(creating, [name, topic]);
   const create = useMutation({
     mutationFn: () => socialApi.createStudyRoom({ name: name.trim(), topic: topic.trim() || undefined }),
-    onSuccess: () => {
+    onMutate: () => roomForm(),
+    onSuccess: (_data, _vars, mine) => {
       qc.invalidateQueries({ queryKey: ["community", "rooms", scope] });
+      haptics.notify("success");
+      toast.success("أُنشئت غرفتك الدراسية.");
+      if (!mine?.()) return; // a later sheet is not this reply's to clear
       setCreating(false);
       setName("");
       setTopic("");
-      haptics.notify("success");
-      toast.success("أُنشئت غرفتك الدراسية.");
     },
     onError: (e) => toast.error(apiMessage(e, "تعذّر إنشاء الغرفة.")),
   });
