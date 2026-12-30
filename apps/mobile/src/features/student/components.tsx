@@ -11,6 +11,7 @@
  * lives in the sibling More module (countAr / SectionNote / letters) is
  * imported, never duplicated.
  */
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, type ReactNode } from "react";
 import { RefreshControl, ScrollView, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 import { router } from "expo-router";
@@ -172,7 +173,8 @@ export function PushFrame({
 
 /* ══ Course identity well (thumb-tile grammar, API-tinted) ════════ */
 
-/** Square tinted tile carrying the course's own emoji (API data, no icons). */
+/** Tinted tile: the course's own emoji (API data), else the app's book glyph.
+ * No built-in emoji fallback: it drew an empty box where no emoji font loaded. */
 export function CourseWell({
   emoji,
   color,
@@ -197,9 +199,13 @@ export function CourseWell({
         borderColor: tint ? `${tint}55` : p.border,
       }}
     >
-      <T variant="bodyLg" weight="bold" style={{ fontSize: size * 0.45 }}>
-        {emoji && emoji.trim().length > 0 ? emoji : "📘"}
-      </T>
+      {emoji && emoji.trim().length > 0 ? (
+        <T variant="bodyLg" weight="bold" style={{ fontSize: size * 0.45 }}>
+          {emoji}
+        </T>
+      ) : (
+        <Glyph name="book" size={Math.round(size * 0.55)} color={p.text} />
+      )}
     </View>
   );
 }
