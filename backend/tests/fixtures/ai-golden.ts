@@ -71,4 +71,7 @@ export const GOLDEN_FOLLOW_UPS: readonly (Pick<GoldenQuery, 'id' | 'question' | 
   // A new subject must not inherit the previous question's sources.
   { id: 'f05', earlier: ['ما هي الذاكرة الافتراضية؟'], question: 'متى تأسست الدولة العثمانية', expect: [] },
   { id: 'f06', earlier: ['ما هي الذاكرة الافتراضية؟'], question: 'وما هو تبديل السياق؟', expect: ['switch'] },
+  // A topic too short to be a search word is still a change of subject.
+  { id: 'f07', earlier: ['ما هي الذاكرة الافتراضية؟'], question: 'اشرح IP', expect: [] },
+  { id: 'f08', earlier: ['ما هي الذاكرة الافتراضية؟'], question: 'what is AI?', expect: [] },
 ];

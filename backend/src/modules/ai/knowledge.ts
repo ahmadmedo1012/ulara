@@ -192,7 +192,13 @@ export function retrievalQuery(message: string, history: readonly { role: string
   return earlier?.content ?? message;
 }
 
+/** Short Latin words that are grammar. Any other one («C», «AI», «IP») names a topic. */
+const SHORT_FILLER = new Set('a am an at be do i in is it me my no of ok on or so to'.split(' '));
+
 export function isFollowUp(message: string): boolean {
+  // contentTokens drops words under 3 characters, which would hide such a topic.
+  const words = normalizeArabicSearch(message).split(TOKEN_SPLIT);
+  if (words.some((w) => w.length < 3 && /[a-z]/.test(w) && !SHORT_FILLER.has(w))) return false;
   // «بسّطها», «وضحه»: the attached pronoun is not a topic.
   return contentTokens(message).every((t) => FOLLOW_UP_WORDS.has(t) || FOLLOW_UP_WORDS.has(t.replace(/(?:ها|هم|ه)$/, '')));
 }
