@@ -353,6 +353,8 @@ const styles = StyleSheet.create({
   },
   grab: { alignSelf: "center", width: 36, height: 4, borderRadius: 2, marginBottom: sp[8] },
   dialog: {
+    // The backdrop only fills; without this the dialog sits under the status bar.
+    marginVertical: "auto",
     marginHorizontal: sp[24],
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.lg,
