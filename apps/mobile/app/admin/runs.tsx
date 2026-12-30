@@ -3,8 +3,8 @@
  * with scheduling and cancelling (web CourseRunsModal + RunSessions). Run
  * editing and certificates are still web-only.
  */
-import { useCallback, useState } from "react";
-import { View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { BackHandler, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { adminApi, type CourseRun } from "@/api/admin";
@@ -37,6 +37,16 @@ export default function CourseRuns() {
   const [run, setRun] = useState<CourseRun | null>(null);
   const [rolling, setRolling] = useState<RunSession | null>(null);
   const closeRoll = useCallback(() => setRolling(null), []);
+  // Back from a run's sessions returns to the runs, not out of the screen.
+  // The roll call registers its own listener later, so it is asked first.
+  useEffect(() => {
+    if (!run) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      setRun(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [run]);
   const runs = useQuery({
     queryKey: ["admin", "courses", "runs", courseId, scope],
     queryFn: () => adminApi.courseRuns(courseId),
@@ -64,7 +74,7 @@ export default function CourseRuns() {
 
   return (
     <Screen scroll>
-      <StackHeader title={run ? `جلسات دفعة ${run.term}` : "الدفعات"} kicker={name} />
+      <StackHeader title={run ? `جلسات دفعة ${run.term}` : "الدفعات"} kicker={name} onBack={run ? () => setRun(null) : undefined} />
       <View style={{ gap: sp[12], paddingTop: sp[16] }}>
         {run ? (
           <>
