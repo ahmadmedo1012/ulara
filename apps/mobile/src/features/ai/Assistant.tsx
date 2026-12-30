@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, Platform, Pressable, Share, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AccessibilityInfo, FlatList, Pressable, Share, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Animated from "react-native-reanimated";
 import { KeyboardAvoidingView, KeyboardToolbar } from "react-native-keyboard-controller";
@@ -16,7 +16,10 @@ import Square from "lucide-react-native/icons/square";
 import ThumbsDown from "lucide-react-native/icons/thumbs-down";
 import ThumbsUp from "lucide-react-native/icons/thumbs-up";
 import Trash2 from "lucide-react-native/icons/trash";
+import ArrowDown from "lucide-react-native/icons/arrow-down";
+import Ellipsis from "lucide-react-native/icons/ellipsis";
 import * as WebBrowser from "expo-web-browser";
+import { router } from "expo-router";
 import { aiApi } from "@/api/ai";
 import { useSession } from "@/auth/session";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -42,10 +45,11 @@ import {
   beginTurn,
   canSend as canSendTurn,
   citationChipLabel,
+  citationTarget,
+  createDeltaBuffer,
   completeTurn,
   dropFailedTurn,
   failTurn,
-  isCitationOpenable,
   isQuotaError,
   nextTurnKey,
   pickSuggestions,
@@ -59,6 +63,7 @@ import {
   streamingKey,
   type AssistantRole,
   type ChatTurn,
+  type CitationTarget,
 } from "./logic";
 
 /**
@@ -109,6 +114,12 @@ function aiNotice(reply: object): string | undefined {
 }
 
 const MAX_CHAT_LENGTH = 4000;
+// Height of keyboard-controller's toolbar, which sits on top of the keyboard.
+const TOOLBAR_HEIGHT = 42;
+// Keeps lines readable on tablets and in landscape.
+const COLUMN = { width: "100%", maxWidth: 720, alignSelf: "center" } as const;
+// How far the reader scrolls from the newest turn before the jump button shows.
+const AWAY_FROM_LATEST = 200;
 
 function ScopedAssistant({ role = "student", stacked = false, onBack, userId, scope }: AssistantProps & {
   userId: string | null;
@@ -135,6 +146,12 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
   /** Flip once, on the first sheet open → the native sheet graph loads then. */
   const [sheetsMounted, setSheetsMounted] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const listRef = useRef<FlatList<ChatTurn>>(null);
+  const [awayFromLatest, setAwayFromLatest] = useState(false);
+  const messagesRef = useRef<ChatTurn[]>([]);
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   const isStreaming = streamingKey(messages) !== null;
   const retry = useMemo(() => retryTarget(messages), [messages]);
@@ -180,6 +197,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
     setQuotaHit(false);
     setInput("");
     setMessageActions(null);
+    setAwayFromLatest(false);
   }, [cancelConversationWork]);
 
   const openConversation = useCallback(async (id: string) => {
@@ -204,6 +222,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
       setQuotaHit(false);
       setInput("");
       setMessageActions(null);
+      setAwayFromLatest(false);
       setMessages(
         (rows ?? [])
           .filter((m) => m.role === "USER" || m.role === "ASSISTANT")
@@ -267,6 +286,12 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
       const key = nextTurnKey("assistant");
       setMessages((prev) => beginTurn(prev, text, key));
       setInput("");
+      // A new question is read from the bottom, wherever the reader was.
+      listRef.current?.scrollToOffset({ offset: 0, animated: false });
+      setAwayFromLatest(false);
+      const buffer = createDeltaBuffer((delta) => {
+        if (current === generation.current) setMessages((prev) => appendDelta(prev, key, delta));
+      });
       try {
         if (canStreamAi()) {
           const controller = new AbortController();
@@ -276,9 +301,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
             conversationId: targetId ?? undefined,
             message: text,
             signal: controller.signal,
-            onToken: (delta) => {
-              if (current === generation.current) setMessages((prev) => appendDelta(prev, key, delta));
-            },
+            onToken: buffer.push,
           });
           if (current !== generation.current) return;
           conversation.current = final.conversationId;
@@ -293,6 +316,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
               citations: final.citations,
             }),
           );
+          AccessibilityInfo.announceForAccessibility("اكتمل ردّ المساعد");
           // r351 AI-6: the completion haptic — the reply landed (a
           // subtle selection tick; success-notify is reserved for
           // writes the user initiated elsewhere).
@@ -319,6 +343,8 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
         void qc.invalidateQueries({ queryKey: ["ai", "conversations"] });
       } catch (err) {
         if (current !== generation.current) return;
+        // Whatever arrived before the stop or failure stays on screen.
+        buffer.flush();
         if (isStreamAbortError(err)) {
           // the user's stop button — keep the partial text, label it honestly
           setMessages((prev) => stopTurn(prev, key));
@@ -331,6 +357,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
           setMessages((prev) => failTurn(prev, key, humanizeError(err)));
         }
       } finally {
+        buffer.cancel();
         if (current === generation.current) {
           pending.current = null;
           abortRef.current = null;
@@ -346,13 +373,14 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
     abortRef.current?.abort();
   }, []);
 
+  // Reads through the ref so finished rows keep the same props while streaming.
   const retrySend = useCallback(() => {
-    if (!retry || pending.current !== null) return;
+    const target = retryTarget(messagesRef.current);
+    if (!target || pending.current !== null) return;
     haptics.impact("light");
-    const prompt = retry.prompt;
-    setMessages((prev) => dropFailedTurn(prev, retry.key));
-    void send(prompt);
-  }, [retry, send]);
+    setMessages((prev) => dropFailedTurn(prev, target.key));
+    void send(target.prompt);
+  }, [send]);
 
   // Abort the XHR and discard any uncancellable history/JSON completions.
   useEffect(() => cancelConversationWork, [cancelConversationWork]);
@@ -374,9 +402,29 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
     [role, empty],
   );
 
-  const openCitation = useCallback((url: string) => {
-    void WebBrowser.openBrowserAsync(url).catch(() => toast.error("تعذّر فتح المصدر"));
+  const openCitation = useCallback((target: CitationTarget) => {
+    if (target.kind === "lecture") {
+      router.push({
+        pathname: "/student/lectures/[lectureId]",
+        params: { lectureId: target.lectureId, ...(target.t !== undefined ? { t: String(target.t) } : {}) },
+      });
+      return;
+    }
+    void WebBrowser.openBrowserAsync(target.url).catch(() => toast.error("تعذّر فتح المصدر"));
   }, []);
+
+  const rateMessage = rate.mutate;
+  const rateTurn = useCallback(
+    (messageId: string, rating: 1 | -1) => rateMessage({ messageId, rating }),
+    [rateMessage],
+  );
+  const openActions = useCallback(
+    (turn: ChatTurn) => {
+      mountSheets();
+      setMessageActions(turn);
+    },
+    [mountSheets],
+  );
 
   const openHistory = useCallback(() => {
     haptics.selection();
@@ -415,17 +463,19 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
           </IconButton>
         ) : null}
         <View style={{ flex: 1, gap: 0 }}>
-          <T variant="xs" color="muted">
-            {ROLE_KICKER[role]}
-          </T>
+          {/* The badge shares the short role line, so the title keeps one line
+              on a phone beside the three header actions. */}
           <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
-            <T variant="h4" weight="bold">
-              المساعد الأكاديمي
+            <T variant="xs" color="muted">
+              {ROLE_KICKER[role]}
             </T>
             {provider ? (
               <Badge label={providerBadgeLabel(provider) ?? "مساعد"} tone={provider === "local" ? "yellow" : "mint"} />
             ) : null}
           </View>
+          <T variant="h4" weight="bold">
+            المساعد الأكاديمي
+          </T>
           {provider === "local" ? (
             <T variant="xs" color="muted" numberOfLines={1}>
               {LOCAL_PROVIDER_NOTE}
@@ -452,7 +502,10 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        // The keyboard provider keeps Android edge to edge, so the window does
+        // not resize there either: both platforms need the padding.
+        behavior="padding"
+        keyboardVerticalOffset={TOOLBAR_HEIGHT}
       >
         {/* The transcript — an inverted FlatList: the newest turn sits at
             the visual bottom by construction (streaming text appears with
@@ -461,14 +514,22 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
           <View style={{ flex: 1, padding: sp[16] }}>
             <SkeletonList rows={3} />
           </View>
-        ) : <FlatList
+        ) : <View style={{ flex: 1 }}>
+        <FlatList
+          ref={listRef}
           data={data}
           inverted
+          // Holds the reader's place while the newest reply grows; at the
+          // bottom it keeps following the reply.
+          maintainVisibleContentPosition={{ minIndexForVisible: 1, autoscrollToTopThreshold: 24 }}
+          onScroll={(e) => setAwayFromLatest(e.nativeEvent.contentOffset.y > AWAY_FROM_LATEST)}
+          scrollEventThrottle={32}
           keyExtractor={(item) => item.key}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
           contentContainerStyle={[
             { padding: sp[16], gap: sp[12] },
+            COLUMN,
             messages.length === 0 ? { flexGrow: 1, justifyContent: "center" } : null,
           ]}
           ListEmptyComponent={
@@ -527,19 +588,26 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
           renderItem={({ item }) => (
             <TurnBubble
               turn={item}
+              role={role}
               onRetry={retrySend}
               canRetry={retry?.key === item.key}
-              onRate={(rating) =>
-                item.messageId && rate.mutate({ messageId: item.messageId, rating })
-              }
+              onRate={rateTurn}
               onCitationPress={openCitation}
-              onLongPress={() => {
-                mountSheets();
-                setMessageActions(item);
-              }}
+              onActions={openActions}
             />
           )}
-        />}
+        />
+        {awayFromLatest && messages.length > 0 ? (
+          <View style={[{ position: "absolute", bottom: sp[8], alignSelf: "center", backgroundColor: colors.surfaceElevated }, hairlines.border]}>
+            <IconButton
+              accessibilityLabel="الانتقال إلى أحدث رسالة"
+              onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
+            >
+              <ArrowDown size={18} color={p.text} />
+            </IconButton>
+          </View>
+        ) : null}
+        </View>}
 
         {/* Composer — the primary send is NEVER under the keyboard:
             KeyboardAvoidingView (keyboard-controller, UI-thread offset) +
@@ -555,6 +623,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
             gap: sp[6],
           }}
         >
+          <View style={[COLUMN, { gap: sp[6] }]}>
           {quotaHit ? (
             // M9 — the web's .ai-quota-card: a GOLD hairline notice (not
             // the accent — orange stays reserved for actions).
@@ -612,6 +681,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
           <T variant="xs" color="faint">
             قد تكون الردود غير دقيقة — راجع مصادر المقرّر دائمًا.
           </T>
+          </View>
         </View>
         <KeyboardToolbar>
           <KeyboardToolbar.Done text={<T variant="sm" weight="medium">تم</T>} />
@@ -767,32 +837,32 @@ function HistoryRow({
   );
 }
 
-function TurnBubble({
+const TurnBubble = memo(function TurnBubble({
   turn,
+  role,
   onRetry,
   canRetry,
   onRate,
   onCitationPress,
-  onLongPress,
+  onActions,
 }: {
   turn: ChatTurn;
+  role: AssistantRole;
   onRetry: () => void;
   canRetry: boolean;
-  onRate: (rating: 1 | -1) => void;
-  onCitationPress: (url: string) => void;
-  onLongPress: () => void;
+  onRate: (messageId: string, rating: 1 | -1) => void;
+  onCitationPress: (target: CitationTarget) => void;
+  onActions: (turn: ChatTurn) => void;
 }) {
   const p = usePalette();
   const { colors, hairlines } = useSemanticTheme();
   const bubbleEntering = useEntrance(() => slideInFromEnd());
   const mine = turn.role === "user";
-  const citations: { label: string; openable: boolean; url?: string | null }[] = (turn.citations ?? []).map(
-    (c: AiCitation) => ({
-      label: citationChipLabel(c),
-      openable: isCitationOpenable(c),
-      url: c.url,
-    }),
-  );
+  const citations = (turn.citations ?? []).map((c: AiCitation) => ({
+    index: c.index,
+    label: citationChipLabel(c),
+    target: citationTarget(c, role),
+  }));
 
   return (
     <Animated.View
@@ -809,6 +879,7 @@ function TurnBubble({
     >
       {turn.status === "error" ? (
         <View style={{ gap: sp[8] }}>
+          {turn.content ? <AssistantMarkdown source={turn.content} /> : null}
           <T variant="sm" color="danger" accessibilityRole="alert" accessibilityLiveRegion="polite">
             {turn.error}
           </T>
@@ -832,7 +903,9 @@ function TurnBubble({
           </T>
         </View>
       ) : (
-        <Pressable onLongPress={onLongPress} delayLongPress={350} accessibilityRole="text" accessibilityLabel="رسالة" accessibilityHint="اضغط مطولًا لخيارات الرسالة">
+        // Not one accessibility element: that would replace the whole reply with
+        // a label and hide its links and copy buttons from screen readers.
+        <Pressable accessible={false} accessibilityRole="none" onLongPress={() => onActions(turn)} delayLongPress={350}>
           <AssistantMarkdown
             source={turn.content}
             citations={turn.status === "done" ? citations : undefined}
@@ -854,14 +927,17 @@ function TurnBubble({
       {turn.role === "assistant" && turn.status === "done" && turn.messageId ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
           {/* R334 review fix — raw model ids are technical strings; dropped. */}
-          <IconButton accessibilityLabel="تقييم مفيد" onPress={() => onRate(1)}>
+          <IconButton accessibilityLabel="تقييم مفيد" onPress={() => onRate(turn.messageId!, 1)}>
             <ThumbsUp size={14} color={p.textFaint} />
           </IconButton>
-          <IconButton accessibilityLabel="تقييم غير مفيد" onPress={() => onRate(-1)}>
+          <IconButton accessibilityLabel="تقييم غير مفيد" onPress={() => onRate(turn.messageId!, -1)}>
             <ThumbsDown size={14} color={p.textFaint} />
+          </IconButton>
+          <IconButton accessibilityLabel="خيارات الرسالة" onPress={() => onActions(turn)}>
+            <Ellipsis size={14} color={p.textFaint} />
           </IconButton>
         </View>
       ) : null}
     </Animated.View>
   );
-}
+});
