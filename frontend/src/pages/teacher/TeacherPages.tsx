@@ -473,6 +473,8 @@ export function AttendancePage() {
   const sheetUnread = !!effectiveOfferingId && (attQ.isPending || attQ.isError);
   // Dated sessions exist only for provider runs; term courses get an empty list.
   const sessionsQ = useRunSessions(effectiveOfferingId);
+  // Until they are read, today may be a session day: no date sheet yet.
+  const runUnread = !!effectiveOfferingId && (sessionsQ.isPending || sessionsQ.isError);
   const sessions = Array.isArray(sessionsQ.data) ? sessionsQ.data.filter((s) => !s.cancelledAt) : [];
   const scheduledDay = sessions.some((s) => s.startsAt.slice(0, 10) === date); // UTC day, as the server reads it
 
@@ -535,7 +537,7 @@ export function AttendancePage() {
     && students.every(({ studentId }) => savedStatuses.get(studentId) === statusOf(studentId));
 
   const onSave = () => {
-    if (!effectiveOfferingId || students.length === 0 || sheetUnread || scheduledDay) return;
+    if (!effectiveOfferingId || students.length === 0 || sheetUnread || runUnread || scheduledDay) return;
     // 15-h P1-6: a cleared <input type="date"> yields '' — new Date('')
     // is an Invalid Date whose toISOString() would throw inside this
     // handler (the save silently did nothing). Block with an inline
@@ -575,7 +577,7 @@ export function AttendancePage() {
              * speak; the hr-cta ember ring stays). */
             className="btn primary"
             onClick={onSave}
-            disabled={!effectiveOfferingId || students.length === 0 || record.isPending || sheetUnread || scheduledDay}
+            disabled={!effectiveOfferingId || students.length === 0 || record.isPending || sheetUnread || runUnread || scheduledDay}
           >
             {record.isPending ? 'جارٍ الحفظ…' : saved ? 'تحديث السجلّ' : 'حفظ السجلّ'}
           </button>
@@ -655,6 +657,9 @@ export function AttendancePage() {
         {attQ.isError && (
           <ErrorState error={attQ.error} onRetry={() => void attQ.refetch()} />
         )}
+        {sessionsQ.isError && (
+          <ErrorState error={sessionsQ.error} onRetry={() => void sessionsQ.refetch()} />
+        )}
         {scheduledDay && (
           <p className="hr-note" role="status">
             لهذا اليوم جلسة مجدولة. خذ الحضور من الجلسة في قائمة «جلسات الدفعة».
@@ -673,7 +678,8 @@ export function AttendancePage() {
         </SheetSection>
       )}
 
-      <div className="grid-2-1 attendance-records" style={scheduledDay ? { display: 'none' } : undefined}>
+      {!!effectiveOfferingId && sessionsQ.isPending && <ListSkeleton rows={5} />}
+      <div className="grid-2-1 attendance-records" style={runUnread || scheduledDay ? { display: 'none' } : undefined}>
         <SheetSection
           title={offering ? `طلاب ${offering.course.name}` : 'الطلاب'}
           pad="tight"

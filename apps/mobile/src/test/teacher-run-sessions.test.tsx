@@ -19,11 +19,11 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-async function open(startsAt: string) {
+async function open(startsAt: string, runs?: () => Promise<RunSession[]>) {
   jest.spyOn(teacherApi, "offerings").mockResolvedValue([offering] as never);
   jest.spyOn(teacherApi, "students").mockResolvedValue([{ studentId: "s1", name: "آمنة" }] as never);
   jest.spyOn(teacherApi, "attendanceSessions").mockResolvedValue([]);
-  jest.spyOn(teacherApi, "runSessions").mockResolvedValue([session(startsAt)]);
+  jest.spyOn(teacherApi, "runSessions").mockImplementation(runs ?? (async () => [session(startsAt)]));
   jest.spyOn(teacherApi, "sessionRoll").mockResolvedValue([
     { studentId: "s1", name: "آمنة", status: null },
     { studentId: "s2", name: "سالم", status: null },
@@ -43,12 +43,12 @@ it("offers no date sheet on a session day and saves only the marked trainees", a
   const started = new Date(Date.now() - 60_000).toISOString();
   const { ui, save, dateSheet, close } = await open(started);
   try {
-    // The session day is the UTC day, as the server reads it.
-    await ui.findByText("آمنة");
-    await fireEvent.changeText(ui.getByDisplayValue(/^\d{4}-\d{2}-\d{2}$/), started.slice(0, 10));
+    // The ordinary roster is hidden on session days; open the roll call first.
+    await fireEvent.changeText(await ui.findByDisplayValue(/^\d{4}-\d{2}-\d{2}$/), started.slice(0, 10));
     await ui.findByText("الحضور من الجلسة");
     expect(ui.queryByRole("button", { name: "حفظ السجلّ" })).toBeNull();
     await fireEvent.press(await ui.findByRole("button", { name: /^حضور جلسة/ }));
+    await ui.findByText("آمنة");
     await fireEvent.press(await ui.findByRole("button", { name: "حضور آمنة: غائب" }));
     await fireEvent.press(ui.getByRole("button", { name: "حفظ الحضور" }));
     await waitFor(() => expect(save).toHaveBeenCalledWith("off1", "ses1", [{ studentId: "s1", status: "ABSENT" }]));
@@ -65,6 +65,36 @@ it("does not open a roll call before the session", async () => {
     expect(ui.queryByRole("button", { name: /^حضور جلسة/ })).toBeNull();
     // Other days keep the ordinary sheet.
     ui.getByRole("button", { name: "حفظ السجلّ" });
+  } finally {
+    await close();
+  }
+});
+
+it("offers no date sheet until the sessions are read", async () => {
+  const { ui, close } = await open("", () => new Promise(() => {}));
+  try {
+    await ui.findByDisplayValue(/^\d{4}-\d{2}-\d{2}$/);
+    await waitFor(() => expect(teacherApi.students).toHaveBeenCalled());
+    expect(ui.queryByText("آمنة")).toBeNull();
+    expect(ui.queryByRole("button", { name: "حفظ السجلّ" })).toBeNull();
+  } finally {
+    await close();
+  }
+});
+
+it("offers no date sheet when the sessions cannot be read, and retries", async () => {
+  let fail = true;
+  const { ui, close } = await open("", async () => {
+    if (fail) throw new Error("offline");
+    return [];
+  });
+  try {
+    await ui.findByText("تعذَّر التحقّق من الجلسات");
+    expect(ui.queryByRole("button", { name: "حفظ السجلّ" })).toBeNull();
+    fail = false;
+    await fireEvent.press(ui.getByRole("button", { name: /إعادة المحاولة/ }));
+    await ui.findByRole("button", { name: "حفظ السجلّ" });
+    await ui.findByText("آمنة");
   } finally {
     await close();
   }

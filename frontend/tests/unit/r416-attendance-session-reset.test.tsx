@@ -194,6 +194,19 @@ describe('a date that already has a saved session', () => {
   );
 });
 
+describe('before the run sessions are read', () => {
+  it.each([['loading', true, false], ['failed', false, true]])(
+    'cannot save a date sheet while they are %s',
+    (_, isPending, isError) => {
+      mocks.sessions = { data: undefined, isPending, isError, error: isError ? new Error('x') : null, refetch: vi.fn() } as never;
+      renderPage();
+      const save = screen.getByRole('button', { name: /السجلّ$/ });
+      expect(save).toBeDisabled();
+      expect(screen.queryByRole('group', { name: 'حضور آمنة العبيدي' })).toBeNull();
+    },
+  );
+});
+
 describe('clearing a saved topic', () => {
   it('sends "" and still confirms the save', () => {
     const probe = renderPage();

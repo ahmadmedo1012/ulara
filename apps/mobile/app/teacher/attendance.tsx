@@ -84,6 +84,8 @@ export default function Attendance() {
     queryFn: () => teacherApi.runSessions(effectiveId),
     enabled: effectiveId !== "",
   });
+  // Until they are read, today may be a session day: no date sheet yet.
+  const runUnread = !runQ.isFetchedAfterMount || runQ.isError;
   const runSessions = (Array.isArray(runQ.data) ? runQ.data : []).filter((s) => !s.cancelledAt);
   const scheduledDay = runSessions.some((s) => s.startsAt.slice(0, 10) === date); // UTC day, as the server reads it
   const [rolling, setRolling] = useState<RunSession | null>(null);
@@ -165,7 +167,7 @@ export default function Attendance() {
           ScrollView+map mounted the WHOLE roster at once (~4 pressables
           per student; a 200-student class = ~800 live pressables). */}
       <DataList
-        data={scheduledDay ? [] : rows}
+        data={runUnread || scheduledDay ? [] : rows}
         extraData={statusOf}
         // The course and date pickers must stay when a roster is empty or closed.
         keepHeaderInFallback
@@ -191,12 +193,12 @@ export default function Attendance() {
           </View>
         )}
         keyExtractor={(r) => r.id}
-        isLoading={roster.isLoading}
+        isLoading={roster.isLoading || (!runQ.isFetchedAfterMount && !runQ.isError)}
         isError={roster.isError}
         errorMessage={humanizeError(roster.error)}
         onRetry={() => roster.refetch()}
-        emptyTitle={scheduledDay ? "الحضور من الجلسة" : "لا يوجد طلاب"}
-        emptyMessage={scheduledDay ? "لهذا اليوم جلسة مجدولة. خذ الحضور من الجلسة أعلاه." : "لا توجد تسجيلات نشطة في هذا المقرّر بعد."}
+        emptyTitle={runQ.isError ? "تعذَّر التحقّق من الجلسات" : scheduledDay ? "الحضور من الجلسة" : "لا يوجد طلاب"}
+        emptyMessage={runQ.isError ? "يظهر سجلّ الحضور بعد قراءة جلسات الدفعة. أعد المحاولة أعلاه." : scheduledDay ? "لهذا اليوم جلسة مجدولة. خذ الحضور من الجلسة أعلاه." : "لا توجد تسجيلات نشطة في هذا المقرّر بعد."}
         ItemSeparatorComponent={RollSeparator}
         ListHeaderComponent={
           /* Session + live summary + save stay ABOVE the roster: on a long
@@ -237,7 +239,7 @@ export default function Attendance() {
               </>
             ) : null}
 
-            {scheduledDay ? null : (
+            {runUnread || scheduledDay ? null : (
               <>
                 <Field
                   label="الموضوع (اختياريّ)"
