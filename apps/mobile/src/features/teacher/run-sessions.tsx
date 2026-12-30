@@ -139,7 +139,8 @@ export function SessionRoll({ offeringId, session, onDone }: { offeringId: strin
   });
   const unmarked = rows.length - records.length;
   const save = useMutation({
-    mutationFn: () => teacherApi.saveSessionRoll(offeringId, session.id, records),
+    mutationFn: (v: { offeringId: string; sessionId: string; records: typeof records }) =>
+      teacherApi.saveSessionRoll(v.offeringId, v.sessionId, v.records),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["teacher"] });
       toast.success("حُفظ الحضور.", "تمّ الحفظ");
@@ -219,7 +220,7 @@ export function SessionRoll({ offeringId, session, onDone }: { offeringId: strin
                   kind="accent"
                   loading={save.isPending}
                   disabled={records.length === 0}
-                  onPress={() => save.mutate()}
+                  onPress={() => save.mutate({ offeringId, sessionId: session.id, records })}
                 />
               </>
             ) : null}

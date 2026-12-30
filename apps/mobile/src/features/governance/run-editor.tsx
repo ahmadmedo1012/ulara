@@ -77,7 +77,7 @@ export function RunEditor({ run, onSaved }: { run: CourseRun; onSaved: () => voi
   };
 
   const save = useMutation({
-    mutationFn: () => adminApi.updateRun(run.id, changes),
+    mutationFn: (v: { id: string; changes: RunUpdate }) => adminApi.updateRun(v.id, v.changes),
     onSuccess: () => {
       toast.success(`حُفظت دفعة «${run.term}».`, "تمّ الحفظ");
       onSaved();
@@ -122,7 +122,7 @@ export function RunEditor({ run, onSaved }: { run: CourseRun; onSaved: () => voi
         kind="accent"
         loading={save.isPending}
         disabled={Object.keys(changes).length === 0 || !!error || save.isPending}
-        onPress={() => save.mutate()}
+        onPress={() => save.mutate({ id: run.id, changes })}
       />
     </View>
   );

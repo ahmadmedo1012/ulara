@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Share, View } from "react-native";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { adminApi, type CourseRun } from "@/api/admin";
+import { adminApi, type CourseRun, type NewPerson } from "@/api/admin";
 import { humanizeError } from "@/lib/errors";
 import { sp } from "@/design/tokens";
 import { T } from "@/components/ui/text";
@@ -22,18 +22,17 @@ export function AddPerson({ run, onAdded }: { run: CourseRun | null; onAdded: ()
   const ready = !!(draft.firstName.trim() && draft.lastName.trim() && draft.email.includes("@") && (run || draft.specialty.trim().length >= 2));
 
   const add = useMutation({
-    mutationFn: async () => {
-      const person = { firstName: draft.firstName.trim(), lastName: draft.lastName.trim(), email: draft.email.trim() };
-      const result = run
-        ? await adminApi.addTrainee(run.id, person)
-        : { ...(await adminApi.addTrainer({ ...person, specialty: draft.specialty.trim() })), created: true };
+    mutationFn: async ({ runId, specialty, ...person }: NewPerson & { runId: string | null; specialty: string }) => {
+      const result = runId
+        ? await adminApi.addTrainee(runId, person)
+        : { ...(await adminApi.addTrainer({ ...person, specialty })), created: true };
       return { ...result, name: `${person.firstName} ${person.lastName}` };
     },
-    onSuccess: (result) => {
+    onSuccess: (result, sent) => {
       setAdded(result);
       setDraft(EMPTY);
       link.reset();
-      if (!run) void qc.invalidateQueries({ queryKey: ["admin", "users"] });
+      if (!sent.runId) void qc.invalidateQueries({ queryKey: ["admin", "users"] });
       onAdded();
     },
     onError: (e) => toast.error(humanizeError(e), "تعذّرت الإضافة"),
@@ -67,7 +66,15 @@ export function AddPerson({ run, onAdded }: { run: CourseRun | null; onAdded: ()
       {run ? null : (
         <Field label="التخصّص" value={draft.specialty} onChangeText={(specialty) => set({ specialty })} maxLength={120} accessibilityLabel="التخصّص" />
       )}
-      <Button label="إضافة" kind="accent" loading={add.isPending} disabled={!ready || add.isPending} onPress={() => add.mutate()} />
+      <Button label="إضافة" kind="accent" loading={add.isPending} disabled={!ready || add.isPending} onPress={() =>
+        add.mutate({
+          runId: run?.id ?? null,
+          firstName: draft.firstName.trim(),
+          lastName: draft.lastName.trim(),
+          email: draft.email.trim(),
+          specialty: draft.specialty.trim(),
+        })
+      } />
     </View>
   );
 }
