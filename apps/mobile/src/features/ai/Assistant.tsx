@@ -57,7 +57,6 @@ import {
   ROLE_WELCOME_BODY,
   ROLE_WELCOME_TITLE,
   LOCAL_PROVIDER_NOTE,
-  providerBadgeLabel,
   stopTurn,
   storedCitations,
   streamingKey,
@@ -77,9 +76,8 @@ import {
  * streaming is unavailable the JSON grammar (aiApi.chat) takes over with
  * the typing shimmer — same engine, no streaming pretense.
  *
- * Provider honesty: the provider badge stays disclosed (local = the
- * Arabic «مزوّد محلي (قالبيّ)» — owner/ai parity; named providers show
- * verbatim). Every failure routes through
+ * Provider honesty: template mode carries a «ردود قالبية» badge; an
+ * external provider is named in the line under the composer. Every failure routes through
  * humanizeError (src/lib/errors); a failed turn gets «إعادة المحاولة»
  * (haptics.notify("error") on failure).
  *
@@ -448,7 +446,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
       <AppStatusBar />
-      {/* Header — role context + the honest provider badge (verbatim) */}
+      {/* Header — role context; only the template mode gets a badge. */}
       <View
         style={{
           flexDirection: "row",
@@ -474,9 +472,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
             <T variant="xs" color="muted">
               {ROLE_KICKER[role]}
             </T>
-            {provider ? (
-              <Badge label={providerBadgeLabel(provider) ?? "مساعد"} tone={provider === "local" ? "yellow" : "mint"} />
-            ) : null}
+            {provider === "local" ? <Badge label="ردود قالبية" tone="yellow" /> : null}
           </View>
           <T variant="h4" weight="bold">
             المساعد الأكاديمي
@@ -487,8 +483,8 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
             </T>
           ) : null}
           {/* R334 review fix — the raw model id (e.g. vendor/model-7b) is a
-              technical string: never user-visible. The provider badge above
-              carries the provenance a user needs. */}
+              technical string: never user-visible. The external provider is
+              named under the composer, as the privacy text promises. */}
         </View>
         {messages.length > 0 || historyLoading ? (
           <IconButton accessibilityLabel="محادثة جديدة" onPress={newConversation} disabled={deleteConversation.isPending}>
@@ -685,6 +681,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
           </View>
           <T variant="xs" color="faint">
             قد تكون الردود غير دقيقة — راجع مصادر المقرّر دائمًا.
+            {provider && provider !== "local" ? ` تُعالَج أسئلتك لدى مزوّد خارجي (${provider}).` : ""}
           </T>
           </View>
         </View>
