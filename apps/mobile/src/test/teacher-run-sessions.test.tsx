@@ -2,6 +2,7 @@
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { useNavigation } from "expo-router";
 import { teacherApi, type RunSession } from "@/api/teacher";
 import { toast } from "@/components/ui/toast";
 import Attendance from "../../app/teacher/attendance";
@@ -119,5 +120,28 @@ it("lists a substitute session for a trainer with no course of their own", async
   } finally {
     await ui.unmount();
     client.clear();
+  }
+});
+
+it("asks before leaving a roll call with unsaved marks", async () => {
+  const { ui, save, close } = await open(new Date(Date.now() - 60_000).toISOString());
+  try {
+    await fireEvent.press(await ui.findByRole("button", { name: /^حضور جلسة/ }));
+    // Nothing marked: back just leaves.
+    await fireEvent.press(await ui.findByRole("button", { name: "رجوع إلى الجلسات" }));
+    await fireEvent.press(await ui.findByRole("button", { name: /^حضور جلسة/ }));
+    await fireEvent.press(await ui.findByRole("button", { name: "حضور آمنة: غائب" }));
+    const { setOptions } = useNavigation();
+    expect(setOptions).toHaveBeenLastCalledWith({ gestureEnabled: false });
+    await fireEvent.press(ui.getByRole("button", { name: "رجوع إلى الجلسات" }));
+    await fireEvent.press(await ui.findByRole("button", { name: "متابعة التسجيل" }));
+    ui.getByRole("button", { name: "حفظ الحضور" });
+    await fireEvent.press(ui.getByRole("button", { name: "رجوع إلى الجلسات" }));
+    await fireEvent.press(await ui.findByRole("button", { name: "خروج دون حفظ" }));
+    await ui.findByRole("button", { name: /^حضور جلسة/ });
+    expect(setOptions).toHaveBeenLastCalledWith({ gestureEnabled: true });
+    expect(save).not.toHaveBeenCalled();
+  } finally {
+    await close();
   }
 });

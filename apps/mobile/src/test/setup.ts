@@ -229,6 +229,7 @@ jest.mock("expo-router", () => {
   const Passthrough = ({ children }: { children?: React.ReactNode }) =>
     children ?? null;
   const Stack = Object.assign(Passthrough, { Screen: () => null });
+  const navigation = { setOptions: jest.fn() };
   return {
     Stack,
     Tabs: Stack,
@@ -236,6 +237,7 @@ jest.mock("expo-router", () => {
     Redirect: () => null,
     Link: ({ children }: { children?: React.ReactNode }) => children ?? null,
     useRouter: () => mockRouter,
+    useNavigation: () => navigation,
     router: mockRouter,
     useLocalSearchParams: () => ({ ...MOCK_ROUTER_PARAMS }),
     useGlobalSearchParams: () => ({ ...MOCK_ROUTER_PARAMS }),

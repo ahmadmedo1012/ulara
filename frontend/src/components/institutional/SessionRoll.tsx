@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { apiErrorMessage, useSaveRoll, useSessionRoll, type RollStatus, type RunSession } from '../../hooks/useResources';
 import { toast } from '../../lib/toast';
 import { AlertRow } from '../primitives';
+import { ConfirmDialog } from '../owner/ConfirmDialog';
 
 const LABEL: Record<RollStatus, string> = { PRESENT: 'حاضر', ABSENT: 'غائب', LATE: 'متأخّر', EXCUSED: 'بعذر' };
 
@@ -18,13 +19,31 @@ export function SessionRoll({ offeringId, session, title, onDone }: { offeringId
     return status ? [{ studentId: row.studentId, status }] : [];
   });
   const unmarked = rows.length - records.length;
+  const dirty = rows.some((row) => statusOf(row.studentId, row.status) !== row.status);
+  const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
 
   return (
     <>
       <div className="flex items-center justify-between" style={{ gap: 'var(--sp-3)', marginBlockEnd: 'var(--sp-3)' }}>
         <p className="text-sm ulara-break">حضور {title}</p>
-        <button type="button" className="btn ghost sm" onClick={onDone}>رجوع</button>
+        <button type="button" className="btn ghost sm" onClick={() => (dirty ? setAsking(true) : onDone())}>رجوع</button>
       </div>
+      <ConfirmDialog
+        open={asking}
+        title="علامات غير محفوظة"
+        message="الخروج الآن يُسقط العلامات التي لم تُحفظ."
+        confirmLabel="خروج دون حفظ"
+        cancelLabel="متابعة التسجيل"
+        danger
+        onConfirm={onDone}
+        onCancel={() => setAsking(false)}
+      />
       {roll.isPending ? (
         <p className="text-sm text-muted">جارٍ تحميل المتدرّبين…</p>
       ) : roll.isError ? (

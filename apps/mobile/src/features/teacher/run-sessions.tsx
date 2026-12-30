@@ -3,8 +3,9 @@
  * SessionRoll parity). Attendance for these days is taken on the session: the
  * completion rule reads it, and the server refuses a date sheet for them.
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BackHandler, Linking, Pressable, StyleSheet, View } from "react-native";
+import { useNavigation } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { teacherApi, type RollStatus, type RunSession } from "@/api/teacher";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -18,6 +19,7 @@ import { StackHeader } from "@/components/shell/AppTopBar";
 import { DataList } from "@/components/ui/data";
 import { Button } from "@/components/ui/pressables";
 import { toast } from "@/components/ui/toast";
+import { ConfirmSheet } from "@/components/ui/sheet";
 import { pressFeedback } from "@/motion";
 
 export type AttStatus = RollStatus;
@@ -125,18 +127,31 @@ export function SessionRoll({ offeringId, session, onDone }: { offeringId: strin
     onError: (e) => toast.error(humanizeError(e), "تعذَّر الحفظ"),
   });
 
+  // Every way back asks first while there are marks the server does not have.
+  const dirty = rows.some((r) => picked[r.studentId] !== undefined && picked[r.studentId] !== r.status);
+  const [asking, setAsking] = useState(false);
+  const leave = useCallback(() => (dirty ? setAsking(true) : onDone()), [dirty, onDone]);
+
+  // iOS swipe-back would drop the marks without passing through leave().
+  const navigation = useNavigation();
+  useEffect(() => {
+    if (!dirty) return;
+    navigation.setOptions({ gestureEnabled: false });
+    return () => navigation.setOptions({ gestureEnabled: true });
+  }, [dirty, navigation]);
+
   // Android Back returns to the sessions, not out of the attendance screen.
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      onDone();
+      leave();
       return true;
     });
     return () => sub.remove();
-  }, [onDone]);
+  }, [leave]);
 
   return (
     <Screen scroll={false} padded={false}>
-      <StackHeader title="حضور الجلسة" kicker={sessionName(session)} />
+      <StackHeader title="حضور الجلسة" kicker={sessionName(session)} onBack={leave} />
       <DataList
         data={rows}
         extraData={picked}
@@ -166,7 +181,7 @@ export function SessionRoll({ offeringId, session, onDone }: { offeringId: strin
         emptyMessage="لا توجد تسجيلات نشطة في هذه الدفعة."
         ListHeaderComponent={
           <View style={{ gap: sp[12], padding: sp[16] }}>
-            <Button label="رجوع إلى الجلسات" kind="ghost" small onPress={onDone} />
+            <Button label="رجوع إلى الجلسات" kind="ghost" small onPress={leave} />
             {rows.length > 0 ? (
               <>
                 <Button
@@ -190,6 +205,18 @@ export function SessionRoll({ offeringId, session, onDone }: { offeringId: strin
           </View>
         }
       />
+      {asking ? (
+        <ConfirmSheet
+          open
+          onClose={() => setAsking(false)}
+          title="علامات غير محفوظة"
+          message="الخروج الآن يُسقط العلامات التي لم تُحفظ."
+          confirmLabel="خروج دون حفظ"
+          cancelLabel="متابعة التسجيل"
+          destructive
+          onConfirm={onDone}
+        />
+      ) : null}
     </Screen>
   );
 }
