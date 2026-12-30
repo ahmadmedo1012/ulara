@@ -31,6 +31,7 @@ vi.mock('../../src/db.js', () => ({
     user: { findUnique: vi.fn(), count: vi.fn() },
     membership: { findFirst: vi.fn() },
     enrollment: { findMany: vi.fn(), findUnique: vi.fn(), create: vi.fn(), delete: vi.fn(), count: vi.fn() },
+    runApplication: { updateMany: vi.fn() },
     courseOffering: { findMany: vi.fn(), findUnique: vi.fn() },
     auditLog: { create: vi.fn() },
     $queryRaw: vi.fn(),
