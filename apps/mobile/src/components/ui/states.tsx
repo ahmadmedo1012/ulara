@@ -11,7 +11,7 @@ import {
 import WifiOff from "lucide-react-native/icons/wifi-off";
 import { EmptyCourses, EmptyInstitution, EmptyResearch, EmptySearch } from "@/components/art";
 import { usePalette, useStatusTones, useTheme } from "@/design/theme";
-import { sp } from "@/design/tokens";
+import { sp, terminalNativeRadius } from "@/design/tokens";
 import { T } from "./text";
 import { Button } from "./pressables";
 import { Boot, InlineBusy, usePulseStyle } from "./boot";
@@ -65,6 +65,7 @@ export function SkeletonList({ rows = 5, rowHeight = 64 }: { rows?: number; rowH
           style={{
             height: rowHeight,
             borderWidth: StyleSheet.hairlineWidth,
+            borderRadius: terminalNativeRadius.card,
             // p.border — the frame must survive the dark theme (an 8%-black
             // literal was invisible on the dark paper; the pulse fill two
             // lines above was always palette-driven).
@@ -230,6 +231,7 @@ export function EmptyState({
             width: 56,
             height: 56,
             borderWidth: StyleSheet.hairlineWidth,
+            borderRadius: terminalNativeRadius.control,
             borderColor: p.rule,
             alignItems: "center",
             justifyContent: "center",
@@ -284,6 +286,7 @@ export function ErrorState({
       style={[
         {
           borderWidth: StyleSheet.hairlineWidth,
+          borderRadius: terminalNativeRadius.card,
           borderColor: p.rule,
           backgroundColor: p.surface,
           padding: sp[16],
@@ -351,6 +354,7 @@ export function OfflineState({
           width: 56,
           height: 56,
           borderWidth: StyleSheet.hairlineWidth,
+          borderRadius: terminalNativeRadius.control,
           borderColor: warn.ink,
           backgroundColor: warn.bg,
           alignItems: "center",

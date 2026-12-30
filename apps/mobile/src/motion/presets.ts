@@ -5,8 +5,7 @@
  * durations 90 (instant) · 160 (fast) · 260 (base) · 420 (slow) · 700
  * (scene); ONE ease-out curve cubic-bezier(0.22, 1, 0.36, 1) for entrances
  * and state changes, ease-in-out (0.65, 0, 0.35, 1) reserved for cross-
- * fades, and the spring curve (0.34, 1.56, 0.64, 1) for PRESS RELEASE
- * ONLY — the one sanctioned overshoot. Everything here imports those
+ * fades. Press release does not overshoot. Everything here imports those
  * numbers; the few values the family doesn't model (shimmer sweep,
  * indeterminate spin, stagger step) stay mobile-only below.
  *
@@ -65,8 +64,8 @@ export const easings = {
   outCubic: Easing.bezier(dsEase[0], dsEase[1], dsEase[2], dsEase[3]),
   /** cubic-bezier(0.65, 0, 0.35, 1) — symmetric; reserved for cross-fades. */
   inOutCubic: Easing.bezier(0.65, 0, 0.35, 1),
-  /** cubic-bezier(0.34, 1.56, 0.64, 1) — PRESS RELEASE ONLY (the one overshoot). */
-  spring: Easing.bezier(0.34, 1.56, 0.64, 1),
+  /** press release: the ds curve, no overshoot (name kept for consumers). */
+  spring: Easing.bezier(dsEase[0], dsEase[1], dsEase[2], dsEase[3]),
   /** mechanical loops only (shimmer, indeterminate spin). */
   linear: Easing.linear,
 } as const satisfies Record<string, EasingFn>;
@@ -80,11 +79,10 @@ export const easings = {
  * lively) — one action feels the same on web and in the app.
  */
 export const springs = {
-  /** touch feedback — press RELEASE only: ≈90ms settle with the world
-   *  spring's visible overshoot (cubic-bezier(0.34, 1.56, 0.64, 1)). */
-  snappy: { mass: 0.55, damping: 13, stiffness: 420, overshootClamping: false },
+  /** touch feedback — press RELEASE only: critically damped, no overshoot. */
+  snappy: { mass: 0.55, damping: 31, stiffness: 420, overshootClamping: false },
   /** the general-purpose spring — cards, sheets, values. */
-  default: { mass: 1, damping: 24, stiffness: 280, overshootClamping: false },
+  default: { mass: 1, damping: 34, stiffness: 280, overshootClamping: false },
   /** large surfaces and hero moves — heavy, unhurried. */
   gentle: { mass: 1.1, damping: 30, stiffness: 170, overshootClamping: false },
 } as const satisfies Record<string, WithSpringConfig>;

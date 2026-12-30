@@ -24,7 +24,7 @@ import { useSession } from "@/auth/session";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette, useSemanticTheme } from "@/design/theme";
 import { AppStatusBar } from "@/design/statusbar";
-import { radius, sp, type, touchFloor } from "@/design/tokens";
+import { radius, sp, type, touchFloor, terminalNativeRadius } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { Button, IconButton } from "@/components/ui/pressables";
@@ -568,7 +568,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
                           // the quick chips ride muted ink like the web's
                           // .ai-suggestion-text (text-muted), so the
                           // screen's ONE accent stays on the send action.
-                          borderRadius: radius.none,
+                          borderRadius: radius.control,
                           paddingVertical: sp[10],
                           paddingHorizontal: sp[16],
                           minHeight: touchFloor,
@@ -652,17 +652,17 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
                 minHeight: 48,
                 maxHeight: 120,
                 borderWidth: StyleSheet.hairlineWidth,
+                borderRadius: terminalNativeRadius.control,
                 borderColor: p.rule,
                 backgroundColor: colors.sunken,
                 color: p.text,
                 // M9 — the composer rides the bodyLg rung (15/24) from
-                // the app tokens; square corners (radius ruling).
+                // the app tokens.
                 fontSize: type.bodyLg,
                 lineHeight: 24,
                 textAlign: "right",
                 writingDirection: "rtl",
                 padding: sp[12],
-                borderRadius: radius.none,
               }}
             />
             {isStreaming && streamCanStop ? (
@@ -814,7 +814,7 @@ const TurnBubble = memo(function TurnBubble({
         alignSelf: mine ? "flex-start" : "flex-end",
         maxWidth: "86%",
         backgroundColor: mine ? colors.sunken : colors.surfaceElevated,
-        borderRadius: radius.none,
+        borderRadius: radius.control,
         padding: sp[12],
         gap: sp[6],
         ...(mine ? { borderWidth: StyleSheet.hairlineWidth, borderColor: p.rule } : hairlines.border),

@@ -7,10 +7,9 @@ import {
   WORLD_PRESS_TRAVEL,
   WORLD_TOUCH,
   worldMotion,
-  worldRadius,
   worldType,
 } from "@/brand/world";
-import { ds as sharedPalette, statusTones as sharedStatusTones } from "./tokens.generated";
+import { ds as sharedPalette, radius as sharedRadius, statusTones as sharedStatusTones } from "./tokens.generated";
 
 export type ThemeName = "light" | "dark";
 
@@ -80,8 +79,14 @@ export const ds: Record<ThemeName, DsPalette> = {
   dark: terminalPalette("dark"),
 };
 
-/** Terminal seat roles kept separate from the legacy radius ladder. */
-export const terminalNativeRadius = { control: 8, media: 12, card: 24 } as const;
+/** The one radius scale (shared/design-tokens.json): controls, cards and
+ * media, then sheets and dialogs. */
+export const terminalNativeRadius = {
+  control: sharedRadius.control,
+  media: sharedRadius.card,
+  card: sharedRadius.card,
+  sheet: sharedRadius.sheet,
+} as const;
 
 export interface StatusTone {
   bg: string;
@@ -190,19 +195,9 @@ export const dsEase = worldMotion.easeOut;
 export const worldEase = worldMotion;
 
 // ---------- Radius & spacing ----------
-// The world ladder: 8/12/16/22/32 + pill. Legacy 2xl/3xl keys alias xl (32)
-// so every call site keeps compiling; cards must use `lg` (22).
-export const radius = {
-  xs: worldRadius.xs,
-  sm: worldRadius.sm,
-  md: worldRadius.md,
-  lg: worldRadius.lg,
-  xl: worldRadius.xl,
-  "2xl": worldRadius.xl,
-  "3xl": worldRadius.xl,
-  full: worldRadius.pill,
-  none: worldRadius.xs,
-} as const;
+// Legacy rung names, aliased to the one scale: md/lg/xl are cards,
+// 2xl/3xl sheets. New code names control, card or sheet.
+export const radius = sharedRadius;
 
 // The spacing ladder — the same rungs on the world 4dp grid (the 6 and 10
 // half-rungs re-key to their upper contract rungs 8 and 12).

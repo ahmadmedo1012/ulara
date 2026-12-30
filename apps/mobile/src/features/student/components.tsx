@@ -23,7 +23,7 @@ import type { KnowledgeGap, ResumeCard, Submission } from "@/api/types";
 import type { MaterialRow, ResultCourse, StudentDashboard } from "@/api/student";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette, useStatusTones } from "@/design/theme";
-import { sp, type StatusToneName } from "@/design/tokens";
+import { sp, type StatusToneName, terminalNativeRadius } from "@/design/tokens";
 import { Screen, SectionBar } from "@/components/ui/screen";
 import { T, wrapLineLimit } from "@/components/ui/text";
 import { Button } from "@/components/ui/pressables";
@@ -192,6 +192,7 @@ export function CourseWell({
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: tint ? `${tint}24` : p.surfaceHover,
+        borderRadius: terminalNativeRadius.control,
         borderWidth: 1,
         borderColor: tint ? `${tint}55` : p.border,
       }}

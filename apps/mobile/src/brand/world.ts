@@ -118,14 +118,14 @@ export const worldShapes = {
 
 // ── the radius ladder ───────────────────────────────────────────────────────
 
-/** --w-r-* in dp. Cards = lg (22) · inputs = md (16) · sheets/panels = xl (32). */
+/** --w-r-* in dp, from the shared scale: controls 8, cards and panels 16. */
 export const worldRadius = {
-  xs: 8,
-  sm: 12,
-  md: 16,
-  lg: 22,
-  xl: 32,
-  pill: 9999,
+  xs: sharedRadius.xs,
+  sm: sharedRadius.control,
+  md: sharedRadius.card,
+  lg: sharedRadius.card,
+  xl: sharedRadius.card,
+  pill: sharedRadius.full,
 } as const;
 
 // ── the spacing rungs (4dp base) ────────────────────────────────────────────
@@ -170,6 +170,7 @@ export const worldType = {
 
 // ── the elevation ladder (RN adaptors) ──────────────────────────────────────
 
+import { radius as sharedRadius } from "@/design/tokens.generated";
 import type { ViewStyle } from "react-native";
 
 /** A multi-layer CSS box-shadow flattened to the ONE dominant layer RN can
@@ -202,8 +203,8 @@ export const worldShadows = {
 export const worldMotion = {
   easeOut: [0.22, 1, 0.36, 1] as const,
   easeInOut: [0.65, 0, 0.35, 1] as const,
-  /** Press release ONLY (the one sanctioned overshoot). */
-  easeSpring: [0.34, 1.56, 0.64, 1] as const,
+  /** Press release: the ease-out, no overshoot (name kept for consumers). */
+  easeSpring: [0.22, 1, 0.36, 1] as const,
   instant: 90,
   fast: 160,
   base: 260,

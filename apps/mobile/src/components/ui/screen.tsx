@@ -143,6 +143,8 @@ export function SectionBar({ index, title, action }: { index: number | string; t
   const stacked = fontScale >= 1.5;
   const rule = {
     paddingBottom: sp[6],
+    /* rounded cards and lists sit under the rule, not on it */
+    marginBottom: sp[8],
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: p.border,
   };

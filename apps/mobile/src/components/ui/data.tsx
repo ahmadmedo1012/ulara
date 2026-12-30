@@ -91,7 +91,7 @@ export function KpiCard({
           backgroundColor: p.surface,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: p.border,
-          borderRadius: radius.xl, // r369: the 22px card corner
+          borderRadius: radius.card,
           padding: sp[12],
           flex: 1,
         },
@@ -216,7 +216,7 @@ export function Avatar({
 export function RowList({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const p = usePalette();
   return (
-    <View style={[{ borderWidth: StyleSheet.hairlineWidth, borderColor: p.border, backgroundColor: p.surface }, style]}>
+    <View style={[{ borderWidth: StyleSheet.hairlineWidth, borderColor: p.border, borderRadius: radius.card, overflow: "hidden", backgroundColor: p.surface }, style]}>
       {children}
     </View>
   );
