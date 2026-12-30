@@ -94,6 +94,10 @@ export interface ChatTurn {
   model?: string;
   notice?: string;
   citations?: AiCitation[];
+  /** The reader's thumbs on a stored reply. */
+  rating?: 1 | -1;
+  /** This reply answers a question asked again; its retry stays a re-ask. */
+  reask?: boolean;
 }
 
 let turnSeq = 0;
@@ -108,11 +112,11 @@ export function nextTurnKey(role: TurnRole): string {
  * `assistantKey` comes from the caller so the send flow can address the
  * streaming turn the moment it begins (no effect-race on a ref).
  */
-export function beginTurn(messages: ChatTurn[], userText: string, assistantKey: string): ChatTurn[] {
+export function beginTurn(messages: ChatTurn[], userText: string, assistantKey: string, reask = false): ChatTurn[] {
   return [
     ...messages,
     { key: nextTurnKey("user"), role: "user", content: userText, status: "done" },
-    { key: assistantKey, role: "assistant", content: "", status: "streaming" },
+    { key: assistantKey, role: "assistant", content: "", status: "streaming", ...(reask ? { reask } : {}) },
   ];
 }
 
@@ -285,6 +289,12 @@ export function createDeltaBuffer(apply: (text: string) => void, delayMs = DELTA
       pending = "";
     },
   };
+}
+
+/** Stored cards, or none: older replies hold null. */
+export function storedCitations(value: unknown): AiCitation[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((c): c is AiCitation => typeof c?.title === "string");
 }
 
 /* ── the provider badge (r351 AI-6 — extracted for pins + gemini) ────── */

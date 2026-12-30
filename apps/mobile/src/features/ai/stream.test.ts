@@ -8,7 +8,7 @@
  * device-only verification (no emulator in this sandbox — honesty label).
  */
 import { describe, expect, it } from "@jest/globals";
-import { canStreamAi, createAiSseParser, isStreamAbortError, type AiSseEvent } from "./stream";
+import { streamAiChat, canStreamAi, createAiSseParser, isStreamAbortError, type AiSseEvent } from "./stream";
 
 function collect(): { events: AiSseEvent[]; push: (chunk: string) => void; end: () => void } {
   const events: AiSseEvent[] = [];
@@ -149,4 +149,27 @@ it("handles CR-only frames and never accepts an incomplete final turn", () => {
   push('event: token\rdata: {"t":"نص"}\r\r');
   push('event: done\rdata: {"conversationId":"c","messageId":"m","reply":"رد"}\r\r');
   expect(events.map((event) => event.kind)).toEqual(["error", "token", "done"]);
+});
+
+describe("streamAiChat request body", () => {
+  const bodyFor = (regenerate?: boolean) => {
+    const sent: string[] = [];
+    const real = global.XMLHttpRequest;
+    global.XMLHttpRequest = class {
+      open() {}
+      setRequestHeader() {}
+      abort() {}
+      send(body: string) { sent.push(body); }
+    } as unknown as typeof XMLHttpRequest;
+    const controller = new AbortController();
+    void streamAiChat({ message: "س", regenerate, signal: controller.signal, onToken: () => {} }).catch(() => {});
+    controller.abort();
+    global.XMLHttpRequest = real;
+    return JSON.parse(sent[0]);
+  };
+
+  it("carries regenerate only when the caller asks again", () => {
+    expect(bodyFor(true)).toEqual({ message: "س", regenerate: true });
+    expect(bodyFor()).toEqual({ message: "س" });
+  });
 });

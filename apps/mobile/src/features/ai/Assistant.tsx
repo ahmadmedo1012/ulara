@@ -60,6 +60,7 @@ import {
   LOCAL_PROVIDER_NOTE,
   providerBadgeLabel,
   stopTurn,
+  storedCitations,
   streamingKey,
   type AssistantRole,
   type ChatTurn,
@@ -232,6 +233,9 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
             content: m.content ?? "",
             status: "done",
             messageId: m.id,
+            model: m.model ?? undefined,
+            citations: storedCitations(m.citations),
+            rating: m.rating === 1 || m.rating === -1 ? m.rating : undefined,
           })),
       );
     } catch (err) {
@@ -273,7 +277,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
   /* ── sending (streaming first, JSON grammar as the fallback) ────────── */
 
   const send = useCallback(
-    async (rawText: string) => {
+    async (rawText: string, reask = false) => {
       const text = rawText.trim();
       if (!text || text.length > MAX_CHAT_LENGTH || pending.current !== null || scope === null || userId === null) return;
       const current = generation.current;
@@ -284,7 +288,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
       // The streaming turn's key is decided HERE — beginTurn plants it, the
       // token callbacks address it. No ref/effect race.
       const key = nextTurnKey("assistant");
-      setMessages((prev) => beginTurn(prev, text, key));
+      setMessages((prev) => beginTurn(prev, text, key, reask));
       setInput("");
       // A new question is read from the bottom, wherever the reader was.
       listRef.current?.scrollToOffset({ offset: 0, animated: false });
@@ -300,6 +304,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
           const final = await streamAiChat({
             conversationId: targetId ?? undefined,
             message: text,
+            ...(reask ? { regenerate: true } : {}),
             signal: controller.signal,
             onToken: buffer.push,
           });
@@ -324,7 +329,11 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
           void qc.invalidateQueries({ queryKey: ["ai", "conversations"] });
           return;
         }
-        const res = await aiApi.chat({ conversationId: targetId ?? undefined, message: text });
+        const res = await aiApi.chat({
+          conversationId: targetId ?? undefined,
+          message: text,
+          ...(reask ? { regenerate: true } : {}),
+        });
         if (current !== generation.current) return;
         conversation.current = res.conversationId;
         setConversationId(res.conversationId);
@@ -378,8 +387,11 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
     const target = retryTarget(messagesRef.current);
     if (!target || pending.current !== null) return;
     haptics.impact("light");
+    const turn = messagesRef.current.find((t) => t.key === target.key);
     setMessages((prev) => dropFailedTurn(prev, target.key));
-    void send(target.prompt);
+    // "Ask again" after a stop, and any retry of that re-ask. A plain retry
+    // of a failed question is stored like a new one.
+    void send(target.prompt, turn?.status === "stopped" || turn?.reask === true);
   }, [send]);
 
   // Abort the XHR and discard any uncancellable history/JSON completions.
@@ -388,7 +400,10 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
   const rate = useMutation({
     mutationFn: ({ messageId, rating }: { messageId: string; rating: 1 | -1 }) =>
       aiApi.feedback(messageId, rating),
-    onSuccess: () => haptics.selection(),
+    onSuccess: (_data, { messageId, rating }) => {
+      haptics.selection();
+      setMessages((prev) => prev.map((t) => (t.messageId === messageId ? { ...t, rating } : t)));
+    },
     onError: (err) => toast.error(humanizeError(err)),
   });
 
@@ -955,11 +970,11 @@ const TurnBubble = memo(function TurnBubble({
       {turn.role === "assistant" && turn.status === "done" && turn.messageId ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
           {/* R334 review fix — raw model ids are technical strings; dropped. */}
-          <IconButton accessibilityLabel="تقييم مفيد" onPress={() => onRate(turn.messageId!, 1)}>
-            <ThumbsUp size={14} color={p.textFaint} />
+          <IconButton accessibilityLabel={turn.rating === 1 ? "تقييم مفيد، محدد" : "تقييم مفيد"} onPress={() => onRate(turn.messageId!, 1)}>
+            <ThumbsUp size={14} color={turn.rating === 1 ? p.accentStrong : p.textFaint} fill={turn.rating === 1 ? p.accentStrong : "none"} />
           </IconButton>
-          <IconButton accessibilityLabel="تقييم غير مفيد" onPress={() => onRate(turn.messageId!, -1)}>
-            <ThumbsDown size={14} color={p.textFaint} />
+          <IconButton accessibilityLabel={turn.rating === -1 ? "تقييم غير مفيد، محدد" : "تقييم غير مفيد"} onPress={() => onRate(turn.messageId!, -1)}>
+            <ThumbsDown size={14} color={turn.rating === -1 ? p.accentStrong : p.textFaint} fill={turn.rating === -1 ? p.accentStrong : "none"} />
           </IconButton>
           <IconButton accessibilityLabel="خيارات الرسالة" onPress={() => onActions(turn)}>
             <Ellipsis size={14} color={p.textFaint} />

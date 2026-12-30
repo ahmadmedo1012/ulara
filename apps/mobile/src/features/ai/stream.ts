@@ -175,6 +175,8 @@ const STREAM_EMPTY_AR = "تعذّر الاتصال بالمساعد الآن.";
 export interface AiStreamRequest {
   conversationId?: string;
   message: string;
+  /** Asking the last question again: the server does not store it twice. */
+  regenerate?: boolean;
   signal: AbortSignal;
   /** Every token delta, the moment it arrives. */
   onToken: (delta: string) => void;
@@ -322,7 +324,7 @@ export function streamAiChat(req: AiStreamRequest): Promise<AiStreamDone> {
       xhr.setRequestHeader("Accept", "text/event-stream");
       if (session.accessToken) xhr.setRequestHeader("Authorization", `Bearer ${session.accessToken}`);
       if (session.refreshCookie) xhr.setRequestHeader("Cookie", `ulara_refresh=${session.refreshCookie}`);
-      xhr.send(JSON.stringify({ conversationId: req.conversationId, message: req.message }));
+      xhr.send(JSON.stringify({ conversationId: req.conversationId, message: req.message, regenerate: req.regenerate }));
     } catch (err) {
       settle(() => reject(makeError("NETWORK", "تعذّر الاتصال بالخادم — تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.", 0, err)));
     }
