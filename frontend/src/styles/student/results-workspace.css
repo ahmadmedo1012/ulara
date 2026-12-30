@@ -24,3 +24,9 @@
   .student-results-workspace .alert-body { flex: 1 1 calc(100% - var(--sp-10)); }
   .student-results-workspace .alert > .btn { margin-inline-start: auto; }
 }
+
+/* P20 — on the narrowest phones the three headline grades do not fit two
+   across inside the dark panel, so they stack. */
+@media (max-width: 360px) {
+  .student-results-workspace .results-summary .pf-statline { grid-template-columns: minmax(0, 1fr); }
+}
