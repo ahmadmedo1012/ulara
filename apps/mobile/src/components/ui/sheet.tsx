@@ -9,7 +9,7 @@ import { springs as lifeSprings } from "@/brand/life";
 import { haptics } from "@/haptics";
 import { dsLayout, useStaggerEntrance } from "@/motion";
 import { usePalette } from "@/design/theme";
-import { radius, dsEase, motion, sp, touchFloor, type } from "@/design/tokens";
+import { radius, dsEase, motion, sp, touchFloor, type, terminalNativeRadius } from "@/design/tokens";
 import { contentColumn } from "@/design/layout";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { T } from "./text";
@@ -431,7 +431,7 @@ export function SheetTextInput(props: ComponentProps<BottomSheetTextInputComp>) 
           backgroundColor: p.surface,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: p.rule,
-          borderRadius: radius.md, // r369: the 14px field corner
+          borderRadius: radius.control,
           paddingHorizontal: sp[12],
           minHeight: 48,
           color: p.text,
@@ -526,7 +526,7 @@ export function ActionSheet({
   const childEntering = useStaggerEntrance({ base: 60, count: actions.length });
   return (
     <AppSheet open={open} onClose={onClose} title={title} snap="md" dynamic>
-      <View style={{ borderWidth: StyleSheet.hairlineWidth, borderColor: p.border }}>
+      <View style={{ borderRadius: terminalNativeRadius.card, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, borderColor: p.border }}>
         {actions.map((a, i) => (
           <Animated.View key={a.label} entering={childEntering(i)} layout={dsLayout()}>
             {i > 0 ? <Hairline /> : null}
@@ -661,7 +661,7 @@ export function PickerSheet({
           {emptyLabel}
         </T>
       ) : (
-        <View style={{ borderWidth: StyleSheet.hairlineWidth, borderColor: p.border }}>
+        <View style={{ borderRadius: terminalNativeRadius.card, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, borderColor: p.border }}>
           {options.map((o, i) => {
             const selected = o.id === selectedId;
             return (

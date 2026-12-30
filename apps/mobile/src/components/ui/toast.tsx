@@ -6,7 +6,7 @@ import CircleAlert from "lucide-react-native/icons/circle-alert";
 import Info from "lucide-react-native/icons/info";
 import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import { usePalette, useStatusTones } from "@/design/theme";
-import { sp } from "@/design/tokens";
+import { sp, terminalNativeRadius } from "@/design/tokens";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { toastEnter, fadeOutUp, usePressDip } from "@/motion";
 
@@ -216,6 +216,7 @@ export function ToastHost() {
 const styles = StyleSheet.create({
   toast: {
     borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: terminalNativeRadius.card,
     flexDirection: "row",
     alignItems: "center",
     gap: sp[8],

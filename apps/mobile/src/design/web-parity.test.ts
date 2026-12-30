@@ -66,7 +66,7 @@ describe("web/mobile radius parity (the generated baseline)", () => {
       if (web !== undefined && typeof v === "number" && web !== `${v}px`) mismatches.push(`${k}: ${v} vs ${web}`);
     }
     expect(mismatches).toEqual([]);
-    expect(scope["--r-md"]).toBe("12px");
+    expect(scope["--r-md"]).toBe("16px");
   });
 });
 
@@ -106,7 +106,6 @@ describe("web/mobile spacing and motion parity (the generated baseline)", () => 
   });
 });
 
-const terminalCss = readFileSync(resolve(__dirname, "../../../../frontend/src/styles/tokens/terminal.css"), "utf8");
 const worldCss = readFileSync(resolve(__dirname, "../../../../frontend/src/styles/tokens/world-contract.css"), "utf8");
 const split = worldCss.indexOf(':root[data-theme="dark"]');
 const darkEnd = worldCss.indexOf('@media', split);
@@ -163,9 +162,6 @@ describe.each([
   });
 });
 
-test("native control, media and card radii match the webpage's Terminal seats", () => {
-  const roles = vars(terminalCss);
-  expect(roles["--terminal-radius-control"]).toBe(`${terminalNativeRadius.control}px`);
-  expect(roles["--terminal-radius-media"]).toBe(`${terminalNativeRadius.media}px`);
-  expect(roles["--terminal-radius-card"]).toBe(`${terminalNativeRadius.card}px`);
+test("native control, media, card and sheet seats are the shared scale", () => {
+  expect(terminalNativeRadius).toEqual({ control: radius.control, media: radius.card, card: radius.card, sheet: radius.sheet });
 });

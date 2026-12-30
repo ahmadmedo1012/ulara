@@ -144,11 +144,14 @@ export const dsEase = [0.23, 1, 0.32, 1] as const;
 
 // radius: the r369 soft ladder (shared JSON is the source of truth).
 export const radius = {
+  "control": 8,
+  "card": 16,
+  "sheet": 24,
   "xs": 4,
   "sm": 8,
-  "md": 12,
-  "lg": 24,
-  "xl": 24,
+  "md": 16,
+  "lg": 16,
+  "xl": 16,
   "2xl": 24,
   "3xl": 24,
   "full": 9999,

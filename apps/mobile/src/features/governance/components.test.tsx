@@ -59,8 +59,8 @@ describe("governance dashboard metric surfaces", () => {
     );
     const hero = screen.getByLabelText("الطلاب المسجَّلون: 1042");
     const tile = screen.getByLabelText("الشُّعب: غير متوفّر");
-    expect(hero).toHaveStyle({ borderRadius: 24 });
-    expect(tile).toHaveStyle({ borderRadius: 12 });
+    expect(hero).toHaveStyle({ borderRadius: 16 });
+    expect(tile).toHaveStyle({ borderRadius: 16 });
     expect(screen.getByText("—")).toBeTruthy();
     await screen.unmount();
   });

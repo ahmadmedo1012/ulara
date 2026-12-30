@@ -23,7 +23,7 @@ import { learningApi } from "@/api/learning";
 import type { EnrollmentRow } from "@/api/types";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette } from "@/design/theme";
-import { sp, touchFloor } from "@/design/tokens";
+import { sp, touchFloor, terminalNativeRadius } from "@/design/tokens";
 import { Screen, SectionBar } from "@/components/ui/screen";
 import { BidiText, T } from "@/components/ui/text";
 import { DataList, makeRow } from "@/components/ui/data";
@@ -90,7 +90,9 @@ const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
         style={{
           backgroundColor: p.surface,
           borderWidth: StyleSheet.hairlineWidth,
+          borderRadius: terminalNativeRadius.card,
           borderColor: p.border,
+          marginBottom: sp[8],
           padding: sp[12],
           gap: sp[10],
         }}
@@ -161,6 +163,7 @@ const CourseGridCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
         style={{
           backgroundColor: p.surface,
           borderWidth: StyleSheet.hairlineWidth,
+          borderRadius: terminalNativeRadius.card,
           borderColor: p.border,
           padding: sp[12],
           gap: sp[8],
@@ -195,7 +198,7 @@ const CourseGridCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
 
 /** One grid row = a pair of cards (DataList stays the virtualized scroller). */
 const CoursePairRow = makeRow<EnrollmentRow[], { index: number }>(({ item, index }) => (
-  <View style={{ flexDirection: "row", gap: sp[12] }}>
+  <View style={{ flexDirection: "row", gap: sp[8], marginBottom: sp[8] }}>
     {item.map((e, i) => (
       <CourseGridCard key={e.id} item={e} index={index * 2 + i} />
     ))}
@@ -215,7 +218,7 @@ function ViewToggle({ view, onChange }: { view: CourseView; onChange: (v: Course
     <View
       accessibilityRole="tablist"
       accessibilityLabel="طريقة عرض المقرّرات"
-      style={{ flexDirection: "row", borderWidth: StyleSheet.hairlineWidth, borderColor: p.border }}
+      style={{ flexDirection: "row", borderRadius: terminalNativeRadius.control, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, borderColor: p.border }}
     >
       {VIEW_OPTIONS.map(({ key, label, Icon }) => {
         const active = view === key;
@@ -404,7 +407,7 @@ export default function StudentCourses() {
   return (
     <Screen scroll={false} padded={false}>
       <AppTopBar alertsPath="/student/alerts" />
-      <View style={{ paddingHorizontal: sp[20], gap: sp[12] }}>
+      <View style={{ paddingHorizontal: sp[20], paddingTop: sp[12], gap: sp[12] }}>
         <SectionBar index={1} title="مقرّراتي الدراسية" />
         <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: sp[8] }}>
           <ViewToggle view={view} onChange={setView} />
@@ -419,6 +422,7 @@ export default function StudentCourses() {
               alignItems: "center",
               gap: sp[6],
               borderWidth: StyleSheet.hairlineWidth,
+              borderRadius: terminalNativeRadius.control,
               borderColor: activeCount > 0 ? p.accentInk : p.border,
               backgroundColor: pressed ? p.surfaceHover : "transparent",
             })}
@@ -510,6 +514,7 @@ function MonoCount({ value }: { value: number }) {
         justifyContent: "center",
         paddingHorizontal: 4,
         borderWidth: StyleSheet.hairlineWidth,
+        borderRadius: terminalNativeRadius.control,
         borderColor: p.accentInk,
       }}
     >

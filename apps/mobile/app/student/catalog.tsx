@@ -27,7 +27,7 @@ import type { CourseCatalogRow } from "@/api/learning";
 import { useSession } from "@/auth/session";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette } from "@/design/theme";
-import { sp, touchFloor } from "@/design/tokens";
+import { sp, touchFloor, terminalNativeRadius } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { Screen, SectionBar } from "@/components/ui/screen";
 import { Badge } from "@/components/ui/surfaces";
@@ -67,7 +67,9 @@ const CatalogCard = makeRow<
         style={{
           backgroundColor: p.surface,
           borderWidth: StyleSheet.hairlineWidth,
+          borderRadius: terminalNativeRadius.card,
           borderColor: p.border,
+          marginBottom: sp[8],
           padding: sp[12],
           gap: sp[8],
         }}
@@ -232,7 +234,7 @@ export default function CatalogScreen() {
     <Screen scroll={false} padded={false}>
       <StackHeader title="دليل المقرّرات" kicker="مرجع للقراءة فقط" />
 
-      <View style={{ paddingHorizontal: sp[20], gap: sp[12] }}>
+      <View style={{ paddingHorizontal: sp[20], paddingTop: sp[12], gap: sp[12] }}>
         {/* The honest door — enrollment is admin-mediated */}
         <View
           style={{
@@ -240,6 +242,7 @@ export default function CatalogScreen() {
             alignItems: "center",
             gap: sp[8],
             borderWidth: StyleSheet.hairlineWidth,
+            borderRadius: terminalNativeRadius.card,
             borderColor: p.accentInk,
             backgroundColor: p.accentSoft,
             padding: sp[12],
@@ -279,6 +282,7 @@ export default function CatalogScreen() {
                   alignItems: "center",
                   justifyContent: "center",
                   borderWidth: StyleSheet.hairlineWidth,
+                  borderRadius: terminalNativeRadius.control,
                   borderColor: departmentId ? p.accentInk : p.border,
                   backgroundColor: pressed ? p.surfaceHover : "transparent",
                 })}
