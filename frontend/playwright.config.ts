@@ -120,7 +120,7 @@ export default defineConfig({
       },
     },
     {
-      // r380 — pixel baselines (12 pages x 390/1280 x light/dark). Own
+      // r380 — pixel baselines (12 pages x 390/768/1024 x light/dark). Own
       // snapshot dir; baselines are produced ONLY by the pixel-baseline
       // workflow on the pinned CI renderer. Reach it via: npm run test:pixel
       name: 'pixel',

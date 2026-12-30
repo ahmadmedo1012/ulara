@@ -1,5 +1,5 @@
 /**
- * pages.pixel.ts — pixel baselines for 12 pages x {390,1280} x {light,dark}
+ * pages.pixel.ts — pixel baselines for 12 pages x {390,768,1024} x {light,dark}
  * (r380). Hermetic: the shared e2e fixtures serve every /api call, the
  * clock is frozen, animations are disabled. Baselines live in
  * tests/pixel/__baselines__ and are generated ONLY on the pinned CI
