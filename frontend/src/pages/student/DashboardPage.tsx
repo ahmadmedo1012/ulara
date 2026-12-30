@@ -981,6 +981,20 @@ export default function StudentDashboardPage() {
         <DayLine name={studentName} slots={todaySlots} pending={enrollments.isPending} />
 
 
+      <section aria-label="الفصل الدراسي" className="dash-section" ref={semesterLife} data-life-reveal="meter">
+          <SectionBar
+            title={<KineticHeading text="الفصل الدراسي" />}
+            meta={<bdi className="r319s-mono" dir="ltr">{d.term.code}</bdi>}
+          />
+          <div className="r319s-term">
+            <SemesterRuler
+              startsAt={d.term.startsAt}
+              endsAt={d.term.endsAt}
+              progressPct={termPct}
+            />
+          </div>
+        </section>
+
       {/* [02] اليوم — the ONE TodayList (r220): today's commitments first,
           then every still-actable exam. R319 (c2-G1): the section opens
           with the §B2 mono-indexed title bar (the honest actable-row
@@ -1073,19 +1087,6 @@ export default function StudentDashboardPage() {
         />
       )}
 
-      <section aria-label="الفصل الدراسي" className="dash-section" ref={semesterLife} data-life-reveal="meter">
-          <SectionBar
-            title={<KineticHeading text="الفصل الدراسي" />}
-            meta={<bdi className="r319s-mono" dir="ltr">{d.term.code}</bdi>}
-          />
-          <div className="r319s-term">
-            <SemesterRuler
-              startsAt={d.term.startsAt}
-              endsAt={d.term.endsAt}
-              progressPct={termPct}
-            />
-          </div>
-        </section>
 
 
       {/* التعلّم — the workspace band (R304): مقرّراتك carries the main
