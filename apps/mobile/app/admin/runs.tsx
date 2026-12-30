@@ -1,7 +1,7 @@
 /**
  * A provider course's dated runs, their sessions and each session's roll call,
- * with scheduling and cancelling (web CourseRunsModal + RunSessions). Run
- * editing and certificates are still web-only.
+ * with scheduling, cancelling and run editing (web CourseRunsModal +
+ * RunSessions). Certificates and adding people are still web-only.
  */
 import { useCallback, useEffect, useState } from "react";
 import { BackHandler, View } from "react-native";
@@ -21,32 +21,28 @@ import { RowList, LedgerRow } from "@/components/ui/data";
 import { SkeletonList, EmptyState, ErrorState } from "@/components/ui/states";
 import { RunSessionList, SessionRoll } from "@/features/teacher/run-sessions";
 import { SessionForm } from "@/features/governance/session-form";
+import { RUN_STATUS_LABEL, RunEditor } from "@/features/governance/run-editor";
 import { ConfirmSheet } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
-
-const STATUS: Record<NonNullable<CourseRun["runStatus"]>, string> = {
-  DRAFT: "مسودة",
-  OPEN: "مفتوحة",
-  CLOSED: "التسجيل مغلق",
-  CANCELLED: "ملغاة",
-};
 
 export default function CourseRuns() {
   const { courseId, name } = useLocalSearchParams<{ courseId: string; name?: string }>();
   const scope = useInstitutionScope();
   const [run, setRun] = useState<CourseRun | null>(null);
   const [rolling, setRolling] = useState<RunSession | null>(null);
+  const [editing, setEditing] = useState<CourseRun | null>(null);
   const closeRoll = useCallback(() => setRolling(null), []);
   // Back from a run's sessions returns to the runs, not out of the screen.
   // The roll call registers its own listener later, so it is asked first.
   useEffect(() => {
-    if (!run) return;
+    if (!run && !editing) return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       setRun(null);
+      setEditing(null);
       return true;
     });
     return () => sub.remove();
-  }, [run]);
+  }, [run, editing]);
   const runs = useQuery({
     queryKey: ["admin", "courses", "runs", courseId, scope],
     queryFn: () => adminApi.courseRuns(courseId),
@@ -74,9 +70,18 @@ export default function CourseRuns() {
 
   return (
     <Screen scroll>
-      <StackHeader title={run ? `جلسات دفعة ${run.term}` : "الدفعات"} kicker={name} onBack={run ? () => setRun(null) : undefined} />
+      <StackHeader
+        title={run ? `جلسات دفعة ${run.term}` : editing ? `تعديل دفعة ${editing.term}` : "الدفعات"}
+        kicker={name}
+        onBack={run || editing ? () => { setRun(null); setEditing(null); } : undefined}
+      />
       <View style={{ gap: sp[12], paddingTop: sp[16] }}>
-        {run ? (
+        {editing ? (
+          <>
+            <Button label="رجوع إلى الدفعات" kind="ghost" small onPress={() => setEditing(null)} />
+            <RunEditor key={editing.id} run={editing} onSaved={() => { setEditing(null); void runs.refetch(); }} />
+          </>
+        ) : run ? (
           <>
             <Button label="رجوع إلى الدفعات" kind="ghost" small onPress={() => setRun(null)} />
             {sessions.isLoading ? (
@@ -102,11 +107,12 @@ export default function CourseRuns() {
               <LedgerRow key={r.id} last={i === all.length - 1}>
                 <T variant="body" weight="bold">{r.term}</T>
                 <T variant="xs" color="muted">
-                  {[r.runStatus ? STATUS[r.runStatus] : null, r.teacher, `${latn(r.enrolled)} من ${latn(r.capacity)}`]
+                  {[r.runStatus ? RUN_STATUS_LABEL[r.runStatus] : null, r.teacher, `${latn(r.enrolled)} من ${latn(r.capacity)}`]
                     .filter(Boolean)
                     .join(" · ")}
                 </T>
                 <Button label="الجلسات" kind="ghost" small accessibilityLabel={`جلسات دفعة ${r.term}`} onPress={() => setRun(r)} />
+                <Button label="تعديل" kind="ghost" small accessibilityLabel={`تعديل دفعة ${r.term}`} onPress={() => setEditing(r)} />
               </LedgerRow>
             ))}
           </RowList>

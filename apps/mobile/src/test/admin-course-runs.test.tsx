@@ -17,7 +17,7 @@ afterEach(() => jest.restoreAllMocks());
 
 it("lists the runs, then the run's sessions, then the roll call", async () => {
   jest.spyOn(adminApi, "courseRuns").mockResolvedValue([
-    { id: "off1", term: "دورة مارس", capacity: 20, enrolled: 3, teacher: "منى", runStatus: "OPEN" },
+    { id: "off1", term: "دورة مارس", capacity: 20, enrolled: 3, teacher: "منى", runStatus: "OPEN", startsAt: null, endsAt: null, deliveryMode: null, priceMillimes: null },
   ]);
   const past = new Date(Date.now() - 60_000).toISOString();
   const sessions = jest.spyOn(teacherApi, "runSessions").mockResolvedValue([
@@ -61,7 +61,7 @@ it.each([[true, 1], [false, 0]])("offers runs on a course only to a provider (%s
 
 it("schedules a session with the typed local times and cancels one after confirming", async () => {
   jest.spyOn(adminApi, "courseRuns").mockResolvedValue([
-    { id: "off1", term: "دورة مارس", capacity: 20, enrolled: 3, teacher: null, runStatus: "OPEN" },
+    { id: "off1", term: "دورة مارس", capacity: 20, enrolled: 3, teacher: null, runStatus: "OPEN", startsAt: null, endsAt: null, deliveryMode: null, priceMillimes: null },
   ]);
   jest.spyOn(adminApi, "users").mockResolvedValue({ data: [] } as never);
   jest.spyOn(institutionalApi, "listFacilities").mockResolvedValue({ data: [] } as never);
@@ -105,7 +105,7 @@ it("Android Back returns from a run's sessions to the runs", async () => {
     return { remove: () => void listeners.delete(fn) };
   });
   jest.spyOn(adminApi, "courseRuns").mockResolvedValue([
-    { id: "off1", term: "دورة مارس", capacity: 20, enrolled: 3, teacher: null, runStatus: "OPEN" },
+    { id: "off1", term: "دورة مارس", capacity: 20, enrolled: 3, teacher: null, runStatus: "OPEN", startsAt: null, endsAt: null, deliveryMode: null, priceMillimes: null },
   ]);
   jest.spyOn(adminApi, "users").mockResolvedValue({ data: [] } as never);
   jest.spyOn(institutionalApi, "listFacilities").mockResolvedValue({ data: [] } as never);
@@ -122,6 +122,35 @@ it("Android Back returns from a run's sessions to the runs", async () => {
     expect(handled).toBe(true);
     await ui.findByRole("button", { name: "جلسات دفعة دورة مارس" });
     expect(listeners.size).toBe(0);
+  } finally {
+    await ui.unmount();
+    client.clear();
+  }
+});
+
+it("saves only what changed on a run", async () => {
+  jest.spyOn(adminApi, "courseRuns").mockResolvedValue([
+    { id: "off1", term: "دورة مارس", capacity: 20, enrolled: 3, teacher: null, runStatus: "DRAFT", startsAt: "2099-03-01T08:30:00.000Z", endsAt: null, deliveryMode: null, priceMillimes: 1500 },
+  ]);
+  const update = jest.spyOn(adminApi, "updateRun").mockResolvedValue({});
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const ui = await render(
+    <QueryClientProvider client={client}><SafeAreaProvider><CourseRuns /></SafeAreaProvider></QueryClientProvider>,
+  );
+  try {
+    await fireEvent.press(await ui.findByRole("button", { name: "تعديل دفعة دورة مارس" }));
+    const save = () => ui.getByRole("button", { name: "حفظ الدفعة" });
+    expect(save().props.accessibilityState?.disabled).toBe(true);
+    await fireEvent.changeText(ui.getByLabelText("تاريخ النهاية"), "2099-02-01");
+    ui.getByText("تاريخ النهاية يسبق تاريخ البداية");
+    await fireEvent.changeText(ui.getByLabelText("تاريخ النهاية"), "٢٠٩٩-٠٣-٢٠");
+    await fireEvent.changeText(ui.getByLabelText("السعر"), "٢٫٢٥");
+    await fireEvent.press(save());
+    await waitFor(() => expect(update).toHaveBeenCalledWith("off1", {
+      endsAt: new Date(2099, 2, 20, 23, 59, 59).toISOString(),
+      priceMillimes: 2250,
+    }));
+    await ui.findByRole("button", { name: "تعديل دفعة دورة مارس" });
   } finally {
     await ui.unmount();
     client.clear();
