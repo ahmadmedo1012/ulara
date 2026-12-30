@@ -16,6 +16,7 @@ import { serverError,
   InstSelect, StatusFlag, rowToneFromStatus, type InstColumn, type InstField, type InstFormValues,
 } from '../../components/institutional/kit';
 import { Icon } from '../../components/Icon';
+import { ConfirmDialog } from '../../components/owner/ConfirmDialog';
 import {
   useAuthorities, useFindings, useInspections, useLicenses, useMyCapabilities, usePeople, useInstActions } from '../../hooks/institutional/queries';
 import * as instApi from '../../lib/institutional/api';
@@ -92,6 +93,8 @@ export function InstitutionLicensesPage() {
   const [findOpen, setFindOpen] = useState(false);
   const [correctiveTarget, setCorrectiveTarget] = useState<ComplianceFinding | null>(null);
   const [busy, setBusy] = useState(false);
+  // Revoking or expiring a licence has no button back, so it takes a second click.
+  const [ending, setEnding] = useState<{ licence: OperationalLicense; next: string } | null>(null);
 
   const authorityOptions = (authoritiesQuery.data ?? []).map((a) => ({ value: a.code, label: a.nameAr }));
   const peopleOptions = (peopleQuery.data?.data ?? []).map((p) => ({ value: p.id, label: p.fullNameAr }));
@@ -262,7 +265,10 @@ export function InstitutionLicensesPage() {
       cell: (l) => canManage ? (
         <span className="inst-actions">
           {(LIC_TRANSITIONS[l.status] ?? []).map((next) => (
-            <button key={next} type="button" className="btn ghost sm" disabled={busy} onClick={() => advanceLic(l, next)}>
+            <button key={next} type="button" className="btn ghost sm" disabled={busy} onClick={() => {
+              if (next === 'REVOKED' || next === 'EXPIRED') setEnding({ licence: l, next });
+              else void advanceLic(l, next);
+            }}>
               {LICENSE_STATUS_LABELS[next as keyof typeof LICENSE_STATUS_LABELS]}
             </button>
           ))}
@@ -445,6 +451,20 @@ export function InstitutionLicensesPage() {
         )}
       </InstSection>
 
+      <ConfirmDialog
+        open={ending !== null}
+        title="تأكيد تغيير حالة الترخيص"
+        message={ending
+          ? `سيصبح الترخيص ${ending.licence.licenseNumber ?? LICENSE_KIND_LABELS[ending.licence.kind]} «${LICENSE_STATUS_LABELS[ending.next as keyof typeof LICENSE_STATUS_LABELS]}». يلغي هذا التغيير تحقّق ULARA، ولا تتيح هذه الصفحة الرجوع عنه.`
+          : ''}
+        danger
+        onCancel={() => setEnding(null)}
+        onConfirm={async () => {
+          if (!ending) return;
+          await advanceLic(ending.licence, ending.next);
+          setEnding(null);
+        }}
+      />
       <InstFormDialog open={licOpen} title="تسجيل ترخيص/إذن" fields={licFields} submitLabel="تسجيل" busy={busy} onCancel={() => setLicOpen(false)} onSubmit={submitLic} />
       <InstFormDialog open={inspOpen} title="تسجيل تفتيش خارجي" fields={inspFields} submitLabel="تسجيل" busy={busy} onCancel={() => setInspOpen(false)} onSubmit={submitInsp} />
       <InstFormDialog open={findOpen} title="تسجيل ملاحظة" fields={findFields} submitLabel="تسجيل" busy={busy} onCancel={() => setFindOpen(false)} onSubmit={submitFind} />
