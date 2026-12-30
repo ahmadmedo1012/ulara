@@ -136,6 +136,6 @@
 @media (max-width: 640px) {
   .r305rp.r319s-page .sg-table .sg-cell-sub { white-space: normal; }
   .r305rp.r319s-page .sg-table .sg-flag { justify-self: start; }
-  .r305rp.r319s-page .sg-table tbody td:first-child { grid-template-columns: minmax(0, 1fr); }
-  .r305rp.r319s-page .sg-table tbody td:first-child::before { content: none; }
+  .r305rp.r319s-page .library-loans .sg-table tbody td:nth-child(2) { grid-template-columns: minmax(0, 1fr); }
+  .r305rp.r319s-page .library-loans .sg-table tbody td:nth-child(2)::before { content: none; }
 }

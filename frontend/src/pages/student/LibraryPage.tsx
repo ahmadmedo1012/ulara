@@ -762,6 +762,7 @@ export default function LibraryPage() {
             ) : (
               <DataSheet
                 caption="استعاراتي النشطة"
+                className="library-loans"
                 columns={loanColumns}
                 rows={openLoans}
                 loading={loans.isPending}

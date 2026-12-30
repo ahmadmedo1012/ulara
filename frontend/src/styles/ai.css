@@ -821,7 +821,7 @@ a.ai-cite-chip:focus-visible {
   .ai-surface[data-gaps='open'] > .ai-gaps { mask-image: none; padding-inline-end: var(--sp-3); }
 }
 /* Three labelled buttons on one row: the icons give up their width. */
-@media (max-width: 420px) {
+@media (width < 430px) {
   .ai-surface .ai-toolbar { gap: var(--sp-1); padding-inline: var(--sp-2); }
   .ai-surface .ai-toolbar .btn { padding-inline: var(--sp-2); }
   .ai-surface .ai-toolbar .btn svg { display: none; }
