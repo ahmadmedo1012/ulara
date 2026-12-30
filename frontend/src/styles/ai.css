@@ -521,7 +521,7 @@ a.ai-cite-chip:focus-visible {
 }
 
 /* r369: the gap cards sit on the --r-* radius scale. */
-.ai-gap-card { border-radius: var(--r-md); }
+.ai-gap-card { border-radius: var(--r-control); }
 
 /* ── r425 FS2 — context line + conversation search ──────────────────
    The assistant states what it can see (gaps it reads, questions
