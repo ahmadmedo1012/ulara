@@ -219,7 +219,6 @@ export default function Attendance() {
                 setStatusByStudent({});
                 setTopic(null);
               }}
-              label="المقرّر"
             />
             <Field
               label="تاريخ الجلسة"

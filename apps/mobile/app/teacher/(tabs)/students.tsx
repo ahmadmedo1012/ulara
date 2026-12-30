@@ -44,7 +44,7 @@ export default function TeacherStudents() {
         ) : offs.isError ? (
           <ErrorState message={humanizeError(offs.error)} onRetry={() => offs.refetch()} />
         ) : offerings.length === 0 ? (
-          <EmptyState fill room="library" title="لم تُسند إليك مقرّرات بعد" message="ستظهر مقرّراتك هنا فور إسنادها." />
+          <EmptyState fill room="library" title={provider ? "لم تُسند إليك دورات بعد" : "لم تُسند إليك مقرّرات بعد"} message={provider ? "ستظهر دوراتك هنا فور إسنادها." : "ستظهر مقرّراتك هنا فور إسنادها."} />
         ) : (
           <>
             <OfferingPicker
@@ -54,13 +54,12 @@ export default function TeacherStudents() {
                 haptics.selection();
                 setOfferingId(id);
               }}
-              label="المقرّر"
             />
             {offering ? (
               <BidiText variant="sm" color="muted">
                 {`${offering.course.name} · ${offering.course.code}${
                   offering.studentsCount !== undefined
-                    ? ` · ${arCount(offering.studentsCount, ["طالب واحد", "طالبان", "طلاب", "طالباً"])}`
+                    ? ` · ${arCount(offering.studentsCount, provider ? ["متدرّب واحد", "متدرّبان", "متدرّبين", "متدرّباً"] : ["طالب واحد", "طالبان", "طلاب", "طالباً"])}`
                     : ""
                 }`}
               </BidiText>

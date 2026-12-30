@@ -7,7 +7,7 @@ import { T } from "@/components/ui/text";
 import { RowList, LedgerRow } from "@/components/ui/data";
 import { SkeletonList, ErrorState, EmptyState } from "@/components/ui/states";
 import { adminApi } from "@/api/admin";
-import { useIsTrainingProvider } from "@/features/institutional/queries";
+import { useInstitutionKind } from "@/features/institutional/queries";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { latn } from "@/lib/format";
 import { countAr, HonestLedger } from "@/features/governance/components";
@@ -39,7 +39,8 @@ export default function AdminReports() {
     queryFn: () => adminApi.reports(),
   });
 
-  const provider = useIsTrainingProvider();
+  const kind = useInstitutionKind();
+  const provider = kind === "provider";
   let sectionIndex = 0;
   const nextIndex = () => ++sectionIndex;
 
@@ -52,11 +53,11 @@ export default function AdminReports() {
             التقارير المؤسسية
           </T>
           <T variant="body" color="muted">
-            {provider ? "مؤشرات أداء الجهة التدريبية." : "مؤشرات أداء الجامعة على مستوى المخرجات الأكاديمية."}
+            {kind === undefined ? "مؤشرات أداء المؤسسة." : provider ? "مؤشرات أداء الجهة التدريبية." : "مؤشرات أداء الجامعة على مستوى المخرجات الأكاديمية."}
           </T>
         </View>
 
-        {reports.isLoading ? (
+        {reports.isLoading || kind === undefined ? (
           <SkeletonList rows={6} />
         ) : reports.isError ? (
           <ErrorState message={humanizeError(reports.error)} onRetry={() => reports.refetch()} />

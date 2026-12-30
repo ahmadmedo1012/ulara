@@ -164,7 +164,7 @@ export default function Curriculum() {
         )
       ) : (
         <>
-          <OfferingPicker offerings={offerings} value={effectiveId} onChange={setOfferingId} label="المقرّر" />
+          <OfferingPicker offerings={offerings} value={effectiveId} onChange={setOfferingId} />
           <Card>
             <T variant="sm" color="muted">
               رفع الفيديو يتم حاليًا من لوحة الويب — هنا إدارة الروابط (رابط https أو مسار ملف داخل المنصة). الرفع المباشر يحتاج خادم تخزين S3.

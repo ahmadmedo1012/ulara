@@ -365,7 +365,6 @@ export default function Assignments() {
             offerings={offerings}
             value={offeringId || offerings[0]?.id || ""}
             onChange={setOfferingId}
-            label="المقرّر"
             loading={offs.isLoading}
           />
           <Field

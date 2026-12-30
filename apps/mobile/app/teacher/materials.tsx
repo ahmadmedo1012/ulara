@@ -194,7 +194,6 @@ export default function Materials() {
           offerings={offerings}
           value={effectiveOfferingId}
           onChange={setOfferingId}
-          label="المقرّر"
           loading={offs.isLoading}
         />
         <Field

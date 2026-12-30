@@ -14,6 +14,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/api/client";
 import { teacherApi, type RosterStudent, type TeacherOffering } from "@/api/teacher";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { latn } from "@/lib/format";
 import { humanizeError } from "@/lib/errors";
 import { haptics } from "@/haptics";
@@ -228,20 +229,20 @@ export function useSheetMounted(open: boolean): boolean {
   return mounted;
 }
 
-/** «المقرّر» picker — a labeled SelectField over my offerings. */
+/** «المقرّر» (a provider's «الدورة») picker — a labeled SelectField over my offerings. */
 export function OfferingPicker({
   offerings,
   value,
   onChange,
-  label = "المقرّر",
   loading,
 }: {
   offerings: TeacherOffering[];
   value: string;
   onChange: (id: string) => void;
-  label?: string;
   loading?: boolean;
 }) {
+  const provider = useIsTrainingProvider();
+  const label = provider ? "الدورة" : "المقرّر";
   const options = useMemo(
     () => offerings.map((o) => ({ id: o.id, label: offeringLabel(o) })),
     [offerings],
@@ -253,7 +254,7 @@ export function OfferingPicker({
       value={current ? { id: current.id, label: offeringLabel(current) } : null}
       options={options}
       onSelect={onChange}
-      placeholder={offerings.length === 0 ? "— لا توجد مقرّرات —" : "اختر…"}
+      placeholder={offerings.length === 0 ? (provider ? "— لا توجد دورات —" : "— لا توجد مقرّرات —") : "اختر…"}
       loading={loading}
       sheetTitle={label}
     />
@@ -338,7 +339,9 @@ export function RosterRow({
   entry,
   onPress,
   last,
+  provider,
 }: {
+  provider?: boolean;
   entry: RosterEntry;
   onPress?: () => void;
   last?: boolean;
@@ -349,7 +352,7 @@ export function RosterRow({
    * ellipsizing: the seat grows, the glyphs never shrink. */
   const { fontScale } = useWindowDimensions();
   return (
-    <LedgerRow onPress={onPress} last={last} accessibilityLabel={`الطالب ${entry.name} — الحضور ${pctOrDash(entry.attendancePct)}، الدرجات ${pctOrDash(entry.gradePct)}`}>
+    <LedgerRow onPress={onPress} last={last} accessibilityLabel={`${provider ? "المتدرّب" : "الطالب"} ${entry.name} — الحضور ${pctOrDash(entry.attendancePct)}، الدرجات ${pctOrDash(entry.gradePct)}`}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
         <Avatar
           initials={entry.avatarInitials ?? entry.name.slice(0, 2)}
@@ -389,8 +392,10 @@ export function RosterRow({
 }
 
 /** The DataList roster row (module scope: stable identity for makeRow). */
-const RosterListRow = makeRow<RosterEntry, { onOpen: (id: string) => void; last: boolean }>(
-  ({ item, onOpen, last }) => <RosterRow entry={item} onPress={() => onOpen(item.id)} last={last} />,
+const RosterListRow = makeRow<RosterEntry, { onOpen: (id: string) => void; last: boolean; provider: boolean }>(
+  ({ item, onOpen, last, provider }) => (
+    <RosterRow entry={item} onPress={() => onOpen(item.id)} last={last} provider={provider} />
+  ),
 );
 
 /** Minimal labeled numeric input (score/maxScore/weight trio) — sheet-safe. */
@@ -446,7 +451,9 @@ function QuickGradeForm({
   offeringId,
   student,
   onDone,
+  provider,
 }: {
+  provider: boolean;
   offeringId: string;
   student: RosterEntry;
   onDone: () => void;
@@ -482,7 +489,7 @@ function QuickGradeForm({
     onSuccess: () => {
       haptics.notify("success");
       qc.invalidateQueries({ queryKey: ["teacher"] });
-      toast.success("تمّ حفظ الدرجة وستظهر للطالب.", "تمّ الحفظ");
+      toast.success(provider ? "تمّ حفظ الدرجة وستظهر للمتدرّب." : "تمّ حفظ الدرجة وستظهر للطالب.", "تمّ الحفظ");
       onDone();
     },
     onError: (e) => {
@@ -552,6 +559,7 @@ export function OfferingRoster({
   offeringName?: string | null;
 }) {
   const scope = useInstitutionScope();
+  const provider = useIsTrainingProvider();
   const roster = useQuery({
     queryKey: ["teacher", "offering", offeringId, "students", scope],
     queryFn: () => teacherApi.students(offeringId),
@@ -585,9 +593,9 @@ export function OfferingRoster({
   const onClose = useCallback(() => setOpenId(null), []);
   const renderItem = useCallback(
     ({ item, index }: { item: RosterEntry; index: number }) => (
-      <RosterListRow item={item} onOpen={onOpen} last={index === filtered.length - 1} />
+      <RosterListRow item={item} onOpen={onOpen} last={index === filtered.length - 1} provider={provider} />
     ),
-    [onOpen, filtered.length],
+    [onOpen, filtered.length, provider],
   );
   const keyExtractor = useCallback((r: RosterEntry) => r.id, []);
 
@@ -598,8 +606,8 @@ export function OfferingRoster({
   if (rows.length === 0) {
     return (
       <EmptyState
-        title="لا يوجد طلاب مسجّلون"
-        message="لا توجد تسجيلات نشطة في هذا المقرّر بعد."
+        title={provider ? "لا يوجد متدرّبون مسجّلون" : "لا يوجد طلاب مسجّلون"}
+        message={provider ? "لا توجد تسجيلات نشطة في هذه الدورة بعد." : "لا توجد تسجيلات نشطة في هذا المقرّر بعد."}
       />
     );
   }
@@ -609,7 +617,7 @@ export function OfferingRoster({
   return (
     <View style={{ flex: 1, gap: sp[10] }}>
       <View style={{ paddingHorizontal: sp[20], gap: sp[10] }}>
-        <SearchBar value={q} onChange={setQ} placeholder="ابحث باسم الطالب أو الرقم الجامعي…" />
+        <SearchBar value={q} onChange={setQ} placeholder={provider ? "ابحث باسم المتدرّب أو رقم القيد…" : "ابحث باسم الطالب أو الرقم الجامعي…"} />
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8], paddingHorizontal: sp[20] }}>
         <Button
@@ -622,12 +630,9 @@ export function OfferingRoster({
           }}
         />
         <T variant="xs" color="muted">
-          {arCount(filtered.length, [
-            "طالب واحد",
-            "طالبان",
-            "طلاب",
-            "طالباً",
-          ])}
+          {arCount(filtered.length, provider
+            ? ["متدرّب واحد", "متدرّبان", "متدرّبين", "متدرّباً"]
+            : ["طالب واحد", "طالبان", "طلاب", "طالباً"])}
           {" من أصل "}
           {latn(rows.length)}
         </T>
@@ -646,7 +651,7 @@ export function OfferingRoster({
         <FilterSheet
           open={filterOpen}
           onClose={() => setFilterOpen(false)}
-          title="تصفية الطلاب"
+          title={provider ? "تصفية المتدرّبين" : "تصفية الطلاب"}
           onApply={() => {
             setRiskFilter(draftFilter);
             setFilterOpen(false);
@@ -663,7 +668,7 @@ export function OfferingRoster({
           onSelect={(id) => setDraftFilter(id as RiskFilter)}
         />
         <T variant="xs" color="muted" style={{ paddingTop: sp[8] }}>
-          «متابعة» تشمل الطلاب تحت المراقبة وفي الخطر.
+          «متابعة» تشمل {provider ? "المتدرّبين" : "الطلاب"} تحت المراقبة وفي الخطر.
         </T>
         </FilterSheet>
       ) : null}
@@ -710,9 +715,9 @@ export function OfferingRoster({
                 إدخال درجة سريع
               </T>
               <T variant="sm" color="muted" style={{ paddingBottom: sp[8] }}>
-                {offeringName ? `${offeringName} · ` : ""}درجة واحدة تُرسَل فورًا لهذا الطالب.
+                {offeringName ? `${offeringName} · ` : ""}درجة واحدة تُرسَل فورًا {provider ? "لهذا المتدرّب" : "لهذا الطالب"}.
               </T>
-              <QuickGradeForm offeringId={offeringId} student={selected} onDone={onClose} />
+              <QuickGradeForm offeringId={offeringId} student={selected} onDone={onClose} provider={provider} />
             </View>
           </View>
         ) : null}

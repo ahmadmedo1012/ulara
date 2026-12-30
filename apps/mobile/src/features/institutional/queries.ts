@@ -89,15 +89,25 @@ export function useMyCapabilities() {
   });
 }
 
+/** Which wording to speak. Undefined while the profile is still on its way,
+ * so boot surfaces can avoid naming either kind. A failed read falls back to
+ * university. */
+export function useInstitutionKind(): "provider" | "university" | undefined {
+  const scope = useInstitutionScope();
+  const profile = useMyInstitutionProfile();
+  if (scope !== null && profile.isPending) return undefined;
+  return PROVIDER_KIND_CODES.includes(profile.data?.kind?.code ?? "") ? "provider" : "university";
+}
+
 /** True only once the caller's institution is known to be a training provider. */
 export function useIsTrainingProvider(): boolean {
-  return PROVIDER_KIND_CODES.includes(useMyInstitutionProfile().data?.kind?.code ?? "");
+  return useInstitutionKind() === "provider";
 }
 
 export function useMyInstitutionProfile() {
   const scope = useInstitutionScope();
   return useQuery({
-    queryKey: withScope(["inst", "profile"], scope),
+    queryKey: ["inst", "profile", scope],
     queryFn: () => institutionalApi.getMyInstitutionProfile(),
     enabled: scope !== null,
     staleTime: 60_000,

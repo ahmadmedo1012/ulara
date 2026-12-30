@@ -240,7 +240,7 @@ export default function Grades() {
         ) : offerings.length === 0 ? (
           <EmptyState fill title="لم تُسند إليك مقرّرات بعد" message="ستظهر مقرّراتك هنا فور إسنادها." />
         ) : (
-          <OfferingPicker offerings={offerings} value={effectiveId} onChange={setOfferingId} label="المقرّر" />
+          <OfferingPicker offerings={offerings} value={effectiveId} onChange={setOfferingId} />
         )}
       </View>
 

@@ -364,7 +364,6 @@ export default function TeacherLive() {
             offerings={offerings}
             value={offeringId || offerings[0]?.id || ""}
             onChange={setOfferingId}
-            label="المقرّر"
             loading={offs.isLoading}
           />
           <SheetField

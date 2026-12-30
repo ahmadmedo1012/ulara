@@ -292,7 +292,6 @@ export default function TeacherIntelligence() {
               haptics.selection();
               setOfferingId(id);
             }}
-            label="المقرّر"
           />
           {analytics.isLoading ? (
             <SkeletonList rows={3} rowHeight={44} />

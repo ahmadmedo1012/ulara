@@ -21,7 +21,7 @@ import { haptics } from "@/haptics";
 import { adminApi } from "@/api/admin";
 import { useSession, ROLE_LABELS } from "@/auth/session";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
-import { useIsTrainingProvider } from "@/features/institutional/queries";
+import { useInstitutionKind } from "@/features/institutional/queries";
 import { usePalette } from "@/design/theme";
 import { humanizeError } from "@/lib/errors";
 import { latn, fromNow } from "@/lib/format";
@@ -71,7 +71,9 @@ export default function AdminDashboard() {
 
   const s = stats.data;
   // A provider has trainees, trainers and runs; no faculties and no research register.
-  const provider = useIsTrainingProvider();
+  const kind = useInstitutionKind();
+  const provider = kind === "provider";
+  const university = kind === "university";
 
   return (
     /* r351 N2 — the collapsing large title (the explainer subtitle is cut;
@@ -82,7 +84,7 @@ export default function AdminDashboard() {
       alertsPath="/admin/alerts"
     >
       <View style={{ gap: 16 }}>
-        {stats.isLoading ? (
+        {stats.isLoading || kind === undefined ? (
           /* skeleton with real geometry: hero slab + 2×2 tiles */
           <Animated.View entering={entering(1)} style={{ gap: 8 }}>
             <Skeleton h={132} />
@@ -118,7 +120,7 @@ export default function AdminDashboard() {
           </Animated.View>
         ) : null}
 
-        {provider ? null : (
+        {!university ? null : (
         <Animated.View entering={entering(2)}>
           <SectionBar
             index={1}
@@ -169,7 +171,7 @@ export default function AdminDashboard() {
         )}
 
         <Animated.View entering={entering(3)}>
-          <SectionBar index={provider ? 1 : 2} title="صفحات إدارة المؤسسة" />
+          <SectionBar index={university ? 2 : 1} title="صفحات إدارة المؤسسة" />
           <View style={{ gap: 8 }}>
             {/* r342 t13 — the «المزامنة مع البيانات الرسمية» quick-action row
                 (GET /admin/sync console) left with the zu-sync retirement:
@@ -187,9 +189,11 @@ export default function AdminDashboard() {
                       [ClipboardList, "الدفعات والحضور", "كل الدفعات ونسب حضورها", "/admin/run-report"],
                       [FileCheck, "التراخيص", "تراخيص الجهة وتحقّق ULARA منها", "/institution/licenses"],
                     ] as const)
-                  : ([[BookOpen, "إدارة المقرّرات", "المقرّرات والشُّعب مع البحث والإضافة", "/admin/courses"]] as const)),
+                  : university
+                    ? ([[BookOpen, "إدارة المقرّرات", "المقرّرات والشُّعب مع البحث والإضافة", "/admin/courses"]] as const)
+                    : []),
                 [ShieldCheck, "التحوّل الرقميّ", "مؤشّرات تبنّي المنصّة الرقميّة", "/admin/digital"],
-                [Inbox, "دعوات التسجيل", provider ? "أكواد الانضمام للمتدرّبين والمدرّبين" : "أكواد الانضمام للطلاب والأساتذة", "/admin/invites"],
+                [Inbox, "دعوات التسجيل", provider ? "أكواد الانضمام للمتدرّبين والمدرّبين" : university ? "أكواد الانضمام للطلاب والأساتذة" : "أكواد الانضمام", "/admin/invites"],
                 [FileText, "صندوق التغذية الراجعة", "تقارير المستخدمين وسياقها الكامل", "/admin/feedback"],
               ] as const
             ).map(([Icon, title, sub, href], i, arr) => (

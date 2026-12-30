@@ -139,6 +139,7 @@ export default function AdminStudents() {
 
       {selected ? (
         <EnrollmentManager
+          provider={provider}
           student={selected}
           onClose={() => setSelected(null)}
           onChanged={() => {
@@ -188,7 +189,9 @@ function EnrollmentManager({
   student,
   onClose,
   onChanged,
+  provider,
 }: {
+  provider: boolean;
   student: AdminUserRow;
   onClose: () => void;
   onChanged: () => void;
@@ -220,7 +223,7 @@ function EnrollmentManager({
     onSuccess: (_data, _vars, sent) => {
       invalidate(student.id);
       onChanged();
-      toast.success("تمّ التسجيل في المقرّر");
+      toast.success(provider ? "تمّ التسجيل في الدورة" : "تمّ التسجيل في المقرّر");
       // Keep a course chosen since this one was sent.
       setPicked((shown) => (shown === sent ? null : shown));
     },
@@ -274,7 +277,7 @@ function EnrollmentManager({
             {(enrollments.data ?? []).map((e) => (
               <LedgerRow
                 key={e.id}
-                accessibilityLabel={`تسجيل في ${e.offering?.course?.name ?? "مقرّر"}${
+                accessibilityLabel={`تسجيل في ${e.offering?.course?.name ?? (provider ? "دورة" : "مقرّر")}${
                   typeof e.progressPct === "number"
                     ? ` — التقدُّم ${latn(Math.round(e.progressPct))}%`
                     : ""
@@ -312,7 +315,7 @@ function EnrollmentManager({
         )}
 
         <T variant="sm" weight="bold">
-          تسجيل في مقرّر جديد
+          {provider ? "تسجيل في دورة جديدة" : "تسجيل في مقرّر جديد"}
         </T>
         {offerings.isLoading ? (
           <Skeleton h={48} />
@@ -320,17 +323,17 @@ function EnrollmentManager({
           <ErrorState message={humanizeError(offerings.error)} onRetry={() => offerings.refetch()} compact />
         ) : (offerings.data ?? []).length === 0 ? (
           <T variant="body" color="muted">
-            لا توجد مقرّرات متاحة للتسجيل.
+            {provider ? "لا توجد دورات متاحة للتسجيل." : "لا توجد مقرّرات متاحة للتسجيل."}
           </T>
         ) : (
           <View style={{ gap: 8 }}>
             <SelectField
-              label="اختر المقرّر"
+              label={provider ? "اختر الدورة" : "اختر المقرّر"}
               value={options.find((o) => o.id === picked) ?? null}
               options={options}
               onSelect={setPicked}
-              placeholder="— اختر مقررًا —"
-              sheetTitle="المقرّرات المتاحة"
+              placeholder={provider ? "— اختر دورة —" : "— اختر مقررًا —"}
+              sheetTitle={provider ? "الدورات المتاحة" : "المقرّرات المتاحة"}
             />
             <Button
               label={enroll.isPending ? "جارٍ التسجيل…" : "تسجيل"}
@@ -348,7 +351,7 @@ function EnrollmentManager({
         title="إلغاء التسجيل"
         message={
           confirming
-            ? `سيُحذف تسجيل الطالب في «${confirming.offering?.course?.name ?? "المقرّر"}» وتقدُّمه نهائيًا. لا يمكن التراجع عن هذا الإجراء.`
+            ? `سيُحذف تسجيل ${provider ? "المتدرّب" : "الطالب"} في «${confirming.offering?.course?.name ?? (provider ? "الدورة" : "المقرّر")}» وتقدُّمه نهائيًا. لا يمكن التراجع عن هذا الإجراء.`
             : ""
         }
         confirmLabel="إلغاء نهائي"
