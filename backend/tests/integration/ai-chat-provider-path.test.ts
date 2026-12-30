@@ -69,6 +69,11 @@ beforeAll(async () => {
     });
     req.on('end', () => {
       wireCalls.push({ body: JSON.parse(raw) });
+      if (raw.includes('مزود متعطل')) {
+        // A 500, then silence on the retry.
+        if (wireCalls.length === 1) { res.writeHead(500); res.end(); }
+        return;
+      }
       if (raw.includes('سؤال يطول')) {
         // One token, then nothing: the turn stays open until the client gives up.
         res.writeHead(200, { 'content-type': 'text/event-stream' });
@@ -691,6 +696,25 @@ describe('POST /api/v1/ai/chat — stop and refusals', () => {
       ((await (await fetch(`${baseUrl}/api/v1${path}`, { headers: helpers.bearer(owner.id, Role.OWNER) })).json()) as { data: Record<string, unknown> }).data;
     expect((await ownerGet('/ai/status')).lastError).toBeNull();
     expect(await ownerGet('/owner/ai-metrics')).toMatchObject({ totalRequests: 1, successRate: 0 });
+  });
+
+  it('stop after the provider already failed, with nothing shown, still counts as a failure', async () => {
+    const student = await helpers.seedUser({ role: Role.STUDENT });
+    const inst = await helpers.seedInstitution();
+    await helpers.seedMembership(student.id, inst.id, Role.STUDENT);
+    const stop = new AbortController();
+    const res = await fetch(`${baseUrl}/api/v1/ai/chat?stream=1`, {
+      method: 'POST',
+      headers: { ...helpers.bearer(student.id, Role.STUDENT, inst.id), 'content-type': 'application/json' },
+      body: JSON.stringify({ message: 'مزود متعطل' }),
+      signal: stop.signal,
+    });
+    await expect.poll(() => wireCalls.length, { timeout: 10_000 }).toBe(2);
+    stop.abort();
+    await res.body?.cancel().catch(() => undefined);
+    await expect.poll(() => prisma.aiTelemetry.count({ where: { userId: student.id } }), { timeout: 5000 }).toBe(1);
+    const [row] = await prisma.aiTelemetry.findMany({ where: { userId: student.id } });
+    expect(row!.errorMessage).toMatch(/^[a-z_]+ → stopped$/);
   });
 
   it('a refused request is not recorded as a provider failure', async () => {

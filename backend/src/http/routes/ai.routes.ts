@@ -641,12 +641,15 @@ interface TurnTiming {
   fallbacks: number;
   /** The classified failure kind; on a turn that still answered, the reply is the local fallback. */
   errorKind?: AiFailureKind;
+  /** The last failure the chain logged before it retried or fell through. */
+  chainError?: AiFailureKind;
 }
 
 /** The chain driver's log sink: counts what it did, then logs it as before. */
 const providerLog = (timing: TurnTiming) => (obj: Record<string, unknown>, msg: string): void => {
   if ('retryInMs' in obj) timing.retries += 1;
   if ('nextModel' in obj) timing.fallbacks += 1;
+  if (typeof obj.kind === 'string') timing.chainError = obj.kind as AiFailureKind;
   logger.warn(obj, msg);
 };
 
@@ -771,14 +774,17 @@ async function handleChatStream(args: ChatStreamArgs): Promise<void> {
   };
 
   /* The student pressed stop or left: nothing is persisted, and it is not a
-   * provider failure, so the owner's error card and success rate skip it. */
+   * provider failure, so the owner's error card and success rate skip it.
+   * Unless the provider had already failed and nothing was shown: a student
+   * giving up on retries must not hide an outage. */
   const recordStopped = async (): Promise<void> => {
+    if (timing.firstTokenMs === undefined) timing.errorKind = timing.chainError;
     try {
       await writeAiTelemetry(prisma, {
         userId,
         latencyMs: Date.now() - startedAt,
         success: false,
-        errorMessage: AI_STOPPED,
+        errorMessage: timing.errorKind ? `${timing.errorKind} → ${AI_STOPPED}` : AI_STOPPED,
         model: aiRouteId ?? undefined,
       });
     } catch (telemetryErr) {

@@ -675,7 +675,7 @@ async function runModelChain<T>(
     if (mi < chain.length - 1) {
       const delay = backoffDelayMs(0);
       log(
-        { failedModel: model, nextModel: chain[mi + 1], fallbackInMs: delay },
+        { failedModel: model, nextModel: chain[mi + 1], fallbackInMs: delay, kind: classifyProviderFailure(lastError) },
         'AI model failed — falling through to the next model in the chain',
       );
       await sleep(delay);

@@ -257,7 +257,7 @@ describe('ai.routes.ts — the r323 SSE + quota wiring', () => {
     expect(aiRouteSource).toContain('tokens: outputTokens');
     // A client abort persists NOTHING and is recorded as a stop, not a provider
     // failure (behaviour: tests/integration/ai-chat-provider-path.test.ts).
-    expect(aiRouteSource).toContain('errorMessage: AI_STOPPED');
+    expect(aiRouteSource).toContain(': AI_STOPPED');
   });
 
   it('the local mode streams its composed reply through chunkLocalReply (never an LLM pretense)', () => {
