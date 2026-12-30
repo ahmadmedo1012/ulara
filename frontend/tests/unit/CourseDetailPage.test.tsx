@@ -21,6 +21,8 @@ const mocks = vi.hoisted(() => ({
   offering: null as Record<string, unknown> | null,
   attendance: null as Array<Record<string, unknown>> | null,
   attendanceError: false,
+  sessions: [] as Array<Record<string, unknown>>,
+  sessionsError: false,
 }));
 
 vi.mock('../../src/hooks/useResources', async (importOriginal) => {
@@ -36,6 +38,7 @@ vi.mock('../../src/hooks/useResources', async (importOriginal) => {
     }),
     /* the الحضور ledger rides its own real hook — mocked at the same
        boundary (the contract suite below pins the section itself). */
+    useRunSessions: () => ({ data: mocks.sessionsError ? undefined : mocks.sessions, isError: mocks.sessionsError, refetch: vi.fn() }),
     useMyAttendance: () => ({
       data: mocks.attendance,
       isPending: !mocks.attendance && !mocks.attendanceError,
@@ -371,5 +374,43 @@ describe('CourseDetailPage — الحضور ledger (student-experience pass)', (
     const summary = screen.getByRole('group', { name: 'ملخص حضورك في هذا المقرر' });
     expect(summary).toHaveTextContent('50٪');
     expect(summary).toHaveTextContent('غير مسجَّل');
+  });
+});
+
+describe('CourseDetailPage — the run timetable', () => {
+  const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString();
+  const run = (id: string, offset: number, extra: object = {}) => ({
+    id, startsAt: day(offset), endsAt: day(offset + 0.05), room: 'قاعة 2', link: `https://meet.example/${id}`,
+    topic: `موضوع ${id}`, cancelledAt: null, facility: null, trainer: { id: 't', firstName: 'سالم', lastName: 'علي' }, ...extra,
+  });
+  beforeEach(() => {
+    mocks.offering = baseOffering();
+    mocks.attendance = [];
+    mocks.attendanceError = false;
+    mocks.sessions = [];
+    mocks.sessionsError = false;
+  });
+
+  it('a course that schedules no sessions shows no timetable', () => {
+    renderCourse();
+    expect(screen.queryByRole('region', { name: 'جدول جلسات الدفعة' })).toBeNull();
+  });
+
+  it('lists coming sessions first and links only the ones still joinable', () => {
+    mocks.sessions = [run('past', -3), run('off', 2, { cancelledAt: day(0) }), run('next', 1), run('bad', 3, { link: 'javascript:alert(1)' })];
+    renderCourse();
+    const table = screen.getByRole('region', { name: 'جدول جلسات الدفعة' });
+    expect(within(table).getAllByText(/^موضوع /).map((n) => n.textContent)).toEqual(['موضوع next', 'موضوع off', 'موضوع bad', 'موضوع past']);
+    expect(within(table).getByText('أُلغيت')).toBeInTheDocument();
+    const links = within(table).getAllByRole('link');
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute('href', 'https://meet.example/next');
+  });
+
+  it('a failed read is said, with a retry', () => {
+    mocks.sessionsError = true;
+    renderCourse();
+    const table = screen.getByRole('region', { name: 'جدول جلسات الدفعة' });
+    expect(within(table).getByRole('alert')).toHaveTextContent('تعذَّر تحميل جدول الجلسات');
   });
 });

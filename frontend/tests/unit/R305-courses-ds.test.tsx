@@ -94,6 +94,7 @@ vi.mock('../../src/hooks/useResources', async (importOriginal) => {
     /* the course page's الحضور ledger rides its own query (the
        student-experience pass) — pinned quiet here; the section's own
        contract lives in CourseDetailPage.test.tsx */
+    useRunSessions: () => ({ data: [], isError: false, refetch: vi.fn() }),
     useMyAttendance: () => ({
       data: [] as unknown[],
       isPending: false,

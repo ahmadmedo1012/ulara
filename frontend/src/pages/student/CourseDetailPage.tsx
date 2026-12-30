@@ -22,6 +22,7 @@ import {
   BarCount, CourseBar, StatusChip, EmptyCell, dueChip, dueDays,
   useCourseVtTitle, LectureVtLink, lectureVtName,
 } from '../../components/student';
+import { RunTimetable } from '../../components/student/RunTimetable';
 import { useReducedMotion } from '../../components/motion';
 import { Icon } from '../../components/Icon';
 import { useOfferingFull, useMyAttendance, selectNextLecture, pendingCheckpoints, type MyAttendanceSession } from '../../hooks/useResources';
@@ -756,6 +757,8 @@ export default function CourseDetailPage() {
         </SheetSection>
         </section>
       </div>
+
+      {offeringId ? <RunTimetable offeringId={offeringId} /> : null}
 
       {/* الحضور — the roll-call ledger (the student-experience pass): the
           per-course attendance the backend has served all along
