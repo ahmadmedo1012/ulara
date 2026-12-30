@@ -1,5 +1,5 @@
 /** Admin (registrar) console + governance endpoints. */
-import { get, getPaged, post, patch, del } from "./client";
+import { get, getPaged, post, patch, del, put } from "./client";
 
 export interface AdminStats {
   totalStudents?: number;
@@ -43,6 +43,20 @@ export interface AdminUserPermissions {
   roleDefaults: string[];
   effective: string[];
   overrides: { id: string; capability: string; grant: boolean; reason: string | null; grantedAt: string }[];
+}
+
+export interface RunCompletion {
+  minAttendancePct: number | null;
+  sessionCount: number;
+  blocker: string | null;
+  licence: "VERIFIED" | "DECLARED" | "NONE";
+  students: {
+    studentId: string;
+    name: string;
+    attendancePct: number;
+    eligible: boolean;
+    certificate: { id: string; studentId: string; code: string; issuedAt: string } | null;
+  }[];
 }
 
 export interface NewPerson {
@@ -91,6 +105,13 @@ export const adminApi = {
   addTrainer: (person: NewPerson & { specialty: string }) => post<{ userId: string }>("/offerings/trainers", person),
   /** A one-time, 30-minute link for someone to set their own password. */
   passwordLink: (userId: string) => post<{ url: string }>(`/users/${userId}/reset-link`),
+  runCompletion: (offeringId: string) => get<RunCompletion>(`/offerings/${offeringId}/completion`),
+  setCompletionRule: (offeringId: string, minAttendancePct: number) =>
+    put<unknown>(`/offerings/${offeringId}/completion-rule`, { minAttendancePct }),
+  issueCertificates: (offeringId: string, studentIds: string[]) =>
+    post<unknown>(`/offerings/${offeringId}/certificates`, { studentIds }),
+  revokeCertificate: (offeringId: string, certificateId: string, reason: string) =>
+    post<unknown>(`/offerings/${offeringId}/certificates/${certificateId}/revoke`, { reason }),
   updateRun: (offeringId: string, payload: RunUpdate) => patch<unknown>(`/offerings/${offeringId}`, payload),
   createSession: (offeringId: string, payload: SessionInput) => post<{ id: string }>(`/offerings/${offeringId}/sessions`, payload),
   cancelSession: (offeringId: string, sessionId: string) => post<unknown>(`/offerings/${offeringId}/sessions/${sessionId}/cancel`),
