@@ -30,6 +30,9 @@ const AUTHORITIES = [
   { code: 'MINISTRY_EDUCATION', nameAr: 'وزارة التعليم', nameEn: 'Ministry of Education', kind: 'MINISTRY' },
   { code: 'MINISTRY_LABOR', nameAr: 'وزارة العمل', nameEn: 'Ministry of Labour', kind: 'MINISTRY' },
   { code: 'OTHER_AUTHORITY', nameAr: 'جهة أخرى', nameEn: 'Other authority', kind: 'OTHER' },
+  // Also inserted by migration 0017.
+  { code: 'QACC', nameAr: 'المركز الوطني لضمان الجودة والاعتماد', nameEn: 'Quality Assurance & Professional Certification Center', kind: 'NATIONAL_CENTER' },
+  { code: 'LIBYAN_QA_COMMISSION', nameAr: 'الهيئة الليبية لضمان الجودة واعتماد المؤسسات التعليمية والتدريبية', nameEn: 'The Libyan Commission for Quality Assurance Education and Accreditation of Educational and Training Institutions', kind: 'GOVERNMENTAL' },
 ] as const;
 
 // ── Institution types (LEGAL-MATRIX §A) ────────────────────────────

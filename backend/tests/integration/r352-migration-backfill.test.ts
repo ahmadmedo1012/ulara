@@ -128,7 +128,7 @@ describe('r352 migration & seed backfills', () => {
       criteriaItems: await db().accreditationCriteriaItem.count(),
     });
     const before = await snapshot();
-    expect(before.authorities).toBe(6);
+    expect(before.authorities).toBe(8);
     expect(before.institutionTypes).toBe(11); // LEGAL-MATRIX §A, plus the private provider (0014)
     expect(before.credentialTypes).toBe(10); // Law 21/2023 م5 + 9/2026
     expect(before.positionTemplates).toBeGreaterThanOrEqual(18);

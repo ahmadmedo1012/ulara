@@ -34,7 +34,7 @@ record attendance and assessment, complete learners, issue a verifiable certific
 | Completion rule | None per course | | Build | |
 | Formal credentials | `AwardedCredential` with serial and revoke | `r352-academic.routes.ts` | Extend | No attendance or completion type for short courses; no link to a run |
 | Public certificate verification | None found | routes | Build | |
-| Provider licence and accreditation records | `OperationalLicense`, `ExternalAccreditation`, `RegulatoryAuthority` registry, with statuses and expiry | schema, `r352-compliance.routes.ts` | Extend | Institution staff with `ACCREDITATION_MANAGE` enter them; no separate platform verification state. `NATIONAL_QA_CENTER` in the catalog is the education-sector centre (المركز الوطني لضمان جودة واعتماد المؤسسات التعليمية والتدريبية). The Labour ministry's training accreditor, QACC (المركز الوطني لضمان الجودة والاعتماد), is a different body and is not in it, nor is the Libyan Commission |
+| Provider licence and accreditation records | `OperationalLicense`, `ExternalAccreditation`, `RegulatoryAuthority` registry, with statuses and expiry | schema, `r352-compliance.routes.ts` | Extend | Institution staff with `ACCREDITATION_MANAGE` enter them; no separate platform verification state. `NATIONAL_QA_CENTER` in the catalog is the education-sector centre (المركز الوطني لضمان جودة واعتماد المؤسسات التعليمية والتدريبية). The Labour ministry's training accreditor, QACC (المركز الوطني لضمان الجودة والاعتماد), is a different body; it and the Libyan Commission have their own rows (migration 0017) |
 | Self-development certificate | `Certificate` (user, issuer text) | `training.routes.ts` | Keep separate | Not provider-scoped; do not use it for provider courses |
 | Public catalogue, provider page | None found | `app.ts`, web routes | Build | |
 | Self-development tracks, external MOOCs | `TrainingTrack`, `MoocCourse` | schema | Keep separate | Not the provider's business model |
@@ -231,9 +231,9 @@ regenerated the client and type-checked the backend at `c48797cb`: 20 errors.
 
 ## 7. Open items
 
-- Catalog rows needed (ask as seeds): QACC and Libyan Commission
-  authorities. Legal-basis text should cite Law 21/2023 as amended by Law 10/2026, and Law 9/2026 as an
-  amendment to Law 2/2018, not a standalone law.
+- QACC and the Libyan Commission are in the authority registry (migration 0017). Which body's
+  accreditation is valid where is unsettled. Legal-basis text should cite Law 21/2023 as amended by
+  Law 10/2026, and Law 9/2026 as an amendment to Law 2/2018, not a standalone law.
 - Counsel: the licensing question above, approved Arabic claim wording, certificate templates.
 - Operator interviews: installments, refunds, trainer pay, invoice form, tax.
 - Not yet done in Phase 0: running the existing flows, web and mobile page-by-page inventory.
