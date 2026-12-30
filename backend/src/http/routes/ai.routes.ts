@@ -8,6 +8,7 @@ import { resolveCallerInstitutionScope } from '../../lib/profile-scoping.js';
 import { createRouteLimiter } from '../middleware/rateLimit.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
+import { offeringVisibilityFilter } from './courses.routes.js';
 import { logger } from '../../logger.js';
 import {
   getAiProvider,
@@ -62,6 +63,8 @@ export const chatSchema = z
   .object({
     conversationId: z.string().cuid().optional(),
     message: z.string().trim().min(1).max(4000),
+    /** Ask the last question again: the stored question is not written twice. */
+    regenerate: z.boolean().optional(),
   })
   .strict();
 
@@ -559,6 +562,54 @@ interface ChatStreamArgs {
    * mode ignores the block (the composer never pretends to cite). */
   rag: RagResult;
   timing: TurnTiming;
+  /** The last stored exchange when this turn asks its question again. */
+  repeated: string[];
+}
+
+/** Ids of the conversation's last question and every answer to it when that
+ * question is `message`; empty otherwise, so the turn is stored like any other. */
+async function repeatedExchange(conversationId: string, message: string): Promise<string[]> {
+  const question = await prisma.aiMessage.findFirst({
+    where: { conversationId, role: AiMessageRole.USER },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+  });
+  if (question?.content !== message) return [];
+  const answers = await prisma.aiMessage.findMany({
+    where: { conversationId, role: AiMessageRole.ASSISTANT, createdAt: { gte: question.createdAt } },
+    select: { id: true },
+  });
+  return [question.id, ...answers.map((a) => a.id)];
+}
+
+const LECTURE_CITATION = /^\/student\/lectures\/([^/?]+)/;
+const LECTURE_ROLES: Role[] = [Role.STUDENT, Role.TEACHER, Role.ADMIN, Role.OWNER, Role.QUALITY];
+
+/** Source cards quote course text, so a stored lecture card is returned only
+ * while the reader may still open that lecture. */
+async function openableCitations<T extends { citations: Prisma.JsonValue }>(
+  rows: T[],
+  user: { id: string; role: Role },
+  institutionId: string,
+): Promise<T[]> {
+  const lectureOf = (c: Prisma.JsonValue): string | undefined =>
+    LECTURE_CITATION.exec(String((c as { url?: unknown } | null)?.url ?? ''))?.[1];
+  const cited = rows.flatMap((r) => (Array.isArray(r.citations) ? r.citations.map(lectureOf) : [])).filter((id) => id !== undefined);
+  if (cited.length === 0) return rows;
+  const lectures = LECTURE_ROLES.includes(user.role)
+    ? await prisma.lecture.findMany({
+        where: {
+          id: { in: cited },
+          offering: { AND: [offeringVisibilityFilter(user.role, user.id), { course: { institutionId } }] },
+        },
+        select: { id: true },
+      })
+    : [];
+  const open = new Set(lectures.map((l) => l.id));
+  return rows.map((r) =>
+    Array.isArray(r.citations)
+      ? { ...r, citations: r.citations.filter((c) => { const id = lectureOf(c); return id === undefined || open.has(id); }) }
+      : r,
+  );
 }
 
 /** Where one turn's wait went, in ms from the request. Numbers only: no
@@ -584,7 +635,7 @@ interface RagResult {
 }
 
 async function handleChatStream(args: ChatStreamArgs): Promise<void> {
-  const { req, res, userId, message, conv, institutionId, history, context, quota, startedAt, rag, timing } = args;
+  const { req, res, userId, message, conv, institutionId, history, context, quota, startedAt, rag, timing, repeated } = args;
 
   // SSE headers — before anything else. `Content-Encoding: identity`
   // opts the stream OUT of the platform's gzip middleware (its
@@ -618,6 +669,7 @@ async function handleChatStream(args: ChatStreamArgs): Promise<void> {
     reply: string,
     inputTokens: number,
     outputTokens: number,
+    citations: KnowledgeCitation[] = [],
   ): Promise<{ conversationId: string; messageId: string }> => {
     // Same ONE-transaction shape as the JSON path: conversation create
     // (first turn only) + both messages + telemetry, atomically, only
@@ -628,15 +680,20 @@ async function handleChatStream(args: ChatStreamArgs): Promise<void> {
         (await tx.aiConversation.create({
           data: { userId, institutionId, title: conversationTitle(message) },
         }));
-      await tx.aiMessage.create({
-        data: { conversationId: conversation.id, role: AiMessageRole.USER, content: message },
-      });
+      // A repeated question stays stored once; the earlier answer is kept.
+      if (repeated.length === 0) {
+        await tx.aiMessage.create({
+          data: { conversationId: conversation.id, role: AiMessageRole.USER, content: message },
+        });
+      }
       const assistantMsg = await tx.aiMessage.create({
         data: {
           conversationId: conversation.id,
           role: AiMessageRole.ASSISTANT,
           content: reply,
           tokens: outputTokens,
+          model: engineModel,
+          citations: citations as unknown as Prisma.InputJsonValue,
         },
       });
       await writeAiTelemetry(tx, {
@@ -731,6 +788,7 @@ async function handleChatStream(args: ChatStreamArgs): Promise<void> {
           completion.content,
           completion.inputTokens,
           completion.outputTokens,
+          rag.citations,
         );
         writeEvent('done', {
           conversationId: finalId,
@@ -846,7 +904,7 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
   const startedAt = Date.now();
   try {
     const userId = req.user!.id;
-    const { conversationId, message } = req.body as z.infer<typeof chatSchema>;
+    const { conversationId, message, regenerate } = req.body as z.infer<typeof chatSchema>;
 
     /* r179 (phase-5) minimal lead fix: the chat is institution-scoped.
      * Resolve the caller's VERIFIED institution context (re-checked
@@ -893,12 +951,13 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
     const timing: TurnTiming = { contextMs: 0, retrievalMs: 0, citations: 0 };
     let history: AiChatMessage[] = [];
     let context: ChatContextLines = { masteryLines: [], courseLines: [], teachingLines: [] };
+    const repeated = conv && regenerate ? await repeatedExchange(conv.id, message) : [];
     const loadPrompt = async (): Promise<void> => {
       if (aiProvider) {
         const [rows, ctx] = await Promise.all([
           conv
             ? prisma.aiMessage.findMany({
-                where: { conversationId: conv.id },
+                where: { conversationId: conv.id, id: { notIn: repeated } },
                 orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
                 take: AI_HISTORY_TURNS,
               })
@@ -965,6 +1024,7 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
         startedAt,
         rag,
         timing,
+        repeated,
       });
       return;
     }
@@ -1024,9 +1084,11 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
           (await tx.aiConversation.create({
             data: { userId, institutionId: chatInstitutionId, title: conversationTitle(message) },
           }));
-        await tx.aiMessage.create({
-          data: { conversationId: conversation.id, role: AiMessageRole.USER, content: message },
-        });
+        if (repeated.length === 0) {
+          await tx.aiMessage.create({
+            data: { conversationId: conversation.id, role: AiMessageRole.USER, content: message },
+          });
+        }
         const assistantMsg = await tx.aiMessage.create({
           // AiMessage.tokens: the provider's real output-token count in
           // openai mode; 0 in local mode (honest — nothing was counted).
@@ -1035,6 +1097,8 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
             role: AiMessageRole.ASSISTANT,
             content: engine.reply,
             tokens: engine.outputTokens,
+            model: engine.model,
+            citations: (aiProvider && !degradedNotice ? rag.citations : []) as unknown as Prisma.InputJsonValue,
           },
         });
         await writeAiTelemetry(tx, {
@@ -1502,7 +1566,12 @@ router.get('/conversations/:id/messages', async (req, res, next) => {
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 200,
     });
-    const data = rows.reverse();
+    const ratings = await prisma.aiFeedback.findMany({
+      where: { userId: req.user!.id, messageId: { in: rows.map((r) => r.id) } },
+      select: { messageId: true, rating: true },
+    });
+    const rated = new Map(ratings.map((r) => [r.messageId, r.rating]));
+    const data = (await openableCitations(rows.reverse(), req.user!, institutionId)).map((r) => ({ ...r, rating: rated.get(r.id) ?? null }));
     res.json({ data });
   } catch (e) {
     next(e);

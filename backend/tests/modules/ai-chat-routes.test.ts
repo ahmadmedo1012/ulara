@@ -140,7 +140,7 @@ describe('POST /api/v1/ai/chat — LOCAL mode (default test env)', () => {
       data: { conversationId: 'conv-1', role: 'USER', content: 'سؤال عن الخوارزميات' },
     });
     expect(msgCreate).toHaveBeenCalledWith({
-      data: { conversationId: 'conv-1', role: 'ASSISTANT', content: expect.any(String), tokens: 0 },
+      data: { conversationId: 'conv-1', role: 'ASSISTANT', content: expect.any(String), tokens: 0, model: 'gap-aware-composer', citations: [] },
     });
     // Telemetry: the composer tag, honest zero tokens, success.
     expect(telemetryCreate).toHaveBeenCalledWith({
@@ -325,7 +325,7 @@ describe('POST /api/v1/ai/chat — OPENAI mode (provider wire stubbed)', () => {
 
     expect(transaction).toHaveBeenCalledTimes(1);
     expect(msgCreate).toHaveBeenCalledWith({
-      data: { conversationId: 'conv-2', role: 'ASSISTANT', content: 'جواب النموذج الحقيقيّ', tokens: 17 },
+      data: { conversationId: 'conv-2', role: 'ASSISTANT', content: 'جواب النموذج الحقيقيّ', tokens: 17, model: 'gpt-test-echo', citations: [] },
     });
     expect(telemetryCreate).toHaveBeenCalledWith({
       data: {

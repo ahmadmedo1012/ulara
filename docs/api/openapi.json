@@ -32402,6 +32402,9 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4000
+          },
+          "regenerate": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -37320,7 +37323,7 @@
   },
   "x-generator": {
     "tool": "backend/scripts/generate-openapi.ts (hand-rolled: express-stack walk + zod-v3 walker)",
-    "generatedAt": "2026-12-30T05:20:25.535Z",
+    "generatedAt": "2026-12-30T08:35:01.423Z",
     "operationCount": 410,
     "pathCount": 334,
     "contractSnapshotCovered": 13,
