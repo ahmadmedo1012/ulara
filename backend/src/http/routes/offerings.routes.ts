@@ -359,7 +359,8 @@ router.post(
 
 // ─── Update course-run fields ───
 export const offeringRunUpdateSchema = z
-  .object(runFieldsShape)
+  // capacity stays out of runFieldsShape: there it would override create's default of 40.
+  .object({ ...runFieldsShape, capacity: z.number().int().min(1).max(10000).optional() })
   .strict()
   .refine((body) => Object.keys(body).length > 0, { message: 'no fields to update' });
 
@@ -395,6 +396,11 @@ router.patch(
         }
         const { course: _course, ...current } = existing;
         assertRunWindows({ ...current, ...data });
+        // Under the row lock, so no seat is taken between this count and the write.
+        if (data.capacity !== undefined) {
+          const taken = await tx.enrollment.count({ where: { offeringId: existing.id, status: 'active' } });
+          if (data.capacity < taken) throw AppError.conflict(`السعة أقل من عدد المسجّلين (${taken})`);
+        }
         const updated = await tx.courseOffering.update({ where: { id: existing.id }, data });
         // A cancelled run frees its trainer and venues. Sessions already held stay as history.
         const cancelledSessions =

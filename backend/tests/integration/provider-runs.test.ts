@@ -101,7 +101,9 @@ describe('provider courses and runs', () => {
     const path = `/offerings/${made.body.data.id as string}`;
 
     expect((await send('PATCH', path, w.center, { endsAt: '2027-02-01T09:00:00Z' })).status).toBe(400);
-    expect((await send('PATCH', path, w.center, { capacity: 1 })).status).toBe(400);
+    for (const capacity of [0, 1.5, 10001, null]) {
+      expect((await send('PATCH', path, w.center, { capacity })).status).toBe(400);
+    }
     expect((await send('PATCH', path, w.center, {})).status).toBe(400);
     expect((await send('PATCH', path, w.foreign, { runStatus: 'OPEN' })).status).toBe(403);
     expect((await send('PATCH', path, w.scoped, { runStatus: 'OPEN' })).status).toBe(403);
@@ -247,5 +249,24 @@ describe('provider courses and runs', () => {
     expect((await enroll()).status).toBe(201);
     await set({ registrationClosesAt: null });
     await expect(validateInvitePublic('WINDOW', 'STUDENT')).resolves.toMatchObject({ valid: true });
+  });
+
+  it('changes capacity, but never below the trainees holding a seat', async () => {
+    const courseId = (await prisma.course.create({ data: { code: 'CAP-1', name: 'سعة', institutionId: (await prisma.course.findUniqueOrThrow({ where: { id: w.otherCourseId } })).institutionId } })).id;
+    const run = await prisma.courseOffering.create({ data: { courseId, teacherId: w.trainerId, term: 'دفعة السعة', capacity: 40 } });
+    const second = (await helpers.seedUser({ role: Role.STUDENT })).id;
+    const gone = (await helpers.seedUser({ role: Role.STUDENT })).id;
+    await prisma.enrollment.createMany({
+      data: [
+        { offeringId: run.id, studentId: w.studentId },
+        { offeringId: run.id, studentId: second },
+        { offeringId: run.id, studentId: gone, status: 'dropped' },
+      ],
+    });
+    const path = `/offerings/${run.id}`;
+    expect((await send('PATCH', path, w.center, { capacity: 1 })).status).toBe(409);
+    expect((await prisma.courseOffering.findUniqueOrThrow({ where: { id: run.id } })).capacity).toBe(40);
+    expect((await send('PATCH', path, w.center, { capacity: 2 })).status).toBe(200);
+    expect((await prisma.courseOffering.findUniqueOrThrow({ where: { id: run.id } })).capacity).toBe(2);
   });
 });
