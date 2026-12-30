@@ -25,6 +25,7 @@
  *  · Toast feedback stays at PAGE call sites; hooks never toast.
  */
 import { mayReadRegister } from "./registerRead";
+import { PROVIDER_KIND_CODES } from "./sections";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useInstitutionScope, withScope } from "@/hooks/useInstitutionScope";
 import { usePagedList } from "@/components/ui/data";
@@ -86,6 +87,11 @@ export function useMyCapabilities() {
       mayRead: (cap: string) => mayReadRegister(p, cap),
     }),
   });
+}
+
+/** True only once the caller's institution is known to be a training provider. */
+export function useIsTrainingProvider(): boolean {
+  return PROVIDER_KIND_CODES.includes(useMyInstitutionProfile().data?.kind?.code ?? "");
 }
 
 export function useMyInstitutionProfile() {
