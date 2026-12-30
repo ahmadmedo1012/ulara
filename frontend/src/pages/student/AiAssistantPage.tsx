@@ -570,6 +570,29 @@ function AiAssistantSession() {
               {`يرى المساعد ${countAr(Math.min(gaps.data.length, 3), ['فجوة إتقان واحدة', 'فجوتَي إتقان', 'فجوات إتقان', 'فجوة إتقان'])} من فجواتك`}
             </p>
           )}
+          {/* The mastery gaps stay one tap away in every state, as a single compact row. */}
+          {gaps.isPending ? (
+                  <AiGapsSkeleton />
+                ) : gaps.isError ? (
+                  <div className="ai-gaps" role="alert">
+                    <AlertRow
+                      color="red"
+                      icon={AlertCircle}
+                      title="تعذّر تحميل فجوات إتقانك"
+                      actions={(
+                        <button
+                          type="button"
+                          className="chat-retry"
+                          onClick={() => void gaps.refetch()}
+                        >
+                          إعادة المحاولة
+                        </button>
+                      )}
+                    />
+                  </div>
+                ) : gaps.data && gaps.data.length > 0 ? (
+                  <AiGaps gaps={gaps.data} busy={busy} onAsk={askAboutGap} />
+                ) : null}
           <div
             className="chat-area"
             ref={scroller}
@@ -609,29 +632,7 @@ function AiAssistantSession() {
                     onRetry={retryExchange}
                   />
                 ))}
-                {gaps.isPending && greetingOnly ? (
-                  <AiGapsSkeleton />
-                ) : gaps.isError ? (
-                  <div className="ai-gaps" role="alert">
-                    <AlertRow
-                      color="red"
-                      icon={AlertCircle}
-                      title="تعذّر تحميل فجوات إتقانك"
-                      actions={(
-                        <button
-                          type="button"
-                          className="chat-retry"
-                          onClick={() => void gaps.refetch()}
-                        >
-                          إعادة المحاولة
-                        </button>
-                      )}
-                    />
-                  </div>
-                ) : gaps.data && gaps.data.length > 0 && greetingOnly ? (
-                  <AiGaps gaps={gaps.data} busy={busy} onAsk={askAboutGap} />
-                ) : null}
-                {/* r405 W6 — the welcome register: while the transcript
+                      {/* r405 W6 — the welcome register: while the transcript
                  * holds nothing but the greeting, the chat body carries
                  * the suggestions as real cards INSIDE the canvas (the
                  * void under a lone greeting was the screen's weakest
