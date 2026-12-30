@@ -97,7 +97,7 @@ export default function TrainingIndex() {
               <View style={{ gap: sp[6] }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
                   <GraduationCap size={20} color={p.accentInk} />
-                  <T variant="body" weight="bold" style={{ flex: 1 }} numberOfLines={1}>
+                  <T variant="body" weight="bold" style={{ flex: 1 }} numberOfLines={2}>
                     {t.title}
                   </T>
                   {t.level ? (

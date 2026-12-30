@@ -577,7 +577,7 @@ function ThreadPane({
         }}
       >
         <View style={{ flex: 1 }}>
-          <T variant="h4" weight="bold" numberOfLines={1}>
+          <T variant="h4" weight="bold" numberOfLines={2}>
             {user.name}
           </T>
         </View>

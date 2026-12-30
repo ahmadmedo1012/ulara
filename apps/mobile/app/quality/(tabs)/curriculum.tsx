@@ -142,7 +142,7 @@ export default function QualityCurriculum() {
                                     <LedgerRow key={co.id} last={i === arr.length - 1}>
                                       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                                         <View style={{ flex: 1 }}>
-                                          <T variant="body" weight="medium" numberOfLines={1}>
+                                          <T variant="body" weight="medium" numberOfLines={2}>
                                             {co.name}
                                           </T>
                                         </View>

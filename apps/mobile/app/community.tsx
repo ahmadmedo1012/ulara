@@ -712,7 +712,7 @@ function RoomRow({
           />
           <View style={{ flex: 1, gap: 2 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
-              <T variant="body" weight="bold" numberOfLines={1} style={{ flexShrink: 1 }}>
+              <T variant="body" weight="bold" numberOfLines={2} style={{ flexShrink: 1 }}>
                 {room.name}
               </T>
               {isOwner ? (

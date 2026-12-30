@@ -239,7 +239,7 @@ function InstitutionConsole({ inst }: { inst: InstitutionRow }) {
                 <LedgerRow key={a.membershipId ?? a.userId ?? i} last={i === admins.length - 1}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                     <View style={{ flex: 1, gap: 2 }}>
-                      <T variant="body" weight="bold" numberOfLines={1}>
+                      <T variant="body" weight="bold" numberOfLines={2}>
                         {`${a.firstName ?? ""} ${a.lastName ?? ""}`.trim() || "—"}
                       </T>
                       {a.email ? (

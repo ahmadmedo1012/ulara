@@ -231,7 +231,7 @@ export default function TrainingTrack() {
                     )}
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
-                    <T variant="body" weight={done ? "medium" : "bold"} numberOfLines={1}>
+                    <T variant="body" weight={done ? "medium" : "bold"} numberOfLines={2}>
                       {lesson.title}
                     </T>
                     {lesson.summary ? (

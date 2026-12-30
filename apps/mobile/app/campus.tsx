@@ -139,7 +139,7 @@ export default function Campus() {
               <View style={{ gap: sp[4] }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
                   <Monitor size={18} color={p.textMuted} />
-                  <T variant="body" weight="bold" style={{ flex: 1 }} numberOfLines={1}>
+                  <T variant="body" weight="bold" style={{ flex: 1 }} numberOfLines={2}>
                     {capture.name}
                   </T>
                   <MonoLabel>DEMO</MonoLabel>

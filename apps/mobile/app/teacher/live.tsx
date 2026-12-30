@@ -215,7 +215,7 @@ export default function TeacherLive() {
       <LedgerRow accessibilityLabel={`جلسة ${session.title}`}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
           <View style={{ flex: 1 }}>
-            <T variant="body" weight="medium" numberOfLines={1}>
+            <T variant="body" weight="medium" numberOfLines={2}>
               {session.title}
             </T>
             <T variant="xs" color="muted" numberOfLines={1}>

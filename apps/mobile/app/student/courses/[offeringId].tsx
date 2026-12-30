@@ -261,7 +261,7 @@ const MaterialRow = makeRow<Material, { index: number }>(({ item, index }) => {
             <Icon size={18} color={p.textMuted} />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
-            <T variant="body" weight="bold" numberOfLines={1}>
+            <T variant="body" weight="bold" numberOfLines={2}>
               {item.name}
             </T>
             <T variant="xs" color="muted" numberOfLines={1}>
@@ -305,7 +305,7 @@ const AnnouncementRow = makeRow<ScopedAnnouncement, { index: number }>(({ item, 
           >
             <Megaphone size={16} color={p.textMuted} />
           </View>
-          <T variant="body" weight="bold" numberOfLines={1} style={{ flex: 1 }}>
+          <T variant="body" weight="bold" numberOfLines={2} style={{ flex: 1 }}>
             {item.title}
           </T>
           {item.pinned ? <Badge label="مثبّت" tone="yellow" /> : null}

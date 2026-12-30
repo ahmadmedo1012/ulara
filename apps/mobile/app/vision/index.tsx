@@ -142,7 +142,7 @@ function ConceptBand({
               <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
                 <Icon size={20} color={p.accentInk} />
                 <View style={{ flex: 1, gap: 2 }}>
-                  <T variant="body" weight="bold" numberOfLines={1}>
+                  <T variant="body" weight="bold" numberOfLines={2}>
                     {c.title}
                   </T>
                   <T variant="sm" color="muted" numberOfLines={2}>

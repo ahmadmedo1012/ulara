@@ -173,7 +173,7 @@ export default function TeacherProfile() {
           <Card>
             <View style={{ flexDirection: "row", alignItems: "center", gap: sp[12] }}>
               <Avatar
-                initials={me.avatarInitials ?? `${(me.firstName ?? "؟")[0]}${(me.lastName ?? "")[0]}`}
+                initials={me.avatarInitials ?? `${(me.firstName ?? "؟").charAt(0)}${(me.lastName ?? "").charAt(0)}`}
                 color={me.avatarColor}
                 size={64}
               />
@@ -276,7 +276,7 @@ export default function TeacherProfile() {
                   onPress={() => router.push(`/teacher/students/${c.offeringId}` as never)}
                   accessibilityLabel={(provider ? `متدرّبو ${c.name}` : `طلاب ${c.name}`)}
                 >
-                  <T variant="body" weight="medium" numberOfLines={1}>
+                  <T variant="body" weight="medium" numberOfLines={2}>
                     {c.name}
                   </T>
                   <T variant="xs" color="muted">

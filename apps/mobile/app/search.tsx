@@ -117,7 +117,7 @@ export default function Search() {
             </View>
             {s.rows.map((r, i) => (
               <Card key={i} onPress={() => navigate(r.href)} accessibilityLabel={r.label}>
-                <T variant="body" weight="medium" numberOfLines={1}>
+                <T variant="body" weight="medium" numberOfLines={2}>
                   {r.label}
                 </T>
               </Card>

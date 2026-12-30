@@ -70,7 +70,7 @@ export default function QualityCourses() {
                   <LedgerRow key={o.id} last={i === rows.length - 1}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                       <View style={{ flex: 1 }}>
-                        <T variant="body" weight="bold" numberOfLines={1}>
+                        <T variant="body" weight="bold" numberOfLines={2}>
                           {o.course?.name ?? "مقرّر"}
                         </T>
                       </View>

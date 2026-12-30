@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { Children, isValidElement, type ReactNode } from "react";
 import {
   StyleSheet,
   useWindowDimensions,
@@ -13,7 +13,7 @@ import {
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePalette } from "@/design/theme";
-import { sp, touchFloor } from "@/design/tokens";
+import { sp } from "@/design/tokens";
 import { contentColumn } from "@/design/layout";
 import { T, MonoLabel } from "./text";
 
@@ -107,25 +107,40 @@ export function PageHeader({
   compact?: boolean;
 }) {
   const p = usePalette();
+  /* Phone web parity: under 600 the sentence is for screen readers only. */
+  const phone = useWindowDimensions().width < 600;
   return (
     <View
       style={{
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: p.rule,
-        paddingBottom: compact ? sp[8] : sp[12],
-        marginBottom: compact ? sp[8] : sp[4],
-        minHeight: touchFloor,
+        paddingBottom: compact ? sp[4] : sp[8],
+        marginBottom: compact ? sp[4] : sp[2],
         justifyContent: "center",
       }}
     >
-      {kicker ? <T variant="sm" color="muted">{kicker}</T> : null}
       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[12] }}>
         <View style={{ flex: 1 }}>
-          <T variant="h2" weight="bold">{title}</T>
+          <T variant="h4" weight="bold" accessibilityHint={phone ? kicker : undefined}>{title}</T>
+          {kicker && !phone ? <T variant="xs" color="muted">{kicker}</T> : null}
         </View>
         {mono ? <MonoLabel>{mono}</MonoLabel> : null}
         {right}
       </View>
+    </View>
+  );
+}
+
+/** Row actions on an even two-column grid; an odd last one takes the row.
+ *  The phone web's `.pf-page-actions` rule. */
+export function ActionGrid({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[{ flexDirection: "row", flexWrap: "wrap", gap: sp[8] }, style]}>
+      {Children.toArray(children).map((child, i) => (
+        <View key={isValidElement(child) && child.key != null ? child.key : i} style={{ flexBasis: "40%", flexGrow: 1 }}>
+          {child}
+        </View>
+      ))}
     </View>
   );
 }

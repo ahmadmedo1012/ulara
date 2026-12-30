@@ -289,7 +289,7 @@ export default function OwnerSystem() {
                 <LedgerRow key={f.slug} last={i === flagRows.length - 1}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                     <View style={{ flex: 1, gap: 2 }}>
-                      <T variant="body" weight="bold" numberOfLines={1}>
+                      <T variant="body" weight="bold" numberOfLines={2}>
                         {f.name ?? f.slug}
                       </T>
                       <MonoLabel>{f.slug}</MonoLabel>

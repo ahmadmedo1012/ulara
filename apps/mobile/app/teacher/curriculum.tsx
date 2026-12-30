@@ -18,7 +18,7 @@ import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { latn } from "@/lib/format";
 import { sp } from "@/design/tokens";
 import { T } from "@/components/ui/text";
-import { Screen, SectionBar } from "@/components/ui/screen";
+import { Screen, SectionBar, ActionGrid } from "@/components/ui/screen";
 import { Badge, Card, ConfirmDialog, Sheet } from "@/components/ui/surfaces";
 import { LedgerRow, RowList } from "@/components/ui/data";
 import { Button } from "@/components/ui/pressables";
@@ -205,7 +205,7 @@ export default function Curriculum() {
                       {latn(l.ordinal)}
                     </T>
                     <View style={{ flex: 1 }}>
-                      <T variant="body" weight="medium" numberOfLines={1}>
+                      <T variant="body" weight="medium" numberOfLines={2}>
                         {l.title}
                       </T>
                       <T variant="xs" color="muted">
@@ -214,12 +214,12 @@ export default function Curriculum() {
                       </T>
                     </View>
                   </View>
-                  <View style={{ flexDirection: "row", gap: sp[4], flexWrap: "wrap" }}>
+                  <ActionGrid>
                     <Button label="▲" kind="ghost" small disabled={i === 0 || reorder.isPending} onPress={() => move(i, -1)} accessibilityLabel="انقل لأعلى" />
                     <Button label="▼" kind="ghost" small disabled={i === rows.length - 1 || reorder.isPending} onPress={() => move(i, 1)} accessibilityLabel="انقل لأسفل" />
                     <Button label="تعديل" kind="ghost" small onPress={() => openLectureForm(l)} />
                     <Button label="حذف" kind="ghost" small onPress={() => setDeleteTarget(l)} />
-                  </View>
+                  </ActionGrid>
                 </LedgerRow>
               ))}
             </RowList>
@@ -470,7 +470,7 @@ function LectureStructure({ lectureId, onInvalidated }: { lectureId: string; onI
         <RowList>
           {chapters.map((c, i) => (
             <LedgerRow key={c.id} last={i === chapters.length - 1} accessibilityLabel={`فصل ${c.title}`}>
-              <T variant="body" weight="medium" numberOfLines={1}>
+              <T variant="body" weight="medium" numberOfLines={2}>
                 {c.title}
               </T>
               <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>

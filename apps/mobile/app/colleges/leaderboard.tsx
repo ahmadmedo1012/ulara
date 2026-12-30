@@ -78,7 +78,7 @@ export default function CollegesLeaderboard() {
                       <MonoLabel>{latn(rank)}</MonoLabel>
                     </View>
                     <View style={{ flex: 1, gap: 2 }}>
-                      <T variant="body" weight={top3 ? "bold" : "medium"} numberOfLines={1}>
+                      <T variant="body" weight={top3 ? "bold" : "medium"} numberOfLines={2}>
                         {c.name}
                       </T>
                       {c.city ? (

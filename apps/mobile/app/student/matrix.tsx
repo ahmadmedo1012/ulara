@@ -183,7 +183,7 @@ export default function MatrixScreen() {
                       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
                         <CourseWell color={c.themeColor} />
                         <View style={{ flex: 1, gap: 2 }}>
-                          <T variant="bodyLg" weight="bold" numberOfLines={1}>
+                          <T variant="bodyLg" weight="bold" numberOfLines={2}>
                             {c.courseName}
                           </T>
                           <T variant="xs" color="muted">
@@ -227,7 +227,7 @@ export default function MatrixScreen() {
                               }
                             >
                               <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
-                                <T variant="body" weight="medium" style={{ flex: 1 }} numberOfLines={1}>
+                                <T variant="body" weight="medium" style={{ flex: 1 }} numberOfLines={2}>
                                   {k.name}
                                 </T>
                                 <Badge label={meta.label} tone={meta.tone} />

@@ -20,7 +20,7 @@ import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { dateTime, latn } from "@/lib/format";
 import { sp } from "@/design/tokens";
 import { T } from "@/components/ui/text";
-import { Screen, SectionBar } from "@/components/ui/screen";
+import { Screen, SectionBar, ActionGrid } from "@/components/ui/screen";
 import { Badge, ConfirmDialog, Sheet } from "@/components/ui/surfaces";
 import { LedgerRow, RowList } from "@/components/ui/data";
 import { Button } from "@/components/ui/pressables";
@@ -213,7 +213,7 @@ export default function Exams() {
                   >
                     <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
                       <View style={{ flex: 1 }}>
-                        <T variant="body" weight="medium" numberOfLines={1}>
+                        <T variant="body" weight="medium" numberOfLines={2}>
                           {t.title}
                         </T>
                         <T variant="xs" color="muted">
@@ -225,7 +225,7 @@ export default function Exams() {
                       <Badge label={EXAM_KIND_LABEL[t.kind] ?? "تقييم"} tone="lavender" />
                       <StatusBadge status={t.status} map={EXAM_STATUS_MAP} />
                     </View>
-                    <View style={{ flexDirection: "row", gap: sp[6], flexWrap: "wrap" }}>
+                    <ActionGrid>
                       <Button
                         label="استنساخ"
                         kind="ghost"
@@ -249,7 +249,7 @@ export default function Exams() {
                           router.push(`/teacher/exams/${t.id}` as never);
                         }}
                       />
-                    </View>
+                    </ActionGrid>
                     {gate ? (
                       <T variant="xs" color="muted">
                         {gate}

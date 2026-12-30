@@ -128,7 +128,7 @@ export default function SelectInstitution() {
             >
               <Logo variant="mark" size={32} />
               <View style={{ flex: 1, gap: 2 }}>
-                <T variant="body" weight="bold" numberOfLines={1}>
+                <T variant="body" weight="bold" numberOfLines={2}>
                   {m.name}
                 </T>
                 {m.nameEn ? (

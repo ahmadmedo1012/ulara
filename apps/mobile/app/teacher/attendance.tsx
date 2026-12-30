@@ -179,7 +179,7 @@ export default function Attendance() {
         keepHeaderInFallback
         renderItem={({ item }) => (
           <View style={{ paddingHorizontal: sp[16], paddingVertical: sp[12], gap: sp[8] }}>
-            <T variant="body" weight="medium" numberOfLines={1}>
+            <T variant="body" weight="medium" numberOfLines={2}>
               {item.name}
             </T>
             <T variant="xs" color="muted">

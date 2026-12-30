@@ -156,7 +156,7 @@ const DirectoryRow = makeRow<OwnerUserRow, { onSelect: (row: OwnerUserRow) => vo
           size={36}
         />
         <View style={{ flex: 1, gap: 2 }}>
-          <T variant="body" weight="bold" numberOfLines={1}>
+          <T variant="body" weight="bold" numberOfLines={2}>
             {nameOf(item)}
           </T>
           {item.email ? (

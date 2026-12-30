@@ -135,7 +135,7 @@ export default function QualityExamModeration() {
                     accessibilityLabel={`مراجعة ${row.title}`}
                     last={i === templates.length - 1}
                   >
-                    <T variant="body" weight="bold" numberOfLines={1}>
+                    <T variant="body" weight="bold" numberOfLines={2}>
                       {row.title}
                     </T>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>

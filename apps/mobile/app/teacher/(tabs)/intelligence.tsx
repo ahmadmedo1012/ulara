@@ -237,7 +237,7 @@ export default function TeacherIntelligence() {
                     <View style={{ flex: 1, gap: 2 }}>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
                         <View style={{ flex: 1 }}>
-                          <T variant="body" weight="medium" numberOfLines={1}>
+                          <T variant="body" weight="medium" numberOfLines={2}>
                             {r.name}
                           </T>
                           <T variant="xs" color="muted" numberOfLines={1}>

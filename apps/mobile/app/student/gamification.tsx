@@ -173,7 +173,7 @@ export default function GamificationScreen() {
                     color={l.avatarColor ?? null}
                   />
                   <View style={{ flex: 1 }}>
-                    <T variant="body" weight="bold" numberOfLines={1}>
+                    <T variant="body" weight="bold" numberOfLines={2}>
                       {`${l.firstName} ${l.lastName}`}
                     </T>
                     <T variant="xs" color="muted">
@@ -212,7 +212,7 @@ export default function GamificationScreen() {
                 <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
                   <T variant="h3">{b.iconEmoji ?? "🏅"}</T>
                   <View style={{ flex: 1 }}>
-                    <T variant="body" weight="bold" numberOfLines={1}>
+                    <T variant="body" weight="bold" numberOfLines={2}>
                       {b.title}
                     </T>
                   </View>

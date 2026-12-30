@@ -18,7 +18,7 @@ import { latn } from "@/lib/format";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
 import { T } from "@/components/ui/text";
-import { Screen, PageHeader, SectionBar } from "@/components/ui/screen";
+import { Screen, SectionBar } from "@/components/ui/screen";
 import { Card, Sheet } from "@/components/ui/surfaces";
 import { LedgerRow, RowList } from "@/components/ui/data";
 import { Button } from "@/components/ui/pressables";
@@ -61,10 +61,8 @@ export default function TeacherLabs() {
   return (
     <Screen scroll>
       <StackHeader title="المعامل الافتراضية" />
-      <PageHeader
-        title="المعامل الافتراضية"
-        kicker={provider ? "استعرض المعامل المتاحة على المنصة ووجّه متدرّبيك إليها كمكمّل عملي للمحاضرات." : "استعرض المعامل المتاحة على المنصة ووجّه طلابك إليها كمكمّل عملي للمحاضرات."}
-      />
+      {/* The bar above already names the screen; only its sentence stays. */}
+      <T variant="sm" color="muted">{provider ? "استعرض المعامل المتاحة على المنصة ووجّه متدرّبيك إليها كمكمّل عملي للمحاضرات." : "استعرض المعامل المتاحة على المنصة ووجّه طلابك إليها كمكمّل عملي للمحاضرات."}</T>
 
       {/* التنويه الأكاديمي — web parity, verbatim. */}
       <Card>
@@ -98,7 +96,7 @@ export default function TeacherLabs() {
               onPress={() => setPreview(lab)}
               accessibilityLabel={`معمل ${lab.name}`}
             >
-              <T variant="body" weight="medium" numberOfLines={1}>
+              <T variant="body" weight="medium" numberOfLines={2}>
                 {lab.iconEmoji ? `${lab.iconEmoji} ` : ""}
                 {lab.name}
               </T>
