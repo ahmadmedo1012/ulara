@@ -536,7 +536,7 @@ jobs:
             apps/mobile/build/SHA256SUMS.txt
             apps/mobile/build/build-info.json
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
       - name: Publish/update the latest SideStore release
         if: success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event.inputs.ref == 'main' || github.event.inputs.ref == '')

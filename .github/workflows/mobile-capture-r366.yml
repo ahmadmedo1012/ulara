@@ -262,7 +262,7 @@ jobs:
           name: ulara-capture-apk
           path: ${{ inputs.matrix_set == 'lecture-android' && format('{0}/lecture-apk', runner.temp) || 'apps/mobile/android/app/build/outputs/apk/release/app-release.apk' }}
           # Acceptance APKs are only needed by this run's runtime job.
-          retention-days: ${{ inputs.matrix_set == 'lecture-android' && 1 || 14 }}
+          retention-days: ${{ inputs.matrix_set == 'lecture-android' && 1 || 3 }}
           if-no-files-found: error
 
   # ── android-capture: the device matrix, each leg with its own backend ─

@@ -173,7 +173,7 @@ jobs:
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs ulara-qa.apk
           sha256sum ulara-qa.apk | tee ulara-qa.apk.sha256
 
-      - name: Upload the QA APK (30-day artifact)
+      - name: Upload the QA APK (7-day artifact)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           # r422 B: stable artifact name (per-run namespace + the summary
@@ -184,7 +184,7 @@ jobs:
             ulara-qa.apk
             ulara-qa.apk.sha256
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
       - name: QA lane summary
         run: |

@@ -496,7 +496,7 @@ jobs:
           name: prebuilt-devclient
           path: prebuilt
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 3
 
   # ═══════════════════════════════════════════════════════════════════
   # Lane B — android-smoke-prebuilt: the five-role Maestro journey on
