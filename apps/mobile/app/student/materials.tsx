@@ -164,6 +164,8 @@ export default function MaterialsScreen() {
       <View style={{ flex: 1 }}>
         <DataList
           data={filtered}
+          // The filter button lives in the header; a filter with no match must not remove it.
+          keepHeaderInFallback
           renderItem={({ item, index }) => (
             <MaterialRowItem
               item={item}
@@ -224,8 +226,8 @@ export default function MaterialsScreen() {
           ) : (
             <EmptyState
               room="library"
-              title="لا توجد ملفات"
-              message="ستظهر هنا فور رفع موادّ في أيٍّ من مقرّراتك المسجَّلة."
+              title={filterActive && rows.length > 0 ? "لا ملفّات تطابق التصفية" : "لا توجد ملفات"}
+              message={filterActive && rows.length > 0 ? "أعد ضبط التصفية من الأعلى." : "ستظهر هنا فور رفع موادّ في أيٍّ من مقرّراتك المسجَّلة."}
             />
           )}
           contentPadding={{ horizontal: 20, bottom: 24 }}
