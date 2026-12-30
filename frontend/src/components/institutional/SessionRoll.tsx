@@ -34,7 +34,8 @@ export function SessionRoll({ offeringId, session, title, onDone, onDirtyChange 
     // ponytail: the browser's Back button is not caught; that needs a data router.
     const hold = (e: MouseEvent) => {
       const link = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
-      if (!link || link.target === '_blank' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      // A same-page anchor (the skip link) leaves nothing behind.
+      if (!link || link.getAttribute('href')!.startsWith('#') || link.target === '_blank' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       e.stopPropagation();
       setFollowed(link);
@@ -50,9 +51,13 @@ export function SessionRoll({ offeringId, session, title, onDone, onDirtyChange 
   }, [dirty, onDirtyChange]);
   const leave = () => {
     if (!followed) return onDone();
-    // Drop the marks first so the guard is gone, then replay the click.
+    // Closing the dialog steps history back over its own entry. A click replayed
+    // before that lands is undone by it, so wait for the step.
+    const overlay = (window.history.state as { ularaOverlay?: string } | null)?.ularaOverlay;
+    if (overlay) window.addEventListener('popstate', () => setTimeout(() => followed.click()), { once: true });
+    // Drop the marks first so the guard is gone.
     flushSync(() => { setPicked({}); setFollowed(null); setAsking(false); });
-    followed.click();
+    if (!overlay) followed.click();
   };
 
   return (

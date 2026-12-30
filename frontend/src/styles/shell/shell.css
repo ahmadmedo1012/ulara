@@ -256,6 +256,12 @@ html[dir="rtl"][data-theme="dark"][data-sidebar-collapsed] .topbar {
   background: var(--glass-bg-strong);
 }
 
+/* A confirmation asked from inside the phone drawer (a link followed with
+   unsaved marks) must sit above it, or its buttons are unreachable. */
+.modal-overlay:has(.owner-confirm-actions) {
+  z-index: calc(var(--z-menu-drawer) + 1);
+}
+
 /* ═══════════════════════════════════════════════════════════════════
    §8 — OVERLAYS (verified — no restatements)
    ═══════════════════════════════════════════════════════════════════

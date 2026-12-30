@@ -1,6 +1,6 @@
 /** Leaving a roll call with marks the server does not have asks first. */
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 vi.mock('../../src/hooks/useResources', () => ({
   apiErrorMessage: () => '',
@@ -24,12 +24,12 @@ describe('session roll call', () => {
     expect(onDone).toHaveBeenCalledTimes(2);
   });
 
-  it('holds an in-app link until confirmed, and tells the host it is dirty', () => {
+  it('holds an in-app link until confirmed, and tells the host it is dirty', async () => {
     const followed = vi.fn();
     const onDirty = vi.fn();
     render(
       <>
-        <a href="#elsewhere" onClick={(e) => { e.preventDefault(); followed(); }}>الرئيسية</a>
+        <a href="/elsewhere" onClick={(e) => { e.preventDefault(); followed(); }}>الرئيسية</a>
         <SessionRoll offeringId="o1" session={{ id: 'ses1' } as never} title="الأحد" onDone={vi.fn()} onDirtyChange={onDirty} />
       </>,
     );
@@ -38,7 +38,7 @@ describe('session roll call', () => {
     fireEvent.click(screen.getByRole('link', { name: 'الرئيسية' }));
     expect(followed).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'خروج دون حفظ' }));
-    expect(followed).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(followed).toHaveBeenCalledTimes(1));
     expect(onDirty).toHaveBeenLastCalledWith(false);
   });
 });
