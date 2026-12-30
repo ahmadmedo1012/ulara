@@ -1,7 +1,7 @@
 /** A provider admin reaches a run's sessions and takes a roll call. */
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { BackHandler } from "react-native";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { adminApi } from "@/api/admin";
 import { teacherApi } from "@/api/teacher";
@@ -233,6 +233,41 @@ it("sets the completion rule, issues to the eligible and revokes with a reason",
     expect(rule).not.toHaveBeenCalled();
   } finally {
     await ui.unmount();
+    client.clear();
+  }
+});
+
+it("a revoke queued offline keeps the reason it was confirmed with", async () => {
+  const cert = (id: string) => ({ id, studentId: id, code: "ABCD1234", issuedAt: "2026-12-01T00:00:00.000Z" });
+  jest.spyOn(adminApi, "courseRuns").mockResolvedValue([
+    { id: "off1", term: "T", capacity: 20, enrolled: 2, teacher: null, runStatus: "OPEN", startsAt: null, endsAt: null, deliveryMode: null, priceMillimes: null },
+  ]);
+  jest.spyOn(adminApi, "runCompletion").mockResolvedValue({
+    minAttendancePct: 75, sessionCount: 4, blocker: null, licence: "VERIFIED",
+    students: [
+      { studentId: "s1", name: "A", attendancePct: 100, eligible: true, certificate: cert("c1") },
+      { studentId: "s2", name: "B", attendancePct: 90, eligible: true, certificate: cert("c2") },
+    ],
+  });
+  const revoke = jest.spyOn(adminApi, "revokeCertificate").mockResolvedValue({});
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  client.mount();
+  const ui = await render(<QueryClientProvider client={client}><SafeAreaProvider><CourseRuns /></SafeAreaProvider></QueryClientProvider>);
+  try {
+    await fireEvent.press(await ui.findByRole("button", { name: "شهادات دفعة T" }));
+    await fireEvent.press(await ui.findByRole("button", { name: "إلغاء شهادة A" }));
+    await fireEvent.changeText(ui.getByLabelText("سبب الإلغاء"), "reason for A");
+    await act(async () => onlineManager.setOnline(false));
+    await fireEvent.press(ui.getByRole("button", { name: "تأكيد إلغاء الشهادة" }));
+    await fireEvent.press(ui.getByRole("button", { name: "إلغاء شهادة B" }));
+    await fireEvent.changeText(ui.getByLabelText("سبب الإلغاء"), "reason for B");
+    await act(async () => onlineManager.setOnline(true));
+    await waitFor(() => expect(revoke).toHaveBeenCalled());
+    expect(revoke.mock.calls).toEqual([["off1", "c1", "reason for A"]]);
+  } finally {
+    await ui.unmount();
+    client.unmount();
+    onlineManager.setOnline(true);
     client.clear();
   }
 });
