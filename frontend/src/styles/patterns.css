@@ -334,28 +334,65 @@
   main .pf-page { padding-block-start: var(--sp-2); }
   main .pf-page .pf-page-header,
   main .page .page-header { padding-block: 0 var(--sp-3); margin-block-start: 0; }
-  .pf-page-header-main:has(> .page-glyph) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    gap: var(--sp-3);
-  }
   .pf-page-header-main > .pf-page-actions { grid-column: 1 / -1; inline-size: 100%; }
-  .pf-page-header .page-glyph,
-  .page-header .page-glyph { inline-size: 40px; block-size: 40px; min-inline-size: 40px; margin: 0; }
+  /* title first: the decorative glyph goes. The eyebrow stays, it carries
+     state (read-only, institution), as one small line. */
+  main .content-inner :is(.pf-page-header, .page-header) .page-glyph { display: none; }
+  main .content-inner :is(.pf-page-header, .page-header) :is(.pf-eyebrow, .hr-brow) { margin: 0; font-size: var(--fs-xs); }
   .pf-page-header .pf-page-title,
   .page-header .page-title { font-size: var(--w-fs-h4); line-height: var(--w-lh-h4); margin: 0; }
-  .pf-page-header .pf-page-desc,
-  .page-header .page-subtitle { font-size: var(--fs-sm); margin: 0; }
-  .pf-page-header .pf-eyebrow { margin: 0; }
+  /* descriptions stay for screen readers; the phone screen goes to content */
+  main .content-inner :is(.pf-page-header .pf-page-desc, .page-header .page-subtitle) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px; /* spacing-gate: allow — sr-only clip recipe */
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* the page's own h1 names the screen: the bar drops its second copy
+     (and with it the ellipsis). Pages whose h1 is hidden keep the crumb. */
+  .has-shell main:has(:is(.pf-page-title, .page-title)):not(:has(.ai-page)) .topbar .r404-crumb { display: none; }
+  /* stat tiles pair up; an odd last one takes the row */
+  main .content-inner :is(.sg-kpis, .pf-statline) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
+  /* long values must fit the narrower cell */
+  main .content-inner :is(.sg-kpis, .pf-statline) > * { min-inline-size: 0; padding-inline: var(--sp-3); }
+  main .content-inner :is(.sg-kpis, .pf-statline) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  main .content-inner :is(.sg-kpis, .pf-statline) :is(.sg-kpi-value, .pf-stat-value) { font-size: var(--w-fs-h3); }
+  /* a statline inside a padded card can be too narrow to pair */
+  main .content-inner .pf-statline { grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr)); }
+  /* the loaded phone header shows no description, so the skeleton holds none */
+  .page-header .detail-skeleton-desc { display: none; }
+  main .content-inner :has(> .tpg-att-stat) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
+  main .content-inner :has(> .tpg-att-stat) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* link and filter rows: even columns instead of ragged wrapping */
+  main .content-inner :is(.matrix-filter, .cal-mode-tabs) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
   .pf-page-actions,
+  .pf-page-actions > .flex:only-child,
+  main .content-inner .td-work-links,
   .ai-quick-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--sp-2);
   }
-  :is(.pf-page-actions, .ai-quick-actions) > * { inline-size: 100%; min-inline-size: 0; }
-  :is(.pf-page-actions, .ai-quick-actions) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  :is(.pf-page-actions, .pf-page-actions > .flex:only-child, .td-work-links, .ai-quick-actions) > * { inline-size: 100%; min-inline-size: 0; }
+  :is(.pf-page-actions, .pf-page-actions > .flex:only-child, .td-work-links, .ai-quick-actions) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .pf-page-actions > .flex:only-child { grid-column: 1 / -1; }
+  /* a ghost button in a grid cell needs its edge to read as a button */
+  .pf-page-actions .btn.ghost { box-shadow: 0 0 0 1px var(--w-line-strong); }
 }
 
 /* ═══ SectionHeader ═══════════════════════════════════════════ */

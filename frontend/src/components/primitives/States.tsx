@@ -591,8 +591,8 @@ export function DetailSkeleton() {
         <div className="page-title-block">
           {/* Same ≤390px overflow guard as PageSkeleton (A10 P1-1): the
               detail header's 300/480px bars clamped to the content box. */}
-          <Skeleton width="min(300px, 100%)" height={28} />
-          <div style={{ marginTop: 'var(--sp-2)' }}>
+          <Skeleton width="min(300px, 100%)" height={32} />
+          <div className="detail-skeleton-desc" style={{ marginTop: 'var(--sp-2)' }}>
             <Skeleton width="min(480px, 100%)" height={12} />
           </div>
         </div>
