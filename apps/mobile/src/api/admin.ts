@@ -45,6 +45,16 @@ export interface AdminUserPermissions {
   overrides: { id: string; capability: string; grant: boolean; reason: string | null; grantedAt: string }[];
 }
 
+export interface SessionInput {
+  startsAt: string;
+  endsAt: string;
+  trainerId?: string;
+  facilityId?: string;
+  room?: string;
+  link?: string;
+  topic?: string;
+}
+
 export interface CourseRun {
   id: string;
   term: string;
@@ -64,6 +74,8 @@ export const adminApi = {
   reports: () => get<unknown>("/admin/reports"),
   /** A course's runs, for the staff who manage them. */
   courseRuns: (courseId: string) => get<CourseRun[]>("/offerings/runs", { courseId }),
+  createSession: (offeringId: string, payload: SessionInput) => post<{ id: string }>(`/offerings/${offeringId}/sessions`, payload),
+  cancelSession: (offeringId: string, sessionId: string) => post<unknown>(`/offerings/${offeringId}/sessions/${sessionId}/cancel`),
   courses: (q?: { page?: number; limit?: number; q?: string; facultyId?: string; institutionSlug?: string }) =>
     getPaged<unknown>("/admin/courses", q),
   createCourse: (payload: { code: string; name: string; nameEn?: string; description?: string; credits?: number; departmentId?: string; iconEmoji?: string; themeColor?: string }) =>

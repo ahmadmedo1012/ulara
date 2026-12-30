@@ -85,7 +85,12 @@ function todayFirst<S extends { startsAt: string }>(sessions: S[], now: number):
     Number(past(a)) - Number(past(b)) || (past(a) ? -1 : 1) * a.startsAt.localeCompare(b.startsAt));
 }
 
-export function RunSessionList({ sessions, onRoll }: { sessions: RunSession[]; onRoll: (s: RunSession) => void }) {
+export function RunSessionList({ sessions, onRoll, onCancel }: {
+  sessions: RunSession[];
+  onRoll: (s: RunSession) => void;
+  /** Staff only: the server refuses a trainer. */
+  onCancel?: (s: RunSession) => void;
+}) {
   // Ticks, so a session opens its roll call while the list is on screen.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -108,6 +113,9 @@ export function RunSessionList({ sessions, onRoll }: { sessions: RunSession[]; o
           ) : (
             <T variant="xs" color="faint">لم تبدأ بعد</T>
           )}
+          {onCancel ? (
+            <Button label="إلغاء الجلسة" kind="ghost" small accessibilityLabel={`إلغاء جلسة ${sessionName(s)}`} onPress={() => onCancel(s)} />
+          ) : null}
         </View>
       ))}
     </View>
