@@ -16,10 +16,10 @@
 | Web redirects | 10 |
 | Web ROUTES constants resolved | 114 |
 | Mobile routes (expo-router) | 138 |
-| Backend mount points | 54 |
-| Backend route registrations | 405 |
-| Prisma models | 140 |
-| Prisma enums | 86 |
+| Backend mount points | 55 |
+| Backend route registrations | 412 |
+| Prisma models | 141 |
+| Prisma enums | 87 |
 
 ## Web routes by area (140 pages)
 
@@ -426,7 +426,7 @@
 /vision/:slug
 ```
 
-## Backend mount table (54 mounts → 405 registrations)
+## Backend mount table (55 mounts → 412 registrations)
 
 | Mount | Router |
 |---|---|
@@ -459,6 +459,7 @@
 | `/api/v1/academic` | r352AcademicRoutes |
 | `/api/v1/admin` | adminExtrasRoutes |
 | `/api/v1/ai` | aiRoutes |
+| `/api/v1/applications` | runApplicationsRoutes |
 | `/api/v1/auth` | authRoutes |
 | `/api/v1/catalog` | r352CatalogRoutes |
 | `/api/v1/certificates/verify` | certificateVerifyRoutes |
@@ -508,6 +509,7 @@
 | `r352-research.routes.ts` | 8 |
 | `training.routes.ts` | 8 |
 | `institution.routes.ts` | 7 |
+| `run-applications.routes.ts` | 7 |
 | `files.routes.ts` | 6 |
 | `r352-appointments.routes.ts` | 6 |
 | `r352-org-units.routes.ts` | 6 |
@@ -539,13 +541,13 @@
 | `search.routes.ts` | 1 |
 | `webhooks.routes.ts` | 1 |
 
-## Prisma models (140)
+## Prisma models (141)
 
-`Institution` · `Membership` · `User` · `StudentProfile` · `TeacherProfile` · `Faculty` · `Department` · `Course` · `CourseOffering` · `Enrollment` · `RunCertificate` · `CourseSession` · `ScheduleSlot` · `Material` · `Assignment` · `Submission` · `Grade` · `AttendanceSession` · `AttendanceRecord` · `Notification` · `Message` · `Post` · `PostComment` · `PostReaction` · `StudyRoom` · `StudyRoomMember` · `Book` · `Loan` · `Achievement` · `UserAchievement` · `Skill` · `UserSkill` · `Certificate` · `MoocCourse` · `MoocEnrollment` · `Job` · `JobApplication` · `VirtualLab` · `LabSession` · `ArExperience` · `AiConversation` · `AiMessage` · `AuditLog` · `Lecture` · `LectureChapter` · `LectureCheckpoint` · `CheckpointAnswer` · `WatchEvent` · `KnowledgeConcept` · `StudentMastery` · `ResearchPaper` · `PaperAnnotation` · `TrainingTrack` · `TrainingLesson` · `TrainingEnrollment` · `LessonProgress` · `Badge` · `UserBadge` · `PointsLedger` · `RolePermission` · `UserPermission` · `QuestionCategory` · `Question` · `ExamTemplate` · `ExamTemplateQuestion` · `ExamAttempt` · `ExamAnswer` · `Announcement` · `Competition` · `CompetitionEntry` · `CampusEvent` · `EventRSVP` · `LiveSession` · `PlatformSetting` · `FeatureFlag` · `AiTelemetry` · `AiKnowledgeChunk` · `OperationalAlert` · `LoginEvent` · `PasswordResetToken` · `UserSession` · `BinaryObject` · `OrgUnitTypeDefinition` · `AiQuota` · `AiBudget` · `AiFeedback` · `InviteCode` · `InviteUse` · `PilotFeedback` · `ClientError` · `PushDevice` · `RegulatoryAuthority` · `InstitutionType` · `OrganizationalUnit` · `InstitutionalPerson` · `PositionTemplate` · `PositionAppointment` · `UnitCapabilityGrant` · `LearnerProfile` · `Council` · `CouncilMembership` · `CouncilMeeting` · `MeetingAttendance` · `MeetingAgendaItem` · `CouncilResolution` · `MeetingMinutes` · `CouncilDocument` · `AcademicTerm` · `Program` · `ProgramVersion` · `ProgramCourse` · `ProgramEnrollment` · `TrainingPlacement` · `CredentialType` · `CredentialProgressionRule` · `AwardedCredential` · `AccreditationCriteriaSet` · `AccreditationCriteriaItem` · `ExternalAccreditation` · `OperationalLicense` · `RegulatoryInspection` · `ComplianceFinding` · `CorrectiveActionPlan` · `InternalSelfAssessment` · `SelfAssessmentItem` · `ComplianceEvidence` · `Facility` · `Equipment` · `EquipmentProgramSupport` · `MaintenanceWorkOrder` · `FacilityReservation` · `SafetyIncident` · `ResearchProject` · `ResearchProjectMember` · `ResearchOutput` · `UserNotificationPreference` · `PushDeliveryReceipt` · `EmailEvent` · `EmailVerifyToken` · `IdempotencyRecord`
+`Institution` · `Membership` · `User` · `StudentProfile` · `TeacherProfile` · `Faculty` · `Department` · `Course` · `CourseOffering` · `Enrollment` · `RunApplication` · `RunCertificate` · `CourseSession` · `ScheduleSlot` · `Material` · `Assignment` · `Submission` · `Grade` · `AttendanceSession` · `AttendanceRecord` · `Notification` · `Message` · `Post` · `PostComment` · `PostReaction` · `StudyRoom` · `StudyRoomMember` · `Book` · `Loan` · `Achievement` · `UserAchievement` · `Skill` · `UserSkill` · `Certificate` · `MoocCourse` · `MoocEnrollment` · `Job` · `JobApplication` · `VirtualLab` · `LabSession` · `ArExperience` · `AiConversation` · `AiMessage` · `AuditLog` · `Lecture` · `LectureChapter` · `LectureCheckpoint` · `CheckpointAnswer` · `WatchEvent` · `KnowledgeConcept` · `StudentMastery` · `ResearchPaper` · `PaperAnnotation` · `TrainingTrack` · `TrainingLesson` · `TrainingEnrollment` · `LessonProgress` · `Badge` · `UserBadge` · `PointsLedger` · `RolePermission` · `UserPermission` · `QuestionCategory` · `Question` · `ExamTemplate` · `ExamTemplateQuestion` · `ExamAttempt` · `ExamAnswer` · `Announcement` · `Competition` · `CompetitionEntry` · `CampusEvent` · `EventRSVP` · `LiveSession` · `PlatformSetting` · `FeatureFlag` · `AiTelemetry` · `AiKnowledgeChunk` · `OperationalAlert` · `LoginEvent` · `PasswordResetToken` · `UserSession` · `BinaryObject` · `OrgUnitTypeDefinition` · `AiQuota` · `AiBudget` · `AiFeedback` · `InviteCode` · `InviteUse` · `PilotFeedback` · `ClientError` · `PushDevice` · `RegulatoryAuthority` · `InstitutionType` · `OrganizationalUnit` · `InstitutionalPerson` · `PositionTemplate` · `PositionAppointment` · `UnitCapabilityGrant` · `LearnerProfile` · `Council` · `CouncilMembership` · `CouncilMeeting` · `MeetingAttendance` · `MeetingAgendaItem` · `CouncilResolution` · `MeetingMinutes` · `CouncilDocument` · `AcademicTerm` · `Program` · `ProgramVersion` · `ProgramCourse` · `ProgramEnrollment` · `TrainingPlacement` · `CredentialType` · `CredentialProgressionRule` · `AwardedCredential` · `AccreditationCriteriaSet` · `AccreditationCriteriaItem` · `ExternalAccreditation` · `OperationalLicense` · `RegulatoryInspection` · `ComplianceFinding` · `CorrectiveActionPlan` · `InternalSelfAssessment` · `SelfAssessmentItem` · `ComplianceEvidence` · `Facility` · `Equipment` · `EquipmentProgramSupport` · `MaintenanceWorkOrder` · `FacilityReservation` · `SafetyIncident` · `ResearchProject` · `ResearchProjectMember` · `ResearchOutput` · `UserNotificationPreference` · `PushDeliveryReceipt` · `EmailEvent` · `EmailVerifyToken` · `IdempotencyRecord`
 
-### Enums (86)
+### Enums (87)
 
-`Role` · `InstitutionStatus` · `AcademicRank` · `AcademicPosition` · `AttendanceStatus` · `AssignmentType` · `GradeKind` · `SubmissionStatus` · `NotificationType` · `MaterialType` · `JobType` · `JobApplicationStatus` · `CertificateStatus` · `LoanStatus` · `ArExperienceType` · `AiMessageRole` · `DegreeLevel` · `Capability` · `QuestionType` · `DifficultyLevel` · `ExamKind` · `ExamStatus` · `AttemptStatus` · `AnnouncementScope` · `CompetitionStatus` · `RsvpStatus` · `ThemePreference` · `DeliveryMode` · `RunVisibility` · `RunStatus` · `ResearchPaperStatus` · `TrainingTrackCategory` · `LiveSessionStatus` · `TranscriptStatus` · `InstitutionSector` · `OwnershipType` · `OrgUnitStatus` · `StaffCategory` · `StaffStatus` · `LearnerCategory` · `PositionCategory` · `AppointmentStatus` · `CouncilType` · `CouncilRole` · `CouncilMembershipStatus` · `CouncilStatus` · `MeetingAttendeeKind` · `LearnerStatus` · `SelfAssessmentRating` · `MeetingStatus` · `AttendanceOutcome` · `AgendaItemStatus` · `ResolutionKind` · `ResolutionStatus` · `MinutesStatus` · `ProgramKind` · `ProgramStatus` · `ProgramVersionStatus` · `ProgramCourseKind` · `ProgramEnrollmentStatus` · `PlacementStatus` · `AwardedCredentialStatus` · `ExternalScopeType` · `AccreditationType` · `AccreditationStatus` · `LicenseKind` · `LicenseStatus` · `InspectionKind` · `InspectionStatus` · `FindingSeverity` · `FindingStatus` · `CorrectiveActionStatus` · `SelfAssessmentStatus` · `FacilityType` · `FacilityStatus` · `EquipmentCondition` · `EquipmentStatus` · `WorkOrderKind` · `WorkOrderStatus` · `ReservationStatus` · `SafetyRecordKind` · `ResearchProjectStatus` · `ResearchOutputType` · `ResearchMemberRole` · `PushReceiptStatus` · `EmailEventType`
+`Role` · `InstitutionStatus` · `AcademicRank` · `AcademicPosition` · `AttendanceStatus` · `AssignmentType` · `GradeKind` · `SubmissionStatus` · `NotificationType` · `MaterialType` · `JobType` · `JobApplicationStatus` · `CertificateStatus` · `LoanStatus` · `ArExperienceType` · `AiMessageRole` · `DegreeLevel` · `Capability` · `QuestionType` · `DifficultyLevel` · `ExamKind` · `ExamStatus` · `AttemptStatus` · `AnnouncementScope` · `CompetitionStatus` · `RsvpStatus` · `ThemePreference` · `DeliveryMode` · `RunVisibility` · `RunStatus` · `RunApplicationStatus` · `ResearchPaperStatus` · `TrainingTrackCategory` · `LiveSessionStatus` · `TranscriptStatus` · `InstitutionSector` · `OwnershipType` · `OrgUnitStatus` · `StaffCategory` · `StaffStatus` · `LearnerCategory` · `PositionCategory` · `AppointmentStatus` · `CouncilType` · `CouncilRole` · `CouncilMembershipStatus` · `CouncilStatus` · `MeetingAttendeeKind` · `LearnerStatus` · `SelfAssessmentRating` · `MeetingStatus` · `AttendanceOutcome` · `AgendaItemStatus` · `ResolutionKind` · `ResolutionStatus` · `MinutesStatus` · `ProgramKind` · `ProgramStatus` · `ProgramVersionStatus` · `ProgramCourseKind` · `ProgramEnrollmentStatus` · `PlacementStatus` · `AwardedCredentialStatus` · `ExternalScopeType` · `AccreditationType` · `AccreditationStatus` · `LicenseKind` · `LicenseStatus` · `InspectionKind` · `InspectionStatus` · `FindingSeverity` · `FindingStatus` · `CorrectiveActionStatus` · `SelfAssessmentStatus` · `FacilityType` · `FacilityStatus` · `EquipmentCondition` · `EquipmentStatus` · `WorkOrderKind` · `WorkOrderStatus` · `ReservationStatus` · `SafetyRecordKind` · `ResearchProjectStatus` · `ResearchOutputType` · `ResearchMemberRole` · `PushReceiptStatus` · `EmailEventType`
 
 ## The five platform roles
 

@@ -23,7 +23,7 @@ import { editableOffering } from './course-sessions.routes.js';
 const router = Router();
 router.use(authMiddleware);
 
-const writeLimiter = createRouteLimiter({ windowMs: 60_000, max: 30 });
+const writeLimiter = createRouteLimiter({ windowMs: 60_000, limit: 30 });
 const applySchema = z.object({ offeringId: z.string().cuid() }).strict();
 
 const WAITING: RunApplicationStatus[] = ['PENDING', 'WAITLISTED'];
