@@ -2,6 +2,18 @@ import type { Prisma } from '@prisma/client';
 import { AppError } from './errors.js';
 import { assertRegistrationWindow, assertRunTakesSeats } from './offering-run.js';
 
+/** A seat given by any route answers the learner's open application for that run. */
+export async function settleApplication(
+  tx: Prisma.TransactionClient,
+  studentId: string,
+  offeringId: string,
+): Promise<void> {
+  await tx.runApplication.updateMany({
+    where: { studentId, offeringId, status: { in: ['PENDING', 'WAITLISTED'] } },
+    data: { status: 'APPROVED', decidedAt: new Date() },
+  });
+}
+
 /**
  * Give a student an active seat in an offering, inside the caller's
  * transaction. The offering row lock serializes concurrent claims (the same
@@ -35,4 +47,5 @@ export async function claimSeat(
     create: { offeringId, studentId, status: 'active' },
     update: { status: 'active' },
   });
+  await settleApplication(tx, studentId, offeringId);
 }

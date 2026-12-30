@@ -98,6 +98,20 @@ describe('course run applications', () => {
     expect([listed.full, listed.application.status]).toEqual([true, 'WAITLISTED']);
   });
 
+  it('drops an application out of the queue when staff seat the learner directly', async () => {
+    const [a, b, c] = w.learners as [Learner, Learner, Learner];
+    const run = await newRun({ capacity: 3 });
+    await prisma.enrollment.createMany({ data: [w.learners[3]!.id].map((studentId) => ({ offeringId: run, studentId })) });
+    await apply(a, run);
+    await prisma.courseOffering.update({ where: { id: run }, data: { capacity: 1 } });
+    await apply(b, run);
+    await prisma.courseOffering.update({ where: { id: run }, data: { capacity: 3 } });
+    expect((await send('POST', '/enrollments', w.admin, { studentId: b.id, offeringId: run })).status).toBe(201);
+    expect((await prisma.runApplication.findFirstOrThrow({ where: { offeringId: run, studentId: b.id } })).status).toBe('APPROVED');
+    // Nobody is left waiting, so the next applicant is not queued behind a seated learner.
+    expect((await apply(c, run)).body.data.status).toBe('PENDING');
+  });
+
   it('gives the last seat once when two approvals race', async () => {
     const [a, b] = w.learners as [Learner, Learner];
     const run = await newRun();

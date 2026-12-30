@@ -144,6 +144,13 @@ provider. It is a regression test. **It is not the section 15
 acceptance, and the first milestone is not met.** Trainees read their certificates on the results
 page.
 
+Step 5, first part, server (migration `0018_p20_run_applications`; owner direction of 30 Dec: the
+learner applies, the provider approves, a full run keeps an ordered waiting list, no online payment).
+A learner who already belongs to the institution applies for an open run that is publicly listed or
+unlisted (`/api/v1/applications`); only approval creates the enrolment. A seat given any other way
+closes the open application. There is no screen yet, no public catalogue, no way for someone outside
+the institution to apply, and a learner cannot give up an approved seat.
+
 Remaining acceptance criteria (H review, 2026-12-28; some parts exist elsewhere in the product but
 are untested for a provider):
 
