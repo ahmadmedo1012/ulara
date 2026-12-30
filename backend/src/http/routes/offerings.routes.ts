@@ -190,7 +190,7 @@ router.get(
           visibility: true,
           priceMillimes: true,
           teacher: { select: { firstName: true, lastName: true } },
-          _count: { select: { enrollments: { where: { status: 'active' } } } },
+          _count: { select: { enrollments: { where: { status: 'active' } }, applications: { where: { status: { in: ['PENDING', 'WAITLISTED'] } } } } },
         },
       });
       res.json({
@@ -198,6 +198,7 @@ router.get(
           ...run,
           teacher: teacher ? `${teacher.firstName} ${teacher.lastName}` : null,
           enrolled: _count.enrollments,
+          applications: _count.applications,
         })),
       });
     } catch (e) {

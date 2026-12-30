@@ -330,6 +330,8 @@ export interface CourseRun extends RunValues {
   term: string;
   capacity: number;
   enrolled: number;
+  /** Applications waiting for a decision. */
+  applications?: number;
   teacher: string | null;
 }
 export function useCourseRuns(courseId: string) {

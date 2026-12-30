@@ -145,6 +145,18 @@ describe('course run applications', () => {
     expect(rows.find((r: { id: string }) => r.id === run).visibility).toBe('PUBLIC');
   });
 
+  it('tells the admin how many applications wait on each run', async () => {
+    const [a, b] = w.learners as [Learner, Learner];
+    const run = await newRun();
+    const id = (await apply(a, run)).body.data.id;
+    await apply(b, run);
+    const count = async () =>
+      (await send('GET', `/offerings/runs?courseId=${w.courseId}`, w.admin)).body.data.find((r: { id: string }) => r.id === run).applications;
+    expect(await count()).toBe(2);
+    await send('POST', `/applications/${id}/reject`, w.admin);
+    expect(await count()).toBe(1);
+  });
+
   it('takes applications only for an open, listed run inside its window', async () => {
     const a = w.learners[0]!;
     const hidden = await newRun({ visibility: 'PRIVATE' });

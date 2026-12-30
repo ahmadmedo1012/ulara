@@ -76,8 +76,13 @@ function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void })
                   <button type="button" className="btn ghost sm" onClick={() => setAdding({ run })} aria-label={`إضافة متدرّب إلى دفعة ${run.term}`}>
                     متدرّب +
                   </button>
-                  <button type="button" className="btn ghost sm" onClick={() => setReviewing(run)} aria-label={`طلبات التسجيل في دفعة ${run.term}`}>
-                    الطلبات
+                  <button
+                    type="button"
+                    className={run.applications ? 'btn primary sm' : 'btn ghost sm'}
+                    onClick={() => setReviewing(run)}
+                    aria-label={`طلبات التسجيل في دفعة ${run.term}${run.applications ? `، ${run.applications} تنتظر` : ''}`}
+                  >
+                    الطلبات{run.applications ? ` (${run.applications})` : ''}
                   </button>
                   <button type="button" className="btn ghost sm" onClick={() => setCompleting(run)} aria-label={`شهادات دفعة ${run.term}`}>
                     الشهادات

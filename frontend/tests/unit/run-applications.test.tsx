@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 const mocks = vi.hoisted(() => ({
   queue: [] as unknown[],
+  courseRuns: [] as unknown[],
   runs: [] as unknown[],
   mine: [] as unknown[],
   mineError: false,
@@ -14,7 +15,11 @@ const mocks = vi.hoisted(() => ({
   cancel: vi.fn(),
 }));
 vi.mock('../../src/lib/toast', () => ({ toast: { success: mocks.toast, error: vi.fn() } }));
-vi.mock('../../src/hooks/useResources', () => ({ apiErrorMessage: () => 'خطأ' }));
+vi.mock('../../src/hooks/useResources', () => ({
+  apiErrorMessage: () => 'خطأ',
+  useCourseRuns: () => ({ data: mocks.courseRuns, isPending: false, isError: false }),
+  useUpdateRun: () => ({ mutate: vi.fn(), isPending: false, isError: false }),
+}));
 vi.mock('../../src/hooks/resources/applications', () => ({
   useRunApplications: () => ({ data: mocks.queue, isPending: false, isError: false }),
   useDecideApplication: () => ({ mutate: mocks.decide, isPending: false, isError: false }),
@@ -26,6 +31,7 @@ vi.mock('../../src/hooks/resources/applications', () => ({
   useCancelApplication: () => ({ mutate: mocks.cancel, isPending: false }),
 }));
 
+import { CourseRunsModal } from '../../src/components/institutional/CourseRunsModal';
 import { RunApplications } from '../../src/components/institutional/RunApplications';
 import { OpenRunsNotice } from '../../src/components/student/OpenRunsNotice';
 import OpenRunsPage from '../../src/pages/student/OpenRunsPage';
@@ -46,6 +52,14 @@ beforeEach(() => {
 });
 
 describe('admin queue', () => {
+  it('says on the run how many applications wait', () => {
+    const run = (id: string, term: string, applications: number) => ({ id, term, applications, capacity: 5, enrolled: 0, teacher: null, runStatus: 'OPEN' });
+    mocks.courseRuns = [run('r1', 'أ', 2), run('r2', 'ب', 0)];
+    render(<CourseRunsModal course={{ id: 'c', name: 'دورة' } as never} onClose={() => {}} />);
+    expect(screen.getByRole('button', { name: 'طلبات التسجيل في دفعة أ، 2 تنتظر' })).toHaveTextContent('الطلبات (2)');
+    expect(screen.getByRole('button', { name: 'طلبات التسجيل في دفعة ب' }).textContent).toBe('الطلبات');
+  });
+
   it('numbers only the waiting list, approves in one press and rejects in two', () => {
     mocks.queue = [queued('a', 'آمنة', 'PENDING'), queued('b', 'سالم', 'WAITLISTED'), queued('c', 'هدى', 'WAITLISTED')];
     render(<RunApplications run={{ id: 'r1', term: 'دفعة مارس' } as never} onDone={() => {}} />);
