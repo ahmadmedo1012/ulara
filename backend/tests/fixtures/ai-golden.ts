@@ -61,3 +61,14 @@ export const GOLDEN_QUERIES: readonly GoldenQuery[] = [
   { id: 'q23', kind: 'unanswerable', question: 'ما هي المواعيد التي تخص التسجيل', expect: [] },
   { id: 'q22', kind: 'scope', question: 'الذاكرة الافتراضية في المؤسسة الأخرى', expect: ['vm'] },
 ];
+
+/** A follow-up turn: `earlier` are the learner's previous questions, oldest first. */
+export const GOLDEN_FOLLOW_UPS: readonly (Pick<GoldenQuery, 'id' | 'question' | 'expect'> & { earlier: readonly string[] })[] = [
+  { id: 'f01', earlier: ['ما هي الذاكرة الافتراضية؟'], question: 'اشرح أكثر', expect: ['vm'] },
+  { id: 'f02', earlier: ['اشرح خوارزمية LRU'], question: 'أعطني مثالاً', expect: ['lru'] },
+  { id: 'f03', earlier: ['ما هي شروط كوفمان', 'وضّح أكثر'], question: 'لم أفهم، بسّطها', expect: ['coffman'] },
+  { id: 'f04', earlier: ['what is a semaphore'], question: 'give me an example', expect: ['semaphore'] },
+  // A new subject must not inherit the previous question's sources.
+  { id: 'f05', earlier: ['ما هي الذاكرة الافتراضية؟'], question: 'متى تأسست الدولة العثمانية', expect: [] },
+  { id: 'f06', earlier: ['ما هي الذاكرة الافتراضية؟'], question: 'وما هو تبديل السياق؟', expect: ['switch'] },
+];

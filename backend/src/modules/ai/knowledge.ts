@@ -173,6 +173,30 @@ export function contentTokens(text: string): string[] {
     .map((t) => t.replace(/^(?:[وبفك]?ال|لل)(?=.{3})/, ''));
 }
 
+/** Words that ask about the previous answer and name no topic of their own. */
+const FOLLOW_UP_WORDS = new Set(
+  contentTokens(
+    'أكثر مثال مثالا أمثلة وضح وضّح توضيح تفصيل بالتفصيل بسط بسّط مبسط أبسط أعد مرة أخرى أكمل كمل تابع أفهم فهمت أعطني هات زدني ' +
+      'more example examples again detail details simpler continue give',
+  ),
+);
+
+/**
+ * What to search for. «اشرح أكثر» or «أعطني مثالا» name no topic, so they reuse
+ * the learner's last question that did; anything with a word of its own is
+ * searched as written, so a change of subject never inherits old sources.
+ */
+export function retrievalQuery(message: string, history: readonly { role: string; content: string }[] = []): string {
+  if (!isFollowUp(message)) return message;
+  const earlier = [...history].reverse().find((m) => m.role === 'user' && !isFollowUp(m.content));
+  return earlier?.content ?? message;
+}
+
+export function isFollowUp(message: string): boolean {
+  // «بسّطها», «وضحه»: the attached pronoun is not a topic.
+  return contentTokens(message).every((t) => FOLLOW_UP_WORDS.has(t) || FOLLOW_UP_WORDS.has(t.replace(/(?:ها|هم|ه)$/, '')));
+}
+
 /**
  * The ranker: folded content-word overlap between the question and the chunk
  * (title+body), with a bonus when a word matches as written or with an attached

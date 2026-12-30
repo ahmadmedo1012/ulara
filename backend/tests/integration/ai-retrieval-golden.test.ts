@@ -4,9 +4,9 @@
  * The printed report is the baseline to compare a change against.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { searchKnowledge } from '../../src/modules/ai/knowledge.js';
+import { buildRagContextBlock, retrievalQuery, searchKnowledge } from '../../src/modules/ai/knowledge.js';
 import { db, seedInstitution, seedMembership, seedUser, truncateAll } from './helpers.js';
-import { GOLDEN_CORPUS, GOLDEN_QUERIES, type CorpusScope } from '../fixtures/ai-golden.js';
+import { GOLDEN_CORPUS, GOLDEN_FOLLOW_UPS, GOLDEN_QUERIES, type CorpusScope } from '../fixtures/ai-golden.js';
 
 const LIMIT = 6;
 let institutionId = '';
@@ -89,6 +89,29 @@ describe('AI retrieval: golden set', () => {
     expect(s.mrr).toBeGreaterThanOrEqual(0.85);
     expect(s.precision).toBeGreaterThanOrEqual(0.55);
     expect(s.falseAnswers).toEqual([]);
+  });
+
+  it('finds the right source for follow-up turns and none for a change to an unknown subject', async () => {
+    const got = await Promise.all(GOLDEN_FOLLOW_UPS.map(async (f) => {
+      const history = f.earlier.map((content) => ({ role: 'user', content }));
+      const hits = await searchKnowledge(db(), institutionId, retrievalQuery(f.question, history), { userId: studentId, role: 'STUDENT' });
+      return { id: f.id, first: hits[0] ? keyOf.get(hits[0].id)! : null };
+    }));
+    expect(got).toEqual(GOLDEN_FOLLOW_UPS.map((f) => ({ id: f.id, first: f.expect[0] ?? null })));
+  });
+
+  it('numbers every citation as its line in the prompt, quoting that source', async () => {
+    for (const q of GOLDEN_QUERIES) {
+      const hits = await searchKnowledge(db(), institutionId, q.question, { userId: studentId, role: 'STUDENT' }, LIMIT);
+      const { block, citations } = buildRagContextBlock(hits);
+      const lines = block.split('\n').slice(1);
+      expect(citations.map((c) => c.index)).toEqual(lines.map((_, i) => i + 1));
+      citations.forEach((c, i) => {
+        const source = GOLDEN_CORPUS.find((g) => g.key === keyOf.get(hits[i]!.id))!;
+        expect(lines[i]).toContain(`[${c.index}] ${source.title}`);
+        expect(source.content).toContain(c.snippet.replace(/…/g, '').trim());
+      });
+    }
   });
 
   it('handles staff roles', async () => {

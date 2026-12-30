@@ -730,3 +730,25 @@ describe('POST /api/v1/ai/chat — stop and refusals', () => {
     expect(await prisma.aiTelemetry.count()).toBe(0);
   });
 });
+
+describe('POST /api/v1/ai/chat — follow-up retrieval', () => {
+  it('cites the earlier topic on «explain more», and nothing on a new subject', async () => {
+    const student = await helpers.seedUser({ role: Role.STUDENT });
+    const inst = await helpers.seedInstitution();
+    await helpers.seedMembership(student.id, inst.id, Role.STUDENT);
+    await prisma.aiKnowledgeChunk.create({
+      data: { institutionId: inst.id, sourceType: 'course', sourceId: 'c1', title: 'أنظمة التشغيل', content: 'الذاكرة الافتراضية وإدارة الصفحات' },
+    });
+    const ask = async (message: string, conversationId?: string) =>
+      ((await (await fetch(`${baseUrl}/api/v1/ai/chat`, {
+        method: 'POST',
+        headers: { ...helpers.bearer(student.id, Role.STUDENT, inst.id), 'content-type': 'application/json' },
+        body: JSON.stringify({ message, conversationId }),
+      })).json()) as { data: { conversationId: string; citations: unknown[] } }).data;
+
+    const first = await ask('اشرح الذاكرة الافتراضية');
+    expect(first.citations).toHaveLength(1);
+    expect((await ask('اشرح أكثر', first.conversationId)).citations).toHaveLength(1);
+    expect((await ask('متى تأسست الدولة العثمانية', first.conversationId)).citations).toEqual([]);
+  });
+});

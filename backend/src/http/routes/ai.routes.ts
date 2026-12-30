@@ -50,6 +50,8 @@ import {
   groupTranscriptWindows,
   parseSrtVtt,
   searchKnowledge,
+  retrievalQuery,
+  isFollowUp,
   type KnowledgeCitation,
 } from '../../modules/ai/knowledge.js';
 
@@ -1045,7 +1047,7 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
      * take the chat down — an empty result degrades to the historical
      * ungrounded behaviour (the honest local-mode rule applies: the
      * reply simply carries no citations). */
-    const retrieve = (): Promise<RagResult> => searchKnowledge(prisma, chatInstitutionId, message, { userId, role: req.user!.role })
+    const retrieve = (): Promise<RagResult> => searchKnowledge(prisma, chatInstitutionId, retrievalQuery(message, history), { userId, role: req.user!.role })
       .then((hits) => buildRagContextBlock(hits))
       .catch((err) => {
         logger.warn({ err }, 'ai knowledge retrieval failed (non-blocking)');
@@ -1056,8 +1058,18 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
       });
 
     // Independent reads: the wait is the slower of the two, not their sum.
-    const retrievalStarted = Date.now();
-    const [, rag] = await Promise.all([loadPrompt(), retrieve()]);
+    // A follow-up is searched by the question it follows, so it waits for history.
+    let retrievalStarted = Date.now();
+    const prompt = loadPrompt();
+    const [, rag] = await Promise.all([
+      prompt,
+      isFollowUp(message)
+        ? prompt.then(() => {
+            retrievalStarted = Date.now();
+            return retrieve();
+          })
+        : retrieve(),
+    ]);
     turn.citations = rag.citations.length;
 
     /* r323 B1.1 — the transport switch. The SAME endpoint serves both
