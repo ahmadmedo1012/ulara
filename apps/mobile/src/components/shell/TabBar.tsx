@@ -50,6 +50,8 @@ export interface RoleTabBarProps {
    * never touch shell chrome (see ./immersive.tsx).
    */
   hidden?: boolean;
+  /** Overrides the role's destinations (see useRoleTabs). */
+  tabs?: RoleTab[];
 }
 
 /** The active-tab marker: ONE royal dot, 6dp, on the bar's bottom edge. */
@@ -248,7 +250,7 @@ function TabBarBackdrop({
  * `start` anchor under the first tab — see indicatorGeometry), so
  * it seats correctly in RTL/LTR regardless of the JS direction flag.
  */
-export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false }: RoleTabBarProps) {
+export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false, tabs: given }: RoleTabBarProps) {
   const p = usePalette();
   const { name: themeName } = useTheme();
   const reduced = useReduceMotion();
@@ -276,7 +278,7 @@ export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false 
     ? "solid"
     : tabBarBackdropKind(Platform.OS, glassApiAvailable());
   const { data: unread = 0 } = useUnreadCount();
-  const tabs = ROLE_TABS[role];
+  const tabs = given ?? ROLE_TABS[role];
   const routes = state.routes;
   const paddingBottom = Math.max(insets?.bottom ?? 0, 6);
 

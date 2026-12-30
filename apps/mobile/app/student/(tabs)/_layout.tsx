@@ -5,6 +5,7 @@ import { RoleSideRail, railPosition, shellFor } from "@/components/shell/SideRai
 import { useLayoutClass } from "@/design/layout";
 import { ROLE_TABS } from "@/components/shell/roleTabs";
 import { useImmersiveTabBar } from "@/components/shell/immersive";
+import { useRoleTabs } from "@/components/shell/useRoleTabs";
 import { usePalette } from "@/design/theme";
 
 /**
@@ -33,15 +34,16 @@ import { usePalette } from "@/design/theme";
 export default function StudentTabsLayout() {
   const p = usePalette();
   const immersiveHidden = useImmersiveTabBar();
+  const tabs = useRoleTabs("STUDENT");
   // Expanded windows (tablets) get the side rail; phones keep the bottom bar.
   const shell = shellFor(useLayoutClass());
   return (
     <Tabs
       tabBar={(props) =>
         shell === "rail" ? (
-          <RoleSideRail {...props} role="STUDENT" hidden={immersiveHidden} />
+          <RoleSideRail {...props} role="STUDENT" tabs={tabs} hidden={immersiveHidden} />
         ) : (
-          <RoleTabBar {...props} role="STUDENT" hidden={immersiveHidden} />
+          <RoleTabBar {...props} role="STUDENT" tabs={tabs} hidden={immersiveHidden} />
         )
       }
       screenOptions={{

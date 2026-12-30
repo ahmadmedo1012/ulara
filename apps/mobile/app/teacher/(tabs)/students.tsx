@@ -19,8 +19,10 @@ import { humanizeError } from "@/lib/errors";
 import { haptics } from "@/haptics";
 import { useStaggerEntrance } from "@/motion";
 import { arCount, OfferingPicker, OfferingRoster, useTeacherOfferings } from "@/features/teacher/components";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 
 export default function TeacherStudents() {
+  const provider = useIsTrainingProvider();
   const offs = useTeacherOfferings();
   const offerings = offs.data ?? [];
   const [offeringId, setOfferingId] = useState<string>("");
@@ -36,7 +38,7 @@ export default function TeacherStudents() {
           haptics on the offering picker; the true-empty offering case is
           the kit EmptyState (library room), not a bare Card. */}
       <Animated.View entering={entering(0)} style={{ paddingHorizontal: sp[20], gap: sp[16] }}>
-        <PageHeader title="قائمة الطلاب" kicker="جميع الطلاب المسجَّلين في مقرّراتك." />
+        <PageHeader title={provider ? "قائمة المتدرّبين" : "قائمة الطلاب"} kicker={provider ? "جميع المتدرّبين المسجَّلين في دوراتك." : "جميع الطلاب المسجَّلين في مقرّراتك."} />
         {offs.isLoading ? (
           <SkeletonList rows={4} />
         ) : offs.isError ? (

@@ -43,11 +43,12 @@ export function RoleSideRail({
   navigateToTab,
   role,
   hidden = false,
-}: Pick<RoleTabBarProps, "state" | "navigateToTab" | "hidden"> & { role: AppRole }) {
+  tabs: given,
+}: Pick<RoleTabBarProps, "state" | "navigateToTab" | "hidden" | "tabs"> & { role: AppRole }) {
   const p = usePalette();
   const { data: unread = 0 } = useUnreadCount();
   if (hidden) return null;
-  const tabs = ROLE_TABS[role];
+  const tabs = given ?? ROLE_TABS[role];
   return (
     <View
       testID="role-side-rail"

@@ -67,6 +67,7 @@ import { unregisterPushDevices, currentPermission, requestAndRegisterPush, type 
 import { authenticate, biometricAvailable, getBiometricLockEnabled, setBiometricLockEnabled } from "@/lib/biometric";
 import { ScrollBody } from "@/features/student/components";
 import { countAr } from "@/features/student/more";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 
 /** The hub — every student surface one tap away (route list = web paths),
  *  R341 M4: the wall of 28 flat rows is grouped by concern; routes and
@@ -147,6 +148,7 @@ const THEME_OPTIONS: { id: ThemePreference; label: string }[] = [
 ];
 
 export default function StudentProfile() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const scope = useInstitutionScope();
   const user = useSession((s) => s.user);
@@ -222,7 +224,7 @@ export default function StudentProfile() {
         refreshing={profile.isFetching && !profile.isLoading}
         onRefresh={() => profile.refetch()}
       >
-        <PageHeader title="حسابي" kicker="هويّتك الأكاديمية وبوابة جميع خدمات الطالب." />
+        <PageHeader title="حسابي" kicker={provider ? "حسابك التدريبي وخدماتك." : "هويّتك الأكاديمية وبوابة جميع خدمات الطالب."} />
 
         {/* الهويّة — the block the shell pulled out of the top bar */}
         <Card style={{ gap: sp[10] }}>
@@ -233,7 +235,7 @@ export default function StudentProfile() {
                 <T variant="h3" weight="bold">
                   {fullName || "—"}
                 </T>
-                <Badge label="طالب" tone="sky" />
+                <Badge label={provider ? "متدرّب" : "طالب"} tone="sky" />
               </View>
               {email ? (
                 <T variant="sm" color="muted" numberOfLines={1}>
@@ -258,38 +260,42 @@ export default function StudentProfile() {
           ) : null}
         </Card>
 
-        {/* السجل الأكاديمي */}
-        <SectionBar index={1} title="المعلومات الأكاديمية" />
-        {profile.isLoading ? (
-          <SkeletonList rows={4} rowHeight={56} />
-        ) : profile.isError ? (
-          <ErrorState
-            message={humanizeError(profile.error)}
-            onRetry={() => profile.refetch()}
-            onReport={() => router.push("/report" as never)}
-            compact
-          />
-        ) : !student ? (
-          <EmptyState
-            icon={<ScrollText size={22} color={p.textMuted} />}
-            title="لا يوجد ملف طالب بعد"
-            message="لم يُربَط ملف طالب بحسابك — تواصل مع شؤون الطلاب، وستظهر بياناتك هنا فور اعتماده."
-          />
-        ) : (
+        {/* السجل الأكاديمي — year, GPA and faculty do not exist at a training centre. */}
+        {provider ? null : (
           <>
-            <View style={{ flexDirection: "row", gap: sp[8] }}>
-              <KpiCard label="السنة" value={student.year} />
-              <KpiCard label="المعدل التراكمي" value={student.gpa} />
-            </View>
-            <View style={{ flexDirection: "row", gap: sp[8] }}>
-              <KpiCard label="نقاط الإنجاز" value={student.totalXp} suffix="نقاط" />
-              <KpiCard label="المحطة" value={student.level} />
-            </View>
-            <Card>
-              <StatLine label="الكلية" value={student.faculty?.name ?? "—"} />
-              <StatLine label="القسم" value={student.department?.name ?? "—"} />
-              <StatLine label="الرقم الجامعي" value={student.universityId ?? "—"} />
-            </Card>
+            <SectionBar index={1} title="المعلومات الأكاديمية" />
+            {profile.isLoading ? (
+              <SkeletonList rows={4} rowHeight={56} />
+            ) : profile.isError ? (
+              <ErrorState
+                message={humanizeError(profile.error)}
+                onRetry={() => profile.refetch()}
+                onReport={() => router.push("/report" as never)}
+                compact
+              />
+            ) : !student ? (
+              <EmptyState
+                icon={<ScrollText size={22} color={p.textMuted} />}
+                title="لا يوجد ملف طالب بعد"
+                message="لم يُربَط ملف طالب بحسابك — تواصل مع شؤون الطلاب، وستظهر بياناتك هنا فور اعتماده."
+              />
+            ) : (
+              <>
+                <View style={{ flexDirection: "row", gap: sp[8] }}>
+                  <KpiCard label="السنة" value={student.year} />
+                  <KpiCard label="المعدل التراكمي" value={student.gpa} />
+                </View>
+                <View style={{ flexDirection: "row", gap: sp[8] }}>
+                  <KpiCard label="نقاط الإنجاز" value={student.totalXp} suffix="نقاط" />
+                  <KpiCard label="المحطة" value={student.level} />
+                </View>
+                <Card>
+                  <StatLine label="الكلية" value={student.faculty?.name ?? "—"} />
+                  <StatLine label="القسم" value={student.department?.name ?? "—"} />
+                  <StatLine label="الرقم الجامعي" value={student.universityId ?? "—"} />
+                </Card>
+              </>
+            )}
           </>
         )}
 

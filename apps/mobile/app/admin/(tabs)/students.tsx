@@ -29,6 +29,7 @@ import {
   type OfferingPickRow,
   type StudentEnrollmentRow,
 } from "@/features/governance/components";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 
 const PAGE_LIMIT = 20;
 
@@ -36,6 +37,7 @@ const PAGE_LIMIT = 20;
  *  DataList migration (R334 audit P0): FlashList rows + accumulate-style
  *  pagination (usePagedList + onEndReached) instead of ScrollView+map. */
 export default function AdminStudents() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const qc = useQueryClient();
   const [q, setQ] = useState("");
@@ -70,10 +72,10 @@ export default function AdminStudents() {
       <Animated.View entering={entering(0)} style={{ paddingHorizontal: sp[20], gap: sp[16], paddingTop: sp[16] }}>
         <View>
           <T variant="h2" weight="bold">
-            إدارة الطلاب
+            {provider ? "إدارة المتدرّبين" : "إدارة الطلاب"}
           </T>
           <T variant="body" color="muted">
-            قائمة الطلاب المسجَّلين في الجامعة، مع البحث وإدارة التسجيلات.
+            {provider ? "المتدرّبون المسجَّلون في المركز، مع البحث وإدارة التسجيلات." : "قائمة الطلاب المسجَّلين في الجامعة، مع البحث وإدارة التسجيلات."}
           </T>
         </View>
 
@@ -123,11 +125,13 @@ export default function AdminStudents() {
           hasNextPage={users.hasNextPage}
           loadMoreError={users.loadMoreError}
           onRetryLoadMore={users.retryLoadMore}
-          emptyTitle={appliedQ ? "لا توجد نتائج" : "لا يوجد طلاب بعد"}
+          emptyTitle={appliedQ ? "لا توجد نتائج" : (provider ? "لا يوجد متدرّبون بعد" : "لا يوجد طلاب بعد")}
           emptyMessage={
             appliedQ
               ? "جرّب تعديل البحث لعرض نتائج أوسع."
-              : "ستظهر القائمة فور تسجيل أوّل طالب في النظام."
+              : provider
+                ? "أضف المتدرّبين من قائمة دفعات أي دورة."
+                : "ستظهر القائمة فور تسجيل أوّل طالب في النظام."
           }
           contentPadding={{ horizontal: 20, top: 8, bottom: 24 }}
         />

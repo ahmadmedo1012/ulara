@@ -27,6 +27,7 @@ import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette } from "@/design/theme";
 import { initials, num } from "@/lib/format";
 import { pageOf, textOf, UserAvatar, avatarUrlOf, type FacultyNode } from "@/features/governance/components";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 
 const PAGE_LIMIT = 20;
 
@@ -41,6 +42,7 @@ const POSITION_OPTIONS: { id: PositionChoice; label: string }[] = [
 
 /** (tabs) Teachers roster — «إدارة الأساتذة» (web AdminTeachersPage parity). */
 export default function AdminTeachers() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const [q, setQ] = useState("");
   const [appliedQ, setAppliedQ] = useState("");
@@ -75,15 +77,15 @@ export default function AdminTeachers() {
       <View style={{ paddingHorizontal: sp[20], gap: sp[16], paddingTop: sp[16] }}>
         <View>
           <T variant="h2" weight="bold">
-            إدارة الأساتذة
+            {provider ? "إدارة المدرّبين" : "إدارة الأساتذة"}
           </T>
           <T variant="body" color="muted">
-            توثيق الملفات الأكاديمية وتعيين المناصب القيادية لكل أستاذ.
+            {provider ? "توثيق ملفات المدرّبين وإدارة صلاحياتهم." : "توثيق الملفات الأكاديمية وتعيين المناصب القيادية لكل أستاذ."}
           </T>
         </View>
 
         <StatLine
-          label="عدد الأساتذة"
+          label={provider ? "عدد المدرّبين" : "عدد الأساتذة"}
           value={num(count.data?.rows ? (count.data.meta?.total ?? count.data.rows.length) : null, "…")}
           hint={count.isLoading ? "قراءة عدّاد الخادم…" : "في هذه المؤسّسة"}
         />
@@ -111,11 +113,13 @@ export default function AdminTeachers() {
           hasNextPage={roster.hasNextPage}
           loadMoreError={roster.loadMoreError}
           onRetryLoadMore={roster.retryLoadMore}
-          emptyTitle={appliedQ ? "لا نتائج مطابقة" : "لم يتم تسجيل أساتذة بعد"}
+          emptyTitle={appliedQ ? "لا نتائج مطابقة" : (provider ? "لا يوجد مدرّبون بعد" : "لم يتم تسجيل أساتذة بعد")}
           emptyMessage={
             appliedQ
-              ? "لم نجد أساتذة تطابق البحث الحالي."
-              : "ستظهر القائمة فور تسجيل أول أستاذ في النظام."
+              ? (provider ? "لا مدرّبين يطابقون البحث الحالي." : "لم نجد أساتذة تطابق البحث الحالي.")
+              : provider
+                ? "أضف المدرّبين من قائمة دفعات أي دورة."
+                : "ستظهر القائمة فور تسجيل أول أستاذ في النظام."
           }
           contentPadding={{ horizontal: 20, top: 8, bottom: 24 }}
         />
@@ -166,6 +170,7 @@ interface SuggestionPayload {
 }
 
 function TeacherSheet({ teacher, onClose }: { teacher: AdminUserRow; onClose: () => void }) {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const scope = useInstitutionScope();
   const qc = useQueryClient();
@@ -274,12 +279,15 @@ function TeacherSheet({ teacher, onClose }: { teacher: AdminUserRow; onClose: ()
             />
           )}
 
-          <Button
-            label="تعيين منصب"
-            kind="accent"
-            icon={<Crown size={14} color={p.accentFg} />}
-            onPress={() => setMode("position")}
-          />
+          {/* Positions are faculty and department chairs. */}
+          {provider ? null : (
+            <Button
+              label="تعيين منصب"
+              kind="accent"
+              icon={<Crown size={14} color={p.accentFg} />}
+              onPress={() => setMode("position")}
+            />
+          )}
           <Button
             label="إدارة الصلاحيات"
             kind="ghost"
