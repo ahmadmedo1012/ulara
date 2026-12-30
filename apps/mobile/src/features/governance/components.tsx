@@ -67,6 +67,8 @@ export interface MaybePageMeta {
   limit?: number;
   total?: number;
   totalPages?: number;
+  /** /admin/courses: the institution may create courses without a department (a training provider). */
+  departmentOptional?: boolean;
 }
 
 export interface PageSlice<T> {
