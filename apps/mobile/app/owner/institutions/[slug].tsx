@@ -14,6 +14,7 @@ import { RowList, LedgerRow, StatLine } from "@/components/ui/data";
 import { Field } from "@/components/ui/fields";
 import { SkeletonList, EmptyState, ErrorState } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
+import { LicenceCheck } from "@/features/governance/licence-check";
 import { ownerApi } from "@/api/owner";
 import { usePalette } from "@/design/theme";
 import { fullDate } from "@/lib/format";
@@ -267,6 +268,12 @@ function InstitutionConsole({ inst }: { inst: InstitutionRow }) {
               ))}
             </RowList>
           )}
+        </View>
+
+        {/* [04] التراخيص */}
+        <View>
+          <SectionBar index={4} title="تراخيص الجهة" />
+          <LicenceCheck institutionId={inst.id} institutionName={inst.name} />
         </View>
       </View>
 

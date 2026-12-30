@@ -113,7 +113,7 @@ session routes. The sessions screen and a roll call per session followed; a sess
 cannot be cancelled. Trainers see their run's sessions on the attendance page, and the day-based
 roll call refuses any day with a scheduled session. A day sheet saved before that day's session
 was scheduled stays, so that day can still count twice. A substitute
-trainer has the API but no screen yet. A
+trainer sees and takes roll for their sessions on the attendance page, web and mobile. A
 trainer's overlaps are checked inside one institution only, so tenants learn nothing about each
 other.
 

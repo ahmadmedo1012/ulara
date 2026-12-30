@@ -17,7 +17,23 @@ export interface OwnerInstitution {
   [k: string]: unknown;
 }
 
+export interface RecordedLicence {
+  id: string;
+  kind: string;
+  licenseNumber: string | null;
+  status: string;
+  expiresAt: string | null;
+  documentRef: string | null;
+  verifiedAt: string | null;
+  updatedAt: string;
+  authority: { nameAr: string } | null;
+}
+
 export const ownerApi = {
+  institutionLicences: (institutionId: string) => get<RecordedLicence[]>(`/owner/institutions/${institutionId}/licenses`),
+  /** `seenUpdatedAt` is the record the owner looked at; a later edit is refused (409). */
+  verifyLicence: (licenceId: string, verified: boolean, seenUpdatedAt: string) =>
+    post<unknown>(`/owner/licenses/${licenceId}/verification`, { verified, seenUpdatedAt }),
   stats: () => get<OwnerStats>("/owner/stats"),
   users: (q?: { page?: number; limit?: number; q?: string; role?: string }) =>
     getPaged<unknown>("/owner/users", { ...q, limit: q?.limit ?? 50 }),
