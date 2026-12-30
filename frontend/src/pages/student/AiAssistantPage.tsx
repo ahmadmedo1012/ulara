@@ -274,7 +274,7 @@ function AiAssistantSession() {
         setMessages((m) => {
           const kept = m.filter((msg) => !msg.streaming);
           const partial = m.find((msg) => msg.streaming)?.text ?? '';
-          return [...kept, { role: 'bot', text: partial, interrupted: 'stopped', retryText: t }];
+          return [...kept, { role: 'bot', text: partial, interrupted: 'stopped', retryText: t, regenerate }];
         });
         return;
       }
@@ -291,7 +291,7 @@ function AiAssistantSession() {
         }
         setMessages((m) => [
           ...m,
-          { role: 'bot', text: err.serverMessage, error: true, retryText: t, code: err.code },
+          { role: 'bot', text: err.serverMessage, error: true, retryText: t, regenerate, code: err.code },
         ]);
         return;
       }
@@ -331,6 +331,7 @@ function AiAssistantSession() {
           text: serverMsg || 'تعذَّر الاتصال بالمساعد الآن.',
           error: true,
           retryText: t,
+          regenerate,
           code: apiErrorCode(err) ?? undefined,
         },
       ]);
@@ -372,7 +373,7 @@ function AiAssistantSession() {
     // The partial text of the same failed turn goes with its error row.
     const from = failed.error && messages[index - 1]?.interrupted ? index - 1 : index;
     setMessages((m) => m.slice(0, from));
-    void deliver(failed.retryText, failed.interrupted === 'stopped' || undefined);
+    void deliver(failed.retryText, failed.interrupted === 'stopped' || failed.regenerate || undefined);
   };
 
   const stopStreaming = () => {

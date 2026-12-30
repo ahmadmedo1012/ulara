@@ -180,6 +180,24 @@ describe('regenerate and stored history', () => {
     expect(sentBody(again.fetchMock)).toMatchObject({ conversationId: 'c1', message: 'سؤال', regenerate: true });
   });
 
+  it('a re-send of a failed «إعادة توليد» keeps the flag', async () => {
+    const first = liveStream();
+    renderPage();
+    ask('سؤال');
+    await waitFor(() => expect(first.fetchMock).toHaveBeenCalledTimes(1));
+    act(() => first.push(done));
+    const again = liveStream();
+    fireEvent.click(await screen.findByRole('button', { name: 'إعادة توليد' }));
+    await waitFor(() => expect(again.fetchMock).toHaveBeenCalledTimes(1));
+    act(() => again.push(frame('token', { t: 'نصف' })));
+    await screen.findByText('نصف');
+    act(() => again.drop());
+    const resend = liveStream();
+    fireEvent.click(await screen.findByRole('button', { name: 'أعد الإرسال' }));
+    await waitFor(() => expect(resend.fetchMock).toHaveBeenCalledTimes(1));
+    expect(sentBody(resend.fetchMock)).toMatchObject({ message: 'سؤال', regenerate: true });
+  });
+
   it('the JSON fallback carries the flag too', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 401 })));
     mocks.chat.mutateAsync = vi.fn(async () => ({ conversationId: 'c1', reply: 'جواب' }));
