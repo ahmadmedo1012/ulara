@@ -905,7 +905,17 @@ const TurnBubble = memo(function TurnBubble({
       ) : (
         // Not one accessibility element: that would replace the whole reply with
         // a label and hide its links and copy buttons from screen readers.
-        <Pressable accessible={false} accessibilityRole="none" onLongPress={() => onActions(turn)} delayLongPress={350}>
+        // The user's own turn is plain text, so it can be one element that
+        // offers the same actions to screen readers as the long press.
+        <Pressable
+          accessible={mine}
+          accessibilityRole={mine ? "text" : "none"}
+          accessibilityLabel={mine ? turn.content : undefined}
+          accessibilityActions={mine ? [{ name: "options", label: "خيارات الرسالة" }] : undefined}
+          onAccessibilityAction={mine ? () => onActions(turn) : undefined}
+          onLongPress={() => onActions(turn)}
+          delayLongPress={350}
+        >
           <AssistantMarkdown
             source={turn.content}
             citations={turn.status === "done" ? citations : undefined}
@@ -924,6 +934,24 @@ const TurnBubble = memo(function TurnBubble({
           ) : null}
         </Pressable>
       )}
+      {turn.status === "stopped" ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
+          {canRetry ? (
+            <Button
+              label="اسأل مجدّدًا"
+              kind="ghost"
+              small
+              onPress={onRetry}
+              icon={<RefreshCw size={14} color={p.text} />}
+            />
+          ) : null}
+          {turn.content ? (
+            <IconButton accessibilityLabel="خيارات الرسالة" onPress={() => onActions(turn)}>
+              <Ellipsis size={14} color={p.textFaint} />
+            </IconButton>
+          ) : null}
+        </View>
+      ) : null}
       {turn.role === "assistant" && turn.status === "done" && turn.messageId ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
           {/* R334 review fix — raw model ids are technical strings; dropped. */}

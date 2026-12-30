@@ -165,13 +165,15 @@ export function failTurn(messages: ChatTurn[], key: string, errorAr: string): Ch
 }
 
 /**
- * Retry target: the user prompt of the LAST turn whose assistant bubble is
- * in the "error" state (a stopped turn is not a failure — nothing to fix).
+ * The turn offering a re-ask: the newest turn when it was stopped, otherwise
+ * the last failed one. An older stopped turn offers nothing, as on the web,
+ * because its answer would arrive out of order.
  */
 export function retryTarget(messages: ChatTurn[]): { key: string; prompt: string } | null {
   for (let i = messages.length - 1; i >= 0; i--) {
     const t = messages[i];
-    if (t.role === "assistant" && t.status === "error") {
+    const stoppedNow = t.status === "stopped" && i === messages.length - 1;
+    if (t.role === "assistant" && (t.status === "error" || stoppedNow)) {
       const userTurn = messages[i - 1];
       return userTurn && userTurn.role === "user" ? { key: t.key, prompt: userTurn.content } : null;
     }
