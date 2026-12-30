@@ -12,16 +12,16 @@
 
 | Surface | Count |
 |---|---|
-| Web routes (pages) | 140 |
+| Web routes (pages) | 141 |
 | Web redirects | 10 |
-| Web ROUTES constants resolved | 114 |
+| Web ROUTES constants resolved | 115 |
 | Mobile routes (expo-router) | 138 |
 | Backend mount points | 55 |
 | Backend route registrations | 412 |
 | Prisma models | 141 |
 | Prisma enums | 87 |
 
-## Web routes by area (140 pages)
+## Web routes by area (141 pages)
 
 ### /
 
@@ -223,6 +223,7 @@
 | `/student/mooc` | MoocPage |
 | `/student/online-exams` | OnlineExamsPage |
 | `/student/online-exams/:id` | ExamTakerPage |
+| `/student/open-runs` | OpenRunsPage |
 | `/student/payment` | PaymentPage |
 | `/student/profile` | ProfilePage |
 | `/student/research` | StudentResearchPage |
