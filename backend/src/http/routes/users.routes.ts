@@ -1,9 +1,9 @@
 import { Router } from 'express';
+import { publicOrigin } from '../../lib/public-origin.js';
 import type { Request } from 'express';
 import { Role } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../../db.js';
-import { env } from '../../env.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { createRouteLimiter } from '../middleware/rateLimit.js';
@@ -817,18 +817,14 @@ router.post(
   async (req, res, next) => {
     try {
       await assertMayMintResetLink(req.user!, req.params.id!);
-      // Mobile sends no Origin. In production a localhost link would be handed out as if it worked.
-      const origin =
-        typeof req.headers.origin === 'string' && /^https?:\/\/[^/]+/.test(req.headers.origin)
-          ? req.headers.origin
-          : (env.APP_ORIGIN ?? (env.NODE_ENV === 'production' ? null : 'http://localhost:5173'));
+      const origin = publicOrigin(req.headers.origin);
       // Before minting, so a refusal leaves any earlier link usable.
       if (!origin) {
         throw new AppError('INTERNAL', 'تعذّر إنشاء الرابط: عنوان المنصّة غير مضبوط على الخادم. راجع مشرف المنصّة.', 503);
       }
       const { mintResetTokenForUser } = await import('../../modules/auth/password-reset.service.js');
       const token = await mintResetTokenForUser(req.params.id!, req.user!.id);
-      const url = `${origin.replace(/\/+$/, '')}/auth/reset-password?token=${encodeURIComponent(token)}`;
+      const url = `${origin}/auth/reset-password?token=${encodeURIComponent(token)}`;
       res.status(201).json({
         data: {
           url,

@@ -36,6 +36,7 @@ import { parseDurationMs, verifyRefreshToken } from '../../lib/jwt.js';
 import { AppError } from '../../lib/errors.js';
 import { logger } from '../../logger.js';
 import { emailLogRef } from '../../lib/privacy.js';
+import { publicOrigin } from '../../lib/public-origin.js';
 // r359 A4 — the email verification flow (single-use 48h tokens).
 import { consumeVerificationToken, issueVerificationEmail } from '../../modules/email/outbox.js';
 import { z } from 'zod';
@@ -312,15 +313,17 @@ router.post(
        * above — a provider refusal lands in the server log and the
        * response stays the SAME generic 200 (never a leaky error). */
       if (token !== null && mailConfig.provider !== 'none') {
-        const rawOrigin =
-          typeof req.headers.origin === 'string' && /^https?:\/\/[^/]+/.test(req.headers.origin)
-            ? req.headers.origin
-            : (env.APP_ORIGIN ?? 'http://localhost:5173');
-        const resetUrl = `${rawOrigin.replace(/\/+$/, '')}/auth/reset-password?token=${encodeURIComponent(token)}`;
-        const mail = renderResetEmail(resetUrl, MAIL_TTL_MINUTES);
-        const sent = await sendMail(mailConfig, { to: email, ...mail });
-        // r370 (privacy): pseudonymous reference, never the raw address.
-        if (!sent) logger.warn({ emailRef: emailLogRef(email) }, 'forgot-password: mail send failed — generic response kept');
+        const origin = publicOrigin(req.headers.origin);
+        if (!origin) {
+          // Same generic answer: whether the address exists stays unobservable.
+          logger.error({ emailRef: emailLogRef(email) }, 'forgot-password: no public address configured, nothing sent');
+        } else {
+          const resetUrl = `${origin}/auth/reset-password?token=${encodeURIComponent(token)}`;
+          const mail = renderResetEmail(resetUrl, MAIL_TTL_MINUTES);
+          const sent = await sendMail(mailConfig, { to: email, ...mail });
+          // r370 (privacy): pseudonymous reference, never the raw address.
+          if (!sent) logger.warn({ emailRef: emailLogRef(email) }, 'forgot-password: mail send failed — generic response kept');
+        }
       }
       res.json({ data });
     } catch (e) {

@@ -50,6 +50,13 @@ vi.mock('../../src/lib/password.js', () => ({
   verifyPassword: vi.fn(async () => false),
 }));
 
+const mail = vi.hoisted(() => ({ config: { provider: 'none', from: 'x@example.test' }, send: vi.fn(async () => true) }));
+vi.mock('../../src/lib/mail.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/lib/mail.js')>()),
+  mailConfig: mail.config,
+  sendMail: mail.send,
+}));
+
 vi.mock('../../src/db.js', () => ({
   prisma: {
     user: { findUnique: vi.fn(), updateMany: vi.fn() },
@@ -368,6 +375,29 @@ describe('POST /auth/forgot-password (route envelope)', () => {
     const body = (await res.json()) as { data: { message: string; devInbox?: unknown } };
     expect(body.data.message).toBe('إذا كان البريد مسجلًا فستصلك رسالة خلال دقائق');
     expect(body.data.devInbox).toBeUndefined();
+  });
+
+  it.each([undefined, 'https://public.example.test'])('mails a link on the server\'s own address, whatever the request says (APP_ORIGIN %s)', async (configured) => {
+    const { env } = await import('../../src/env.js');
+    const before = env.APP_ORIGIN;
+    userFindUnique.mockResolvedValue(makeUser('user-3', `person-${configured ? 'a' : 'b'}@zu.edu.ly`));
+    mail.config.provider = 'resend';
+    mail.send.mockClear();
+    try {
+      Object.assign(env, { APP_ORIGIN: configured });
+      const res = await post(
+        '/auth/forgot-password',
+        { email: `person-${configured ? 'a' : 'b'}@zu.edu.ly` },
+        { origin: 'https://elsewhere.example.test' },
+      );
+      expect(res.status).toBe(200);
+      const sent = JSON.stringify(mail.send.mock.calls);
+      expect(sent).not.toContain('elsewhere.example.test');
+      expect(sent).toContain(`${configured ?? 'http://localhost:5173'}/auth/reset-password?token=`);
+    } finally {
+      Object.assign(env, { APP_ORIGIN: before });
+      mail.config.provider = 'none';
+    }
   });
 
   it('unknown @test.ly address → link-less generic 200 (the exists-gate beats the domain-gate)', async () => {

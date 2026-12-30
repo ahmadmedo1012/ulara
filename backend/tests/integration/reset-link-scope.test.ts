@@ -82,8 +82,9 @@ describe('POST /users/:id/reset-link', () => {
       Object.assign(env, { NODE_ENV: 'production', APP_ORIGIN: undefined });
       expect(await mint(w.admin, 'student')).toBe(503);
       expect(await tokensFor('student')).toBe(count);
-      // A browser's Origin, or the configured address, is enough.
-      expect(await mint({ ...w.admin, origin: 'https://example.test' }, 'student')).toBe(201);
+      // A listed browser Origin or the configured address is enough; any other Origin is not.
+      expect(await mint({ ...w.admin, origin: 'https://example.test' }, 'student')).toBe(503);
+      expect(await mint({ ...w.admin, origin: env.corsOrigins[0]! }, 'student')).toBe(201);
       Object.assign(env, { APP_ORIGIN: 'https://example.test' });
       expect(await mint(w.admin, 'student')).toBe(201);
     } finally {
