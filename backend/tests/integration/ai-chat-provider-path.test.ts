@@ -752,3 +752,28 @@ describe('POST /api/v1/ai/chat — follow-up retrieval', () => {
     expect((await ask('متى تأسست الدولة العثمانية', first.conversationId)).citations).toEqual([]);
   });
 });
+
+describe('POST /api/v1/ai/chat — nothing retrieved', () => {
+  it('tells the model so, on both transports, and drops the note once a passage is found', async () => {
+    const student = await helpers.seedUser({ role: Role.STUDENT });
+    const inst = await helpers.seedInstitution();
+    await helpers.seedMembership(student.id, inst.id, Role.STUDENT);
+    await prisma.aiKnowledgeChunk.create({
+      data: { institutionId: inst.id, sourceType: 'course', sourceId: 'c1', title: 'أنظمة التشغيل', content: 'الذاكرة الافتراضية وإدارة الصفحات' },
+    });
+    const system = async (message: string, query = '') => {
+      wireCalls.length = 0;
+      const res = await fetch(`${baseUrl}/api/v1/ai/chat${query}`, {
+        method: 'POST',
+        headers: { ...helpers.bearer(student.id, Role.STUDENT, inst.id), 'content-type': 'application/json' },
+        body: JSON.stringify({ message }),
+      });
+      await res.text();
+      return (wireCalls[0]!.body as { messages: Array<{ content: string }> }).messages[0]!.content;
+    };
+    for (const query of ['', '?stream=1']) {
+      expect(await system('متى تأسست الدولة العثمانية', query)).toContain('ليست من مواد المقرر');
+      expect(await system('اشرح الذاكرة الافتراضية', query)).not.toContain('لم يُعثر على مقطع');
+    }
+  });
+});

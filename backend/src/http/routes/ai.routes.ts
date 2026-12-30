@@ -52,6 +52,7 @@ import {
   searchKnowledge,
   retrievalQuery,
   isFollowUp,
+  RAG_UNGROUNDED_NOTE,
   type KnowledgeCitation,
 } from '../../modules/ai/knowledge.js';
 
@@ -464,7 +465,7 @@ async function composeReplyWithProvider(
   const persona = isMasteryAwareRole(role)
     ? buildStudentSystemPrompt(context.masteryLines, context.courseLines)
     : buildGenericSystemPrompt(context.teachingLines);
-  const system = ragBlock !== '' ? `${persona}\n\n${ragBlock}` : persona;
+  const system = `${persona}\n\n${ragBlock || RAG_UNGROUNDED_NOTE}`;
   const completion = await callProviderWithRetry(
     aiProvider!,
     buildChatMessages(system, history, message),
@@ -825,7 +826,7 @@ async function handleChatStream(args: ChatStreamArgs): Promise<void> {
       const persona = isMasteryAwareRole(req.user!.role)
         ? buildStudentSystemPrompt(context.masteryLines, context.courseLines)
         : buildGenericSystemPrompt(context.teachingLines);
-      const system = rag.block !== '' ? `${persona}\n\n${rag.block}` : persona;
+      const system = `${persona}\n\n${rag.block || RAG_UNGROUNDED_NOTE}`;
       try {
         const completion = await streamProviderWithChain(
           aiProvider,
