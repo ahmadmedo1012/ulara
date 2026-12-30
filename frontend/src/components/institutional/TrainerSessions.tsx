@@ -1,9 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { RunSession } from '../../hooks/useResources';
 import { SessionRoll } from './SessionRoll';
 
 const day = new Intl.DateTimeFormat('ar-LY-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
 const clock = new Intl.DateTimeFormat('ar-LY-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
+
+/** Today and what is coming (soonest first), then past sessions, newest first. */
+function todayFirst<S extends { startsAt: string }>(sessions: S[], now: number): S[] {
+  const today = new Date(now).toISOString().slice(0, 10); // UTC day, as the server reads it
+  const past = (s: S) => s.startsAt.slice(0, 10) < today;
+  return [...sessions].sort((a, b) =>
+    Number(past(a)) - Number(past(b)) || (past(a) ? -1 : 1) * a.startsAt.localeCompare(b.startsAt));
+}
 
 /** The trainer's side of a run's dated sessions: pick one that has started and take its roll call. */
 /** A substitute session names its own run, which is not in the trainer's course list. */
@@ -11,6 +19,12 @@ type Session = RunSession & { offeringId?: string; courseName?: string };
 
 export function TrainerSessions({ offeringId = '', sessions }: { offeringId?: string; sessions: Session[] }) {
   const [rolling, setRolling] = useState<Session | null>(null);
+  // Ticks, so a session opens its roll call while the list is on screen.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
   if (rolling) {
     return (
       <SessionRoll
@@ -23,7 +37,7 @@ export function TrainerSessions({ offeringId = '', sessions }: { offeringId?: st
   }
   return (
     <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 'var(--sp-3)' }}>
-      {sessions.map((session) => {
+      {todayFirst(sessions, now).map((session) => {
         const name = [session.courseName, `${day.format(new Date(session.startsAt))} ${clock.format(new Date(session.startsAt))}`]
           .filter(Boolean).join(' · ');
         return (
@@ -41,7 +55,7 @@ export function TrainerSessions({ offeringId = '', sessions }: { offeringId?: st
                 <a className="text-sm" href={session.link} target="_blank" rel="noreferrer">رابط اللقاء</a>
               )}
             </span>
-            {new Date(session.startsAt).getTime() - 30 * 60 * 1000 <= Date.now() ? (
+            {new Date(session.startsAt).getTime() - 30 * 60 * 1000 <= now ? (
               <button type="button" className="btn ghost sm" onClick={() => setRolling(session)} aria-label={`حضور جلسة ${name}`}>
                 الحضور
               </button>

@@ -77,11 +77,24 @@ const EARLY_MS = 30 * 60 * 1000;
 const sessionName = (s: RunSession) =>
   [s.courseName, `${weekdayOf(s.startsAt)} ${shortDate(s.startsAt)} ${timeOf(s.startsAt)}`].filter(Boolean).join(" · ");
 
+/** Today and what is coming (soonest first), then past sessions, newest first. */
+function todayFirst<S extends { startsAt: string }>(sessions: S[], now: number): S[] {
+  const today = new Date(now).toISOString().slice(0, 10); // UTC day, as the server reads it
+  const past = (s: S) => s.startsAt.slice(0, 10) < today;
+  return [...sessions].sort((a, b) =>
+    Number(past(a)) - Number(past(b)) || (past(a) ? -1 : 1) * a.startsAt.localeCompare(b.startsAt));
+}
+
 export function RunSessionList({ sessions, onRoll }: { sessions: RunSession[]; onRoll: (s: RunSession) => void }) {
-  const [now] = useState(() => Date.now());
+  // Ticks, so a session opens its roll call while the list is on screen.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
   return (
     <View style={{ gap: sp[12] }}>
-      {sessions.map((s) => (
+      {todayFirst(sessions, now).map((s) => (
         <View key={s.id} style={{ gap: sp[4] }}>
           <T variant="body" weight="medium">{sessionName(s)}</T>
           <T variant="xs" color="muted">

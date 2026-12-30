@@ -1,9 +1,10 @@
 /** A provider trainer takes attendance on the dated session, never on a date sheet for that day. */
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useNavigation } from "expo-router";
 import { teacherApi, type RunSession } from "@/api/teacher";
+import { RunSessionList } from "@/features/teacher/run-sessions";
 import { toast } from "@/components/ui/toast";
 import Attendance from "../../app/teacher/attendance";
 
@@ -143,5 +144,26 @@ it("asks before leaving a roll call with unsaved marks", async () => {
     expect(save).not.toHaveBeenCalled();
   } finally {
     await close();
+  }
+});
+
+it("lists today first and opens the roll call while on screen", async () => {
+  jest.useFakeTimers({ now: new Date("2026-03-09T08:29:30Z") });
+  try {
+    const at = (id: string, startsAt: string) => ({ ...session(startsAt), id, topic: id });
+    const ui = await render(
+      <RunSessionList
+        onRoll={() => {}}
+        sessions={[at("أمس", "2026-03-08T09:00:00Z"), at("اليوم", "2026-03-09T09:00:00Z")]}
+      />,
+    );
+    const topics = ui.getAllByText(/حتى/).map((n) => /اليوم|أمس/.exec(String(n.props.children))?.[0]);
+    expect(topics).toEqual(["اليوم", "أمس"]);
+    expect(ui.getAllByRole("button")).toHaveLength(1);
+    await act(async () => { jest.advanceTimersByTime(60_000); });
+    expect(ui.getAllByRole("button")).toHaveLength(2);
+    await ui.unmount();
+  } finally {
+    jest.useRealTimers();
   }
 });
