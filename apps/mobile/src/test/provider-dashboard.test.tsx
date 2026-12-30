@@ -72,7 +72,7 @@ it("run report: shows each run's attendance and opens its course", async () => {
   const push = jest.spyOn(router, "push").mockImplementation(() => {});
   const { ui, close } = await mount("PRIVATE_TRAINING_PROVIDER", <RunReport />);
   try {
-    expect(await ui.findByText(/^الحضور 50%/)).toBeTruthy();
+    expect(await ui.findByText(/^حضور الجلسات المجدولة 50%/)).toBeTruthy();
     expect(ui.getByText("لا توجد نسبة حضور بعد")).toBeTruthy();
     await fireEvent.press(ui.getByRole("button", { name: "دفعة R1 من السلامة" }));
     expect(push).toHaveBeenCalledWith({ pathname: "/admin/runs", params: { courseId: "c1", name: "السلامة" } });

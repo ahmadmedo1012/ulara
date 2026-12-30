@@ -29,7 +29,7 @@ const Row = makeRow<RunReportRow>(({ item }) => {
       <T variant="sm">
         {a.ratePct === null
           ? "لا توجد نسبة حضور بعد"
-          : `الحضور ${latn(a.ratePct)}% · غياب ${latn(a.absent)} · تأخّر ${latn(a.late)} · بلا رصد ${latn(a.unmarked)}`}
+          : `حضور الجلسات المجدولة ${latn(a.ratePct)}% · غياب ${latn(a.absent)} · تأخّر ${latn(a.late)} · بلا رصد ${latn(a.unmarked)}`}
       </T>
     </LedgerRow>
   );
@@ -47,7 +47,7 @@ export default function RunReport() {
       <StackHeader title="الدفعات والحضور" kicker="كل الدورات" />
       <View style={{ paddingHorizontal: sp[16], paddingTop: sp[8] }}>
         <T variant="xs" color="faint">
-          النسبة على الجلسات المرصودة: التأخّر نصف حضور، وغير المرصود غياب، والغياب بعذر لا يُحتسب. شرط الشهادة أشدّ.
+          النسبة للجلسات المجدولة التي رُصد حضورها: التأخّر نصف حضور، وغير المرصود غياب، والغياب بعذر مستبعد منها، بخلاف نسبة الشهادة التي تحسبه غيابًا.
         </T>
       </View>
       <View style={{ flex: 1, paddingTop: sp[8] }}>
