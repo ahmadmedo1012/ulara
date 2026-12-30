@@ -355,6 +355,12 @@ export default function CourseDetailScreen() {
     enabled: !!offeringId,
   });
   const hasSessions = sessions.data ? sessions.data.length > 0 : sessions.isError || sessions.isPaused;
+  const rolls = useQuery({
+    queryKey: ["offerings", offeringId, "my-roll-calls", scope],
+    queryFn: () => learningApi.myRollCalls(offeringId),
+    enabled: !!offeringId && !!sessions.data?.length,
+  });
+  const marks = new Map(rolls.data?.map((r) => [r.courseSessionId, r.records[0]?.status ?? null]));
 
   const [picked, setTab] = useState<CourseTab | null>(null);
   const [now] = useState(() => Date.now());
@@ -546,16 +552,21 @@ export default function CourseDetailScreen() {
 
       {/* the tab body — DataList IS the scroller (flex: 1) */}
       <View style={{ flex: 1, paddingTop: sp[12] }}>
+        {tab === "sessions" && rolls.isError && !rolls.data ? (
+          <T variant="xs" color="danger" style={{ paddingHorizontal: sp[20], paddingBottom: sp[8] }}>
+            تعذّر تحميل حضورك. اسحب للأسفل للمحاولة من جديد.
+          </T>
+        ) : null}
         {tab === "sessions" ? (
           <DataList
             data={upcomingFirst(sessions.data ?? [], now)}
-            renderItem={({ item }) => <LearnerSessionRow session={item} now={now} />}
+            renderItem={({ item }) => <LearnerSessionRow session={item} now={now} mark={marks.get(item.id)} />}
             keyExtractor={(s) => s.id}
             isError={sessions.isError && !sessions.data}
             errorMessage={humanizeError(sessions.error)}
             onRetry={() => sessions.refetch()}
-            refetch={() => sessions.refetch()}
-            isRefetching={sessions.isRefetching}
+            refetch={() => Promise.all([sessions.refetch(), rolls.refetch()])}
+            isRefetching={sessions.isRefetching || rolls.isRefetching}
             emptySlot={<OfflineState />}
             contentPadding={{ horizontal: 20, bottom: 24 }}
           />

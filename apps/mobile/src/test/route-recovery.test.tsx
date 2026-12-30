@@ -7,7 +7,7 @@ import { ApiError } from "@/api/client";
 import { learningApi, type OfferingFull } from "@/api/learning";
 import { MOCK_ROUTER_PARAMS } from "./setup";
 
-jest.mock("@/api/learning", () => ({ learningApi: { offeringFull: jest.fn(), runSessions: jest.fn().mockResolvedValue([]) } }));
+jest.mock("@/api/learning", () => ({ learningApi: { offeringFull: jest.fn(), runSessions: jest.fn().mockResolvedValue([]), myRollCalls: jest.fn().mockResolvedValue([]) } }));
 jest.mock("@/api/social", () => ({ socialApi: { announcements: jest.fn().mockResolvedValue([]) } }));
 
 const offering: OfferingFull = {
@@ -102,8 +102,13 @@ it("shows a run's sessions to the learner, with a link only while joinable", asy
   jest.mocked(learningApi.runSessions).mockResolvedValueOnce([
     session("past", -3), session("off", 2, { cancelledAt: day(0) }), session("next", 1),
   ]);
+  jest.mocked(learningApi.myRollCalls).mockResolvedValueOnce([
+    { courseSessionId: "past", records: [{ status: "LATE" }] },
+  ]);
   const view = await mount();
   await view.findByText("موضوع next");
+  await view.findByText("حضورك: متأخر");
+  expect(view.queryByText("لم يُسجَّل حضورك")).toBeNull();
   expect(view.getByRole("tab", { name: "الجلسات" })).toBeTruthy();
   expect(view.getByText("أُلغيت")).toBeTruthy();
   expect(view.getAllByText(/^موضوع /).map((n) => n.props.children)).toEqual(["موضوع next", "موضوع off", "موضوع past"]);
@@ -123,4 +128,19 @@ it("says the sessions failed to load instead of hiding them", async () => {
   const view = await mount();
   await view.findByRole("tab", { name: "الجلسات" });
   expect(view.getByRole("button", { name: "إعادة المحاولة" })).toBeTruthy();
+});
+
+it("separates a roll taken without the learner from a failed attendance read", async () => {
+  getCourse.mockResolvedValue(offering);
+  jest.mocked(learningApi.runSessions).mockResolvedValue([session("past", -3)]);
+  jest.mocked(learningApi.myRollCalls)
+    .mockResolvedValueOnce([{ courseSessionId: "past", records: [] }])
+    .mockRejectedValueOnce(new ApiError("SERVER", "تعذّر", 500));
+  const first = await mount();
+  await first.findByText("لم يُسجَّل حضورك");
+  await first.unmount();
+  const second = await mount();
+  await second.findByText(/^تعذّر تحميل حضورك/);
+  expect(second.queryByText("لم يُسجَّل حضورك")).toBeNull();
+  jest.mocked(learningApi.runSessions).mockResolvedValue([]);
 });

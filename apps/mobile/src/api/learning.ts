@@ -1,5 +1,5 @@
 /** Learning: enrollments, offerings, lectures, checkpoints, transcripts. */
-import type { RunSession } from "./teacher";
+import type { RollStatus, RunSession } from "./teacher";
 import { get, getPaged, post, patch, del } from "./client";
 import type { EnrollmentRow, Lecture, LectureChapter, Material, Assignment, WatchEvent, CheckpointAnswerFeedback } from "./types";
 
@@ -36,6 +36,9 @@ export const learningApi = {
   offeringFull: (id: string) => get<OfferingFull>(`/offerings/${id}/full`),
   /** A run's dated sessions; the server allows an actively enrolled learner. */
   runSessions: (id: string) => get<RunSession[]>(`/offerings/${id}/sessions`),
+  /** Roll calls of the run; for a learner the server returns only their own mark. */
+  myRollCalls: (id: string) =>
+    get<{ courseSessionId: string | null; records: { status: RollStatus }[] }[]>(`/offerings/${id}/attendance`),
   courses: (q?: { page?: number; limit?: number; q?: string; institutionSlug?: string; departmentId?: string }) =>
     getPaged<CourseCatalogRow>("/courses", q),
   lectures: (offeringId: string) => get<Lecture[]>(`/offerings/${offeringId}/lectures`),

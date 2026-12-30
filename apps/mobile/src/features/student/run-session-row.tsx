@@ -3,7 +3,7 @@
  * meeting link while the session can still be joined.
  */
 import { Linking, View } from "react-native";
-import type { RunSession } from "@/api/teacher";
+import type { RollStatus, RunSession } from "@/api/teacher";
 import { Button } from "@/components/ui/pressables";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { T } from "@/components/ui/text";
@@ -17,7 +17,10 @@ export function upcomingFirst(sessions: RunSession[], now: number): RunSession[]
     Number(past(a)) - Number(past(b)) || (past(a) ? -1 : 1) * a.startsAt.localeCompare(b.startsAt));
 }
 
-export function LearnerSessionRow({ session: s, now }: { session: RunSession; now: number }) {
+const MARK: Record<RollStatus, string> = { PRESENT: "حاضر", LATE: "متأخر", ABSENT: "غائب", EXCUSED: "بعذر" };
+
+/** `mark`: the learner's status, null when the roll was taken without them, absent when no roll yet. */
+export function LearnerSessionRow({ session: s, now, mark }: { session: RunSession; now: number; mark?: RollStatus | null }) {
   const when = `${weekdayOf(s.startsAt)} ${shortDate(s.startsAt)}`;
   const link = !s.cancelledAt && Date.parse(s.endsAt) >= now && s.link && /^https?:\/\//.test(s.link) ? s.link : null;
   return (
@@ -33,6 +36,9 @@ export function LearnerSessionRow({ session: s, now }: { session: RunSession; no
           .filter(Boolean)
           .join(" · ")}
       </T>
+      {mark === undefined || s.cancelledAt ? null : (
+        <T variant="sm" weight="medium">{mark ? `حضورك: ${MARK[mark]}` : "لم يُسجَّل حضورك"}</T>
+      )}
       {link ? (
         <Button
           label="رابط اللقاء"
