@@ -10,6 +10,8 @@ import Medal from "lucide-react-native/icons/medal";
 import Sparkles from "lucide-react-native/icons/sparkles";
 import Star from "lucide-react-native/icons/star";
 import { trainingApi } from "@/api/training";
+import { certificatesApi } from "@/api/certificates";
+import { AttendanceCertificates } from "@/features/certificates/attendance-certificates";
 import type { TrainingBadge } from "@/api/training";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
@@ -67,6 +69,12 @@ export default function Achievements() {
     queryFn: () => trainingApi.certificates(),
     enabled: tab === "certs",
   });
+  const attendance = useQuery({
+    queryKey: ["me", "attendance-certificates"],
+    queryFn: () => certificatesApi.mine(),
+    enabled: tab === "certs",
+  });
+  const hasAttendance = (attendance.data?.length ?? 0) > 0;
   const board = useQuery({
     queryKey: ["training", "leaderboard", scope],
     queryFn: () => trainingApi.leaderboard(),
@@ -119,6 +127,8 @@ export default function Achievements() {
         )
       ) : null}
 
+      {tab === "certs" ? <AttendanceCertificates query={attendance} /> : null}
+
       {tab === "certs" ? (
         certs.isLoading ? (
           <SkeletonList rows={4} rowHeight={84} />
@@ -129,12 +139,14 @@ export default function Achievements() {
             <ErrorState message={humanizeError(certs.error)} onRetry={() => certs.refetch()} />
           )
         ) : (certs.data ?? []).length === 0 ? (
+          hasAttendance ? null : (
           <EmptyState
             title="لم تحصل على شهادات بعد"
             message="أكمل أول مسار تدريبي للحصول على شهادتك الأولى."
             actionLabel="تصفّح المسارات"
             onAction={() => router.push("/training" as never)}
           />
+          )
         ) : (
           <View style={{ gap: sp[10] }}>
             {(certs.data ?? []).map((c) => (
