@@ -612,6 +612,18 @@ async function openableCitations<T extends { citations: Prisma.JsonValue }>(
   );
 }
 
+/** A stored reply may repeat course text from the lectures it cited, so it goes
+ * back to the model only while the reader can still open every one of them. */
+async function stillReadable<T extends { citations: Prisma.JsonValue }>(
+  rows: T[],
+  user: { id: string; role: Role },
+  institutionId: string,
+): Promise<T[]> {
+  const cards = (r: { citations: Prisma.JsonValue }): number => (Array.isArray(r.citations) ? r.citations.length : 0);
+  const open = await openableCitations(rows, user, institutionId);
+  return rows.filter((r, i) => cards(open[i]!) === cards(r));
+}
+
 /** Where one turn's wait went, in ms from the request. Numbers only: no
  * message, context or reply text ever goes to this log line. */
 interface TurnTiming {
@@ -954,7 +966,7 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
     const repeated = conv && regenerate ? await repeatedExchange(conv.id, message) : [];
     const loadPrompt = async (): Promise<void> => {
       if (aiProvider) {
-        const [rows, ctx] = await Promise.all([
+        const [stored, ctx] = await Promise.all([
           conv
             ? prisma.aiMessage.findMany({
                 where: { conversationId: conv.id, id: { notIn: repeated } },
@@ -965,6 +977,7 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
           loadChatContext(userId, req.user!.role, chatInstitutionId),
         ]);
         context = ctx;
+        const rows = await stillReadable(stored, req.user!, chatInstitutionId);
         history = clipHistoryContent(
           windowHistory(rows, AI_HISTORY_TURNS)
             .map((row): AiChatMessage =>

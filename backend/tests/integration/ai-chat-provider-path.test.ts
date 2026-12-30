@@ -578,3 +578,44 @@ describe('POST /api/v1/ai/chat — asking again and reopening', () => {
     expect(await titles()).toEqual(['course']);
   });
 });
+
+describe('POST /api/v1/ai/chat — history after lecture access ends', () => {
+  it('stops resending a reply that cited a lecture the student left, and keeps it on screen', async () => {
+    const student = await helpers.seedUser({ role: Role.STUDENT });
+    const teacher = await helpers.seedUser({ role: Role.TEACHER });
+    const inst = await helpers.seedInstitution();
+    await helpers.seedMembership(student.id, inst.id, Role.STUDENT);
+    const course = await prisma.course.create({ data: { code: `H-${helpers.uniqueSuffix()}`, name: 'c', institutionId: inst.id } });
+    const offering = await prisma.courseOffering.create({ data: { courseId: course.id, teacherId: teacher.id, term: 't' } });
+    const enrollment = await prisma.enrollment.create({ data: { offeringId: offering.id, studentId: student.id } });
+    const lecture = await prisma.lecture.create({ data: { offeringId: offering.id, title: 'l', videoUrl: 'https://example.invalid/v.mp4' } });
+    const conv = await prisma.aiConversation.create({ data: { userId: student.id, institutionId: inst.id } });
+    const past = (ms: number) => new Date(Date.now() - ms);
+    await prisma.aiMessage.createMany({
+      data: [
+        { conversationId: conv.id, role: 'USER', content: 'q1', createdAt: past(4000) },
+        {
+          conversationId: conv.id, role: 'ASSISTANT', content: 'from the lecture', createdAt: past(3000),
+          citations: [{ index: 1, title: 'l', locator: '0:01', url: `/student/lectures/${lecture.id}?t=1`, snippet: 's' }],
+        },
+        { conversationId: conv.id, role: 'ASSISTANT', content: 'no sources', createdAt: past(2000) },
+      ],
+    });
+    const headers = { ...helpers.bearer(student.id, Role.STUDENT, inst.id), 'content-type': 'application/json' };
+    const sentOnNextAsk = async (message: string) => {
+      wireCalls.length = 0;
+      await fetch(`${baseUrl}/api/v1/ai/chat`, { method: 'POST', headers, body: JSON.stringify({ message, conversationId: conv.id }) });
+      return (wireCalls[0]!.body as { messages: Array<{ content: string }> }).messages.map((m) => m.content);
+    };
+
+    expect(await sentOnNextAsk('q2')).toContain('from the lecture');
+    await prisma.enrollment.update({ where: { id: enrollment.id }, data: { status: 'dropped' } });
+    const sent = await sentOnNextAsk('q3');
+    expect(sent).not.toContain('from the lecture');
+    expect(sent).toEqual(expect.arrayContaining(['q1', 'no sources', 'q2', 'q3']));
+
+    const res = await fetch(`${baseUrl}/api/v1/ai/conversations/${conv.id}/messages`, { headers });
+    const { data } = (await res.json()) as { data: Array<{ content: string }> };
+    expect(data.map((m) => m.content)).toContain('from the lecture');
+  });
+});
