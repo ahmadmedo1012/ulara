@@ -7,7 +7,7 @@ import { ApiError } from "@/api/client";
 import { learningApi, type OfferingFull } from "@/api/learning";
 import { MOCK_ROUTER_PARAMS } from "./setup";
 
-jest.mock("@/api/learning", () => ({ learningApi: { offeringFull: jest.fn() } }));
+jest.mock("@/api/learning", () => ({ learningApi: { offeringFull: jest.fn(), runSessions: jest.fn().mockResolvedValue([]) } }));
 jest.mock("@/api/social", () => ({ socialApi: { announcements: jest.fn().mockResolvedValue([]) } }));
 
 const offering: OfferingFull = {
@@ -89,4 +89,38 @@ it("shows an error with retry for a transient failure, then restores detail", as
   await fireEvent.press(retry);
   await waitFor(() => expect(view.getAllByText("مقرّر تجريبي")).toHaveLength(2));
   expect(getCourse).toHaveBeenCalledTimes(2);
+});
+
+const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString();
+const session = (id: string, offset: number, extra: object = {}) => ({
+  id, startsAt: day(offset), endsAt: day(offset + 0.05), room: "قاعة 2", link: `https://meet.example/${id}`,
+  topic: `موضوع ${id}`, cancelledAt: null, facility: null, trainer: { id: "t", firstName: "سالم", lastName: "علي" }, ...extra,
+});
+
+it("shows a run's sessions to the learner, with a link only while joinable", async () => {
+  getCourse.mockResolvedValue(offering);
+  jest.mocked(learningApi.runSessions).mockResolvedValueOnce([
+    session("past", -3), session("off", 2, { cancelledAt: day(0) }), session("next", 1),
+  ]);
+  const view = await mount();
+  await view.findByText("موضوع next");
+  expect(view.getByRole("tab", { name: "الجلسات" })).toBeTruthy();
+  expect(view.getByText("أُلغيت")).toBeTruthy();
+  expect(view.getAllByText(/^موضوع /).map((n) => n.props.children)).toEqual(["موضوع next", "موضوع off", "موضوع past"]);
+  expect(view.getAllByRole("button", { name: /^رابط لقاء/ })).toHaveLength(1);
+});
+
+it("adds no sessions tab to a course that schedules none", async () => {
+  getCourse.mockResolvedValue(offering);
+  const view = await mount();
+  await view.findByText("لا توجد محاضرات");
+  expect(view.queryByRole("tab", { name: "الجلسات" })).toBeNull();
+});
+
+it("says the sessions failed to load instead of hiding them", async () => {
+  getCourse.mockResolvedValue(offering);
+  jest.mocked(learningApi.runSessions).mockRejectedValueOnce(new ApiError("SERVER", "تعذّر", 500));
+  const view = await mount();
+  await view.findByRole("tab", { name: "الجلسات" });
+  expect(view.getByRole("button", { name: "إعادة المحاولة" })).toBeTruthy();
 });
