@@ -1,11 +1,13 @@
 /** A training provider's dashboard and reports speak of runs and trainees, not a university. */
-import { render } from "@testing-library/react-native";
+import { fireEvent, render } from "@testing-library/react-native";
+import { router } from "expo-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { adminApi } from "@/api/admin";
 import { institutionalApi } from "@/api/institutional";
 import Dashboard from "../../app/admin/(tabs)/dashboard";
 import Reports from "../../app/admin/(tabs)/reports";
+import RunReport from "../../app/admin/run-report";
 
 jest.mock("@/hooks/useInstitutionScope", () => ({
   ...jest.requireActual("@/hooks/useInstitutionScope"),
@@ -52,6 +54,28 @@ it("provider reports leave out the research trend", async () => {
   try {
     expect(await ui.findByText("أكثر الدورات تسجيلاً")).toBeTruthy();
     expect(ui.queryByText("حركة البحوث العلمية")).toBeNull();
+  } finally {
+    await close();
+  }
+});
+
+it("run report: shows each run's attendance and opens its course", async () => {
+  jest.spyOn(adminApi, "runReport").mockResolvedValue({
+    data: [
+      { id: "o1", term: "R1", capacity: 20, startsAt: null, endsAt: null, runStatus: "OPEN", course: { id: "c1", code: "C1", name: "السلامة" }, teacher: null,
+        enrolled: 3, sessions: 3, rollsTaken: 2, attendance: { present: 2, late: 1, absent: 1, excused: 1, unmarked: 1, ratePct: 50 } },
+      { id: "o2", term: "R2", capacity: 10, startsAt: null, endsAt: null, runStatus: null, course: { id: "c2", code: "C2", name: "الحاسوب" }, teacher: null,
+        enrolled: 0, sessions: 0, rollsTaken: 0, attendance: { present: 0, late: 0, absent: 0, excused: 0, unmarked: 0, ratePct: null } },
+    ],
+    meta: { page: 1, limit: 20, total: 2, totalPages: 1 },
+  } as never);
+  const push = jest.spyOn(router, "push").mockImplementation(() => {});
+  const { ui, close } = await mount("PRIVATE_TRAINING_PROVIDER", <RunReport />);
+  try {
+    expect(await ui.findByText(/^الحضور 50%/)).toBeTruthy();
+    expect(ui.getByText("لا توجد نسبة حضور بعد")).toBeTruthy();
+    await fireEvent.press(ui.getByRole("button", { name: "دفعة R1 من السلامة" }));
+    expect(push).toHaveBeenCalledWith({ pathname: "/admin/runs", params: { courseId: "c1", name: "السلامة" } });
   } finally {
     await close();
   }

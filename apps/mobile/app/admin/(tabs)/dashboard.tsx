@@ -7,6 +7,7 @@ import FileText from "lucide-react-native/icons/file-text";
 import Inbox from "lucide-react-native/icons/inbox";
 import Landmark from "lucide-react-native/icons/landmark";
 import FileCheck from "lucide-react-native/icons/file-check";
+import ClipboardList from "lucide-react-native/icons/clipboard-list";
 import ShieldCheck from "lucide-react-native/icons/shield-check";
 import { LargeTitleScreen } from "@/components/shell/LargeTitleScreen";
 import { SectionBar } from "@/components/ui";
@@ -183,6 +184,7 @@ export default function AdminDashboard() {
                 ...(provider
                   ? ([
                       [BookOpen, "الدورات والدفعات", "الدورات ودفعاتها وجلساتها وشهاداتها", "/admin/courses"],
+                      [ClipboardList, "الدفعات والحضور", "كل الدفعات ونسب حضورها", "/admin/run-report"],
                       [FileCheck, "التراخيص", "تراخيص الجهة وتحقّق ULARA منها", "/institution/licenses"],
                     ] as const)
                   : ([[BookOpen, "إدارة المقرّرات", "المقرّرات والشُّعب مع البحث والإضافة", "/admin/courses"]] as const)),

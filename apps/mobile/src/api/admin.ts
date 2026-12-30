@@ -100,6 +100,7 @@ export const adminApi = {
   reports: () => get<unknown>("/admin/reports"),
   /** A course's runs, for the staff who manage them. */
   courseRuns: (courseId: string) => get<CourseRun[]>("/offerings/runs", { courseId }),
+  runReport: (page: number) => getPaged<RunReportRow>("/offerings/runs/report", { page, limit: 20 }),
   addTrainee: (offeringId: string, person: NewPerson) =>
     post<{ userId: string; created: boolean }>(`/offerings/${offeringId}/trainees`, person),
   addTrainer: (person: NewPerson & { specialty: string }) => post<{ userId: string }>("/offerings/trainers", person),
@@ -153,3 +154,19 @@ export const adminApi = {
     post<unknown>("/invites", payload),
   deleteInvite: (id: string) => del<void>(`/invites/${id}`),
 };
+
+/** One row of GET /offerings/runs/report (training providers only). */
+export interface RunReportRow {
+  id: string;
+  term: string;
+  capacity: number;
+  startsAt: string | null;
+  endsAt: string | null;
+  runStatus: CourseRun["runStatus"];
+  course: { id: string; code: string; name: string };
+  teacher: string | null;
+  enrolled: number;
+  sessions: number;
+  rollsTaken: number;
+  attendance: { present: number; late: number; absent: number; excused: number; unmarked: number; ratePct: number | null };
+}
