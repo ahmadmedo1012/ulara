@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/pressables";
 import { Field, Segmented } from "@/components/ui/fields";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
+import { useSheetMark } from "@/hooks/useSheetMark";
 import {
   ATTEMPT_STATUS_MAP,
   EXAM_KIND_LABEL,
@@ -249,6 +250,7 @@ export default function ExamTemplateDetail() {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [gradeError, setGradeError] = useState<string | null>(null);
 
+  const attemptSheet = useSheetMark(grading !== null, [grading?.id, verdicts, notes]);
   const gradeAttempt = useMutation({
     mutationFn: async () => {
       const pending = grading?.pendingAnswers ?? [];
@@ -261,9 +263,11 @@ export default function ExamTemplateDetail() {
         feedback: (notes[a.answerId] ?? "").trim() || undefined,
       })));
     },
-    onSuccess: () => {
+    onMutate: () => attemptSheet(),
+    onSuccess: (_data, _vars, mine) => {
       qc.invalidateQueries({ queryKey: ["exams", "template", id, "attempts"] });
       toast.success("اعتُمدت الدرجة النهائية للمحاولة.", "تمّ التصحيح");
+      if (!mine?.()) return; // a later sheet is not this reply's to clear
       setGrading(null);
       setVerdicts({});
       setNotes({});
