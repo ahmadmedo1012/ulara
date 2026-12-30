@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/pressables";
 import { Field } from "@/components/ui/fields";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
+import { useSheetMark } from "@/hooks/useSheetMark";
 import { PAPER_STATUS_MAP, StatusBadge } from "@/features/teacher/components";
 
 const NO_PAPERS: Awaited<ReturnType<typeof researchApi.queue>> = [];
@@ -74,6 +75,7 @@ export default function ResearchReview() {
     [papers],
   );
 
+  const gradeSheet = useSheetMark(selected !== null, [selected?.id, score, feedback]);
   const grade = useMutation({
     mutationFn: async () => {
       if (!selected) return null;
@@ -83,9 +85,11 @@ export default function ResearchReview() {
       }
       return researchApi.grade(selected.id, { grade: n, feedback: feedback.trim() || undefined });
     },
-    onSuccess: () => {
+    onMutate: () => gradeSheet(),
+    onSuccess: (_data, _vars, mine) => {
       qc.invalidateQueries({ queryKey: ["research", "queue"] });
       toast.success("صار البحث مُقيَّماً؛ يمكنك نشره في المكتبة من قسم «جاهزة للنشر».", "تمّ حفظ التقييم");
+      if (!mine?.()) return; // a later sheet is not this reply's to clear
       setSelected(null);
       setScore("");
       setFeedback("");
@@ -96,9 +100,9 @@ export default function ResearchReview() {
 
   const publish = useMutation({
     mutationFn: (id: string) => researchApi.publish(id),
-    onSuccess: () => {
+    onSuccess: (_data, id) => {
       qc.invalidateQueries({ queryKey: ["research", "queue"] });
-      setSelected(null);
+      setSelected((shown) => (shown?.id === id ? null : shown));
       setConfirmPublish(false);
       toast.success("أصبح البحث متاحاً للطلاب في مكتبة الجامعة.", "تمّ نشر البحث");
     },
