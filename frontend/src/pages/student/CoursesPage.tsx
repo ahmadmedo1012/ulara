@@ -264,7 +264,7 @@ export default function StudentCoursesPage() {
         )}
         {!isError && !data?.length && !isPending && (
           <div className="sg-pad-in">
-            <EmptyState illustration="empty-courses" icon={BookOpen} title="لم تسجّل في أي مقرّر بعد" description="تواصل مع المسجل العام لإكمال تسجيل مقرّرات الفصل. ستظهر هنا فور اعتمادها." />
+            <EmptyState illustration="empty-courses" icon={BookOpen} title="لم تسجّل في أي مقرّر بعد" description="تواصل مع مؤسستك لإكمال تسجيلك في المقرّرات. ستظهر هنا فور اعتمادها." />
           </div>
         )}
         {!isError && ((data?.length ?? 0) > 0 || isPending) && (

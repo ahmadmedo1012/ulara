@@ -200,7 +200,7 @@ export default function CatalogPage() {
           .r305c-note anatomy lives in the family sheet, tokens only). */}
       <div role="note" className="r305c-note">
         <span><Icon icon={Info} size={16} /></span>
-        <span>التسجيل في المقرّرات يتم عبر مكتب المسجل العام — تواصل مع مؤسستك.</span>
+        <span>التسجيل في المقرّرات يتم عبر مؤسستك. تواصل معها لمعرفة طريقة التسجيل.</span>
       </div>
 
       {/* R359 (final sweep) — the catalogue sheet: the framed region
@@ -265,7 +265,7 @@ export default function CatalogPage() {
             label={searching ? 'لا توجد مقرّرات تطابق البحث' : 'لا توجد مقرّرات بعد'}
             note={searching
               ? `لم نجد مقرّراً يطابق «${debouncedQ}». جرّب كلمات أخرى.`
-              : 'لم تُضف مقرّرات إلى دليل مؤسستك حتى الآن. ستظهر هنا فور إضافتها من المسجل العام.'}
+              : 'لم تُضف مقرّرات إلى دليل مؤسستك حتى الآن. ستظهر هنا فور إضافة مؤسستك لها.'}
           />
         ) : (
           <>
