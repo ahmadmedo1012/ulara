@@ -74,6 +74,11 @@ export const queryClient = new QueryClient({
     },
     mutations: {
       retry: 0,
+      // Never hold a write for later. A paused mutation runs on reconnect with
+      // whatever the screen holds by then, possibly against another record.
+      // Offline, it fails now and the user retries. Exam answers have their own
+      // durable queue (lib/resilience/queue).
+      networkMode: "always",
     },
   },
 });
