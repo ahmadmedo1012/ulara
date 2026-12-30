@@ -12,6 +12,13 @@
  * that START during the wait are awaited too. Ambient-band loops
  * (iterations: Infinity — the LIFE doctrine's 9–26s decorations) and
  * aria-hidden/icon seats are excluded: they never carry scored text.
+ * «Nothing is animating» is also true before the page has rendered, and for
+ * the frames between a section mounting and its observer starting the
+ * reveal. Both count as unsettled: no heading yet, or a text-carrying
+ * [data-reveal] seat on screen that has not been revealed. Without that the
+ * wait returned early and axe scored the reveal mid-fade (owner/feedback,
+ * dark 360/320: muted ink at 56% read 3.65:1).
+ *
  * A timeout resolve keeps the audit honest (axe still runs; a real miss
  * still fails) — the wait only removes the mid-flight race.
  */
@@ -40,21 +47,30 @@ export async function settleAnimations(page: Page, timeoutMs = 12000): Promise<v
         return hasScoredText(target);
       });
 
+    const unrendered = (): boolean =>
+      !document.querySelector('h1') ||
+      [...document.querySelectorAll('[data-reveal][data-revealed="false"]')].some((el) => {
+        const box = el.getBoundingClientRect();
+        return box.width > 0 && box.top < window.innerHeight * 0.9 && box.bottom > 0 && hasScoredText(el);
+      });
+
     const t0 = performance.now();
     for (;;) {
       const list = pending();
-      if (list.length === 0) {
+      if (list.length === 0 && !(unrendered() && performance.now() - t0 <= limit)) {
         // double-rAF stable gate: an animation whose trigger (reveal IO,
         // font-swap class flip) fires one tick later must not escape the
         // settle — return only after two frames still report zero pending.
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-        if (pending().length === 0) return;
+        if (pending().length === 0 && (!unrendered() || performance.now() - t0 > limit)) return;
+        if (performance.now() - t0 > limit) return;
         continue;
       }
       if (performance.now() - t0 > limit) return; // honest timeout — axe judges what it sees
       await Promise.race([
-        Promise.all(list.map((a) => a.finished.catch(() => undefined))),
-        new Promise((r) => setTimeout(r, 150)),
+        // With nothing to await yet, this arm would resolve at once and spin.
+        list.length ? Promise.all(list.map((a) => a.finished.catch(() => undefined))) : new Promise(() => undefined),
+        new Promise((r) => setTimeout(r, list.length ? 150 : 50)),
       ]);
     }
   }, timeoutMs);
