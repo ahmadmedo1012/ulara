@@ -26,7 +26,7 @@ env:
 
 jobs:
   pixel-baseline:
-    name: Pixel baselines (12 pages x 390/1280 x light/dark)
+    name: Pixel baselines (12 pages x 390/768/1024 x light/dark)
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:

@@ -1,6 +1,6 @@
 # pixel-check.yml — the pixel gate (r380). Path-filtered: runs only when a
 # change can alter rendering (frontend source, styles, public assets,
-# fonts, the pixel suite itself). 12 pages x 390/1280 x light/dark are
+# fonts, the pixel suite itself). 12 pages x 390/768/1024 x light/dark are
 # compared with the committed baselines in frontend/tests/pixel/__baselines__,
 # which were generated on THIS runner image by pixel-baseline.yml
 # (run 46452404946: generate + 2 clean determinism passes).
