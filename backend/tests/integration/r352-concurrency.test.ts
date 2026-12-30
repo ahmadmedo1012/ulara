@@ -15,9 +15,9 @@
  *          one 201, one 409 (advisory-lock-serialized in-transaction
  *          re-check).
  */
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import type { AddressInfo } from 'node:net';
-import { Role } from '@prisma/client';
+import { PrismaClient, Role } from '@prisma/client';
 import { createApp } from '../../src/app.js';
 import { bearer, classifyInstitution, db, seedInstitution, seedMembership, seedUser, truncateAll, uniqueSuffix } from './helpers.js';
 import { ensureR352Catalogs } from '../../prisma/seed-r352-catalogs.js';
@@ -136,6 +136,10 @@ describe('r352 concurrency belts (§6)', () => {
     const id = reservation.body.data.id as string;
 
     const attempts: Array<Promise<Awaited<ReturnType<typeof api>>>> = [];
+    // The lock holder and both blocked requests take three pool connections,
+    // which is the whole default pool on a one-core machine. Watch from outside.
+    const observer = new PrismaClient();
+    onTestFinished(() => observer.$disconnect());
     await db().$transaction(async (tx) => {
       // Hold the row until both HTTP requests have passed their state check
       // and reached a blocked UPDATE. This proves they used the same pre-state
@@ -148,7 +152,7 @@ describe('r352 concurrency belts (§6)', () => {
       const deadline = Date.now() + 8_000;
       let waiting = 0;
       while (waiting < 2 && Date.now() < deadline) {
-        const rows = await db().$queryRaw<Array<{ waiting: number }>>`
+        const rows = await observer.$queryRaw<Array<{ waiting: number }>>`
           SELECT COUNT(*)::int AS waiting FROM pg_stat_activity
           WHERE datname = current_database() AND wait_event_type = 'Lock'
             AND query LIKE '%UPDATE%FacilityReservation%'
