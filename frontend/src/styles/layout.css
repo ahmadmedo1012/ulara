@@ -811,6 +811,11 @@
     .topbar-actions .btn.primary.sm { min-inline-size: 44px; min-block-size: 44px; }
     .topbar-notif { min-inline-size: 44px; min-block-size: 44px; }
   }
+  /* P20 5.3: at 320 the two-word page name was 1px short and ellipsised.
+     Targets stay 44px; only the space between them shrinks. */
+  @media (max-width: 360px) {
+    .topbar .topbar-actions { column-gap: var(--sp-1); }
+  }
   @media (max-width: 420px) {
     /* 4-A10 P2: at ≤420px the actions cluster starves the title —
      drop the «اسأل AI» quick-action (freed ~47px; the destination

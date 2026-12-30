@@ -67,6 +67,13 @@
 
 .p369 .auth-terminal .auth-cells { row-gap: var(--sp-2); }
 .p369 .auth-terminal .auth-cell-control { row-gap: var(--sp-1); }
+/* P20 5.3: on short narrow phones (320/360x640) the submit button sat below
+   the fold. Tighten the frame only; fields, targets and error rows keep size. */
+@media (max-width: 380px) and (max-height: 700px) {
+  .p369 .auth-terminal .auth-center { padding-block-start: var(--sp-3); }
+  .p369 .auth-terminal .auth-card { padding-block: var(--sp-4); row-gap: var(--sp-3); }
+  .p369 .auth-terminal .auth-cells > .auth-cell { padding-block: var(--sp-1); }
+}
 @media (prefers-reduced-motion: no-preference) {
   .p369 .auth-terminal .auth-card:not(:focus-within) { animation: terminal-auth-arrival var(--motion-duration-terminal-media) var(--motion-ease-terminal-enter); }
   .p369 .auth-terminal .auth-form-header::before { animation: terminal-auth-rule var(--motion-duration-terminal-panel) var(--motion-ease-terminal-enter); }
