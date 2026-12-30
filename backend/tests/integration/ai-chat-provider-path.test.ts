@@ -67,6 +67,11 @@ beforeAll(async () => {
     });
     req.on('end', () => {
       wireCalls.push({ body: JSON.parse(raw) });
+      if ((JSON.parse(raw) as { stream?: boolean }).stream) {
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        res.end(`data: ${JSON.stringify({ model: 'stub/echoed-free-model:free', choices: [{ delta: { content: 'جواب متدفّق' } }] })}\n\ndata: [DONE]\n\n`);
+        return;
+      }
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(
         JSON.stringify({
@@ -468,5 +473,108 @@ describe('POST /api/v1/ai/chat — the REAL-PROVIDER path against a real databas
       // Restore the live stub URL for any later file in the suite.
       process.env.AI_BASE_URL = `http://127.0.0.1:${providerPort}/v1`;
     }
+  });
+});
+
+describe('POST /api/v1/ai/chat — asking again and reopening', () => {
+  it('stores the question once, keeps both answers, and returns model, citations and the rating on reload', async () => {
+    const student = await helpers.seedUser({ role: Role.STUDENT });
+    const inst = await helpers.seedInstitution();
+    await helpers.seedMembership(student.id, inst.id, Role.STUDENT);
+    await prisma.aiKnowledgeChunk.create({
+      data: { institutionId: inst.id, sourceType: 'course', sourceId: 'c1', title: 'أنظمة التشغيل', content: 'الذاكرة الافتراضية وإدارة الصفحات' },
+    });
+    const headers = { ...helpers.bearer(student.id, Role.STUDENT, inst.id), 'content-type': 'application/json' };
+    const ask = async (body: Record<string, unknown>, query = '') => {
+      const res = await fetch(`${baseUrl}/api/v1/ai/chat${query}`, { method: 'POST', headers, body: JSON.stringify(body) });
+      expect(res.status).toBe(200);
+      return res;
+    };
+
+    const message = 'اشرح الذاكرة الافتراضية';
+    const first = (await (await ask({ message })).json()) as { data: { conversationId: string; messageId: string } };
+    const conversationId = first.data.conversationId;
+    await fetch(`${baseUrl}/api/v1/ai/feedback`, { method: 'POST', headers, body: JSON.stringify({ messageId: first.data.messageId, rating: -1 }) });
+
+    wireCalls.length = 0;
+    await ask({ message, conversationId, regenerate: true });
+    // The provider sees the question once, not the exchange being replaced.
+    const sent = (wireCalls[0]!.body as { messages: Array<{ role: string; content: string }> }).messages;
+    expect(sent.map((m) => m.role)).toEqual(['system', 'user']);
+
+    const res = await fetch(`${baseUrl}/api/v1/ai/conversations/${conversationId}/messages`, { headers });
+    const { data } = (await res.json()) as { data: Array<{ role: string; model: string | null; rating: number | null; citations: Array<{ title: string }> | null }> };
+    expect(data.map((m) => m.role)).toEqual(['USER', 'ASSISTANT', 'ASSISTANT']);
+    expect(data.map((m) => m.rating)).toEqual([null, -1, null]);
+    expect(data[1]!.model).toBe('stub/echoed-free-model:free');
+    expect(data[1]!.citations?.map((c) => c.title)).toEqual(['أنظمة التشغيل']);
+
+    // A different question with the flag set is an ordinary turn.
+    await ask({ message: 'سؤال آخر', conversationId, regenerate: true });
+    expect(await prisma.aiMessage.count({ where: { conversationId, role: 'USER' } })).toBe(2);
+  });
+
+  it('keeps the same single question over the stream', async () => {
+    const student = await helpers.seedUser({ role: Role.STUDENT });
+    const inst = await helpers.seedInstitution();
+    await helpers.seedMembership(student.id, inst.id, Role.STUDENT);
+    const conv = await prisma.aiConversation.create({ data: { userId: student.id, institutionId: inst.id } });
+    await prisma.aiMessage.create({ data: { conversationId: conv.id, role: 'USER', content: 'سؤال', createdAt: new Date(Date.now() - 2000) } });
+    await prisma.aiMessage.create({ data: { conversationId: conv.id, role: 'ASSISTANT', content: 'جواب', createdAt: new Date(Date.now() - 1000) } });
+
+    const res = await fetch(`${baseUrl}/api/v1/ai/chat?stream=1`, {
+      method: 'POST',
+      headers: { ...helpers.bearer(student.id, Role.STUDENT, inst.id), 'content-type': 'application/json' },
+      body: JSON.stringify({ message: 'سؤال', conversationId: conv.id, regenerate: true }),
+    });
+    expect(await res.text()).toContain('event: done');
+    const rows = await prisma.aiMessage.findMany({ where: { conversationId: conv.id }, orderBy: { createdAt: 'asc' } });
+    expect(rows.map((r) => r.role)).toEqual(['USER', 'ASSISTANT', 'ASSISTANT']);
+    expect(rows[2]!.model).toBe('stub/echoed-free-model:free');
+  });
+
+  it('still stores the question once on the third ask', async () => {
+    const student = await helpers.seedUser({ role: Role.STUDENT });
+    const inst = await helpers.seedInstitution();
+    await helpers.seedMembership(student.id, inst.id, Role.STUDENT);
+    const headers = { ...helpers.bearer(student.id, Role.STUDENT, inst.id), 'content-type': 'application/json' };
+    const ask = async (body: Record<string, unknown>) =>
+      (await (await fetch(`${baseUrl}/api/v1/ai/chat`, { method: 'POST', headers, body: JSON.stringify(body) })).json()) as { data: { conversationId: string } };
+    const { conversationId } = (await ask({ message: 'سؤال' })).data;
+    await ask({ message: 'سؤال', conversationId, regenerate: true });
+    wireCalls.length = 0;
+    await ask({ message: 'سؤال', conversationId, regenerate: true });
+    expect((wireCalls[0]!.body as { messages: Array<{ role: string }> }).messages.map((m) => m.role)).toEqual(['system', 'user']);
+    const rows = await prisma.aiMessage.findMany({ where: { conversationId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+    expect(rows.map((r) => r.role)).toEqual(['USER', 'ASSISTANT', 'ASSISTANT', 'ASSISTANT']);
+  });
+
+  it('drops a stored lecture card once the reader can no longer open the lecture', async () => {
+    const student = await helpers.seedUser({ role: Role.STUDENT });
+    const teacher = await helpers.seedUser({ role: Role.TEACHER });
+    const inst = await helpers.seedInstitution();
+    await helpers.seedMembership(student.id, inst.id, Role.STUDENT);
+    const course = await prisma.course.create({ data: { code: `H-${helpers.uniqueSuffix()}`, name: 'c', institutionId: inst.id } });
+    const offering = await prisma.courseOffering.create({ data: { courseId: course.id, teacherId: teacher.id, term: 't' } });
+    const enrollment = await prisma.enrollment.create({ data: { offeringId: offering.id, studentId: student.id } });
+    const lecture = await prisma.lecture.create({ data: { offeringId: offering.id, title: 'l', videoUrl: 'https://example.invalid/v.mp4' } });
+    const conv = await prisma.aiConversation.create({ data: { userId: student.id, institutionId: inst.id } });
+    await prisma.aiMessage.create({
+      data: {
+        conversationId: conv.id, role: 'ASSISTANT', content: 'a',
+        citations: [
+          { index: 1, title: 'lecture', locator: '0:01', url: `/student/lectures/${lecture.id}?t=1`, snippet: 's' },
+          { index: 2, title: 'course', locator: null, url: null, snippet: 's' },
+        ],
+      },
+    });
+    const titles = async () => {
+      const res = await fetch(`${baseUrl}/api/v1/ai/conversations/${conv.id}/messages`, { headers: helpers.bearer(student.id, Role.STUDENT, inst.id) });
+      const { data } = (await res.json()) as { data: Array<{ citations: Array<{ title: string }> }> };
+      return data[0]!.citations.map((c) => c.title);
+    };
+    expect(await titles()).toEqual(['lecture', 'course']);
+    await prisma.enrollment.update({ where: { id: enrollment.id }, data: { status: 'dropped' } });
+    expect(await titles()).toEqual(['course']);
   });
 });

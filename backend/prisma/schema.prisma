@@ -1359,6 +1359,9 @@ model AiMessage {
   role           AiMessageRole
   content        String
   tokens         Int            @default(0)
+  // Assistant rows only; null on rows written before they were kept.
+  model          String?
+  citations      Json?
   createdAt      DateTime       @default(now())
 
   @@index([conversationId, createdAt])

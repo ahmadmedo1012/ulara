@@ -31117,6 +31117,7 @@ export interface components {
             /** Format: cuid */
             conversationId?: string;
             message: string;
+            regenerate?: boolean;
         };
         aiaiFeedbackSchema: {
             messageId: string;
