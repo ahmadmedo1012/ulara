@@ -16,9 +16,11 @@
  */
 
 /** One renderable block of an assistant reply. */
-type ReplyBlock =
+export type ReplyBlock =
   | { kind: 'text'; lines: string[] }
-  | { kind: 'list'; items: string[] };
+  | { kind: 'list'; items: string[] }
+  | { kind: 'code'; lang: string; code: string }
+  | { kind: 'table'; head: string[]; rows: string[][] };
 
 /** Strip inline emphasis + heading markers from one line. `**bold**`,
  * `__underline__`, `*em*`/`_em_` pairs collapse to their inner text;
@@ -30,9 +32,10 @@ export function stripInlineMarkdown(line: string): string {
   return line
     .replace(/^#{1,6}\s+/, '')
     .replace(/\*\*(.+?)\*\*/g, '$1')
-    .replace(/__(.+?)__/g, '$1')
-    .replace(/(?<!\*)\*([^*\n]+?)\*(?!\*)/g, '$1')
-    .replace(/(?<!_)_([^_\n]+?)_(?!_)/g, '$1')
+    .replace(/(?<![\p{L}\p{N}_])__(.+?)__(?![\p{L}\p{N}_])/gu, '$1')
+    /* Emphasis only at word edges: `student_id` and `2*3*4` are content. */
+    .replace(/(?<![\p{L}\p{N}*])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![\p{L}\p{N}*])/gu, '$1')
+    .replace(/(?<![\p{L}\p{N}_])_(?!\s)([^_\n]+?)(?<!\s)_(?![\p{L}\p{N}_])/gu, '$1')
     /* r351 AI-2 follow-up (review finding): the rewritten prompt now
      * allows bounded markdown incl. `code` — the web bubble renders
      * de-marked text (inert, never HTML), so the backtick fences must
@@ -47,13 +50,23 @@ export function stripInlineMarkdown(line: string): string {
  * model already numbers them. */
 const LIST_LINE = /^\s*(?:[-*•])\s+(.*)$/;
 
+const FENCE = /^\s*```\s*([\w+#.-]*)\s*$/;
+const TABLE_DIVIDER = /^\s*\|?(\s*:?-{3,}:?\s*\|)+(\s*:?-{3,}:?\s*)?$/;
+
+function tableCells(line: string): string[] {
+  return line.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
+}
+
 /**
- * Split a reply into render blocks. Consecutive list lines group into
- * ONE list block (preserving order); everything else accumulates as
- * text lines. Empty lines become empty text lines (the Multiline
- * renderer keeps them as breathing room). Non-mutating.
+ * Split a reply into render blocks: fenced code (verbatim, never
+ * de-marked), pipe tables, list runs and text lines. An unclosed fence
+ * (mid-stream) is still code. `inline` transforms prose strings; the
+ * bubble passes identity and renders inline marks itself.
  */
-export function formatReplyBlocks(reply: string): ReplyBlock[] {
+export function formatReplyBlocks(
+  reply: string,
+  inline: (line: string) => string = stripInlineMarkdown,
+): ReplyBlock[] {
   const blocks: ReplyBlock[] = [];
   let text: string[] = [];
   let items: string[] = [];
@@ -69,14 +82,35 @@ export function formatReplyBlocks(reply: string): ReplyBlock[] {
       items = [];
     }
   };
-  for (const raw of reply.split('\n')) {
+  const lines = reply.split('\n');
+  for (let i = 0; i < lines.length; i += 1) {
+    const raw = lines[i]!;
+    const fence = FENCE.exec(raw);
+    if (fence) {
+      flushText();
+      flushList();
+      const code: string[] = [];
+      for (i += 1; i < lines.length && !/^\s*```\s*$/.test(lines[i]!); i += 1) code.push(lines[i]!);
+      blocks.push({ kind: 'code', lang: fence[1] ?? '', code: code.join('\n') });
+      continue;
+    }
+    if (raw.includes('|') && TABLE_DIVIDER.test(lines[i + 1] ?? '')) {
+      flushText();
+      flushList();
+      const head = tableCells(raw).map(inline);
+      const rows: string[][] = [];
+      for (i += 2; i < lines.length && lines[i]!.includes('|'); i += 1) rows.push(tableCells(lines[i]!).map(inline));
+      i -= 1;
+      blocks.push({ kind: 'table', head, rows });
+      continue;
+    }
     const match = LIST_LINE.exec(raw);
     if (match) {
       flushText();
-      items.push(stripInlineMarkdown(match[1] ?? '').trim());
+      items.push(inline(match[1] ?? '').trim());
     } else {
       flushList();
-      text.push(stripInlineMarkdown(raw));
+      text.push(inline(raw));
     }
   }
   flushText();

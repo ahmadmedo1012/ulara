@@ -92,7 +92,11 @@ export function AiSidebar({
           />
         </div>
       )}
-      <Card>
+      {conversations.length >= 50 && (
+        /* GET /ai/conversations is capped at 50: say what search covers. */
+        <p className="ai-empty-note">تظهر أحدث 50 محادثة فقط، والبحث ضمنها.</p>
+      )}
+      <Card className="ai-conv-card">
         {isPending ? (
           <div className="flex-col gap-2" aria-busy="true" aria-live="polite">
             {[0, 1, 2].map((i) => (

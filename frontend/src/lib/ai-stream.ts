@@ -288,7 +288,13 @@ export async function streamAiChat(req: AiStreamRequest): Promise<AiStreamDone> 
         // The caller's abort surfaces as a DOMException named
         // AbortError — rethrown so the caller's `signal.aborted`
         // check owns the interpretation (cancellation ≠ outage).
-        reject(err);
+        // Anything else is a drop AFTER the server accepted the ask:
+        // typed, so the page never re-sends it over the JSON fallback.
+        reject(
+          req.signal.aborted
+            ? err
+            : new AiStreamHttpError(res.status, 'STREAM_TRUNCATED', 'انقطع الردّ قبل اكتماله — أعد المحاولة.'),
+        );
       }
     })();
   });

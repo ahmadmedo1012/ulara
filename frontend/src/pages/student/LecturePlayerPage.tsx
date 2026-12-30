@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Captions, CheckCircle2, ChevronLeft, ChevronRight, CircleHelp, ListVideo, NotebookPen, Play, Trash2, XCircle, AlertCircle,
@@ -113,6 +113,17 @@ export function resumeSeekSec(savedSec: number, completed: boolean, videoDuratio
   return target;
 }
 
+/* `?t=SEC` — a cited moment (assistant source chips). Whole seconds only;
+   anything else means «no deep link», so normal resume applies. */
+export function deepLinkSec(raw: string | null, videoDuration: number): number | null {
+  if (raw === null || !/^\d{1,6}$/.test(raw)) return null;
+  const sec = Number(raw);
+  if (Number.isFinite(videoDuration) && videoDuration > 0) {
+    return Math.min(sec, Math.max(0, Math.floor(videoDuration) - 1));
+  }
+  return sec;
+}
+
 /* Option markers — checkpoint options are 2..6 (curriculumValidation.ts
    caps them at MAX_CHECKPOINT_OPTIONS = 6); the numeral is a fallback. */
 const OPTION_MARKS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
@@ -162,6 +173,8 @@ function LectureSkeleton() {
 
 export default function LecturePlayerPage() {
   const { lectureId } = useParams<{ lectureId: string }>();
+  const [searchParams] = useSearchParams();
+  const citedAt = searchParams.get('t');
   const { data, isPending, isError, error, refetch } = useLecture(lectureId);
 
   /* r405 W2 — the destination side of the lecture shared-element pair:
@@ -297,6 +310,14 @@ export default function LecturePlayerPage() {
     setDoneMoment(false);
     resumeSeekedRef.current = false;
   }, [lectureId]);
+
+  /* A new cited moment on the already-loaded video (same lecture). */
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || v.readyState < 1 || !resumeSeekedRef.current) return;
+    const target = deepLinkSec(citedAt, v.duration);
+    if (target !== null) v.currentTime = target;
+  }, [citedAt]);
 
   /* r403 (A5): the completion moment fires exactly once per lecture
    * session — when the completed flag flips to true AND this session
@@ -754,7 +775,9 @@ export default function LecturePlayerPage() {
                 // near-start positions are skipped (see resumeSeekSec).
                 if (resumeSeekedRef.current) return;
                 resumeSeekedRef.current = true;
-                const target = resumeSeekSec(savedSec, completed, e.currentTarget.duration);
+                const target =
+                  deepLinkSec(citedAt, e.currentTarget.duration) ??
+                  resumeSeekSec(savedSec, completed, e.currentTarget.duration);
                 if (target !== null && target > 0) e.currentTarget.currentTime = target;
               }}
               onDurationChange={(e) => {

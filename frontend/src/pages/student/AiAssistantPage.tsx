@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
-import { MessageSquareText, AlertCircle, ArrowLeft } from 'lucide-react';
+import { MessageSquareText, AlertCircle, ArrowDown, ArrowLeft, History, Plus } from 'lucide-react';
 import { Icon } from '../../components/Icon';
 import { AlertRow, Badge } from '../../components/primitives';
 import { Skeleton } from '../../components/primitives/States';
 import { PageFrame, PageHeader } from '../../components/patterns';
 import { useReducedMotion } from '../../components/motion';
-import { useAuthStore } from '../../stores/auth.store';
+import { useAuthStore, useInstitutionScope } from '../../stores/auth.store';
+import { useIsNarrowLayout } from '../../hooks/useIsNarrowLayout';
 import {
   useAiChat,
   useAiConfig,
@@ -34,6 +35,7 @@ import {
   AiMessage,
   AiComposer,
   AiSidebar,
+  AiHistoryDrawer,
   AiGaps,
   AiGapsSkeleton,
 } from '../../components/ai';
@@ -68,7 +70,16 @@ type ConvLoad =
   | { phase: 'loading' }
   | { phase: 'error'; id: string; message: string };
 
+/* The transcript is session state that belongs to one account in one
+ * institution. Keying on both unmounts it on a switch, which aborts any
+ * stream in flight, so nothing from the old context can land in the new. */
 export default function AiAssistantPage() {
+  const userId = useAuthStore((s) => s.user?.id);
+  const institution = useInstitutionScope();
+  return <AiAssistantSession key={`${userId ?? ''}:${institution ?? ''}`} />;
+}
+
+function AiAssistantSession() {
   const user = useAuthStore((s) => s.user);
   const chat = useAiChat();
   const gaps = useGaps();
@@ -103,6 +114,13 @@ export default function AiAssistantPage() {
   /* Two-step delete confirm — clearing a conversation is destructive. */
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  /* History: an inline column on wide screens (collapsible), a drawer
+   * below the layout breakpoint. */
+  const narrow = useIsNarrowLayout(980);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyCollapsed, setHistoryCollapsed] = useState(false);
+  const [showJump, setShowJump] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
 
   /* The SSE streaming state machine. 'connecting' = the request is in
    * flight (no token yet); 'writing' = deltas are landing. The
@@ -157,15 +175,26 @@ export default function AiAssistantPage() {
     const el = scroller.current;
     if (!el) return;
     autoScroll.current = el.scrollHeight - el.scrollTop - el.clientHeight <= 80;
+    setShowJump(!autoScroll.current);
+  };
+
+  const jumpToLatest = () => {
+    autoScroll.current = true;
+    setShowJump(false);
+    scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'auto' });
   };
 
   useEffect(() => {
     if (!autoScroll.current) return;
+    /* The welcome state reads from the top: greeting first. */
+    const welcome = messages.length === 1 && messages[0]!.role === 'bot';
     scroller.current?.scrollTo({
-      top: scroller.current.scrollHeight,
-      behavior: reducedMotion ? 'auto' : 'smooth',
+      top: welcome ? 0 : scroller.current.scrollHeight,
+      /* A smooth scroll restarted per token never arrives, and its
+       * mid-flight offset reads as «the reader scrolled away». */
+      behavior: reducedMotion || streamPhase === 'writing' ? 'auto' : 'smooth',
     });
-  }, [messages, chat.isPending, reducedMotion]);
+  }, [messages, chat.isPending, reducedMotion, streamPhase]);
 
   /* ── the reply delivery dispatcher ──────────────────────────────
    * The SAME user turn rides whichever transport the environment
@@ -196,6 +225,7 @@ export default function AiAssistantPage() {
     const controller = new AbortController();
     abortRef.current = controller;
     setStreamPhase('connecting');
+    setAnnouncement('');
     const streamed = { value: false };
     try {
       const done = await streamAiChat({
@@ -230,6 +260,7 @@ export default function AiAssistantPage() {
         return next;
       });
       setConversationId(done.conversationId);
+      setAnnouncement('اكتمل ردّ المساعد.');
       if (typeof done.remaining === 'number') {
         setQuotaRemaining(done.remaining);
         setQuotaLimited(done.remaining <= 0 ? DAILY_QUOTA_FALLBACK_NOTE : null);
@@ -237,20 +268,22 @@ export default function AiAssistantPage() {
       void queryClient.invalidateQueries({ queryKey: ['ai', 'conversations'] });
     } catch (err) {
       if (controller.signal.aborted) {
-        // STOP pressed — the server persisted nothing: the partial text
-        // (if any arrived) stays as an honest untagged bubble; an empty
-        // one disappears entirely.
-        setMessages((m) =>
-          m.flatMap((msg, i) => {
-            if (i === m.length - 1 && msg.streaming) {
-              return msg.text.trim().length > 0 ? [{ role: 'bot' as const, text: msg.text }] : [];
-            }
-            return [msg];
-          }),
-        );
+        // STOP: the server persists nothing for an aborted turn, so
+        // whatever arrived stays marked incomplete and re-sendable.
+        setMessages((m) => {
+          const kept = m.filter((msg) => !msg.streaming);
+          const partial = m.find((msg) => msg.streaming)?.text ?? '';
+          return [...kept, { role: 'bot', text: partial, interrupted: 'stopped', retryText: t }];
+        });
         return;
       }
       if (err instanceof AiStreamHttpError) {
+        // An expired access token: the JSON transport refreshes and re-sends.
+        if (err.status === 401) throw err;
+        // Tokens that arrived before a failure are not an answer.
+        setMessages((m) =>
+          m.map((msg) => (msg.streaming ? { role: 'bot', text: msg.text, interrupted: 'failed' } : msg)),
+        );
         if (isDailyQuotaMessage(err.serverMessage)) {
           setQuotaLimited(err.serverMessage);
           return;
@@ -309,21 +342,9 @@ export default function AiAssistantPage() {
         await deliverStreamed(t);
         return;
       } catch (err) {
-        if (err instanceof AiStreamHttpError && err.status === 401) {
-          await deliverJson(t);
-          return;
-        }
-        if (err instanceof AiStreamHttpError) {
-          if (isDailyQuotaMessage(err.serverMessage)) {
-            setQuotaLimited(err.serverMessage);
-          } else {
-            setMessages((m) => [
-              ...m,
-              { role: 'bot', text: err.serverMessage, error: true, retryText: t, code: err.code },
-            ]);
-          }
-          return;
-        }
+        // Only a 401 escapes as typed; anything else failed before the
+        // server answered, so the JSON transport may safely try.
+        if (!(err instanceof AiStreamHttpError) && !(err instanceof TypeError)) throw err;
       }
     }
     await deliverJson(t);
@@ -332,6 +353,9 @@ export default function AiAssistantPage() {
   const send = async (text?: string) => {
     const t = (text ?? input).trim();
     if (!t || busy) return;
+    autoScroll.current = true;
+    setShowJump(false);
+    setConvLoad({ phase: 'idle' });
     setMessages((m) => [...m, { role: 'user', text: t }]);
     setInput('');
     await deliver(t);
@@ -341,8 +365,11 @@ export default function AiAssistantPage() {
    * the same prompt re-delivered — no duplicate question bubble. */
   const retryExchange = (index: number) => {
     const failed = messages[index];
-    if (!failed?.error || !failed.retryText || chat.isPending) return;
-    setMessages((m) => m.filter((_, i) => i !== index));
+    if (!failed?.retryText || busy) return;
+    autoScroll.current = true;
+    // The partial text of the same failed turn goes with its error row.
+    const from = failed.error && messages[index - 1]?.interrupted ? index - 1 : index;
+    setMessages((m) => m.slice(0, from));
     void deliver(failed.retryText);
   };
 
@@ -369,7 +396,7 @@ export default function AiAssistantPage() {
   const rateAnswer = (index: number, messageId: string, rating: 1 | -1) => {
     setMessages((m) => m.map((msg, j) => (j === index ? { ...msg, rating } : msg)));
     sendAiFeedback(messageId, rating).catch(() => {
-      setMessages((m) => m.map((msg, j) => (j === index ? { ...msg, rating: undefined } : msg)));
+      setMessages((m) => m.map((msg) => (msg.messageId === messageId ? { ...msg, rating: undefined } : msg)));
     });
   };
 
@@ -392,6 +419,8 @@ export default function AiAssistantPage() {
   const openConversation = async (id: string) => {
     if (busy || id === conversationId) return;
     setConfirmDeleteId(null);
+    autoScroll.current = true;
+    setShowJump(false);
     setConvLoad({ phase: 'loading' });
     try {
       const rows = await fetchAiConversationMessages(id);
@@ -435,7 +464,8 @@ export default function AiAssistantPage() {
   const greetingOnly = messages.length === 1 && messages[0]!.role === 'bot' && !messages[0]!.error;
   let lastAnswerIndex = -1;
   transcript.forEach((m, i) => {
-    if (m.role === 'bot' && !m.error && !m.streaming && m.text.trim().length > 0) lastAnswerIndex = i;
+    if (m.role === 'bot' && !m.error && !m.streaming && !m.interrupted && m.text.trim().length > 0) lastAnswerIndex = i;
+    else if (m.role === 'user' || m.interrupted || m.error) lastAnswerIndex = -1;
   });
 
   const quotaRemainingLabel =
@@ -448,11 +478,50 @@ export default function AiAssistantPage() {
         ])
       : null;
 
+  const historyShown = narrow ? historyOpen : !historyCollapsed;
+  const sidebar = (
+    <AiSidebar
+          conversations={convList}
+          isPending={conversations.isPending}
+          isError={conversations.isError}
+          refetch={() => void conversations.refetch()}
+          deleteError={
+            delConversation.isError
+              ? apiErrorMessage(delConversation.error, 'لم تُحذف المحادثة. حاول مرة أخرى.')
+              : null
+          }
+          deletePending={delConversation.isPending}
+          conversationId={conversationId}
+          confirmDeleteId={confirmDeleteId}
+          busy={busy}
+          suggestions={suggestions}
+          /* r405 W6 — one seat per state: while the canvas carries the
+           * welcome deck, the sidebar suggestion card rests (the same
+           * prompts may not own two visible seats); it returns with the
+           * first real exchange. */
+          showSuggestions={!(greetingOnly && !busy)}
+          onOpen={(id: string) => {
+            setHistoryOpen(false);
+            void openConversation(id);
+          }}
+          onNew={() => {
+            setHistoryOpen(false);
+            startNewConversation();
+          }}
+          onAskDelete={setConfirmDeleteId}
+          onDelete={(id: string) => void deleteConversation(id)}
+          onSuggestion={(q: string) => {
+            setHistoryOpen(false);
+            void send(q);
+          }}
+        />
+  );
+
   return (
     /* r305rp: غلاف لغة العائلة التقنيّة — مقرّ أنماط r305ai-* (فقاعات
      * الردّ/السطور/الرقائق) من ds-research.css؛ الشريط العميق نفسه
      * تقاعد مع r351 AI-3 (الهدوء المقصود). */
-    <div className="r305rp">
+    <div className="r305rp ai-page">
     <PageFrame>
       <PageHeader
         title="المساعد الذكيّ"
@@ -468,41 +537,28 @@ export default function AiAssistantPage() {
         }
       />
 
-      {/* The mastery-gaps context strip (students only) — the source
-       * context above the surface; absence is honest absence. A failed
-       * fetch is NOT honest absence (r431 A-lane #1): the skeleton used
-       * to vanish into silence with no word and no retry, so the strip
-       * now fails loudly in its own seat — the shared AlertRow register
-       * the conversation-error block below rides (role=alert + the
-       * retry verb), inside the same .ai-gaps seat the skeleton and the
-       * strip occupy so the surface never pops. */}
-      {gaps.isPending ? (
-        <AiGapsSkeleton />
-      ) : gaps.isError ? (
-        <div className="ai-gaps" role="alert">
-          <AlertRow
-            color="red"
-            icon={AlertCircle}
-            title="تعذّر تحميل فجوات إتقانك"
-            actions={(
-              <button
-                type="button"
-                className="chat-retry"
-                onClick={() => void gaps.refetch()}
-              >
-                إعادة المحاولة
-              </button>
-            )}
-          />
-        </div>
-      ) : gaps.data && gaps.data.length > 0 ? (
-        <AiGaps gaps={gaps.data} busy={busy} onAsk={askAboutGap} />
-      ) : null}
-
-      <div className="ai-layout">
+      <div className="ai-layout" data-history={!narrow && historyCollapsed ? 'collapsed' : undefined}>
         <section className="ai-surface" aria-label="محادثتك مع المساعد">
           {/* The one honest disclosure of the real-engine mode (one
            * quiet line — the old banded head duplicated the header). */}
+          <div className="ai-toolbar">
+            <button
+              type="button"
+              className="btn ghost sm"
+              data-testid="ai-history-toggle"
+              aria-expanded={historyShown}
+              onClick={() => (narrow ? setHistoryOpen(true) : setHistoryCollapsed((v) => !v))}
+            >
+              <Icon icon={History} size={16} />
+              {narrow ? 'المحادثات' : historyCollapsed ? 'أظهر السجلّ' : 'أخفِ السجلّ'}
+            </button>
+            {(narrow || historyCollapsed) && (
+              <button type="button" className="btn ghost sm" onClick={startNewConversation} disabled={busy}>
+                <Icon icon={Plus} size={16} />
+                محادثة جديدة
+              </button>
+            )}
+          </div>
           {isRealLlm && <p className="ai-privacy-line">{PRIVACY_DISCLOSURE}</p>}
           {/* r425 FS2 — the context line: what the assistant can see,
               in one honest line (the gaps it reads, for students).
@@ -520,7 +576,7 @@ export default function AiAssistantPage() {
             onScroll={handleScroll}
             role="log"
             tabIndex={0}
-            aria-live="polite"
+            aria-live={streamPhase === 'writing' ? 'off' : 'polite'}
             aria-label="سجلّ المحادثة مع المساعد"
             aria-busy={busy}
           >
@@ -537,6 +593,44 @@ export default function AiAssistantPage() {
               </div>
             ) : (
               <>
+                {transcript.map((m, i) => (
+                  <AiMessage
+                    key={i}
+                    msg={m}
+                    index={i}
+                    greetingOnly={greetingOnly}
+                    isLastAnswer={i === lastAnswerIndex}
+                    busy={busy}
+                    copied={copiedIdx === i}
+                    isLastRow={i === transcript.length - 1}
+                    onCopy={copyAnswer}
+                    onRate={rateAnswer}
+                    onRegenerate={regenerateAnswer}
+                    onRetry={retryExchange}
+                  />
+                ))}
+                {gaps.isPending && greetingOnly ? (
+                  <AiGapsSkeleton />
+                ) : gaps.isError ? (
+                  <div className="ai-gaps" role="alert">
+                    <AlertRow
+                      color="red"
+                      icon={AlertCircle}
+                      title="تعذّر تحميل فجوات إتقانك"
+                      actions={(
+                        <button
+                          type="button"
+                          className="chat-retry"
+                          onClick={() => void gaps.refetch()}
+                        >
+                          إعادة المحاولة
+                        </button>
+                      )}
+                    />
+                  </div>
+                ) : gaps.data && gaps.data.length > 0 && greetingOnly ? (
+                  <AiGaps gaps={gaps.data} busy={busy} onAsk={askAboutGap} />
+                ) : null}
                 {/* r405 W6 — the welcome register: while the transcript
                  * holds nothing but the greeting, the chat body carries
                  * the suggestions as real cards INSIDE the canvas (the
@@ -560,21 +654,6 @@ export default function AiAssistantPage() {
                     ))}
                   </div>
                 )}
-                {transcript.map((m, i) => (
-                  <AiMessage
-                    key={i}
-                    msg={m}
-                    index={i}
-                    greetingOnly={greetingOnly}
-                    isLastAnswer={i === lastAnswerIndex}
-                    busy={busy}
-                    copied={copiedIdx === i}
-                    onCopy={copyAnswer}
-                    onRate={rateAnswer}
-                    onRegenerate={regenerateAnswer}
-                    onRetry={retryExchange}
-                  />
-                ))}
                 {convLoad.phase === 'error' && (
                   <div className="chat-msg bot">
                     <span className="r305ai-role">المساعد</span>
@@ -626,6 +705,15 @@ export default function AiAssistantPage() {
             )}
           </div>
 
+          <p className="sr-only" role="status">{announcement}</p>
+          {showJump && (
+            <div className="ai-jump">
+              <button type="button" className="btn ghost sm" onClick={jumpToLatest}>
+                <Icon icon={ArrowDown} size={16} />
+                إلى أحدث رسالة
+              </button>
+            </div>
+          )}
           <AiComposer
             busy={busy}
             streaming={streamPhase !== 'idle'}
@@ -640,32 +728,13 @@ export default function AiAssistantPage() {
           />
         </section>
 
-        <AiSidebar
-          conversations={convList}
-          isPending={conversations.isPending}
-          isError={conversations.isError}
-          refetch={() => void conversations.refetch()}
-          deleteError={
-            delConversation.isError
-              ? apiErrorMessage(delConversation.error, 'لم تُحذف المحادثة. حاول مرة أخرى.')
-              : null
-          }
-          deletePending={delConversation.isPending}
-          conversationId={conversationId}
-          confirmDeleteId={confirmDeleteId}
-          busy={busy}
-          suggestions={suggestions}
-          /* r405 W6 — one seat per state: while the canvas carries the
-           * welcome deck, the sidebar suggestion card rests (the same
-           * prompts may not own two visible seats); it returns with the
-           * first real exchange. */
-          showSuggestions={!(greetingOnly && !busy)}
-          onOpen={(id: string) => void openConversation(id)}
-          onNew={startNewConversation}
-          onAskDelete={setConfirmDeleteId}
-          onDelete={(id: string) => void deleteConversation(id)}
-          onSuggestion={(q: string) => void send(q)}
-        />
+        {narrow ? (
+          <AiHistoryDrawer open={historyOpen} onClose={() => setHistoryOpen(false)}>
+            {sidebar}
+          </AiHistoryDrawer>
+        ) : historyCollapsed ? null : (
+          sidebar
+        )}
       </div>
     </PageFrame>
     </div>

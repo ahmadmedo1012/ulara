@@ -13,13 +13,33 @@
    ثابت العرض على سطح المكتب ويهبط أسفل السطح على الجوال. */
 .ai-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
   gap: var(--sp-5);
-  align-items: start;
+  align-items: stretch;
+  /* One viewport-bound workspace: both columns scroll inside it. */
+  block-size: clamp(480px, calc(100dvh - 260px), 960px);
+}
+.ai-layout[data-history='collapsed'] { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1200px) {
+  .ai-layout { grid-template-columns: minmax(0, 1fr) minmax(220px, 260px); gap: var(--sp-3); }
 }
 @media (max-width: 980px) {
-  .ai-layout { grid-template-columns: minmax(0, 1fr); }
+  .ai-layout,
+  .ai-layout[data-history='collapsed'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
+@media (max-width: 760px) {
+  .ai-layout,
+  .ai-layout[data-history='collapsed'] { block-size: clamp(420px, calc(100dvh - 120px), 960px); }
+}
+.ai-layout > .ai-side {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-block-size: 0;
+  gap: var(--sp-3);
+}
+.ai-side .ai-conv-card { flex-shrink: 0; }
 .ai-side {
   display: flex;
   flex-direction: column;
@@ -87,15 +107,9 @@
   /* r313: no decorative shadow — the hairline is the surface's whole
      depth (var(--shadow-card) resolves none; the declaration retired
      with the sweep). */
-  /* الارتفاع مقيد بإطار العرض (وليس الشاشة كاملة): الرأس وفوقه من
-     صفحة العنوان والفجوات يأكلان ~36-40dvh — يبقى السطح هو الكتلة
-     الغالبة والمرسِل قريبًا من الطيّة الأولى. */
-  block-size: clamp(440px, 60dvh, 780px);
+  min-block-size: 0;
   overflow: hidden;
   min-inline-size: 0;
-}
-@media (max-width: 760px) {
-  .ai-surface { block-size: clamp(360px, 64dvh, 560px); }
 }
 .ai-surface-head {
   display: flex;
@@ -223,7 +237,7 @@
    the retry seat carry 44px both axes at every viewport and pointer
    (the mouse rhythm keeps its compact padding around the larger hit
    box). */
-.ai-surface .chat-input { min-block-size: 44px; }
+.ai-surface .chat-input { min-block-size: 44px; resize: none; }
 .ai-surface .chat-send { min-inline-size: 44px; min-block-size: 44px; }
 .ai-surface .ai-quick-chip { min-block-size: 44px; }
 .ai-surface .chat-retry { min-block-size: 44px; }
@@ -244,6 +258,8 @@
 /* شريط الرقائق يرث من student.css؛ هنا نُسقط حشوه العمودي الزائد
    داخل الصندوق المضبوط ونخفف حده العلوي (المرسِل يوفر الفاصل). */
 .ai-composer .ai-quick-actions {
+  flex-wrap: nowrap;
+  overflow-x: auto;
   border-block-start: none;
   margin-block-start: 0;
   padding: var(--sp-1) var(--sp-1) var(--sp-2);
@@ -546,3 +562,137 @@ a.ai-cite-chip:focus-visible {
 .ai-gaps-weakest {
   margin-inline-start: auto;
 }
+
+/* ── the workspace header, jump control and drawer ────────────────── */
+.ai-toolbar {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  padding: var(--sp-2) var(--sp-3);
+  border-block-end: 1px solid var(--surface-divider);
+  flex-shrink: 0;
+}
+.ai-toolbar .btn,
+.ai-jump .btn,
+.ai-drawer-close { min-block-size: 44px; }
+.ai-jump {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--sp-1);
+  flex-shrink: 0;
+}
+.ai-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  justify-content: flex-start;
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+.ai-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  inline-size: min(340px, 88vw);
+  block-size: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(var(--sp-3), env(safe-area-inset-top)) var(--sp-3) max(var(--sp-4), env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+.ai-drawer-close { align-self: flex-end; }
+
+/* Phone band: the topbar already names the screen, so the page header
+   stays for assistive tech only and the conversation gets the height. */
+@media (max-width: 760px) {
+  .ai-page .pf-page-header {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ── the composer stays compact ───────────────────────────────────── */
+.ai-composer .ai-quick-chip { flex: none; }
+@media (max-width: 760px) {
+  .ai-composer { padding: var(--sp-2) var(--sp-2) max(var(--sp-2), env(safe-area-inset-bottom)); }
+}
+
+/* ── reply typography: headings, links, code, tables ──────────────── */
+.ai-surface .chat-bubble { overflow-wrap: anywhere; min-inline-size: 0; }
+.ai-surface .ai-heading { font-weight: var(--fw-semibold); margin-block-start: var(--sp-1); }
+.ai-link { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+.ai-code-inline {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  padding-inline: var(--sp-1);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  unicode-bidi: isolate;
+}
+.ai-code {
+  margin-block: var(--sp-2);
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  max-inline-size: 100%;
+}
+.ai-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  border-block-end: 1px solid var(--surface-divider);
+}
+.ai-code-lang { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-muted); }
+.ai-code-body {
+  margin: 0;
+  padding: var(--sp-3);
+  overflow-x: auto;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-base);
+  overflow-wrap: normal;
+}
+.ai-table-wrap { margin-block: var(--sp-2); overflow-x: auto; max-inline-size: 100%; }
+.ai-table { border-collapse: collapse; font-size: var(--fs-sm); inline-size: 100%; }
+.ai-table th,
+.ai-table td {
+  border: 1px solid var(--surface-border);
+  padding: var(--sp-1) var(--sp-2);
+  text-align: start;
+  overflow-wrap: normal;
+}
+.ai-table th { font-weight: var(--fw-semibold); background: var(--surface); }
+.ai-interrupted {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-block-start: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.ai-surface .ai-msg-action { min-block-size: 32px; }
+@media (pointer: coarse), (max-width: 767px) {
+  .ai-surface .ai-msg-action { min-block-size: 44px; }
+}
+
+/* The assistant is a workspace: a compact page header hands the height
+   to the conversation. */
+.ai-page .pf-page-header { margin-block-end: var(--sp-3); padding-block-end: var(--sp-2); }
+.ai-page .pf-page-title { font-size: var(--fs-h3); }
+.ai-page .pf-page-desc { font-size: var(--fs-sm); margin-block-start: 0; }
+.ai-surface .ai-context-line { margin: 0; padding: 0 var(--sp-4); font-size: var(--fs-xs); }
+.ai-surface .chat-area .ai-gaps { flex-shrink: 0; margin-block: var(--sp-3); }
+.ai-surface .chat-area .ai-gaps-row { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); grid-auto-flow: row; overflow: visible; }
+.ai-surface .r405-ai-welcome { flex-shrink: 0; margin-block: var(--sp-2) var(--sp-4); }
+
+/* The list stays a row (title, then delete) inside the phone drawer. */
+.ai-side .ai-conv-row { flex-direction: row; flex-wrap: nowrap; align-items: center; }
+.ai-side .ai-conv-open { flex: 1; min-inline-size: 0; text-align: start; }
+.ai-side .ai-conv-actions { flex: none; }

@@ -17,9 +17,10 @@ import {
   UserRound,
 } from 'lucide-react';
 import { Icon } from '../Icon';
-import { formatReplyBlocks } from '../../pages/student/aiReplyFormat';
+import { AiReply } from './AiReply';
+import { useAuthStore } from '../../stores/auth.store';
 import type { AiCitation } from '../../lib/ai-stream';
-import type { ChatMsg } from './chat';
+import { citationHref, type ChatMsg } from './chat';
 
 function RoleLabel({ who }: { who: 'bot' | 'user' }) {
   return (
@@ -35,33 +36,10 @@ function Multiline({ children }: { children: string }) {
   return (
     <>
       {children.split('\n').map((line, i) => (
-        <p key={i} className={line ? 'r305ai-line' : 'r305ai-line r305ai-line--breath'}>
+        <p key={i} className={line ? 'r305ai-line' : 'r305ai-line r305ai-line--breath'} dir="auto">
           {line}
         </p>
       ))}
-    </>
-  );
-}
-
-/** The assistant bubble's markdown-lite content. */
-function ReplyText({ text }: { text: string }) {
-  return (
-    <>
-      {formatReplyBlocks(text).map((block, i) =>
-        block.kind === 'list' ? (
-          <ul key={i} className="r305ai-list">
-            {block.items.map((item, j) => (
-              <li key={j}>{item}</li>
-            ))}
-          </ul>
-        ) : (
-          block.lines.map((line, j) => (
-            <p key={`${i}-${j}`} className={line ? 'r305ai-line' : 'r305ai-line r305ai-line--breath'}>
-              {line}
-            </p>
-          ))
-        ),
-      )}
     </>
   );
 }
@@ -73,14 +51,16 @@ function ReplyText({ text }: { text: string }) {
  * the locator). The index rides in mono — the same [رقم] the answer
  * itself prints. */
 function CitationChips({ citations }: { citations: AiCitation[] }) {
+  const role = useAuthStore((st) => st.user?.role);
   return (
     <div className="ai-cite-row" aria-label="المصادر">
-      {citations.map((c) =>
-        c.url ? (
+      {citations.map((c) => {
+        const href = citationHref(c.url, role);
+        return href ? (
           <a
             key={c.index}
             className="ai-cite-chip"
-            href={c.url}
+            href={href}
             target="_blank"
             rel="noopener noreferrer"
             title={c.locator ?? c.title}
@@ -93,8 +73,8 @@ function CitationChips({ citations }: { citations: AiCitation[] }) {
             <span className="ai-cite-index">[{c.index}]</span>
             {c.title}
           </span>
-        ),
-      )}
+        );
+      })}
     </div>
   );
 }
@@ -110,6 +90,8 @@ interface AiMessageProps {
   isLastAnswer: boolean;
   busy: boolean;
   copied: boolean;
+  /** Only the newest row may be re-sent: an older retry would answer out of order. */
+  isLastRow?: boolean;
   onCopy: (index: number, text: string) => void;
   onRate: (index: number, messageId: string, rating: 1 | -1) => void;
   onRegenerate: (index: number) => void;
@@ -123,6 +105,7 @@ export function AiMessage({
   isLastAnswer,
   busy,
   copied,
+  isLastRow = true,
   onCopy,
   onRate,
   onRegenerate,
@@ -142,7 +125,7 @@ export function AiMessage({
            the Arabic message and the retry verb are unchanged. */
         <div className="chat-error" role="alert" data-support-code={m.code || undefined}>
           <span>{m.text}</span>
-          {m.retryText && !busy && (
+          {m.retryText && !busy && isLastRow && (
             <button type="button" className="chat-retry" onClick={() => onRetry(i)}>
               <Icon icon={RefreshCw} size={16} />
               أعد الإرسال
@@ -151,8 +134,23 @@ export function AiMessage({
         </div>
       ) : (
         <div className="chat-bubble">
-          {m.role === 'bot' ? <ReplyText text={m.text} /> : <Multiline>{m.text}</Multiline>}
+          {m.role === 'bot' ? <AiReply text={m.text} /> : <Multiline>{m.text}</Multiline>}
           {m.streaming && <span className="ai-stream-cursor" aria-hidden />}
+          {m.interrupted && (
+            <div className="ai-interrupted" role="status">
+              <span>
+                {m.interrupted === 'stopped'
+                  ? 'أوقفتَ الردّ قبل اكتماله.'
+                  : 'هذا الردّ غير مكتمل.'}
+              </span>
+              {m.retryText && !busy && isLastRow && (
+                <button type="button" className="chat-retry" onClick={() => onRetry(i)}>
+                  <Icon icon={RefreshCw} size={16} />
+                  اسأل مجدّدًا
+                </button>
+              )}
+            </div>
+          )}
           {!m.streaming && m.role === 'bot' && m.citations && m.citations.length > 0 && (
             <CitationChips citations={m.citations} />
           )}

@@ -33,6 +33,8 @@ export interface ChatMsg {
   citations?: AiCitation[];
   /** The honest degraded-turn notice (quota spent → local composer). */
   notice?: string;
+  /** A partial answer that will never finish (user stop or failure). */
+  interrupted?: 'stopped' | 'failed';
   /** Marks the bubble tokens are arriving into. */
   streaming?: boolean;
   /** The persisted assistant row's id (arms the feedback buttons). */
@@ -97,4 +99,17 @@ export function apiErrorCode(error: unknown): string | null {
   const code = (error as { response?: { data?: { error?: { code?: unknown } } } })
     ?.response?.data?.error?.code;
   return typeof code === 'string' && code.length > 0 && code.length < 64 ? code : null;
+}
+
+/* Stored knowledge chunks cite lectures as `/student/lectures?lecture=ID&t=SEC`,
+ * which is not a web route. The player is `/student/lectures/ID?t=SEC`,
+ * reachable by students only. */
+const LECTURE_CITATION = /^\/student\/lectures\?lecture=([\w-]+)&t=(\d+)$/;
+
+export function citationHref(url: string | null, role: string | undefined): string | null {
+  if (!url) return null;
+  const lecture = LECTURE_CITATION.exec(url);
+  if (!lecture) return url;
+  if (role !== undefined && role !== 'STUDENT') return null;
+  return `/student/lectures/${lecture[1]}?t=${lecture[2]}`;
 }
