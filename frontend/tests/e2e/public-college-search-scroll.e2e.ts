@@ -13,7 +13,9 @@ test.beforeEach(async ({ context, baseURL }) => {
 
 for (const width of [390, 1440]) {
   test(`college search and clear stay where the reader is at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
+    // P20 retired the drawing above the search, so a short viewport is what
+    // makes the reader scroll before typing. The hold checks are unchanged.
+    await page.setViewportSize({ width, height: 560 });
     await page.goto('/capabilities');
     await page.getByRole('main').getByRole('link', { name: 'كيف تُبنى الكليات' }).click();
     await expect(page).toHaveURL(/\/colleges$/);
