@@ -1535,6 +1535,8 @@ a.comp-card {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: var(--sp-3);
+  background: transparent;
+  border: 0;
 }
 .college-detail .stat-cell {
   padding: var(--sp-4);
@@ -1545,7 +1547,6 @@ a.comp-card {
 .college-detail .stat-cell dl { display: flex; flex-direction: column-reverse; gap: var(--sp-1); margin: 0; }
 .college-detail .stat-cell dt { font-size: var(--fs-sm); color: var(--text-secondary); }
 .college-detail .stat-cell dd { margin: 0; font-size: var(--fs-metric-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
-.college-detail .stat-strip { background: transparent; border: 0; }
 @media (max-width: 600px) {
   .college-detail .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
