@@ -74,6 +74,23 @@ describe('POST /users/:id/reset-link', () => {
     expect(await mint(w.owner, 'foreignAdmin')).toBe(201);
   });
 
+  it('in production, mints nothing when it has no address to put in the link', async () => {
+    const { env } = await import('../../src/env.js');
+    const before = { NODE_ENV: env.NODE_ENV, APP_ORIGIN: env.APP_ORIGIN };
+    const count = await tokensFor('student');
+    try {
+      Object.assign(env, { NODE_ENV: 'production', APP_ORIGIN: undefined });
+      expect(await mint(w.admin, 'student')).toBe(503);
+      expect(await tokensFor('student')).toBe(count);
+      // A browser's Origin, or the configured address, is enough.
+      expect(await mint({ ...w.admin, origin: 'https://example.test' }, 'student')).toBe(201);
+      Object.assign(env, { APP_ORIGIN: 'https://example.test' });
+      expect(await mint(w.admin, 'student')).toBe(201);
+    } finally {
+      Object.assign(env, before);
+    }
+  });
+
   it('keeps a faculty-scoped admin inside their faculty', async () => {
     const { institutionId } = await prisma.membership.findFirstOrThrow({ where: { userId: w.ids.self } });
     const faculty = () => prisma.faculty.create({ data: { institutionId, name: `كلية ${Math.random()}`, city: 'طرابلس' } });

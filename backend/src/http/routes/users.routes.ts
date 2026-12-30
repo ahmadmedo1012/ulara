@@ -817,13 +817,18 @@ router.post(
   async (req, res, next) => {
     try {
       await assertMayMintResetLink(req.user!, req.params.id!);
+      // Mobile sends no Origin. In production a localhost link would be handed out as if it worked.
+      const origin =
+        typeof req.headers.origin === 'string' && /^https?:\/\/[^/]+/.test(req.headers.origin)
+          ? req.headers.origin
+          : (env.APP_ORIGIN ?? (env.NODE_ENV === 'production' ? null : 'http://localhost:5173'));
+      // Before minting, so a refusal leaves any earlier link usable.
+      if (!origin) {
+        throw new AppError('INTERNAL', 'تعذّر إنشاء الرابط: عنوان المنصّة غير مضبوط على الخادم. راجع مشرف المنصّة.', 503);
+      }
       const { mintResetTokenForUser } = await import('../../modules/auth/password-reset.service.js');
       const token = await mintResetTokenForUser(req.params.id!, req.user!.id);
-      const rawOrigin =
-        (typeof req.headers.origin === 'string' && /^https?:\/\/[^/]+/.test(req.headers.origin)
-          ? req.headers.origin
-          : (env.APP_ORIGIN ?? 'http://localhost:5173'));
-      const url = `${rawOrigin.replace(/\/+$/, '')}/auth/reset-password?token=${encodeURIComponent(token)}`;
+      const url = `${origin.replace(/\/+$/, '')}/auth/reset-password?token=${encodeURIComponent(token)}`;
       res.status(201).json({
         data: {
           url,
