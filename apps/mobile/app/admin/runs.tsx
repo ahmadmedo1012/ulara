@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { BackHandler, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminApi, type CourseRun } from "@/api/admin";
 import { teacherApi, type RunSession } from "@/api/teacher";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -28,6 +28,7 @@ import { toast } from "@/components/ui/toast";
 export default function CourseRuns() {
   const { courseId, name } = useLocalSearchParams<{ courseId: string; name?: string }>();
   const scope = useInstitutionScope();
+  const qc = useQueryClient();
   const [run, setRun] = useState<CourseRun | null>(null);
   const [rolling, setRolling] = useState<RunSession | null>(null);
   const [editing, setEditing] = useState<CourseRun | null>(null);
@@ -79,7 +80,12 @@ export default function CourseRuns() {
         {editing ? (
           <>
             <Button label="رجوع إلى الدفعات" kind="ghost" small onPress={() => setEditing(null)} />
-            <RunEditor key={editing.id} run={editing} onSaved={() => { setEditing(null); void runs.refetch(); }} />
+            <RunEditor key={editing.id} run={editing} onSaved={() => {
+              setEditing(null);
+              void runs.refetch();
+              // Cancelling a run cancels its coming sessions too.
+              void qc.invalidateQueries({ queryKey: ["teacher", "offering", editing.id] });
+            }} />
           </>
         ) : run ? (
           <>

@@ -689,9 +689,12 @@ describe('AdminCoursesPage — CRUD wiring (r153i)', () => {
     expect(save).toBeDisabled();
     fireEvent.change(screen.getByLabelText('الحالة'), { target: { value: 'CLOSED' } });
     fireEvent.change(screen.getByLabelText('السعر بالدينار (اختياري)'), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText('السعة'), { target: { value: '0' } });
+    expect(save).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('السعة'), { target: { value: '25' } });
     fireEvent.click(save);
     await waitFor(() => expect(patchMock).toHaveBeenCalled());
-    expect(patchMock.mock.calls[0]?.slice(0, 2)).toEqual(['/offerings/o1', { runStatus: 'CLOSED', priceMillimes: null }]);
+    expect(patchMock.mock.calls[0]?.slice(0, 2)).toEqual(['/offerings/o1', { runStatus: 'CLOSED', priceMillimes: null, capacity: 25 }]);
   });
 
   it('adds a session to a run and cancels one only after a second press', async () => {

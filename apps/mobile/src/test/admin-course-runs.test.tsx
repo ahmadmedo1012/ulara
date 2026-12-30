@@ -145,10 +145,14 @@ it("saves only what changed on a run", async () => {
     ui.getByText("تاريخ النهاية يسبق تاريخ البداية");
     await fireEvent.changeText(ui.getByLabelText("تاريخ النهاية"), "٢٠٩٩-٠٣-٢٠");
     await fireEvent.changeText(ui.getByLabelText("السعر"), "٢٫٢٥");
+    await fireEvent.changeText(ui.getByLabelText("السعة"), "0");
+    ui.getByText("السعة عدد صحيح من 1 إلى 10000");
+    await fireEvent.changeText(ui.getByLabelText("السعة"), "٢٥");
     await fireEvent.press(save());
     await waitFor(() => expect(update).toHaveBeenCalledWith("off1", {
       endsAt: new Date(2099, 2, 20, 23, 59, 59).toISOString(),
       priceMillimes: 2250,
+      capacity: 25,
     }));
     await ui.findByRole("button", { name: "تعديل دفعة دورة مارس" });
   } finally {
