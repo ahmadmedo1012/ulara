@@ -893,7 +893,7 @@ export function QualityCoursesPage() {
         /* r351 A2 (Q3): the plain-view description retired — the roster
          * explains itself; the ?metric= drill-down keeps its sort-order
          * line (pinned, real data). */
-        description={metric
+        keepDescription description={metric
           ? `${metricLabel} لكل مقرّر · مرتَّبة من الأدنى أولاً`
           : undefined}
         /* 4C-b: the oversight read-only cue (the sector has no
@@ -1208,7 +1208,7 @@ export function QualityProfessorsPage() {
       <PageHeader icon={Star}
         eyebrow="قطاع ضمان الجودة"
         title="تقييم الأساتذة"
-        description={hasUnverified
+        keepDescription description={hasUnverified
           ? 'تعتمد المتوسطات على القيم المقاسة فقط؛ ولا تدخل فيها القيم التقديرية أو غير المؤكدة.'
           : undefined}
         /* R341 D10: the header CTA pair (navigation-only, the D8 grammar). */

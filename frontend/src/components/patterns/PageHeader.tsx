@@ -31,6 +31,7 @@ export function PageHeader({
   title,
   headingLevel = 1,
   description,
+  keepDescription,
   eyebrow,
   meta,
   actions,
@@ -49,6 +50,9 @@ export function PageHeader({
    *  pf-page-title voice is class-based, so the look is unchanged. */
   headingLevel?: 1 | 2;
   description?: ReactNode;
+  /** Phones hide descriptions; set this when it carries a data caveat,
+   *  an ordering or other facts the screen must keep. */
+  keepDescription?: boolean;
   /** Small pre-title line (13px, accent-ink). A real classification, never decoration. */
   eyebrow?: string;
   /** R359 (A3): the bracketed mono index — an EXPLICIT page-authored
@@ -116,7 +120,7 @@ export function PageHeader({
           ) : (
             <h1 className="pf-page-title">{title}</h1>
           )}
-          {description !== undefined && <p className="pf-page-desc">{description}</p>}
+          {description !== undefined && <p className={keepDescription ? 'pf-page-desc keep-phone' : 'pf-page-desc'}>{description}</p>}
           {meta !== undefined && <div className="pf-page-meta">{meta}</div>}
         </div>
         {actions !== undefined && <div className="pf-page-actions">{actions}</div>}

@@ -220,7 +220,7 @@ export function InstitutionProgramDetailPage() {
       <PageHeader icon={Compass}
         title={program?.nameAr ?? 'تفاصيل البرنامج'}
         eyebrow="البرامج والخطط الدراسية"
-        description={program ? (<>{PROGRAM_KIND_LABELS[program.kind]} · رمز <bdi>{program.code}</bdi></>) : undefined}
+        keepDescription description={program ? (<>{PROGRAM_KIND_LABELS[program.kind]} · رمز <bdi>{program.code}</bdi></>) : undefined}
         meta={program ? <StatusFlag value={program.status} labels={PROGRAM_STATUS_LABELS} /> : null}
         breadcrumbs={[{ label: 'البرامج', to: '/institution/programs' }]}
       />

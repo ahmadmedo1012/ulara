@@ -293,7 +293,7 @@ export function InstitutionQualityPage() {
       <PageHeader icon={Award}
         title="الجودة والاعتماد"
         eyebrow="مساحة العمل المؤسسية"
-        description="التقييم الذاتي لمكتب جودة مؤسستك، منفصلًا عن اعتماد الجهات الخارجية."
+        keepDescription description="التقييم الذاتي لمكتب جودة مؤسستك، منفصلًا عن اعتماد الجهات الخارجية."
         meta={
           <span className="inst-actions">
             {canInternal && (

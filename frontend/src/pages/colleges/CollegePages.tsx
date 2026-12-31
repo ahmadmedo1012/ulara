@@ -317,7 +317,7 @@ export function CollegesIndexPage() {
           /* r351 A2 (Q3): the multi-tenancy explainer description trimmed
            * to the honest showcase note — the «كيف تُبنى» section below
            * carries the how. */
-          description={isGuest ? 'هذه كليات تجريبية تبيّن كيف تظهر كليات مؤسستك، وليست دليلًا للجامعات.' : 'كليات مؤسستك وأقسامها.'}
+          keepDescription={isGuest} description={isGuest ? 'هذه كليات تجريبية تبيّن كيف تظهر كليات مؤسستك، وليست دليلًا للجامعات.' : 'كليات مؤسستك وأقسامها.'}
           actions={isGuest ? <GuestJoinRow /> : undefined}
         />
 

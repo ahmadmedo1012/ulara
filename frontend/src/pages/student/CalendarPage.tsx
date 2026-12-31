@@ -583,7 +583,7 @@ export default function StudentCalendarPage() {
       <PageHeader icon={CalendarDays}
         eyebrow="طلاب الجامعة"
         title="التقويم الأكاديمي"
-        description="حصصك الأسبوعية ومواعيد الواجبات ونوافذ الاختبارات والبث المباشر، بتوقيت ليبيا."
+        keepDescription description="حصصك الأسبوعية ومواعيد الواجبات ونوافذ الاختبارات والبث المباشر، بتوقيت ليبيا."
         /* r341 D7a — the header's action seat: the honest cross-route
            verb on the accent register (the quality pages' «لوحة الجودة»
            precedent). The calendar is a read-only composition — its one

@@ -92,7 +92,7 @@ import { lacksRiskEvidence, observedAttendance, recordedGrade, teacherTimetable 
 
 /* r351 A2 (Q3): `subtitle` is optional — most seats keep only the h1
  * (the explanatory subtitle prose retired across the family). */
-function PageHeader({ title, subtitle, actions, brow, icon }: { title: string; subtitle?: string; actions?: React.ReactNode; brow?: string; icon?: LucideIcon }) {
+function PageHeader({ title, subtitle, keepSubtitle, actions, brow, icon }: { title: string; subtitle?: string; keepSubtitle?: boolean; actions?: React.ReactNode; brow?: string; icon?: LucideIcon }) {
   return (
     <header className="page-header">
       {/* r389 Q5 — the graphic-header seat: a decorative duotone glyph
@@ -108,7 +108,7 @@ function PageHeader({ title, subtitle, actions, brow, icon }: { title: string; s
             daily-workflow area (a real classification, never decoration). */}
         {brow && <span className="hr-brow">{brow}</span>}
         <h1 className="page-title">{title}</h1>
-        {subtitle && <p className="page-subtitle">{subtitle}</p>}
+        {subtitle && <p className={keepSubtitle ? 'page-subtitle keep-phone' : 'page-subtitle'}>{subtitle}</p>}
       </div>
       {actions}
     </header>
@@ -511,7 +511,7 @@ export function AttendancePage() {
       <div className="page teacher-attendance-workspace">
         <PageHeader icon={UserCheck}
           title="الحضور والغياب"
-          subtitle="سجلّ واحد لكلّ تاريخ."
+          subtitle="سجلّ واحد لكلّ تاريخ." keepSubtitle
         />
         <CardSkeleton lines={3} />
         <ListSkeleton rows={5} />
@@ -523,7 +523,7 @@ export function AttendancePage() {
       <div className="page teacher-attendance-workspace">
         <PageHeader icon={UserCheck}
           title="الحضور والغياب"
-          subtitle="سجلّ واحد لكلّ تاريخ."
+          subtitle="سجلّ واحد لكلّ تاريخ." keepSubtitle
         />
         <ErrorState error={offsQ.error} onRetry={() => void offsQ.refetch()} />
       </div>
@@ -569,7 +569,7 @@ export function AttendancePage() {
     <div className="page teacher-attendance-workspace">
       <PageHeader icon={UserCheck}
         title="الحضور والغياب"
-        subtitle="سجلّ واحد لكلّ تاريخ."
+        subtitle="سجلّ واحد لكلّ تاريخ." keepSubtitle
         brow="عضو هيئة التدريس · الحضور"
         actions={
           <button

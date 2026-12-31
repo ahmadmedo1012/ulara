@@ -335,6 +335,8 @@
   main .pf-page .pf-page-header,
   main .page .page-header { padding-block: 0 var(--sp-3); margin-block-start: 0; }
   .pf-page-header-main > .pf-page-actions { grid-column: 1 / -1; inline-size: 100%; }
+  /* opted-in descriptions (caveats, ordering, facts) stay, compact */
+  main .content-inner :is(.pf-page-desc, .page-subtitle).keep-phone { font-size: var(--fs-xs); }
   /* title first: the decorative glyph goes. The eyebrow stays, it carries
      state (read-only, institution), as one small line. */
   main .content-inner :is(.pf-page-header, .page-header) .page-glyph { display: none; }
@@ -342,7 +344,7 @@
   .pf-page-header .pf-page-title,
   .page-header .page-title { font-size: var(--w-fs-h4); line-height: var(--w-lh-h4); margin: 0; }
   /* descriptions stay for screen readers; the phone screen goes to content */
-  main .content-inner :is(.pf-page-header .pf-page-desc, .page-header .page-subtitle) {
+  main .content-inner :is(.pf-page-header .pf-page-desc, .page-header .page-subtitle):not(.keep-phone) {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;

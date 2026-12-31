@@ -225,7 +225,7 @@ export function InstitutionCouncilDetailPage() {
       <PageHeader icon={UsersRound}
         title={council?.nameAr ?? 'تفاصيل المجلس'}
         eyebrow="المجالس واللجان"
-        description={council ? COUNCIL_TYPE_LABELS[council.type] : undefined}
+        keepDescription description={council ? COUNCIL_TYPE_LABELS[council.type] : undefined}
         meta={council ? <StatusFlag value={council.status} labels={COUNCIL_STATUS_LABELS} /> : null}
         breadcrumbs={[{ label: 'المجالس واللجان', to: '/institution/councils' }]}
       />
@@ -582,7 +582,7 @@ export function InstitutionMeetingDetailPage() {
       <PageHeader icon={UsersRound}
         title={`اجتماع ${council?.nameAr ?? 'المجلس'}${meeting?.meeting.seqNumber ? ` — رقم ${formatInt(meeting.meeting.seqNumber)}` : ''}`}
         eyebrow="المجالس واللجان"
-        description={meeting ? (
+        keepDescription description={meeting ? (
           <><MeetingScheduleTime value={meeting.meeting.scheduledAt} /> بتوقيت طرابلس{meeting.meeting.location ? ` · ${meeting.meeting.location}` : ''}</>
         ) : undefined}
         meta={meeting ? <StatusFlag value={meeting.meeting.status} labels={MEETING_STATUS_LABELS} /> : null}

@@ -45,6 +45,7 @@ import { Icon } from '../Icon';
 export function PageHeader({
   title,
   subtitle,
+  keepSubtitle,
   meta,
   actions,
   icon,
@@ -53,6 +54,8 @@ export function PageHeader({
   title: ReactNode;
   /** Optional page subtitle (page-subtitle class, measure-capped 72ch). */
   subtitle?: ReactNode;
+  /** Keep the subtitle on phones (caveats, ordering, facts). */
+  keepSubtitle?: boolean;
   /** R189 masthead: optional mono FACT line (date, week, entity count —
    *  real data only; this is a data slot, never a decorative eyebrow,
    *  and pages that have no fact simply omit it). */
@@ -79,7 +82,7 @@ export function PageHeader({
         <h1 className="page-title">
           {title}
         </h1>
-        {subtitle !== undefined && <p className="page-subtitle">{subtitle}</p>}
+        {subtitle !== undefined && <p className={keepSubtitle ? 'page-subtitle keep-phone' : 'page-subtitle'}>{subtitle}</p>}
         {meta !== undefined && <p className="page-header-meta">{meta}</p>}
       </div>
       {actions}

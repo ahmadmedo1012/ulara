@@ -171,7 +171,7 @@ export default function MoocPage() {
       <PageHeader icon={Globe}
         eyebrow="طلاب الجامعة"
         title="دورات خارجية"
-        description="دورات من منصّات تعليم عالمية وبرامج تدريبية معتمدة. التسجيل يتم على موقع المنصّة نفسها."
+        keepDescription description="دورات من منصّات تعليم عالمية وبرامج تدريبية معتمدة. التسجيل يتم على موقع المنصّة نفسها."
       />
 
       {isPending ? (

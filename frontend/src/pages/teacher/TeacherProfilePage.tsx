@@ -228,7 +228,7 @@ export default function TeacherProfilePage() {
           <h1 className="page-title">الملف الأكاديمي</h1>
           {/* r351 A2 (Q3): subtitle trimmed to the audience fact (who sees
               it); the keep-it-updated advice retired. */}
-          <p className="page-subtitle">يظهر للمسجل العام ومكتب الجودة والطلاب.</p>
+          <p className="page-subtitle keep-phone">يظهر للمسجل العام ومكتب الجودة والطلاب.</p>
         </div>
         {!editing ? (
           /* R305 → R342-09: the surface's one primary action rides the

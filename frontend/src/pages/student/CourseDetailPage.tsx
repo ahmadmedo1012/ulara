@@ -144,7 +144,7 @@ function CourseHeaderPlaceholder() {
             <span className="course-header-line" />
             <span className="course-header-line" />
           </div>
-          <p className="pf-page-desc"><span className="course-header-line" /><span className="course-header-line" /></p>
+          <p className="pf-page-desc keep-phone"><span className="course-header-line" /><span className="course-header-line" /></p>
           <div className="pf-page-meta"><span className="course-header-line" /></div>
         </div>
       </div>
@@ -444,7 +444,7 @@ export default function CourseDetailPage() {
           { label: 'مقرّراتي الدراسية', to: '/student/courses' },
           { label: data.course.name },
         ]}
-        description={
+        keepDescription description={
           <>
             د. {data.teacher.firstName} {data.teacher.lastName} ·{' '}
             {countAr(data.course.credits, ['ساعة معتمدة واحدة', 'ساعتان معتمدتان', 'ساعات معتمدة', 'ساعة معتمدة'])} · <span style={{ whiteSpace: 'nowrap' }}>الفصل <bdi>{data.term}</bdi></span>

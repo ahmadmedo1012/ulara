@@ -429,7 +429,7 @@ export function InstitutionResearchDetailPage() {
       <PageHeader icon={Microscope}
         title={project?.titleAr ?? 'المشروع البحثي'}
         eyebrow="البحث العلمي المؤسسي"
-        description={project ? `${project.field ?? ''}${project.orgUnit ? ` · ${project.orgUnit.nameAr}` : ''}` : undefined}
+        keepDescription description={project ? `${project.field ?? ''}${project.orgUnit ? ` · ${project.orgUnit.nameAr}` : ''}` : undefined}
         meta={project ? <EnumChip value={project.status} labels={RESEARCH_STATUS_LABELS} /> : null}
         breadcrumbs={[{ label: 'البحث المؤسسي', to: '/institution/research' }]}
       />

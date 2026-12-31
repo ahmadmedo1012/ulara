@@ -63,7 +63,7 @@ export default function OpenRunsPage() {
       <PageHeader
         icon={CalendarPlus}
         title="دورات مفتوحة للتسجيل"
-        description="تطلب مقعدًا، وتقرّر الجهة المنظِّمة. إذا اكتمل العدد تدخل قائمة الانتظار."
+        keepDescription description="تطلب مقعدًا، وتقرّر الجهة المنظِّمة. إذا اكتمل العدد تدخل قائمة الانتظار."
       />
 
       {mine.isError && !mine.data && (

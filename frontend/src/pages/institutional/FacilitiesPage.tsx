@@ -431,7 +431,7 @@ export function InstitutionFacilityDetailPage() {
       <PageHeader icon={Wrench}
         title={facility?.nameAr ?? 'تفاصيل المنشأة'}
         eyebrow="المعامل والموارد"
-        description={facility ? FACILITY_TYPE_LABELS[facility.type] : undefined}
+        keepDescription description={facility ? FACILITY_TYPE_LABELS[facility.type] : undefined}
         meta={facility ? <EnumChip value={facility.status} labels={FACILITY_STATUS_LABELS} /> : null}
         breadcrumbs={[{ label: 'المعامل والموارد', to: '/institution/facilities' }]}
       />

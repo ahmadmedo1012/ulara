@@ -58,6 +58,10 @@
 .student-course-workspace .course-header-placeholder .pf-page-title .course-header-line + .course-header-line {
   display: none;
 }
+@media (width < 600px) {
+  /* the phone teacher line is compact and fits one line */
+  .student-course-workspace .course-header-placeholder .pf-page-desc.keep-phone .course-header-line + .course-header-line { display: none; }
+}
 .student-course-workspace .course-header-placeholder .pf-eyebrow { inline-size: min(12ch, 100%); }
 .student-course-workspace .course-header-placeholder .pf-page-meta { inline-size: min(24ch, 100%); }
 .student-course-workspace .course-header-placeholder .pf-page-desc .course-header-line { inline-size: min(36ch, 100%); }

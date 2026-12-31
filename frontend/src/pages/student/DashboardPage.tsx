@@ -777,7 +777,7 @@ export default function StudentDashboardPage() {
           <PageHeader
             title={<KineticHeading text="لوحة التحكم" />} eyebrow="التعلّم الجامعي"
             icon={GraduationCap}
-            description="معاينة لوحة الطالب. يحتاج هذا العرض إلى ملف طالب فعليّ."
+            keepDescription description="معاينة لوحة الطالب. يحتاج هذا العرض إلى ملف طالب فعليّ."
           />
           <div className="card">
             <EmptyState

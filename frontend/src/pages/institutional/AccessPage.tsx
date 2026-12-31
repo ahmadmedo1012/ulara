@@ -117,7 +117,7 @@ export function InstitutionAccessPage() {
       <PageHeader icon={KeyRound}
         title="الصلاحيات والأدوار"
         eyebrow="مساحة العمل المؤسسية"
-        description="من يملك ماذا ولماذا. دور المنصة، العضوية المؤسسية، منح النطاق، والقدرات الفعّالة كما تحسبها الخدمة. التعيين الوظيفي ليس مصدر صلاحية."
+        keepDescription description="من يملك ماذا ولماذا. دور المنصة، العضوية المؤسسية، منح النطاق، والقدرات الفعّالة كما تحسبها الخدمة. التعيين الوظيفي ليس مصدر صلاحية."
         meta={canAssign ? (
           <button type="button" className="btn primary sm" onClick={() => setGrantOpen(true)}>
             <Icon icon={Plus} size={16} /> منح صلاحية

@@ -72,7 +72,7 @@ export default function CampusMapPage() {
       <PageHeader icon={Map}
         eyebrow="خدمات المؤسّسة"
         title="دليل كليات مؤسستك"
-        description={
+        keepDescription description={
           'لا خريطة جاهزة على أُلارا. الدليل يُقرأ مباشرة من بيانات مؤسستك.'
         }
         /* R342-08 — the header CTA pair (the D11/D8 measured seat;

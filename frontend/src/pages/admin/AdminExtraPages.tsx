@@ -698,7 +698,7 @@ export function AdminSettingsPage() {
         /* r351 A2 (Q3): header description trimmed to the one honest
          * sentence (individual toggles are WIP); the explanatory first
          * sentence retired. */
-        description="تفعيل المعدِّلات الفرديّة قيد التطوير."
+        keepDescription description="تفعيل المعدِّلات الفرديّة قيد التطوير."
         breadcrumbs={[{ label: 'لوحة إدارة المؤسسة', to: '/admin/dashboard' }, { label: 'إعدادات المنصّة' }]}
         /* r342 t13: the header's «مزامنة الجامعة» CTA retired with the
          * zu-sync system (dropped upstream — /admin/sync gone); the
