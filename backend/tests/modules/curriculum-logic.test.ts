@@ -20,6 +20,7 @@ import {
   resolveCorrectIndex,
   updateChapterBodySchema,
   reorderBodySchema,
+  lectureOrdinalAt,
   updateCheckpointBodySchema,
   updateLectureBodySchema,
   withinLectureDuration,
@@ -379,6 +380,12 @@ describe('resolveCorrectIndex', () => {
 });
 
 /* ── r152b (A5 P2): atomic reorder contract ─────────────────────── */
+
+describe('lectureOrdinalAt', () => {
+  it('numbers reordered lectures from 1, so no student sees «المحاضرة 0»', () => {
+    expect([0, 1, 2].map(lectureOrdinalAt)).toEqual([1, 2, 3]);
+  });
+});
 
 describe('reorderBodySchema (r152b)', () => {
   it('accepts a full ordered id list', () => {

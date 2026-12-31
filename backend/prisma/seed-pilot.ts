@@ -489,7 +489,7 @@ export async function seedPilotCohort(prisma: PrismaClient): Promise<{ students:
           offeringId: offering.id,
           title: def.title,
           description: def.description,
-          ordinal: i,
+          ordinal: i + 1,
           durationSec: def.durationSec,
           // the honest self-hosted chapter-card clip the player ships
           videoUrl: chapterCardUrl(offering.course.code, i),

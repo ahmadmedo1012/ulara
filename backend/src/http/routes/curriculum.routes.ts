@@ -92,6 +92,11 @@ export function nextOrdinal(maxOrdinal: number | null): number {
   return (maxOrdinal ?? 0) + 1;
 }
 
+/** A reordered lecture's number, shown to students as «المحاضرة N»: 1-based. */
+export function lectureOrdinalAt(index: number): number {
+  return index + 1;
+}
+
 /**
  * A timestamp is within a lecture's duration. durationSec <= 0 means
  * "unknown/unset" (the model default) — no upper bound is enforced then.
@@ -183,7 +188,7 @@ export const updateChapterBodySchema = chapterFields
 // neighbors' ordinals" — a partial failure leaves two rows sharing one
 // ordinal and (with no unique constraint and no read tiebreaker) the
 // student-visible order silently shuffles. The FE now sends the FULL
-// ordered id list once; the server rewrites every ordinal 0..n-1 inside
+// ordered id list once; the server rewrites every ordinal (lectures 1..n, chapters 0..n-1) inside
 // a single transaction, which also heals any pre-existing duplicate
 // ordinals on the offering.
 export const reorderBodySchema = z
@@ -352,8 +357,8 @@ router.post(
           );
         }
         await Promise.all(
-          ids.map((id, ordinal) =>
-            tx.lecture.update({ where: { id }, data: { ordinal } }),
+          ids.map((id, i) =>
+            tx.lecture.update({ where: { id }, data: { ordinal: lectureOrdinalAt(i) } }),
           ),
         );
         return ids.length;

@@ -516,7 +516,7 @@ export async function seedDemoR330(prisma: PrismaClient): Promise<DemoSummary> {
           offeringId: offering.id,
           title: lec.title,
           description: lec.description,
-          ordinal: i,
+          ordinal: i + 1,
           durationSec: lec.durationSec,
           // the honest self-hosted placeholder clip the player ships
           videoUrl: chapterCardUrl(c.code, i),
