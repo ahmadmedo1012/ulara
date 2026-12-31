@@ -87,12 +87,12 @@ describe('role changes and membership roles', () => {
     expect(await roles(user.id)).toEqual({ [w.a.id]: 'STUDENT', [w.b.id]: 'STUDENT' });
   });
 
-  it('an institution admin changes only their own institution membership', async () => {
+  it('an institution admin cannot change the role of an account shared with another institution', async () => {
     const w = await world();
     await helpers.seedMembership(w.member.id, w.b.id, Role.STUDENT);
-    expect((await send('POST', `/admin/users/${w.member.id}/role`, w.admin, { role: 'QUALITY' })).status).toBe(200);
-    expect(await roles(w.member.id)).toEqual({ [w.a.id]: 'QUALITY', [w.b.id]: 'STUDENT' });
-    expect(await canReadLearners(w.member.id, Role.QUALITY, w.b.id)).toBe(403);
+    expect((await send('POST', `/admin/users/${w.member.id}/role`, w.admin, { role: 'QUALITY' })).status).toBe(403);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: w.member.id } })).role).toBe('STUDENT');
+    expect(await roles(w.member.id)).toEqual({ [w.a.id]: 'STUDENT', [w.b.id]: 'STUDENT' });
   });
 
   it('owner can restore a QUALITY membership per institution; ADMIN stays the default', async () => {

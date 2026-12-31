@@ -88,3 +88,29 @@ describe('account-wide changes to a person who also belongs elsewhere', () => {
     expect((await call(w.adminA.auth, 'DELETE', '/users/demo-cohort')).status).toBe(403);
   });
 });
+
+describe('an oversight account\'s faculty scope', () => {
+  async function faculty(institutionId: string) {
+    return prisma.faculty.create({ data: { name: 'كلية', city: 'طرابلس', institutionId } });
+  }
+  const scope = (auth: Headers, userId: string, scopeFacultyId: string | null) =>
+    call(auth, 'POST', `/admin/users/${userId}/scope`, { scopeFacultyId });
+  const stored = async (id: string) =>
+    (await prisma.user.findUniqueOrThrow({ where: { id }, select: { scopeFacultyId: true } })).scopeFacultyId;
+
+  it('is set only by the institution the account belongs to, to its own faculty', async () => {
+    const w = await world();
+    const peerA = await person(Role.ADMIN, w.a.id);
+    const own = await faculty(w.a.id);
+    const foreign = await faculty(w.b.id);
+    expect((await scope(w.adminB.auth, peerA.id, foreign.id)).status).toBe(404);
+    expect((await scope(w.adminA.auth, peerA.id, foreign.id)).status).toBe(404);
+    expect(await stored(peerA.id)).toBeNull();
+    expect((await scope(w.adminA.auth, peerA.id, own.id)).status).toBe(200);
+    expect((await scope(w.adminB.auth, peerA.id, null)).status).toBe(404);
+    expect(await stored(peerA.id)).toBe(own.id);
+    await helpers.seedMembership(peerA.id, w.b.id, Role.ADMIN);
+    expect((await scope(w.adminA.auth, peerA.id, null)).status).toBe(403);
+    expect(await stored(peerA.id)).toBe(own.id);
+  });
+});

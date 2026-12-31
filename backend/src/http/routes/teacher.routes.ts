@@ -11,7 +11,7 @@ import { AppError } from '../../lib/errors.js';
 // frontend's lib/roleLabels.ts (belt-locked equal).
 import { ROLE_LABEL_PLURAL_OBLIQUE } from '../../lib/roleLabels.js';
 import { assertOwnsOffering } from '../../lib/permissions.js';
-import { assertWithinScope, getGovernanceScope } from '../../lib/governance.js';
+import { assertAccountNotShared, assertWithinScope, getGovernanceScope, resolveGovernanceCallerContext } from '../../lib/governance.js';
 import {
   resolveTeacherProfile,
   resolveCallerInstitutionScope,
@@ -1171,6 +1171,24 @@ router.post(
         throw AppError.badRequest(
           `تعيين النطاق يخص ${ROLE_LABEL_PLURAL_OBLIQUE.ADMIN} وأخصائيي الجودة فقط`,
         );
+      }
+      // The scope lives on the account: an institution sets it for its own
+      // unshared people, and only to one of its own faculties.
+      if (req.user!.role !== Role.OWNER) {
+        const callerInstitution = await resolveGovernanceCallerContext(req.user!);
+        const member = await prisma.membership.findFirst({
+          where: { userId: target.id, institutionId: callerInstitution!, isActive: true },
+          select: { id: true },
+        });
+        if (!member) throw AppError.notFound('المستخدم غير موجود');
+        await assertAccountNotShared(target.id, callerInstitution!);
+        if (req.body.scopeFacultyId) {
+          const faculty = await prisma.faculty.findFirst({
+            where: { id: req.body.scopeFacultyId, institutionId: callerInstitution! },
+            select: { id: true },
+          });
+          if (!faculty) throw AppError.notFound('الكلية غير موجودة');
+        }
       }
       // Fresh actor-scope read (never trust a client-side claim): the
       // guard must reflect the actor's CURRENT reach, and self-changes
