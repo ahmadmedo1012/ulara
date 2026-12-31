@@ -64,7 +64,7 @@ export default function GamificationScreen() {
 
   return (
     <PushFrame title="نقاطي وإنجازاتي" kicker="الإنجازات والنقاط">
-      <SectionNote>تقدّمك ومستواك مقارنة بزملائك في المنصة.</SectionNote>
+      <SectionNote>تقدّمك ومستواك مقارنة بزملائك في مؤسستك.</SectionNote>
 
       {profile.isLoading ? (
         <SkeletonList rows={2} rowHeight={72} />

@@ -43,6 +43,7 @@ import { latn } from "@/lib/format";
 import { countAr } from "@/features/student/more";
 import { CourseWell } from "@/features/student/components";
 import { catalogDepartmentGroups } from "@/features/student/coursesLogic";
+import { OpenRunsNotice } from "@/features/student/open-runs-notice";
 
 const PAGE_SIZE = 20;
 
@@ -253,6 +254,8 @@ export default function CatalogScreen() {
             التسجيل في المقرّرات تتم إدارته — تواصل مع شؤون الطلاب.
           </T>
         </View>
+
+        <OpenRunsNotice />
 
         {slug ? (
           <>
