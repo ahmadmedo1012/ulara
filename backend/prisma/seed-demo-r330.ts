@@ -48,6 +48,7 @@ import {
   PrismaClient,
   Role,
 } from '@prisma/client';
+import { chapterCardUrl } from './chapter-card.js';
 import { isProductionRuntime } from '../src/modules/auth/test-accounts.js';
 import { hashPassword } from '../src/lib/password.js';
 import { TEST_PASSWORD } from '../src/modules/auth/test-accounts.data.js';
@@ -178,7 +179,7 @@ interface CourseSeedDef {
   lectures: LectureSeedDef[];
 }
 
-const COURSES: CourseSeedDef[] = [
+export const COURSES: CourseSeedDef[] = [
   {
     code: 'CS101',
     name: 'مقدمة في البرمجة بلغة بايثون',
@@ -518,7 +519,7 @@ export async function seedDemoR330(prisma: PrismaClient): Promise<DemoSummary> {
           ordinal: i,
           durationSec: lec.durationSec,
           // the honest self-hosted placeholder clip the player ships
-          videoUrl: `/media/generated/chapter-card-${c.code.toLowerCase()}-${i + 1}.mp4`,
+          videoUrl: chapterCardUrl(c.code, i),
           posterUrl: '/brand/mark.svg',
         },
       });

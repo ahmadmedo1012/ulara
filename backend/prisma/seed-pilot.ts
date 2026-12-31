@@ -25,6 +25,7 @@
  */
 import { AssignmentType, GradeKind, MaterialType, PrismaClient, Role } from '@prisma/client';
 // Same hash/dates helpers seed.ts rides (relative-to-prisma paths).
+import { chapterCardUrl } from './chapter-card.js';
 import { isProductionRuntime } from '../src/modules/auth/test-accounts.js';
 import { hashPassword } from '../src/lib/password.js';
 import { utcDayStart } from '../src/lib/dates.js';
@@ -63,7 +64,7 @@ const MATERIAL_NAMES = [
 /** Per-course lecture packs (3 each): title, description, the three
  *  chapter titles with their start/end seconds, and ONE checkpoint —
  *  original Arabic content, honest to the course's actual subject. */
-const LECTURE_PACKS: Record<string, {
+export const LECTURE_PACKS: Record<string, {
   title: string; description: string; durationSec: number;
   chapters: { title: string; startSec: number; endSec: number }[];
   checkpoint: { triggerSec: number; question: string; options: string[]; correctIndex: number; explanation: string };
@@ -491,7 +492,7 @@ export async function seedPilotCohort(prisma: PrismaClient): Promise<{ students:
           ordinal: i,
           durationSec: def.durationSec,
           // the honest self-hosted chapter-card clip the player ships
-          videoUrl: `/media/generated/chapter-card-${offering.course.code.toLowerCase()}-${i + 1}.mp4`,
+          videoUrl: chapterCardUrl(offering.course.code, i),
           posterUrl: '/brand/mark.svg',
         },
       });
