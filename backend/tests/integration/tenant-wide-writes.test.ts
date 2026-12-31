@@ -114,3 +114,18 @@ describe('an oversight account\'s faculty scope', () => {
     expect(await stored(peerA.id)).toBe(own.id);
   });
 });
+
+describe('the training leaderboard', () => {
+  it('names only people of the caller\'s institution', async () => {
+    const w = await world();
+    await prisma.pointsLedger.createMany({
+      data: [w.studentA, w.studentB].map((p) => ({ userId: p.id, points: 10, reason: 'lesson' })),
+    });
+    const ranked = async (auth: Headers) =>
+      ((await (await call(auth, 'GET', '/training/leaderboard')).json()) as { data: { userId: string }[] }).data.map((row) => row.userId);
+    expect(await ranked(w.studentA.auth)).toEqual([w.studentA.id]);
+    expect(await ranked(w.studentB.auth)).toEqual([w.studentB.id]);
+    const owner = await helpers.seedUser({ role: Role.OWNER });
+    expect((await ranked(helpers.bearer(owner.id, Role.OWNER))).sort()).toEqual([w.studentA.id, w.studentB.id].sort());
+  });
+});

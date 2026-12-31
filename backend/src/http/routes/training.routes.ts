@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { Prisma } from '@prisma/client';
+import { Prisma, Role } from '@prisma/client';
 import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
+import { resolveCallerInstitutionScope } from '../../lib/profile-scoping.js';
 // D12: the quiz matcher is consolidated in lib/grading.ts (shared with
 // the exam short-answer gate); re-exported because the DB-free tests
 // import it from this module.
@@ -575,10 +576,22 @@ router.get('/training/me/certificates', async (req, res, next) => {
  * /training/me/badges and /training/me/certificates are USER-scoped
  * reads (PointsLedger/Certificate rows keyed by userId) — likewise
  * unchanged by institution isolation. */
-router.get('/training/leaderboard', async (_req, res, next) => {
+router.get('/training/leaderboard', async (req, res, next) => {
   try {
+    // Names are ranked among the caller's own institution; only the platform
+    // owner sees everyone, and a caller without an institution sees no one.
+    let among: Prisma.PointsLedgerWhereInput = {};
+    if (req.user!.role !== Role.OWNER) {
+      const institutionId = await resolveCallerInstitutionScope(req.user!.id, req.user!.institutionId);
+      if (!institutionId) {
+        res.json({ data: [] });
+        return;
+      }
+      among = { user: { memberships: { some: { institutionId, isActive: true } } } };
+    }
     const top = await prisma.pointsLedger.groupBy({
       by: ['userId'],
+      where: among,
       _sum: { points: true },
       orderBy: { _sum: { points: 'desc' } },
       take: 20,
