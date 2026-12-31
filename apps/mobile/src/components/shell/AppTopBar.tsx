@@ -11,6 +11,7 @@ import { Logo } from "@/brand";
 import { latn } from "@/lib/format";
 import { useUnreadCount } from "@/hooks/useNotifications";
 import { COLLAPSE } from "./collapse";
+import { countBadgeSeat, countBadgeText } from "./countBadge";
 import { pressFeedback } from "@/motion";
 
 /**
@@ -138,21 +139,15 @@ export function AppTopBar({
           {unread > 0 ? (
             <View
               accessibilityElementsHidden
-              style={{
-                position: "absolute",
-                top: -2,
-                start: 12,
-                minWidth: 16,
-                minHeight: 16,
-                // Square — the ds radius ruling (the tab-bar badge and the
-                // Badge chip are square; this pill was the lone round badge).
-                backgroundColor: p.accent,
-                alignItems: "center",
-                justifyContent: "center",
-                paddingHorizontal: sp[4],
-              }}
+              // Square — the ds radius ruling (the tab-bar badge and the
+              // Badge chip are square; this pill was the lone round badge).
+              style={[countBadgeSeat(20), { backgroundColor: p.accent }]}
             >
-              <T variant="xs" style={{ color: p.accentFg }}>
+              <T
+                variant="xs"
+                maxFontSizeMultiplier={countBadgeText.maxFontSizeMultiplier}
+                style={{ color: p.accentFg, lineHeight: countBadgeText.lineHeight }}
+              >
                 {unread > 99 ? "99+" : latn(unread)}
               </T>
             </View>
