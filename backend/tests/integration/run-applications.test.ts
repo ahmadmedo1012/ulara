@@ -194,13 +194,23 @@ describe('course run applications', () => {
     expect(mine.offering.runStatus).toBe('CANCELLED');
   });
 
-  it('tells a learner once when staff add them directly', async () => {
+  it('tells a learner once when staff add them directly, as a run at a training provider', async () => {
     const d = w.learners[3]!;
-    const run = await newRun();
-    const told = () => prisma.notification.findMany({ where: { userId: d.id, link: `/student/courses/${run}` }, select: { title: true, body: true } });
-    const add = () => send('POST', '/enrollments', w.admin, { studentId: d.id, offeringId: run });
-    expect((await add()).status).toBe(201);
-    expect((await add()).status).toBe(409);
-    expect(await told()).toEqual([{ title: 'أُضفت إلى دورة', body: 'السلامة' }]);
+    const kind = await prisma.institutionType.upsert({
+      where: { code: 'VOCATIONAL_TRAINING_CENTER' },
+      update: {},
+      create: { code: 'VOCATIONAL_TRAINING_CENTER', nameAr: 'مركز', sector: 'TECHNICAL_VOCATIONAL_PROFESSIONAL' },
+    });
+    const addTo = async (kindId: string | null) => {
+      await prisma.institution.update({ where: { id: w.institutionId }, data: { kindId } });
+      // The create-run form sends no status.
+      const run = await newRun({ runStatus: null });
+      const add = () => send('POST', '/enrollments', w.admin, { studentId: d.id, offeringId: run });
+      expect((await add()).status).toBe(201);
+      expect((await add()).status).toBe(409);
+      return prisma.notification.findMany({ where: { userId: d.id, link: `/student/courses/${run}` }, select: { title: true, body: true } });
+    };
+    expect(await addTo(kind.id)).toEqual([{ title: 'أُضفت إلى دورة', body: 'السلامة' }]);
+    expect(await addTo(null)).toEqual([{ title: 'أُضفت إلى مقرر', body: 'السلامة' }]);
   });
 });

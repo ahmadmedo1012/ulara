@@ -448,7 +448,7 @@ describe('POST /api/v1/enrollments (both halves of the enrollment asserted)', ()
       id: OFFERING_F1,
       capacity: 30,
       _count: { enrollments: 5 },
-      course: { institutionId: INSTITUTION, name: 'مقرر', department: { facultyId: F1 } },
+      course: { institutionId: INSTITUTION, name: 'مقرر', institution: { kind: null }, department: { facultyId: F1 } },
     } as never);
     enrollmentCreate.mockResolvedValue({
       id: 'enr-new',
@@ -474,7 +474,7 @@ describe('POST /api/v1/enrollments (both halves of the enrollment asserted)', ()
       id: OFFERING_F2,
       capacity: 30,
       _count: { enrollments: 5 },
-      course: { name: 'مقرر', department: { facultyId: F2 } },
+      course: { name: 'مقرر', institution: { kind: null }, department: { facultyId: F2 } },
     } as never);
     enrollmentCreate.mockResolvedValue({
       id: 'enr-owner',

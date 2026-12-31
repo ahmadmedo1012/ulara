@@ -15,6 +15,7 @@ import {
 } from '../../lib/governance.js';
 import { mayLearnIn } from '../../lib/eligibility.js';
 import { settleApplication } from '../../lib/seats.js';
+import { allowsDepartmentlessCourses } from '../../lib/institution-capabilities.js';
 import { addedToRunPayload } from '../../modules/notifications/core.js';
 import { fanOutPush } from '../../modules/notifications/push.js';
 import { assertRunTakesSeats } from '../../lib/offering-run.js';
@@ -404,7 +405,7 @@ router.post(
         select: {
           capacity: true,
           runStatus: true,
-          course: { select: { institutionId: true, name: true } },
+          course: { select: { institutionId: true, name: true, institution: { select: { kind: { select: { code: true } } } } } },
           _count: { select: { enrollments: { where: { status: 'active' } } } },
         },
       });
@@ -455,7 +456,9 @@ router.post(
           metadata: { studentId, offeringId },
         },
       });
-      const notice = addedToRunPayload(offering.course.name, offeringId, offering.runStatus !== null);
+      // By provider kind, not runStatus: the create-run form leaves the status unset.
+      const isRun = allowsDepartmentlessCourses(offering.course.institution.kind?.code);
+      const notice = addedToRunPayload(offering.course.name, offeringId, isRun);
       await tx.notification.create({ data: { userId: studentId, ...notice } });
       return { enrollment, notice };
     });
