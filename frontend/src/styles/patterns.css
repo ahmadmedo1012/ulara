@@ -393,6 +393,7 @@
   :is(.pf-page-actions, .pf-page-actions > .flex:only-child, .td-work-links, .ai-quick-actions) > * { inline-size: 100%; min-inline-size: 0; }
   :is(.pf-page-actions, .pf-page-actions > .flex:only-child, .td-work-links, .ai-quick-actions) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .pf-page-actions > .flex:only-child { grid-column: 1 / -1; }
+  :is(.pf-page-actions, .pf-page-actions > .flex:only-child) > .badge { inline-size: auto; justify-self: start; align-self: center; }
   /* a ghost button in a grid cell needs its edge to read as a button */
   .pf-page-actions .btn.ghost { box-shadow: 0 0 0 1px var(--w-line-strong); }
 }
