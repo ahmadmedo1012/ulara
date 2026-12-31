@@ -118,6 +118,17 @@ export function sessionCancelledPayload(courseName: string, offeringId: string, 
   };
 }
 
+/** A certificate of attendance was issued or withdrawn. The reason stays with the provider. */
+export function runCertificatePayload(courseName: string, revoked: boolean): NotificationPayload {
+  return {
+    type: 'ACADEMIC',
+    icon: revoked ? '⚠️' : '🎓',
+    title: revoked ? 'سُحبت شهادة حضورك' : 'صدرت شهادة حضورك',
+    body: courseName.slice(0, 120),
+    link: '/student/open-runs',
+  };
+}
+
 /** The admin's answer to a learner's application for a course run. */
 export function applicationDecidedPayload(courseName: string, offeringId: string, approved: boolean): NotificationPayload {
   return {

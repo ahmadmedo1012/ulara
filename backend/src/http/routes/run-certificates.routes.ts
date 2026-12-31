@@ -13,6 +13,8 @@ import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
 import { issuesRunCertificates } from '../../lib/institution-capabilities.js';
 import { attendancePct } from '../../lib/risk.js';
+import { runCertificatePayload } from '../../modules/notifications/core.js';
+import { fanOutPush } from '../../modules/notifications/push.js';
 import { editableOffering } from './course-sessions.routes.js';
 
 const ruleSchema = z.object({ minAttendancePct: z.number().int().min(1).max(100) }).strict();
@@ -237,9 +239,12 @@ router.post('/:id/certificates', authMiddleware, requireRole(Role.ADMIN, Role.OW
         });
         rows.push(row);
       }
-      return rows;
+      const notice = rows.length ? runCertificatePayload(run.course.name, false) : null;
+      if (notice) await tx.notification.createMany({ data: rows.map((r) => ({ userId: r.studentId, ...notice })) });
+      return { rows, notice };
     }, { timeout: 30_000 });
-    res.status(201).json({ data: created });
+    if (created.notice) await fanOutPush(created.rows.map((r) => r.studentId), created.notice);
+    res.status(201).json({ data: created.rows });
   } catch (e) { next(e); }
 });
 
@@ -248,7 +253,7 @@ router.post('/:id/certificates/:certificateId/revoke', authMiddleware, requireRo
     const { id: offeringId, certificateId } = req.params as { id: string; certificateId: string };
     const { institution } = await certifiableRun(offeringId, req.user!);
     const { reason } = req.body as z.infer<typeof revokeSchema>;
-    await prisma.$transaction(async (tx) => {
+    const notice = await prisma.$transaction(async (tx) => {
       const changed = await tx.runCertificate.updateMany({
         where: { id: certificateId, offeringId, revokedAt: null },
         data: { revokedAt: new Date(), revokedById: req.user!.id, revokeReason: reason },
@@ -264,7 +269,15 @@ router.post('/:id/certificates/:certificateId/revoke', authMiddleware, requireRo
           metadata: { offeringId, reason },
         },
       });
+      const holder = await tx.runCertificate.findUniqueOrThrow({
+        where: { id: certificateId },
+        select: { studentId: true, courseName: true },
+      });
+      const payload = runCertificatePayload(holder.courseName, true);
+      await tx.notification.create({ data: { userId: holder.studentId, ...payload } });
+      return { userId: holder.studentId, payload };
     });
+    await fanOutPush([notice.userId], notice.payload);
     res.json({ data: { id: certificateId } });
   } catch (e) { next(e); }
 });

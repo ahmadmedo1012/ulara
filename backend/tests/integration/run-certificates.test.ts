@@ -166,6 +166,9 @@ describe('run certificates', () => {
     expect((await send('POST', revoke, w.admin, { reason: 'خطأ في الاسم' })).status).toBe(404);
     expect((await send('GET', `/certificates/verify/${code}`)).body.data.status).toBe('REVOKED');
     expect((await issue([w.good])).body.data).toHaveLength(1); // reissue after revoke
+    // The holder hears of each issue and the withdrawal once; refused and repeated calls say nothing.
+    const told = await prisma.notification.findMany({ orderBy: { createdAt: 'asc' }, select: { userId: true, title: true, body: true } });
+    expect(told).toEqual(['صدرت شهادة حضورك', 'سُحبت شهادة حضورك', 'صدرت شهادة حضورك'].map((title) => ({ userId: w.good, title, body: 'السلامة المهنية' })));
   });
 
   it('waits until every session has ended and has a roll call', async () => {
