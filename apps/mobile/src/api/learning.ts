@@ -52,7 +52,7 @@ export const learningApi = {
     post<Lecture>(`/offerings/${offeringId}/lectures`, payload),
   updateLecture: (id: string, payload: Record<string, unknown>) => patch<Lecture>(`/lectures/${id}`, payload),
   deleteLecture: (id: string) => del<void>(`/lectures/${id}`),
-  reorderLectures: (offeringId: string, orderedIds: string[]) => post<void>(`/offerings/${offeringId}/lectures/reorder`, { orderedIds }),
+  reorderLectures: (offeringId: string, ids: string[]) => post<void>(`/offerings/${offeringId}/lectures/reorder`, { ids }),
   addChapter: (lectureId: string, payload: { title: string; startSec: number; endSec: number; conceptId?: string }) =>
     post<LectureChapter>(`/lectures/${lectureId}/chapters`, payload),
   updateChapter: (lectureId: string, chapterId: string, payload: Record<string, unknown>) =>
