@@ -1917,6 +1917,16 @@
     padding: var(--sp-6);
   }
 
+  /* The card clips, so whatever sits between it and .modal-body (a <form>,
+     a scope <div>) must pass the height limit down, or the body never
+     scrolls and the footer actions are cut off on short screens. Dialogs
+     with their own wrapper and no slots scroll that wrapper instead. */
+  .modal-card > header { flex: none; }
+  .modal-card > :not(header, .modal-header, .modal-body, .modal-footer) { min-block-size: 0; overflow-y: auto; }
+  .modal-card > :has(> .modal-body),
+  .modal-card > :has(> form > .modal-body),
+  .modal-card > * > form:has(> .modal-body) { display: flex; flex-direction: column; min-block-size: 0; }
+
   .owner-confirm-message { margin: 0; overflow-wrap: anywhere; }
   .owner-confirm-actions { flex: none; flex-wrap: wrap; }
 
