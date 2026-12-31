@@ -158,7 +158,7 @@ export async function assertAccountNotShared(userId: string, callerInstitution: 
     where: { userId, isActive: true, institutionId: { not: callerInstitution } },
   });
   if (elsewhere) {
-    throw AppError.forbidden('هذا الحساب منتسب إلى مؤسسة أخرى أيضاً، وتغيير دوره أو حالته من صلاحيات مالك المنصة وحده');
+    throw AppError.forbidden('هذا الحساب منتسب إلى مؤسسة أخرى أيضاً، وتغيير بياناته أو دوره أو حالته من صلاحيات مالك المنصة وحده');
   }
 }
 
