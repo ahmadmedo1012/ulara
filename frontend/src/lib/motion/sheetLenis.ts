@@ -266,7 +266,7 @@ function unwatchScrollLock(): void {
   lockObserver = null;
 }
 
-export function initGuestLenis(): boolean {
+function initGuestLenis(): boolean {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return false;
   }
