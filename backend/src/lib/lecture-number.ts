@@ -21,12 +21,19 @@ export async function lectureNumberShift(db: Db, offeringId: string): Promise<0 
 }
 
 /**
+ * Every write that reads or sets lecture numbers takes this first, so an edit
+ * that shifts the rows cannot interleave with an append or a reorder.
+ */
+export async function lockLectureNumbers(tx: Prisma.TransactionClient, offeringId: string): Promise<void> {
+  await tx.$queryRaw`SELECT "id" FROM "CourseOffering" WHERE "id" = ${offeringId} FOR UPDATE`;
+}
+
+/**
  * Before a teacher sets a number by hand: the number they typed is on the shown
- * (1-based) scale, so put the stored rows on that scale too. The offering row
- * lock keeps two edits from shifting twice.
+ * (1-based) scale, so put the stored rows on that scale too. The caller holds
+ * lockLectureNumbers, which keeps two edits from shifting twice.
  */
 export async function storeNumberedFromOne(tx: Prisma.TransactionClient, offeringId: string): Promise<void> {
-  await tx.$queryRaw`SELECT "id" FROM "CourseOffering" WHERE "id" = ${offeringId} FOR UPDATE`;
   if (await lectureNumberShift(tx, offeringId)) {
     await tx.lecture.updateMany({ where: { offeringId }, data: { ordinal: { increment: 1 } } });
   }

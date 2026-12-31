@@ -5,7 +5,7 @@ import { prisma } from '../../db.js';
 import { logger } from '../../logger.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
-import { lectureNumberShift, storeNumberedFromOne } from '../../lib/lecture-number.js';
+import { lectureNumberShift, lockLectureNumbers, storeNumberedFromOne } from '../../lib/lecture-number.js';
 import { validate } from '../validate.js';
 import { createRouteLimiter } from '../middleware/rateLimit.js';
 import { AppError } from '../../lib/errors.js';
@@ -263,10 +263,10 @@ router.post(
       // (write mode — 403 for a foreign institution's curriculum).
       await assertOfferingInCallerInstitution(offeringId, req.user!, 'write');
 
-      // Aggregate + create inside one transaction so concurrent creates
-      // read the same ordinal max (ties are still possible but harmless —
-      // the index is non-unique and ordering just needs stability).
+      // Lock, aggregate and create in one transaction: the max is read after
+      // any concurrent edit, reorder or append on this offering has committed.
       const lecture = await prisma.$transaction(async (tx) => {
+        await lockLectureNumbers(tx, offeringId);
         const agg = await tx.lecture.aggregate({
           where: { offeringId },
           _max: { ordinal: true },
@@ -314,7 +314,10 @@ router.patch(
       // The Lecture model carries no isPublished/publishedAt flag, so a
       // partial field update is all this endpoint does.
       const updated = await prisma.$transaction(async (tx) => {
-        if (body.ordinal !== undefined) await storeNumberedFromOne(tx, stub.offeringId);
+        if (body.ordinal !== undefined) {
+          await lockLectureNumbers(tx, stub.offeringId);
+          await storeNumberedFromOne(tx, stub.offeringId);
+        }
         const row = await tx.lecture.update({
           where: { id: lectureId },
           data: {
@@ -353,6 +356,7 @@ router.post(
       await assertOfferingInCallerInstitution(offeringId, req.user!, 'write');
 
       const written = await prisma.$transaction(async (tx) => {
+        await lockLectureNumbers(tx, offeringId);
         const rows = await tx.lecture.findMany({
           where: { offeringId },
           select: { id: true },

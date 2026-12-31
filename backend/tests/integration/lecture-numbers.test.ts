@@ -90,4 +90,20 @@ describe('lecture numbers for an offering stored from 0', () => {
     // Rows shown as 1 and 2 keep those numbers; the third now shares 1.
     expect(await w.stored()).toEqual([1, 2, 1]);
   });
+
+  it('an edit and an append at the same moment do not share a number', async () => {
+    for (let round = 0; round < 8; round++) {
+      await helpers.truncateAll(prisma);
+      const w = await seedZeroBased();
+      const headers = { ...helpers.bearer(w.teacher.id, Role.TEACHER, w.institution.id), 'content-type': 'application/json' };
+      const res = await Promise.all([
+        fetch(`${baseUrl}/lectures/${w.lectures[0]!.id}`, { method: 'PATCH', headers, body: JSON.stringify({ ordinal: 1 }) }),
+        fetch(`${baseUrl}/offerings/${w.offering.id}/lectures`, {
+          method: 'POST', headers, body: JSON.stringify({ title: 'محاضرة 9', videoUrl: 'https://example.invalid/v.mp4' }),
+        }),
+      ]);
+      expect(res.map((r) => r.status)).toEqual([200, 201]);
+      expect(await w.stored()).toEqual([1, 2, 3, 4]);
+    }
+  });
 });
