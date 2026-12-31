@@ -97,9 +97,7 @@ export default function OpenRunsScreen() {
         void certificates.refetch();
       }}
     >
-      <View style={{ paddingTop: sp[12] }}>
-        <SectionNote>تطلب مقعدًا، وتقرّر الجهة المنظِّمة. إذا اكتمل العدد تدخل قائمة الانتظار.</SectionNote>
-      </View>
+      <SectionNote>تطلب مقعدًا، وتقرّر الجهة المنظِّمة. إذا اكتمل العدد تدخل قائمة الانتظار.</SectionNote>
 
       {mine.isError && !mine.data ? (
         <ErrorState compact message={`تعذّر تحميل طلباتك. ${humanizeError(mine.error)}`} onRetry={() => void mine.refetch()} />

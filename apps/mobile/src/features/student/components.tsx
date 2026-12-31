@@ -118,11 +118,14 @@ export function ScrollBody({
   refreshing,
   onRefresh,
   style,
+  padTop,
 }: {
   children: ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
   style?: StyleProp<ViewStyle>;
+  /** Space under a header that ends in a divider. */
+  padTop?: boolean;
 }) {
   const p = usePalette();
   return (
@@ -135,7 +138,7 @@ export function ScrollBody({
           <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={p.accentStrong} colors={[p.accentStrong]} progressBackgroundColor={p.surface} />
         ) : undefined
       }
-      contentContainerStyle={{ flexGrow: 1, gap: sp[16], paddingHorizontal: sp[20], paddingBottom: sp[24] }}
+      contentContainerStyle={{ flexGrow: 1, gap: sp[16], paddingHorizontal: sp[20], paddingTop: padTop ? sp[12] : 0, paddingBottom: sp[24] }}
     >
       {children}
     </ScrollView>
@@ -164,7 +167,7 @@ export function PushFrame({
   return (
     <Screen scroll={false} padded={false}>
       <StackHeader title={title} kicker={kicker} right={right} />
-      <ScrollBody refreshing={refreshing} onRefresh={onRefresh}>
+      <ScrollBody padTop refreshing={refreshing} onRefresh={onRefresh}>
         {children}
       </ScrollBody>
     </Screen>
