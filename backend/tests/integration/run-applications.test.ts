@@ -185,9 +185,10 @@ describe('course run applications', () => {
     expect(await told()).toEqual([
       { userId: a.id, link: `/student/courses/${run}` },
       { userId: b.id, link: '/student/open-runs' },
+      { userId: w.teacherId, link: '/teacher/attendance' },
     ]);
     expect((await send('PATCH', `/offerings/${run}`, w.admin, { runStatus: 'CANCELLED' })).status).toBe(200);
-    expect(await told()).toHaveLength(2);
+    expect(await told()).toHaveLength(3);
     expect((await prisma.runApplication.findFirstOrThrow({ where: { offeringId: run, studentId: b.id } })).status).toBe('WAITLISTED');
     const mine = (await send('GET', '/applications/me', b.auth)).body.data.find((r: { offeringId: string }) => r.offeringId === run);
     expect(mine.offering.runStatus).toBe('CANCELLED');

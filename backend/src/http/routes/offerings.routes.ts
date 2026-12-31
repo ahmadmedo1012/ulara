@@ -502,11 +502,17 @@ router.patch(
           if (data.capacity < taken) throw AppError.conflict(`السعة أقل من عدد المسجّلين (${taken})`);
         }
         const updated = await tx.courseOffering.update({ where: { id: existing.id }, data });
+        const toFree = { offeringId: existing.id, cancelledAt: null, startsAt: { gt: new Date() }, attendance: null };
+        // Read before they are cancelled: their trainers are told below.
+        const booked =
+          data.runStatus === 'CANCELLED'
+            ? await tx.courseSession.findMany({ where: toFree, select: { trainerId: true } })
+            : [];
         // A cancelled run frees its trainer and venues. Sessions already held stay as history.
         const cancelledSessions =
           data.runStatus === 'CANCELLED'
             ? await tx.courseSession.updateMany({
-                where: { offeringId: existing.id, cancelledAt: null, startsAt: { gt: new Date() }, attendance: null },
+                where: toFree,
                 data: { cancelledAt: new Date() },
               })
             : null;
@@ -525,6 +531,12 @@ router.patch(
             const payload = runCancelledPayload(existing.course.name, existing.id, isEnrolled);
             await tx.notification.createMany({ data: userIds.map((userId) => ({ userId, ...payload })) });
             notices.push({ userIds, payload });
+          }
+          const trainers = [...new Set([existing.teacherId, ...booked.map((b) => b.trainerId)])].filter((id) => id !== req.user!.id);
+          if (trainers.length > 0) {
+            const payload = { ...runCancelledPayload(existing.course.name, existing.id, false), link: '/teacher/attendance' };
+            await tx.notification.createMany({ data: trainers.map((userId) => ({ userId, ...payload })) });
+            notices.push({ userIds: trainers, payload });
           }
         }
         await tx.auditLog.create({

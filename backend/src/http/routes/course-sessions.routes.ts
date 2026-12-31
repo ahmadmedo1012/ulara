@@ -221,23 +221,26 @@ router.post('/:id/sessions/:sessionId/cancel', authMiddleware, requireRole(Role.
           metadata: { offeringId: offering.id },
         },
       });
-      // Trainees are told about a meeting still ahead of them, not one already past.
+      // Trainees and the trainer are told about a meeting still ahead of them, not one already past.
       const session = await tx.courseSession.findUniqueOrThrow({
         where: { id: sessionId },
-        select: { startsAt: true, offering: { select: { course: { select: { name: true } } } } },
+        select: { startsAt: true, trainerId: true, offering: { select: { course: { select: { name: true } } } } },
       });
       if (session.startsAt <= new Date()) return null;
       const trainees = await tx.enrollment.findMany({
         where: { offeringId: offering.id, status: 'active' },
         select: { studentId: true },
       });
-      if (trainees.length === 0) return null;
-      const userIds = trainees.map((t) => t.studentId);
       const payload = sessionCancelledPayload(session.offering.course.name, offering.id, session.startsAt);
-      await tx.notification.createMany({ data: userIds.map((userId) => ({ userId, ...payload })) });
-      return { userIds, payload };
+      const notices = [
+        { userIds: trainees.map((t) => t.studentId), payload },
+        // Whoever cancels it already knows.
+        { userIds: [session.trainerId].filter((id) => id !== req.user!.id), payload: { ...payload, link: '/teacher/attendance' } },
+      ].filter((n) => n.userIds.length > 0);
+      for (const n of notices) await tx.notification.createMany({ data: n.userIds.map((userId) => ({ userId, ...n.payload })) });
+      return notices;
     });
-    if (notice) await fanOutPush(notice.userIds, notice.payload);
+    for (const n of notice ?? []) await fanOutPush(n.userIds, n.payload);
     res.json({ data: { id: sessionId } });
   } catch (e) {
     next(e);

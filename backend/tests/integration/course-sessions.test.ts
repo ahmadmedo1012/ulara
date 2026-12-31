@@ -246,15 +246,19 @@ describe('course sessions', () => {
       (await send('POST', path(run), w.admin, { startsAt: from, endsAt: to })).body.data.id as string;
     const ahead = await make('2027-05-04T08:00:00Z', '2027-05-04T09:00:00Z');
     const past = await make('2026-01-05T08:00:00Z', '2026-01-05T09:00:00Z');
+    await prisma.notification.deleteMany(); // earlier cancellations told their trainers
     const told = () => prisma.notification.findMany({ where: { title: 'أُلغيت جلسة' }, select: { userId: true, body: true, link: true } });
 
     expect((await send('POST', `${path(run)}/${past}/cancel`, w.admin)).status).toBe(200);
     expect(await told()).toEqual([]);
     expect((await send('POST', `${path(run)}/${ahead}/cancel`, w.admin)).status).toBe(200);
     expect((await send('POST', `${path(run)}/${ahead}/cancel`, w.admin)).status).toBe(404);
-    const [notice, ...rest] = await told();
-    expect(rest).toEqual([]);
-    expect(notice).toMatchObject({ userId: w.studentId, link: `/student/courses/${run}` });
+    const all = await told();
+    expect(all.map(({ userId, link }) => ({ userId, link })).sort((x, y) => String(x.link).localeCompare(String(y.link)))).toEqual([
+      { userId: w.studentId, link: `/student/courses/${run}` },
+      { userId: w.trainerB, link: '/teacher/attendance' },
+    ]);
+    const notice = all[0];
     // 08:00 UTC is 10:00 in Tripoli.
     expect(notice!.body).toMatch(/^دورة، .*4 مايو.*10:00/);
   });
@@ -272,5 +276,17 @@ describe('course sessions', () => {
     expect(await patch({ startsAt: null, endsAt: null })).toBe(200);
     await send('POST', `${path(run)}/${made.body.data.id as string}/cancel`, w.admin);
     expect(await patch({ startsAt: '2027-06-11T00:00:00Z' })).toBe(200);
+  });
+
+  it('tells a substitute trainer when the run holding their session is cancelled', async () => {
+    const first = await prisma.courseOffering.findUniqueOrThrow({ where: { id: w.runA } });
+    const run = (await prisma.courseOffering.create({ data: { courseId: first.courseId, teacherId: w.trainerB, term: 'بديل' } })).id;
+    const booked = await send('POST', path(run), w.admin, { startsAt: '2027-07-04T08:00:00Z', endsAt: '2027-07-04T09:00:00Z', trainerId: w.substituteId });
+    expect(booked.status).toBe(201);
+    await prisma.notification.deleteMany();
+
+    expect((await send('PATCH', `/offerings/${run}`, w.admin, { runStatus: 'CANCELLED' })).status).toBe(200);
+    const told = await prisma.notification.findMany({ select: { userId: true } });
+    expect(told.map((n) => n.userId).sort()).toEqual([w.trainerB, w.substituteId].sort());
   });
 });
