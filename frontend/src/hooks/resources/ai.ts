@@ -77,6 +77,8 @@ export interface AiConversation {
   id: string;
   title: string | null;
   createdAt: string;
+  /** Absent from an older backend. */
+  lastMessageAt?: string;
 }
 
 /** A stored message row (GET /ai/conversations/:id/messages). */
@@ -89,6 +91,8 @@ export interface AiMessageRow {
   model?: string | null;
   citations?: AiCitation[] | null;
   rating?: 1 | -1 | null;
+  /** A model answered and no course source backed it. */
+  unsourced?: boolean;
 }
 
 /** The caller's conversations in the CURRENT institution context

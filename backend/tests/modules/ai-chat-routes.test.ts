@@ -1024,7 +1024,7 @@ describe('GET/DELETE /api/v1/ai/conversations* — institution scoping (r179)', 
   let server: ReturnType<ReturnType<typeof createApp>['listen']>;
 
   const convFindFirst = vi.mocked(prisma.aiConversation.findFirst);
-  const convFindMany = vi.mocked(prisma.aiConversation.findMany);
+  const listQuery = vi.mocked(prisma.$queryRaw);
   const convDelete = vi.mocked(prisma.aiConversation.delete);
   const membershipFindFirst = vi.mocked(prisma.membership.findFirst);
 
@@ -1055,14 +1055,13 @@ describe('GET/DELETE /api/v1/ai/conversations* — institution scoping (r179)', 
   });
 
   it('lists ONLY the caller\'s conversations in their verified institution context', async () => {
-    convFindMany.mockResolvedValue([CONV] as never);
+    listQuery.mockResolvedValue([CONV] as never);
     const res = await fetch(`${baseUrl}/api/v1/ai/conversations`, { headers: bearer() });
     expect(res.status).toBe(200);
-    expect(convFindMany).toHaveBeenCalledWith({
-      where: { userId: STUDENT_ID, institutionId: INSTITUTION_ID },
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-    });
+    // One query, both filters bound to the caller, newest 50.
+    const [sql, ...values] = listQuery.mock.calls.at(-1) as unknown as [TemplateStringsArray, ...unknown[]];
+    expect(sql.join('?')).toContain('WHERE c."userId" = ? AND c."institutionId" = ?');
+    expect(values).toEqual([STUDENT_ID, INSTITUTION_ID, 50]);
     const body = (await res.json()) as { data: unknown[] };
     expect(body.data).toHaveLength(1);
   });
@@ -1072,7 +1071,7 @@ describe('GET/DELETE /api/v1/ai/conversations* — institution scoping (r179)', 
     const res = await fetch(`${baseUrl}/api/v1/ai/conversations`, { headers: contextless });
     expect(res.status).toBe(403);
     expect(((await res.json()) as { error: { code: string } }).error.code).toBe('INSTITUTION_CONTEXT_REQUIRED');
-    expect(convFindMany).not.toHaveBeenCalled();
+    expect(listQuery).not.toHaveBeenCalled();
   });
 
   it('a stale/forged inst claim is 403 INSTITUTION_CONTEXT_INVALID (never a silent widen)', async () => {

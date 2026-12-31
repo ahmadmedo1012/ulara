@@ -33,6 +33,8 @@ export interface ChatMsg {
    * source chips under the bubble (the referent of the reply's inline
    * «المصدر: [رقم]»; mobile parity). */
   citations?: AiCitation[];
+  /** A stored reply the server marked as having no course source. */
+  unsourced?: boolean;
   /** The honest degraded-turn notice (quota spent → local composer). */
   notice?: string;
   /** A partial answer that will never finish (user stop or failure). */
@@ -95,6 +97,7 @@ export function transcriptFromRows(rows: readonly AiMessageRow[], greeting: stri
         text: r.content,
         ...(r.model ? { model: r.model } : {}),
         ...(r.citations?.length ? { citations: r.citations } : {}),
+        ...(r.unsourced ? { unsourced: true } : {}),
         /* A `rating` key marks a backend whose stored rows take feedback. */
         ...(r.rating !== undefined ? { messageId: r.id } : {}),
         ...(r.rating ? { rating: r.rating } : {}),

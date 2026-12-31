@@ -183,14 +183,14 @@ export function AiSidebar({
               </div>
             )}
             {visibleConversations.map((c, i) => {
-              const group = dayGroup(c.createdAt);
+              const group = dayGroup(c.lastMessageAt ?? c.createdAt);
               const prev = visibleConversations[i - 1];
               const current = c.id === conversationId;
               const title = c.title ?? 'محادثة';
               const confirming = confirmDeleteId === c.id;
               return (
                 <Fragment key={c.id}>
-                {(!prev || dayGroup(prev.createdAt) !== group) && <h3 className="ai-conv-group">{group}</h3>}
+                {(!prev || dayGroup(prev.lastMessageAt ?? prev.createdAt) !== group) && <h3 className="ai-conv-group">{group}</h3>}
                 {edit?.id === c.id ? (
                 <form
                   className="ai-conv-rename"
@@ -236,7 +236,7 @@ export function AiSidebar({
                     <span className="sr-only">فتح محادثة:</span>{' '}
                     {current && <span className="ai-current-dot" aria-hidden />}
                     <span className="list-row-title ai-conv-title">{title}</span>
-                    <span className="list-row-sub">{formatRelativeAr(c.createdAt)}</span>
+                    <span className="list-row-sub">{formatRelativeAr(c.lastMessageAt ?? c.createdAt)}</span>
                   </button>
                   {confirming ? (
                     <div className="ai-conv-actions">

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { AiMessageRole, Prisma, Role } from '@prisma/client';
+import { AiMessageRole, Prisma, Role, type AiConversation } from '@prisma/client';
 import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
@@ -1599,6 +1599,17 @@ router.post('/status/check', aiStatusLimiter, requireRole(Role.OWNER), async (_r
   }
 });
 
+/** Newest first by the last message sent, so an old chat used today leads. */
+function conversationsByActivity(userId: string, institutionId: string, take: number) {
+  return prisma.$queryRaw<(AiConversation & { lastMessageAt: Date })[]>`
+    SELECT c.id, c."userId", c."institutionId", c.title, c."createdAt",
+      COALESCE((SELECT max(m."createdAt") FROM "AiMessage" m WHERE m."conversationId" = c.id), c."createdAt") AS "lastMessageAt"
+    FROM "AiConversation" c
+    WHERE c."userId" = ${userId} AND c."institutionId" = ${institutionId}
+    ORDER BY "lastMessageAt" DESC, c.id DESC
+    LIMIT ${take}`;
+}
+
 /* r179 (phase-5): the conversation family is institution-scoped —
  * list/detail/messages/delete ALL filter by the caller's VERIFIED
  * context (userId + institutionId). A conversation created in
@@ -1618,12 +1629,7 @@ router.get('/conversations', validate(conversationsQuerySchema, 'query'), async 
     const institutionId = await requireChatInstitution(req.user!.id, req.user!.institutionId);
     const { q, cursor } = req.query as z.infer<typeof conversationsQuerySchema>;
     const paged = q !== undefined || cursor !== undefined;
-    const rows = await prisma.aiConversation.findMany({
-      where: { userId: req.user!.id, institutionId },
-      // The id tiebreaker keeps a cursor walk stable.
-      orderBy: paged ? [{ createdAt: 'desc' }, { id: 'desc' }] : { createdAt: 'desc' },
-      take: paged ? 500 : 50,
-    });
+    const rows = await conversationsByActivity(req.user!.id, institutionId, paged ? 500 : 50);
     if (!paged) {
       res.json({ data: rows });
       return;
@@ -1674,7 +1680,14 @@ router.get('/conversations/:id/messages', async (req, res, next) => {
       select: { messageId: true, rating: true },
     });
     const rated = new Map(ratings.map((r) => [r.messageId, r.rating]));
-    const data = (await openableCitations(rows.reverse(), req.user!, institutionId)).map((r) => ({ ...r, rating: rated.get(r.id) ?? null }));
+    const ordered = rows.reverse();
+    // Judged before the access filter below, which can empty a list that had sources.
+    const unsourced = new Set(
+      ordered
+        .filter((r) => r.role === AiMessageRole.ASSISTANT && r.model !== null && r.model !== AI_CHAT_MODEL && Array.isArray(r.citations) && r.citations.length === 0)
+        .map((r) => r.id),
+    );
+    const data = (await openableCitations(ordered, req.user!, institutionId)).map((r) => ({ ...r, rating: rated.get(r.id) ?? null, unsourced: unsourced.has(r.id) }));
     res.json({ data });
   } catch (e) {
     next(e);

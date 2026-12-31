@@ -43,6 +43,7 @@ describe('sources', () => {
 
   it.each([
     [{ engine: 'openrouter', citations: [] }, true],
+    [{ unsourced: true }, true],
     [{ engine: 'local', citations: [] }, false],
     [{ engine: 'openrouter', citations: [cite] }, false],
     [{ engine: 'openrouter' }, false],

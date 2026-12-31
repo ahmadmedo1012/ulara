@@ -47,3 +47,40 @@ describe('PATCH /ai/conversations/:id', () => {
     expect(await title()).toBe('مراجعة الاختبار');
   });
 });
+
+describe('a reopened history', () => {
+  it('leads with the last used chat and remembers which replies had no course source', async () => {
+    const institution = await helpers.seedInstitution();
+    const student = await helpers.seedUser({ role: Role.STUDENT });
+    await helpers.seedMembership(student.id, institution.id, Role.STUDENT);
+    const at = (day: number) => new Date(Date.UTC(2026, 0, day));
+    const chat = (title: string, day: number) =>
+      prisma.aiConversation.create({ data: { userId: student.id, institutionId: institution.id, title, createdAt: at(day) } });
+    const old = await chat('قديمة', 1);
+    // A newer chat of someone else, and one of this student's in another institution.
+    const elsewhere = await helpers.seedInstitution();
+    const other = await helpers.seedUser({ role: Role.STUDENT });
+    await prisma.aiConversation.create({ data: { userId: other.id, institutionId: institution.id, title: 'لغيره', createdAt: at(20) } });
+    await prisma.aiConversation.create({ data: { userId: student.id, institutionId: elsewhere.id, title: 'مؤسسة أخرى', createdAt: at(20) } });
+    await chat('أحدث', 5);
+    const reply = (model: string | null, citations: object[] | null, day: number) =>
+      prisma.aiMessage.create({
+        data: { conversationId: old.id, role: 'ASSISTANT', content: 'رد', model, ...(citations ? { citations } : {}), createdAt: at(day) },
+      });
+    const unsourced = await reply('some/model', [], 6);
+    await reply('gap-aware-composer', [], 7);
+    await reply(null, null, 8);
+    const sourced = await reply('some/model', [{ index: 1, title: 'م', locator: null, url: null, snippet: 'م' }], 9);
+    const get = async <T>(path: string) =>
+      ((await (await fetch(`${base}${path}`, { headers: helpers.bearer(student.id, Role.STUDENT, institution.id) })).json()) as { data: T }).data;
+
+    for (const query of ['', '?cursor=']) {
+      const list = await get<{ title: string; lastMessageAt: string }[]>(`/ai/conversations${query}`);
+      expect(list.map((c) => c.title)).toEqual(['قديمة', 'أحدث']);
+      expect(list.map((c) => c.lastMessageAt)).toEqual([at(9).toISOString(), at(5).toISOString()]);
+    }
+    const rows = await get<{ id: string; unsourced: boolean }[]>(`/ai/conversations/${old.id}/messages`);
+    expect(rows.filter((r) => r.unsourced).map((r) => r.id)).toEqual([unsourced.id]);
+    expect(rows.find((r) => r.id === sourced.id)?.unsourced).toBe(false);
+  });
+});

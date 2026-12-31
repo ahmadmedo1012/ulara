@@ -179,7 +179,7 @@ export function AiMessage({
           )}
           {/* An external model that retrieved nothing says so, or its
               answer reads like one grounded in course material. */}
-          {!m.streaming && !m.notice && m.engine && m.engine !== 'local' && m.citations?.length === 0 && (
+          {!m.streaming && !m.notice && (m.unsourced || (m.engine && m.engine !== 'local' && m.citations?.length === 0)) && (
             <p className="ai-no-source">لا مصدر من المقرّرات لهذا الردّ.</p>
           )}
           {m.notice && (

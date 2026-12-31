@@ -31,7 +31,8 @@ function resumeFrom(cursor: string, held: AiConversation[], removed: ReadonlySet
   if (!removed.has(cursor)) return cursor;
   const left = unique(held, removed);
   if (left.length === 0) return '';
-  return left.reduce((a, b) => (b.createdAt < a.createdAt || (b.createdAt === a.createdAt && b.id < a.id) ? b : a)).id;
+  const at = (c: AiConversation) => c.lastMessageAt ?? c.createdAt;
+  return left.reduce((a, b) => (at(b) < at(a) || (at(b) === at(a) && b.id < a.id) ? b : a)).id;
 }
 
 export function useConversationHistory(newest: AiConversation[]) {
