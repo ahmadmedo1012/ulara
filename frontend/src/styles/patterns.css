@@ -370,12 +370,6 @@
   main .content-inner .pf-statline { grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr)); }
   /* the loaded phone header shows no description, so the skeleton holds none */
   .page-header .detail-skeleton-desc { display: none; }
-  main .content-inner :has(> .tpg-att-stat) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--sp-2);
-  }
-  main .content-inner :has(> .tpg-att-stat) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   /* link and filter rows: even columns instead of ragged wrapping */
   main .content-inner :is(.matrix-filter, .cal-mode-tabs) {
     display: grid;
