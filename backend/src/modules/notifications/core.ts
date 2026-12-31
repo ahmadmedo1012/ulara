@@ -91,6 +91,17 @@ export function announcementPayload(title: string, iconEmoji: string | null): No
   };
 }
 
+/** A run was cancelled: told to its trainees and to those still waiting for a decision. */
+export function runCancelledPayload(courseName: string, offeringId: string, enrolled: boolean): NotificationPayload {
+  return {
+    type: 'ACADEMIC',
+    icon: '⚠️',
+    title: 'أُلغيت الدورة',
+    body: courseName.slice(0, 120),
+    link: enrolled ? `/student/courses/${offeringId}` : '/student/open-runs',
+  };
+}
+
 /** The admin's answer to a learner's application for a course run. */
 export function applicationDecidedPayload(courseName: string, offeringId: string, approved: boolean): NotificationPayload {
   return {

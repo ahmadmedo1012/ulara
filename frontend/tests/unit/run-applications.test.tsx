@@ -108,6 +108,15 @@ describe('learner open runs', () => {
     expect(mocks.cancel.mock.calls[0]![0]).toBe('w');
   });
 
+  it('says a cancelled run is cancelled instead of showing it as still waiting', () => {
+    const offering = { ...summary('r2', 'اللحام'), runStatus: 'CANCELLED' };
+    mocks.mine = [{ id: 'w', offeringId: 'r2', status: 'WAITLISTED', position: 3, offering }];
+    page();
+    expect(screen.getByText('دفعة · أُلغيت الدورة')).toBeInTheDocument();
+    expect(screen.queryByText(/قائمة الانتظار، رقم/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'إلغاء طلب اللحام' })).toBeNull();
+  });
+
   it('words the confirmation from the server answer, not the list it loaded', () => {
     mocks.runs = [open('r1', 'السلامة')];
     mocks.apply.mockImplementation((_id, options) => options.onSuccess({ status: 'WAITLISTED' }));

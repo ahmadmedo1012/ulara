@@ -7,6 +7,7 @@ import { withInstitutionScope } from '../../lib/queryClient';
 export type ApplicationStatus = 'PENDING' | 'WAITLISTED' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
 
 export interface RunSummary {
+  runStatus?: string | null;
   id: string;
   term: string;
   capacity: number;

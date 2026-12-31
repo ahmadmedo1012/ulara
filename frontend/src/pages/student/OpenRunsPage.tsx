@@ -81,11 +81,11 @@ export default function OpenRunsPage() {
                 <span className="ulara-break" style={{ flex: '1 1 14rem' }}>
                   <strong>{row.offering.course.name}</strong>
                   <span className="text-sm text-muted" style={{ display: 'block' }}>
-                    {row.offering.term} · {STATUS_LABEL[row.status]}
-                    {row.position !== null && `، رقم ${row.position}`}
+                    {row.offering.term} · {row.offering.runStatus === 'CANCELLED' ? 'أُلغيت الدورة' : STATUS_LABEL[row.status]}
+                    {row.offering.runStatus !== 'CANCELLED' && row.position !== null && `، رقم ${row.position}`}
                   </span>
                 </span>
-                {waiting(row.status) && (
+                {waiting(row.status) && row.offering.runStatus !== 'CANCELLED' && (
                   <button type="button" className="btn outline sm" disabled={busy} onClick={() => withdraw(row)} aria-label={`إلغاء طلب ${row.offering.course.name}`}>
                     إلغاء الطلب
                   </button>

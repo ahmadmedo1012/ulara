@@ -38,7 +38,7 @@ import {
 } from './files.routes.js';
 // r323 B3.3 — the academic tell: materials/assignments fire to the
 // offering's active students (payloads pure-tested in notifications/core).
-import { assignmentCreatedPayload, materialCreatedPayload } from '../../modules/notifications/core.js';
+import { assignmentCreatedPayload, materialCreatedPayload, runCancelledPayload } from '../../modules/notifications/core.js';
 import { notifyOfferingStudents, notifyOfferingStudentsTx } from '../../modules/notifications/fire.js';
 import { fanOutPush } from '../../modules/notifications/push.js';
 // The list-side role/visibility twin of assertOfferingAccess — shared
@@ -468,13 +468,14 @@ router.patch(
           ? null
           : await resolveCallerInstitutionScope(req.user!.id, req.user!.institutionId);
       if (req.user!.role !== Role.OWNER && !callerInstitution) throw institutionContextRequiredError();
+      const notices: { userIds: string[]; payload: ReturnType<typeof runCancelledPayload> }[] = [];
       const offering = await prisma.$transaction(async (tx) => {
         // Lock first: two half-window updates must not each pass alone.
         await tx.$queryRaw`SELECT 1 FROM "CourseOffering" WHERE id = ${req.params.id!} FOR UPDATE`;
         const existing = await tx.courseOffering.findUnique({
           where: { id: req.params.id! },
           include: {
-            course: { select: { institutionId: true, department: { select: { facultyId: true } } } },
+            course: { select: { name: true, institutionId: true, department: { select: { facultyId: true } } } },
           },
         });
         if (!existing) throw AppError.notFound('المقرّر المطلوب غير موجود');
@@ -500,6 +501,23 @@ router.patch(
                 data: { cancelledAt: new Date() },
               })
             : null;
+        // Once, on the change itself: saving a cancelled run again tells nobody.
+        if (data.runStatus === 'CANCELLED' && existing.runStatus !== 'CANCELLED') {
+          const where = { offeringId: existing.id };
+          const enrolled = await tx.enrollment.findMany({ where: { ...where, status: 'active' }, select: { studentId: true } });
+          // Applications keep their place, so reopening the run restores the queue.
+          const waiting = await tx.runApplication.findMany({
+            where: { ...where, status: { in: ['PENDING', 'WAITLISTED'] }, studentId: { notIn: enrolled.map((e) => e.studentId) } },
+            select: { studentId: true },
+          });
+          for (const [rows, isEnrolled] of [[enrolled, true], [waiting, false]] as const) {
+            if (rows.length === 0) continue;
+            const userIds = rows.map((r) => r.studentId);
+            const payload = runCancelledPayload(existing.course.name, existing.id, isEnrolled);
+            await tx.notification.createMany({ data: userIds.map((userId) => ({ userId, ...payload })) });
+            notices.push({ userIds, payload });
+          }
+        }
         await tx.auditLog.create({
           data: {
             userId: req.user!.id,
@@ -512,6 +530,7 @@ router.patch(
         });
         return updated;
       });
+      for (const n of notices) await fanOutPush(n.userIds, n.payload);
       res.json({ data: offering });
     } catch (e) {
       next(e);

@@ -170,4 +170,26 @@ describe('course run applications', () => {
     const listed = (await send('GET', '/applications/runs', a.auth)).body.data.map((r: { id: string }) => r.id);
     for (const run of [hidden, unlisted, draft, early, over]) expect(listed).not.toContain(run);
   });
+
+  it('tells trainees and applicants once when a run is cancelled, and keeps the queue', async () => {
+    const [a, b, c] = w.learners as [Learner, Learner, Learner];
+    const run = await newRun();
+    const first = (await apply(a, run)).body.data.id;
+    await send('POST', `/applications/${first}/approve`, w.admin);
+    await apply(b, run);
+    const gone = (await apply(c, run)).body.data.id;
+    await send('POST', `/applications/${gone}/cancel`, c.auth);
+    const told = () => prisma.notification.findMany({ where: { title: 'أُلغيت الدورة' }, orderBy: { link: 'asc' }, select: { userId: true, link: true } });
+
+    expect((await send('PATCH', `/offerings/${run}`, w.admin, { runStatus: 'CANCELLED' })).status).toBe(200);
+    expect(await told()).toEqual([
+      { userId: a.id, link: `/student/courses/${run}` },
+      { userId: b.id, link: '/student/open-runs' },
+    ]);
+    expect((await send('PATCH', `/offerings/${run}`, w.admin, { runStatus: 'CANCELLED' })).status).toBe(200);
+    expect(await told()).toHaveLength(2);
+    expect((await prisma.runApplication.findFirstOrThrow({ where: { offeringId: run, studentId: b.id } })).status).toBe('WAITLISTED');
+    const mine = (await send('GET', '/applications/me', b.auth)).body.data.find((r: { offeringId: string }) => r.offeringId === run);
+    expect(mine.offering.runStatus).toBe('CANCELLED');
+  });
 });
