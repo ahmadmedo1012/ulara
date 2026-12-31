@@ -335,7 +335,7 @@ export const LECTURE_PACKS: Record<string, {
   ],
   DS302: [
     {
-      title: 'التعقيد الزمني وأسامة O', description: 'كيف نقيس الخوارزمية بلا ساعات.',
+      title: 'التعقيد الزمني وترميز Big O', description: 'كيف نقيس الخوارزمية بلا ساعات.',
       durationSec: 1260,
       chapters: [
         { title: 'الأسوأ/المتوسط/الأفضل', startSec: 0, endSec: 420 },

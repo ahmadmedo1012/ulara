@@ -13,11 +13,6 @@ backend/storage/papers/sample.pdf
 # mobile clients are generated from (api:openapi regenerates it).
 docs/api/openapi.json
 
-# Course lecture videos (public content, not evidence).
-frontend/public/lectures/se301-01-intro.mp4
-frontend/public/lectures/se301-02-requirements.mp4
-frontend/public/lectures/se301-03-design.mp4
-
 # Lockfiles and generated API clients — size is a function of the
 # dependency graph, not evidence bloat.
 apps/mobile/package-lock.json
