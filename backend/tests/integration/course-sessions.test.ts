@@ -258,4 +258,19 @@ describe('course sessions', () => {
     // 08:00 UTC is 10:00 in Tripoli.
     expect(notice!.body).toMatch(/^دورة، .*4 مايو.*10:00/);
   });
+
+  it('refuses run dates that would leave a live session outside them', async () => {
+    const first = await prisma.courseOffering.findUniqueOrThrow({ where: { id: w.runA } });
+    const run = (await prisma.courseOffering.create({ data: { courseId: first.courseId, teacherId: w.trainerB, term: 'تواريخ' } })).id;
+    const made = await send('POST', path(run), w.admin, { startsAt: '2027-06-10T08:00:00Z', endsAt: '2027-06-10T09:00:00Z' });
+    const patch = async (body: object) => (await send('PATCH', `/offerings/${run}`, w.admin, body)).status;
+
+    expect(await patch({ startsAt: '2027-06-11T00:00:00Z' })).toBe(409);
+    expect(await patch({ endsAt: '2027-06-10T08:30:00Z' })).toBe(409);
+    // Dates that still hold the session, and clearing a date, are fine.
+    expect(await patch({ startsAt: '2027-06-10T08:00:00Z', endsAt: '2027-06-10T09:00:00Z' })).toBe(200);
+    expect(await patch({ startsAt: null, endsAt: null })).toBe(200);
+    await send('POST', `${path(run)}/${made.body.data.id as string}/cancel`, w.admin);
+    expect(await patch({ startsAt: '2027-06-11T00:00:00Z' })).toBe(200);
+  });
 });

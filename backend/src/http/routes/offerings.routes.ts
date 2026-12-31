@@ -487,6 +487,15 @@ router.patch(
         }
         const { course: _course, ...current } = existing;
         assertRunWindows({ ...current, ...data });
+        // A session cannot be booked outside the run's dates, so the dates cannot move off one either.
+        const outside = [
+          ...(data.startsAt ? [{ startsAt: { lt: data.startsAt } }] : []),
+          ...(data.endsAt ? [{ endsAt: { gt: data.endsAt } }] : []),
+        ];
+        if (outside.length > 0 && data.runStatus !== 'CANCELLED') {
+          const stranded = await tx.courseSession.count({ where: { offeringId: existing.id, cancelledAt: null, OR: outside } });
+          if (stranded > 0) throw AppError.conflict(`توجد جلسات خارج التاريخ الجديد (${stranded}) — ألغِها أولًا أو غيّر التاريخ`);
+        }
         // Under the row lock, so no seat is taken between this count and the write.
         if (data.capacity !== undefined) {
           const taken = await tx.enrollment.count({ where: { offeringId: existing.id, status: 'active' } });
