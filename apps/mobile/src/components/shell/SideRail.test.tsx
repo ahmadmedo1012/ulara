@@ -38,6 +38,19 @@ describe("shellFor / railPosition (the breakpoint decision)", () => {
   });
 });
 
+describe("rail safe area", () => {
+  test("clears the status bar, and a side cutout, instead of drawing under them", async () => {
+    const routes = ROLE_TABS.STUDENT.map((t) => ({ key: t.name, name: t.name }));
+    const view = await render(
+      <RoleSideRail state={{ index: 0, routes }} navigateToTab={jest.fn()} role="STUDENT" insets={{ top: 24, left: 30 }} />,
+    );
+    const style = StyleSheet.flatten(view.getByTestId("role-side-rail").props.style);
+    expect(style.paddingTop).toBe(40);
+    expect(style.width).toBe(RAIL_WIDTH + 30);
+    expect(style.paddingStart).toBe(30);
+  });
+});
+
 describe("RoleSideRail", () => {
   const role = "STUDENT" as const;
   const routes = ROLE_TABS[role].map((t) => ({ key: `s-${t.name}`, name: t.name }));

@@ -9,7 +9,7 @@
  * tested; the component is mounted by each role's (tabs) layout through the
  * navigator's `tabBar` slot, with `tabBarPosition` set from the same helper.
  */
-import { Pressable, StyleSheet, View } from "react-native";
+import { I18nManager, Pressable, StyleSheet, View } from "react-native";
 import { haptics } from "@/haptics";
 import { usePalette } from "@/design/theme";
 import { touchFloor } from "@/design/tokens";
@@ -45,21 +45,26 @@ export function RoleSideRail({
   role,
   hidden = false,
   tabs: given,
-}: Pick<RoleTabBarProps, "state" | "navigateToTab" | "hidden" | "tabs"> & { role: AppRole }) {
+  insets,
+}: Pick<RoleTabBarProps, "state" | "navigateToTab" | "hidden" | "tabs" | "insets"> & { role: AppRole }) {
   const p = usePalette();
   const { data: unread = 0 } = useUnreadCount();
   if (hidden) return null;
+  // Edge-to-edge: the status bar, and in landscape sometimes a cutout or the
+  // navigation buttons, sit over the start edge the rail occupies.
+  const startInset = (I18nManager.isRTL ? insets?.right : insets?.left) ?? 0;
   const tabs = given ?? ROLE_TABS[role];
   return (
     <View
       testID="role-side-rail"
       accessibilityRole="tablist"
       style={{
-        width: RAIL_WIDTH,
+        width: RAIL_WIDTH + startInset,
+        paddingStart: startInset,
         backgroundColor: p.surface,
         borderEndWidth: StyleSheet.hairlineWidth, // the inner edge (left in RTL)
         borderColor: p.rule,
-        paddingTop: 16,
+        paddingTop: 16 + (insets?.top ?? 0),
         gap: 4,
         alignItems: "center",
       }}

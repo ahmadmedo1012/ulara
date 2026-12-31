@@ -58,7 +58,7 @@ import Play from "lucide-react-native/icons/play";
 import RotateCcw from "lucide-react-native/icons/rotate-ccw";
 import RotateCw from "lucide-react-native/icons/rotate-cw";
 import Sparkles from "lucide-react-native/icons/sparkles";
-import { absoluteUrl } from "@/api/client";
+import { mediaSource } from "@/api/client";
 import { learningApi } from "@/api/learning";
 import type { CheckpointAnswerFeedback, Lecture, LectureCheckpoint } from "@/api/types";
 import { useSession } from "@/auth/session";
@@ -283,12 +283,10 @@ function LectureBody({ lecture, scope, citedSec }: { lecture: Lecture; scope: st
   const [errUrl, setErrUrl] = useState<string | null>(null);
   const loadError = errUrl !== null && errUrl === lecture.videoUrl;
   const loadSource = useCallback(() => {
-    const url = absoluteUrl(lecture.videoUrl);
-    if (!url) return;
-    // Bearer always — harmless for external URLs, required for /api/v1/files/lectures.
-    const token = useSession.getState().accessToken;
+    const source = mediaSource(lecture.videoUrl, useSession.getState().accessToken);
+    if (!source) return;
     void player
-      .replaceAsync({ uri: url, headers: token ? { Authorization: `Bearer ${token}` } : undefined })
+      .replaceAsync(source)
       .then(() => setErrUrl(null))
       .catch(() => setErrUrl(lecture.videoUrl));
   }, [player, lecture.videoUrl]);
@@ -601,12 +599,9 @@ function LectureBody({ lecture, scope, citedSec }: { lecture: Lecture; scope: st
     enabled: !!lecture.transcriptUrl,
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      const url = absoluteUrl(lecture.transcriptUrl);
-      if (!url) return [];
-      const token = useSession.getState().accessToken;
-      const res = await fetch(url, {
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-      });
+      const source = mediaSource(lecture.transcriptUrl, useSession.getState().accessToken);
+      if (!source) return [];
+      const res = await fetch(source.uri, { headers: source.headers });
       if (!res.ok) throw new Error("تعذّر تحميل النص المكتوب");
       return parseVttCues(await res.text());
     },

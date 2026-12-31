@@ -556,3 +556,18 @@ export function absoluteUrl(path: string | null | undefined): string | null {
 }
 
 export type { AppNotification };
+
+/**
+ * A lecture's video or transcript. The API's own files resolve like
+ * absoluteUrl; any other root-relative path (`/lectures/x.mp4`) is served by
+ * the web origin, as the web player loads it. The session token goes only to
+ * the API: a teacher can link a lecture to any host.
+ */
+export function mediaSource(path: string | null | undefined, token: string | null | undefined) {
+  if (!path) return null;
+  const webFile = path.startsWith("/") && !path.startsWith("//") && !path.startsWith("/api/v1/");
+  const full = path.startsWith("//") ? `https:${path}` : path;
+  const uri = webFile ? `${API_BASE.replace(/\/api\/v1\/?$/, "")}${path}` : absoluteUrl(full)!;
+  const own = uri.startsWith(`${API_BASE}/`);
+  return { uri, headers: token && own ? { Authorization: `Bearer ${token}` } : undefined };
+}
