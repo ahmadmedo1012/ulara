@@ -63,7 +63,6 @@ import { tripoliDayKey, tripoliTime, tripoliWeekday } from '../../lib/calendar';
 import { validatePdfFile, pdfUploadErrorMessage } from '../../lib/pdfUpload';
 import ResearchReviewPage from './ResearchReviewPage';
 import { bidi, formatDate, formatNum, formatPct1, formatPctValue } from '../../utils/numbers';
-import { oneNumeralSystem } from '../../utils/display-text';
 import '../../styles/teacher/ds-core.css';
 import '../../styles/teacher/attendance-workspace.css'; // R305 DS: §0 hr- primitives + §A tqd- deltas (mounted via .hr-scope)
 import '../../styles/training.css'; // shared .filter-pill family (RosterSortControl sort pills on /teacher/grades + /students)
@@ -1072,17 +1071,6 @@ const GRADE_KIND_LABEL: Record<GradeKindFE, string> = {
 };
 const GRADE_KINDS = Object.keys(GRADE_KIND_LABEL) as GradeKindFE[];
 
-/* Native number controls discard Arabic digits on some browsers before
- * React sees the input. Keep the typed draft intact, then parse both digit
- * systems into the same finite decimal value for validation and saving. */
-function parseTeacherScore(draft: string): number {
-  const normalized = oneNumeralSystem(draft).trim().replaceAll('٫', '.');
-  if (!/^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(normalized)) return Number.NaN;
-  const value = Number(normalized);
-  return Number.isFinite(value) ? value : Number.NaN;
-}
-
-
 /** One student's unsaved edit — keyed `${kind}:${studentId}` so each
  *  kind's column keeps its own drafts when the teacher switches. */
 type GradeDraft = { score: string; feedback: string };
@@ -1261,8 +1249,8 @@ function SemesterGradeEntry({
     const errors: Record<string, string> = {};
     for (const s of dirtyRows) {
       const d = drafts[draftKey(kind, s.studentId)]!;
-      const value = parseTeacherScore(d.score);
-      if (Number.isNaN(value)) errors[s.studentId] = 'أدخل درجة صحيحة.';
+      const value = Number(d.score);
+      if (d.score.trim() === '' || Number.isNaN(value)) errors[s.studentId] = 'أدخل درجة صحيحة.';
       else if (value < 0) errors[s.studentId] = 'لا يمكن أن تكون الدرجة سالبة.';
       else if (value > maxVal) errors[s.studentId] = `الدرجة يجب ألّا تتجاوز ${maxVal}.`;
     }
@@ -1277,7 +1265,7 @@ function SemesterGradeEntry({
       return {
         studentId: s.studentId,
         kind,
-        score: parseTeacherScore(d.score),
+        score: Number(d.score),
         maxScore: maxVal,
         weight: weightVal,
         feedback: d.feedback.trim() || undefined,
@@ -1437,8 +1425,8 @@ function SemesterGradeEntry({
                   /* r424-F2 — the live share under the cursor MAX: what
                      this row's score means right now (band wash, calm). */
                   const liveScore = d?.score ?? (existing !== undefined ? String(existing.score) : '');
-                  const liveNum = parseTeacherScore(liveScore);
-                  const livePct = !Number.isNaN(liveNum) && maxVal > 0
+                  const liveNum = Number(liveScore);
+                  const livePct = liveScore.trim() !== '' && !Number.isNaN(liveNum) && maxVal > 0
                     ? Math.round((liveNum / maxVal) * 100)
                     : null;
                   /* Draft wins over the stored prefill; the first
@@ -1463,14 +1451,16 @@ function SemesterGradeEntry({
                       </td>
                       <td data-label="الدرجة">
                         <input
-                          type="text"
-                          className="input input-narrow teacher-score-input"
-                          dir="ltr"
+                          type="number"
+                          className="input input-narrow"
                           ref={(el) => {
                             if (el) inputRefs.current.set(`score:${s.studentId}`, el);
                             else inputRefs.current.delete(`score:${s.studentId}`);
                           }}
                           placeholder={`0 – ${maxInvalid ? 100 : maxVal}`}
+                          min={0}
+                          max={maxInvalid ? 100 : maxVal}
+                          step="any"
                           inputMode="decimal"
                           aria-label={`درجة ${s.name} (من 0 إلى ${maxInvalid ? 100 : maxVal})`}
                           value={scoreValue}
@@ -3222,8 +3212,8 @@ function GradeSubmissionModal({
 
   const onSubmit = async () => {
     if (reviewRequired || grade.isPending) return;
-    const value = parseTeacherScore(score);
-    if (Number.isNaN(value)) {
+    const value = Number(score);
+    if (score.trim() === '' || Number.isNaN(value)) {
       setValidationError('أدخل درجة صحيحة.');
       return;
     }
@@ -3333,10 +3323,12 @@ function GradeSubmissionModal({
                 error={validationError}
               >
                 <input
-                  type="text"
-                  className="input input-narrow teacher-score-input"
-                  dir="ltr"
+                  type="number"
+                  className="input input-narrow"
                   placeholder={target.maxScore !== undefined ? `0 – ${target.maxScore}` : '0'}
+                  min={0}
+                  max={target.maxScore}
+                  step="any"
                   inputMode="decimal"
                   value={score}
                   onChange={(e) => setScore(e.target.value)}
