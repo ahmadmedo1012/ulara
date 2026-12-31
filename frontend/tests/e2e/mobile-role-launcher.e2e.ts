@@ -124,9 +124,10 @@ test.describe('student nested launcher', () => {
   test('the same exiting palette can reopen immediately from independent topbar Search', async ({ page }) => {
     const { launcher, search, all } = await stack(page);
     // Keep the real exit portal mounted long enough to make DOM reuse a
-    // test precondition rather than depending on machine scheduling.
-    await page.addStyleTag({ content: '.cmd-palette-overlay[data-closing] { animation-duration: 2s !important; }' });
-    await page.locator('html').evaluate(el => el.style.setProperty('--motion-duration-short', '2000ms'));
+    // test precondition rather than depending on machine scheduling: the steps
+    // between closing and reopening have taken over 3s on a loaded runner.
+    await page.addStyleTag({ content: '.cmd-palette-overlay[data-closing] { animation-duration: 20s !important; }' });
+    await page.locator('html').evaluate(el => el.style.setProperty('--motion-duration-short', '20000ms'));
     await search.press('Enter');
     const overlay = page.locator('.cmd-palette-overlay');
     await overlay.evaluate(el => el.setAttribute('data-reuse-proof', 'original'));
