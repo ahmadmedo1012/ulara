@@ -15,6 +15,8 @@ import {
 } from '../../lib/governance.js';
 import { mayLearnIn } from '../../lib/eligibility.js';
 import { settleApplication } from '../../lib/seats.js';
+import { addedToRunPayload } from '../../modules/notifications/core.js';
+import { fanOutPush } from '../../modules/notifications/push.js';
 import { assertRunTakesSeats } from '../../lib/offering-run.js';
 import { resolveCallerInstitutionScope, institutionContextRequiredError } from '../../lib/profile-scoping.js';
 import { idempotencyMiddleware } from '../middleware/idempotency.js';
@@ -402,7 +404,7 @@ router.post(
         select: {
           capacity: true,
           runStatus: true,
-          course: { select: { institutionId: true } },
+          course: { select: { institutionId: true, name: true } },
           _count: { select: { enrollments: { where: { status: 'active' } } } },
         },
       });
@@ -453,9 +455,12 @@ router.post(
           metadata: { studentId, offeringId },
         },
       });
-      return enrollment;
+      const notice = addedToRunPayload(offering.course.name, offeringId, offering.runStatus !== null);
+      await tx.notification.create({ data: { userId: studentId, ...notice } });
+      return { enrollment, notice };
     });
-    res.status(201).json({ data: created });
+    await fanOutPush([studentId], created.notice);
+    res.status(201).json({ data: created.enrollment });
   } catch (e) {
     next(e);
   }

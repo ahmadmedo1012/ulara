@@ -193,4 +193,14 @@ describe('course run applications', () => {
     const mine = (await send('GET', '/applications/me', b.auth)).body.data.find((r: { offeringId: string }) => r.offeringId === run);
     expect(mine.offering.runStatus).toBe('CANCELLED');
   });
+
+  it('tells a learner once when staff add them directly', async () => {
+    const d = w.learners[3]!;
+    const run = await newRun();
+    const told = () => prisma.notification.findMany({ where: { userId: d.id, link: `/student/courses/${run}` }, select: { title: true, body: true } });
+    const add = () => send('POST', '/enrollments', w.admin, { studentId: d.id, offeringId: run });
+    expect((await add()).status).toBe(201);
+    expect((await add()).status).toBe(409);
+    expect(await told()).toEqual([{ title: 'أُضفت إلى دورة', body: 'السلامة' }]);
+  });
 });

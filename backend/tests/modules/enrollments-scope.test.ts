@@ -34,6 +34,7 @@ vi.mock('../../src/db.js', () => ({
     runApplication: { updateMany: vi.fn() },
     courseOffering: { findMany: vi.fn(), findUnique: vi.fn() },
     auditLog: { create: vi.fn() },
+    notification: { create: vi.fn() },
     $queryRaw: vi.fn(),
     $transaction: vi.fn(),
   },
@@ -447,7 +448,7 @@ describe('POST /api/v1/enrollments (both halves of the enrollment asserted)', ()
       id: OFFERING_F1,
       capacity: 30,
       _count: { enrollments: 5 },
-      course: { institutionId: INSTITUTION, department: { facultyId: F1 } },
+      course: { institutionId: INSTITUTION, name: 'مقرر', department: { facultyId: F1 } },
     } as never);
     enrollmentCreate.mockResolvedValue({
       id: 'enr-new',
@@ -465,6 +466,7 @@ describe('POST /api/v1/enrollments (both halves of the enrollment asserted)', ()
     });
     // The governance-visible seat change keeps its audit row.
     expect(auditLogCreate).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(prisma.notification.create)).toHaveBeenCalledTimes(1);
   });
 
   it('OWNER enrolls any student (no scope assertions on the path)', async () => {
@@ -472,7 +474,7 @@ describe('POST /api/v1/enrollments (both halves of the enrollment asserted)', ()
       id: OFFERING_F2,
       capacity: 30,
       _count: { enrollments: 5 },
-      course: { department: { facultyId: F2 } },
+      course: { name: 'مقرر', department: { facultyId: F2 } },
     } as never);
     enrollmentCreate.mockResolvedValue({
       id: 'enr-owner',

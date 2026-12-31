@@ -129,12 +129,12 @@ export function runCertificatePayload(courseName: string, revoked: boolean): Not
   };
 }
 
-/** Someone who already had an account was put into a run by the provider. */
-export function addedToRunPayload(courseName: string, offeringId: string): NotificationPayload {
+/** Staff put someone who already had an account into a run or a term course. */
+export function addedToRunPayload(courseName: string, offeringId: string, isRun = true): NotificationPayload {
   return {
     type: 'ACADEMIC',
     icon: '✅',
-    title: 'أُضفت إلى دورة',
+    title: isRun ? 'أُضفت إلى دورة' : 'أُضفت إلى مقرر',
     body: courseName.slice(0, 120),
     link: `/student/courses/${offeringId}`,
   };
