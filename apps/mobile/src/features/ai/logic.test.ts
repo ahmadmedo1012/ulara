@@ -22,6 +22,7 @@ import {
   isQuotaError,
   nextTurnKey,
   pickSuggestions,
+  regenerateTarget,
   retryTarget,
   stopTurn,
   streamingKey,
@@ -232,5 +233,21 @@ describe("LOCAL_PROVIDER_NOTE", () => {
   it("the local-mode note stays the honest setup pointer", () => {
     expect(LOCAL_PROVIDER_NOTE).toContain("قالبيّة");
     expect(LOCAL_PROVIDER_NOTE).toContain("حتى تفعيل مزوّد خارجي حقيقي");
+  });
+});
+
+describe("regenerateTarget", () => {
+  const user = (key: string, content: string) => ({ key, role: "user" as const, content, status: "done" as const });
+  const answer = (key: string) => ({ key, role: "assistant" as const, content: "ج", status: "done" as const, messageId: key });
+
+  it("offers the newest answer and drops its whole exchange", () => {
+    const log = [user("u1", "س١"), answer("a1"), user("u2", "س٢"), answer("a2"), answer("a3")];
+    expect(regenerateTarget(log)).toEqual({ key: "a3", prompt: "س٢", before: log.slice(0, 2) });
+  });
+
+  it("offers nothing while the newest turn is unfinished or unsaved", () => {
+    expect(regenerateTarget([])).toBeNull();
+    expect(regenerateTarget([user("u1", "س"), { ...answer("a1"), status: "streaming" as const }])).toBeNull();
+    expect(regenerateTarget([user("u1", "س"), { ...answer("a1"), messageId: undefined }])).toBeNull();
   });
 });

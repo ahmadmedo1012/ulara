@@ -185,6 +185,21 @@ export function retryTarget(messages: ChatTurn[]): { key: string; prompt: string
   return null;
 }
 
+/**
+ * «إعادة توليد» is offered on the newest answer only, as an older one would
+ * come back out of order. `before` is the log without that exchange, ready for
+ * the question to be asked again. A stored conversation can hold two answers to
+ * one question; both leave the screen, as the question is re-sent once.
+ */
+export function regenerateTarget(messages: ChatTurn[]): { key: string; prompt: string; before: ChatTurn[] } | null {
+  const last = messages[messages.length - 1];
+  if (!last || last.role !== "assistant" || last.status !== "done" || !last.messageId) return null;
+  for (let i = messages.length - 2; i >= 0; i--) {
+    if (messages[i].role === "user") return { key: last.key, prompt: messages[i].content, before: messages.slice(0, i) };
+  }
+  return null;
+}
+
 /** Drop the failed assistant turn AND its user question (retry re-asks it). */
 export function dropFailedTurn(messages: ChatTurn[], key: string): ChatTurn[] {
   const idx = messages.findIndex((t) => t.key === key);

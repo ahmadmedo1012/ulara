@@ -1,6 +1,7 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { router } from "expo-router";
+import { AccessibilityInfo, Platform } from "react-native";
 import { aiApi } from "@/api/ai";
 import { useSession } from "@/auth/session";
 import { Assistant } from "./Assistant";
@@ -145,4 +146,27 @@ it("restores citations and the rating on reopening, and tolerates older replies"
   expect(r.getByLabelText("تقييم غير مفيد، محدد")).toBeTruthy();
   expect(r.getAllByLabelText("تقييم غير مفيد")).toHaveLength(1);
   expect(r.getAllByLabelText("تقييم مفيد")).toHaveLength(2);
+});
+
+it("regenerates the newest answer: one question on screen, asked again with the flag", async () => {
+  const stream = controlStream();
+  jest.mocked(streamAiChat).mockClear();
+  const r = await ask();
+  await act(async () => stream.done(final()));
+  await fireEvent.press(r.getByLabelText("إعادة توليد الردّ"));
+  expect(streamAiChat).toHaveBeenCalledTimes(2);
+  expect(stream.req).toMatchObject({ message: "ما هو المكدس؟", regenerate: true, conversationId: "c1" });
+  expect(r.queryByText("المكدس بنية بيانات.")).toBeNull();
+  expect(r.getAllByText("ما هو المكدس؟")).toHaveLength(1);
+  await act(async () => stream.done(final({ messageId: "m2", reply: "إجابة ثانية." })));
+  expect(r.getByText("إجابة ثانية.")).toBeTruthy();
+});
+
+it("reads a failed reply out to VoiceOver, which ignores live regions", async () => {
+  jest.replaceProperty(Platform, "OS", "ios");
+  const say = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
+  const stream = controlStream();
+  await ask();
+  await act(async () => stream.fail(Object.assign(new Error("طلبات كثيرة"), { status: 429, code: "TOO_MANY_REQUESTS" })));
+  expect(say).toHaveBeenCalledWith("طلبات كثيرة");
 });

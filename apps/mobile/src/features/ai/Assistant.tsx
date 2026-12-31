@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AccessibilityInfo, FlatList, Pressable, Share, StyleSheet, TextInput, View } from "react-native";
+import { AccessibilityInfo, FlatList, Platform, Pressable, Share, StyleSheet, TextInput, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Animated from "react-native-reanimated";
 import { KeyboardAvoidingView, KeyboardToolbar } from "react-native-keyboard-controller";
@@ -52,6 +52,7 @@ import {
   isQuotaError,
   nextTurnKey,
   pickSuggestions,
+  regenerateTarget,
   retryTarget,
   ROLE_KICKER,
   ROLE_WELCOME_BODY,
@@ -106,6 +107,11 @@ export function Assistant(props: AssistantProps = {}) {
   );
 }
 
+// The error text is a live region, which only Android reads out by itself.
+function announceOnIos(message: string): void {
+  if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(message);
+}
+
 // A completed turn can fall back even when the configured provider is external.
 function aiNotice(reply: object): string | undefined {
   return "notice" in reply && typeof reply.notice === "string" ? reply.notice : undefined;
@@ -153,6 +159,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
 
   const isStreaming = streamingKey(messages) !== null;
   const retry = useMemo(() => retryTarget(messages), [messages]);
+  const regenerable = useMemo(() => regenerateTarget(messages), [messages]);
 
   const mountSheets = useCallback(() => {
     setSheetsMounted(true);
@@ -345,13 +352,16 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
         if (isStreamAbortError(err)) {
           // the user's stop button — keep the partial text, label it honestly
           setMessages((prev) => stopTurn(prev, key));
+          announceOnIos("أُوقف الردّ");
         } else if (isQuotaError(err)) {
           haptics.notify("warning");
           setQuotaHit(true);
           setMessages((prev) => failTurn(prev, key, humanizeError(err)));
+          announceOnIos(humanizeError(err));
         } else {
           haptics.notify("error");
           setMessages((prev) => failTurn(prev, key, humanizeError(err)));
+          announceOnIos(humanizeError(err));
         }
       } finally {
         buffer.cancel();
@@ -380,6 +390,14 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
     // "Ask again" after a stop, and any retry of that re-ask. A plain retry
     // of a failed question is stored like a new one.
     void send(target.prompt, turn?.status === "stopped" || turn?.reask === true);
+  }, [send]);
+
+  const regenerate = useCallback(() => {
+    const target = regenerateTarget(messagesRef.current);
+    if (!target || pending.current !== null) return;
+    haptics.impact("light");
+    setMessages(target.before);
+    void send(target.prompt, true);
   }, [send]);
 
   // Abort the XHR and discard any uncancellable history/JSON completions.
@@ -592,6 +610,8 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
               role={role}
               onRetry={retrySend}
               canRetry={retry?.key === item.key}
+              onRegenerate={regenerate}
+              canRegenerate={regenerable?.key === item.key}
               onRate={rateTurn}
               onCitationPress={openCitation}
               onActions={openActions}
@@ -785,6 +805,8 @@ const TurnBubble = memo(function TurnBubble({
   role,
   onRetry,
   canRetry,
+  onRegenerate,
+  canRegenerate,
   onRate,
   onCitationPress,
   onActions,
@@ -793,6 +815,8 @@ const TurnBubble = memo(function TurnBubble({
   role: AssistantRole;
   onRetry: () => void;
   canRetry: boolean;
+  onRegenerate: () => void;
+  canRegenerate: boolean;
   onRate: (messageId: string, rating: 1 | -1) => void;
   onCitationPress: (target: CitationTarget) => void;
   onActions: (turn: ChatTurn) => void;
@@ -904,6 +928,11 @@ const TurnBubble = memo(function TurnBubble({
           <IconButton accessibilityLabel={turn.rating === -1 ? "تقييم غير مفيد، محدد" : "تقييم غير مفيد"} onPress={() => onRate(turn.messageId!, -1)}>
             <ThumbsDown size={14} color={turn.rating === -1 ? p.accentStrong : p.textFaint} fill={turn.rating === -1 ? p.accentStrong : "none"} />
           </IconButton>
+          {canRegenerate ? (
+            <IconButton accessibilityLabel="إعادة توليد الردّ" onPress={onRegenerate}>
+              <RefreshCw size={14} color={p.textFaint} />
+            </IconButton>
+          ) : null}
           <IconButton accessibilityLabel="خيارات الرسالة" onPress={() => onActions(turn)}>
             <Ellipsis size={14} color={p.textFaint} />
           </IconButton>
