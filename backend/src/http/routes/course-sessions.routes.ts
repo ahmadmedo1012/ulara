@@ -17,6 +17,8 @@ import {
   institutionContextRequiredError,
   resolveCallerInstitutionScope,
 } from '../../lib/profile-scoping.js';
+import { sessionCancelledPayload } from '../../modules/notifications/core.js';
+import { fanOutPush } from '../../modules/notifications/push.js';
 
 const instant = z.string().datetime({ offset: true }).transform((s) => new Date(s));
 const MAX_SESSION_MS = 24 * 60 * 60 * 1000;
@@ -196,7 +198,7 @@ router.post('/:id/sessions/:sessionId/cancel', authMiddleware, requireRole(Role.
   try {
     const { id, sessionId } = req.params as { id: string; sessionId: string };
     const offering = await editableOffering(id, req.user!);
-    await prisma.$transaction(async (tx) => {
+    const notice = await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT 1 FROM "CourseSession" WHERE id = ${sessionId} FOR UPDATE`;
       // A held session with a roll call is history, not a booking to free.
       const taken = await tx.attendanceSession.findFirst({
@@ -219,7 +221,23 @@ router.post('/:id/sessions/:sessionId/cancel', authMiddleware, requireRole(Role.
           metadata: { offeringId: offering.id },
         },
       });
+      // Trainees are told about a meeting still ahead of them, not one already past.
+      const session = await tx.courseSession.findUniqueOrThrow({
+        where: { id: sessionId },
+        select: { startsAt: true, offering: { select: { course: { select: { name: true } } } } },
+      });
+      if (session.startsAt <= new Date()) return null;
+      const trainees = await tx.enrollment.findMany({
+        where: { offeringId: offering.id, status: 'active' },
+        select: { studentId: true },
+      });
+      if (trainees.length === 0) return null;
+      const userIds = trainees.map((t) => t.studentId);
+      const payload = sessionCancelledPayload(session.offering.course.name, offering.id, session.startsAt);
+      await tx.notification.createMany({ data: userIds.map((userId) => ({ userId, ...payload })) });
+      return { userIds, payload };
     });
+    if (notice) await fanOutPush(notice.userIds, notice.payload);
     res.json({ data: { id: sessionId } });
   } catch (e) {
     next(e);

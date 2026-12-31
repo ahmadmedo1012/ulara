@@ -9,6 +9,8 @@
  * (fire.ts) owns only the audience resolution + the write.
  */
 
+import { AUDIENCE_TZ } from '../../lib/dates.js';
+
 export interface NotificationPayload {
   type: 'URGENT' | 'ACADEMIC' | 'SYSTEM' | 'SOCIAL';
   icon: string;
@@ -99,6 +101,20 @@ export function runCancelledPayload(courseName: string, offeringId: string, enro
     title: 'أُلغيت الدورة',
     body: courseName.slice(0, 120),
     link: enrolled ? `/student/courses/${offeringId}` : '/student/open-runs',
+  };
+}
+
+/** One meeting of a run was cancelled: trainees are told which one, on the Libyan clock. */
+export function sessionCancelledPayload(courseName: string, offeringId: string, startsAt: Date): NotificationPayload {
+  const when = new Intl.DateTimeFormat('ar-LY', {
+    weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: AUDIENCE_TZ,
+  }).format(startsAt);
+  return {
+    type: 'ACADEMIC',
+    icon: '⚠️',
+    title: 'أُلغيت جلسة',
+    body: `${courseName.slice(0, 80)}، ${when}`,
+    link: `/student/courses/${offeringId}`,
   };
 }
 

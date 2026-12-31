@@ -237,4 +237,25 @@ describe('course sessions', () => {
     });
     expect((await pending!).status).toBe(409);
   });
+
+  it('tells active trainees about a cancelled meeting that is still ahead, once', async () => {
+    const first = await prisma.courseOffering.findUniqueOrThrow({ where: { id: w.runA } });
+    const run = (await prisma.courseOffering.create({ data: { courseId: first.courseId, teacherId: w.trainerB, term: 'إشعار' } })).id;
+    await prisma.enrollment.create({ data: { offeringId: run, studentId: w.studentId, status: 'active' } });
+    const make = async (from: string, to: string) =>
+      (await send('POST', path(run), w.admin, { startsAt: from, endsAt: to })).body.data.id as string;
+    const ahead = await make('2027-05-04T08:00:00Z', '2027-05-04T09:00:00Z');
+    const past = await make('2026-01-05T08:00:00Z', '2026-01-05T09:00:00Z');
+    const told = () => prisma.notification.findMany({ where: { title: 'أُلغيت جلسة' }, select: { userId: true, body: true, link: true } });
+
+    expect((await send('POST', `${path(run)}/${past}/cancel`, w.admin)).status).toBe(200);
+    expect(await told()).toEqual([]);
+    expect((await send('POST', `${path(run)}/${ahead}/cancel`, w.admin)).status).toBe(200);
+    expect((await send('POST', `${path(run)}/${ahead}/cancel`, w.admin)).status).toBe(404);
+    const [notice, ...rest] = await told();
+    expect(rest).toEqual([]);
+    expect(notice).toMatchObject({ userId: w.studentId, link: `/student/courses/${run}` });
+    // 08:00 UTC is 10:00 in Tripoli.
+    expect(notice!.body).toMatch(/^دورة، .*4 مايو.*10:00/);
+  });
 });
