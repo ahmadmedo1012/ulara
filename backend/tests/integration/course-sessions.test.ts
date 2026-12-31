@@ -289,4 +289,29 @@ describe('course sessions', () => {
     const told = await prisma.notification.findMany({ select: { userId: true } });
     expect(told.map((n) => n.userId).sort()).toEqual([w.trainerB, w.substituteId].sort());
   });
+
+  it('does not tell whoever cancels that they cancelled', async () => {
+    const first = await prisma.courseOffering.findUniqueOrThrow({
+      where: { id: w.runA },
+      select: { courseId: true, course: { select: { institutionId: true } } },
+    });
+    const { userId: adminId } = await prisma.membership.findFirstOrThrow({
+      where: { institutionId: first.course.institutionId, role: Role.ADMIN },
+    });
+    // The admin who cancels is also the run's teacher and the session's trainer.
+    const run = (await prisma.courseOffering.create({ data: { courseId: first.courseId, teacherId: adminId, term: 'نفسه' } })).id;
+    const make = async (day: string) => {
+      const made = await send('POST', path(run), w.admin, { startsAt: `${day}T08:00:00Z`, endsAt: `${day}T09:00:00Z`, trainerId: w.substituteId });
+      const id = made.body.data.id as string;
+      await prisma.courseSession.update({ where: { id }, data: { trainerId: adminId } });
+      return id;
+    };
+    const one = await make('2027-08-02');
+    await make('2027-08-03');
+    await prisma.notification.deleteMany();
+
+    expect((await send('POST', `${path(run)}/${one}/cancel`, w.admin)).status).toBe(200);
+    expect((await send('PATCH', `/offerings/${run}`, w.admin, { runStatus: 'CANCELLED' })).status).toBe(200);
+    expect(await prisma.notification.count()).toBe(0);
+  });
 });

@@ -17,6 +17,8 @@ import { hashPassword } from '../../lib/password.js';
 import { mayLearnIn } from '../../lib/eligibility.js';
 import { assertRunTakesSeats } from '../../lib/offering-run.js';
 import { settleApplication } from '../../lib/seats.js';
+import { addedToRunPayload } from '../../modules/notifications/core.js';
+import { fanOutPush } from '../../modules/notifications/push.js';
 import { mayOmitDepartment } from '../../lib/institution-capabilities.js';
 import { institutionContextRequiredError, resolveCallerInstitutionScope } from '../../lib/profile-scoping.js';
 import { arabicInitials } from '../../modules/auth/auth.service.js';
@@ -106,7 +108,7 @@ router.post('/:id/trainees', authMiddleware, requireRole(Role.ADMIN, Role.OWNER)
       await tx.$queryRaw`SELECT id FROM "CourseOffering" WHERE id = ${offeringId} FOR UPDATE`;
       const run = await tx.courseOffering.findUniqueOrThrow({
         where: { id: offeringId },
-        select: { capacity: true, runStatus: true, _count: { select: { enrollments: { where: { status: 'active' } } } } },
+        select: { capacity: true, runStatus: true, course: { select: { name: true } }, _count: { select: { enrollments: { where: { status: 'active' } } } } },
       });
       // Staff may add outside the registration window, as the enrolment route does.
       assertRunTakesSeats(run.runStatus);
@@ -140,9 +142,14 @@ router.post('/:id/trainees', authMiddleware, requireRole(Role.ADMIN, Role.OWNER)
           metadata: { studentId, newAccount: !known },
         },
       });
-      return { userId: studentId, created: !known };
+      // A new account is reached by the link the admin hands over; an existing one is told here.
+      const notice = known ? addedToRunPayload(run.course.name, offeringId) : null;
+      if (notice) await tx.notification.create({ data: { userId: studentId, ...notice } });
+      return { userId: studentId, created: !known, notice };
     });
-    res.status(201).json({ data: result });
+    const { notice, ...data } = result;
+    if (notice) await fanOutPush([data.userId], notice);
+    res.status(201).json({ data });
   } catch (e) { next(e); }
 });
 

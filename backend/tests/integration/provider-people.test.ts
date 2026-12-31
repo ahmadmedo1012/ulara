@@ -82,6 +82,16 @@ describe('provider people', () => {
     expect(await prisma.user.count({ where: { email: 'three@example.ly' } })).toBe(0);
   });
 
+  it('tells an existing trainee they were added to another run, and says nothing for a new account', async () => {
+    const told = () => prisma.notification.findMany({ where: { title: 'أُضفت إلى دورة' }, select: { userId: true, link: true } });
+    expect(await told()).toEqual([]);
+    const first = await prisma.courseOffering.findUniqueOrThrow({ where: { id: w.run } });
+    const next = await prisma.courseOffering.create({ data: { courseId: first.courseId, teacherId: first.teacherId, term: 'C', capacity: 2 } });
+    const added = await send('POST', `/offerings/${next.id}/trainees`, w.admin, who('new@example.ly'));
+    expect(added.body.data).toEqual({ userId: added.body.data.userId, created: false });
+    expect(await told()).toEqual([{ userId: added.body.data.userId, link: `/student/courses/${next.id}` }]);
+  });
+
   it('adds a trainer who can be given a run', async () => {
     const added = await send('POST', '/offerings/trainers', w.admin, { ...who('coach@example.ly'), specialty: 'السلامة' });
     expect(added.status).toBe(201);
