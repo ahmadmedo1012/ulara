@@ -121,14 +121,16 @@
   font-weight: var(--fw-semibold); /* r325 Y4 — 600, the §R324 weight law (was 700) */
   line-height: 1.35;      /* r413 W6 — the Arabic floor (max(dsLh, 1.35×fs)): the 1.05 display canon let a two- and three-line title's ascenders and descenders COLLIDE (measured scrollHeight 40px in a 33px line box; the long seeded title overlapped at 1440 and 390). */
   letter-spacing: 0;      /* Arabic joins — never tracked */
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere; /* not break-word: a long word must not widen the column at enlarged text */
 }
 
 @media (max-width: 991px) {
   .r321p-page .lecture-meta-title { font-size: 3rem; } /* type-gate: allow — ~27.6px @768 (root ≈9.21px), clear of the section-h2's 25.78px rung — the tablet inner-page hierarchy */
 }
 @media (max-width: 767px) {
-  .r321p-page .lecture-meta-title { font-size: 3.2rem; } /* type-gate: allow — 31.8px @390, the landing's own phone display rung (the ≤32px brief, kept) */
+  /* 13vw only bites on enlarged text, where 3.2rem would split Arabic
+     words mid-letter. */
+  .r321p-page .lecture-meta-title { font-size: clamp(1.6rem, 13vw, 3.2rem); } /* type-gate: allow — 31.8px @390, the landing's own phone display rung (the ≤32px brief, kept) */
 }
 
 /* The [01] mono index rides the band's OWN ink (P2.6 — moved out of

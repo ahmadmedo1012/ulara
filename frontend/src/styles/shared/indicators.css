@@ -285,13 +285,14 @@
    signal (bar + count + label). Band labels are the Latin mono voice. */
 .ind-grades {
   display: flex;
+  flex-wrap: wrap; /* enlarged text moves bands to a second row */
   align-items: stretch;
   gap: var(--sp-2);
   min-inline-size: 0;
 }
 .ind-grade {
   flex: 1 1 0;
-  min-inline-size: 0;
+  min-inline-size: max-content;
   display: grid;
   grid-template-rows: auto auto auto;
   justify-items: center;

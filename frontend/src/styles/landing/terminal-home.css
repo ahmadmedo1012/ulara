@@ -438,6 +438,7 @@ html:has(.terminal-home) { font-size: 100%; }
 .tl-footer-grid a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .tl-footer-fine { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .7rem; color: color-mix(in srgb, var(--terminal-white) 73.33%, transparent); font-size: .78rem; border-block-start: 1px solid color-mix(in srgb, var(--terminal-white) 20%, transparent); padding-block-start: 1.25rem; }
 .tl-footer-fine-links { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.tl-footer-fine-links a { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 24px; min-block-size: 24px; }
 .tl-footer-fine-links a[href='#top'] { display: inline-flex; align-items: center; gap: .35rem; min-block-size: 44px; }
 .tl-footer-fine-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
 

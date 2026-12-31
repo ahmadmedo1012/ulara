@@ -65,6 +65,12 @@
     opacity: var(--pattern-opacity-soft);
   }
 
+  /* The night grain was tuned for the old charcoal ground: it greys the
+     petrol out. /404 and /maintenance carry none, so neither does this. */
+  [data-theme='dark'] .nf-shell.nf-sheet .auth-grain {
+    display: none;
+  }
+
   .nf-illustration {
     position: relative;
     isolation: isolate;
