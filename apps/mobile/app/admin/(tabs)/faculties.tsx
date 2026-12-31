@@ -13,7 +13,6 @@ import { Field } from "@/components/ui/fields";
 import { SkeletonList, EmptyState, ErrorState } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
 import { adminApi } from "@/api/admin";
-import { useSession } from "@/auth/session";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette } from "@/design/theme";
 import { num } from "@/lib/format";
@@ -30,7 +29,6 @@ export default function AdminFaculties() {
   const p = usePalette();
   const scope = useInstitutionScope();
   const qc = useQueryClient();
-  const institutionId = useSession((s) => s.user?.currentInstitution?.id) ?? undefined;
 
   const facs = useQuery({
     queryKey: ["admin", "faculties", scope],
@@ -49,8 +47,8 @@ export default function AdminFaculties() {
   const facultyForm = useSheetMark(facultyOpen, [fName, fNameEn, fCity, fEmoji]);
   const createFaculty = useMutation({
     mutationFn: () =>
+      // No institutionId: the route is strict and takes it from the membership.
       adminApi.createFaculty({
-        institutionId,
         name: fName.trim(),
         city: fCity.trim(),
         nameEn: fNameEn.trim() || undefined,

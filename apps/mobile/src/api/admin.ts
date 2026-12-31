@@ -94,7 +94,7 @@ export const adminApi = {
   stats: () => get<AdminStats>("/admin/stats"),
   faculties: (institutionSlug?: string) =>
     get<unknown[]>("/admin/faculties", institutionSlug ? { institutionSlug } : undefined),
-  createFaculty: (payload: { institutionId?: string; name: string; city?: string; nameEn?: string; iconEmoji?: string }) =>
+  createFaculty: (payload: { name: string; city: string; nameEn?: string; iconEmoji?: string }) =>
     post<unknown>("/admin/faculties", payload),
   createDepartment: (payload: { facultyId: string; name: string }) => post<unknown>("/admin/departments", payload),
   reports: () => get<unknown>("/admin/reports"),
