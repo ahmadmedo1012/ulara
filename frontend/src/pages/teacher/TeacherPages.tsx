@@ -1502,6 +1502,7 @@ function SemesterGradeEntry({
                             else inputRefs.current.delete(`fb:${s.studentId}`);
                           }}
                           placeholder="ملاحظة قصيرة تصل الطالب مع الدرجة…"
+                          aria-label={`ملاحظة للطالب ${s.name}`}
                           maxLength={2000}
                           value={feedbackValue}
                           disabled={pending}
