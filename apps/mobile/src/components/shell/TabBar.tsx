@@ -19,6 +19,7 @@ import { CONTENT_MAX_WIDTH } from "@/design/layout";
 import { sp } from "@/design/tokens";
 import { useUnreadCount } from "@/hooks/useNotifications";
 import { latn } from "@/lib/format";
+import { countBadgeSeat, countBadgeText } from "./countBadge";
 import { ROLE_TABS } from "./roleTabs";
 import {
   slotDeltaFromRects,
@@ -503,21 +504,16 @@ function TabButton({
             <Animated.View
               accessibilityLabel={`${latn(badge > 99 ? 99 : badge)} إشعارات غير مقروءة`}
               style={[
-                {
-                  position: "absolute",
-                  top: -6,
-                  start: 12,
-                  minWidth: 18,
-                  minHeight: 18,
-                  backgroundColor: p.accent,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  paddingHorizontal: 4,
-                },
+                countBadgeSeat(22),
+                { backgroundColor: p.accent },
                 badgeStyle,
               ]}
             >
-              <T variant="xs" style={{ color: p.accentFg }}>
+              <T
+                variant="xs"
+                maxFontSizeMultiplier={countBadgeText.maxFontSizeMultiplier}
+                style={{ color: p.accentFg, lineHeight: countBadgeText.lineHeight }}
+              >
                 {badge > 99 ? "99+" : latn(badge)}
               </T>
             </Animated.View>
