@@ -179,7 +179,8 @@ export function contentTokens(text: string): string[] {
 /** «semaphores» and «semaphore» are one topic. Only the two regular English plurals. */
 function singular(token: string): string {
   if (!/^[a-z]{4,}$/.test(token)) return token;
-  return token.replace(/(?<=ss|x|ch|sh)es$/, '').replace(/(?<![siu])s$/, '');
+  // «cache» and «caches» both end up «cach»: -ch words may or may not carry their own e.
+  return token.replace(/(?<=ss|x|ch|sh)es$|(?<=ch)e$/, '').replace(/(?<![siu])s$/, '');
 }
 
 /** Words that ask about the previous answer and name no topic of their own. */
