@@ -257,8 +257,10 @@ appId: ly.ulara.app
 # 6 ── tab visit 3 (STUDENT/TEACHER: their profile tab; ADMIN/QUALITY/
 #      OWNER: their reports/governance tab). Asserts use each screen's
 #      TOP-OF-SCREEN text (assertVisible does not scroll): the STUDENT
-#      profile's PageHeader kicker and the TEACHER profile's PageHeader
-#      title (their logout button lives further down the same screen).
+#      profile's identity card (the signed-in email) and the TEACHER
+#      profile's PageHeader title (their logout button lives further down
+#      the same screen). Not a PageHeader kicker: under 600dp it is not
+#      drawn, and Maestro cannot read the accessibility hint that keeps it.
 # r373 — dev builds raise a LogBox error toast («expo-notifications:
 # Custom sound 'default' not found…», run 46267885259 forensics) that
 # sits over the tab bar; dismiss it (its X, bottom-left) before a tab tap.
@@ -272,8 +274,15 @@ appId: ly.ulara.app
     text: "${ROLE == 'STUDENT' ? 'حسابي' : ROLE == 'TEACHER' ? 'حسابي' : ROLE == 'ADMIN' ? 'التقارير' : ROLE == 'QUALITY' ? 'التقارير' : 'الحوكمة'}"
 - extendedWaitUntil:
     visible:
-      text: "${ROLE == 'STUDENT' ? 'هويّتك الأكاديمية وبوابة جميع خدمات الطالب.' : ROLE == 'TEACHER' ? 'الملف الأكاديمي' : ROLE == 'ADMIN' ? 'التقارير المؤسسية' : ROLE == 'QUALITY' ? 'تقارير الجودة' : 'الحوكمة المتقدّمة'}"
+      text: "${ROLE == 'STUDENT' ? EMAIL : ROLE == 'TEACHER' ? 'الملف الأكاديمي' : ROLE == 'ADMIN' ? 'التقارير المؤسسية' : ROLE == 'QUALITY' ? 'تقارير الجودة' : 'الحوكمة المتقدّمة'}"
     timeout: 25000
+# the email alone could be a leftover field: the identity card's own row
+# pins it to the profile
+- runFlow:
+    when:
+      true: "${ROLE == 'STUDENT'}"
+    commands:
+      - assertVisible: "المؤسّسة الحالية"
 
 # 7 ── logout via /settings (the app's deep link; scheme: app.config.ts).
 #      The ONE logout surface every role can reach: ADMIN/QUALITY/OWNER
