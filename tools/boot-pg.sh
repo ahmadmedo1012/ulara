@@ -8,7 +8,8 @@
 set -e
 # Resolve tools/ from the script's own location (works from any checkout path).
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PGBIN="$TOOLS/node_modules/@embedded-postgres/linux-x64/native/bin"
+# ULARA_PGBIN: non-Linux callers (the iOS capture leg) point at their own binaries.
+PGBIN="${ULARA_PGBIN:-$TOOLS/node_modules/@embedded-postgres/linux-x64/native/bin}"
 PGDATA="$TOOLS/pgdata"
 SOCK="$TOOLS/pgsock"
 PORT=5433

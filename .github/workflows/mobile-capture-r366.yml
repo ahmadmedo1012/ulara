@@ -15,9 +15,10 @@
 #     login journeys → role route sweeps × light/dark × font 1.0/2.0 ×
 #     portrait/landscape → a scroll recording → logcat + cold/warm start
 #     timings. Artifacts: android-capture-<device>.
-#   · ios-capture — macos-26: Debug SIMULATOR build (unsigned), iPhone
+#   · ios-capture — macos-26: Release SIMULATOR build (ad-hoc signed), iPhone
 #     SE-class + Pro Max-class + iPad, public sweeps + dark + accessibility
-#     large-text + a best-effort student journey against the live API.
+#     large-text + a student journey against this leg's own seeded backend
+#     (same migrate + seed stack as the Android legs; never the live API).
 #     Artifacts: ios-sim-capture.
 #
 # Dispatch: gh workflow run mobile-capture-r366.yml --ref <branch>
@@ -55,11 +56,10 @@ on:
         description: 'Required full Android lecture candidate commit SHA for lecture-android'
         type: string
         default: ''
-      # r383: the iOS leg points EXPO_PUBLIC_API_BASE_URL at the LIVE API
-      # (https://ulara.vercel.app) — it stays OFF until it has a leg-local
-      # backend or the owner explicitly opts in here at dispatch time.
+      # The iOS leg runs its own seeded backend on the macOS runner. It stays
+      # off by default only because macOS runner time is expensive.
       include_ios:
-        description: 'run the iOS leg (points at the LIVE api until it has a leg-local backend)'
+        description: 'run the iOS simulator leg (leg-local seeded backend; uses macOS runner time)'
         default: 'false'
         type: choice
         options:
@@ -627,14 +627,16 @@ jobs:
   # ── ios-capture: the simulator rig on macos-26 ───────────────────────
   ios-capture:
     name: iOS simulator capture
-    # r383: off by default — the leg talks to the LIVE API; dispatch with
-    # include_ios=true only when the owner opts in (see the input above).
+    # Off by default for macOS runner time (see the input above).
     if: ${{ inputs.include_ios == 'true' && inputs.matrix_set != 'lecture-android' && inputs.matrix_set != 'lecture-preflight' }}
     runs-on: macos-26
     timeout-minutes: 100
     env:
       COCOAPODS_DISABLE_STATS: 'true'
-      EXPO_PUBLIC_API_BASE_URL: https://ulara.vercel.app/api/v1
+      EXPO_PUBLIC_API_BASE_URL: http://localhost:4000/api/v1
+      # no real Expo push token from a capture run
+      EXPO_PUBLIC_PUSH_PROJECT_ID: 00000000-0000-0000-0000-000000000000
+      DATABASE_URL: postgresql://ulara@localhost:5433/ulara
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -642,7 +644,66 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: apps/mobile/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            apps/mobile/package-lock.json
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      # ── the seeded backend (the Android leg's stack, darwin binaries) ──
+      - name: Boot embedded PostgreSQL (tools/boot-pg.sh, :5433)
+        env:
+          LC_ALL: en_US.UTF-8
+        run: |
+          PGTOOLS="$RUNNER_TEMP/pgtools"
+          npm install --prefix "$PGTOOLS" --no-audit --no-fund \
+            "@embedded-postgres/darwin-$(node -p process.arch)@16.14.0-beta.17" pg@8.23.0
+          echo "NODE_PATH=$PGTOOLS/node_modules" >> "$GITHUB_ENV"
+          ULARA_PGBIN="$PGTOOLS/node_modules/@embedded-postgres/darwin-$(node -p process.arch)/native/bin" \
+            bash tools/boot-pg.sh
+
+      - name: Create the ulara database
+        run: |
+          node -e '
+            const { Client } = require("pg");
+            (async () => {
+              const c = new Client({ host: "127.0.0.1", port: 5433, user: "ulara", database: "postgres" });
+              await c.connect();
+              const r = await c.query("SELECT 1 FROM pg_database WHERE datname = $1", ["ulara"]);
+              if (r.rows.length === 0) await c.query("CREATE DATABASE ulara");
+              await c.end();
+              console.log("db ulara ready");
+            })().catch((e) => { console.error(e.message); process.exit(1); });
+          '
+
+      - name: Root workspace install (backend + frontend)
+        run: npm ci --no-audit --no-fund
+
+      - name: Migrate + seed (db:deploy + db:seed)
+        run: |
+          npm run db:deploy
+          npm run db:seed
+
+      - name: Boot backend (:4000, test accounts on) + wait for /api/v1/status
+        run: |
+          export JWT_ACCESS_SECRET="$(openssl rand -hex 48)"
+          export JWT_REFRESH_SECRET="$(openssl rand -hex 48)"
+          export ULARA_TEST_ACCOUNTS=1
+          export PORT=4000
+          nohup npm run dev -w backend > backend.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -sf http://127.0.0.1:4000/api/v1/status >/dev/null 2>&1; then
+              echo "backend up (poll $i)"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::backend never answered /api/v1/status within 120s"
+          tail -40 backend.log
+          exit 1
 
       - name: Mobile dependencies
         working-directory: apps/mobile
@@ -658,7 +719,10 @@ jobs:
         working-directory: apps/mobile
         run: pod install --project-directory=ios
 
-      - name: Build for the simulator (Debug, unsigned)
+      # Release, because a Debug simulator build skips JS bundling and expects
+      # Metro. Ad-hoc signing ("-", no certificate) keeps the keychain
+      # entitlements that secure session storage needs.
+      - name: Build for the simulator (Release, ad-hoc signed)
         working-directory: apps/mobile
         run: |
           # expo prebuild names the workspace/scheme after the sanitized
@@ -671,14 +735,24 @@ jobs:
           xcodebuild \
             -workspace "$WS" \
             -scheme "$SCHEME" \
-            -configuration Debug \
+            -configuration Release \
+            ARCHS=arm64 \
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            AD_HOC_CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM="" \
+            CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM="" \
             COMPILER_INDEX_STORE_ENABLE=NO \
             build
+
+      - name: Confirm the bundle targets the local backend, and cut off the live host
+        working-directory: apps/mobile
+        run: |
+          APP="$(ls -d build/DerivedData/Build/Products/Release-iphonesimulator/*.app | head -1)"
+          grep -a -q "$EXPO_PUBLIC_API_BASE_URL" "$APP/main.jsbundle" \
+            || { echo "::error::the JS bundle does not carry the local API base URL"; exit 1; }
+          # the simulator resolves through the host: fail closed for anything
+          # that still names the deployed host
+          printf '127.0.0.1 ulara.vercel.app\n::1 ulara.vercel.app\n' | sudo tee -a /etc/hosts >/dev/null
 
       - name: Install Maestro CLI
         env:
@@ -696,6 +770,8 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-sim-capture
-          path: apps/mobile/shots/
+          path: |
+            apps/mobile/shots/
+            backend.log
           retention-days: 14
           if-no-files-found: warn

@@ -3,18 +3,20 @@
 # r366 capture rig (iOS) — capture-ios.sh
 #
 # Boots the available iPhone SE-class / Pro Max-class / iPad simulators,
-# installs the Debug simulator build, and captures:
+# installs the Release simulator build, and captures:
 #   · the PUBLIC route sweep via ulara:// deep links (logged out)
 #   · a dark pass + an accessibility large-text pass (iPhone SE-class)
-#   · ONE student login journey (Maestro, best-effort) + the student sweep
+#   · ONE student login journey (Maestro, checked against the leg's own
+#     backend; a failure fails the leg) + the student sweep
 # Screenshots land in shots/ios/<device>/. Status bar is dressed
 # (9:41, full battery) for clean sheets.
 # ═══════════════════════════════════════════════════════════════════════════
 set -u
-APP="$(ls build/DerivedData/Build/Products/Debug-iphonesimulator/*.app 2>/dev/null | head -1)"
+APP="$(ls build/DerivedData/Build/Products/Release-iphonesimulator/*.app 2>/dev/null | head -1)"
 [ -n "${APP:-}" ] || { echo "::error::no simulator .app under build/DerivedData"; exit 1; }
 MAESTRO="$HOME/.maestro/bin/maestro"
 CAP="scripts/capture"
+FAILS=""
 mkdir -p shots/ios
 
 pick() {
@@ -79,21 +81,25 @@ run_device() { # run_device <NAME> <TAG_SUFFIX> <DO_STUDENT>
     xcrun simctl ui "$UDID" content_size extra-extra-extra-large >/dev/null 2>&1 || true
     sweep "$NAME" PUBLIC "axxl"
     xcrun simctl ui "$UDID" content_size medium >/dev/null 2>&1 || true
-    # best-effort student journey (live API + @test.ly), then the student sweep
-    if [ -x "$MAESTRO" ]; then
-      "$MAESTRO" test .maestro/shots-role.yaml \
+    # student journey against the leg-local backend (@test.ly seed), then the
+    # student sweep. The LoginEvent row proves the login reached THIS backend.
+    if "$MAESTRO" test .maestro/shots-role.yaml \
           -e EMAIL=student@test.ly -e PASSWORD=12345678 -e ROLE=STUDENT \
           -e SHOT="IOS-STUDENT-$SFX" \
-        || echo "::warning::iOS student journey failed on $NAME (live API/demo account) — logged-out evidence still captured"
+        && node "$CAP/verify-login.js" student@test.ly; then
       sweep "$NAME" STUDENT "student"
+    else
+      echo "::error::iOS student journey failed on $NAME — logged-out evidence only"
+      FAILS="$FAILS student:$NAME"
     fi
   fi
   xcrun simctl shutdown "$UDID" >/dev/null 2>&1 || true
 }
 
-[ -n "$PHONE_SM" ] && run_device "$PHONE_SM" "sm" yes
-[ -n "$PHONE_LG" ] && run_device "$PHONE_LG" "lg" no
-[ -n "$PAD" ]      && run_device "$PAD" "pad" no
+run_device "$PHONE_SM" "sm" yes || FAILS="$FAILS phone_sm"
+run_device "$PHONE_LG" "lg" no || FAILS="$FAILS phone_lg"
+run_device "$PAD" "pad" no || FAILS="$FAILS pad"
 
 cp -r "$HOME/.maestro/tests" shots/ios/maestro-debug 2>/dev/null || true
 echo "capture-ios done: $(find shots/ios -name '*.png' | wc -l) pngs"
+if [ -n "$FAILS" ]; then echo "::error::iOS capture failures:$FAILS"; exit 1; fi
