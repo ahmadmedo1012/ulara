@@ -162,7 +162,9 @@ const TOKEN_SPLIT = /[\s,،.؛:!?؟()[\]{}«»"'\-_/]+/;
 const STOP_WORDS = new Set(
   ('ماذا ماهو ماهي هذا هذه ذلك تلك التي الذي الذين كيف متي اين لماذا علي الي بين مع عند عندما اذا حتي غير كان يكون تكون ' +
     'يتم وهو وهي انا انت يمكن يمكنني ممكن اشرح فسر قارن علاقه فضلك لنا كل بعض هناك احصل تساعدني ' +
-    'what are the how why when where does explain with please and for this that').split(' '),
+    'what are the how why when where does explain with please and for this that can could you ' +
+    // Libyan everyday filler.
+    'نبي توا باهي').split(' '),
 );
 
 /** Folded tokens of 3+ characters, without stop words or an attached article. */
@@ -170,13 +172,22 @@ export function contentTokens(text: string): string[] {
   return normalizeArabicSearch(text)
     .split(TOKEN_SPLIT)
     .filter((t) => t.length >= 3 && !STOP_WORDS.has(t))
-    .map((t) => t.replace(/^(?:[وبفك]?ال|لل)(?=.{3})/, ''));
+    .map((t) => t.replace(/^(?:[وبفك]?ال|لل)(?=.{3})/, ''))
+    .map(singular);
+}
+
+/** «semaphores» and «semaphore» are one topic. Only the two regular English plurals. */
+function singular(token: string): string {
+  if (!/^[a-z]{4,}$/.test(token)) return token;
+  return token.replace(/(?<=ss|x|ch|sh)es$/, '').replace(/(?<![siu])s$/, '');
 }
 
 /** Words that ask about the previous answer and name no topic of their own. */
 const FOLLOW_UP_WORDS = new Set(
   contentTokens(
     'أكثر مثال مثالا أمثلة وضح وضّح توضيح تفصيل بالتفصيل بسط بسّط مبسط أبسط أعد مرة أخرى أكمل كمل تابع أفهم فهمت أعطني هات زدني ' +
+      // Libyan: «مافهمتش», «عاود», «وضحلي أكتر», «زيدني», «مثال تاني».
+      'مافهمتش فهمتش عاود فسرلي وضحلي بسطلي أكتر زيدني تاني ' +
       'more example examples again detail details simpler continue give',
   ),
 );
