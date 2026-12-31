@@ -394,3 +394,9 @@
     border-color: color-mix(in srgb, var(--w-ink) 32%, transparent);
   }
 }
+
+/* Unlayered on purpose: the unlayered world .progress-track paint beats any
+   layer. Opaque dark rail matched the band, so 70% read as a full bar. */
+:root[data-theme='dark'] .r305p-hero-meter .progress-track {
+  background: color-mix(in srgb, var(--w-ink) 28%, transparent);
+}
