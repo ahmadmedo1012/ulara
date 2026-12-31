@@ -333,6 +333,7 @@ export function destroyGuestLenis(): void {
   }
   lenisIdle = false;
   if (typeof window !== 'undefined') {
+    delete (window as { __ulaLenis?: Lenis }).__ulaLenis;
     window.removeEventListener('wheel', onInput, { capture: true });
     window.removeEventListener('touchstart', onInput, { capture: true });
     window.removeEventListener('touchmove', onInput, { capture: true });
@@ -347,4 +348,23 @@ export function destroyGuestLenis(): void {
   }
   lenis?.destroy();
   lenis = null;
+}
+
+/** Follow OS preferences for as long as an eligible guest route is mounted. */
+export function mountGuestLenis(): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const queries = typeof window.matchMedia === 'function'
+    ? ['(prefers-reduced-motion: reduce)', '(pointer: coarse)', '(any-pointer: coarse)']
+        .map((query) => window.matchMedia(query))
+    : [];
+  const sync = () => {
+    if (queries.some((query) => query.matches)) destroyGuestLenis();
+    else initGuestLenis();
+  };
+  for (const query of queries) query.addEventListener?.('change', sync);
+  sync();
+  return () => {
+    for (const query of queries) query.removeEventListener?.('change', sync);
+    destroyGuestLenis();
+  };
 }

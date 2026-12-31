@@ -47,7 +47,7 @@ import { CursorManager } from './components/motion/CursorManager';
 /* R313 (4-b · D6): the guest smooth-scroll engine — Lenis 1.1.5 on the
  * window, driven by the shared motion conductor, live ONLY on the
  * public window-scrolled surfaces. See the GuestLenisMount block below. */
-import { destroyGuestLenis, getLenis, initGuestLenis } from './lib/motion/sheetLenis';
+import { destroyGuestLenis, getLenis, mountGuestLenis } from './lib/motion/sheetLenis';
 
 /* ───────────────────────────────────────────────────────────
    Lazy-load every route component. Each `lazy(...)` boundary
@@ -1077,8 +1077,11 @@ function GuestLenisMount() {
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const active = isHydrated && isGuestWindowSurface(pathname, Boolean(user));
   useEffect(() => {
-    if (active) initGuestLenis();
-    else destroyGuestLenis();
+    if (!active) {
+      destroyGuestLenis();
+      return;
+    }
+    return mountGuestLenis();
   }, [active]);
   return null;
 }

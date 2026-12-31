@@ -147,3 +147,62 @@ test.describe('حلقة تصحيح الأستاذ', () => {
     ]);
   });
 });
+
+for (const theme of ['light', 'dark'] as const) {
+  for (const width of [360, 390, 430]) {
+    test.describe(`score fields / ${theme} ${width}px`, () => {
+      test.use({
+        themeSeed: theme, colorScheme: theme, locale: 'ar-LY',
+        viewport: { width, height: 844 }, reducedMotion: 'reduce',
+      });
+
+      test('grading modal shows the LTR range and submits Arabic or Latin decimal input', async ({ page }) => {
+        const gradeBodies: Array<{ grade: number; feedback?: string }> = [];
+        await installStatefulApi(page, teacherRoutes(new Set(), gradeBodies));
+        await page.goto('/teacher/assignments');
+        await page.getByRole('row').filter({ hasText: 'مروة البراني' }).getByRole('button', { name: 'تصحيح' }).click();
+        const dialog = page.getByRole('dialog', { name: 'تقييم تسليم واجب الأسبوع الثالث' });
+        const score = dialog.getByLabel('الدرجة (من 0 إلى 20)');
+        await expect(score).toHaveAttribute('placeholder', '0 – 20');
+        await expect(score).toHaveCSS('direction', 'ltr');
+        await expect(score).toHaveCSS('text-align', 'end');
+        await expect(score).toBeInViewport();
+        if (process.env.C2_STAFF_SHOTS && width === 390) {
+          await page.screenshot({ path: `${process.env.C2_STAFF_SHOTS}/c2-teacher-score-${theme}.png` });
+        }
+        await score.focus();
+        await page.keyboard.insertText('٢٥');
+        await dialog.getByRole('button', { name: 'حفظ الدرجة' }).click();
+        await expect(dialog.getByText('الدرجة يجب ألّا تتجاوز 20.')).toBeVisible();
+        expect(gradeBodies).toEqual([]);
+
+        // Both keyboards are exercised in each theme and all widths are tested.
+        const entry = width === 390 ? '17.5' : '١٧٫٥';
+        await score.fill('');
+        await page.keyboard.insertText(entry);
+        await expect(score).toHaveValue(entry);
+        await dialog.getByRole('button', { name: 'حفظ الدرجة' }).click();
+        await expect(dialog.getByRole('status')).toContainText('تمّ حفظ الدرجة');
+        expect(gradeBodies).toEqual([{ grade: 17.5 }]);
+      });
+
+      test('semester ledger shows LTR range and reads an Arabic decimal into live share', async ({ page }) => {
+        await page.goto('/teacher/grades');
+        const ledger = page.locator('#grade-entry');
+        const score = ledger.getByRole('textbox', { name: /^درجة / }).first();
+        await expect(score).toHaveAttribute('inputmode', 'decimal');
+        await expect(score).toHaveCSS('direction', 'ltr');
+        await expect(score).toHaveCSS('text-align', 'end');
+        await score.scrollIntoViewIfNeeded();
+        await expect(score).toBeInViewport();
+        if (process.env.C2_STAFF_SHOTS && width === 360) {
+          await page.screenshot({ path: `${process.env.C2_STAFF_SHOTS}/c2-teacher-ledger-${theme}.png` });
+        }
+        await score.focus();
+        await page.keyboard.insertText('٨٥٫٥');
+        await expect(score).toHaveValue('٨٥٫٥');
+        await expect(score.locator('..').getByText('86٪')).toBeVisible();
+      });
+    });
+  }
+}
