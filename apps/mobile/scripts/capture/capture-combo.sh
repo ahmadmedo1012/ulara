@@ -20,13 +20,32 @@ if [ "$THEME" = dark ]; then adb shell cmd uimode night yes >/dev/null 2>&1
 else adb shell cmd uimode night no >/dev/null 2>&1; fi
 # font scale
 adb shell settings put system font_scale "$FONT" >/dev/null 2>&1
-# orientation (locked to the requested rotation)
-adb shell settings put system accelerometer_rotation 0 >/dev/null 2>&1
-if [ "$ORIENT" = landscape ]; then adb shell settings put system user_rotation 1 >/dev/null 2>&1
-else adb shell settings put system user_rotation 0 >/dev/null 2>&1; fi
+# orientation. Which rotation index is landscape depends on the device's
+# natural orientation (a phone is portrait at 0; run 52888765003's
+# pixel_tablet stayed 1600x2560 at 1), so try rotations and believe only
+# the size the display reports.
+cur_size() { adb shell dumpsys window displays | grep -oE "cur=[0-9]+x[0-9]+" | head -1 | cut -d= -f2; }
+is_oriented() {
+  local s w h; s=$(cur_size); w=${s%x*}; h=${s#*x}
+  [ -n "$s" ] || return 1
+  if [ "$ORIENT" = landscape ]; then [ "$w" -gt "$h" ]; else [ "$h" -gt "$w" ]; fi
+}
+orient() {
+  local r
+  adb shell settings put system accelerometer_rotation 0 >/dev/null 2>&1
+  is_oriented && return 0
+  for r in 0 1 3; do
+    adb shell wm user-rotation lock "$r" >/dev/null 2>&1
+    sleep 3
+    is_oriented && return 0
+  done
+  return 1
+}
+orient || echo "$TAG: not $ORIENT before login ($(cur_size)); checked again before the sweep"
 sleep 3
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
 
+FAILED=0
 for ROLE in $(echo "$ROLES" | tr ',' ' '); do
   case "$ROLE" in
     ADMIN)   EMAIL="registrar@test.ly" ;;
@@ -42,23 +61,22 @@ for ROLE in $(echo "$ROLES" | tr ',' ' '); do
   # zero interior evidence because this used to be a warning).
   "$MAESTRO" test apps/mobile/.maestro/shots-role.yaml \
       -e EMAIL="$EMAIL" -e PASSWORD=12345678 -e ROLE="$ROLE" -e SHOT="$SHOT" \
-    || { echo "::error::login journey failed for $ROLE ($TAG) — the shots from this leg are NOT interior evidence"; exit 1; }
+    || { echo "::error::login journey failed for $ROLE ($TAG) — the shots from this leg are NOT interior evidence"; FAILED=1; continue; }
   # r383: a shot is only trustworthy when the backend actually RECORDED the
   # login — require a successful LoginEvent row for this email on the leg's
   # own seeded backend before the deeplink sweep (and its shots) can run.
-  NODE_PATH=tools/node_modules node apps/mobile/scripts/capture/verify-login.js "$EMAIL" || exit 1
+  NODE_PATH=tools/node_modules node apps/mobile/scripts/capture/verify-login.js "$EMAIL" || { FAILED=1; continue; }
   # The device reports rotation 0 after the login journey (likely Maestro
-  # restoring it), so lock landscape again before the sweep. The HOME shot
-  # taken inside the flow is still portrait; this one replaces no file.
+  # restoring it), so set the orientation again. A role that cannot be put in
+  # the requested orientation gets no shots: none is better than mislabelled.
+  if ! orient; then
+    echo "::error::$TAG $ROLE: display is $(cur_size), not $ORIENT; sweep skipped"
+    FAILED=1
+    continue
+  fi
   if [ "$ORIENT" = landscape ]; then
-    adb shell settings put system accelerometer_rotation 0 >/dev/null 2>&1
-    adb shell wm user-rotation lock 1 >/dev/null 2>&1
-    sleep 3
     mkdir -p "shots/$TAG/$ROLE"
     adb exec-out screencap -p > "shots/$TAG/$ROLE/home-landscape.png" 2>/dev/null
-    SIZE_NOW=$(adb shell dumpsys window displays | grep -oE "cur=[0-9]+x[0-9]+" | head -1)
-    W=${SIZE_NOW#cur=}; H=${W#*x}; W=${W%x*}
-    [ "${W:-0}" -gt "${H:-0}" ] || echo "::error::$TAG $ROLE is not landscape (${SIZE_NOW:-unknown}); do not count these shots as landscape"
   fi
   # record what the device reports right before the sweep
   { echo "requested=$ORIENT"
@@ -67,5 +85,8 @@ for ROLE in $(echo "$ROLES" | tr ',' ' '); do
     adb shell dumpsys window displays | grep -E "cur=|mRotation|mCurrentRotation|mUserRotation|[Oo]rientation" | head -40
   } > "shots/rotation-$TAG-$ROLE.txt" 2>&1 || true
   bash apps/mobile/scripts/capture/capture-deeplinks.sh "$ROLE" "$TAG" || true
+  # the sweep launches screens of its own: check the pixels, not the setting
+  python3 apps/mobile/scripts/capture/check-orientation.py "$ORIENT" "shots/$TAG/$ROLE" || FAILED=1
 done
 echo "capture-combo $TAG done"
+exit "$FAILED"

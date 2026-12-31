@@ -18,6 +18,9 @@ APK="apps/mobile/android/app/build/outputs/apk/release/app-release.apk"
 CAP="apps/mobile/scripts/capture"
 mkdir -p "shots/$DEVICE"
 SIZE_FAILS=""
+COMBO_FAILS=""
+# a combo that failed a login or an orientation fails the leg, at the end
+combo() { bash "$CAP/capture-combo.sh" "$@" || COMBO_FAILS="$COMBO_FAILS $1"; }
 
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
@@ -89,12 +92,12 @@ NODE_PATH=tools/node_modules node apps/mobile/scripts/capture/verify-login.js st
 
 case "$SET" in
   phone)
-    bash "$CAP/capture-combo.sh" "$DEVICE"           light 1.0 portrait  STUDENT,TEACHER,ADMIN,QUALITY,OWNER
-    bash "$CAP/capture-combo.sh" "$DEVICE-dark"      dark  1.0 portrait  STUDENT,TEACHER,OWNER
-    bash "$CAP/capture-combo.sh" "$DEVICE-font2"     light 2.0 portrait  STUDENT,TEACHER
+    combo "$DEVICE"           light 1.0 portrait  STUDENT,TEACHER,ADMIN,QUALITY,OWNER
+    combo "$DEVICE-dark"      dark  1.0 portrait  STUDENT,TEACHER,OWNER
+    combo "$DEVICE-font2"     light 2.0 portrait  STUDENT,TEACHER
     # landscape with ALL five roles — the side rail (>= 840 dp) mounts in
     # every role layout and only landscape reaches `expanded`
-    bash "$CAP/capture-combo.sh" "$DEVICE-landscape" light 1.0 landscape STUDENT,TEACHER,ADMIN,QUALITY,OWNER
+    combo "$DEVICE-landscape" light 1.0 landscape STUDENT,TEACHER,ADMIN,QUALITY,OWNER
     # the size-density matrix: HOME + calendar at 320/360 wide × font
     # 1.0/2.0, portrait locked (a minimum-WIDTH audit — the old single
     # 320 pass inherited the landscape combo's rotation lock). The
@@ -160,13 +163,13 @@ case "$SET" in
     adb shell settings put system font_scale 1.0 >/dev/null 2>&1
     ;;
   tablet)
-    bash "$CAP/capture-combo.sh" "$DEVICE"           light 1.0 portrait  STUDENT,TEACHER,ADMIN,QUALITY,OWNER
-    bash "$CAP/capture-combo.sh" "$DEVICE-dark"      dark  1.0 portrait  STUDENT,TEACHER
+    combo "$DEVICE"           light 1.0 portrait  STUDENT,TEACHER,ADMIN,QUALITY,OWNER
+    combo "$DEVICE-dark"      dark  1.0 portrait  STUDENT,TEACHER
     # landscape with all five roles — the rail's only on-screen proof
-    bash "$CAP/capture-combo.sh" "$DEVICE-landscape" light 1.0 landscape STUDENT,TEACHER,ADMIN,QUALITY,OWNER
+    combo "$DEVICE-landscape" light 1.0 landscape STUDENT,TEACHER,ADMIN,QUALITY,OWNER
     ;;
   extra)
-    bash "$CAP/capture-combo.sh" "$DEVICE" light 1.0 portrait STUDENT,TEACHER,OWNER
+    combo "$DEVICE" light 1.0 portrait STUDENT,TEACHER,OWNER
     ;;
 esac
 
@@ -199,5 +202,8 @@ echo "capture-device $DEVICE ($SET) done: $(find shots -name '*.png' | wc -l) pn
 # never a silent pass
 if [ -n "${SIZE_FAILS:-}" ]; then
   echo "::error::size matrix incomplete, failed combos:${SIZE_FAILS}"
-  exit 1
 fi
+if [ -n "$COMBO_FAILS" ]; then
+  echo "::error::capture combos incomplete:${COMBO_FAILS}"
+fi
+[ -z "${SIZE_FAILS:-}${COMBO_FAILS}" ] || exit 1
