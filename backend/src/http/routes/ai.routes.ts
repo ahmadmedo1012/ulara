@@ -1681,6 +1681,24 @@ router.get('/conversations/:id/messages', async (req, res, next) => {
   }
 });
 
+/* Rename. Same ownership and institution filter as the reads above. */
+export const conversationRenameSchema = z.object({ title: z.string().trim().min(1).max(120) }).strict();
+
+router.patch('/conversations/:id', validate(conversationRenameSchema), async (req, res, next) => {
+  try {
+    const institutionId = await requireChatInstitution(req.user!.id, req.user!.institutionId);
+    const owned = { id: req.params.id!, userId: req.user!.id, institutionId };
+    const { count } = await prisma.aiConversation.updateMany({
+      where: owned,
+      data: { title: (req.body as z.infer<typeof conversationRenameSchema>).title },
+    });
+    if (!count) throw AppError.notFound('المحادثة غير موجودة');
+    res.json({ data: await prisma.aiConversation.findFirst({ where: owned }) });
+  } catch (e) {
+    next(e);
+  }
+});
+
 /* r164g — conversation clear (the student's «حذف المحادثة»). The
  * ownership check runs FIRST via the same findFirst shape the GET
  * routes use — a bare prisma.aiConversation.delete({ where: { id } })

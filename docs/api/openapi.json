@@ -22,7 +22,7 @@
     },
     {
       "name": "ai",
-      "description": "10 operation(s) under /api/v1/ai"
+      "description": "11 operation(s) under /api/v1/ai"
     },
     {
       "name": "announcements",
@@ -4339,6 +4339,77 @@
           }
         },
         "security": []
+      },
+      "patch": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "PATCH /api/v1/ai/conversations/:id",
+        "description": "Declared in `backend/src/http/routes/ai.routes.ts` (mounted at `/api/v1/ai`).",
+        "x-mounted-at": "/api/v1/ai",
+        "responses": {
+          "200": {
+            "description": "Success envelope `{ data }`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation / bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired bearer token (TOKEN_EXPIRED on expiry — refresh)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (global 1000 req/15 min/IP; auth surface 10 req/15 min/IP)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/aiconversationRenameSchema"
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/ai/conversations/{id}/messages": {
@@ -32886,6 +32957,21 @@
         "additionalProperties": false,
         "x-source-ident": "ai.routes.ts#chatSchema"
       },
+      "aiconversationRenameSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false,
+        "x-source-ident": "ai.routes.ts#conversationRenameSchema"
+      },
       "aiaiFeedbackSchema": {
         "type": "object",
         "properties": {
@@ -37811,8 +37897,8 @@
   },
   "x-generator": {
     "tool": "backend/scripts/generate-openapi.ts (hand-rolled: express-stack walk + zod-v3 walker)",
-    "generatedAt": "2026-12-30T17:15:34.243Z",
-    "operationCount": 417,
+    "generatedAt": "2026-12-31T15:14:03.225Z",
+    "operationCount": 418,
     "pathCount": 340,
     "contractSnapshotCovered": 13,
     "snapshotCoveredRoutes": [

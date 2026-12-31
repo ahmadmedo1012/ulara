@@ -202,10 +202,10 @@ describe('DELETE /ai/conversations/:id — ownership + cascade (r164g)', () => {
     expect(block).not.toMatch(/aiConversation\.delete\(\{\s*where:\s*\{\s*id:\s*req\.params\.id/);
   });
 
-  it('a miss answers the SAME honest 404 copy the read paths answer (4 call sites)', () => {
+  it('a miss answers the SAME honest 404 copy the read paths answer (5 call sites)', () => {
     // r179: the chat route's conversation lookup joined the family —
-    // 4 call sites now answer the same honest 404 copy.
-    expect(routeSource.split("AppError.notFound('المحادثة غير موجودة')").length - 1).toBe(4);
+    // 4 call sites now answer the same honest 404 copy; rename is the fifth.
+    expect(routeSource.split("AppError.notFound('المحادثة غير موجودة')").length - 1).toBe(5);
   });
 
   it('deletes the conversation (messages cascade via schema onDelete) and answers { data: { ok: true } }', () => {
