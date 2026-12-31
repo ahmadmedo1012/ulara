@@ -4,9 +4,9 @@
  * The printed report is the baseline to compare a change against.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { buildRagContextBlock, retrievalQuery, searchKnowledge } from '../../src/modules/ai/knowledge.js';
+import { buildRagContextBlock, retrievalQuery, searchAcrossLanguages, searchKnowledge } from '../../src/modules/ai/knowledge.js';
 import { db, seedInstitution, seedMembership, seedUser, truncateAll } from './helpers.js';
-import { GOLDEN_CORPUS, GOLDEN_FOLLOW_UPS, GOLDEN_QUERIES, type CorpusScope } from '../fixtures/ai-golden.js';
+import { GOLDEN_CORPUS, GOLDEN_FOLLOW_UPS, GOLDEN_QUERIES, GOLDEN_TRANSLATIONS, type CorpusScope } from '../fixtures/ai-golden.js';
 
 const LIMIT = 6;
 let institutionId = '';
@@ -48,7 +48,7 @@ async function seed() {
 async function run(viewer: { userId: string; role: 'STUDENT' | 'TEACHER' | 'ADMIN' }) {
   return Promise.all(GOLDEN_QUERIES.map(async (q) => {
     const started = performance.now();
-    const hits = await searchKnowledge(db(), institutionId, q.question, viewer, LIMIT);
+    const hits = await searchAcrossLanguages(db(), institutionId, q.question, viewer, async (text) => GOLDEN_TRANSLATIONS[text] ?? '', LIMIT);
     return { q, got: hits.map((h) => keyOf.get(h.id)!), ms: performance.now() - started };
   }));
 }
@@ -63,10 +63,15 @@ function score(results: Awaited<ReturnType<typeof run>>) {
     return at === -1 ? 0 : 1 / (at + 1);
   }));
   const hit1 = mean(answerable.map((r) => (r.got[0] !== undefined && r.q.expect.includes(r.got[0]) ? 1 : 0)));
+  /* Binary relevance: how near the top the expected chunks are, over the best possible order. */
+  const gain = (at: number) => 1 / Math.log2(at + 2);
+  const ndcg = mean(answerable.map((r) =>
+    r.got.reduce((sum, k, at) => sum + (r.q.expect.includes(k) ? gain(at) : 0), 0) /
+    r.q.expect.reduce((sum, _, at) => sum + gain(at), 0)));
   const returned = results.flatMap((r) => r.got.map((k) => (r.q.expect.includes(k) ? 1 : 0)));
   const precision = mean(returned);
   const falseAnswers = results.filter((r) => r.q.expect.length === 0 && r.got.length > 0).map((r) => r.q.id);
-  return { recall, mrr, hit1, precision, falseAnswers };
+  return { recall, mrr, hit1, precision, ndcg, falseAnswers };
 }
 
 describe('AI retrieval: golden set', () => {
@@ -88,6 +93,7 @@ describe('AI retrieval: golden set', () => {
     expect(s.recall).toBeGreaterThanOrEqual(0.9);
     expect(s.mrr).toBeGreaterThanOrEqual(0.85);
     expect(s.precision).toBeGreaterThanOrEqual(0.55);
+    expect(s.ndcg).toBeGreaterThanOrEqual(0.85);
     expect(s.falseAnswers).toEqual([]);
   });
 
@@ -120,6 +126,22 @@ describe('AI retrieval: golden set', () => {
     expect(await tcp(teacherId, 'TEACHER')).not.toContain('tcp');
     expect(await tcp(teacherId, 'ADMIN')).toContain('tcp');
     expect(await tcp(teacherId, 'ADMIN')).not.toContain('foreign');
+  });
+
+  it('translates only when nothing matched and the material is in the other language', async () => {
+    const asked: string[] = [];
+    const ask = (question: string, userId = studentId, institution = institutionId) =>
+      searchAcrossLanguages(db(), institution, question, { userId, role: 'STUDENT' }, async (_text, to) => {
+        asked.push(to);
+        return 'المصافحة الثلاثية TCP';
+      });
+    expect((await ask('ما هي الذاكرة الافتراضية')).length).toBeGreaterThan(0); // matched: no translation
+    expect(await ask('هل يمكن أن تساعدني')).toEqual([]); // no topic words
+    expect(await ask('three way handshake', (await seedUser({ role: 'STUDENT' })).id)).toEqual([]); // sees no material
+    expect(asked).toEqual([]);
+    // The translation is searched inside the same scope: the course he is not in stays closed.
+    expect((await ask('three way handshake')).map((h) => keyOf.get(h.id))).toEqual([]);
+    expect(asked).toEqual(['ar']);
   });
 
   it('handles checkpoint chunks', async () => {

@@ -263,7 +263,8 @@ export function masteryContextLines(facts: readonly MasteryFact[]): string[] {
  *    r176b plain-text mandate was for a raw-text bubble and retired
  *    with that UI. Tables/giant headings stay out (a phone bubble is
  *    not a document).
- *  · Arabic is the DEFAULT, not a mandate — an explicit request for
+ *  · Arabic is the DEFAULT, not a mandate — a question written wholly
+ *    in English is answered in English, and an explicit request for
  *    another language is honored.
  *  · Course titles are ANCHORS, never content sources; the numbered
  *    course-materials context (knowledge.ts buildRagContextBlock,
@@ -294,7 +295,7 @@ export function buildStudentSystemPrompt(
     // ── output style: brevity is the default, not a garnish ──
     'الإيجاز أصلٌ: أقصر إجابة مفيدة أولًا (سطر إلى ثلاثة غالبًا)، والخطوات والقوائم فقط حين تخدم الفهم فعلًا.',
     'تنسيق ماركداون بسيط مسموح (قوائم، **تأكيد**، و`code` للكود) — بلا جداول ولا عناوين كبيرة.',
-    'تحدّث بالعربية الفصحى المبسّطة افتراضًا؛ إذا طلب الطالب صراحةً لغةً أخرى فأجبه بها.',
+    'تحدّث بالعربية الفصحى المبسّطة افتراضًا، وإذا كُتب السؤال كله بالإنجليزية فأجب بالإنجليزية؛ وإذا طلب الطالب صراحةً لغةً أخرى فأجبه بها.',
     // ── answer structure ──
     'ابدأ بالإجابة المباشرة في سطر أو سطرين ثم التفصيل إن لزم. تجنّب الحشو والعبارات العامة المتكرّرة.',
     // ── grounded citations (the numbered materials context) ──
@@ -349,7 +350,7 @@ export function buildGenericSystemPrompt(teachingLines: readonly string[] = []):
     `أنت «مساعد أُلارا» — مساعد تحليليّ لأعضاء هيئة التدريس و${ROLE_LABEL_PLURAL_OBLIQUE.ADMIN} على منصّة أُلارا.`,
     'الإيجاز أصلٌ: أقصر إجابة مفيدة أولًا، والتفصيل فقط عند الحاجة.',
     'تنسيق ماركداون بسيط مسموح (قوائم، **تأكيد**، `code`) — بلا جداول ولا عناوين كبيرة.',
-    'تحدّث بالعربية الفصحى المبسّطة افتراضًا؛ إذا طلب المستخدم صراحةً لغةً أخرى فأجبه بها.',
+    'تحدّث بالعربية الفصحى المبسّطة افتراضًا، وإذا كُتب السؤال كله بالإنجليزية فأجب بالإنجليزية؛ وإذا طلب المستخدم صراحةً لغةً أخرى فأجبه بها.',
     'أجب عمليًا — أسئلتك غالبًا تدور حول التدريس والتقييم وتنظيم المقرّرات. ساند هذه الأنماط عند طلبها: صياغة ملاحظات تغذية راجعة، مخطط محاضرة، بنك أسئلة.',
     'لا تختلق بيانات أو صلاحيات أو إحصاءات غير موجودة، ولا تستشهد بمصدر لم يُعطَ لك؛ إن لم تتوفّر معلومة فقل ذلك بصدق.',
     'لا تختلق مواعيد ولا أسماء قوائم أو خطوات استخدام في المنصّة لم ترد في هذا النص، وإن كان السؤال مبهمًا فاسأل عمّا يقصده.',

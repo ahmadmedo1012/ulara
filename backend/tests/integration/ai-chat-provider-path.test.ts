@@ -194,6 +194,39 @@ describe('POST /api/v1/ai/chat — the REAL-PROVIDER path against a real databas
     expect(messages[0]!.content).toContain('محاضرة ذات صلة: «محاضرة الأشجار المتوازنة r175d»');
   });
 
+  it('translates a question only when its words cannot match, then cites the material it found', async () => {
+    const student = await helpers.seedUser({ role: Role.STUDENT });
+    const { instId } = await seedMasteryRow(student.id, 0.31);
+    const offering = await prisma.courseOffering.findFirstOrThrow({ where: { course: { institutionId: instId } } });
+    await prisma.enrollment.create({ data: { offeringId: offering.id, studentId: student.id } });
+    const lecture = await prisma.lecture.findFirstOrThrow({ where: { offeringId: offering.id } });
+    await prisma.aiKnowledgeChunk.create({
+      data: { institutionId: instId, sourceType: 'lecture', sourceId: lecture.id, title: 'الأشجار', content: 'جواب حقيقيّ من الحزب المزيّف عبر HTTP' },
+    });
+    const ask = async (message: string) => {
+      wireCalls.length = 0;
+      const res = await fetch(`${baseUrl}/api/v1/ai/chat`, {
+        method: 'POST',
+        headers: { ...helpers.bearer(student.id, Role.STUDENT, instId), 'content-type': 'application/json' },
+        body: JSON.stringify({ message }),
+      });
+      expect(res.status).toBe(200);
+      return ((await res.json()) as { data: { citations: Array<{ title: string }> } }).data.citations.map((c) => c.title);
+    };
+
+    // The stub «translates» into the chunk's own words.
+    expect(await ask('balanced trees')).toEqual(['الأشجار']);
+    expect(wireCalls).toHaveLength(2);
+    const sent = (wireCalls[0]!.body as { messages: Array<{ role: string; content: string }> }).messages;
+    expect(sent.map((m) => m.role)).toEqual(['system', 'user']);
+    expect(sent[0]!.content).toContain('into Arabic');
+    expect(sent[1]!.content).toBe('balanced trees');
+
+    // Words that already match cost no second call.
+    expect(await ask('الحزب المزيّف')).toEqual(['الأشجار']);
+    expect(wireCalls).toHaveLength(1);
+  });
+
   it('a student WITHOUT mastery rows still chats (the honest empty-context branch)', async () => {
     const student = await helpers.seedUser({ role: Role.STUDENT });
     // r179: even the empty-context branch needs a verified institution

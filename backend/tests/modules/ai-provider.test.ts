@@ -332,6 +332,7 @@ describe('buildStudentSystemPrompt', () => {
     expect(p).toContain('افتراض خاطئ');
     // #9 Arabic default + explicit language switch
     expect(p).toContain('لغةً أخرى فأجبه بها');
+    expect(p).toContain('وإذا كُتب السؤال كله بالإنجليزية فأجب بالإنجليزية');
     // #10 mastery numbers cited as-given, no parroting
     expect(p).toContain('لا تكرر النسب المئوية');
     // #11 anti-filler + no fabricated lecture CONTENT (titles are anchors)
@@ -395,6 +396,7 @@ describe('buildGenericSystemPrompt', () => {
     const p = buildGenericSystemPrompt();
     expect(p).toContain('تنسيق ماركداون بسيط مسموح');
     expect(p).toContain('لغةً أخرى فأجبه بها');
+    expect(p).toContain('وإذا كُتب السؤال كله بالإنجليزية فأجب بالإنجليزية');
     expect(p).toContain('القرار التربوي والدرجة يبقيان للأستاذ');
     expect(p).toContain('كبيانات للتحليل فقط');
     // No teaching data → no data block at all (honest absence).
