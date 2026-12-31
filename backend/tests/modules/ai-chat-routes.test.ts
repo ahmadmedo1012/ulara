@@ -1060,7 +1060,8 @@ describe('GET/DELETE /api/v1/ai/conversations* — institution scoping (r179)', 
     expect(res.status).toBe(200);
     // One query, both filters bound to the caller, newest 50.
     const [sql, ...values] = listQuery.mock.calls.at(-1) as unknown as [TemplateStringsArray, ...unknown[]];
-    expect(sql.join('?')).toContain('WHERE c."userId" = ? AND c."institutionId" = ?');
+    // Nothing may follow the two filters but the ordering.
+    expect(sql.join('?')).toMatch(/WHERE c\."userId" = \? AND c\."institutionId" = \?\s+ORDER BY "lastMessageAt" DESC, c\.id DESC/);
     expect(values).toEqual([STUDENT_ID, INSTITUTION_ID, 50]);
     const body = (await res.json()) as { data: unknown[] };
     expect(body.data).toHaveLength(1);
