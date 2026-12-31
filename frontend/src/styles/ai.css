@@ -858,3 +858,17 @@ a.ai-cite-chip:focus-visible {
   .ai-cite-item summary.ai-cite-peek { min-block-size: 44px; line-height: 40px; }
 }
 .ai-cite-item details.ai-cite-source { border: 0; border-radius: 0; background: none; margin: 0; padding: 0; box-shadow: none; }
+.ai-conv-rename { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); }
+.ai-conv-rename-input {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-inline: var(--sp-2);
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.ai-conv-rename-error { flex: 1 1 100%; margin: 0; font-size: var(--fs-sm); color: var(--danger); }
+.ai-surface .ai-conv-rename .btn,
+.ai-side .ai-conv-rename .btn { min-block-size: 44px; }

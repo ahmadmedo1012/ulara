@@ -40,6 +40,8 @@ export function useConversationHistory(newest: AiConversation[]) {
   /* undefined = no walk yet · null = nothing further. */
   const [cursor, setCursor] = useState<string | null | undefined>();
   const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
+  /* Older pages and search results are copies held here, not refetched. */
+  const [titles, setTitles] = useState<ReadonlyMap<string, string>>(new Map());
   const [found, setFound] = useState<Found | null>(null);
   const [pending, setPending] = useState<'older' | 'search' | null>(null);
   const [failed, setFailed] = useState<'older' | 'search' | null>(null);
@@ -77,11 +79,13 @@ export function useConversationHistory(newest: AiConversation[]) {
   }, [q, attempt]);
 
   const results = q && found?.q === q ? found : null;
-  const loaded = unique([...newest, ...older], removed);
+  const retitle = (list: AiConversation[]) =>
+    list.map((c) => (titles.has(c.id) ? { ...c, title: titles.get(c.id)! } : c));
+  const loaded = retitle(unique([...newest, ...older], removed));
   const wanted = normalizeArabicSearch(q);
   /* Loaded rows filter at once; server results replace them on arrival. */
   const rows = results
-    ? unique(results.rows, removed)
+    ? retitle(unique(results.rows, removed))
     : wanted
       ? loaded.filter((c) => normalizeArabicSearch(c.title ?? 'محادثة').includes(wanted))
       : loaded;
@@ -142,6 +146,7 @@ export function useConversationHistory(newest: AiConversation[]) {
         void loadMore();
       }
     },
+    rename: (id: string, title: string) => setTitles((prev) => new Map(prev).set(id, title)),
     remove: (id: string) => setRemoved((prev) => new Set(prev).add(id)),
   };
 }

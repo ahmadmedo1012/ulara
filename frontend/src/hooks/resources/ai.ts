@@ -143,6 +143,12 @@ export function useDeleteAiConversation() {
   });
 }
 
+/** PATCH one conversation's title (1-120 characters). A plain call, like
+ * the transcript fetch: the sidebar owns the pending and error state. */
+export function renameAiConversation(id: string, title: string): Promise<AiConversation> {
+  return unwrap<AiConversation>(api.patch(`/ai/conversations/${id}`, { title }));
+}
+
 /* ── r351 AI-4 — the OWNER provider console ───────────────────── */
 
 /** GET /ai/status — the honest service card (OWNER only). */

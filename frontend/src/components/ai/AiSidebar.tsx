@@ -4,13 +4,13 @@
  * the suggested prompts. Quiet labels, no section numerals — the chat
  * page is one surface, not a numbered report.
  */
-import { Fragment, useMemo, useState } from 'react';
-import { AlertCircle, MessageSquareText, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertCircle, MessageSquareText, Plus, Pencil, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { Card, AlertRow } from '../primitives';
 import { Skeleton } from '../primitives/States';
 import { EmptyCell } from '../student';
 import { Icon } from '../Icon';
-import { formatRelativeAr } from '../../lib/format';
+import { apiErrorMessage, formatRelativeAr } from '../../lib/format';
 import { normalizeArabicSearch } from '../../lib/search';
 import type { AiConversation } from '../../hooks/resources/ai';
 import { HISTORY_LIMIT, type ConversationHistory } from './useConversationHistory';
@@ -47,6 +47,8 @@ interface AiSidebarProps {
   onNew: () => void;
   onAskDelete: (id: string | null) => void;
   onDelete: (id: string) => void;
+  /** Saves a new title; rejects when the server refuses it. */
+  onRename?: (id: string, title: string) => Promise<void>;
   onSuggestion: (q: string) => void;
 }
 
@@ -67,8 +69,35 @@ export function AiSidebar({
   onNew,
   onAskDelete,
   onDelete,
+  onRename,
   onSuggestion,
 }: AiSidebarProps) {
+  const [edit, setEdit] = useState<{ id: string; title: string; saving: boolean; error: string | null } | null>(null);
+  /* The form replaces the row, so focus goes back to its pencil after. */
+  const refocus = useRef<string | null>(null);
+  const pencils = useRef(new Map<string, HTMLButtonElement>());
+  useEffect(() => {
+    if (edit || !refocus.current) return;
+    pencils.current.get(refocus.current)?.focus();
+    refocus.current = null;
+  }, [edit]);
+  const closeEdit = (id: string) => {
+    refocus.current = id;
+    setEdit(null);
+  };
+  const saveEdit = async () => {
+    if (!edit || edit.saving || !onRename) return;
+    const { id } = edit;
+    const title = edit.title.trim();
+    if (!title) return;
+    setEdit({ ...edit, saving: true, error: null });
+    try {
+      await onRename(id, title);
+      closeEdit(id);
+    } catch (err) {
+      setEdit((e) => (e?.id === id ? { ...e, saving: false, error: apiErrorMessage(err, 'لم يُحفظ العنوان. حاول مرة أخرى.') } : e));
+    }
+  };
   /* r425 FS2 — conversation search. Loaded titles filter as the student
    * types; `history` adds the server's answer and the older pages. */
   const [localQuery, setLocalQuery] = useState('');
@@ -162,6 +191,38 @@ export function AiSidebar({
               return (
                 <Fragment key={c.id}>
                 {(!prev || dayGroup(prev.createdAt) !== group) && <h3 className="ai-conv-group">{group}</h3>}
+                {edit?.id === c.id ? (
+                <form
+                  className="ai-conv-rename"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void saveEdit();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape' && !edit.saving) closeEdit(c.id);
+                  }}
+                >
+                  <input
+                    className="ai-conv-rename-input"
+                    aria-label="عنوان المحادثة"
+                    value={edit.title}
+                    maxLength={120}
+                    autoFocus
+                    dir="auto"
+                    onFocus={(e) => e.currentTarget.select()}
+                    onChange={(e) => setEdit({ ...edit, title: e.target.value })}
+                  />
+                  <div className="ai-conv-actions">
+                    <button type="submit" className="btn accent sm" disabled={edit.saving || !edit.title.trim()}>
+                      {edit.saving ? 'جارٍ الحفظ…' : 'حفظ'}
+                    </button>
+                    <button type="button" className="btn ghost sm" onClick={() => closeEdit(c.id)} disabled={edit.saving}>
+                      إلغاء
+                    </button>
+                  </div>
+                  {edit.error && <p className="ai-conv-rename-error" role="alert">{edit.error}</p>}
+                </form>
+                ) : (
                 <div className="list-row ai-conv-row" aria-current={current ? 'true' : undefined}>
                   <button
                     type="button"
@@ -201,6 +262,25 @@ export function AiSidebar({
                     </div>
                   ) : (
                     <div className="ai-conv-actions">
+                      {onRename && (
+                        <button
+                          ref={(el) => {
+                            if (el) pencils.current.set(c.id, el);
+                            else pencils.current.delete(c.id);
+                          }}
+                          type="button"
+                          className="btn ghost sm"
+                          onClick={() => {
+                            onAskDelete(null);
+                            setEdit({ id: c.id, title: c.title ?? '', saving: false, error: null });
+                          }}
+                          disabled={busy || deletePending || edit?.saving}
+                          aria-label={`إعادة تسمية: ${title}`}
+                          title="إعادة تسمية"
+                        >
+                          <Icon icon={Pencil} size={16} />
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="btn ghost sm"
@@ -214,6 +294,7 @@ export function AiSidebar({
                     </div>
                   )}
                 </div>
+                )}
                 </Fragment>
               );
             })}

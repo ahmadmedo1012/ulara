@@ -15,6 +15,7 @@ import {
   useDeleteAiConversation,
   fetchAiConversationMessages,
 } from '../../hooks/useResources';
+import { renameAiConversation } from '../../hooks/resources/ai';
 import { apiErrorMessage, countAr } from '../../lib/format';
 /* r323 B1.1 — the SSE streaming client (lib/ai-stream): fetch +
  * ReadableStream consumption, the pure frame parser, the typed
@@ -503,6 +504,12 @@ function AiAssistantSession() {
     }
   };
 
+  const renameConversation = async (id: string, title: string) => {
+    const row = await renameAiConversation(id, title);
+    history.rename(id, row.title ?? title);
+    void queryClient.invalidateQueries({ queryKey: ['ai', 'conversations'] });
+  };
+
   const askAboutGap = (conceptName: string) => {
     void send(`اشرح لي مفهوم «${conceptName}»: لديّ فجوة فيه.`);
   };
@@ -560,6 +567,7 @@ function AiAssistantSession() {
           }}
           onAskDelete={setConfirmDeleteId}
           onDelete={(id: string) => void deleteConversation(id)}
+          onRename={renameConversation}
           onSuggestion={(q: string) => {
             setHistoryOpen(false);
             void send(q);
