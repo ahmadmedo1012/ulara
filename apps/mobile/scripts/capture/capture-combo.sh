@@ -47,8 +47,20 @@ for ROLE in $(echo "$ROLES" | tr ',' ' '); do
   # login — require a successful LoginEvent row for this email on the leg's
   # own seeded backend before the deeplink sweep (and its shots) can run.
   NODE_PATH=tools/node_modules node apps/mobile/scripts/capture/verify-login.js "$EMAIL" || exit 1
-  # evidence only: landscape shots have come out portrait and the cause is
-  # not known — record what the device itself reports after the login journey
+  # The device reports rotation 0 after the login journey (likely Maestro
+  # restoring it), so lock landscape again before the sweep. The HOME shot
+  # taken inside the flow is still portrait; this one replaces no file.
+  if [ "$ORIENT" = landscape ]; then
+    adb shell settings put system accelerometer_rotation 0 >/dev/null 2>&1
+    adb shell wm user-rotation lock 1 >/dev/null 2>&1
+    sleep 3
+    mkdir -p "shots/$TAG/$ROLE"
+    adb exec-out screencap -p > "shots/$TAG/$ROLE/home-landscape.png" 2>/dev/null
+    SIZE_NOW=$(adb shell dumpsys window displays | grep -oE "cur=[0-9]+x[0-9]+" | head -1)
+    W=${SIZE_NOW#cur=}; H=${W#*x}; W=${W%x*}
+    [ "${W:-0}" -gt "${H:-0}" ] || echo "::error::$TAG $ROLE is not landscape (${SIZE_NOW:-unknown}); do not count these shots as landscape"
+  fi
+  # record what the device reports right before the sweep
   { echo "requested=$ORIENT"
     echo "user_rotation=$(adb shell settings get system user_rotation)"
     echo "accelerometer_rotation=$(adb shell settings get system accelerometer_rotation)"
