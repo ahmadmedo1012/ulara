@@ -419,7 +419,7 @@ function AnnouncementCard({ announcement: a }: { announcement: AnnouncementRow }
           {a.pinned && (
             <Badge color="brand" icon={Pin}>مثبت</Badge>
           )}
-          <Badge color={SCOPE_COLOR[a.scope]}>{SCOPE_LABEL[a.scope]}</Badge>
+          <Badge color={SCOPE_COLOR[a.scope]}>{a.scope === 'PLATFORM' && a.scopeId ? 'كل المؤسّسة' : SCOPE_LABEL[a.scope]}</Badge>
         </>
       }
       expandLabel={`عرض نص الإعلان: ${a.title}`}
@@ -745,6 +745,7 @@ function CreateAnnouncementModal({ canPlatform, canOffering, onClose }: {
   /* r180: the composer's faculty picker lists ONLY the caller's
      * institution's faculties — the unscoped listing offered foreign
      * choices the r179 guards would always reject. */
+  const isOwner = useAuthStore((st) => st.user?.role === 'OWNER');
   const facs = useFaculties(useCurrentInstitutionSlug());
   const offeringScopeId = useId();
   const pinnedId = useId();
@@ -815,7 +816,7 @@ function CreateAnnouncementModal({ canPlatform, canOffering, onClose }: {
                 form.setValue('scopeId', '');
               }}
             >
-              {canPlatform && <option value="PLATFORM">على مستوى المنصّة</option>}
+              {canPlatform && <option value="PLATFORM">{isOwner ? 'على مستوى المنصّة' : 'على مستوى المؤسّسة'}</option>}
               <option value="FACULTY">كلّيّة</option>
               <option value="DEPARTMENT">قسم</option>
               {canOffering && <option value="OFFERING">مقرر</option>}

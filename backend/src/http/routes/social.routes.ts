@@ -156,6 +156,21 @@ export interface AnnouncementTargetPermissions {
 }
 
 /**
+ * A PLATFORM row has no scopeId when the platform owner posted it, and the
+ * author's institution when anyone else did. The second kind stays at home.
+ */
+export function platformReachFilter(institutionId: string): Prisma.AnnouncementWhereInput {
+  return {
+    OR: [
+      { scope: { not: 'PLATFORM' } },
+      { scopeId: null },
+      { scopeId: '' },
+      { scopeId: institutionId },
+    ],
+  };
+}
+
+/**
  * r179 (phase-5): OR-conditions matching announcements whose SCOPED
  * target lives inside ONE institution, plus PLATFORM (global by
  * design — visible to every authed user). The oversight
@@ -299,6 +314,7 @@ router.get('/announcements/feed', async (req, res, next) => {
               }),
             },
             unexpiredAnnouncementFilter(now),
+            platformReachFilter(institutionId),
           ],
         },
         include: {
@@ -361,6 +377,7 @@ router.get('/announcements/feed', async (req, res, next) => {
             }),
           },
           unexpiredAnnouncementFilter(now),
+          platformReachFilter(institutionId),
         ],
       },
       include: {
@@ -431,6 +448,11 @@ router.post(
       // r323 B3.3 — hoisted for the audience fire: PLATFORM = platform-
       // wide (null), the scoped paths pin their verified institution.
       let notifyInstitutionId: string | null = null;
+      // Only the platform owner addresses every institution.
+      if (body.scope === 'PLATFORM' && req.user!.role !== Role.OWNER) {
+        notifyInstitutionId = await requireSocialInstitution(req.user!.id, req.user!.institutionId);
+      }
+      const storedScopeId = body.scope === 'PLATFORM' ? notifyInstitutionId : body.scopeId ?? null;
       if (body.scope !== 'PLATFORM' && body.scopeId) {
         const role = req.user!.role;
         const uid = req.user!.id;
@@ -531,7 +553,7 @@ router.post(
           data: {
             authorId: req.user!.id,
             scope: body.scope,
-            scopeId: body.scopeId ?? null,
+            scopeId: storedScopeId,
             title: body.title,
             body: body.body,
             pinned: body.pinned,

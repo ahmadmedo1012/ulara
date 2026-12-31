@@ -18,6 +18,7 @@ import {
   type BulkImportResultRow,
 } from '../../lib/bulk-import.js';
 import {
+  assertAccountNotShared,
   assertNotLastActiveOwner,
   assertWithinScope,
   buildScopedUserWhere,
@@ -53,7 +54,8 @@ router.get(
 
 router.delete(
   '/demo-cohort',
-  requireRole(Role.ADMIN, Role.OWNER),
+  // Removes accounts across the platform, so no institution's admin runs it.
+  requireRole(Role.OWNER),
   createRouteLimiter({ windowMs: 60_000, max: 3 }),
   async (_req, res, next) => {
     try {
@@ -501,6 +503,7 @@ router.patch('/:id', validate(patchSchema), async (req, res, next) => {
     // Read-Committed, so this ADMIN path must take the same lock the
     // OWNER console does or the two surfaces can race each other into
     // a zero-active-OWNER lockout).
+    if (callerInstitution) await assertAccountNotShared(id, callerInstitution);
     const deactivatesOwner = requiresLastOwnerGuard({
       targetRole: target.role,
       newIsActive: data.isActive,

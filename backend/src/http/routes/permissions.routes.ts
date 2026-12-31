@@ -18,6 +18,7 @@ import {
   planTeacherProvisioning,
   requiresLastOwnerGuard,
   resolveGovernanceCallerContext,
+  assertAccountNotShared,
   resolveProvisionInstitution,
   syncMembershipRole,
 } from '../../lib/governance.js';
@@ -492,6 +493,8 @@ router.post(
           throw AppError.forbidden('تغيير دور حساب إداري أو حساب جودة من صلاحيات مالك المنصة وحده');
         }
       }
+
+      if (callerInstitution) await assertAccountNotShared(id, callerInstitution);
 
       const oldRole = target.role;
       const studentProfile = target.studentProfiles[0] ?? null;

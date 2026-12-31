@@ -150,6 +150,19 @@ export async function resolveGovernanceCallerContext(
 }
 
 /**
+ * Role and active state live on the account, so they act in every institution
+ * it belongs to. One institution's staff may not change them for another's.
+ */
+export async function assertAccountNotShared(userId: string, callerInstitution: string): Promise<void> {
+  const elsewhere = await prisma.membership.count({
+    where: { userId, isActive: true, institutionId: { not: callerInstitution } },
+  });
+  if (elsewhere) {
+    throw AppError.forbidden('هذا الحساب منتسب إلى مؤسسة أخرى أيضاً، وتغيير دوره أو حالته من صلاحيات مالك المنصة وحده');
+  }
+}
+
+/**
  * Target summary a scope decision needs. Faculty association is
  * profile-based: students via `studentProfile.facultyId`, teachers via
  * `teacherProfile.department.facultyId`.
