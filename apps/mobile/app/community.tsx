@@ -38,15 +38,10 @@ import {
   isUnauthError,
   membersAr,
 } from "@/features/common/components";
+import { announcementScopeLabel } from "@/features/common/announcementScope";
 
 type Tab = "posts" | "announcements" | "events" | "rooms";
 
-const SCOPE_LABEL: Record<string, string> = {
-  PLATFORM: "كل المنصة",
-  FACULTY: "كلّيّة",
-  DEPARTMENT: "قسم",
-  OFFERING: "مقرر",
-};
 const SCOPE_TONE: Record<string, "copper" | "mint" | "lavender" | "sky"> = {
   PLATFORM: "copper",
   FACULTY: "mint",
@@ -371,7 +366,7 @@ function AnnouncementsPanel() {
                   {a.pinned ? (
                     <Badge label="مثبَّت" tone="copper" mono={false} />
                   ) : null}
-                  <Badge label={SCOPE_LABEL[a.scope] ?? a.scope} tone={SCOPE_TONE[a.scope] ?? "grey"} />
+                  <Badge label={announcementScopeLabel(a)} tone={SCOPE_TONE[a.scope] ?? "grey"} />
                 </View>
                 {a.body ? (
                   <T variant="sm" color="secondary">
