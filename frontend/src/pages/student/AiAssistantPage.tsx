@@ -397,6 +397,11 @@ function AiAssistantSession() {
   };
 
   const stopStreaming = () => {
+    /* The stop button unmounts under the keyboard user: hand focus to the
+     * composer. Not on touch, where focusing would raise the keyboard. */
+    if (window.matchMedia?.('(pointer: fine)').matches) {
+      lastFocusedRef.current = document.querySelector<HTMLElement>('.ai-composer .chat-input');
+    }
     abortRef.current?.abort();
   };
 

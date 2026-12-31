@@ -6,6 +6,7 @@
  * asks). Presentational — the page owns send/stop and every string of
  * state.
  */
+import { useLayoutEffect, useRef } from 'react';
 import { Clock3, Send, Square } from 'lucide-react';
 import { Icon } from '../Icon';
 
@@ -37,6 +38,15 @@ export function AiComposer({
   onStop,
   onQuick,
 }: AiComposerProps) {
+  /* CSS `field-sizing` grows the box where it exists; this covers the rest.
+   * The CSS cap applies to both, then the box scrolls. */
+  const box = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || window.CSS?.supports?.('field-sizing', 'content')) return;
+    el.style.blockSize = 'auto';
+    el.style.blockSize = el.scrollHeight ? `${el.scrollHeight + el.offsetHeight - el.clientHeight}px` : '';
+  }, [input]);
   return (
     <div className="ai-composer">
       {quotaLimited && (
@@ -71,6 +81,7 @@ export function AiComposer({
       </div>
       <div className="chat-input-row r305rp-next r305ai-input-rail">
         <textarea
+          ref={box}
           className="chat-input"
           placeholder="اكتب سؤالك…"
           aria-label="اكتب سؤالك للمساعد"

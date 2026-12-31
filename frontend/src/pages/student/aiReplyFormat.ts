@@ -19,6 +19,9 @@
 type ReplyBlock =
   | { kind: 'text'; lines: string[] }
   | { kind: 'list'; items: string[] }
+  | { kind: 'ordered'; items: { n: number; text: string }[] }
+  | { kind: 'quote'; lines: string[] }
+  | { kind: 'rule' }
   | { kind: 'code'; lang: string; code: string }
   | { kind: 'table'; head: string[]; rows: string[][] };
 
@@ -46,9 +49,12 @@ export function stripInlineMarkdown(line: string): string {
 }
 
 /** A list line: optional leading spaces, then `-` or `*` or `•`, then
- * a space, then content. Ordered-list lines (`1. …`) stay text — the
- * model already numbers them. */
+ * a space, then content. */
 const LIST_LINE = /^\s*(?:[-*•])\s+(.*)$/;
+/* One or two digits, so a year that opens a sentence stays prose. */
+const ORDERED_LINE = /^\s*(\d{1,2})[.)]\s+(.*)$/;
+const QUOTE_LINE = /^\s*>\s?(.*)$/;
+const RULE_LINE = /^\s*([-*_])(?:\s*\1){2,}\s*$/;
 
 /* The info line may carry words after the language (```js title="a b"). A
  * backtick in it means inline code, not a fence. */
@@ -72,6 +78,8 @@ export function formatReplyBlocks(
   const blocks: ReplyBlock[] = [];
   let text: string[] = [];
   let items: string[] = [];
+  let ordered: { n: number; text: string }[] = [];
+  let quote: string[] = [];
   const flushText = () => {
     if (text.length > 0) {
       blocks.push({ kind: 'text', lines: text });
@@ -82,6 +90,14 @@ export function formatReplyBlocks(
     if (items.length > 0) {
       blocks.push({ kind: 'list', items });
       items = [];
+    }
+    if (ordered.length > 0) {
+      blocks.push({ kind: 'ordered', items: ordered });
+      ordered = [];
+    }
+    if (quote.length > 0) {
+      blocks.push({ kind: 'quote', lines: quote });
+      quote = [];
     }
   };
   const lines = reply.split('\n');
@@ -106,10 +122,27 @@ export function formatReplyBlocks(
       blocks.push({ kind: 'table', head, rows });
       continue;
     }
-    const match = LIST_LINE.exec(raw);
-    if (match) {
+    if (RULE_LINE.test(raw)) {
       flushText();
-      items.push(inline(match[1] ?? '').trim());
+      flushList();
+      blocks.push({ kind: 'rule' });
+      continue;
+    }
+    const bullet = LIST_LINE.exec(raw);
+    const numbered = ORDERED_LINE.exec(raw);
+    const quoted = QUOTE_LINE.exec(raw);
+    if (bullet) {
+      flushText();
+      if (ordered.length > 0 || quote.length > 0) flushList();
+      items.push(inline(bullet[1] ?? '').trim());
+    } else if (numbered) {
+      flushText();
+      if (items.length > 0 || quote.length > 0) flushList();
+      ordered.push({ n: Number(numbered[1]), text: inline(numbered[2] ?? '').trim() });
+    } else if (quoted) {
+      flushText();
+      if (items.length > 0 || ordered.length > 0) flushList();
+      quote.push(inline(quoted[1] ?? ''));
     } else {
       flushList();
       text.push(inline(raw));

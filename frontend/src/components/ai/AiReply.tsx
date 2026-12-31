@@ -96,6 +96,22 @@ export const AiReply = memo(function AiReply({ text }: { text: string }) {
             </ul>
           );
         }
+        if (block.kind === 'ordered') {
+          /* `value` keeps the model's own numbering across split runs. */
+          return (
+            <ol key={i} className="r305ai-list ai-ordered">
+              {block.items.map((item, j) => <li key={j} value={item.n} dir="auto">{inline(item.text)}</li>)}
+            </ol>
+          );
+        }
+        if (block.kind === 'quote') {
+          return (
+            <blockquote key={i} className="ai-quote">
+              {block.lines.map((line, j) => <p key={j} className="r305ai-line" dir="auto">{inline(line)}</p>)}
+            </blockquote>
+          );
+        }
+        if (block.kind === 'rule') return <hr key={i} className="ai-rule" />;
         return block.lines.map((line, j) => {
           if (!line.trim()) return <p key={`${i}-${j}`} className="r305ai-line r305ai-line--breath" />;
           const heading = HEADING.test(line);

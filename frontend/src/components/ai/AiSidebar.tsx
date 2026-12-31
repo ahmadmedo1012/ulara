@@ -4,7 +4,7 @@
  * the suggested prompts. Quiet labels, no section numerals — the chat
  * page is one surface, not a numbered report.
  */
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { AlertCircle, MessageSquareText, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { Card, AlertRow } from '../primitives';
 import { Skeleton } from '../primitives/States';
@@ -14,6 +14,15 @@ import { formatRelativeAr } from '../../lib/format';
 import { normalizeArabicSearch } from '../../lib/search';
 import type { AiConversation } from '../../hooks/resources/ai';
 import { HISTORY_LIMIT, type ConversationHistory } from './useConversationHistory';
+
+/* Calendar days, not 24h windows: «أمس» means yesterday's date. */
+function dayGroup(createdAt: string, now = new Date()): string {
+  const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
+  const age = day(now) - day(new Date(createdAt));
+  if (age <= 0) return 'اليوم';
+  if (age === 1) return 'أمس';
+  return age < 7 ? 'آخر 7 أيام' : 'أقدم';
+}
 
 /* Local (de-exported in the r351 A3 debt-pay): no importer anywhere —
  * the component is consumed as JSX via the barrel, never as a type. */
@@ -144,12 +153,16 @@ export function AiSidebar({
                 <AlertRow color="red" icon={AlertCircle} title="تعذَّر حذف المحادثة" description={deleteError} />
               </div>
             )}
-            {visibleConversations.map((c) => {
+            {visibleConversations.map((c, i) => {
+              const group = dayGroup(c.createdAt);
+              const prev = visibleConversations[i - 1];
               const current = c.id === conversationId;
               const title = c.title ?? 'محادثة';
               const confirming = confirmDeleteId === c.id;
               return (
-                <div key={c.id} className="list-row ai-conv-row" aria-current={current ? 'true' : undefined}>
+                <Fragment key={c.id}>
+                {(!prev || dayGroup(prev.createdAt) !== group) && <h3 className="ai-conv-group">{group}</h3>}
+                <div className="list-row ai-conv-row" aria-current={current ? 'true' : undefined}>
                   <button
                     type="button"
                     className="list-row-body ai-conv-open"
@@ -201,6 +214,7 @@ export function AiSidebar({
                     </div>
                   )}
                 </div>
+                </Fragment>
               );
             })}
           </div>

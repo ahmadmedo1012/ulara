@@ -65,16 +65,26 @@ function CitationChips({ citations }: { citations: AiCitation[] }) {
         );
         if (href) {
           return (
-            <a
-              key={c.index}
-              className="ai-cite-chip"
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={c.locator ?? c.title}
-            >
-              {label}
-            </a>
+            <div key={c.index} className="ai-cite-item">
+              <a
+                className="ai-cite-chip"
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={c.locator ?? c.title}
+              >
+                {label}
+              </a>
+              {/* The excerpt can be checked before leaving the chat. */}
+              {c.snippet && (
+                <details className="ai-cite-source">
+                  <summary className="ai-cite-peek" aria-label={`مقتطف [${c.index}]`}>
+                    مقتطف
+                  </summary>
+                  <p className="ai-cite-snippet" dir="auto">{c.snippet}</p>
+                </details>
+              )}
+            </div>
           );
         }
         /* No page to open: the excerpt itself is the source, one tap away
@@ -166,6 +176,11 @@ export function AiMessage({
           )}
           {!m.streaming && m.role === 'bot' && m.citations && m.citations.length > 0 && (
             <CitationChips citations={m.citations} />
+          )}
+          {/* An external model that retrieved nothing says so, or its
+              answer reads like one grounded in course material. */}
+          {!m.streaming && !m.notice && m.engine && m.engine !== 'local' && m.citations?.length === 0 && (
+            <p className="ai-no-source">لا مصدر من المقرّرات لهذا الردّ.</p>
           )}
           {m.notice && (
             <div className="font-mono text-xxs ai-engine-tag" role="status">
