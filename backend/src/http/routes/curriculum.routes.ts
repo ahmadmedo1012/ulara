@@ -5,6 +5,7 @@ import { prisma } from '../../db.js';
 import { logger } from '../../logger.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
+import { lectureNumberShift, storeNumberedFromOne } from '../../lib/lecture-number.js';
 import { validate } from '../validate.js';
 import { createRouteLimiter } from '../middleware/rateLimit.js';
 import { AppError } from '../../lib/errors.js';
@@ -270,7 +271,8 @@ router.post(
           where: { offeringId },
           _max: { ordinal: true },
         });
-        return tx.lecture.create({
+        if (body.ordinal !== undefined) await storeNumberedFromOne(tx, offeringId);
+        const created = await tx.lecture.create({
           data: {
             offeringId,
             title: body.title,
@@ -280,6 +282,7 @@ router.post(
             ordinal: body.ordinal ?? nextOrdinal(agg._max.ordinal),
           },
         });
+        return { ...created, ordinal: created.ordinal + await lectureNumberShift(tx, offeringId) };
       });
 
       logger.info({ lectureId: lecture.id, offeringId, userId: req.user!.id }, 'curriculum: lecture created');
@@ -310,15 +313,19 @@ router.patch(
 
       // The Lecture model carries no isPublished/publishedAt flag, so a
       // partial field update is all this endpoint does.
-      const updated = await prisma.lecture.update({
-        where: { id: lectureId },
-        data: {
-          title: body.title,
-          description: body.description,
-          videoUrl: body.videoUrl,
-          durationSec: body.durationSec,
-          ordinal: body.ordinal,
-        },
+      const updated = await prisma.$transaction(async (tx) => {
+        if (body.ordinal !== undefined) await storeNumberedFromOne(tx, stub.offeringId);
+        const row = await tx.lecture.update({
+          where: { id: lectureId },
+          data: {
+            title: body.title,
+            description: body.description,
+            videoUrl: body.videoUrl,
+            durationSec: body.durationSec,
+            ordinal: body.ordinal,
+          },
+        });
+        return { ...row, ordinal: row.ordinal + await lectureNumberShift(tx, stub.offeringId) };
       });
 
       logger.info({ lectureId, userId: req.user!.id }, 'curriculum: lecture updated');

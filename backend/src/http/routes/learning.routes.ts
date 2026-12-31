@@ -49,6 +49,7 @@ import {
   worstFirstMetricSort,
   stableSeed,
 } from '../../modules/learning/learning-rules.js';
+import { lectureNumberShift, numberedFromOne } from '../../lib/lecture-number.js';
 
 const router = Router();
 router.use(authMiddleware);
@@ -135,12 +136,13 @@ router.get('/offerings/:id/full', async (req, res, next) => {
         }))
       : null;
     // Replace BigInt material sizes with strings for JSON compatibility.
+    const lectures = numberedFromOne(offering.lectures);
     const safe = {
       ...offering,
       materials: offering.materials.map((m) => ({ ...m, sizeBytes: m.sizeBytes.toString() })),
       lectures: answeredByLecture
-        ? offering.lectures.map((l) => ({ ...l, answeredCheckpoints: answeredByLecture.get(l.id) ?? 0 }))
-        : offering.lectures,
+        ? lectures.map((l) => ({ ...l, answeredCheckpoints: answeredByLecture.get(l.id) ?? 0 }))
+        : lectures,
     };
     res.json({ data: decToNum(safe) });
   } catch (e) { next(e); }
@@ -181,7 +183,7 @@ router.get('/offerings/:id/lectures', async (req, res, next) => {
           : false,
       },
     });
-    res.json({ data });
+    res.json({ data: numberedFromOne(data) });
   } catch (e) { next(e); }
 });
 
@@ -246,7 +248,8 @@ router.get('/lectures/:id', async (req, res, next) => {
     // r179 (phase-5): see GET /offerings/:id/full — the oversight bypass
     // is institution-pinned.
     await assertOfferingInCallerInstitution(lec.offeringId, req.user!, 'read');
-    res.json({ data: lec });
+    const shift = await lectureNumberShift(prisma, lec.offeringId);
+    res.json({ data: { ...lec, ordinal: lec.ordinal + shift } });
   } catch (e) { next(e); }
 });
 
@@ -679,7 +682,7 @@ router.get('/me/resume', async (req, res, next) => {
             id: recent.lecture.id,
             title: recent.lecture.title,
             durationSec: recent.lecture.durationSec,
-            ordinal: recent.lecture.ordinal,
+            ordinal: recent.lecture.ordinal + await lectureNumberShift(prisma, recent.lecture.offeringId),
             course: recent.lecture.offering.course,
             offeringId: recent.lecture.offeringId,
           },
@@ -718,7 +721,7 @@ router.get('/me/resume', async (req, res, next) => {
       },
     });
     for (const e of enrollments) {
-      const lec = e.offering.lectures.find((l) => !l.watchEvents[0]?.completed);
+      const lec = numberedFromOne(e.offering.lectures).find((l) => !l.watchEvents[0]?.completed);
       if (lec) {
         res.json({
           data: {
