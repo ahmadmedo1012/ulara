@@ -86,6 +86,13 @@
   :root[data-theme='dark'] .r305p-hero-mail {
     color: color-mix(in srgb, var(--w-ink) 85%, var(--w-surface-2));
   }
+  /* The verified flag sits on the deep band: the paper-ground flag inks
+     disappear there, so it takes the band's own text colour. */
+  .r305p-hero-mail .sg-flag,
+  .r305p-hero-mail .sg-flag[data-tone='positive'] {
+    color: inherit !important; /* beats the grammar's !important ok-text */
+    border-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
   /* Completeness meter column — the band's trailing fact. */
   .r305p-hero-meter {
     display: flex;

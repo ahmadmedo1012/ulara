@@ -336,7 +336,8 @@
 
 .inst-select select {
   appearance: none;
-  padding-inline: var(--sp-8) var(--sp-3);
+  /* The caret sits on the inline end, so the wide gutter goes there too. */
+  padding-inline: var(--sp-3) var(--sp-8);
   cursor: pointer;
   max-inline-size: 240px;
 }
