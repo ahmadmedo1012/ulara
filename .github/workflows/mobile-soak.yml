@@ -31,6 +31,8 @@ concurrency:
 
 env:
   NODE_VERSION: '22'
+  # emulator-only APKs: see withCiGwpAsanOff in apps/mobile/app.config.ts
+  ULARA_CI_GWPASAN_OFF: '1'
   DATABASE_URL: postgresql://ulara@localhost:5433/ulara
   EXPO_NO_TELEMETRY: '1'
   CI: 'true'

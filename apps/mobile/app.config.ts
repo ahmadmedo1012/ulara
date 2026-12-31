@@ -84,6 +84,20 @@ const withLoopbackCleartext: ConfigPlugin = (config) => {
   return cfg;
 };
 
+/* CI emulators only. Android 14+ turns on sampled GWP-ASan for every app;
+ * on x86_64 its free() backtrace can fault while Hermes runs on its compiler
+ * fiber on the main thread (SIGSEGV in android_unsafe_frame_pointer_chase,
+ * capture run 52860315787; software-mansion/react-native-reanimated#10960).
+ * Store and sideload builds never set the variable, so they keep the default. */
+const withCiGwpAsanOff: ConfigPlugin = (config) =>
+  withAndroidManifest(config, (c) => {
+    const application = c.modResults.manifest.application?.[0];
+    if (application && process.env.ULARA_CI_GWPASAN_OFF === "1") {
+      application.$ = { ...application.$, ...{ "android:gwpAsanMode": "never" } };
+    }
+    return c;
+  });
+
 /* ── r359 A4 → r379 — the Expo push project seam ───────────────────
  *
  * EAS Build/Update/Submit services are RETIRED from this repo (owner
@@ -219,6 +233,7 @@ const config: ExpoConfig = {
     // plugins; function plugins are first-class at runtime — withStatic-
     // Plugin runs them during prebuild — hence the widening cast.)
     withLoopbackCleartext as unknown as ExpoConfig["plugins"] extends (infer P)[] | undefined ? P : never,
+    withCiGwpAsanOff as unknown as ExpoConfig["plugins"] extends (infer P)[] | undefined ? P : never,
   ],
   // r359 A4: no `updates` block, no runtimeVersion — expo-updates is
   // GONE (release-by-new-build story; docs/mobile.md §7). The one update
