@@ -44,7 +44,7 @@ router.use(authMiddleware);
 //                             never touches a non-demo account)
 router.get(
   '/demo-cohort',
-  requireRole(Role.ADMIN, Role.OWNER),
+  requireRole(Role.OWNER),
   async (_req, res, next) => {
     try {
       res.json({ data: await demoCohortStats(prisma) });
@@ -479,6 +479,9 @@ router.patch('/:id', validate(patchSchema), async (req, res, next) => {
       assertWithinScope(scopeFacultyId, target);
     }
 
+    // Name, colour and status all live on the account, so they show everywhere.
+    if (callerInstitution && actor.id !== id) await assertAccountNotShared(id, callerInstitution);
+
     // Plain profile edits are routine; only status moves are
     // governance-relevant and get the guard + audit treatment.
     if (data.isActive === undefined) {
@@ -503,7 +506,6 @@ router.patch('/:id', validate(patchSchema), async (req, res, next) => {
     // Read-Committed, so this ADMIN path must take the same lock the
     // OWNER console does or the two surfaces can race each other into
     // a zero-active-OWNER lockout).
-    if (callerInstitution) await assertAccountNotShared(id, callerInstitution);
     const deactivatesOwner = requiresLastOwnerGuard({
       targetRole: target.role,
       newIsActive: data.isActive,

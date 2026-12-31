@@ -80,12 +80,19 @@ describe('account-wide changes to a person who also belongs elsewhere', () => {
     expect((await call(w.adminA.auth, 'PATCH', `/users/${w.studentB.id}`, { isActive: false })).status).toBe(403);
     expect((await call(w.adminA.auth, 'POST', `/admin/users/${w.studentB.id}/role`, { role: 'TEACHER' })).status).toBe(403);
     expect(await untouched()).toEqual(before);
+    const name = async () => (await prisma.user.findUniqueOrThrow({ where: { id: w.studentB.id }, select: { firstName: true } })).firstName;
+    const stored = await name();
+    expect((await call(w.adminA.auth, 'PATCH', `/users/${w.studentB.id}`, { firstName: 'اسم آخر' })).status).toBe(403);
+    expect(await name()).toBe(stored);
+    expect((await call(w.studentB.auth, 'PATCH', `/users/${w.studentB.id}`, { firstName: 'اسمي' })).status).toBe(200);
+    expect((await call(w.adminA.auth, 'PATCH', `/users/${w.studentA.id}`, { firstName: 'اسم' })).status).toBe(200);
     expect((await call(w.adminA.auth, 'PATCH', `/users/${w.studentA.id}`, { isActive: false })).status).toBe(200);
   });
 
   it('keeps the cross-platform demo cleanup for the platform owner', async () => {
     const w = await world();
     expect((await call(w.adminA.auth, 'DELETE', '/users/demo-cohort')).status).toBe(403);
+    expect((await call(w.adminA.auth, 'GET', '/users/demo-cohort')).status).toBe(403);
   });
 });
 
