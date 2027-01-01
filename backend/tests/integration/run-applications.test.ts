@@ -213,4 +213,47 @@ describe('course run applications', () => {
     expect(await addTo(kind.id)).toEqual([{ title: 'أُضفت إلى دورة', body: 'السلامة' }]);
     expect(await addTo(null)).toEqual([{ title: 'أُضفت إلى مقرر', body: 'السلامة' }]);
   });
+
+  it('lets an approved learner give the seat back before the run starts, and only then', async () => {
+    const [a, b, c] = w.learners as [Learner, Learner, Learner];
+    const soon = new Date(Date.now() + 86_400_000);
+    const run = await newRun({ startsAt: soon });
+    const id = (await apply(a, run)).body.data.id;
+    const withdraw = (learner: Learner, application = id) => send('POST', `/applications/${application}/withdraw`, learner.auth);
+    const mine = async () =>
+      (await send('GET', '/applications/me', a.auth)).body.data.find((r: { offeringId: string }) => r.offeringId === run);
+
+    expect((await withdraw(a)).status).toBe(409); // still pending: that is a cancel
+    await send('POST', `/applications/${id}/approve`, w.admin);
+    const waiting = (await apply(b, run)).body.data.id;
+    expect((await withdraw(c)).status).toBe(404);
+    expect((await mine()).canWithdraw).toBe(true);
+
+    await prisma.courseOffering.update({ where: { id: run }, data: { startsAt: new Date(Date.now() - 1000) } });
+    expect((await mine()).canWithdraw).toBe(false);
+    expect((await withdraw(a)).status).toBe(409);
+    // A refusal leaves both the seat and the approval in place.
+    expect([await seats(run), (await mine()).status]).toEqual([1, 'APPROVED']);
+
+    await prisma.courseOffering.update({ where: { id: run }, data: { startsAt: soon } });
+    expect((await withdraw(a)).status).toBe(200);
+    expect([await seats(run), (await mine()).status]).toEqual([0, 'CANCELLED']);
+    expect((await withdraw(a)).status).toBe(409);
+    // Nobody is promoted; the provider decides, and the leaver queues behind.
+    expect((await prisma.runApplication.findUniqueOrThrow({ where: { id: waiting } })).status).toBe('WAITLISTED');
+    expect((await apply(a, run)).body.data.position).toBe(2);
+    expect(await prisma.auditLog.count({ where: { action: 'RUN_SEAT_WITHDRAWN', resourceId: id } })).toBe(1);
+  });
+
+  it('keeps the seat once anything is recorded on the learner', async () => {
+    const a = w.learners[0]!;
+    const run = await newRun();
+    const id = (await apply(a, run)).body.data.id;
+    await send('POST', `/applications/${id}/approve`, w.admin);
+    await prisma.attendanceSession.create({
+      data: { offeringId: run, date: new Date(), records: { create: { studentId: a.id, status: 'PRESENT' } } },
+    });
+    expect((await send('POST', `/applications/${id}/withdraw`, a.auth)).status).toBe(409);
+    expect(await seats(run)).toBe(1);
+  });
 });

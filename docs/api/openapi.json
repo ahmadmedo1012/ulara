@@ -30,7 +30,7 @@
     },
     {
       "name": "applications",
-      "description": "7 operation(s) under /api/v1/applications"
+      "description": "8 operation(s) under /api/v1/applications"
     },
     {
       "name": "ar-experiences",
@@ -5209,6 +5209,69 @@
           "applications"
         ],
         "summary": "POST /api/v1/applications/:id/reject",
+        "description": "Declared in `backend/src/http/routes/run-applications.routes.ts` (mounted at `/api/v1/applications`).",
+        "x-mounted-at": "/api/v1/applications",
+        "responses": {
+          "200": {
+            "description": "Success envelope `{ data }`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation / bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired bearer token (TOKEN_EXPIRED on expiry — refresh)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (global 1000 req/15 min/IP; auth surface 10 req/15 min/IP)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/applications/{id}/withdraw": {
+      "post": {
+        "tags": [
+          "applications"
+        ],
+        "summary": "POST /api/v1/applications/:id/withdraw",
         "description": "Declared in `backend/src/http/routes/run-applications.routes.ts` (mounted at `/api/v1/applications`).",
         "x-mounted-at": "/api/v1/applications",
         "responses": {
@@ -37897,9 +37960,9 @@
   },
   "x-generator": {
     "tool": "backend/scripts/generate-openapi.ts (hand-rolled: express-stack walk + zod-v3 walker)",
-    "generatedAt": "2026-12-31T15:14:03.225Z",
-    "operationCount": 418,
-    "pathCount": 340,
+    "generatedAt": "2027-01-01T08:42:47.785Z",
+    "operationCount": 419,
+    "pathCount": 341,
     "contractSnapshotCovered": 13,
     "snapshotCoveredRoutes": [
       "GET /api/v1/ai/config",

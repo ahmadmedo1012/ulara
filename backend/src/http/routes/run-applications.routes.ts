@@ -72,6 +72,35 @@ async function queuePosition(row: { id: string; offeringId: string; status: RunA
   return ahead + 1;
 }
 
+/**
+ * Why a learner can no longer give up an approved seat themselves, or null when
+ * they can: only before the run starts, and before anything is recorded on them.
+ */
+async function withdrawalBlocker(
+  db: Prisma.TransactionClient,
+  studentId: string,
+  offeringId: string,
+): Promise<string | null> {
+  const now = new Date();
+  const run = await db.courseOffering.findUniqueOrThrow({
+    where: { id: offeringId },
+    select: {
+      runStatus: true,
+      startsAt: true,
+      enrollments: { where: { studentId, status: 'active' }, select: { id: true } },
+      sessions: { where: { cancelledAt: null, startsAt: { lte: now } }, take: 1, select: { id: true } },
+      certificates: { where: { studentId, revokedAt: null }, take: 1, select: { id: true } },
+      attendance: { where: { records: { some: { studentId } } }, take: 1, select: { id: true } },
+    },
+  });
+  if (run.enrollments.length === 0) return 'لست مسجّلًا في هذه الدورة';
+  if (run.runStatus === RunStatus.CANCELLED) return 'أُلغيت هذه الدورة';
+  if ((run.startsAt && run.startsAt <= now) || run.sessions.length > 0 || run.attendance.length > 0 || run.certificates.length > 0) {
+    return 'بدأت الدورة، تواصل مع الجهة المنظِّمة للانسحاب';
+  }
+  return null;
+}
+
 // Publicly listed runs of the caller's institution that are taking applications.
 router.get('/runs', async (req, res, next) => {
   try {
@@ -116,7 +145,13 @@ router.get('/me', async (req, res, next) => {
       take: 100,
       select: { id: true, offeringId: true, status: true, queuedAt: true, decidedAt: true, offering: { select: runSummary } },
     });
-    res.json({ data: await Promise.all(rows.map(async (row) => ({ ...row, position: await queuePosition(row) }))) });
+    res.json({
+      data: await Promise.all(rows.map(async (row) => ({
+        ...row,
+        position: await queuePosition(row),
+        canWithdraw: row.status === 'APPROVED' && (await withdrawalBlocker(prisma, req.user!.id, row.offeringId)) === null,
+      }))),
+    });
   } catch (e) { next(e); }
 });
 
@@ -177,6 +212,42 @@ router.post('/:id/cancel', writeLimiter, async (req, res, next) => {
       if (!own) throw AppError.notFound('الطلب غير موجود');
       throw AppError.conflict('لا يمكن إلغاء هذا الطلب');
     }
+    res.json({ data: { id: req.params.id!, status: 'CANCELLED' } });
+  } catch (e) { next(e); }
+});
+
+// An approved learner gives the seat back. The waiting list is not promoted:
+// the provider still decides who takes the place.
+router.post('/:id/withdraw', writeLimiter, async (req, res, next) => {
+  try {
+    const studentId = req.user!.id;
+    const own = await prisma.runApplication.findFirst({
+      where: { id: req.params.id!, studentId },
+      select: { offeringId: true, offering: { select: { course: { select: { institutionId: true } } } } },
+    });
+    if (!own) throw AppError.notFound('الطلب غير موجود');
+    const { offeringId } = own;
+    await prisma.$transaction(async (tx) => {
+      await lockRun(tx, offeringId);
+      const claimed = await tx.runApplication.updateMany({
+        where: { id: req.params.id!, studentId, status: 'APPROVED' },
+        data: { status: 'CANCELLED', decidedAt: new Date(), decidedById: null },
+      });
+      if (claimed.count === 0) throw AppError.conflict('لا يمكن الانسحاب بهذا الطلب');
+      const blocker = await withdrawalBlocker(tx, studentId, offeringId);
+      if (blocker) throw AppError.conflict(blocker);
+      await tx.enrollment.deleteMany({ where: { studentId, offeringId } });
+      await tx.auditLog.create({
+        data: {
+          userId: studentId,
+          institutionId: own.offering.course.institutionId,
+          action: 'RUN_SEAT_WITHDRAWN',
+          resourceType: 'RunApplication',
+          resourceId: req.params.id!,
+          metadata: { studentId, offeringId },
+        },
+      });
+    });
     res.json({ data: { id: req.params.id!, status: 'CANCELLED' } });
   } catch (e) { next(e); }
 });

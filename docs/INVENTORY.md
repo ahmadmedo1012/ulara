@@ -17,7 +17,7 @@
 | Web ROUTES constants resolved | 115 |
 | Mobile routes (expo-router) | 139 |
 | Backend mount points | 55 |
-| Backend route registrations | 413 |
+| Backend route registrations | 414 |
 | Prisma models | 141 |
 | Prisma enums | 87 |
 
@@ -428,7 +428,7 @@
 /vision/:slug
 ```
 
-## Backend mount table (55 mounts → 413 registrations)
+## Backend mount table (55 mounts → 414 registrations)
 
 | Mount | Router |
 |---|---|
@@ -509,9 +509,9 @@
 | `users.routes.ts` | 9 |
 | `me.routes.ts` | 8 |
 | `r352-research.routes.ts` | 8 |
+| `run-applications.routes.ts` | 8 |
 | `training.routes.ts` | 8 |
 | `institution.routes.ts` | 7 |
-| `run-applications.routes.ts` | 7 |
 | `files.routes.ts` | 6 |
 | `r352-appointments.routes.ts` | 6 |
 | `r352-org-units.routes.ts` | 6 |
