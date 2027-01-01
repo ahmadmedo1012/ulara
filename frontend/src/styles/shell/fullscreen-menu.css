@@ -103,11 +103,11 @@
 }
 
 /* Exit — the data-closing contract (components.css wave 7-a family):
-   the scrim-fade keyframe plays over --motion-duration-short while
+   the scrim-fade keyframe plays over --motion-duration-overlay while
    useDelayedUnmount holds the mount; reduced motion collapses the
    duration to ~0, so the surface simply leaves. */
 .fsm[data-closing="true"] {
-  animation: ulara-overlay-out var(--motion-duration-short) var(--motion-ease-decelerate) both;
+  animation: ulara-overlay-out var(--motion-duration-overlay) var(--motion-ease-decelerate) both;
 }
 
 .fsm-link {

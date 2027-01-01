@@ -1584,12 +1584,12 @@
 @media (max-width: 920px) {
   .sidebar {
     transition-property: transform, visibility;
-    transition-duration: var(--motion-duration-long), 0s;
-    transition-delay: 0s, var(--motion-duration-long);
+    transition-duration: var(--motion-duration-overlay), 0s;
+    transition-delay: 0s, var(--motion-duration-overlay);
   }
   .sidebar.open {
     transition-property: transform, visibility;
-    transition-duration: var(--motion-duration-long), 0s;
+    transition-duration: var(--motion-duration-overlay), 0s;
     transition-delay: 0s, 0s;
   }
 }

@@ -189,11 +189,13 @@
 @media (max-width: 920px) {
   .has-shell > .sidebar {
     border-radius: 0;
-    /* Animate travel, not focusability. A visibility transition can
-       leave the close control unfocusable during the opening commit. */
-    transition-property: transform;
-    transition-delay: 0s;
+    /* Leaving: stay painted until the travel ends (layout.css holds the
+       duration). The drawer is inert by then, so focus is unaffected. */
+    transition-property: transform, visibility;
+    transition-delay: 0s, var(--motion-duration-overlay);
   }
+  /* Animate travel, not focusability. A visibility transition can
+     leave the close control unfocusable during the opening commit. */
   .has-shell > .sidebar.open {
     visibility: visible;
     transition-property: transform;

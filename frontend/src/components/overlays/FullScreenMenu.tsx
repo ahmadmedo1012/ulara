@@ -96,7 +96,7 @@ export function FullScreenMenu({
   // wave 7-a (audit 0-c P2-1): stay mounted through the exit fade,
   // then unmount — the safety-net timeout inside the hook covers
   // environments where animationend never fires.
-  const { rendered, onExitEnd } = useDelayedUnmount(open, '--motion-duration-short');
+  const { rendered, onExitEnd } = useDelayedUnmount(open, '--motion-duration-overlay');
 
   // Any navigation while open closes the menu — a link click closes
   // instantly via its onClick, and a programmatic navigation (guard

@@ -97,10 +97,10 @@ export function Sheet({
   useFocusTrap({ open, containerRef: panelRef, closeOnEscape, onClose, overlayKind: 'sheet' });
   // r305 token alignment: the safety net reads the token the data-closing
   // exit animation consumes (components.css: ulara-overlay-out + the
-  // ulara-sheet-out-* pair at var(--motion-duration-short)) — the old
+  // ulara-sheet-out-* pair at var(--motion-duration-overlay)) — the old
   // --motion-duration-medium read only stretched the no-animationend
   // fallback (320ms) past the real 160ms exit.
-  const { rendered, onExitEnd } = useDelayedUnmount(open, '--motion-duration-short');
+  const { rendered, onExitEnd } = useDelayedUnmount(open, '--motion-duration-overlay');
   const resolvedSize: SheetSize = size ?? (side === 'bottom' ? 'fit' : 'full');
 
   /* Grabber drag-to-dismiss (bottom sheets, touch only) — the Toast's

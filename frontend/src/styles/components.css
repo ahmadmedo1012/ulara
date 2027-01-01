@@ -2154,11 +2154,11 @@
      keyframes ship in the wave 7-a exit set (ulara-overlay-out) and
      the sheet exit set (ulara-sheet-out-*). */
   .sheet-overlay[data-closing="true"] {
-    animation: ulara-overlay-out var(--motion-duration-short) var(--motion-ease-decelerate) both;
+    animation: ulara-overlay-out var(--motion-duration-overlay) var(--motion-ease-decelerate) both;
   }
-  .sheet-overlay[data-closing="true"] .sheet-panel-end { animation: ulara-sheet-out-end var(--motion-duration-short) var(--motion-ease-decelerate) both; }
-  .sheet-overlay[data-closing="true"] .sheet-panel-start { animation: ulara-sheet-out-start var(--motion-duration-short) var(--motion-ease-decelerate) both; }
-  .sheet-overlay[data-closing="true"] .sheet-panel-bottom { animation: ulara-sheet-out-bottom var(--motion-duration-short) var(--motion-ease-decelerate) both; }
+  .sheet-overlay[data-closing="true"] .sheet-panel-end { animation: ulara-sheet-out-end var(--motion-duration-overlay) var(--motion-ease-decelerate) both; }
+  .sheet-overlay[data-closing="true"] .sheet-panel-start { animation: ulara-sheet-out-start var(--motion-duration-overlay) var(--motion-ease-decelerate) both; }
+  .sheet-overlay[data-closing="true"] .sheet-panel-bottom { animation: ulara-sheet-out-bottom var(--motion-duration-overlay) var(--motion-ease-decelerate) both; }
   /* Drag affordance (bottom sheets) — visual only; the drag-to-dismiss
      gesture is wired in Sheet.tsx on this element. --neutral-400 is the
      palette's documented ≥3:1 non-text step (tokens.css) — a divider-tone
