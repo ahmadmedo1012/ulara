@@ -61,11 +61,18 @@ export function transcriptHasCues(vttText: string): boolean {
  * The stored key + serving path for one lecture's transcript. The
  * lectures namespace carries video AND its text sidecar; the serving
  * route's gate admits both (content-type decides on the way out).
+ *
+ * `version` gives a generation job a file of its own, so a job that answers
+ * late can never write over a manual upload. The name still starts with the
+ * lecture's id, which is what the serving grant reads (lib/file-owner.ts).
  */
-export function transcriptKeyFor(lectureId: string): string {
-  return `lectures/${lectureId}.vtt`;
+const transcriptName = (lectureId: string, version?: number) =>
+  version === undefined ? `${lectureId}.vtt` : `${lectureId}.${version}.vtt`;
+
+export function transcriptKeyFor(lectureId: string, version?: number): string {
+  return `lectures/${transcriptName(lectureId, version)}`;
 }
 
-export function transcriptServingPathFor(lectureId: string): string {
-  return `/api/v1/files/lectures/${lectureId}.vtt`;
+export function transcriptServingPathFor(lectureId: string, version?: number): string {
+  return `/api/v1/files/lectures/${transcriptName(lectureId, version)}`;
 }

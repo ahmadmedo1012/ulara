@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '@prisma/client';
+import { Role, type Prisma } from '@prisma/client';
 import { prisma } from '../../db.js';
 import { logger } from '../../logger.js';
 import { authMiddleware } from '../middleware/auth.js';
@@ -840,7 +840,7 @@ router.post(
       void (async () => {
         try {
           await prisma.lecture.updateMany({ where: mine, data: { transcriptStatus: 'RUNNING' } });
-          await runSttJob(lectureId, lecture.videoUrl);
+          await runSttJob(lectureId, lecture.videoUrl, mine, startedAt.getTime());
         } catch (err) {
           logger.error({ lectureId, err }, 'curriculum: stt job failed');
           await prisma.lecture.updateMany({
@@ -878,7 +878,7 @@ router.get(
 
 /** The worker: storage get → size gate → multipart POST → normalise →
  * VTT → storage put + DONE. Exported for the pure tests. */
-async function runSttJob(lectureId: string, videoUrl: string): Promise<void> {
+async function runSttJob(lectureId: string, videoUrl: string, mine: Prisma.LectureWhereInput, version: number): Promise<void> {
   const cfg = sttConfigFrom(env);
   if (!cfg) throw new Error('stt: not configured');
   const { buildStorageKey, getStorage } = await import('../../lib/storage.js');
@@ -920,11 +920,16 @@ async function runSttJob(lectureId: string, videoUrl: string): Promise<void> {
   const segments = parseSttResponse(json, durationSec);
   if (segments.length === 0) throw new Error('لم يُعثر على أي كلام في الملف.');
   const vtt = buildVttFromSegments(segments);
-  await storage.put(transcriptKeyFor(lectureId), Buffer.from(vtt, 'utf8'));
-  await prisma.lecture.update({
-    where: { id: lectureId },
-    data: { transcriptStatus: 'DONE', transcriptError: null, transcriptUrl: transcriptServingPathFor(lectureId) },
+  // A late answer is dropped. The job writes its own file and only the claim
+  // below makes it the transcript, so a manual upload or a newer job that
+  // arrives during the write is never overwritten.
+  if ((await prisma.lecture.count({ where: mine })) === 0) return;
+  await storage.put(transcriptKeyFor(lectureId, version), Buffer.from(vtt, 'utf8'));
+  const landed = await prisma.lecture.updateMany({
+    where: mine,
+    data: { transcriptStatus: 'DONE', transcriptError: null, transcriptUrl: transcriptServingPathFor(lectureId, version) },
   });
+  if (landed.count === 0) return;
   await indexQuietly(indexLecture(lectureId), { lectureId });
   logger.info({ lectureId, cues: segments.length }, 'curriculum: stt done');
 }
@@ -972,7 +977,13 @@ router.put(
       await getStorage().put(transcriptKeyFor(lectureId), Buffer.from(vtt, 'utf8'));
       const updated = await prisma.lecture.update({
         where: { id: lectureId },
-        data: { transcriptUrl: transcriptServingPathFor(lectureId) },
+        // Ends any generation job: its claim no longer matches.
+        data: {
+          transcriptUrl: transcriptServingPathFor(lectureId),
+          transcriptStatus: 'DONE',
+          transcriptError: null,
+          transcriptStartedAt: null,
+        },
         select: { id: true, transcriptUrl: true },
       });
 

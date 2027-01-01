@@ -8,19 +8,30 @@ process.env.STT_API_URL = 'https://stt.invalid/v1';
 process.env.STT_API_KEY = 'test-only';
 
 const realFetch = globalThis.fetch;
+let provider: () => Promise<Response> = () => Promise.reject(new Error('stubbed'));
 vi.stubGlobal('fetch', (input: string | URL | Request, init?: RequestInit) =>
-  String(input).startsWith('https://stt.invalid/') ? Promise.reject(new Error('stubbed')) : realFetch(input, init));
+  String(input).startsWith('https://stt.invalid/') ? provider() : realFetch(input, init));
 
 const helpers = await import('./helpers.js');
 const { prisma } = await import('../../src/db.js');
 const { createApp } = await import('../../src/app.js');
+const { getStorage, buildStorageKey } = await import('../../src/lib/storage.js');
 const server = createApp().listen(0);
 
 let auth: Record<string, string>;
+// Generation is rate-limited per user, so the later cases call as an admin.
+let admin: Record<string, string>;
 let offeringId: string;
 const url = (path: string) => `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1${path}`;
 const read = async (path: string) => (await (await realFetch(url(path), { headers: auth })).json()) as { data: any };
-const generate = (id: string) => realFetch(url(`/lectures/${id}/transcript/generate`), { method: 'POST', headers: auth });
+/** The transcript a player would get: the file the row names, through the serving route. */
+const served = async (id: string) => {
+  const { transcriptUrl } = await prisma.lecture.findUniqueOrThrow({ where: { id } });
+  const res = await realFetch(new URL(transcriptUrl!, url('/')), { headers: auth });
+  expect(res.status).toBe(200);
+  return res.text();
+};
+const generate = (id: string, headers = auth) => realFetch(url(`/lectures/${id}/transcript/generate`), { method: 'POST', headers });
 const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000);
 const lecture = (transcriptStartedAt: Date | null, transcriptStatus: 'QUEUED' | 'RUNNING' = 'RUNNING') =>
   prisma.lecture.create({
@@ -35,6 +46,9 @@ beforeAll(async () => {
   const course = await prisma.course.create({ data: { code: 'ST-1', name: 'محاسبة', institutionId: institution.id } });
   offeringId = (await prisma.courseOffering.create({ data: { courseId: course.id, teacherId: teacher.id, term: 'خريف' } })).id;
   auth = helpers.bearer(teacher.id, Role.TEACHER, institution.id);
+  const manager = await helpers.seedUser({ role: Role.ADMIN });
+  await helpers.seedMembership(manager.id, institution.id, Role.ADMIN);
+  admin = helpers.bearer(manager.id, Role.ADMIN, institution.id);
 });
 
 afterAll(async () => {
@@ -80,5 +94,82 @@ describe('stale transcript jobs', () => {
     await vi.waitFor(async () => {
       expect((await prisma.lecture.findUniqueOrThrow({ where: { id: dead.id } })).transcriptStatus).toBe('FAILED');
     });
+  });
+
+  it('lets a manual upload end a running job', async () => {
+    const running = await lecture(minutesAgo(1));
+    const put = await realFetch(url(`/lectures/${running.id}/transcript`), {
+      method: 'PUT',
+      headers: { ...auth, 'content-type': 'application/json' },
+      body: JSON.stringify({ content: 'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nنص\n' }),
+    });
+    expect(put.status).toBe(201);
+    const status = (await read(`/lectures/${running.id}/transcript/status`)).data;
+    expect(status.transcriptStatus).toBe('DONE');
+    expect(status.transcriptError).toBeNull();
+    expect((await prisma.lecture.findUniqueOrThrow({ where: { id: running.id } })).transcriptStartedAt).toBeNull();
+  });
+
+  it('drops a late provider answer after a manual upload', async () => {
+    const name = 'late-answer.mp4';
+    await getStorage().put(buildStorageKey('lectures', name), Buffer.from('video'));
+    const row = await prisma.lecture.create({ data: { offeringId, title: 'محاضرة', videoUrl: `/api/v1/files/lectures/${name}` } });
+    let answer!: (r: Response) => void;
+    const asked = new Promise<void>((called) => {
+      provider = () => new Promise<Response>((done) => { answer = done; called(); });
+    });
+    expect((await generate(row.id)).status).toBe(202);
+    await asked;
+    await realFetch(url(`/lectures/${row.id}/transcript`), {
+      method: 'PUT',
+      headers: { ...auth, 'content-type': 'application/json' },
+      body: JSON.stringify({ content: 'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nmanual\n' }),
+    });
+    answer(new Response(JSON.stringify({ duration: 2, segments: [{ start: 0, end: 2, text: 'machine' }] })));
+    await new Promise((done) => setTimeout(done, 500));
+    expect(await served(row.id)).toContain('manual');
+  });
+
+  const machine = () =>
+    Promise.resolve(new Response(JSON.stringify({ duration: 2, segments: [{ start: 0, end: 2, text: 'machine' }] })));
+  const videoLecture = async (name: string) => {
+    await getStorage().put(buildStorageKey('lectures', name), Buffer.from('video'));
+    return prisma.lecture.create({ data: { offeringId, title: 'محاضرة', videoUrl: `/api/v1/files/lectures/${name}` } });
+  };
+
+  it('serves the transcript a job produced', async () => {
+    const row = await videoLecture('served.mp4');
+    provider = machine;
+    expect((await generate(row.id, admin)).status).toBe(202);
+    await vi.waitFor(async () => {
+      expect((await prisma.lecture.findUniqueOrThrow({ where: { id: row.id } })).transcriptStatus).toBe('DONE');
+    });
+    expect(await served(row.id)).toContain('machine');
+  });
+
+  it('keeps a manual upload that lands while the job is writing its file', async () => {
+    const row = await videoLecture('mid-write.mp4');
+    const storage = getStorage();
+    const put = storage.put.bind(storage);
+    let jobKey = '';
+    const spy = vi.spyOn(storage, 'put').mockImplementationOnce(async (key, bytes) => {
+      jobKey = key;
+      const upload = await realFetch(url(`/lectures/${row.id}/transcript`), {
+        method: 'PUT',
+        headers: { ...auth, 'content-type': 'application/json' },
+        body: JSON.stringify({ content: 'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nmanual\n' }),
+      });
+      expect(upload.status).toBe(201);
+      await put(key, bytes);
+    });
+    provider = machine;
+    expect((await generate(row.id, admin)).status).toBe(202);
+    await vi.waitFor(async () => {
+      expect(jobKey).not.toBe('');
+      expect(await storage.get(jobKey)).not.toBeNull();
+    });
+    await new Promise((done) => setTimeout(done, 500));
+    spy.mockRestore();
+    expect(await served(row.id)).toContain('manual');
   });
 });

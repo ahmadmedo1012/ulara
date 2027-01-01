@@ -54,13 +54,13 @@ export async function paperReadsOwnFile(paper: { fileUrl: string | null; student
 }
 
 /**
- * The runs whose lectures may grant a lecture file. A transcript's name IS its
- * lecture's id, so only that lecture counts.
+ * The runs whose lectures may grant a lecture file. A transcript's name starts with
+ * its lecture's id, so only that lecture counts.
  */
 export async function lectureFileRuns(filename: string, servingPath: Prisma.LectureWhereInput): Promise<string[]> {
   if (filename.toLowerCase().endsWith('.vtt')) {
     const own = await prisma.lecture.findFirst({
-      where: { id: filename.slice(0, -'.vtt'.length), ...servingPath },
+      where: { id: filename.slice(0, filename.indexOf('.')), ...servingPath },
       select: { offeringId: true },
     });
     return own ? [own.offeringId] : [];
