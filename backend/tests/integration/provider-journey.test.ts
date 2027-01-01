@@ -87,10 +87,16 @@ describe('independent training provider', () => {
       courseId: course.id, teacherId: trainer.userId, term: 'دفعة 1', capacity: 2,
       startsAt: day(-10, 0), endsAt: day(-1, 23), deliveryMode: 'IN_PERSON', runStatus: 'OPEN',
     });
+    const venue = await call('add venue', 201, 'POST', '/operations/facilities', admin, { nameAr: 'قاعة 1', type: 'CLASSROOM' });
     const sessions = [];
     for (const offset of [-5, -4]) {
-      sessions.push(await call('add session', 201, 'POST', `/offerings/${run.id}/sessions`, admin, { startsAt: day(offset, 9), endsAt: day(offset, 11), room: 'قاعة 1' }));
+      sessions.push(await call('add session', 201, 'POST', `/offerings/${run.id}/sessions`, admin, { startsAt: day(offset, 9), endsAt: day(offset, 11), facilityId: venue.id }));
     }
+    // The venue is held: another trainer's session and a reservation are both refused.
+    const second = await call('add second trainer', 201, 'POST', '/offerings/trainers', admin, { ...person('coach2@masar.ly', 'سعاد'), specialty: 'السلامة' });
+    const clash = { startsAt: day(-5, 10), endsAt: day(-5, 12) };
+    await call('venue clash between sessions', 409, 'POST', `/offerings/${run.id}/sessions`, admin, { ...clash, trainerId: second.userId, facilityId: venue.id });
+    await call('venue clash with a reservation', 409, 'POST', '/operations/reservations', admin, { ...clash, facilityId: venue.id, purpose: 'اجتماع' });
 
     // Registration under capacity.
     const amna = await call('add first trainee', 201, 'POST', `/offerings/${run.id}/trainees`, admin, person('amna@example.ly', 'آمنة'));
