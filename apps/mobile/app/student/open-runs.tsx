@@ -169,7 +169,7 @@ export default function OpenRunsScreen() {
                         accessibilityLabel={`افتح دورة ${name}`}
                         kind="ghost"
                         small
-                        onPress={() => router.push(`/student/courses/${run.id}` as never)}
+                        onPress={() => router.push({ pathname: "/student/courses/[offeringId]", params: { offeringId: run.id } })}
                       />
                     </View>
                   ) : status && (waiting(status) || status === "REJECTED") ? (

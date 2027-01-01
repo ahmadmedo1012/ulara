@@ -14,7 +14,7 @@ export function OpenRunsNotice() {
         label="دورات تقبل طلبات التسجيل وطلباتي"
         kind="ghost"
         small
-        onPress={() => router.push("/student/open-runs" as never)}
+        onPress={() => router.push("/student/open-runs")}
       />
     </View>
   );
