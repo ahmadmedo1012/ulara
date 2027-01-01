@@ -593,13 +593,17 @@ jobs:
             echo "The IPA is intentionally unsigned; SideStore performs the signing."
           } > "$NOTES"
 
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES"
-          else
-            gh release create "$TAG"               --target "$COMMIT"               --title "$TITLE"               --notes-file "$NOTES"               --prerelease
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$COMMIT" --title "$TITLE" --notes "First build is uploading." --prerelease
           fi
 
-          gh release upload "$TAG"             "apps/mobile/build/${IPA_NAME}.ipa"             apps/mobile/build/SHA256SUMS.txt             apps/mobile/build/build-info.json             --clobber
+          # Never `--clobber`: see the script. The notes change only after the
+          # files they describe are in place.
+          bash scripts/ci/publish-release-assets.sh "$TAG" \
+            "apps/mobile/build/${IPA_NAME}.ipa" \
+            apps/mobile/build/SHA256SUMS.txt \
+            apps/mobile/build/build-info.json
+          gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES"
 
           {
             echo ""

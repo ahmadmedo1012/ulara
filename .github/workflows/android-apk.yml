@@ -448,15 +448,18 @@ jobs:
             جديد» — docs/mobile.md §7)؛ لا توجد طبقة OTA.
           - حزمة الويب (PWA) بديل فوري للمتصفح: ulara.vercel.app.
           EOF
-          # The rolling release: delete + recreate the fixed `latest` tag so
-          # BOTH stable URLs always resolve to the newest build:
+          # The rolling release: the fixed `latest` tag stays, and its files are
+          # replaced in place, so BOTH stable URLs keep answering:
           #   /releases/latest/download/ulara.apk  (latest full release)
           #   /releases/download/latest/ulara.apk  (fixed tag)
-          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create latest ulara.apk#ulara.apk SHA256SUMS.txt#SHA256SUMS.txt \
-            --title "أُلارا — أندرويد v${VERSION} (أحدث بناء)" \
-            --notes-file "$NOTES" \
-            --latest
+          TITLE="أُلارا — أندرويد v${VERSION} (أحدث بناء)"
+          if ! gh release view latest >/dev/null 2>&1; then
+            gh release create latest --target "$GITHUB_SHA" --title "$TITLE" --notes-file "$NOTES" --latest
+          fi
+          bash scripts/ci/publish-release-assets.sh latest ulara.apk SHA256SUMS.txt
+          gh release edit latest --title "$TITLE" --notes-file "$NOTES" --latest
+          # Keep the rolling tag on the commit the APK was built from.
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/latest" -f "sha=$GITHUB_SHA" -F force=true >/dev/null
 
       - name: Release lane summary
         if: steps.secrets.outputs.available == 'true'
