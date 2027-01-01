@@ -151,7 +151,7 @@ unlisted (`/api/v1/applications`); only approval creates the enrolment. A seat g
 closes the open application. On the web the admin opens a run to applications in the run editor and
 decides in its queue; a learner reaches the open runs from the course catalogue. Setting a run to
 `PUBLIC` today shows it to the institution's own learners only: a public catalogue must ask for that
-separately, never inherit it. There is no mobile screen, no public catalogue, no way for someone
+separately, never inherit it. The mobile app lists open runs. There is no public catalogue, no way for someone
 outside the institution to apply, and a learner cannot give up an approved seat.
 
 Remaining acceptance criteria (H review, 2026-12-28; some parts exist elsewhere in the product but
@@ -201,6 +201,7 @@ Restore points taken:
 
 
 - Migration `0017_p19_accreditor_rows`: PITR restore point recorded 2026-12-30 18:05:06.984 UTC, before the main push, on production build `7898a064fd8e`. Window: Free-plan 6h per docs; project plan/history not verified live. No manual snapshot was taken because its cost is unverified. A restore needs the owner's approval.
+  Both rows and the applied record were confirmed in production on 2027-01-01 (read-only counts).
 - Migration `0018_p20_run_applications`: PITR restore point recorded 2026-12-30 19:09:22 UTC, before the planned main push, on production build `63395673af37`. Window: Free-plan 6h per docs; project plan/history not verified live. No manual snapshot was taken because its cost is unverified. A restore needs the owner's approval.
 
 ### Migration runbook
@@ -256,7 +257,8 @@ regenerated the client and type-checked the backend at `c48797cb`: 20 errors.
 
 Open PRs (rechecked 2027-01-01): #179 and #181 (ported in part), #180 and #182 (not to be
 merged, see below). Closed without merging since #179: #192 to #197, #199, #200, and the
-dependency groups #202, #203 and #209 to #212. The closed `instinct/*`
+dependency groups #202, #203 and #209 to #212. Every version bump in #211 is on `main`
+(checked 2027-01-01). The closed `instinct/*`
 branches are kept pending a salvage check. Rescue and P17/P10 wip branches are kept. The mobile stack is landing separately.
 
 ### Old redesign PRs #180 and #182 (status 2026-12-29)
