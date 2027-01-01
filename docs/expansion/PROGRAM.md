@@ -254,10 +254,10 @@ regenerated the client and type-checked the backend at `c48797cb`: 20 errors.
 
 ## 8. Repository state
 
-Open PRs: #179 and #181 (ported in part), #180 and #182 (not to be merged, see below), #211
-(dependency group, newer than the closed #210; an earlier group with the Playwright bump failed
-Pixel). Rescue and
-P17/P10 wip branches are kept. The mobile stack is landing separately.
+Open PRs (rechecked 2027-01-01): #179 and #181 (ported in part), #180 and #182 (not to be
+merged, see below). Closed without merging since #179: #192 to #197, #199, #200, and the
+dependency groups #202, #203 and #209 to #212. The closed `instinct/*`
+branches are kept pending a salvage check. Rescue and P17/P10 wip branches are kept. The mobile stack is landing separately.
 
 ### Old redesign PRs #180 and #182 (status 2026-12-29)
 
