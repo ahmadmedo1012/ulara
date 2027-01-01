@@ -19,13 +19,11 @@ import {
 
 /* ── shared bits ────────────────────────────────────────────────── */
 
-function plateShell(w: number, h: number, key: string, title: string, nodes: ArtNode[]): ArtDoc {
+function plateShell(w: number, h: number, _key: string, title: string, nodes: ArtNode[]): ArtDoc {
   return {
     w, h, title,
     nodes: [
       ...nodes,
-      label(20, h - 16, `[${key.toUpperCase()}]`, { fill: C.ink }),
-      label(w - 20, h - 16, `X:${w}PX / Y:${h}PX`, { 'text-anchor': 'end' }),
     ],
   };
 }
@@ -207,7 +205,7 @@ function problem1(): ArtDoc {
   // dashed ghost of where the stack should be
   nodes.push(rect(288, 196, 84, 58, { fill: 'none', stroke: C.sig, 'stroke-width': W.fine, 'stroke-dasharray': '5 4' }));
   nodes.push(label(60, 60, 'LECTURES: 7 SOURCES', { fill: C.ink }));
-  nodes.push(label(60, 424, '[01] SCATTER', { fill: C.ink }));
+  nodes.push(label(60, 424, 'SCATTER', { fill: C.ink }));
   return plateShell(640, 480, 'section-problem-1', 'لوحة المشكلة الأولى', nodes);
 }
 
@@ -228,7 +226,7 @@ function problem2(): ArtDoc {
     }
   }
   nodes.push(label(60, 60, 'MASTERY MATRIX / 30 CELLS · 9 UNKNOWN', { fill: C.ink }));
-  nodes.push(label(60, 424, '[02] GAPS', { fill: C.ink }));
+  nodes.push(label(60, 424, 'GAPS', { fill: C.ink }));
   return plateShell(640, 480, 'section-problem-2', 'لوحة المشكلة الثانية', nodes);
 }
 
@@ -251,7 +249,7 @@ function problem3(): ArtDoc {
     nodes.push(line(450 + Math.cos(a) * 56, 220 + Math.sin(a) * 56, 450 + Math.cos(a) * 60, 220 + Math.sin(a) * 60, { stroke: C.ink, 'stroke-width': W.hair }));
   }
   nodes.push(label(60, 60, 'EXAM WEEK / 5 SECTIONS', { fill: C.ink }));
-  nodes.push(label(60, 424, '[03] CHAOS', { fill: C.ink }));
+  nodes.push(label(60, 424, 'CHAOS', { fill: C.ink }));
   return plateShell(640, 480, 'section-problem-3', 'لوحة المشكلة الثالثة', nodes);
 }
 
@@ -271,7 +269,7 @@ function problem4(): ArtDoc {
     nodes.push(circ(bx + bw / 2, by + bh / 2, 3.5, { fill: C.sig, stroke: 'none' }));
   }
   nodes.push(label(60, 60, 'CAMPUS / 5 SILOS · 0 BRIDGES', { fill: C.ink }));
-  nodes.push(label(60, 424, '[04] SILOS', { fill: C.ink }));
+  nodes.push(label(60, 424, 'SILOS', { fill: C.ink }));
   return plateShell(640, 480, 'section-problem-4', 'لوحة المشكلة الرابعة', nodes);
 }
 
@@ -355,7 +353,6 @@ function sectionIntro(): ArtDoc {
   zones.forEach((z, i) => {
     const x = 60 + i * 350;
     nodes.push(...frame4(x, i));
-    nodes.push(label(x + 14, 70, `[${z[0]}]`, { 'font-size': 13, fill: C.ink }));
     nodes.push(...z[1](x));
   });
   function frame4(x: number, _i: number): ArtNode[] {
@@ -366,7 +363,6 @@ function sectionIntro(): ArtDoc {
   }
   nodes.push(label(60, 380, 'SECTION / INTRO — أربع محطات في رحلة الحرم', { fill: C.ink }));
   nodes.push(dashRule(60, 400, 1380, 400));
-  nodes.push(label(60, 430, '[SCROLL TO CONTINUE]', { fill: C.sig }));
   return plateShell(1440, 460, 'section-intro', 'لوحة المقدمة', nodes);
 }
 

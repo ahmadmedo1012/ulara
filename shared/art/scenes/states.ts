@@ -170,9 +170,6 @@ function maintenance(): ArtDoc {
   for (const sx of [140, 200, 280, 340]) nodes.push(line(sx, 260, sx, 300, { stroke: C.ink, 'stroke-width': W.med }));
   nodes.push(line(132, 276, 348, 276, { stroke: C.ink, 'stroke-width': W.med }));
   nodes.push(path('M140 300L200 276M280 300L340 276', { stroke: C.ink, 'stroke-width': W.fine, fill: 'none' }));
-  // the works tag
-  nodes.push(rect(196, 60, 96, 22, { fill: C.sig, stroke: 'none' }));
-  nodes.push(label(244, 75, 'WIP-007', { fill: 'var(--r359-paper)', 'text-anchor': 'middle' }));
   nodes.push(stipplePoly([[120, 260], [360, 260], [360, 272], [120, 272]], 0.28, 6));
   nodes.push(label(120, 326, 'UNDER CONSTRUCTION — تحت الصيانة', { fill: C.ink }));
   return stateShell(480, 360, 'maintenance', 'الموقع تحت الصيانة', nodes);

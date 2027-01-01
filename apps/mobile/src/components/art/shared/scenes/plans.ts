@@ -161,8 +161,6 @@ function plan(spec: PlanSpec): ArtDoc {
   /* title strip + sheet furniture */
   nodes.push(titleStrip(x0, y0 + h + 108, spec.code, spec.name));
   nodes.push(north(x0 + w + 70, y0 + 70));
-  nodes.push(label(W_ - 40, H - 22, `X:${W_}PX / Y:${H}PX`, { 'text-anchor': 'end' }));
-  nodes.push(label(40, H - 28, `[${spec.key.toUpperCase()}]`, { fill: C.ink }));
 
   return { w: W_, h: H, title: spec.title, nodes };
 }

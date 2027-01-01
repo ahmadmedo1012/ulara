@@ -13,7 +13,7 @@ import {
 
 /* ── shared composition helpers ─────────────────────────────────── */
 
-function drawRolePlate(w: number, h: number, key: string, title: string, code: string, nodes: ArtNode[]): ArtDoc {
+function drawRolePlate(w: number, h: number, _key: string, title: string, code: string, nodes: ArtNode[]): ArtDoc {
   return {
     w, h, title,
     nodes: [
@@ -21,8 +21,6 @@ function drawRolePlate(w: number, h: number, key: string, title: string, code: s
       line(70, h - 74, 550, h - 74, { stroke: C.ink, 'stroke-width': W.med }),
       label(70, h - 54, `${code} / USECASE`, { fill: C.ink }),
       label(550, h - 54, 'SCALE 1:150', { 'text-anchor': 'end' }),
-      label(20, h - 16, `[${key.toUpperCase()}]`, { fill: C.ink }),
-      label(w - 20, h - 16, `X:${w}PX / Y:${h}PX`, { 'text-anchor': 'end' }),
     ],
   };
 }

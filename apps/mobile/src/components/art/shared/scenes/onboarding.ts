@@ -2,7 +2,7 @@
  * shared/art/scenes/onboarding.ts — r359 mobile onboarding + splash (A2).
  *
  * Portrait plates (390×520) in the same drafting grammar: one big
- * drawn motif per step, bracketed index, mono progress readout, ONE
+ * drawn motif per step, mono progress readout, ONE
  * accent. splash-mark-motion draws the ULARA mark (the official kit
  * geometry, reproduced faithfully and never altered).
  */
@@ -17,10 +17,8 @@ function obShell(w: number, h: number, idx: string, title: string, nodes: ArtNod
     w, h, title,
     nodes: [
       ...nodes,
-      label(22, 42, `[${idx}]`, { 'font-size': 13, fill: C.ink }),
       label(w - 22, 42, `${idx} / 04`, { 'text-anchor': 'end' }),
       dashRule(22, 56, w - 22, 56),
-      label(22, h - 22, `X:${w}PX / Y:${h}PX`, {}),
     ],
   };
 }
