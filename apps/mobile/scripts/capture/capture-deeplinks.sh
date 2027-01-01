@@ -25,7 +25,9 @@ WAIT="${DEEPLINK_WAIT:-4}"
 # institution). A missing psql or empty table skips the detail set
 # honestly — the static sweep always runs.
 DETAILS=""
-if command -v psql >/dev/null 2>&1; then
+# The detail routes are student screens: any other role is redirected to
+# its dashboard by the role guard, so only the STUDENT sweep wires them.
+if [ "$ROLE" = STUDENT ] && command -v psql >/dev/null 2>&1; then
   PGURL="${DATABASE_URL:-postgresql://ulara@localhost:5433/ulara}"
   OFFERING_ID=$(psql "$PGURL" -tAc "SELECT o.id FROM \"CourseOffering\" o JOIN \"Course\" c ON o.\"courseId\"=c.id JOIN \"Institution\" i ON c.\"institutionId\"=i.id WHERE i.slug='ulara-demo' LIMIT 1" 2>/dev/null || true)
   LECTURE_ID=$(psql "$PGURL" -tAc "SELECT l.id FROM \"Lecture\" l JOIN \"CourseOffering\" o ON l.\"offeringId\"=o.id JOIN \"Course\" c ON o.\"courseId\"=c.id JOIN \"Institution\" i ON c.\"institutionId\"=i.id WHERE i.slug='ulara-demo' LIMIT 1" 2>/dev/null || true)
