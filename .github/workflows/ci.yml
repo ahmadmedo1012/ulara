@@ -422,8 +422,9 @@ jobs:
     # R320 CI fix: same ubuntu-latest → 26.04 roll — webkit builds for
     # 26.04 don't exist in @playwright/test 1.60. Pinned to 24.04.
     # R320 CI fix #3: timeout 12→20 (same measured overage as e2e).
+    # 20→35: two runs on 2027-01-01 hit the cap, one still installing webkit.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -431,26 +432,39 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
       - run: npm ci
-      # r441 N8: the webkit bytes ride a version-keyed cache too (its own
-      # key — the shared cache dir holds both browsers' installs); only
-      # the apt deps are re-fetched each run.
-      - name: Cache Playwright webkit
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # r441 N8: the webkit bytes ride their own version-keyed cache; only
+      # the apt deps are re-fetched each run. Restore and save are separate
+      # steps so a download survives a run that is cancelled or fails later.
+      - name: Playwright version
+        id: playwright
+        working-directory: frontend
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Restore Playwright webkit
+        id: webkit-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-webkit-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright webkit
+          key: playwright-webkit-only-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      # r427: --with-deps shells out to `apt-get update`, which 403s on
+      # the packages.microsoft.com mirror some days (2026-12-14 incident
+      # red the whole run before a pixel ever rendered). Install the
+      # shared libs ourselves with a retried, best-effort update (the
+      # runner image's existing lists are enough when the mirror is
+      # down), then fetch the browser — the comparison steps unchanged.
+      - name: Install webkit system libraries
         working-directory: frontend
-        # r427: --with-deps shells out to `apt-get update`, which 403s on
-        # the packages.microsoft.com mirror some days (2026-12-14 incident
-        # red the whole run before a pixel ever rendered). Install the
-        # shared libs ourselves with a retried, best-effort update (the
-        # runner image's existing lists are enough when the mirror is
-        # down), then fetch the browser — the comparison steps unchanged.
         run: |
           for i in 1 2 3; do sudo apt-get update && break || sleep 20; done || true
           npx playwright install-deps webkit
-          npx playwright install webkit
+      - name: Install Playwright webkit
+        working-directory: frontend
+        run: npx playwright install webkit
+      - name: Save Playwright webkit
+        if: steps.webkit-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.webkit-cache.outputs.cache-primary-key }}
       - name: Run the iOS contracts suite (webkit-iphone project)
         working-directory: frontend
         run: npx playwright test --project=webkit-iphone
