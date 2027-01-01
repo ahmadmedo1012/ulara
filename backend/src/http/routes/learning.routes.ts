@@ -2465,8 +2465,11 @@ router.get('/quality/curriculum', requireCapability('QUALITY_VIEW'), async (req,
     // offerings (10/course) so the payload can't explode on large faculties.
     const faculties = await withRetry(() => prisma.faculty.findMany({
       where: qualityInstitution ? { institutionId: qualityInstitution } : {},
+      // Without an order Postgres may return the tree differently between reads.
+      orderBy: [{ name: 'asc' }, { city: 'asc' }, { id: 'asc' }],
       include: {
         departments: {
+          orderBy: [{ name: 'asc' }, { id: 'asc' }],
           include: {
             // Count the full relation without hydrating beyond the bounded slice.
             _count: { select: { courses: true } },

@@ -232,6 +232,19 @@ describe('catalogue and research register', () => {
   });
 });
 
+describe('quality curriculum tree', () => {
+  it('lists faculties and departments by name, whatever order they were added in', async () => {
+    for (const name of ['ت', 'أ', 'ب']) {
+      const faculty = await db().faculty.create({ data: { name, city: 'طرابلس', institutionId: a.institution.id } });
+      for (const department of ['ج', 'ا']) await db().department.create({ data: { name: department, facultyId: faculty.id } });
+    }
+    const res = await api(a.quality.auth, 'GET', '/quality/curriculum');
+    expect(res.status).toBe(200);
+    expect(res.data.map((f: { name: string }) => f.name)).toEqual(['أ', 'ب', 'ت']);
+    for (const f of res.data) expect(f.departments.map((d: { name: string }) => d.name)).toEqual(['ا', 'ج']);
+  });
+});
+
 describe('equipment register', () => {
   it('shows values and notes to register readers only', async () => {
     await db().equipment.create({
