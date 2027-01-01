@@ -8,7 +8,7 @@
 
 import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { humanizeError } from "@/lib/errors";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { StackHeader } from "@/components/shell/AppTopBar";
@@ -30,11 +30,14 @@ import { useSheetMark } from "@/hooks/useSheetMark";
 
 const TRANSCRIPT_LABEL: Record<string, string> = {
   NONE: "بلا نص",
-  PENDING: "جارٍ التوليد",
-  PROCESSING: "جارٍ التوليد",
+  QUEUED: "جارٍ التوليد",
+  RUNNING: "جارٍ التوليد",
   DONE: "مكتمل",
   FAILED: "فشل التوليد",
 };
+
+/** The server job walks QUEUED → RUNNING → DONE|FAILED. */
+const transcriptRunning = (s: string | undefined) => s === "QUEUED" || s === "RUNNING";
 
 function durationLabel(sec: number | null | undefined): string {
   if (sec === null || sec === undefined) return "—";
@@ -309,9 +312,12 @@ function LectureStructure({ lectureId, onInvalidated }: { lectureId: string; onI
   });
   const lecture = detail.data ?? null;
 
+  const statusKey = ["learning", "lecture", lectureId, "transcript-status", scope];
   const transcriptStatus = useQuery({
-    queryKey: ["learning", "lecture", lectureId, "transcript-status", scope],
+    queryKey: statusKey,
     queryFn: () => learningApi.transcriptStatus(lectureId),
+    refetchInterval: (q) =>
+      transcriptRunning(q.state.data?.transcriptStatus ?? lecture?.transcriptStatus) ? 5_000 : false,
   });
 
   const [chapterSheet, setChapterSheet] = useState(false);
@@ -332,6 +338,15 @@ function LectureStructure({ lectureId, onInvalidated }: { lectureId: string; onI
     qc.invalidateQueries({ queryKey: ["learning", "lecture", lectureId] });
     onInvalidated();
   };
+
+  // A finished job leaves the lecture row and the list behind the status reply.
+  const replied = transcriptStatus.data?.transcriptStatus;
+  const rowStatus = lecture?.transcriptStatus;
+  const rowIsStale = detail.isSuccess && (replied === "DONE" || replied === "FAILED") && replied !== rowStatus;
+  useEffect(() => {
+    if (rowIsStale) invalidateLecture();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per new outcome
+  }, [rowIsStale, replied]);
 
   const chapterForm = useSheetMark(chapterSheet, [chTitle, chStart, chEnd]);
   const addChapter = useMutation({
@@ -413,10 +428,16 @@ function LectureStructure({ lectureId, onInvalidated }: { lectureId: string; onI
   const generateTranscript = useMutation({
     mutationFn: () => learningApi.generateTranscript(lectureId),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["learning", "lecture", lectureId] });
+      // The 202 means queued: say so now, which also starts the poll.
+      qc.setQueryData(statusKey, { transcriptStatus: "QUEUED", transcriptError: null });
+      invalidateLecture();
       toast.success("بدأ توليد النص المكتوب — تابع حالته من شريحة النص.", "توليد النص");
     },
-    onError: (e) => toast.error(humanizeError(e), "تعذَّر بدء التوليد"),
+    onError: (e) => {
+      // A refusal can mean a job is already running elsewhere.
+      qc.invalidateQueries({ queryKey: statusKey });
+      toast.error(humanizeError(e), "تعذَّر بدء التوليد");
+    },
   });
 
   if (detail.isLoading) return <SkeletonList rows={2} />;
@@ -426,7 +447,7 @@ function LectureStructure({ lectureId, onInvalidated }: { lectureId: string; onI
 
   const chapters = lecture?.chapters ?? [];
   const checkpoints = lecture?.checkpoints ?? [];
-  const tStatus = lecture?.transcriptStatus ?? transcriptStatus.data?.status ?? "NONE";
+  const tStatus = replied ?? rowStatus ?? "NONE";
 
   return (
     <View style={{ gap: sp[12] }}>
@@ -445,8 +466,14 @@ function LectureStructure({ lectureId, onInvalidated }: { lectureId: string; onI
           kind="ghost"
           small
           loading={generateTranscript.isPending}
+          disabled={transcriptRunning(tStatus)}
           onPress={() => generateTranscript.mutate()}
         />
+        {tStatus === "FAILED" && transcriptStatus.data?.transcriptError ? (
+          <T variant="xs" color="danger">
+            {transcriptStatus.data.transcriptError}
+          </T>
+        ) : null}
         {tStatus === "NONE" ? (
           <T variant="xs" color="muted">
             التوليد التلقائي يحوّل صوت الفيديو إلى نص — يعمل على روابط الفيديو المدعومة فقط.

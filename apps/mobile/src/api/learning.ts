@@ -63,6 +63,6 @@ export const learningApi = {
   updateCheckpoint: (checkpointId: string, payload: Record<string, unknown>) =>
     patch<unknown>(`/checkpoints/${checkpointId}`, payload),
   deleteCheckpoint: (checkpointId: string) => del<void>(`/checkpoints/${checkpointId}`),
-  transcriptStatus: (lectureId: string) => get<{ status: string; error?: string | null }>(`/lectures/${lectureId}/transcript/status`),
+  transcriptStatus: (lectureId: string) => get<{ transcriptStatus: string; transcriptError?: string | null }>(`/lectures/${lectureId}/transcript/status`),
   generateTranscript: (lectureId: string) => post<unknown>(`/lectures/${lectureId}/transcript/generate`),
 };
