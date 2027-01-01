@@ -28,11 +28,13 @@ UPDATE=0
 
 fail() { printf '\033[31m✗ stylelint-gate: %s\033[0m\n' "$1"; exit 1; }
 
-# ── 1. stylelint run (config + version pinned by frontend/package.json) ──
+# ── 1. stylelint run (config in frontend/.stylelintrc.json) ──
+# The exact version is pinned here. It is not the one in frontend/package.json
+# (18.x needs a newer Node than the CI job sets up); counts match on both.
 # stylelint 16 emits its JSON report on STDERR (verified empirically,
 # clean and errored runs alike); a non-zero exit just means problems
 # were found — the report itself is what we parse.
-(cd frontend && npx -s -y stylelint@16 "src/styles/**/*.css" --formatter json) \
+(cd frontend && npx -s -y stylelint@16.26.1 "src/styles/**/*.css" --formatter json) \
   > /tmp/stylelint-gate.stdout 2> /tmp/stylelint-gate.json || true
 if ! node -e '
 let raw = require("fs").readFileSync("/tmp/stylelint-gate.json","utf8");
