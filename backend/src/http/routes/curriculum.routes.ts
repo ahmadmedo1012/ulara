@@ -79,7 +79,7 @@ export {
 } from '../../lib/sanctioned-url.js';
 import { indexLecture, indexQuietly, removeCheckpointKnowledge, removeLectureKnowledge } from '../../modules/ai/knowledge-index.js';
 import { isSanctionedMediaUrl } from '../../lib/sanctioned-url.js';
-import { assertMayNameFile } from '../../lib/file-owner.js';
+import { assertMayNameFile, lectureFileRuns } from '../../lib/file-owner.js';
 export const CURRICULUM_MEDIA_URL_PATTERN = /^https:\/\/|^\/api\/v1\/files\/papers\//;
 
 /** Upper bound for durationSec / triggerSec: one full day. */
@@ -870,14 +870,24 @@ router.get(
 async function runSttJob(lectureId: string, videoUrl: string): Promise<void> {
   const cfg = sttConfigFrom(env);
   if (!cfg) throw new Error('stt: not configured');
-  const { getStorage } = await import('../../lib/storage.js');
+  const { buildStorageKey, getStorage } = await import('../../lib/storage.js');
   const storage = getStorage();
 
-  // the lecture serves under /files/lectures/… — resolve the storage key
-  // from the serving path (the same reversal the range-stream route uses).
-  const key = videoUrl.replace(/^.*\/files\/lectures\//, '').split('?')[0]!;
-  const bytes = await storage.get(key);
-  if (!bytes) throw new Error('تعذّر قراءة ملف المحاضرة من التخزين.');
+  // Only the platform's own upload has bytes to read: its serving path names
+  // the object under the lectures namespace.
+  const served = '/api/v1/files/lectures/';
+  let key = videoUrl.startsWith(served) ? buildStorageKey('lectures', videoUrl.slice(served.length)) : null;
+  if (key !== null) {
+    // videoUrl is typed by the teacher: read the file only for a run that
+    // serving would grant it to (lib/file-owner.ts). Plain names only, since
+    // "./x" reaches the same object under a spelling no other row shares.
+    const name = videoUrl.slice(served.length);
+    const { offeringId } = await prisma.lecture.findUniqueOrThrow({ where: { id: lectureId }, select: { offeringId: true } });
+    const runs = /[/?#%]/.test(name) ? [] : await lectureFileRuns(name, { videoUrl });
+    if (!runs.includes(offeringId)) key = null;
+  }
+  const bytes = key === null ? null : await storage.get(key);
+  if (key === null || !bytes) throw new Error('تعذّر قراءة ملف المحاضرة من التخزين.');
   if (bytes.length > STT_MAX_UPLOAD_BYTES) {
     throw new Error(
       `حجم ملف المحاضرة (${Math.round(bytes.length / (1024 * 1024))} ميغابايت) يتجاوز حد مزوّد التحويل (25 ميغابايت) — ارفع نسخة صوتية مقتضبة ثم أعد المحاولة.`,
