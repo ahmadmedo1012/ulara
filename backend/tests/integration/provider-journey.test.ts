@@ -162,6 +162,36 @@ describe('independent training provider', () => {
     Object.assign(made, { admin, coach, trainee, institutionId: institution.id, run: run.id, courseId: course.id, trainer: trainer.userId, amna: amna.userId, salem: salem.userId, certificate, session: sessions[0].id });
   });
 
+  it('carries materials, an assignment and an exam to the trainee and back', async () => {
+    const { coach, trainee, admin, run } = made;
+    await call('add material', 201, 'POST', `/offerings/${run}/materials`, coach, { name: 'دليل السلامة', type: 'PDF', url: 'https://example.ly/guide.pdf' });
+    expect((await call('trainee materials', 200, 'GET', `/offerings/${run}/materials`, trainee))[0]).toMatchObject({ name: 'دليل السلامة' });
+    expect(JSON.stringify(await call('my materials', 200, 'GET', '/me/materials', trainee))).toContain('دليل السلامة');
+
+    const task = await call('set assignment', 201, 'POST', `/offerings/${run}/assignments`, coach, { title: 'تقرير مخاطر', type: 'HOMEWORK', dueAt: day(3, 12) });
+    const handed = await call('hand in', 201, 'POST', `/offerings/${run}/assignments/${task.id}/submit`, trainee, { textAnswer: 'إجابتي' });
+    await call('grade it', 200, 'POST', `/submissions/${handed.id}/grade`, coach, { grade: 80 });
+    expect(JSON.stringify(await call('trainee results', 200, 'GET', '/me/results', trainee))).toContain('تقرير مخاطر');
+
+    const category = await prisma.questionCategory.create({ data: { slug: 'safety', title: 'السلامة' } });
+    const question = await call('add question', 201, 'POST', '/question-bank', coach, { categoryId: category.id, type: 'MCQ', prompt: 'ما أول خطوة؟', choices: ['الإبلاغ', 'التجاهل'], correctAnswer: 0 });
+    // Approval needs a quality reviewer: the provider's admin does not hold it,
+    // and only the platform owner can add one.
+    const reviewer = await call('add reviewer', 201, 'POST', `/owner/institutions/${made.institutionId}/administrators`, owner, {
+      mode: 'new', email: 'quality@masar.ly', password: PASSWORD, firstName: 'مراجع', lastName: 'الجودة', role: 'QUALITY',
+    });
+    expect(reviewer).toBeDefined();
+    const quality = await signIn('reviewer sign-in', 'quality@masar.ly');
+    await call('admin cannot approve', 403, 'POST', `/question-bank/${question.id}/moderate`, admin, { approve: true });
+    await call('approve question', 200, 'POST', `/question-bank/${question.id}/moderate`, quality, { approve: true });
+    const exam = await call('draft exam', 201, 'POST', '/exams/templates', coach, { offeringId: run, title: 'اختبار السلامة', questionIds: [question.id] });
+    await call('approve exam', 200, 'POST', `/exams/templates/${exam.id}/moderate`, quality, { approve: true });
+    await call('publish exam', 200, 'POST', `/exams/templates/${exam.id}/publish`, coach);
+    const attempt = await call('start exam', 201, 'POST', `/exams/templates/${exam.id}/start`, trainee);
+    await call('submit exam', 200, 'POST', `/exams/attempts/${attempt.attemptId ?? attempt.id}/submit`, trainee, { answers: [] });
+    expect(JSON.stringify(await call('trainee exam record', 200, 'GET', '/exams/me', trainee))).toContain('اختبار السلامة');
+  });
+
   it('shows a stranger no identifiers, and needs a sign-in for everything else', async () => {
     const checked = await call('verify', 200, 'GET', `/certificates/verify/${made.certificate.code}`);
     expect(Object.keys(checked).sort()).toEqual(['courseName', 'holderName', 'institutionName', 'issuedAt', 'licenceVerifiedAtIssue', 'providerSuspended', 'revokedAt', 'runEndsAt', 'runStartsAt', 'status', 'type']);
