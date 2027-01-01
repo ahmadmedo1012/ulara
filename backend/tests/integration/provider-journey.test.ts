@@ -171,7 +171,9 @@ describe('independent training provider', () => {
     const task = await call('set assignment', 201, 'POST', `/offerings/${run}/assignments`, coach, { title: 'تقرير مخاطر', type: 'HOMEWORK', dueAt: day(3, 12) });
     const handed = await call('hand in', 201, 'POST', `/offerings/${run}/assignments/${task.id}/submit`, trainee, { textAnswer: 'إجابتي' });
     await call('grade it', 200, 'POST', `/submissions/${handed.id}/grade`, coach, { grade: 80 });
-    expect(JSON.stringify(await call('trainee results', 200, 'GET', '/me/results', trainee))).toContain('تقرير مخاطر');
+    // The grade itself: an ungraded hand-in also carries the title, under pending.
+    const results = await call('trainee results', 200, 'GET', '/me/results', trainee);
+    expect(results.recentAssignments).toContainEqual(expect.objectContaining({ title: 'تقرير مخاطر', grade: 80 }));
 
     const category = await prisma.questionCategory.create({ data: { slug: 'safety', title: 'السلامة' } });
     const question = await call('add question', 201, 'POST', '/question-bank', coach, { categoryId: category.id, type: 'MCQ', prompt: 'ما أول خطوة؟', choices: ['الإبلاغ', 'التجاهل'], correctAnswer: 0 });
