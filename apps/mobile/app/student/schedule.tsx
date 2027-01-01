@@ -219,8 +219,12 @@ export default function ScheduleScreen() {
         kicker={countAr(totalSlots, ["حصة أسبوعياً واحدة", "حصتان أسبوعياً", "حصص أسبوعياً", "حصة أسبوعياً"])}
       />
       {/* The week strip — day chips, today outlined in the one accent. */}
+      {/* flexGrow 0: a ScrollView grows by default, which stretched the chips
+          into tall bars beside the list on tall and tablet screens. */}
       <ScrollView
         horizontal
+        testID="schedule-week-strip"
+        style={{ flexGrow: 0 }}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: sp[16], paddingVertical: sp[10], gap: sp[8] }}
       >

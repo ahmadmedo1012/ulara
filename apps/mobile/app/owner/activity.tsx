@@ -13,6 +13,7 @@ import { dateTime, fromNow } from "@/lib/format";
 import {
   auditActionLabel,
   groupByDay,
+  labelOfKey,
   pageOf,
   resourceLabel,
   textOf,
@@ -21,9 +22,16 @@ import {
 
 const PAGE_LIMIT = 30;
 
+/** A stored timestamp reads as a local date and time, not as raw ISO text. */
+function summaryValue(v: unknown): string {
+  if (typeof v === "object") return "…";
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)) return dateTime(v);
+  return textOf(v);
+}
+
 /** Honest metadata summary: label the first entries, skip nulls — never a
  *  fabricated value; deeper structure collapses to its JSON text. */
-function metadataSummary(metadata: unknown): string | null {
+export function metadataSummary(metadata: unknown): string | null {
   if (metadata === null || metadata === undefined) return null;
   if (typeof metadata === "object" && !Array.isArray(metadata)) {
     const entries = Object.entries(metadata as Record<string, unknown>).filter(
@@ -32,7 +40,7 @@ function metadataSummary(metadata: unknown): string | null {
     if (entries.length === 0) return null;
     return entries
       .slice(0, 3)
-      .map(([k, v]) => `${k}: ${typeof v === "object" ? "…" : textOf(v)}`)
+      .map(([k, v]) => `${labelOfKey(k)}: ${summaryValue(v)}`)
       .join(" · ");
   }
   return textOf(metadata);

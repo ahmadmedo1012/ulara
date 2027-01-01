@@ -38,7 +38,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  AccessibilityInfo, PanResponder, Pressable, ScrollView, StyleSheet, View } from "react-native";
+  AccessibilityInfo, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Animated, {
@@ -274,6 +274,7 @@ function LectureBody({ lecture, scope, citedSec }: { lecture: Lecture; scope: st
   const player = useVideoPlayer(null, (pl) => {
     pl.timeUpdateEventInterval = 0.25;
   });
+  const win = useWindowDimensions();
   const videoRef = useRef<VideoView | null>(null);
 
   /* The error is keyed to the url it belongs to (derive — not state),
@@ -921,7 +922,7 @@ function LectureBody({ lecture, scope, citedSec }: { lecture: Lecture; scope: st
         <VideoView
           ref={videoRef}
           player={player}
-          style={{ width: "100%", aspectRatio: 16 / 9 }}
+          style={{ width: "100%", height: lectureVideoHeight(win.width, win.height) }}
           contentFit="contain"
           nativeControls={false}
           fullscreenOptions={{ enable: true }}
@@ -1165,6 +1166,12 @@ const DOUBLE_TAP_MS = 320;
  * theme (ink = light .text, glyph = dark .text) — the
  * play/pause accent stays the theme accent (the ONE orange).
  */
+/** 16:9 at full width, but never more than half the window: in landscape the
+ *  uncapped player pushed its own play/controls row off-screen. */
+export function lectureVideoHeight(width: number, height: number): number {
+  return Math.round(Math.min((width * 9) / 16, height / 2));
+}
+
 export function VideoStage({
   player,
   durationSec,

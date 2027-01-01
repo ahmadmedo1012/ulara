@@ -33,13 +33,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getPaged } from "@/api/client";
 import { useSession } from "@/auth/session";
 import { studentApi } from "@/api/student";
-import { usePalette, useStatusTones } from "@/design/theme";
+import { usePalette, useStatusTones, useTheme } from "@/design/theme";
+import { EmptyNotifications } from "@/components/art";
 import { sp, toneForNotificationType, touchFloor } from "@/design/tokens";
 import { Badge } from "@/components/ui/surfaces";
 import { Button } from "@/components/ui/pressables";
 import { T, MonoLabel } from "@/components/ui/text";
 import { DataList, makeRow, usePagedList } from "@/components/ui/data";
-import { EmptyState, OfflineState } from "@/components/ui/states";
+import { ArtSeat, EmptyState, OfflineState } from "@/components/ui/states";
 import { haptics } from "@/haptics";
 import { humanizeError } from "@/lib/errors";
 import { fromNow, latn } from "@/lib/format";
@@ -101,6 +102,7 @@ function ScopedNotificationsScreen({
   userId,
 }: NotificationsProps & { userId: string | null }) {
   const p = usePalette();
+  const { name: theme } = useTheme();
   const insets = useSafeAreaInsets();
   const list = usePagedList<AppNotification>({
     queryKey: ["notifications", "feed", "cursor", FEED_LIMIT, userId],
@@ -246,7 +248,7 @@ function ScopedNotificationsScreen({
             <PushActivationCard />
             {unresolvedOffline ? <OfflineState /> : (
               <EmptyState
-                room="building"
+                art={<ArtSeat><EmptyNotifications theme={theme} /></ArtSeat>}
                 title="لا توجد تنبيهات"
                 message="ستظهر هنا إعلانات المقرّرات والدرجات والرسائل لحظة صدورها."
               />

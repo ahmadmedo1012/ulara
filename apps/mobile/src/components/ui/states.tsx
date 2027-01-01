@@ -162,6 +162,12 @@ const ROOMS: Record<EmptyRoom, RoomSheet> = {
   },
 };
 
+/** The plate's size. The generated art fills its parent and ignores a width
+ *  prop, so on a tablet an unseated plate pushed the message off-screen. */
+export function ArtSeat({ children }: { children: ReactNode }) {
+  return <View style={{ width: 216, maxWidth: "100%" }}>{children}</View>;
+}
+
 /** EmptyState — honest emptiness with an optional action.
  *
  * R334 B8: `room` stages the state as one of the four blueprint rooms
@@ -211,7 +217,7 @@ export function EmptyState({
    * of the room's «ستظهر هنا…» filler without dropping the room art. */
   const resolvedMessage = message !== undefined ? message : sheet?.message;
   const resolvedArt =
-    art ?? (sheet ? <sheet.Art width={216} title={sheet.a11y} theme={name} /> : null);
+    art ?? (sheet ? <ArtSeat><sheet.Art title={sheet.a11y} theme={name} /></ArtSeat> : null);
   return (
     <View
       style={[

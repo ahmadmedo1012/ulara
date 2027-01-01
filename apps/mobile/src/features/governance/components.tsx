@@ -198,6 +198,10 @@ const KNOWN_LABELS: Record<string, string> = {
   totalEnrollments: "التسجيلات",
   enrollments: "التسجيلات",
   totalUsers: "إجمالي المستخدمين",
+  totalPapers: "إجمالي البحوث",
+  publishedPapers: "البحوث المنشورة",
+  activeStudents: "الطلاب النشطون",
+  completedAt: "وقت الإكمال",
   users: "المستخدمون",
   activeUsers: "حسابات نشطة",
   admins: "إدارة المؤسسة",
@@ -273,7 +277,7 @@ const KNOWN_LABELS: Record<string, string> = {
   totalPages: "إجمالي الصفحات",
 };
 
-function labelOfKey(key: string): string {
+export function labelOfKey(key: string): string {
   const direct = KNOWN_LABELS[key];
   if (direct) return direct;
   const spaced = key

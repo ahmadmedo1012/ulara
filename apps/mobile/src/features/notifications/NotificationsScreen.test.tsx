@@ -25,3 +25,22 @@ it("offers mark-all-read on the embedded Quality inbox and uses the real cursor 
     qc.clear();
   }
 });
+
+it("rests on the notifications plate, not the research one", async () => {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const feed = jest.spyOn(studentApi, "notificationsCursor").mockResolvedValue({
+    data: [],
+    meta: { page: 1, limit: 30, total: 0, totalPages: 0, nextCursor: null, unread: 0 },
+  });
+  useSession.setState({ user: { id: "quality", role: "QUALITY" } as never });
+  try {
+    const r = await render(<QueryClientProvider client={qc}><NotificationsScreen embedded /></QueryClientProvider>);
+    await r.findByText("لا توجد تنبيهات");
+    expect(r.getByLabelText("لا إشعارات")).toBeTruthy();
+    expect(r.queryByLabelText("لوحة حبرية لمحتوى غير مضاف")).toBeNull();
+  } finally {
+    await act(async () => useSession.setState({ user: null }));
+    feed.mockRestore();
+    qc.clear();
+  }
+});

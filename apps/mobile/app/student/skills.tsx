@@ -46,7 +46,7 @@ export default function SkillsScreen() {
       ) : (
         <View style={{ gap: sp[8] }}>
           {rows.map((s) => (
-            <SkillCard key={s.id} name={s.name} level={s.level} progressPct={s.progressPct} />
+            <SkillCard key={s.skillId} name={s.skill.name} level={s.level} progressPct={s.progressPct} />
           ))}
           <T variant="xs" color="faint">
             {countAr(rows.length, ["مهارة واحدة مُسجَّلة", "مهارتان مُسجَّلتان", "مهارات مُسجَّلة", "مهارةً مُسجَّلة"])}

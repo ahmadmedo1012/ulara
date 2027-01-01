@@ -121,6 +121,7 @@ export interface MeProfile {
   [k: string]: unknown;
 }
 
-export interface SkillRow { id: string; name: string; level: number; progressPct?: number | null }
+/** GET /me/skills: a UserSkill row (keyed by skillId) with its Skill nested. */
+export interface SkillRow { skillId: string; level: number; progressPct?: number | null; skill: { name: string } }
 export interface LabSession { id: string; labId?: string; labName?: string; experimentName: string; progressPct?: number | null; score?: number | null; completedAt?: string | null; createdAt?: string }
 export type { AuthUser };
