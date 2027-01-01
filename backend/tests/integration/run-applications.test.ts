@@ -256,4 +256,23 @@ describe('course run applications', () => {
     expect((await send('POST', `/applications/${id}/withdraw`, a.auth)).status).toBe(409);
     expect(await seats(run)).toBe(1);
   });
+
+  it('keeps the seat once the learner has handed work in or been graded, even with no start date', async () => {
+    const a = w.learners[0]!;
+    const run = await newRun();
+    const id = (await apply(a, run)).body.data.id;
+    await send('POST', `/applications/${id}/approve`, w.admin);
+    const withdraw = async () => (await send('POST', `/applications/${id}/withdraw`, a.auth)).status;
+
+    const assignment = await prisma.assignment.create({
+      data: { offeringId: run, title: 'واجب', type: 'HOMEWORK', dueAt: new Date() },
+    });
+    await prisma.submission.create({ data: { assignmentId: assignment.id, studentId: a.id, textAnswer: 'إجابة' } });
+    expect(await withdraw()).toBe(409);
+
+    await prisma.submission.deleteMany({ where: { assignmentId: assignment.id } });
+    await prisma.grade.create({ data: { offeringId: run, studentId: a.id, kind: 'MIDTERM', score: 80 } });
+    expect(await withdraw()).toBe(409);
+    expect(await seats(run)).toBe(1);
+  });
 });
