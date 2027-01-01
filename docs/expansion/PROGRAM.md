@@ -151,8 +151,8 @@ unlisted (`/api/v1/applications`); only approval creates the enrolment. A seat g
 closes the open application. On the web the admin opens a run to applications in the run editor and
 decides in its queue; a learner reaches the open runs from the course catalogue. Setting a run to
 `PUBLIC` today shows it to the institution's own learners only: a public catalogue must ask for that
-separately, never inherit it. The mobile app lists open runs. There is no public catalogue, no way for someone
-outside the institution to apply, and a learner cannot give up an approved seat.
+separately, never inherit it. Mobile has an open-runs screen. There is no public catalogue and no
+way for someone outside the institution to apply. Giving up an approved seat came later.
 
 Remaining acceptance criteria (H review, 2026-12-28; some parts exist elsewhere in the product but
 are untested for a provider):
@@ -163,7 +163,9 @@ are untested for a provider):
 - [ ] Public catalogue, self-registration, prerequisites, confirmation.
 - [ ] Waitlist, cancellation, transfer.
 - [ ] Materials and assessment.
-- [ ] Learner history and provider reports.
+- [ ] Learner history and provider reports. Built so far: `GET /offerings/runs/report` (every run
+      with enrolment and attendance) with a mobile screen, no web screen; the web open-runs page
+      lists a learner's requests and certificates.
 - [ ] Expired certificate.
 - [ ] Failure cases from section 15, checked against the brief's own list.
 - [ ] Browser and mobile checks, and screenshots of the 15 views.
@@ -204,11 +206,16 @@ Restore points taken:
   Both rows and the applied record were confirmed in production on 2027-01-01 (read-only counts).
 - Migration `0018_p20_run_applications`: PITR restore point recorded 2026-12-30 19:09:22 UTC, before the planned main push, on production build `63395673af37`. Window: Free-plan 6h per docs; project plan/history not verified live. No manual snapshot was taken because its cost is unverified. A restore needs the owner's approval.
 
+Knowledge index backfill (owner approved, 2027-01-01): rows added only, no schema change, run with
+the code of build `5f48a51cab97`. Restore point 2027-01-01 10:21:38 UTC, LSN `0/45021EB8`.
+`AiKnowledgeChunk` went from 0 to 25, all checkpoint questions in `inst-ulara-showcase`; the other
+four institutions stayed at 0. No production course had a description or a lecture transcript.
+
 ### Migration runbook
 
 Neon facts from its [plans](https://neon.com/docs/introduction/plans) and
 [backup and restore](https://neon.com/docs/guides/backup-restore) pages, read 2026-12-28. The
-project's actual plan and history window are **not yet verified**.
+project's history window was read from Neon on 2027-01-01: 21600 seconds (6 hours).
 
 1. Before migration A, read the project's plan and history window (read-only).
 2. Prove the migration on a disposable database, then H review.
