@@ -18,13 +18,13 @@
  * a multipart that will be rejected. */
 export const STT_MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
-export interface SttConfig {
+interface SttConfig {
   baseUrl: string;
   apiKey: string;
   model: string;
 }
 
-export interface SttEnvShape {
+interface SttEnvShape {
   STT_API_URL?: string;
   STT_API_KEY?: string;
   STT_MODEL?: string;

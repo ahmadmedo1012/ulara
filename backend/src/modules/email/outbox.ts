@@ -79,13 +79,13 @@ export async function sendMailForUser(
 
 // ── Email verification tokens ───────────────────────────────────────
 
-export const VERIFICATION_TOKEN_HOURS = 48;
+const VERIFICATION_TOKEN_HOURS = 48;
 
 export function hashVerificationToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
-export function mintVerificationToken(): string {
+function mintVerificationToken(): string {
   return randomBytes(32).toString('base64url');
 }
 
@@ -165,9 +165,9 @@ export async function consumeVerificationToken(
 
 // ── The weekly digest ───────────────────────────────────────────────
 
-export const DIGEST_MAX_ITEMS = 20;
+const DIGEST_MAX_ITEMS = 20;
 
-export interface DigestClient {
+interface DigestClient {
   userNotificationPreference: {
     findMany(args: { where: { emailDigest: boolean }; select: { userId: true } }): Promise<Array<{ userId: string }>>;
   };

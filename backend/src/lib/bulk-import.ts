@@ -34,7 +34,7 @@ export const BULK_IMPORT_HEADERS = [
   'السنة',
 ] as const;
 
-export interface BulkStudentRow {
+interface BulkStudentRow {
   line: number; // 1-based data line (header excluded)
   firstName: string;
   lastName: string;
@@ -45,12 +45,12 @@ export interface BulkStudentRow {
   year: number;
 }
 
-export interface BulkRowError {
+interface BulkRowError {
   line: number;
   message: string;
 }
 
-export interface ParsedBulkCsv {
+interface ParsedBulkCsv {
   rows: BulkStudentRow[];
   errors: BulkRowError[];
 }
@@ -224,9 +224,6 @@ export function generateTempPassword(rng?: () => number): string {
   }
   return out;
 }
-
-/** The printable header of the temp-password sheet (registrar hands these out). */
-export const TEMP_PASSWORD_SHEET_HEADERS = ['الاسم', 'البريد الإلكتروني', 'الرقم الجامعي', 'كلمة المرور المؤقتة'] as const;
 
 /**
  * A result row the preview/commit endpoints return — one entry per CSV

@@ -18,7 +18,7 @@
 import { prisma } from '../../db.js';
 import { AppError } from '../../lib/errors.js';
 
-export interface CompleteOnboardingResult {
+interface CompleteOnboardingResult {
   onboardingCompletedAt: Date;
 }
 

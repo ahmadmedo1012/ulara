@@ -7,7 +7,7 @@ import { effectiveRole } from '../../lib/effective-role.js';
 type Caller = { id: string; role: Role; institutionId: string | null };
 
 /** OWNER is never read from a membership, and STUDENT cannot go lower. */
-export const mayBeLowered = (user: Caller): boolean => user.role !== Role.OWNER && user.role !== Role.STUDENT;
+const mayBeLowered = (user: Caller): boolean => user.role !== Role.OWNER && user.role !== Role.STUDENT;
 
 /**
  * A token keeps the role it was issued with until it expires. Work out the

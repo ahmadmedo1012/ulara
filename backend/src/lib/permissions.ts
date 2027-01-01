@@ -228,7 +228,7 @@ export function mergeCapabilities(
 }
 
 /** The raw shape of a UserPermission row the merge needs. */
-export interface UserPermissionRow {
+interface UserPermissionRow {
   capability: Capability;
   grant: boolean;
 }
@@ -255,7 +255,7 @@ async function getUserOverrides(
  * departments). Bounded walk; the DB trigger guarantees no cycles,
  * same-institution parents, and depth ≤ 64.
  */
-export async function orgUnitAncestorChain(
+async function orgUnitAncestorChain(
   orgUnitId: string,
   maxDepth = 65,
 ): Promise<string[]> {

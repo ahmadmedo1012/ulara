@@ -17,12 +17,12 @@
  */
 
 /** The user fields a refresh decision depends on. */
-export interface SessionState {
+interface SessionState {
   isActive: boolean;
   tokenVersion: number;
 }
 
-export type RefreshDecision =
+type RefreshDecision =
   | { outcome: 'issue' }
   | { outcome: 'reauth'; reason: 'no-user' | 'inactive' | 'revoked' };
 
@@ -43,7 +43,7 @@ export const decideRefresh = (
   return { outcome: 'issue' };
 };
 
-export type RevocationOutcome =
+type RevocationOutcome =
   /** Our conditional bump landed — we are the writer that revoked. */
   | 'revoked'
   /** count === 0 — a concurrent writer already moved tokenVersion. */

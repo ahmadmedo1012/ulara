@@ -55,7 +55,7 @@ interface PushMessage {
   badge: number;
 }
 
-export interface FanOutOptions {
+interface FanOutOptions {
   /** userId → notification row id (links receipts to the inbox row). */
   notificationIdByUser?: Record<string, string>;
 }
@@ -147,7 +147,7 @@ export async function fanOutPush(
 }
 
 /** How long an unread receipt may stay PENDING before we stop retrying. */
-export const RECEIPT_MAX_AGE_HOURS = 24;
+const RECEIPT_MAX_AGE_HOURS = 24;
 
 /**
  * r359 A4 — settle PENDING receipts against Expo's receipt API.
@@ -246,7 +246,7 @@ export async function checkPendingReceipts(
 }
 
 /** Devices nobody has re-seen for this long are pruned (dead weight). */
-export const DEVICE_STALE_DAYS = 180;
+const DEVICE_STALE_DAYS = 180;
 
 /**
  * r359 A4 — the stale-device sweeper: PushDevice rows whose lastSeenAt

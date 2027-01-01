@@ -82,7 +82,7 @@ export function isProductionRuntime(): boolean {
   return process.env.NODE_ENV === 'production';
 }
 
-export interface TestAccountsRuntimePolicy {
+interface TestAccountsRuntimePolicy {
   /** True when the runtime is production-shaped (see isProductionRuntime). */
   production: boolean;
   /**

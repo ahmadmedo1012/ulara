@@ -46,7 +46,7 @@ import { AppError } from '../../lib/errors.js';
 export const MILESTONE_ID_PATTERN =
   /^(first-assignment-complete|first-course-complete|exam-window-opens:[a-zA-Z0-9_-]+)$/;
 
-export interface FireMilestoneResult {
+interface FireMilestoneResult {
   fired: boolean;
   firedMilestones: string[];
 }

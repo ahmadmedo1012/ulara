@@ -112,7 +112,7 @@ export async function consumeDailyAskQuota(
 }
 
 /** The structural Prisma subset for the monthly budget counter. */
-export interface AiBudgetStore {
+interface AiBudgetStore {
   aiBudget: {
     upsert(args: {
       where: { monthKey: string };

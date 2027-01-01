@@ -12,7 +12,6 @@
  * notice nothing until they choose.
  */
 import type { NotificationType } from '@prisma/client';
-import { prisma } from '../../db.js';
 
 export interface NotificationPreferences {
   pushUrgent: boolean;
@@ -95,9 +94,4 @@ export async function resolvePreferences(
     emailDigest: row.emailDigest,
   });
   return map;
-}
-
-/** The live-DB convenience wrapper used by routes + the digest job. */
-export function resolveUserPreferences(userIds: string[]): Promise<Map<string, NotificationPreferences>> {
-  return resolvePreferences({ userNotificationPreference: prisma.userNotificationPreference }, userIds);
 }

@@ -297,4 +297,3 @@ router.post(
 );
 
 export default router;
-export { requirePerson };

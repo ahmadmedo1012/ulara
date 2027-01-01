@@ -138,7 +138,6 @@ export {
   meanPct,
   watchPctOf,
 } from '../../lib/risk.js';
-export type { RiskLevel, StudentRiskInput, StudentRiskAssessment } from '../../lib/risk.js';
 
 /**
  * GET /teacher/offerings/:id/students
@@ -966,7 +965,7 @@ export const assignPositionSchema = z.discriminatedUnion('position', [
   z.object({ position: z.null() }),
 ]);
 
-export type PositionAssignment = z.infer<typeof assignPositionSchema>;
+type PositionAssignment = z.infer<typeof assignPositionSchema>;
 
 /**
  * The governance row that anchors a leadership seat (audit 15-b

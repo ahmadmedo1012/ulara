@@ -167,7 +167,7 @@ export async function assertAccountNotShared(userId: string, callerInstitution: 
  * profile-based: students via `studentProfile.facultyId`, teachers via
  * `teacherProfile.department.facultyId`.
  */
-export interface GovernanceScopeTarget {
+interface GovernanceScopeTarget {
   role: Role;
   studentFacultyId: string | null;
   teacherFacultyId: string | null;
@@ -269,7 +269,7 @@ export async function getGovernanceScope(actorId: string): Promise<string | null
 }
 
 /** Target row + scope tuple for the write guards. */
-export interface GovernanceTarget extends GovernanceScopeTarget {
+interface GovernanceTarget extends GovernanceScopeTarget {
   id: string;
   isActive: boolean;
 }
@@ -337,7 +337,7 @@ export async function loadGovernanceTarget(
  */
 export const TEACHER_DEFAULT_SPECIALTY = 'غير محدد';
 
-export type TeacherProvisionPlan =
+type TeacherProvisionPlan =
   | { kind: 'none' }
   | { kind: 'create'; departmentId: string }
   | { kind: 'missing-department' };

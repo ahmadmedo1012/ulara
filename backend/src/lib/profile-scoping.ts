@@ -20,9 +20,9 @@ import { AppError } from './errors.js';
  *     token's `inst` claim against the DB; `requireInstitution` checks
  *     it for whole routes). There is NO oldest-profile fallback.
  *  2. Platform views whose caller genuinely has no context (OWNER
- *     console) must say WHICH institution they are looking at:
- *     `resolvePlatformStudentProfile` / `resolvePlatformTeacherProfile`
- *     take an explicit institution id — never a guess.
+ *     console) must say WHICH institution they are looking at and pass
+ *     that explicit institution id to `resolveStudentProfile` /
+ *     `resolveTeacherProfile` — never a guess.
  *  3. `resolveCallerInstitutionScope` stays the claim re-verifier
  *     (throws 403 INSTITUTION_CONTEXT_INVALID on forged/stale claims).
  *  4. `assertOfferingInCallerInstitution` guards the
@@ -42,7 +42,7 @@ type ProfileClient = Pick<typeof prisma, 'studentProfile' | 'teacherProfile'>;
  * sites passing `req.user!.institutionId` (string | null) keep
  * compiling — the runtime contract is a verified non-empty string.
  */
-export type InstitutionContext = string | null | undefined;
+type InstitutionContext = string | null | undefined;
 
 /** The shared fail-closed error for a missing institution context. */
 export function institutionContextRequiredError(): AppError {
@@ -96,33 +96,6 @@ export function resolveTeacherProfile(
     where: { userId, membership: { institutionId: inst, isActive: true } },
     orderBy: { createdAt: 'asc' },
   });
-}
-
-/**
- * Platform view of a user's StudentProfile — for callers with NO
- * membership context (the OWNER console). The institution is EXPLICIT
- * (validated by the caller — typically via an ?institution= slug the
- * route resolved to an existing institution); it is never guessed from
- * the user's profile history.
- */
-export function resolvePlatformStudentProfile(
-  userId: string,
-  institutionId: string,
-  client: ProfileClient = prisma,
-): Promise<StudentProfile | null> {
-  return resolveStudentProfile(userId, institutionId, client);
-}
-
-/**
- * Platform view of a user's TeacherProfile — the explicit-institution
- * twin of `resolvePlatformStudentProfile` (OWNER console surfaces).
- */
-export function resolvePlatformTeacherProfile(
-  userId: string,
-  institutionId: string,
-  client: ProfileClient = prisma,
-): Promise<TeacherProfile | null> {
-  return resolveTeacherProfile(userId, institutionId, client);
 }
 
 /**

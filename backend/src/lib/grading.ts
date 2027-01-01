@@ -33,7 +33,7 @@
  */
 
 /** How much normalization is applied before the equality check. */
-export type AnswerMatchNormalization =
+type AnswerMatchNormalization =
   /**
    * Trim + case-fold only: internal punctuation and spacing stay
    * significant ('HTML5' ≠ 'HTML 5', 'a b' ≠ 'a  b'). The exam
@@ -51,7 +51,7 @@ export type AnswerMatchNormalization =
    */
   | 'separator-tolerant';
 
-export interface AnswerMatchOptions {
+interface AnswerMatchOptions {
   /** Normalization applied to both sides before the equality check.
    *  @default 'strict' */
   normalization?: AnswerMatchNormalization;

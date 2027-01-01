@@ -8,7 +8,7 @@
  * break. Pure so every guard is unit-tested without a DB.
  */
 
-export interface ConsoleEntry {
+interface ConsoleEntry {
   /** ms epoch — stamped by the tape, trusted from the client anyway. */
   t: number;
   text: string;
@@ -39,7 +39,7 @@ export function pushConsoleEntry(ring: ConsoleEntry[], raw: unknown, now: number
 /** The screenshot guard: a real image data URL, JPEG/PNG only, ≤ 600 KB
  *  of base64 (the client downscales before sending — this is the
  *  server's honest ceiling, not an invitation). */
-export const SCREENSHOT_MAX_CHARS = 600_000;
+const SCREENSHOT_MAX_CHARS = 600_000;
 
 export function screenshotOk(v: unknown): boolean {
   if (typeof v !== 'string' || v.length === 0) return false;

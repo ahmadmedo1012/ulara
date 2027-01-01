@@ -46,7 +46,7 @@ export function levelFor(points: number): { level: number; tier: 'BRONZE' | 'SIL
 }
 
 /** Minimal user shape leaderboard rows are built from (matches the route's prisma select). */
-export interface LeaderboardUserRow {
+interface LeaderboardUserRow {
   id: string;
   firstName: string;
   lastName: string;
@@ -54,7 +54,7 @@ export interface LeaderboardUserRow {
   avatarInitials: string | null;
 }
 
-export interface LeaderboardRow {
+interface LeaderboardRow {
   rank: number;
   userId: string;
   name: string;
@@ -112,7 +112,7 @@ export function completesTrack(
 }
 
 /** Milestone-badge facts gathered inside the completion transaction. */
-export interface MilestoneBadgeFacts {
+interface MilestoneBadgeFacts {
   /** Lesson completions across ALL of the user's enrollments. */
   totalLessonCompletions: number;
   /** Enrollments with completedAt set (i.e. completed tracks). */
@@ -122,7 +122,7 @@ export interface MilestoneBadgeFacts {
 }
 
 /** Which milestone badges the given facts unlock. */
-export interface MilestoneBadges {
+interface MilestoneBadges {
   /** First ever lesson completion. */
   firstStep: boolean;
   /** Pioneer — 5+ completed tracks. */

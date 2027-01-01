@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { env } from '../env.js';
 import { Role } from '@prisma/client';
 
-export interface AccessTokenPayload {
+interface AccessTokenPayload {
   sub: string;
   role: Role;
   /**
@@ -18,7 +18,7 @@ export interface AccessTokenPayload {
   inst: string | null;
   type: 'access';
 }
-export interface RefreshTokenPayload {
+interface RefreshTokenPayload {
   sub: string;
   ver: number;
   type: 'refresh';

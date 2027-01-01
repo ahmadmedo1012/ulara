@@ -4,7 +4,7 @@
  * services with a dedicated 409 error code; these tables are the
  * single source (unit-pinned).
  */
-export type TransitionTable<S extends string> = Partial<Record<S, readonly S[]>>;
+type TransitionTable<S extends string> = Partial<Record<S, readonly S[]>>;
 
 export const ACCREDITATION_TRANSITIONS: TransitionTable<AccreditationState> = ({
   PENDING: ['IN_REVIEW', 'WITHDRAWN'],
@@ -17,7 +17,7 @@ export const ACCREDITATION_TRANSITIONS: TransitionTable<AccreditationState> = ({
   EXPIRED: ['IN_REVIEW'],
   WITHDRAWN: [],
 });
-export type AccreditationState =
+type AccreditationState =
   | 'PENDING' | 'IN_REVIEW' | 'GRANTED' | 'CONDITIONAL' | 'REJECTED'
   | 'RENEWED' | 'SUSPENDED' | 'REVOKED' | 'EXPIRED' | 'WITHDRAWN';
 
@@ -29,7 +29,7 @@ export const LICENSE_TRANSITIONS: TransitionTable<LicenseState> = ({
   REVOKED: [],
   EXPIRED: ['ACTIVE'], // re-activation after renewal paperwork
 });
-export type LicenseState = 'PENDING' | 'ACTIVE' | 'RENEWED' | 'SUSPENDED' | 'REVOKED' | 'EXPIRED';
+type LicenseState = 'PENDING' | 'ACTIVE' | 'RENEWED' | 'SUSPENDED' | 'REVOKED' | 'EXPIRED';
 
 export const INSPECTION_TRANSITIONS: TransitionTable<InspectionState> = ({
   SCHEDULED: ['IN_PROGRESS', 'CANCELLED'],
@@ -37,7 +37,7 @@ export const INSPECTION_TRANSITIONS: TransitionTable<InspectionState> = ({
   COMPLETED: [],
   CANCELLED: ['SCHEDULED'],
 });
-export type InspectionState = 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+type InspectionState = 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 
 export const FINDING_TRANSITIONS: TransitionTable<FindingState> = ({
   OPEN: ['ACKNOWLEDGED', 'DISPUTED', 'CLOSED'],
@@ -47,7 +47,7 @@ export const FINDING_TRANSITIONS: TransitionTable<FindingState> = ({
   DISPUTED: ['ACKNOWLEDGED', 'CLOSED'],
   CLOSED: [],
 });
-export type FindingState = 'OPEN' | 'ACKNOWLEDGED' | 'IN_REMEDIATION' | 'RESOLVED' | 'DISPUTED' | 'CLOSED';
+type FindingState = 'OPEN' | 'ACKNOWLEDGED' | 'IN_REMEDIATION' | 'RESOLVED' | 'DISPUTED' | 'CLOSED';
 
 export const CORRECTIVE_ACTION_TRANSITIONS: TransitionTable<CorrectiveState> = ({
   PLANNED: ['IN_PROGRESS', 'CANCELLED'],
@@ -56,7 +56,7 @@ export const CORRECTIVE_ACTION_TRANSITIONS: TransitionTable<CorrectiveState> = (
   VERIFIED: [],
   CANCELLED: ['PLANNED'],
 });
-export type CorrectiveState = 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'VERIFIED' | 'CANCELLED';
+type CorrectiveState = 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'VERIFIED' | 'CANCELLED';
 
 export const SELF_ASSESSMENT_TRANSITIONS: TransitionTable<SelfAssessmentState> = ({
   DRAFT: ['SUBMITTED', 'ARCHIVED'],
@@ -65,7 +65,7 @@ export const SELF_ASSESSMENT_TRANSITIONS: TransitionTable<SelfAssessmentState> =
   APPROVED: ['ARCHIVED'],
   ARCHIVED: [],
 });
-export type SelfAssessmentState = 'DRAFT' | 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'ARCHIVED';
+type SelfAssessmentState = 'DRAFT' | 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'ARCHIVED';
 
 export const RESOLUTION_TRANSITIONS: TransitionTable<ResolutionState> = ({
   DRAFT: ['APPROVED', 'REJECTED'],
@@ -74,14 +74,14 @@ export const RESOLUTION_TRANSITIONS: TransitionTable<ResolutionState> = ({
   IMPLEMENTED: ['ARCHIVED'],
   ARCHIVED: [],
 });
-export type ResolutionState = 'DRAFT' | 'APPROVED' | 'REJECTED' | 'IMPLEMENTED' | 'ARCHIVED';
+type ResolutionState = 'DRAFT' | 'APPROVED' | 'REJECTED' | 'IMPLEMENTED' | 'ARCHIVED';
 
 export const MINUTES_TRANSITIONS: TransitionTable<MinutesState> = ({
   DRAFT: ['APPROVED'],
   APPROVED: ['SIGNED'],
   SIGNED: [],
 });
-export type MinutesState = 'DRAFT' | 'APPROVED' | 'SIGNED';
+type MinutesState = 'DRAFT' | 'APPROVED' | 'SIGNED';
 
 export const PROGRAM_TRANSITIONS: TransitionTable<ProgramState> = ({
   DRAFT: ['APPROVED', 'CLOSED'],
@@ -90,7 +90,7 @@ export const PROGRAM_TRANSITIONS: TransitionTable<ProgramState> = ({
   SUSPENDED: ['ACTIVE', 'CLOSED'],
   CLOSED: [],
 });
-export type ProgramState = 'DRAFT' | 'APPROVED' | 'ACTIVE' | 'SUSPENDED' | 'CLOSED';
+type ProgramState = 'DRAFT' | 'APPROVED' | 'ACTIVE' | 'SUSPENDED' | 'CLOSED';
 
 export const PROGRAM_VERSION_TRANSITIONS: TransitionTable<ProgramVersionState> = ({
   DRAFT: ['APPROVED', 'RETIRED'],
@@ -98,7 +98,7 @@ export const PROGRAM_VERSION_TRANSITIONS: TransitionTable<ProgramVersionState> =
   ACTIVE: ['RETIRED'],
   RETIRED: [],
 });
-export type ProgramVersionState = 'DRAFT' | 'APPROVED' | 'ACTIVE' | 'RETIRED';
+type ProgramVersionState = 'DRAFT' | 'APPROVED' | 'ACTIVE' | 'RETIRED';
 
 export const PROGRAM_ENROLLMENT_TRANSITIONS: TransitionTable<ProgramEnrollmentState> = ({
   CANDIDATE: ['ACTIVE', 'WITHDRAWN'],
@@ -109,7 +109,7 @@ export const PROGRAM_ENROLLMENT_TRANSITIONS: TransitionTable<ProgramEnrollmentSt
   COMPLETED: ['GRADUATED'],
   GRADUATED: [],
 });
-export type ProgramEnrollmentState =
+type ProgramEnrollmentState =
   | 'CANDIDATE' | 'ACTIVE' | 'ON_LEAVE' | 'WITHDRAWN' | 'SUSPENDED' | 'COMPLETED' | 'GRADUATED';
 
 export const WORK_ORDER_TRANSITIONS: TransitionTable<WorkOrderState> = ({
@@ -118,7 +118,7 @@ export const WORK_ORDER_TRANSITIONS: TransitionTable<WorkOrderState> = ({
   COMPLETED: [],
   CANCELLED: ['OPEN'],
 });
-export type WorkOrderState = 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+type WorkOrderState = 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 
 export const RESERVATION_TRANSITIONS: TransitionTable<ReservationState> = ({
   REQUESTED: ['APPROVED', 'REJECTED', 'CANCELLED'],
@@ -127,7 +127,7 @@ export const RESERVATION_TRANSITIONS: TransitionTable<ReservationState> = ({
   CANCELLED: [],
   COMPLETED: [],
 });
-export type ReservationState = 'REQUESTED' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED';
+type ReservationState = 'REQUESTED' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED';
 
 export const RESEARCH_PROJECT_TRANSITIONS: TransitionTable<ResearchProjectState> = ({
   PROPOSED: ['APPROVED', 'TERMINATED'],
@@ -137,7 +137,7 @@ export const RESEARCH_PROJECT_TRANSITIONS: TransitionTable<ResearchProjectState>
   COMPLETED: [],
   TERMINATED: [],
 });
-export type ResearchProjectState =
+type ResearchProjectState =
   | 'PROPOSED' | 'APPROVED' | 'ACTIVE' | 'SUSPENDED' | 'COMPLETED' | 'TERMINATED';
 
 /**
@@ -152,7 +152,7 @@ export const COUNCIL_TRANSITIONS: TransitionTable<CouncilState> = ({
   DISSOLVED: [],
   CANCELLED: ['ACTIVE'],
 });
-export type CouncilState = 'ACTIVE' | 'DISSOLVED' | 'CANCELLED';
+type CouncilState = 'ACTIVE' | 'DISSOLVED' | 'CANCELLED';
 
 /** Generic guard: is `from → to` a legal transition? */
 export function transitionAllowed<S extends string>(

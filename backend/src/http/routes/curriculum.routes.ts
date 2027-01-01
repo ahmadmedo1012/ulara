@@ -76,14 +76,12 @@ router.use(authMiddleware);
 // them from here).
 export {
   isSanctionedMediaUrl,
-  SANCTIONED_FILES_API_PATTERN as CURRICULUM_MEDIA_FILES_API_PATTERN,
-  SAME_ORIGIN_STATIC_PATTERN as CURRICULUM_MEDIA_SAME_ORIGIN_PATTERN,
 } from '../../lib/sanctioned-url.js';
 import { isSanctionedMediaUrl } from '../../lib/sanctioned-url.js';
 export const CURRICULUM_MEDIA_URL_PATTERN = /^https:\/\/|^\/api\/v1\/files\/papers\//;
 
 /** Upper bound for durationSec / triggerSec: one full day. */
-export const MAX_MEDIA_SEC = 86_400;
+const MAX_MEDIA_SEC = 86_400;
 
 /**
  * Auto-ordinal for "append to the end" writes: max+1, or 1 for an empty
@@ -845,7 +843,7 @@ router.get(
 
 /** The worker: storage get → size gate → multipart POST → normalise →
  * VTT → storage put + DONE. Exported for the pure tests. */
-export async function runSttJob(lectureId: string, videoUrl: string): Promise<void> {
+async function runSttJob(lectureId: string, videoUrl: string): Promise<void> {
   const cfg = sttConfigFrom(env);
   if (!cfg) throw new Error('stt: not configured');
   const { getStorage } = await import('../../lib/storage.js');

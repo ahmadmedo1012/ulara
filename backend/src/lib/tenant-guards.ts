@@ -157,7 +157,7 @@ const EVIDENCE_OWNER_TABLES = [
   'OperationalLicense',
 ] as const;
 
-export type EvidenceOwnerType = (typeof EVIDENCE_OWNER_TABLES)[number];
+type EvidenceOwnerType = (typeof EVIDENCE_OWNER_TABLES)[number];
 
 export function isEvidenceOwnerType(v: string): v is EvidenceOwnerType {
   return (EVIDENCE_OWNER_TABLES as readonly string[]).includes(v);

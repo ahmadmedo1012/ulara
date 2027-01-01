@@ -56,7 +56,7 @@ export const SHOWCASE_INSTITUTION_SLUG = 'ulara-demo';
 /** One resolved colleges target — `explicit` drives the fail-closed
  * posture (explicit targets 404 when unresolvable; the implicit
  * default degrades to the empty listing). */
-export type CollegesTarget =
+type CollegesTarget =
   | { kind: 'slug'; slug: string; explicit: true }
   | { kind: 'id'; id: string; explicit: true }
   | { kind: 'slug'; slug: typeof SHOWCASE_INSTITUTION_SLUG; explicit: false };
@@ -166,7 +166,7 @@ router.get('/colleges', optionalAuthMiddleware, async (req, res, next) => {
 // are unit-testable without a DB.
 
 /** Normalized per-faculty student aggregates — every aggregate null collapses to 0. */
-export interface StudentAggregate {
+interface StudentAggregate {
   studentCount: number;
   totalXp: number;
   avgXp: number;

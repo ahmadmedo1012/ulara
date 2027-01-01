@@ -57,7 +57,7 @@ export interface StorageDriver {
 
 /** The only namespaces the platform stores under. */
 export const STORAGE_NAMESPACES = ['papers', 'materials', 'lectures', 'governance'] as const;
-export type StorageNamespace = (typeof STORAGE_NAMESPACES)[number];
+type StorageNamespace = (typeof STORAGE_NAMESPACES)[number];
 
 /**
  * Video filename gates (r323 B2.1) — the lectures namespace.
@@ -66,7 +66,7 @@ export type StorageNamespace = (typeof STORAGE_NAMESPACES)[number];
  * MPEG-4 audio twin and Ogg. The upload route's zod layer repeats the
  * extension check; this is the driver-side belt.
  */
-export const VIDEO_EXTENSIONS = ['.mp4', '.webm', '.m4v', '.ogv', '.ogg'] as const;
+const VIDEO_EXTENSIONS = ['.mp4', '.webm', '.m4v', '.ogv', '.ogg'] as const;
 
 export function isVideoFilename(filename: string): boolean {
   const lower = filename.toLowerCase();
@@ -353,7 +353,7 @@ export function s3EncodeKey(key: string): string {
 
 // ─── S3-compatible driver ─────────────────────────────────────────
 
-export interface S3DriverConfig {
+interface S3DriverConfig {
   /** Service endpoint, e.g. `https://<account>.r2.cloudflarestorage.com` or MinIO origin. */
   endpoint: string;
   /** Region (`auto` is the R2 convention and works for it). */
@@ -636,7 +636,7 @@ export class S3Driver implements StorageDriver {
  * for the whole prisma object). Note the asymmetry mirrors Prisma's
  * `Bytes` scalar: create/update inputs take `Buffer`, findUnique's
  * select returns `Uint8Array`. */
-export interface BinaryObjectModel {
+interface BinaryObjectModel {
   upsert(args: {
     where: { key: string };
     create: { key: string; bytes: Buffer; size: number };
@@ -706,7 +706,7 @@ export class PostgresDriver implements StorageDriver {
 
 /** The env slice the driver selection depends on (env.ts's parsed output
  *  satisfies it; tests inject their own object into buildDriver). */
-export interface StorageEnv {
+interface StorageEnv {
   STORAGE_DRIVER: 'local' | 's3' | 'postgres';
   STORAGE_DIR?: string | undefined;
   S3_ENDPOINT?: string | undefined;
@@ -719,7 +719,7 @@ export interface StorageEnv {
 /** Injectable collaborators for buildDriver (r175): the postgres driver
  * needs the prisma binaryObject model. Production wiring passes the real
  * one (see getStorage); DB-free tests inject an in-memory fake. */
-export interface BuildDriverDeps {
+interface BuildDriverDeps {
   binaryObject?: BinaryObjectModel;
 }
 
@@ -856,7 +856,7 @@ export const STORAGE_PROBE_RACE_MS = 2_500;
 /** Everything injectable, so the cache's decision logic is unit-test
  *  DB-free, network-free and even timer-free (the repo canon: pure
  *  decisions tested directly, IO mocked at the boundary). */
-export interface StorageReachabilityDeps {
+interface StorageReachabilityDeps {
   /** One probe run (the IO). Production: probeStorage(getStorage()). */
   probe: () => Promise<StorageProbe>;
   /** Wall clock in epoch ms. */

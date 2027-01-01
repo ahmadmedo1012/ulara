@@ -1121,8 +1121,8 @@ router.get('/documents/:id/file', requireInstitutionRead('COUNCILS_MANAGE', 'ACC
 // metadata route (binaryObjectId = the returned key). Drivers without
 // presigning answer the honest 503 (PRESIGN_UNSUPPORTED_MESSAGE) —
 // never a silent fallback.
-export const GOVERNANCE_MAX_PRESIGN_BYTES = 500 * 1024 * 1024;
-export const GOVERNANCE_MIN_PRESIGN_BYTES = 1024 * 1024; // below this the raw route is simpler
+const GOVERNANCE_MAX_PRESIGN_BYTES = 500 * 1024 * 1024;
+const GOVERNANCE_MIN_PRESIGN_BYTES = 1024 * 1024; // below this the raw route is simpler
 
 const governancePresignBody = z.object({
   filename: z.string().min(1).max(255),

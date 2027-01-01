@@ -33,7 +33,7 @@ router.use(authMiddleware);
 const SOCIAL_LIST_TAKE = 50;
 
 /** Facts about one caller, as needed to build their announcement-feed scope filter. */
-export interface AnnouncementScopeFacts {
+interface AnnouncementScopeFacts {
   /** STUDENT's faculty id (StudentProfile.facultyId), if the profile has one. */
   studentFacultyId: string | null;
   /** STUDENT's department id, if the profile has one. */
@@ -79,7 +79,7 @@ export function unexpiredAnnouncementFilter(now: Date): Prisma.AnnouncementWhere
 }
 
 /** Entry fields safe for non-organizer viewing — bodies and files stay organizer-only. */
-export interface CompetitionEntryPublicView {
+interface CompetitionEntryPublicView {
   id: string;
   title: string;
   user: { firstName: string; lastName: string; avatarColor: string | null; avatarInitials: string | null };
@@ -149,7 +149,7 @@ export function isCompetitionJudgeable(status: CompetitionStatus): boolean {
  *  roles) or the explicit allowlist of target ids (TEACHER/STUDENT own
  *  scopes). Shape of the wave-12-4 forgery guard, extracted pure so the
  *  permission matrix is unit-testable (audit 15-i TOP-7). */
-export interface AnnouncementTargetPermissions {
+interface AnnouncementTargetPermissions {
   faculty: 'any' | readonly string[];
   department: 'any' | readonly string[];
   offering: 'any' | readonly string[];
@@ -159,7 +159,7 @@ export interface AnnouncementTargetPermissions {
  * A PLATFORM row has no scopeId when the platform owner posted it, and the
  * author's institution when anyone else did. The second kind stays at home.
  */
-export function platformReachFilter(institutionId: string): Prisma.AnnouncementWhereInput {
+function platformReachFilter(institutionId: string): Prisma.AnnouncementWhereInput {
   return {
     OR: [
       { scope: { not: 'PLATFORM' } },
@@ -1007,7 +1007,7 @@ router.post('/events/:id/rsvp', validate(rsvpSchema), async (req, res, next) => 
 /** Row the study-room list reads — the viewer's OWN membership rows ride
  * `members` (the posts feed's filtered `reactions` → `viewerReacted`
  * pattern, and the events list's `myRsvp` twin). */
-export interface StudyRoomListItem {
+interface StudyRoomListItem {
   id: string;
   name: string;
   topic: string | null;
@@ -1024,7 +1024,7 @@ export interface StudyRoomListItem {
  * (the `viewerReacted`/`myRsvp` precedent of this file). Pure +
  * exported for unit tests.
  */
-export function studyRoomListItem(
+function studyRoomListItem(
   row: StudyRoomListItem,
 ): Omit<StudyRoomListItem, 'members'> & { isMember: boolean } {
   const { members: _viewerRows, ...room } = row;
@@ -1056,7 +1056,7 @@ router.get('/study-rooms', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-export const createStudyRoomSchema = z.object({
+const createStudyRoomSchema = z.object({
   name: z.string().trim().min(1).max(120),
   topic: z.string().trim().max(300).optional(),
 }).strict();

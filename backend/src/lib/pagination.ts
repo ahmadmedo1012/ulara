@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const paginationSchema = z.object({
+const paginationSchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   q: z.string().trim().max(120).optional(),
@@ -21,7 +21,7 @@ export const cursorPaginationSchema = paginationSchema.extend({
 });
 
 /** Prisma paging args for either mode. Cursor mode reads one extra row to learn if more exist. */
-export interface PageWindow {
+interface PageWindow {
   skip?: number;
   take: number;
   cursor?: { id: string };

@@ -21,9 +21,9 @@ import { logger } from '../logger.js';
  *    run trips a data-quality guard.
  */
 
-export type OperationalSeverity = 'critical' | 'error' | 'warning' | 'info';
+type OperationalSeverity = 'critical' | 'error' | 'warning' | 'info';
 
-export interface OperationalAlertInput {
+interface OperationalAlertInput {
   severity: OperationalSeverity;
   /** Stable machine code, e.g. 'HTTP_500', 'SYNC_FACULTY_DRIFT'. Also used as the throttle key. */
   code: string;

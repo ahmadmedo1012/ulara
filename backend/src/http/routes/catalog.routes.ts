@@ -327,7 +327,7 @@ router.post('/mooc/:id/enroll', async (req, res, next) => {
 // ════════════════════════════════════════════════════
 /** The viewer's JobApplication rows for the current jobs page — the
  * select below projects exactly this (audit 15-d P2-10). */
-export interface ViewerApplicationRow {
+interface ViewerApplicationRow {
   jobId: string;
 }
 
@@ -930,7 +930,7 @@ async function resolveStructureWriteInstitution(req: {
 /** Body of POST /admin/faculties — a faculty is (name, city) inside
  *  one institution (the @@unique([institutionId, name, city]) key);
  *  nameEn/iconEmoji are the optional dressing the catalogue reads. */
-export const facultyCreateSchema = z
+const facultyCreateSchema = z
   .object({
     name: z.string().trim().min(1).max(200),
     nameEn: z.string().trim().max(200).optional(),
@@ -1003,7 +1003,7 @@ router.post(
 /** Body of POST /admin/departments — a department is (name) inside one
  *  faculty (the @@unique([facultyId, name]) key); the faculty's own
  *  chain (→ institution) carries the scoping. */
-export const departmentCreateSchema = z
+const departmentCreateSchema = z
   .object({
     name: z.string().trim().min(1).max(200),
     nameEn: z.string().trim().max(200).optional(),
@@ -1094,7 +1094,7 @@ export type PaperTrendInput = {
   publishedAt: Date | null;
 };
 
-export type PaperTrendBucket = { month: string; submitted: number; graded: number; published: number };
+type PaperTrendBucket = { month: string; submitted: number; graded: number; published: number };
 
 /**
  * Last-`bucketCount` monthly paper-activity buckets, oldest → newest.
@@ -1127,7 +1127,7 @@ export type TopCourseOfferingInput = {
   _count: { enrollments: number; lectures: number };
 };
 
-export type CourseEnrollmentStat = { code: string; name: string; enrollments: number; lectures: number };
+type CourseEnrollmentStat = { code: string; name: string; enrollments: number; lectures: number };
 
 /**
  * Fold bounded offering rows into per-COURSE totals so a multi-offering

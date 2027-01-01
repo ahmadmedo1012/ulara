@@ -11,7 +11,7 @@ import { assertRegistrationWindow, assertRunTakesSeats } from '../../lib/offerin
 import { claimSeat } from '../../lib/seats.js';
 import { evaluateInvite, generateInviteCode, inviteScopeOf } from './core.js';
 
-export interface CreateInviteInput {
+interface CreateInviteInput {
   role: 'STUDENT' | 'TEACHER';
   offeringId?: string;
   departmentId?: string;

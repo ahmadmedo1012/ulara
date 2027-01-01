@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 import type { PrismaClient } from '@prisma/client';
 import { AUTO_ATTENDANCE_NOTE } from './risk.js';
 
-export interface UnrecordedAbsences {
+interface UnrecordedAbsences {
   sessionId: string;
   date: Date;
   count: number;

@@ -34,7 +34,7 @@ export const COMPRESSION_THRESHOLD_BYTES = 1024;
  * response state the decision depends on, so the predicate can be
  * exercised as a pure function.
  */
-export interface CompressionHeaders {
+interface CompressionHeaders {
   /** Raw Content-Type value (parameters such as charset are tolerated). */
   contentType?: string;
   /** Raw Content-Encoding value — any pre-existing encoding means "skip". */

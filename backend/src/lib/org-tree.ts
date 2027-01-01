@@ -1,7 +1,7 @@
 /**
  * r352 — pure organizational-tree logic (DB-free, unit-testable).
  */
-export interface OrgUnitParentFacts {
+interface OrgUnitParentFacts {
   id: string;
   parentId: string | null;
   institutionId: string;
@@ -60,12 +60,12 @@ export function wouldCreateCycle(
 }
 
 /** Build a nested tree from flat rows (bounded depth). */
-export interface TreeRow {
+interface TreeRow {
   id: string;
   parentId: string | null;
   [key: string]: unknown;
 }
-export interface TreeNode<T extends TreeRow> {
+interface TreeNode<T extends TreeRow> {
   unit: T;
   children: TreeNode<T>[];
 }

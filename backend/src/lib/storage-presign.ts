@@ -21,7 +21,7 @@
  */
 import { hmacSha256, sha256Hex, s3EncodeKey } from './storage.js';
 
-export interface PresignTarget {
+interface PresignTarget {
   accessKeyId: string;
   secretAccessKey: string;
   region: string;
@@ -31,12 +31,12 @@ export interface PresignTarget {
 }
 
 /** The literal payload hash for streamed bodies (spec constant). */
-export const UNSIGNED_PAYLOAD = 'UNSIGNED-PAYLOAD';
+const UNSIGNED_PAYLOAD = 'UNSIGNED-PAYLOAD';
 
 /** Presigned URLs are short-lived: 15 min is the cap this platform mints. */
 export const MAX_PRESIGN_EXPIRES_SEC = 900;
 
-export interface PresignParams {
+interface PresignParams {
   method: 'PUT' | 'GET';
   /** Storage key, e.g. `lectures/cabc123.mp4` (NOT percent-encoded). */
   key: string;
@@ -175,6 +175,3 @@ export function buildCompleteMultipartXml(
     .join('');
   return `<CompleteMultipartUpload>${body}</CompleteMultipartUpload>`;
 }
-
-/** sha256 re-export so route tests can pin payload hashes without importing crypto. */
-export { sha256Hex };

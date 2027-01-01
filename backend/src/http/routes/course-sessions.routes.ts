@@ -23,7 +23,7 @@ import { fanOutPush } from '../../modules/notifications/push.js';
 const instant = z.string().datetime({ offset: true }).transform((s) => new Date(s));
 const MAX_SESSION_MS = 24 * 60 * 60 * 1000;
 
-export const sessionCreateSchema = z
+const sessionCreateSchema = z
   .object({
     startsAt: instant,
     endsAt: instant,

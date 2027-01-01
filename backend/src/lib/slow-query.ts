@@ -4,7 +4,7 @@
  * only: never `args` (they carry user data) and never SQL parameters.
  * Uses the client middleware hook so the client's type is unchanged.
  */
-export interface SlowQueryOptions {
+interface SlowQueryOptions {
   thresholdMs: number;
   log: (fields: { model?: string; action: string; ms: number }, msg: string) => void;
   now?: () => number;

@@ -19,7 +19,7 @@ import { shortAnswerMatches } from '../../lib/grading.js';
 /** Late-submit grace window past expiresAt (network latency buffer). */
 export const SUBMIT_GRACE_MS = 60_000;
 
-export type AutoGrade =
+type AutoGrade =
   | { kind: 'auto'; awarded: number; isCorrect: boolean }
   | { kind: 'manual' };
 
@@ -54,7 +54,7 @@ export function gradeExamAnswer(
   return { kind: 'manual' };
 }
 
-export type ExamStartAction = 'resume' | 'alreadyAttempted' | 'freshStart';
+type ExamStartAction = 'resume' | 'alreadyAttempted' | 'freshStart';
 
 /**
  * What `POST /exams/templates/:id/start` must do with an existing
@@ -82,7 +82,7 @@ export function decideExamStart(
   return kind === ExamKind.PRACTICE ? 'freshStart' : 'alreadyAttempted';
 }
 
-export type ManualGradeReconciliation =
+type ManualGradeReconciliation =
   | { ok: true }
   | { ok: false; message: string; answerIds: string[] };
 
@@ -109,7 +109,7 @@ export function mayAuthorUnscopedTemplate(
 
 /** Outcome of consulting the edit state machine for one template
  *  status. `nextStatus: null` means the row keeps its status. */
-export type TemplateEditDecision =
+type TemplateEditDecision =
   | { ok: true; nextStatus: ExamStatus | null; resetsModeration: boolean }
   | { ok: false; conflictMessage: string };
 
@@ -273,7 +273,7 @@ export function shuffleQuestions<T>(rows: readonly T[], rng: () => number = Math
 
 /** The write performed by one answer save — only the dimension(s) the
  *  request actually carries. */
-export type AnswerPatch = { answerText?: string; choiceIndex?: number };
+type AnswerPatch = { answerText?: string; choiceIndex?: number };
 
 /**
  * Dimension-aware validation + patch for one answer save. The save must

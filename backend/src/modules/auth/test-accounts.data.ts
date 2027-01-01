@@ -36,13 +36,13 @@
  * here.
  */
 
-export type TestAccountRole = 'STUDENT' | 'TEACHER' | 'ADMIN' | 'QUALITY' | 'OWNER';
+type TestAccountRole = 'STUDENT' | 'TEACHER' | 'ADMIN' | 'QUALITY' | 'OWNER';
 
 /** Academic leadership appointment (TeacherProfile.position). */
-export type TestAccountPosition = 'DEAN' | 'ASSOCIATE_DEAN' | 'DEPARTMENT_HEAD';
+type TestAccountPosition = 'DEAN' | 'ASSOCIATE_DEAN' | 'DEPARTMENT_HEAD';
 
 /** Panel grouping: التعليم = teaching/learning jobs · الحوكمة = governance jobs · النظام = platform. R321 §A7 — the retired office label was still alive here (the R320 rename missed its own grouping bucket): the group word is «الحوكمة», one term per concept, consistent in code/tests/docs. */
-export type TestAccountGroup = 'التعليم' | 'الحوكمة' | 'النظام';
+type TestAccountGroup = 'التعليم' | 'الحوكمة' | 'النظام';
 
 export interface TestAccount {
   /** Arabic job label — the login panel's row label (data, not a role label). */

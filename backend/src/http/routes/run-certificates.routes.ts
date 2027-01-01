@@ -23,7 +23,7 @@ const revokeSchema = z.object({ reason: z.string().trim().min(3).max(500) }).str
 
 // No 0/O or 1/I/L: the code is read off paper.
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-export const certificateCode = () => Array.from(randomBytes(16), (b) => ALPHABET[b % ALPHABET.length]).join('');
+const certificateCode = () => Array.from(randomBytes(16), (b) => ALPHABET[b % ALPHABET.length]).join('');
 
 /** The run, for an admin of the provider that owns it. */
 async function certifiableRun(offeringId: string, user: { id: string; role: Role; institutionId: string | null }) {

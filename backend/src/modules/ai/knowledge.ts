@@ -15,8 +15,6 @@
  *   · scoreKnowledgeHits — the Arabic-aware lexical ranker
  *   · buildRagContextBlock — the numbered system block + citations
  * DB layer:
- *   · indexLectureKnowledge — (re)index one lecture (transcript +
- *     checkpoints) into AiKnowledgeChunk, idempotent per source
  *   · searchKnowledge — prefilter → JS re-score → top hits
  */
 import { Prisma, Role } from '@prisma/client';
@@ -25,7 +23,7 @@ import { normalizeArabicSearch } from '../search/normalize.js';
 
 // ─── Captions → windows ───────────────────────────────────────────
 
-export interface TranscriptCue {
+interface TranscriptCue {
   startSec: number;
   endSec: number;
   text: string;
@@ -152,7 +150,7 @@ export interface KnowledgeHitRow {
   content: string;
 }
 
-export interface ScoredKnowledgeHit extends KnowledgeHitRow {
+interface ScoredKnowledgeHit extends KnowledgeHitRow {
   score: number;
 }
 
@@ -168,7 +166,7 @@ const STOP_WORDS = new Set(
 );
 
 /** Folded tokens of 3+ characters, without stop words or an attached article. */
-export function contentTokens(text: string): string[] {
+function contentTokens(text: string): string[] {
   return normalizeArabicSearch(text)
     .split(TOKEN_SPLIT)
     .filter((t) => t.length >= 3 && !STOP_WORDS.has(t))
@@ -323,38 +321,8 @@ export function knowledgeTokenPatterns(tokens: readonly string[]): string[] {
   return tokens.map((t) => `%${escapeLikeLiteral(t)}%`);
 }
 
-/**
- * (Re)index ONE lecture's transcript windows into AiKnowledgeChunk.
- * Idempotent per source: the lecture's previous 'lecture' chunks are
- * deleted first (delete+recreate — bounded by one lecture's size).
- * `deepLinkBase` (when provided) turns a window into a player deep
- * link (`${base}?lecture=<id>&t=<sec>`).
- */
-export async function indexLectureTranscript(
-  prisma: PrismaLike,
-  institutionId: string,
-  lecture: { id: string; title: string },
-  transcriptText: string,
-  deepLinkBase?: string,
-): Promise<number> {
-  const cues = parseSrtVtt(transcriptText);
-  const windows = groupTranscriptWindows(cues);
-  const rows = windows.map((w) => ({
-    institutionId,
-    sourceType: 'lecture',
-    sourceId: lecture.id,
-    title: lecture.title,
-    locator: formatMinSec(w.startSec),
-    url: deepLinkBase ? `${deepLinkBase}?lecture=${lecture.id}&t=${Math.floor(w.startSec)}` : null,
-    content: w.text,
-  }));
-  await prisma.aiKnowledgeChunk.deleteMany({ where: { sourceType: 'lecture', sourceId: lecture.id } });
-  if (rows.length > 0) await prisma.aiKnowledgeChunk.createMany({ data: rows });
-  return rows.length;
-}
-
 /** Who is asking. */
-export interface KnowledgeViewer {
+interface KnowledgeViewer {
   userId: string;
   role: Role;
 }

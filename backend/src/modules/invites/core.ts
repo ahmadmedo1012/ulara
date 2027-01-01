@@ -32,7 +32,7 @@ export function generateInviteCode(rand?: () => number): string {
   return out;
 }
 
-export interface InviteCodeRow {
+interface InviteCodeRow {
   id: string;
   code: string;
   role: 'STUDENT' | 'TEACHER';
@@ -44,7 +44,7 @@ export interface InviteCodeRow {
   usedCount: number;
 }
 
-export type InviteVerdict =
+type InviteVerdict =
   | { ok: true }
   | { ok: false; reason: string };
 
@@ -71,7 +71,7 @@ export function evaluateInvite(
 
 /** The scope summary the register page shows BEFORE submit («ستُضيف
  * تلقائيًا إلى مقرر…»). Exactly one of the three scopes must be set. */
-export type InviteScope =
+type InviteScope =
   | { kind: 'offering'; id: string }
   | { kind: 'department'; id: string }
   | { kind: 'faculty'; id: string }

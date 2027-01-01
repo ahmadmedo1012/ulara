@@ -23,9 +23,9 @@ import { randomUUID } from 'node:crypto';
 import type { RequestHandler } from 'express';
 import { logger } from '../../logger.js';
 
-export const REQUEST_ID_HEADER = 'x-request-id';
+const REQUEST_ID_HEADER = 'x-request-id';
 export const REQUEST_ID_MAX_LENGTH = 128;
-export const REQUEST_PATH_MAX_LENGTH = 200;
+const REQUEST_PATH_MAX_LENGTH = 200;
 
 /** Conservative allow-list: UUIDs, trace ids, and `req-<n>` shapes pass. */
 const SAFE_REQUEST_ID = /^[A-Za-z0-9._:-]{8,128}$/;

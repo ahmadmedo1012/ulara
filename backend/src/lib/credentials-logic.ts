@@ -1,7 +1,7 @@
 /**
  * r352 — pure credential progression rules (Law 21/2023 Arts. 4, 5, 26, 38).
  */
-export interface CredentialTypeFacts {
+interface CredentialTypeFacts {
   code: string;
   level: number;
   grantsProgression: boolean;

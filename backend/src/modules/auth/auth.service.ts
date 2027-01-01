@@ -32,7 +32,7 @@ import { resolveMemberships, type ActiveMembership } from '../../http/middleware
  * identity across select-institution/change-password mints (a missing
  * value simply mints a fresh lineage; nothing breaks).
  */
-export interface LoginContext {
+interface LoginContext {
   ip?: string;
   userAgent?: string;
   refreshToken?: string;
@@ -50,21 +50,13 @@ export interface LoginContext {
 // ─────────────────────────────────────────────────────────────────────
 
 /** Wire shape of one selectable membership (auth session payload). */
-export interface MembershipSummary {
+interface MembershipSummary {
   institutionId: string;
   name: string;
   nameEn: string | null;
   slug: string;
   role: Role;
   isActive: boolean;
-}
-
-/** Wire shape of the currently selected institution (auth session payload). */
-export interface CurrentInstitutionInfo {
-  id: string;
-  name: string;
-  nameEn: string | null;
-  slug: string;
 }
 
 const buildMembershipSummaries = (memberships: readonly ActiveMembership[]): MembershipSummary[] =>
@@ -167,7 +159,7 @@ export const sanitizeUser = (u: User) => ({
   createdAt: u.createdAt,
 });
 
-export interface RegisterInput {
+interface RegisterInput {
   email: string;
   password: string;
   firstName: string;

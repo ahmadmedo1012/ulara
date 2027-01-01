@@ -1354,7 +1354,7 @@ export interface ReviewQuestionSource {
 
 /** One reviewed question — the student's answer next to the verdict
  * and (for machine-keyed kinds) the released key. */
-export interface AttemptReviewQuestion {
+interface AttemptReviewQuestion {
   questionId: string;
   type: QuestionType;
   prompt: string;
@@ -1371,7 +1371,7 @@ export interface AttemptReviewQuestion {
   correctAnswer: string | number | null;
 }
 
-export interface AttemptReview {
+interface AttemptReview {
   attemptId: string;
   templateTitle: string;
   score: number | null;
@@ -1488,7 +1488,7 @@ router.get('/exams/attempts/:id/review', requireRole(Role.STUDENT), async (req, 
 export const EXAM_GRADING_ROLES: readonly Role[] = [Role.TEACHER, Role.ADMIN, Role.OWNER];
 
 /** Outcome of `decideAttemptsAccess`. */
-export type AttemptsAccess =
+type AttemptsAccess =
   | { ok: true; via: 'offering'; offeringId: string }
   | { ok: true; via: 'author' | 'owner' }
   | { ok: false; reason: 'not-author' };
@@ -1527,7 +1527,7 @@ export function parseAttemptStatusFilter(raw: unknown): AttemptStatus | null {
 /** Points at stake per question id — `pointsOverride ?? question.points`
  *  from the template's question links, the same rule both graders apply
  *  (templateMaxScore at start, the manual grade write at finalize). */
-export type QuestionPoints = ReadonlyMap<string, number>;
+type QuestionPoints = ReadonlyMap<string, number>;
 
 export function templateQuestionPoints(
   links: ReadonlyArray<{ questionId: string; pointsOverride: number | null; question: { points: number } }>,
@@ -1540,7 +1540,7 @@ export function templateQuestionPoints(
  *  graded on — the chosen option's TEXT for MCQ/TRUE_FALSE (a bare index
  *  means nothing to a human grader), the prose otherwise; null when the
  *  student wrote nothing (the FE renders its own no-answer note). */
-export interface PendingAnswerDetail {
+interface PendingAnswerDetail {
   answerId: string;
   questionId: string;
   prompt: string;
@@ -1579,7 +1579,7 @@ export interface TemplateAttemptSource {
  *  accepts: IN_PROGRESS answers are mid-exam (serving them buys nothing
  *  but leakage) and EXPIRED ones are terminal — both keep the honest
  *  count but ship an empty array. */
-export interface TemplateAttemptItem {
+interface TemplateAttemptItem {
   id: string;
   studentId: string;
   studentName: string;

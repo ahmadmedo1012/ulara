@@ -83,7 +83,7 @@ interface LoginEventRetentionClient {
   };
 }
 
-export interface PruneLoginEventsResult {
+interface PruneLoginEventsResult {
   /** Rows strictly older than this instant were eligible for deletion. */
   cutoff: Date;
   /** Rows actually deleted by this sweep. */
@@ -147,7 +147,7 @@ export async function pruneLoginEvents(
  * `ran: false` means this tick was skipped (overlap) or failed (error —
  * already logged here, never rethrown).
  */
-export type RetentionSweepOutcome =
+type RetentionSweepOutcome =
   | { ran: true; result: PruneLoginEventsResult }
   | { ran: false; reason: 'overlap' | 'error' };
 
@@ -223,7 +223,7 @@ interface IdempotencyRetentionClient {
   };
 }
 
-export interface PruneIdempotencyRecordsResult {
+interface PruneIdempotencyRecordsResult {
   /** Rows strictly older than this instant were eligible for deletion. */
   cutoff: Date;
   /** Rows actually deleted by this sweep. */
@@ -298,7 +298,7 @@ interface AuthRetentionClient {
   };
 }
 
-export interface PruneAuthArtifactsResult {
+interface PruneAuthArtifactsResult {
   /** Reset/verify rows strictly older than this instant were eligible. */
   cutoff: Date;
   /** Sessions revoked strictly before this instant were eligible. */

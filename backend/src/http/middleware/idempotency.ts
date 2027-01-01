@@ -24,7 +24,7 @@ import { createHash } from 'node:crypto';
 import { prisma } from '../../db.js';
 import { logger } from '../../logger.js';
 
-export const IDEMPOTENCY_RETENTION_HOURS = 24;
+const IDEMPOTENCY_RETENTION_HOURS = 24;
 export const IDEMPOTENCY_KEY_MAX = 128;
 
 /**
@@ -50,7 +50,7 @@ export function resetIdempotencyInFlight(): void {
 }
 
 /** How long a rejected duplicate should wait before retrying (seconds). */
-export const IDEMPOTENCY_RETRY_AFTER_SECONDS = 1;
+const IDEMPOTENCY_RETRY_AFTER_SECONDS = 1;
 
 /** Pure helpers (exported for tests). */
 export function hashIdempotencyKey(key: string): string {

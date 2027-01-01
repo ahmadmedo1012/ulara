@@ -157,7 +157,7 @@ router.get(
 // stated in the response headers — a larger institution pages through
 // the regular list API). CSV is UTF-8 WITH BOM so Excel renders Arabic
 // names correctly; json returns the rows as-is.
-export const EXPORT_MAX_ROWS = 10_000;
+const EXPORT_MAX_ROWS = 10_000;
 
 const exportQuerySchema = z.object({
   role: z.nativeEnum(Role).optional(),
