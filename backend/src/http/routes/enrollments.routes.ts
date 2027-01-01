@@ -541,6 +541,12 @@ router.delete('/:id', requireRole(Role.ADMIN, Role.OWNER), async (req, res, next
       // delete() returns the removed row (or throws P2025 → 404 via the
       // error handler) — its fields feed the audit metadata.
       const removed = await tx.enrollment.delete({ where: { id: req.params.id! } });
+      // The approval ended with the seat: a seat added later by hand is not the
+      // learner's application to give up.
+      await tx.runApplication.updateMany({
+        where: { studentId: removed.studentId, offeringId: removed.offeringId, status: 'APPROVED' },
+        data: { status: 'CANCELLED', decidedAt: new Date(), decidedById: req.user!.id },
+      });
       await tx.auditLog.create({
         data: {
           action: 'ENROLLMENT_REMOVED',

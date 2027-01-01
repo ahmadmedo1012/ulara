@@ -275,4 +275,16 @@ describe('course run applications', () => {
     expect(await withdraw()).toBe(409);
     expect(await seats(run)).toBe(1);
   });
+
+  it('ends the approval when staff remove the seat, even if they add the learner back', async () => {
+    const a = w.learners[0]!;
+    const run = await newRun();
+    const id = (await apply(a, run)).body.data.id;
+    await send('POST', `/applications/${id}/approve`, w.admin);
+    const seat = await prisma.enrollment.findFirstOrThrow({ where: { offeringId: run, studentId: a.id } });
+    expect((await send('DELETE', `/enrollments/${seat.id}`, w.admin)).status).toBe(200);
+    expect((await send('POST', '/enrollments', w.admin, { studentId: a.id, offeringId: run })).status).toBe(201);
+    expect((await prisma.runApplication.findUniqueOrThrow({ where: { id } })).status).toBe('CANCELLED');
+    expect(await seats(run)).toBe(1);
+  });
 });
