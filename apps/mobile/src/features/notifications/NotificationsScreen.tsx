@@ -40,7 +40,7 @@ import { Badge } from "@/components/ui/surfaces";
 import { Button } from "@/components/ui/pressables";
 import { T, MonoLabel } from "@/components/ui/text";
 import { DataList, makeRow, usePagedList } from "@/components/ui/data";
-import { ArtSeat, EmptyState, OfflineState } from "@/components/ui/states";
+import { EmptyState, OfflineState } from "@/components/ui/states";
 import { haptics } from "@/haptics";
 import { humanizeError } from "@/lib/errors";
 import { fromNow, latn } from "@/lib/format";
@@ -248,7 +248,7 @@ function ScopedNotificationsScreen({
             <PushActivationCard />
             {unresolvedOffline ? <OfflineState /> : (
               <EmptyState
-                art={<ArtSeat><EmptyNotifications theme={theme} /></ArtSeat>}
+                art={<EmptyNotifications width={216} theme={theme} />}
                 title="لا توجد تنبيهات"
                 message="ستظهر هنا إعلانات المقرّرات والدرجات والرسائل لحظة صدورها."
               />
