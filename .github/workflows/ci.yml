@@ -518,6 +518,9 @@ jobs:
       # اصطناعية تثبت أن كل فئة عمياء تُكتشف وأن العلامات المعيبة
       # تُرفض وأن الفشل يُغلق مغلقًا. تعمل بلا node_modules.
       - run: bash scripts/test-raw-css-gate.sh
+      # CSS ratchet (stylelint errors, !important, raw z-index and hex). It
+      # fetches its own stylelint through npx, so still no install step.
+      - run: bash scripts/gates/stylelint-gate.sh
 
   surface-drift:
     name: Surface drift

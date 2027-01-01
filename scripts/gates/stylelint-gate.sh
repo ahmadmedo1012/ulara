@@ -16,7 +16,7 @@
 # Re-baseline after a legitimate drop:  --update  (commit the JSON with
 # the reason; NEVER --update past a red gate you do not understand).
 #
-# Wired into scripts/verify.sh after the tsc/vitest/bundle set (runs in
+# Runs in CI (design-gates). Wired into scripts/verify.sh after the tsc/vitest/bundle set (runs in
 # both --fast and full modes).
 # ═════════════════════════════════════════════════════════════════════
 set -uo pipefail
