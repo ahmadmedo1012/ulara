@@ -1565,14 +1565,14 @@
   --r359-ink: #121212;
   --r359-ink-2: #6A6157;
   --r359-hair: #C6BCA8;
-  --r359-sig: #fa3600;
+  --r359-sig: var(--terminal-petrol);
   --r359-paper: #F3F1E9;
 }
 .mk-r359[data-art-theme='dark'] {
   --r359-ink: #F3F1E9;
   --r359-ink-2: #A9A29A;
   --r359-hair: #3A3A3C;
-  --r359-sig: #f15534;
+  --r359-sig: var(--terminal-lime);
   --r359-paper: #121212;
 }
 
