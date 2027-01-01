@@ -77,6 +77,7 @@ router.use(authMiddleware);
 export {
   isSanctionedMediaUrl,
 } from '../../lib/sanctioned-url.js';
+import { indexLecture, indexQuietly, removeCheckpointKnowledge, removeLectureKnowledge } from '../../modules/ai/knowledge-index.js';
 import { isSanctionedMediaUrl } from '../../lib/sanctioned-url.js';
 export const CURRICULUM_MEDIA_URL_PATTERN = /^https:\/\/|^\/api\/v1\/files\/papers\//;
 
@@ -328,6 +329,8 @@ router.patch(
         });
         return { ...row, ordinal: row.ordinal + await lectureNumberShift(tx, stub.offeringId) };
       });
+      // Citations carry the title; nothing else here is indexed.
+      if (body.title !== undefined) await indexQuietly(indexLecture(lectureId), { lectureId });
 
       logger.info({ lectureId, userId: req.user!.id }, 'curriculum: lecture updated');
       res.json({ data: updated });
@@ -411,6 +414,7 @@ router.delete(
         if (watchCount > 0) {
           throw AppError.conflict('لا يمكن حذف المحاضرة: لديها سجل مشاهدات لطلاب مسجّلين');
         }
+        await removeLectureKnowledge(tx, lectureId);
         await tx.lecture.delete({ where: { id: lectureId } });
       });
 
@@ -656,6 +660,7 @@ router.post(
         },
       });
 
+      await indexQuietly(indexLecture(lectureId), { lectureId });
       logger.info({ checkpointId: checkpoint.id, lectureId, userId: req.user!.id }, 'curriculum: checkpoint created');
       res.status(201).json({ data: checkpoint });
     } catch (e) {
@@ -719,6 +724,7 @@ router.patch(
         },
       });
 
+      await indexQuietly(indexLecture(cp.lectureId), { lectureId: cp.lectureId });
       logger.info({ checkpointId, userId: req.user!.id }, 'curriculum: checkpoint updated');
       res.json({ data: updated });
     } catch (e) {
@@ -738,14 +744,17 @@ router.delete(
       // keyed by concept), so a plain delete is safe after the guard.
       const cp = await prisma.lectureCheckpoint.findUnique({
         where: { id: checkpointId },
-        select: { lecture: { select: { offeringId: true } } },
+        select: { lectureId: true, lecture: { select: { offeringId: true } } },
       });
       if (!cp) throw AppError.notFound('السؤال التفاعلي غير موجود');
       await assertOwnsOffering(cp.lecture.offeringId, req.user!.id, req.user!.role);
       // r179 (phase-5): the ADMIN ownership bypass is institution-pinned.
       await assertOfferingInCallerInstitution(cp.lecture.offeringId, req.user!, 'write');
 
-      await prisma.lectureCheckpoint.delete({ where: { id: checkpointId } });
+      await prisma.$transaction(async (tx) => {
+        await removeCheckpointKnowledge(tx, cp.lectureId, checkpointId);
+        await tx.lectureCheckpoint.delete({ where: { id: checkpointId } });
+      });
 
       logger.info({ checkpointId, userId: req.user!.id }, 'curriculum: checkpoint deleted');
       res.json({ data: { ok: true } });
@@ -880,6 +889,7 @@ async function runSttJob(lectureId: string, videoUrl: string): Promise<void> {
     where: { id: lectureId },
     data: { transcriptStatus: 'DONE', transcriptError: null, transcriptUrl: transcriptServingPathFor(lectureId) },
   });
+  await indexQuietly(indexLecture(lectureId), { lectureId });
   logger.info({ lectureId, cues: segments.length }, 'curriculum: stt done');
 }
 
@@ -930,6 +940,7 @@ router.put(
         select: { id: true, transcriptUrl: true },
       });
 
+      await indexQuietly(indexLecture(lectureId), { lectureId });
       logger.info({ lectureId, userId: req.user!.id, format }, 'curriculum: transcript stored');
       res.status(201).json({ data: updated });
     } catch (e) {

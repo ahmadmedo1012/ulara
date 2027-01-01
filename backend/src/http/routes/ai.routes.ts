@@ -46,10 +46,6 @@ import {
 } from '../../lib/ai/quota.js';
 import {
   buildRagContextBlock,
-  chunkText,
-  formatMinSec,
-  groupTranscriptWindows,
-  parseSrtVtt,
   searchAcrossLanguages,
   type SearchLanguage,
   retrievalQuery,
@@ -57,6 +53,7 @@ import {
   RAG_UNGROUNDED_NOTE,
   type KnowledgeCitation,
 } from '../../modules/ai/knowledge.js';
+import { indexCourse, indexLecture, removeOrphanKnowledge } from '../../modules/ai/knowledge-index.js';
 
 const router = Router();
 router.use(authMiddleware);
@@ -1334,22 +1331,10 @@ router.post('/chat', aiLimiter, validate(chatSchema), async (req, res, next) => 
  *     file lives in the platform's own storage (an external URL is
  *     skipped honestly — the platform does not fetch third parties).
  * Idempotent per source (delete+recreate). The response reports what
- * was indexed and what was skipped — never a fabricated total. */
+ * was indexed and what was skipped — never a fabricated total.
+ * Writes already index themselves (knowledge-index.ts); this rebuilds an
+ * institution and drops passages whose source is gone. */
 const knowledgeReindexLimiter = createRouteLimiter({ limit: 2 });
-
-async function readPlatformText(url: string | null): Promise<string | null> {
-  if (typeof url !== 'string' || url === '') return null;
-  const prefix = '/api/v1/files/';
-  if (!url.startsWith(prefix)) return null; // external URL — skipped honestly
-  const key = url.slice(prefix.length); // papers/… | materials/… | lectures/…
-  try {
-    const { getStorage } = await import('../../lib/storage.js');
-    const bytes = await getStorage().get(key);
-    return bytes === null ? null : bytes.toString('utf8');
-  } catch {
-    return null;
-  }
-}
 
 router.post('/knowledge/reindex', knowledgeReindexLimiter, requireRole(Role.ADMIN, Role.OWNER), async (req, res, next) => {
   try {
@@ -1370,92 +1355,26 @@ router.post('/knowledge/reindex', knowledgeReindexLimiter, requireRole(Role.ADMI
 
     let indexed = 0;
     let skippedTranscripts = 0;
+    await removeOrphanKnowledge(institutionId);
 
-    // Course descriptions.
+    // One at a time: each source is its own transaction.
     const courses = await prisma.course.findMany({
-      where: { institutionId, description: { not: null } },
-      select: { id: true, name: true, description: true },
+      where: { institutionId },
+      select: { id: true, description: true },
     });
-    const courseRows = courses.flatMap((c) =>
-      chunkText(c.description ?? '').map((content) => ({
-        institutionId,
-        sourceType: 'course',
-        sourceId: c.id,
-        title: c.name,
-        locator: null,
-        url: null,
-        content,
-      })),
-    );
-    if (courseRows.length > 0) {
-      for (const c of courses) {
-        await prisma.aiKnowledgeChunk.deleteMany({ where: { sourceType: 'course', sourceId: c.id } });
-      }
-      await prisma.aiKnowledgeChunk.createMany({ data: courseRows });
-      indexed += courseRows.length;
-    }
+    for (const c of courses) indexed += await indexCourse(c.id);
 
-    // Lectures: transcript (when the file is OURS) + checkpoints.
     const lectures = await prisma.lecture.findMany({
       where: { offering: { course: { institutionId } } },
-      select: {
-        id: true,
-        title: true,
-        transcriptUrl: true,
-        checkpoints: { select: { id: true, question: true, explanation: true, triggerSec: true } },
-      },
+      select: { id: true },
     });
-
-    for (const lecture of lectures) {
-      const transcriptText = await readPlatformText(lecture.transcriptUrl);
-      if (transcriptText !== null) {
-        // Only SRT/VTT bodies parse; a PDF/HTML blob yields zero cues
-        // and indexes nothing (honest zero, not a fake success).
-        const cues = parseSrtVtt(transcriptText);
-        const windows = groupTranscriptWindows(cues);
-        if (windows.length > 0) {
-          const deepLinkBase = '/student/lectures';
-          await prisma.aiKnowledgeChunk.deleteMany({ where: { sourceType: 'lecture', sourceId: lecture.id } });
-          await prisma.aiKnowledgeChunk.createMany({
-            data: windows.map((w) => ({
-              institutionId,
-              sourceType: 'lecture',
-              sourceId: lecture.id,
-              title: lecture.title,
-              locator: formatMinSec(w.startSec),
-              url: `${deepLinkBase}/${lecture.id}?t=${Math.floor(w.startSec)}`,
-              content: w.text,
-            })),
-          });
-          indexed += windows.length;
-        }
-      } else if (lecture.transcriptUrl !== null) {
-        skippedTranscripts += 1;
-      }
-
-      const checkpointRows = lecture.checkpoints.flatMap((cp) => {
-        const body = [cp.question, cp.explanation].filter((t): t is string => typeof t === 'string' && t.trim() !== '').join('\n');
-        if (body === '') return [];
-        return [{
-          institutionId,
-          sourceType: 'checkpoint',
-          sourceId: cp.id,
-          title: lecture.title,
-          locator: formatMinSec(cp.triggerSec),
-          url: `/student/lectures/${lecture.id}?t=${Math.floor(cp.triggerSec)}`,
-          content: body,
-        }];
-      });
-      if (checkpointRows.length > 0) {
-        for (const cp of lecture.checkpoints) {
-          await prisma.aiKnowledgeChunk.deleteMany({ where: { sourceType: 'checkpoint', sourceId: cp.id } });
-        }
-        await prisma.aiKnowledgeChunk.createMany({ data: checkpointRows });
-        indexed += checkpointRows.length;
-      }
+    for (const l of lectures) {
+      const result = await indexLecture(l.id);
+      indexed += result.indexed;
+      if (result.skippedTranscript) skippedTranscripts += 1;
     }
 
-    res.json({ data: { indexed, skippedTranscripts, lectures: lectures.length, courses: courses.length } });
+    res.json({ data: { indexed, skippedTranscripts, lectures: lectures.length, courses: courses.filter((c) => c.description !== null).length } });
   } catch (e) {
     next(e);
   }

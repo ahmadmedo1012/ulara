@@ -11,6 +11,7 @@ import { resolveCallerInstitutionScope } from '../../lib/profile-scoping.js';
 import { getGovernanceScope } from '../../lib/governance.js';
 import { mayOmitDepartment, PROVIDER_KIND_CODES } from '../../lib/institution-capabilities.js';
 
+import { indexCourse, indexQuietly } from '../../modules/ai/knowledge-index.js';
 const router = Router();
 router.use(authMiddleware);
 
@@ -289,6 +290,7 @@ router.post('/', requireRole(Role.ADMIN, Role.OWNER), validate(createCourseSchem
       });
       return course;
     });
+    await indexQuietly(indexCourse(created.id), { courseId: created.id });
     res.status(201).json({ data: created });
   } catch (e) {
     next(e);
@@ -353,6 +355,7 @@ router.patch(
         });
         return course;
       });
+      if ('name' in data || 'description' in data) await indexQuietly(indexCourse(updated.id), { courseId: updated.id });
       res.json({ data: updated });
     } catch (e) {
       next(e);
@@ -407,6 +410,8 @@ router.delete('/:id', requireRole(Role.ADMIN, Role.OWNER), async (req, res, next
         throw AppError.conflict('لا يمكن حذف المقرر: ما زالت له مفاهيم في مصفوفة المفاهيم');
       }
       const removed = await tx.course.delete({ where: { id: courseId } });
+      // After the delete holds the course row, so a concurrent index cannot re-add.
+      await tx.aiKnowledgeChunk.deleteMany({ where: { sourceType: 'course', sourceId: courseId } });
       // r153j: destructive catalogue writes carry their audit row out in
       // the same transaction as the delete + its FK guards.
       await tx.auditLog.create({
