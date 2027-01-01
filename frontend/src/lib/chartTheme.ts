@@ -97,8 +97,11 @@ function cssVar(name: string, fallback: string): string {
  * this keeps durations on the design scale without hardcoding.
  */
 function readTokenNumber(name: string, fallback: number): number {
-  const parsed = Number.parseFloat(cssVar(name, ''));
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+  const raw = cssVar(name, '').trim();
+  const parsed = Number.parseFloat(raw);
+  if (!Number.isFinite(parsed) || parsed < 0) return fallback;
+  // The minified stylesheet writes 420ms as .42s; Chart.js wants ms.
+  return /\ds$/.test(raw) ? Math.round(parsed * 1000) : parsed;
 }
 
 const FONT_SANS_FALLBACK = "'IBM Plex Sans Arabic', 'Tajawal', system-ui, sans-serif";

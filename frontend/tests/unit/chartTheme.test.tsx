@@ -163,6 +163,13 @@ describe('chartAnimation — design-scale durations + reduced motion', () => {
     expect((chartAnimation() as { duration: number }).duration).toBe(440);
   });
 
+  it('converts a seconds value, as the production stylesheet writes it, to ms', () => {
+    document.documentElement.style.setProperty('--t-slow', '.42s');
+    expect((chartAnimation() as { duration: number }).duration).toBe(420);
+    document.documentElement.style.setProperty('--t-slow', '1.2s');
+    expect((chartAnimation() as { duration: number }).duration).toBe(1200);
+  });
+
   it('returns false (instant) under prefers-reduced-motion, for every factory', () => {
     __chartThemeTestUtils__.forceReducedMotion(true);
     expect(chartAnimation()).toBe(false);
