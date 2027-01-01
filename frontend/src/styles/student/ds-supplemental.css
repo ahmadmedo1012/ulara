@@ -88,9 +88,11 @@
   }
   /* The verified flag sits on the deep band: the paper-ground flag inks
      disappear there, so it takes the band's own text colour. */
-  .r305p-hero-mail .sg-flag,
-  .r305p-hero-mail .sg-flag[data-tone='positive'] {
-    color: inherit !important; /* beats the grammar's !important ok-text */
+  .r305p-hero-mail .sg-flag {
+    /* The grammar inks an untoned flag with --text-secondary and a positive
+       one with --w-ok-text; on the band both mean "the band's text". */
+    --text-secondary: currentColor;
+    --w-ok-text: currentColor;
     border-color: color-mix(in srgb, currentColor 45%, transparent);
   }
   /* Completeness meter column — the band's trailing fact. */
