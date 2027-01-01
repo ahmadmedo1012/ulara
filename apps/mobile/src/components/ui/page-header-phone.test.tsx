@@ -1,4 +1,4 @@
-/** Under 600 the page header shows the title only; the sentence stays for screen readers. */
+/** Under 600 the page header shows the title only; the title's label carries the sentence for screen readers. */
 import { render } from "@testing-library/react-native";
 import { PageHeader } from "./screen";
 
@@ -14,6 +14,15 @@ it.each([
   jest.spyOn(dimensions, "default").mockReturnValue({ width, height: 800, scale: 1, fontScale: 1 });
   const ui = await render(<PageHeader title="حسابي" kicker="هويّتك الأكاديمية" />);
   expect(ui.queryByText("هويّتك الأكاديمية") !== null).toBe(shown);
-  expect(ui.getByText("حسابي").props.accessibilityHint).toBe(shown ? undefined : "هويّتك الأكاديمية");
+  // In the label, not a hint: TalkBack may skip the tooltip text a hint becomes on Android.
+  expect(ui.getByText("حسابي").props.accessibilityLabel).toBe(shown ? undefined : "حسابي، هويّتك الأكاديمية");
+  expect(ui.getByText("حسابي").props.accessibilityHint).toBeUndefined();
+  await ui.unmount();
+});
+
+it("adds no label on a phone when there is no sentence", async () => {
+  jest.spyOn(dimensions, "default").mockReturnValue({ width: 390, height: 800, scale: 1, fontScale: 1 });
+  const ui = await render(<PageHeader title="حسابي" />);
+  expect(ui.getByText("حسابي").props.accessibilityLabel).toBeUndefined();
   await ui.unmount();
 });

@@ -121,7 +121,9 @@ export function PageHeader({
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[12] }}>
         <View style={{ flex: 1 }}>
-          <T variant="h4" weight="bold" accessibilityHint={phone ? kicker : undefined}>{title}</T>
+          {/* The hidden sentence rides the label: Android turns a hint into
+              tooltip text, which TalkBack may skip. */}
+          <T variant="h4" weight="bold" accessibilityLabel={phone && kicker ? `${title}، ${kicker}` : undefined}>{title}</T>
           {kicker && !phone ? <T variant="xs" color="muted">{kicker}</T> : null}
         </View>
         {mono ? <MonoLabel>{mono}</MonoLabel> : null}
