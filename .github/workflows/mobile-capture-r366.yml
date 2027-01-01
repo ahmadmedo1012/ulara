@@ -35,7 +35,7 @@ on:
   workflow_dispatch:
     inputs:
       matrix_set:
-        description: 'quick | full | lecture-android | lecture-preflight (no product)'
+        description: 'quick | full | lecture-android | lecture-preflight (no product) | ios-loopback-preflight (no product)'
         default: 'quick'
         type: choice
         options:
@@ -43,6 +43,7 @@ on:
           - full
           - lecture-android
           - lecture-preflight
+          - ios-loopback-preflight
           - font-writes
       journey:
         description: 'isolated Android journey (lecture-android only)'
@@ -91,8 +92,48 @@ env:
   CI: 'true'
 
 jobs:
+  # Isolation preflight only: a synthetic SwiftUI app reaches a loopback fixture
+  # on a disposable simulator. No product, so it is not iOS acceptance.
+  ios-loopback-preflight:
+    name: iOS simulator toolkit preflight (no product)
+    if: inputs.matrix_set == 'ios-loopback-preflight'
+    runs-on: macos-26
+    timeout-minutes: 18
+    steps:
+      - name: Require a manual run with no product inputs
+        env:
+          INCLUDE_IOS: ${{ inputs.include_ios }}
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$INCLUDE_IOS" = false
+          test -z "$CANDIDATE_SHA"
+
+      - name: Check out the synthetic fixture harness only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: apps/mobile/scripts/capture/ios-loopback-preflight/
+
+      - name: Prove exact harness, clean checkout, and simulator loopback
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          bash apps/mobile/scripts/capture/ios-loopback-preflight/run.sh
+          {
+            echo '## iOS simulator toolkit preflight (no product)'
+            echo "- Harness SHA: $GITHUB_SHA"
+            echo '- Disposable iPhone 17e / iOS 26.5: compile, boot, install, launch and IPv4 loopback challenge passed.'
+            echo '- No product bundle, user data, production network call, DB, publishing, cache or artifact upload.'
+            echo '- Isolation preflight only. iOS acceptance is still open.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   # ── plan: the device matrix per set ──────────────────────────────────
   plan:
+    if: inputs.matrix_set != 'ios-loopback-preflight'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -153,7 +194,7 @@ jobs:
   # ── the release APK, built once (throwaway keystore, 10.0.2.2 base) ──
   build-apk:
     needs: plan
-    if: inputs.matrix_set != 'lecture-preflight'
+    if: inputs.matrix_set != 'lecture-preflight' && inputs.matrix_set != 'ios-loopback-preflight'
     runs-on: ubuntu-24.04
     # r420-B2: 45 → 75 — run 49046803440 built AND uploaded the APK,
     # then died in the post-step Gradle-cache save at the 45m ceiling
@@ -628,7 +669,7 @@ jobs:
   ios-capture:
     name: iOS simulator capture
     # Off by default for macOS runner time (see the input above).
-    if: ${{ inputs.include_ios == 'true' && inputs.matrix_set != 'lecture-android' && inputs.matrix_set != 'lecture-preflight' }}
+    if: ${{ inputs.include_ios == 'true' && inputs.matrix_set != 'lecture-android' && inputs.matrix_set != 'lecture-preflight' && inputs.matrix_set != 'ios-loopback-preflight' }}
     runs-on: macos-26
     timeout-minutes: 100
     env:
