@@ -117,9 +117,17 @@ jobs:
             }
             return rows;
           }
+          let releaseAssets = () => [];
+          // A PATCH can apply and still lose its response, so the listing decides.
           function rename(asset, name) {
-            const updated = JSON.parse(api(`releases/assets/${asset.id}`, '-X', 'PATCH', '-f', `name=${name}`));
-            if (updated.id !== asset.id || updated.name !== name) throw new Error(`Could not verify rename to ${name}`);
+            let failure;
+            try {
+              const updated = JSON.parse(api(`releases/assets/${asset.id}`, '-X', 'PATCH', '-f', `name=${name}`));
+              if (updated.id === asset.id && updated.name === name) return;
+              failure = new Error(`Could not verify rename to ${name}`);
+            } catch (error) { failure = error; }
+            if (byName(releaseAssets(), name)?.id !== asset.id) throw failure;
+            console.warn(`Rename response lost; listing confirms asset ${asset.id} is ${name}`);
           }
           function remove(asset) {
             api(`releases/assets/${asset.id}`, '-X', 'DELETE', '--silent');
@@ -154,7 +162,24 @@ jobs:
               if (!release) throw new Error('New ledger release not found');
             }
             const assets = () => list(`releases/${release.id}/assets`, 'name');
-            const before = assets();
+            releaseAssets = assets;
+            let before = assets();
+            // Finish a cleanup an earlier run did not reach. The recovery copy goes only
+            // when the live history already holds every record in it.
+            const leftover = byName(before, recovery);
+            const live = byName(before, canonical);
+            if (leftover && live && !byName(before, pending)) {
+              const current = history(download(canonical, 'canonical-reconcile.json'));
+              const old = history(download(recovery, 'recovery-reconcile.json'));
+              const ids = new Set(current.map(row => row.runId));
+              // At the cap, the one append may have pushed out the oldest record.
+              const kept = current.length === 200 ? old.slice(0, -1) : old;
+              if (current.length >= old.length && kept.every(row => ids.has(row.runId))) {
+                remove(leftover);
+                console.log(`Removed superseded recovery asset ${leftover.id}; canonical ${live.id} holds its records`);
+                before = assets();
+              }
+            }
             if (byName(before, pending) || byName(before, recovery)) {
               throw new Error(`Unfinished ledger transaction; no changes made. ${recoveryHint(before)}`);
             }
