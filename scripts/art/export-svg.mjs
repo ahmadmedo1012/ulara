@@ -66,7 +66,7 @@ function ser(n) {
   return `<${n.t}${attrs(n.a)}${inner ? `>${inner}</${n.t}>` : '/>'}`;
 }
 
-const STYLE = `<style>:root{--r359-ink:#282828;--r359-ink-2:#62625F;--r359-hair:#B3B3AF;--r359-sig:#2540D9;--r359-paper:#F3F2EC;--font-mono:ui-monospace,monospace;--font-sans:sans-serif}@media (prefers-color-scheme:dark){:root{--r359-ink:#F3F2EC;--r359-ink-2:#B3B3AF;--r359-hair:#4A4A48;--r359-sig:#8AA0FF;--r359-paper:#1C1C1A}}</style>`;
+const STYLE = `<style>:root{--r359-ink:#282828;--r359-ink-2:#62625F;--r359-hair:#B3B3AF;--r359-sig:#052424;--r359-paper:#F3F2EC;--font-mono:ui-monospace,monospace;--font-sans:sans-serif}@media (prefers-color-scheme:dark){:root{--r359-ink:#F3F2EC;--r359-ink-2:#B3B3AF;--r359-hair:#4A4A48;--r359-sig:#ABFF02;--r359-paper:#1C1C1A}}</style>`;
 
 mkdirSync(OUT, { recursive: true });
 const only = process.argv.includes('--key') ? process.argv[process.argv.indexOf('--key') + 1] : null;
