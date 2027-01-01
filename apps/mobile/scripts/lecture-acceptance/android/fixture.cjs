@@ -6,7 +6,7 @@ const http = require('node:http');
 const { createHash } = require('node:crypto');
 const FILE = 'frontend/public/lectures/se301-03-design.mp4';
 const MEDIA = '/lecture-proof.mp4';
-const HASH = '2567976a9aad7483e7d1cc77ac0d84784b8206489d177e1259f7fbfc0ae93463';
+const HASH = '028ccbf6dcb5bb14657b18f6e3cbd21dd7d5816dee8b2345dca9341819adb781';
 
 function parseRange(header, size) {
   if (header === undefined) return { start: 0, end: size - 1, partial: false };
