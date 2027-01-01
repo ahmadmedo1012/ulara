@@ -175,15 +175,15 @@
   }
 
   .mk-r359[data-anim='on'] [data-a='dash'] {
-    animation: r359-dashflow var(--t-cinema) var(--ease-linear) infinite;
+    animation: r359-dashflow var(--motion-duration-loop) var(--ease-linear) infinite;
   }
 
   .mk-r359[data-anim='on'] [data-a='drift'] {
-    animation: r359-drift var(--t-cinema) var(--ease-soft) infinite alternate;
+    animation: r359-drift var(--motion-duration-loop) var(--ease-soft) infinite alternate;
   }
 
   .mk-r359[data-anim='on'] [data-a='pulse'] {
-    animation: r359-pulse var(--t-slow) var(--ease-soft) infinite alternate;
+    animation: r359-pulse var(--motion-duration-loop-short) var(--ease-soft) infinite alternate;
   }
 }
 

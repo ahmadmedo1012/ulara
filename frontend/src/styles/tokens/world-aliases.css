@@ -221,8 +221,8 @@
   --motion-duration-long: var(--w-dur-slow);
   --motion-duration-control: var(--w-dur-fast);
   --motion-duration-card: var(--w-dur-base);
-  --motion-duration-overlay: var(--w-dur-slow);
-  --motion-duration-page: var(--w-dur-scene);
+  --motion-duration-overlay: var(--w-dur-base);
+  --motion-duration-page: var(--w-dur-base);
   --motion-duration-reveal: var(--w-dur-slow);
   --motion-duration-skeleton: var(--w-dur-slow);
   --motion-duration-stat: var(--w-dur-base);

@@ -64,8 +64,8 @@
   --w-shadow-2: 0 0 0 0 transparent;
   --w-shadow-3: 0 0 0 0 transparent;
   /* motion: ONE family */
-  --w-ease-out: cubic-bezier(.16,1,.3,1);
-  --w-ease-in-out: cubic-bezier(.19,1,.22,1);
+  --w-ease-out: cubic-bezier(.22,1,.36,1);
+  --w-ease-in-out: var(--w-ease-out);
   --w-ease-spring: var(--w-ease-out);   /* no overshoot; name kept for consumers */
   --w-dur-instant: 90ms; --w-dur-fast: 160ms; --w-dur-base: 260ms; --w-dur-slow: 420ms; --w-dur-scene: 700ms;
   /* tactile press recipe (primary = ink button, accent = amber button, quiet = white button) */

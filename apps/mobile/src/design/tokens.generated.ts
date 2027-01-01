@@ -130,17 +130,17 @@ export const sp = {
 } as const;
 
 export const motion = {
-  micro: 300,
-  fast: 300,
-  base: 400,
-  slow: 500,
-  slower: 800,
-  cinema: 1200,
-  sheetExit: 280,
-  guestReveal: 480,
+  micro: 90,
+  fast: 160,
+  base: 260,
+  slow: 420,
+  slower: 420,
+  cinema: 700,
+  sheetExit: 260,
+  guestReveal: 420,
 } as const;
 
-export const dsEase = [0.23, 1, 0.32, 1] as const;
+export const dsEase = [0.22, 1, 0.36, 1] as const;
 
 // radius: the r369 soft ladder (shared JSON is the source of truth).
 export const radius = {

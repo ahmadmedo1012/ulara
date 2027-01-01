@@ -28,14 +28,14 @@ describe('getMotionDuration', () => {
   it('SSR (no window/document) falls back to the documented rung values', () => {
     vi.stubGlobal('window', undefined);
     vi.stubGlobal('document', undefined);
-    expect(getMotionDuration('micro')).toBe(80);
-    expect(getMotionDuration('short')).toBe(200);
-    expect(getMotionDuration('medium')).toBe(400);
-    expect(getMotionDuration('long')).toBe(500);
-    expect(getMotionDuration('page')).toBe(400);
-    expect(getMotionDuration('reveal')).toBe(480);
-    expect(getMotionDuration('stat')).toBe(700);
-    expect(getMotionDuration('skeleton')).toBe(1200);
+    expect(getMotionDuration('micro')).toBe(90);
+    expect(getMotionDuration('short')).toBe(160);
+    expect(getMotionDuration('medium')).toBe(260);
+    expect(getMotionDuration('long')).toBe(420);
+    expect(getMotionDuration('page')).toBe(260);
+    expect(getMotionDuration('reveal')).toBe(420);
+    expect(getMotionDuration('stat')).toBe(260);
+    expect(getMotionDuration('skeleton')).toBe(420);
   });
 
   it('reads the computed custom property (ms) — same source as CSS', () => {
@@ -50,13 +50,13 @@ describe('getMotionDuration', () => {
 
   it('unparseable value falls back to the documented rung', () => {
     mockComputed({ '--motion-duration-reveal': 'over-nine-thousand' });
-    expect(getMotionDuration('reveal')).toBe(480);
+    expect(getMotionDuration('reveal')).toBe(420);
   });
 
   it('missing value falls back to the documented rung', () => {
     mockComputed({});
-    expect(getMotionDuration('page')).toBe(400);
-    expect(getMotionDuration('skeleton')).toBe(1200);
+    expect(getMotionDuration('page')).toBe(260);
+    expect(getMotionDuration('skeleton')).toBe(420);
   });
 });
 

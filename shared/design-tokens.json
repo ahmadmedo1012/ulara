@@ -425,19 +425,19 @@
     "full": 9999
   },
   "motion": {
-    "$doc": "R450 motion",
-    "micro": 300,
-    "fast": 300,
-    "base": 400,
-    "slow": 500,
-    "slower": 800,
-    "cinema": 1200,
-    "sheetExit": 280,
-    "guestReveal": 480,
+    "$doc": "One ladder: 90 press, 160 control state, 260 sheet/drawer/route/exit, 420 reveal, 700 large scene",
+    "micro": 90,
+    "fast": 160,
+    "base": 260,
+    "slow": 420,
+    "slower": 420,
+    "cinema": 700,
+    "sheetExit": 260,
+    "guestReveal": 420,
     "ease": [
-      0.23,
+      0.22,
       1,
-      0.32,
+      0.36,
       1
     ]
   },

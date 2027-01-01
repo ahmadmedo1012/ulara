@@ -66,14 +66,14 @@ const DURATION_VARS: Record<MotionDurationName, string> = {
  * commit (it only serves SSR/garbage paths — live DOM reads win).
  */
 const DURATION_FALLBACKS_MS: Record<MotionDurationName, number> = {
-  micro: 80,
-  short: 200,
-  medium: 400,
-  long: 500,
-  page: 400,
-  reveal: 480,
-  stat: 700,
-  skeleton: 1200,
+  micro: 90,
+  short: 160,
+  medium: 260,
+  long: 420,
+  page: 260,
+  reveal: 420,
+  stat: 260,
+  skeleton: 420,
 };
 
 /** CSS custom property consumed for each easing role. */

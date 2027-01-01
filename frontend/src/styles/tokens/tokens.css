@@ -282,7 +282,7 @@
        --ease-out is the NON-overshoot decelerate for large-surface colour
        fades and opacity work, so nothing wobbles behind a modal. */
     --ease-ink:    cubic-bezier(0.2, 0.7, 0.1, 1);
-    --ease-settle: cubic-bezier(0.3, 0, 0.2, 1);
+    --ease-settle: var(--ease);
     --ease-out:    var(--ease-settle);
     --ease-in:     cubic-bezier(0.4, 0, 1, 1);
     --ease-linear: linear;
@@ -414,6 +414,9 @@
        are perceptual RHYTHM, not UI transition time — never use them
        for a hover/press/entrance. motion.css zeroes the family under
        prefers-reduced-motion. */
+    /* Art loops kept at their authored rhythm, outside the transition ladder. */
+    --motion-duration-loop:           1200ms;
+    --motion-duration-loop-short:     500ms;
     --motion-duration-ambient-pulse:  1.6s;
     --motion-duration-ambient:        2.4s;
     --motion-duration-ambient-slow:   3.6s;
@@ -631,6 +634,7 @@
       /* R313 — the sheet instruments' rungs join the kill (the JS
          gates already skip both; this is the CSS-side belt). */
       --t-sheet-exit: 0ms;
+      --motion-duration-loop: 0ms; --motion-duration-loop-short: 0ms;
     }
   }
 
