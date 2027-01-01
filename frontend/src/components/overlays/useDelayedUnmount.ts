@@ -37,7 +37,9 @@ export function readMotionDurationMs(token: string, fallbackMs: number): number 
   if (typeof window === 'undefined' || typeof document === 'undefined') return fallbackMs;
   const raw = window.getComputedStyle(document.documentElement).getPropertyValue(token).trim();
   const ms = raw ? Number.parseFloat(raw) : NaN;
-  return Number.isFinite(ms) ? ms : fallbackMs;
+  if (!Number.isFinite(ms)) return fallbackMs;
+  // The minified stylesheet writes 160ms as .16s.
+  return /\ds$/.test(raw) ? Math.round(ms * 1000) : ms;
 }
 
 interface DelayedUnmount {
