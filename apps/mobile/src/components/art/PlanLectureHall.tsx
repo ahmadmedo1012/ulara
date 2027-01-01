@@ -10,6 +10,8 @@ export interface R359ArtProps {
   title?: string;
   animated?: boolean;
   theme?: 'light' | 'dark';
+  /** Plate width in dp (never wider than its parent). Omitted = fill. */
+  width?: number | string;
 }
 
 const BUILDER = sceneFor('plan-lecture-hall');

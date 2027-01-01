@@ -5,7 +5,7 @@
  * properties; native swaps them at render time).
  */
 import React, { memo, useMemo, useState } from 'react';
-import { LayoutChangeEvent, Platform, Text, View } from 'react-native';
+import { DimensionValue, LayoutChangeEvent, Platform, Text, View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Line, Path, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { fonts } from '@/design/fonts';
 import type { ArtBuilder, ArtDoc, ArtNode, ArtPlateProps } from './shared/grammar';
@@ -100,9 +100,11 @@ function renderNode(n: ArtNode, i: React.Key, pal: Pal): React.JSX.Element {
 
 export interface RnArtProps extends ArtPlateProps {
   build: ArtBuilder;
+  /** Plate width in dp (never wider than its parent). Omitted = fill. */
+  width?: number | string;
 }
 
-function RnArtBase({ build, className, title, theme }: RnArtProps): React.JSX.Element {
+function RnArtBase({ build, className, title, theme, width }: RnArtProps): React.JSX.Element {
   const doc: ArtDoc = useMemo(() => build(), [build]);
   const pal = theme === 'dark' ? PALETTE.dark : PALETTE.light;
   const t = title ?? doc.title;
@@ -140,7 +142,7 @@ function RnArtBase({ build, className, title, theme }: RnArtProps): React.JSX.El
   };
 
   return (
-    <View onLayout={onLayout}>
+    <View onLayout={onLayout} style={width === undefined ? undefined : { width: width as DimensionValue, maxWidth: '100%' }}>
       <Svg
         viewBox={`0 0 ${doc.w} ${doc.h}`}
         width="100%"
