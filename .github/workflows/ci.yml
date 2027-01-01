@@ -503,6 +503,8 @@ jobs:
       - run: bash scripts/check-icons.sh
       - run: bash scripts/brand/logo-gate.sh
       - run: bash scripts/check-motion-tokens.sh
+      # Shipped art keeps to the identity's hues (bash + python3, no install).
+      - run: bash scripts/art/check-art-colors.sh
       # r402 LIFE round: the life doctrine gate (ambient band 9–26s,
       # WAAPI easing must be a token, RM twins on life sheets, ambient
       # census). Dependency-free; added with the life lanes' merge.
