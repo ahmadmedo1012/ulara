@@ -459,7 +459,8 @@ jobs:
           bash scripts/ci/publish-release-assets.sh latest ulara.apk SHA256SUMS.txt
           gh release edit latest --title "$TITLE" --notes-file "$NOTES" --latest
           # Keep the rolling tag on the commit the APK was built from.
-          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/latest" -f "sha=$GITHUB_SHA" -F force=true >/dev/null
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/latest" -f "sha=$GITHUB_SHA" -F force=true >/dev/null \
+            || echo "::warning::the files are published, but the latest tag did not move to $GITHUB_SHA"
 
       - name: Release lane summary
         if: steps.secrets.outputs.available == 'true'

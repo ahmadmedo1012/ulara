@@ -68,6 +68,12 @@ for file in "$@"; do
   name="$(basename "$file")"
   temp="$PREFIX$name"
   size="$(wc -c <"$file" | tr -d ' ')"
+  # Never remove the old file unless its replacement is there (another run's
+  # cleanup can take a temporary file).
+  if ! complete "$temp" "$size"; then
+    echo "::error::$temp is gone; the published $name is unchanged" >&2
+    exit 1
+  fi
   if ! remove "$name"; then
     echo "::error::could not remove the old $name; it is still published and the new one waits as $temp" >&2
     exit 1

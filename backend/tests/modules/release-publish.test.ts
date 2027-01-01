@@ -33,6 +33,8 @@ if (a[0] === 'release' && a[1] === 'upload') {
   if (fault('rename')) die();
   const id = a.find((v) => v.includes('/assets/')).split('/').pop();
   s.assets.find((x) => String(x.id) === id).name = a[a.indexOf('-f') + 1].slice('name='.length);
+  // Another run's cleanup takes the temporary files that are still waiting.
+  if (fault('sweptByAnotherRun')) s.assets = s.assets.filter((x) => !x.name.startsWith('next-'));
 } else if (a[1].includes('/releases/tags/')) {
   process.stdout.write('7\\n');
 } else {
@@ -99,6 +101,11 @@ describe('publish-release-assets.sh', () => {
     const r = publish({ delete: { times: 99 } });
     expect(r.code).toBe(1);
     expect(r.files['app.ipa']).toBe('old build');
+  });
+
+  it('keeps an old file when its temporary upload disappears mid-swap', () => {
+    const r = publish({ sweptByAnotherRun: { times: 1 } });
+    expect([r.code, r.files]).toEqual([1, { 'app.ipa': 'new build', 'SHA256SUMS.txt': 'old sum' }]);
   });
 
   it('keeps the new file and says how to finish when the rename never succeeds', () => {
