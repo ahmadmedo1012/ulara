@@ -22,6 +22,7 @@ import {
 import { MAX_PRESIGN_EXPIRES_SEC } from '../../lib/storage-presign.js';
 import { RUNTIME_PDF_MAX_BYTES, isVercelRuntime } from '../../lib/pdf-limits.js';
 import { assertOfferingAccess } from '../../lib/permissions.js';
+import { lectureFileRuns, materialOwnerScope, paperOwnerScope } from '../../lib/file-owner.js';
 import { assertOfferingInCallerInstitution } from '../../lib/profile-scoping.js';
 
 const router = Router();
@@ -620,8 +621,9 @@ router.get('/papers/:filename', async (req, res, next) => {
       // The grant predicate lives inside the query (findFirst stops at
       // the first row that matches the filename AND institution AND
       // grants access, no matter how many non-granting papers share it).
-      const accessible = await prisma.researchPaper.findFirst({
-        where: accessiblePaperWhere(filename, role, uid, callerInstitutionId),
+      const owner = await paperOwnerScope(filename, callerInstitutionId);
+      const accessible = owner && await prisma.researchPaper.findFirst({
+        where: { AND: [accessiblePaperWhere(filename, role, uid, callerInstitutionId), owner] },
         select: { id: true },
       });
       if (!accessible) throw AppError.notFound(FILE_NOT_FOUND_MESSAGE);
@@ -665,8 +667,9 @@ router.get('/materials/:filename', async (req, res, next) => {
     const role = req.user!.role;
     const callerInstitutionId = await requireFileInstitutionScope(uid, role, req.user!.institutionId);
     if (callerInstitutionId !== null) {
-      const accessible = await prisma.material.findFirst({
-        where: accessibleMaterialWhere(filename, role, uid, callerInstitutionId),
+      const owner = await materialOwnerScope(filename, callerInstitutionId);
+      const accessible = owner && await prisma.material.findFirst({
+        where: { AND: [accessibleMaterialWhere(filename, role, uid, callerInstitutionId), owner] },
         select: { id: true },
       });
       if (!accessible) throw AppError.notFound(FILE_NOT_FOUND_MESSAGE);
@@ -905,12 +908,8 @@ router.get('/lectures/:filename', async (req, res, next) => {
     const filename = req.params.filename!;
     if (!isServableLectureFile(filename)) throw AppError.badRequest('اسم الملف غير صالح');
     const servingPath = lectureFilenameToServingPath(filename);
-    const lecture = await prisma.lecture.findFirst({
-      where: lectureServingWhere(servingPath),
-      select: { offeringId: true },
-    });
-    if (!lecture) throw AppError.notFound(FILE_NOT_FOUND_MESSAGE);
-    await assertOfferingAccess(lecture.offeringId, req.user!.id, req.user!.role);
+    const runs = await lectureFileRuns(filename, lectureServingWhere(servingPath));
+    if (runs.length === 0) throw AppError.notFound(FILE_NOT_FOUND_MESSAGE);
     // r352 final closure (§6/§11): the INSTITUTION boundary for the
     // oversight roles whose per-row guards bypass ownership (ADMIN/
     // QUALITY) — the same chain guard every other offering surface
@@ -922,7 +921,19 @@ router.get('/lectures/:filename', async (req, res, next) => {
     // and OWNER keeps the platform-wide oversight by design. The check
     // runs BEFORE stat/get/getRange — authorization precedes every
     // storage touch.
-    await assertOfferingInCallerInstitution(lecture.offeringId, req.user!, 'read');
+    // Any of the owning runs may admit the caller; otherwise the first refusal stands.
+    let refusal: unknown;
+    for (const offeringId of runs) {
+      try {
+        await assertOfferingAccess(offeringId, req.user!.id, req.user!.role);
+        await assertOfferingInCallerInstitution(offeringId, req.user!, 'read');
+        refusal = undefined;
+        break;
+      } catch (e) {
+        refusal ??= e;
+      }
+    }
+    if (refusal !== undefined) throw refusal;
     const key = buildStorageKey('lectures', filename);
     const storage = getStorage();
 

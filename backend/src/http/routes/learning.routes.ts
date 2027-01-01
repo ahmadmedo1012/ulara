@@ -51,6 +51,7 @@ import {
 } from '../../modules/learning/learning-rules.js';
 import { lectureNumberShift, numberedFromOne } from '../../lib/lecture-number.js';
 
+import { assertMayNameFile, paperReadsOwnFile } from '../../lib/file-owner.js';
 const router = Router();
 router.use(authMiddleware);
 
@@ -980,6 +981,9 @@ router.post('/me/research', createRouteLimiter({ limit: 10 }), validate(createPa
         throw new AppError('BAD_REQUEST', 'يجب أن تكون مسجلاً في هذا المقرر', 400);
       }
     }
+    if (body.fileUrl) {
+      await assertMayNameFile(body.fileUrl, { institutionId: paperInstitutionId, studentId: req.user!.id });
+    }
     const created = await prisma.$transaction(async (tx) => {
       // Serialize per student (the watch-flow row-lock pattern): the FOR
       // UPDATE closes the double-submit TOCTOU — two racing POSTs can't
@@ -1060,7 +1064,7 @@ router.post('/research/:id/scan', createRouteLimiter({ limit: 10 }), async (req,
     // Best-effort full-text extraction so the paper becomes searchable
     // in the library archive after scanning. Local files only (those
     // served by /api/v1/files/papers/...).
-    const extractedText = await extractPaperText(paper.fileUrl);
+    const extractedText = (await paperReadsOwnFile(paper)) ? await extractPaperText(paper.fileUrl) : null;
 
     // Conditional claim (audit 15-b P1-3): the scan result only lands
     // while the paper is still in a scannable status. If a reviewer

@@ -82,6 +82,14 @@ const PDF_BYTES = Buffer.from('%PDF-1.7\nroute serving test payload \u00ff\u00fe
 const PDF_FILENAME = 'cku5c2x9p0000route.pdf';
 const INST_A = 'inst-aaaaaaaa'; // the caller's VERIFIED institution
 
+const PAPER_OWNER = { institutionId: INST_A, studentId: 'student-7' };
+const MATERIAL_OWNER = { offering: { courseId: 'course-7', teacherId: 'teacher-7', course: { institutionId: INST_A } } };
+
+/* No row may grant: the owner is found, the access predicate matches nothing. */
+const noGrant = (mock: typeof paperFindFirst | typeof materialFindFirst, owner: object) =>
+  (mock as typeof paperFindFirst).mockImplementation((async (args: { orderBy?: unknown }) =>
+    args.orderBy ? owner : null) as never);
+
 const bearer = (userId: string, role: Role, institutionId: string | null) => ({
   authorization: `Bearer ${signAccessToken(userId, role, institutionId)}`,
 });
@@ -103,8 +111,11 @@ beforeEach(() => {
   // membership (resolveCallerInstitutionScope's DB re-verification).
   membershipFindFirst.mockResolvedValue({ institutionId: INST_A } as never);
   // Default row state: an authorizing row exists in the caller's institution.
-  paperFindFirst.mockResolvedValue({ id: 'paper-1' } as never);
-  materialFindFirst.mockResolvedValue({ id: 'material-1' } as never);
+  // The ordered lookup is the file-owner one; the other is the access grant.
+  paperFindFirst.mockImplementation((async (args: { orderBy?: unknown }) =>
+    args.orderBy ? PAPER_OWNER : { id: 'paper-1' }) as never);
+  materialFindFirst.mockImplementation((async (args: { orderBy?: unknown }) =>
+    args.orderBy ? MATERIAL_OWNER : { id: 'material-1' }) as never);
 });
 
 // ── GET /files/papers/:filename — the serving conversation ────────
@@ -179,7 +190,7 @@ describe('GET /api/v1/files/papers/:filename — absence + the access gate', () 
   });
 
   it('a STUDENT without an authorizing paper row is 404ed BEFORE storage is consulted (no existence leak)', async () => {
-    paperFindFirst.mockResolvedValue(null);
+    noGrant(paperFindFirst, PAPER_OWNER);
 
     const res = await getPdf(Role.STUDENT);
     expect(res.status).toBe(404);
@@ -188,9 +199,14 @@ describe('GET /api/v1/files/papers/:filename — absence + the access gate', () 
     expect(body.error.message).toBe('الملف غير موجود');
     expect(paperFindFirst).toHaveBeenCalledWith({
       where: {
-        fileUrl: { endsWith: `/${PDF_FILENAME}` },
-        institutionId: INST_A,
-        OR: [{ status: 'PUBLISHED' }, { studentId: 'student-1' }, { reviewerId: 'student-1' }],
+        AND: [
+          {
+            fileUrl: { endsWith: `/${PDF_FILENAME}` },
+            institutionId: INST_A,
+            OR: [{ status: 'PUBLISHED' }, { studentId: 'student-1' }, { reviewerId: 'student-1' }],
+          },
+          { studentId: 'student-7' },
+        ],
       },
       select: { id: true },
     });
@@ -208,10 +224,7 @@ describe('GET /api/v1/files/papers/:filename — absence + the access gate', () 
     const res = await getPdf(Role.ADMIN);
     expect(res.status).toBe(200);
     expect(paperFindFirst).toHaveBeenCalledWith({
-      where: {
-        fileUrl: { endsWith: `/${PDF_FILENAME}` },
-        institutionId: INST_A,
-      },
+      where: { AND: [{ fileUrl: { endsWith: `/${PDF_FILENAME}` }, institutionId: INST_A }, { studentId: 'student-7' }] },
       select: { id: true },
     });
     expect(membershipFindFirst).toHaveBeenCalledWith({
@@ -226,7 +239,7 @@ describe('GET /api/v1/files/papers/:filename — absence + the access gate', () 
   });
 
   it('r179b: ADMIN with no authorizing row in THEIR institution → 404, storage untouched', async () => {
-    paperFindFirst.mockResolvedValue(null);
+    noGrant(paperFindFirst, PAPER_OWNER);
 
     const res = await getPdf(Role.ADMIN);
     expect(res.status).toBe(404);
@@ -297,7 +310,7 @@ describe('GET /api/v1/files/materials/:filename — same serving, Material-gated
     expect(done.headers.get('content-length')).toBe(String(PDF_BYTES.length));
 
     expect(materialFindFirst).toHaveBeenCalledWith({
-      where: {
+      where: { AND: [{
         url: { endsWith: `/${PDF_FILENAME}` },
         offering: {
           // r179b: the ownership chain offering → course → department →
@@ -308,7 +321,7 @@ describe('GET /api/v1/files/materials/:filename — same serving, Material-gated
             { enrollments: { some: { studentId: 'student-1', status: 'active' } } },
           ],
         },
-      },
+      }, { offering: { OR: [{ courseId: 'course-7' }, { teacherId: 'teacher-7' }] } }] },
       select: { id: true },
     });
     expect(storageMock.stat).toHaveBeenCalledWith(`materials/${PDF_FILENAME}`);
@@ -316,7 +329,7 @@ describe('GET /api/v1/files/materials/:filename — same serving, Material-gated
   });
 
   it('no authorizing material row → the same 404 refusal, storage untouched', async () => {
-    materialFindFirst.mockResolvedValue(null);
+    noGrant(materialFindFirst, MATERIAL_OWNER);
 
     const res = await fetch(`${baseUrl}/api/v1/files/materials/${PDF_FILENAME}`, {
       headers: bearer('student-1', Role.STUDENT, INST_A),

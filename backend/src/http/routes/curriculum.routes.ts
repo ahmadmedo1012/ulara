@@ -79,6 +79,7 @@ export {
 } from '../../lib/sanctioned-url.js';
 import { indexLecture, indexQuietly, removeCheckpointKnowledge, removeLectureKnowledge } from '../../modules/ai/knowledge-index.js';
 import { isSanctionedMediaUrl } from '../../lib/sanctioned-url.js';
+import { assertMayNameFile } from '../../lib/file-owner.js';
 export const CURRICULUM_MEDIA_URL_PATTERN = /^https:\/\/|^\/api\/v1\/files\/papers\//;
 
 /** Upper bound for durationSec / triggerSec: one full day. */
@@ -137,6 +138,14 @@ export function resolveCorrectIndex(
 }
 
 // ─── Schemas ──────────────────────────────────────────────────────
+
+async function assertMayNameLectureFile(offeringId: string, videoUrl: string): Promise<void> {
+  const run = await prisma.courseOffering.findUniqueOrThrow({
+    where: { id: offeringId },
+    select: { courseId: true, teacherId: true, course: { select: { institutionId: true } } },
+  });
+  await assertMayNameFile(videoUrl, { institutionId: run.course.institutionId, run });
+}
 
 const lectureFields = z
   .object({
@@ -262,6 +271,8 @@ router.post(
       // (write mode — 403 for a foreign institution's curriculum).
       await assertOfferingInCallerInstitution(offeringId, req.user!, 'write');
 
+      await assertMayNameLectureFile(offeringId, body.videoUrl);
+
       // Lock, aggregate and create in one transaction: the max is read after
       // any concurrent edit, reorder or append on this offering has committed.
       const lecture = await prisma.$transaction(async (tx) => {
@@ -303,12 +314,16 @@ router.patch(
 
       const stub = await prisma.lecture.findUnique({
         where: { id: lectureId },
-        select: { offeringId: true },
+        select: { offeringId: true, videoUrl: true },
       });
       if (!stub) throw AppError.notFound('المحاضرة غير موجودة');
       await assertOwnsOffering(stub.offeringId, req.user!.id, req.user!.role);
       // r179 (phase-5): the ADMIN ownership bypass is institution-pinned.
       await assertOfferingInCallerInstitution(stub.offeringId, req.user!, 'write');
+      // Only a new address is checked, so an edit form resending the old one still saves.
+      if (body.videoUrl !== undefined && body.videoUrl !== stub.videoUrl) {
+        await assertMayNameLectureFile(stub.offeringId, body.videoUrl);
+      }
 
       // The Lecture model carries no isPublished/publishedAt flag, so a
       // partial field update is all this endpoint does.

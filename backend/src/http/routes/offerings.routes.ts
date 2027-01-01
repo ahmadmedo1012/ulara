@@ -8,6 +8,7 @@ import { createRouteLimiter } from '../middleware/rateLimit.js';
 import { validate } from '../validate.js';
 import { assertOfferingAccess } from '../../lib/permissions.js';
 import { isSanctionedMediaUrl } from '../../lib/sanctioned-url.js';
+import { assertMayNameFile } from '../../lib/file-owner.js';
 import { AppError } from '../../lib/errors.js';
 import { getGovernanceScope } from '../../lib/governance.js';
 import { mayTeachIn } from '../../lib/eligibility.js';
@@ -623,6 +624,11 @@ router.post(
       // (write mode — 403 for a foreign offering).
       await assertOfferingInCallerInstitution(req.params.id!, req.user!, 'write');
       const offeringId = req.params.id!;
+      const run = await prisma.courseOffering.findUniqueOrThrow({
+        where: { id: offeringId },
+        select: { course: { select: { institutionId: true } } },
+      });
+      await assertMayNameFile(req.body.url, { institutionId: run.course.institutionId });
       // r323 B3.3 — the bell rides the SAME transaction as the material
       // row: a material that exists without its tell is the r165c
       // invisible-verdict failure class, one surface earlier.

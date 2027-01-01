@@ -349,7 +349,7 @@ describe('GET /files/materials/:filename wiring (gated material serving)', () =>
     // skips the row lookup; every institutional caller is row-gated.
     expect(routeSlice).toContain('if (callerInstitutionId !== null) {');
     expect(routeSlice).toContain(
-      'where: accessibleMaterialWhere(filename, role, uid, callerInstitutionId),',
+      'where: { AND: [accessibleMaterialWhere(filename, role, uid, callerInstitutionId), owner] },',
     );
   });
 
@@ -401,7 +401,7 @@ describe('GET /files/papers/:filename wiring (institution-bound gate, new source
     expect(rowCheck).toBeGreaterThan(scopeCheck);
     expect(routeSlice).toContain('if (callerInstitutionId !== null) {');
     expect(routeSlice).toContain(
-      'where: accessiblePaperWhere(filename, role, uid, callerInstitutionId),',
+      'where: { AND: [accessiblePaperWhere(filename, role, uid, callerInstitutionId), owner] },',
     );
   });
 
