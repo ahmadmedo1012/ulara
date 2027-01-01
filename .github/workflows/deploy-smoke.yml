@@ -4,7 +4,9 @@
 #
 #   wait-for-deploy  → poll GET /api/v1/status until buildId == the pushed
 #                      SHA (the platform derives buildId from the deployed
-#                      commit env), up to 20 minutes (builds take minutes)
+#                      commit env), up to 20 minutes (builds take minutes).
+#                      A push with no deploy input does not wait: the live
+#                      older build already serves what it ships.
 #   smoke            → the LIVE production surface, CREDENTIAL-FREE:
 #                      health · the PUBLIC schema-drift probe (GET /colleges
 #                      — the r352 P2022 signal) · the READ-ONLY SQL
@@ -58,21 +60,12 @@ jobs:
     outputs:
       deployed: ${{ steps.wait.outputs.deployed }}
     steps:
-      - name: Poll /status until buildId matches the pushed commit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # Compare the live build's commit with the pushed one.
+      - name: Poll /status until production serves what this commit ships
         id: wait
-        run: |
-          SHORT=$(echo "${{ github.sha }}" | cut -c1-12)
-          for i in $(seq 1 60); do
-            BID=$(curl -sf --max-time 20 "$BASE/status" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["buildId"])' 2>/dev/null || echo "unreachable")
-            echo "attempt $i: buildId=$BID (want $SHORT)"
-            if [ "$BID" = "$SHORT" ]; then
-              echo "deployed=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            sleep 20
-          done
-          echo "deployed=false" >> "$GITHUB_OUTPUT"
-          echo "::warning::The production deploy did not report buildId $SHORT within 20 minutes — smokes run against the PREVIOUS deploy."
+        run: bash scripts/ci/wait-for-deploy.sh "$BASE" "$GITHUB_SHA"
 
   smoke:
     name: Smoke the LIVE service (credential-free probes)
