@@ -34,12 +34,12 @@ appId: ly.ulara.app
 # heading into view for the capture below.
 - extendedWaitUntil:
     visible:
-      text: "الرئيسية|اختيار المؤسّسة"   # the text property is the regex channel
+      text: "الرئيسية|اختيار المؤسّسة.*"   # the text property is the regex channel
     timeout: 60000
 - runFlow:
     when:
       visible:
-        text: "اختيار المؤسّسة"
+        text: "اختيار المؤسّسة.*"
     commands:
       - scrollUntilVisible:
           element:

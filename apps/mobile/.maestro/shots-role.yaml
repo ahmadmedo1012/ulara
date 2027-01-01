@@ -109,7 +109,7 @@ appId: ly.ulara.app
 - runFlow:
     when:
       visible:
-        text: "اختيار المؤسّسة"
+        text: "اختيار المؤسّسة.*"
     commands:
       - scrollUntilVisible:
           element:
