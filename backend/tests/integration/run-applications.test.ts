@@ -287,4 +287,62 @@ describe('course run applications', () => {
     expect((await prisma.runApplication.findUniqueOrThrow({ where: { id } })).status).toBe('CANCELLED');
     expect(await seats(run)).toBe(1);
   });
+
+  it('moves a seat to another run of the course, with the learner\'s approval', async () => {
+    const [a, b] = w.learners as [Learner, Learner];
+    const [from, to] = [await newRun(), await newRun()];
+    const application = (await apply(a, from)).body.data.id;
+    await send('POST', `/applications/${application}/approve`, w.admin);
+    const seat = await prisma.enrollment.findFirstOrThrow({ where: { offeringId: from, studentId: a.id } });
+    const move = (offeringId: string, auth = w.admin) => send('POST', `/enrollments/${seat.id}/transfer`, auth, { offeringId });
+
+    expect((await move(to, a.auth)).status).toBe(403);
+    expect((await move(to, w.otherAdmin)).status).toBe(403);
+    await prisma.enrollment.create({ data: { offeringId: to, studentId: b.id } });
+    expect((await move(to)).status).toBe(409); // full
+    expect([await seats(from), await seats(to)]).toEqual([1, 1]);
+    await prisma.enrollment.deleteMany({ where: { offeringId: to } });
+
+    const other = await prisma.course.create({ data: { code: `T-${terms}`, name: 'آخر', institutionId: w.institutionId } });
+    expect((await move(await newRun({ courseId: other.id }))).status).toBe(409);
+
+    await prisma.grade.create({ data: { offeringId: from, studentId: a.id, kind: 'MIDTERM', score: 70 } });
+    expect((await move(to)).status).toBe(409);
+    await prisma.grade.deleteMany({ where: { offeringId: from } });
+
+    expect((await move(to)).status).toBe(200);
+    expect([await seats(from), await seats(to)]).toEqual([0, 1]);
+    const mine = (await send('GET', '/applications/me', a.auth)).body.data as { offeringId: string; id: string; status: string }[];
+    expect(mine.find((r) => r.offeringId === from)!.status).toBe('CANCELLED');
+    const moved = mine.find((r) => r.offeringId === to)!;
+    expect(moved.status).toBe('APPROVED');
+    expect((await send('POST', `/applications/${moved.id}/withdraw`, a.auth)).status).toBe(200);
+    expect(await prisma.auditLog.count({ where: { action: 'ENROLLMENT_TRANSFERRED', resourceId: seat.id } })).toBe(1);
+  });
+
+  it('counts a submitted paper as work, and keeps a scoped admin to their own students', async () => {
+    const a = w.learners[0]!;
+    const faculty = await prisma.faculty.create({ data: { name: `كلية ${++terms}`, city: 'طرابلس', institutionId: w.institutionId } });
+    const department = await prisma.department.create({ data: { name: 'قسم', facultyId: faculty.id } });
+    const course = await prisma.course.create({
+      data: { code: `S-${terms}`, name: 'مقرر الكلية', departmentId: department.id, institutionId: w.institutionId },
+    });
+    const [from, to] = [await newRun({ courseId: course.id }), await newRun({ courseId: course.id })];
+    const seat = await prisma.enrollment.create({ data: { offeringId: from, studentId: a.id } });
+    const user = await helpers.seedUser({ role: Role.ADMIN });
+    await helpers.seedMembership(user.id, w.institutionId, Role.ADMIN);
+    await prisma.user.update({ where: { id: user.id }, data: { scopeFacultyId: faculty.id } });
+    const scoped = helpers.bearer(user.id, Role.ADMIN, w.institutionId);
+    const move = async (auth: Actor) => (await send('POST', `/enrollments/${seat.id}/transfer`, auth, { offeringId: to })).status;
+
+    // The learner is not in the scoped admin's faculty: they may not drop the seat, nor move it.
+    expect((await send('DELETE', `/enrollments/${seat.id}`, scoped)).status).toBe(403);
+    expect(await move(scoped)).toBe(403);
+
+    await prisma.researchPaper.create({
+      data: { studentId: a.id, offeringId: from, institutionId: w.institutionId, title: 'بحث' },
+    });
+    expect(await move(w.admin)).toBe(409);
+    expect(await seats(from)).toBe(1);
+  });
 });

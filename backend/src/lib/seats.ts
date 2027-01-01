@@ -49,3 +49,27 @@ export async function claimSeat(
   });
   await settleApplication(tx, studentId, offeringId);
 }
+
+/**
+ * Whether anything is recorded on this learner in this offering: attendance, a
+ * live certificate, a grade, handed-in work, a research paper or an exam attempt. Moving or
+ * giving up the seat would leave those records behind.
+ */
+export async function hasRecordedWork(
+  db: Prisma.TransactionClient,
+  studentId: string,
+  offeringId: string,
+): Promise<boolean> {
+  const row = await db.courseOffering.findUniqueOrThrow({
+    where: { id: offeringId },
+    select: {
+      certificates: { where: { studentId, revokedAt: null }, take: 1, select: { id: true } },
+      attendance: { where: { records: { some: { studentId } } }, take: 1, select: { id: true } },
+      grades: { where: { studentId }, take: 1, select: { id: true } },
+      researchPapers: { where: { studentId }, take: 1, select: { id: true } },
+      assignments: { where: { submissions: { some: { studentId } } }, take: 1, select: { id: true } },
+      examTemplates: { where: { attempts: { some: { studentId } } }, take: 1, select: { id: true } },
+    },
+  });
+  return Object.values(row).some((found) => found.length > 0);
+}

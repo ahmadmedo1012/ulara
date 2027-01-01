@@ -14,9 +14,10 @@ import {
   loadGovernanceTarget,
 } from '../../lib/governance.js';
 import { mayLearnIn } from '../../lib/eligibility.js';
-import { settleApplication } from '../../lib/seats.js';
+import { hasRecordedWork, settleApplication } from '../../lib/seats.js';
 import { allowsDepartmentlessCourses } from '../../lib/institution-capabilities.js';
-import { addedToRunPayload } from '../../modules/notifications/core.js';
+import { addedToRunPayload, seatTransferredPayload } from '../../modules/notifications/core.js';
+import { editableOffering } from './course-sessions.routes.js';
 import { fanOutPush } from '../../modules/notifications/push.js';
 import { assertRunTakesSeats } from '../../lib/offering-run.js';
 import { resolveCallerInstitutionScope, institutionContextRequiredError } from '../../lib/profile-scoping.js';
@@ -464,6 +465,107 @@ router.post(
     });
     await fanOutPush([studentId], created.notice);
     res.status(201).json({ data: created.enrollment });
+  } catch (e) {
+    next(e);
+  }
+});
+
+const transferSchema = z.object({ offeringId: z.string().cuid() }).strict();
+
+// Staff move a seat to another run of the same course. The seat row moves, so
+// it is never counted twice or lost between the two runs.
+router.post('/:id/transfer', requireRole(Role.ADMIN, Role.OWNER), validate(transferSchema), async (req, res, next) => {
+  try {
+    const { offeringId: target } = req.body as z.infer<typeof transferSchema>;
+    const id = req.params.id!;
+    const seat = await prisma.enrollment.findUnique({ where: { id }, select: { studentId: true, offeringId: true } });
+    if (!seat) throw AppError.notFound('التسجيل غير موجود');
+    const { studentId, offeringId: source } = seat;
+    // Both runs answer to the same rules as editing them.
+    const { course } = await editableOffering(source, req.user!);
+    await editableOffering(target, req.user!);
+    // The learner too, as for removing a seat: a scoped admin moves only their own students.
+    const scopeFacultyId = await getGovernanceScope(req.user!.id);
+    if (scopeFacultyId !== null) {
+      const learner = await loadGovernanceTarget(studentId, course.institutionId);
+      if (!learner) throw AppError.notFound('الطالب المحدد غير موجود');
+      assertWithinScope(scopeFacultyId, learner);
+    }
+    if (source === target) throw AppError.badRequest('اختر دفعة مختلفة');
+
+    const moved = await prisma.$transaction(async (tx) => {
+      // Same order for every transfer, so two opposite moves cannot deadlock.
+      for (const run of [source, target].sort()) {
+        await tx.$queryRaw`SELECT id FROM "CourseOffering" WHERE id = ${run} FOR UPDATE`;
+      }
+      const [from, to] = await Promise.all([
+        tx.courseOffering.findUniqueOrThrow({ where: { id: source }, select: { courseId: true } }),
+        tx.courseOffering.findUniqueOrThrow({
+          where: { id: target },
+          select: {
+            courseId: true,
+            capacity: true,
+            runStatus: true,
+            endsAt: true,
+            course: { select: { name: true, institutionId: true } },
+            enrollments: { where: { studentId }, select: { id: true } },
+            _count: { select: { enrollments: { where: { status: 'active' } } } },
+          },
+        }),
+      ]);
+      const institutionId = to.course.institutionId;
+      if (from.courseId !== to.courseId) throw AppError.conflict('النقل متاح بين دفعات المقرر نفسه فقط');
+      const student = await tx.user.findUniqueOrThrow({
+        where: { id: studentId },
+        select: { role: true, memberships: { where: { institutionId, isActive: true }, select: { role: true } } },
+      });
+      if (!student.memberships[0] || !mayLearnIn(student.role, student.memberships[0].role)) {
+        throw AppError.conflict('لم يعد المتدرّب مسجّلًا في هذه المؤسسة');
+      }
+      assertRunTakesSeats(to.runStatus);
+      if (to.endsAt && to.endsAt < new Date()) throw AppError.conflict('انتهت الدفعة المختارة');
+      if (to.enrollments.length > 0) throw AppError.conflict('المتدرّب مسجّل في الدفعة المختارة');
+      if (to._count.enrollments >= to.capacity) throw AppError.conflict('اكتمل العدد في الدفعة المختارة');
+      if (await hasRecordedWork(tx, studentId, source)) {
+        throw AppError.conflict('سُجّل للمتدرّب حضور أو أعمال في دفعته الحالية، فلا يمكن نقله');
+      }
+
+      const { count } = await tx.enrollment.updateMany({
+        where: { id, offeringId: source, status: 'active' },
+        data: { offeringId: target, progressPct: 0 },
+      });
+      if (count === 0) throw AppError.conflict('لم يعد هذا التسجيل قائمًا');
+
+      // The learner's approval follows the seat, so they can still give it up.
+      const { count: approved } = await tx.runApplication.updateMany({
+        where: { studentId, offeringId: source, status: 'APPROVED' },
+        data: { status: 'CANCELLED', decidedAt: new Date(), decidedById: req.user!.id },
+      });
+      await settleApplication(tx, studentId, target);
+      if (approved > 0) {
+        const decision = { status: 'APPROVED' as const, decidedAt: new Date(), decidedById: req.user!.id };
+        await tx.runApplication.upsert({
+          where: { studentId_offeringId: { studentId, offeringId: target } },
+          create: { studentId, offeringId: target, ...decision },
+          update: decision,
+        });
+      }
+      await tx.auditLog.create({
+        data: {
+          action: 'ENROLLMENT_TRANSFERRED',
+          resourceType: 'Enrollment',
+          resourceId: id,
+          userId: req.user!.id,
+          institutionId,
+          metadata: { studentId, from: source, to: target },
+        },
+      });
+      const notice = seatTransferredPayload(to.course.name, target);
+      await tx.notification.create({ data: { userId: studentId, ...notice } });
+      return notice;
+    });
+    await fanOutPush([studentId], moved);
+    res.json({ data: { id, offeringId: target } });
   } catch (e) {
     next(e);
   }

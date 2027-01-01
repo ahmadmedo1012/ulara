@@ -140,6 +140,17 @@ export function addedToRunPayload(courseName: string, offeringId: string, isRun 
   };
 }
 
+/** Staff moved a learner's seat to another run of the same course. */
+export function seatTransferredPayload(courseName: string, offeringId: string): NotificationPayload {
+  return {
+    type: 'ACADEMIC',
+    icon: '🔁',
+    title: 'نُقل تسجيلك إلى دفعة أخرى',
+    body: courseName.slice(0, 120),
+    link: `/student/courses/${offeringId}`,
+  };
+}
+
 /** The admin's answer to a learner's application for a course run. */
 export function applicationDecidedPayload(courseName: string, offeringId: string, approved: boolean): NotificationPayload {
   return {

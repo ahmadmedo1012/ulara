@@ -18,6 +18,7 @@ import { assertRegistrationWindow, assertRunTakesSeats } from '../../lib/offerin
 import { institutionContextRequiredError, resolveCallerInstitutionScope } from '../../lib/profile-scoping.js';
 import { fanOutPush } from '../../modules/notifications/push.js';
 import { applicationDecidedPayload } from '../../modules/notifications/core.js';
+import { hasRecordedWork } from '../../lib/seats.js';
 import { editableOffering } from './course-sessions.routes.js';
 
 const router = Router();
@@ -89,20 +90,15 @@ async function withdrawalBlocker(
       startsAt: true,
       enrollments: { where: { studentId, status: 'active' }, select: { id: true } },
       sessions: { where: { cancelledAt: null, startsAt: { lte: now } }, take: 1, select: { id: true } },
-      certificates: { where: { studentId, revokedAt: null }, take: 1, select: { id: true } },
-      attendance: { where: { records: { some: { studentId } } }, take: 1, select: { id: true } },
-      grades: { where: { studentId }, take: 1, select: { id: true } },
-      assignments: { where: { submissions: { some: { studentId } } }, take: 1, select: { id: true } },
-      examTemplates: { where: { attempts: { some: { studentId } } }, take: 1, select: { id: true } },
     },
   });
   if (run.enrollments.length === 0) return 'لست مسجّلًا في هذه الدورة';
   if (run.runStatus === RunStatus.CANCELLED) return 'أُلغيت هذه الدورة';
-  if ((run.startsAt && run.startsAt <= now) || run.sessions.length > 0 || run.attendance.length > 0 || run.certificates.length > 0) {
+  if ((run.startsAt && run.startsAt <= now) || run.sessions.length > 0) {
     return 'بدأت الدورة، تواصل مع الجهة المنظِّمة للانسحاب';
   }
-  // A run with no start date never "starts": graded or handed-in work keeps the seat too.
-  if (run.grades.length > 0 || run.assignments.length > 0 || run.examTemplates.length > 0) {
+  // A run with no start date never "starts": anything recorded keeps the seat too.
+  if (await hasRecordedWork(db, studentId, offeringId)) {
     return 'سُجّلت لك أعمال في هذه الدورة، تواصل مع الجهة المنظِّمة للانسحاب';
   }
   return null;
