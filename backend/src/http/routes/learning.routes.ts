@@ -50,6 +50,7 @@ import {
   stableSeed,
 } from '../../modules/learning/learning-rules.js';
 import { lectureNumberShift, numberedFromOne } from '../../lib/lecture-number.js';
+import { withLiveTranscriptStatus } from '../../lib/transcript-job.js';
 
 import { assertMayNameFile, paperReadsOwnFile } from '../../lib/file-owner.js';
 const router = Router();
@@ -137,7 +138,7 @@ router.get('/offerings/:id/full', async (req, res, next) => {
         }))
       : null;
     // Replace BigInt material sizes with strings for JSON compatibility.
-    const lectures = numberedFromOne(offering.lectures);
+    const lectures = numberedFromOne(offering.lectures).map(withLiveTranscriptStatus);
     const safe = {
       ...offering,
       materials: offering.materials.map((m) => ({ ...m, sizeBytes: m.sizeBytes.toString() })),
@@ -184,7 +185,7 @@ router.get('/offerings/:id/lectures', async (req, res, next) => {
           : false,
       },
     });
-    res.json({ data: numberedFromOne(data) });
+    res.json({ data: numberedFromOne(data).map(withLiveTranscriptStatus) });
   } catch (e) { next(e); }
 });
 
@@ -250,7 +251,7 @@ router.get('/lectures/:id', async (req, res, next) => {
     // is institution-pinned.
     await assertOfferingInCallerInstitution(lec.offeringId, req.user!, 'read');
     const shift = await lectureNumberShift(prisma, lec.offeringId);
-    res.json({ data: { ...lec, ordinal: lec.ordinal + shift } });
+    res.json({ data: { ...withLiveTranscriptStatus(lec), ordinal: lec.ordinal + shift } });
   } catch (e) { next(e); }
 });
 

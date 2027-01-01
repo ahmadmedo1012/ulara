@@ -5,6 +5,7 @@ import { prisma } from '../../db.js';
 import { logger } from '../../logger.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
+import { TRANSCRIPT_JOB_STALE_MS, withLiveTranscriptStatus } from '../../lib/transcript-job.js';
 import { lectureNumberShift, lockLectureNumbers, storeNumberedFromOne } from '../../lib/lecture-number.js';
 import { validate } from '../validate.js';
 import { createRouteLimiter } from '../middleware/rateLimit.js';
@@ -814,26 +815,36 @@ router.post(
           'تحويل الكلام إلى نص غير مهيأ على المنصة — أضف STT_API_URL و STT_API_KEY في متغيرات البيئة، أو ارفع ملف نصوص SRT/VTT يدويًا.',
         );
       }
-      if (lecture.transcriptStatus === 'QUEUED' || lecture.transcriptStatus === 'RUNNING') {
+      // One statement, so two clicks cannot both start a paid job.
+      const startedAt = new Date();
+      const claimed = await prisma.lecture.updateMany({
+        where: {
+          id: lectureId,
+          OR: [
+            { transcriptStatus: { notIn: ['QUEUED', 'RUNNING'] } },
+            { transcriptStartedAt: null },
+            { transcriptStartedAt: { lt: new Date(startedAt.getTime() - TRANSCRIPT_JOB_STALE_MS) } },
+          ],
+        },
+        data: { transcriptStatus: 'QUEUED', transcriptError: null, transcriptStartedAt: startedAt },
+      });
+      if (claimed.count === 0) {
         throw AppError.conflict('هناك عملية تحويل جارية لهذه المحاضرة بالفعل.');
       }
-
-      await prisma.lecture.update({
-        where: { id: lectureId },
-        data: { transcriptStatus: 'QUEUED', transcriptError: null },
-      });
+      // A job that was replaced, or overtaken by a manual upload, writes no status.
+      const mine = { id: lectureId, transcriptStartedAt: startedAt, transcriptStatus: { in: ['QUEUED' as const, 'RUNNING' as const] } };
 
       // fire-and-forget — every failure lands in transcriptError, never
       // in the request path (the 202 answers before the download even
       // starts; the status route is the single source of truth).
       void (async () => {
         try {
-          await prisma.lecture.update({ where: { id: lectureId }, data: { transcriptStatus: 'RUNNING' } });
+          await prisma.lecture.updateMany({ where: mine, data: { transcriptStatus: 'RUNNING' } });
           await runSttJob(lectureId, lecture.videoUrl);
         } catch (err) {
           logger.error({ lectureId, err }, 'curriculum: stt job failed');
-          await prisma.lecture.update({
-            where: { id: lectureId },
+          await prisma.lecture.updateMany({
+            where: mine,
             data: {
               transcriptStatus: 'FAILED',
               transcriptError: err instanceof Error ? err.message : 'فشل غير معروف',
@@ -854,13 +865,13 @@ router.get(
     try {
       const lecture = await prisma.lecture.findUnique({
         where: { id: req.params.id! },
-        select: { offeringId: true, transcriptStatus: true, transcriptError: true, transcriptUrl: true },
+        select: { offeringId: true, transcriptStatus: true, transcriptError: true, transcriptUrl: true, transcriptStartedAt: true },
       });
       if (!lecture) throw AppError.notFound('المحاضرة غير موجودة');
       const { offeringId, ...status } = lecture;
       await assertOwnsOffering(offeringId, req.user!.id, req.user!.role);
       await assertOfferingInCallerInstitution(offeringId, req.user!, 'read');
-      res.json({ data: status });
+      res.json({ data: withLiveTranscriptStatus(status) });
     } catch (e) { next(e); }
   },
 );

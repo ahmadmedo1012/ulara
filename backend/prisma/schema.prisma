@@ -1442,6 +1442,8 @@ model Lecture {
   // the generation path walks QUEUED → RUNNING → DONE|FAILED).
   transcriptStatus TranscriptStatus @default(NONE)
   transcriptError  String?
+  // When the current or last STT job was claimed; tells a dead job from a live one.
+  transcriptStartedAt DateTime?
   createdAt     DateTime       @default(now())
 
   chapters    LectureChapter[]
