@@ -10,7 +10,7 @@
  */
 import type { ArtBuilder, ArtDoc, ArtNode } from '../grammar';
 import {
-  C, MONO, W, circ, dashRule, hatchPoly, label, line,
+  C, W, circ, dashRule, hatchPoly, label, line,
   path, rect, stipplePoly, tree,
 } from '../grammar';
 
@@ -21,12 +21,11 @@ function node2(x: number, y: number, s = 7): ArtNode {
 
 /* ── shell for state plates ─────────────────────────────────────── */
 
-function stateShell(w: number, h: number, key: string, title: string, nodes: ArtNode[]): ArtDoc {
+function stateShell(w: number, h: number, _key: string, title: string, nodes: ArtNode[]): ArtDoc {
   return {
     w, h, title,
     nodes: [
       ...nodes,
-      label(14, h - 12, `[${key.toUpperCase()}]`, { 'font-size': MONO, fill: C.ink }),
     ],
   };
 }
