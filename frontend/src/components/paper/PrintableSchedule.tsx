@@ -27,7 +27,7 @@ type ScheduleDocData = {
 };
 
 export function PrintableSchedule({ data }: { data: ScheduleDocData }): JSX.Element {
-  const words = useTenantWords();
+  const words = useTenantWords({ passive: true });
   const filled = data.days.filter((d) => d.items.length > 0);
   return (
     <article className="pdoc paper-doc" dir="rtl" aria-label="الجدول الدراسي الأسبوعي">

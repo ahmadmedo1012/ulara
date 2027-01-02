@@ -34,7 +34,7 @@ function scopeLabel(inv: InviteRow, provider: boolean): string {
 }
 
 export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) {
-  const words = useTenantWords();
+  const words = useTenantWords({ passive: true });
   const invitesQ = useInvites();
   const create = useCreateInvite();
   const revoke = useRevokeInvite();

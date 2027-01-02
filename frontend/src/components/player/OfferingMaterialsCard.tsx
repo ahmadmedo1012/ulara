@@ -45,7 +45,7 @@ const MATERIAL_TYPE_ICON: Record<MaterialType, LucideIcon> = {
 };
 
 export function OfferingMaterialsCard({ offeringId }: { offeringId: string | undefined }) {
-  const words = useTenantWords();
+  const words = useTenantWords({ passive: true });
   const q = useOfferingFull(offeringId);
   const materials = q.data?.materials ?? [];
   // Fail-soft: nothing while pending (the card appends when data

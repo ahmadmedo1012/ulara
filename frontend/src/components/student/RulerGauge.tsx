@@ -81,7 +81,7 @@ export function RulerGauge({
   now?: Date;
   ariaLabel?: string;
 }) {
-  const words = useTenantWords();
+  const words = useTenantWords({ passive: true });
   const { week, totalWeeks } = semesterWeeks(startsAt, endsAt, now);
   /* LIFE v1 — the fill draws to its REAL value once, when the ruler is
    * seen (lib/life revealOnce — the keyframe only supplies the empty

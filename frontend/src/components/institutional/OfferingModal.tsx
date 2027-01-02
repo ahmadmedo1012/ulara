@@ -30,7 +30,7 @@ type OfferingModalProps = {
 
 /** Both callers supply their own institution-scoped roster. This form does not fetch it. */
 export function OfferingModal({ scope, course, form, onChange, onClose, onSubmit, teachers, submission, run }: OfferingModalProps) {
-  const words = useTenantWords();
+  const words = useTenantWords({ passive: true });
   const prefix = scope.role === 'owner' ? 'owner-offering' : 'offering';
   const runError = run ? runDraftError(run.value) : null;
   return (

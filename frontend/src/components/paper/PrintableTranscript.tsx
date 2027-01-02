@@ -31,7 +31,7 @@ type TranscriptDocData = {
 };
 
 export function PrintableTranscript({ data }: { data: TranscriptDocData }): JSX.Element {
-  const words = useTenantWords();
+  const words = useTenantWords({ passive: true });
   return (
     <article className="pdoc paper-doc" dir="rtl" aria-label="كشف الدرجات">
       <header className="pdoc-head">

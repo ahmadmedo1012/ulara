@@ -192,7 +192,7 @@ export function ChapterList({
   lecture: Lecture;
   chapters: LectureChapter[];
 }) {
-  const words = useTenantWords();
+  const words = useTenantWords({ passive: true });
   const del = useDeleteChapter();
   const reorder = useReorderChapters();
   const [editing, setEditing] = useState<LectureChapter | null>(null);

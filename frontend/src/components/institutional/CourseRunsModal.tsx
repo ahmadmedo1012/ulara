@@ -17,7 +17,7 @@ import { RunSessions } from './RunSessions';
 type RunsCourse = Pick<AdminCourse, 'id' | 'name'>;
 
 export function CourseRunsModal({ course, onClose }: { course: RunsCourse | null; onClose: () => void }) {
-  const words = useTenantWords();
+  const words = useTenantWords({ passive: true });
   return (
     <Modal open={course !== null} onClose={onClose} ariaLabel={words.provider ? 'دفعات الدورة' : 'دفعات المقرّر'}>
       {course && <Runs key={course.id} course={course} onClose={onClose} />}

@@ -31,7 +31,7 @@ export function CourseBar({
   pct: number;
   ariaLabel?: string;
 }) {
-  const words = useTenantWords();
+  const words = useTenantWords({ passive: true });
   const v = Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) : 0;
   /* LIFE v1 — the fill draws to its REAL value once, when the bar is
    * seen (lib/life revealOnce); the end-tick (the reading) arrives

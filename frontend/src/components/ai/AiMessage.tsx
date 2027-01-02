@@ -135,7 +135,7 @@ export function AiMessage({
   onRegenerate,
   onRetry,
 }: AiMessageProps) {
-  const words = useTenantWords();
+  const words = useTenantWords({ passive: true });
   return (
     <div className={`chat-msg ${m.role}`}>
       <RoleLabel who={m.role} />

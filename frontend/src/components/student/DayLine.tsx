@@ -265,7 +265,7 @@ interface DayLineProps {
 }
 
 export default function DayLine({ name, slots, pending = false }: DayLineProps) {
-  const words = useTenantWords();
+  const words = useTenantWords({ passive: true });
   const [nowMin, setNowMin] = useState(() => clockMinutes(new Date()));
   /* r424-F1 — the scrub minute; null = following the live clock. */
   const [scrubMin, setScrubMin] = useState<number | null>(null);

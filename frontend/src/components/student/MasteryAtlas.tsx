@@ -59,7 +59,7 @@ export default function MasteryAtlas({
   courses: ReadonlyArray<AtlasCourse>;
   onJump: (courseId: string) => void;
 }) {
-  const words = useTenantWords();
+  const words = useTenantWords({ passive: true });
   const rows = courses
     .filter((c) => c.concepts.length > 0)
     .map((c) => {

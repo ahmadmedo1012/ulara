@@ -68,7 +68,7 @@ function downloadCsv(filename: string, content: string): void {
 }
 
 export function BulkImportModal({ onClose }: { onClose: () => void }) {
-  const words = useTenantWords();
+  const words = useTenantWords({ passive: true });
   const [stage, setStage] = useState<Stage>('input');
   const [csv, setCsv] = useState('');
   const [fileName, setFileName] = useState<string | null>(null);

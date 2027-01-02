@@ -88,7 +88,7 @@ function CheckpointFormModal({
   existing?: LectureCheckpoint;
   onClose: () => void;
 }) {
-  const words = useTenantWords();
+  const words = useTenantWords({ passive: true });
   const lectureId = lecture.id;
   const create = useCreateCheckpoint(lectureId);
   const update = useUpdateCheckpoint();
@@ -320,7 +320,7 @@ export function CheckpointList({
   lecture: Lecture;
   checkpoints: LectureCheckpoint[];
 }) {
-  const words = useTenantWords();
+  const words = useTenantWords({ passive: true });
   const del = useDeleteCheckpoint();
   const [editing, setEditing] = useState<LectureCheckpoint | null>(null);
   const [adding, setAdding] = useState(false);
