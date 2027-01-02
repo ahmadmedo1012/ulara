@@ -551,7 +551,7 @@ export function useOnlineManagerBridge(): void {
 /* ── NetworkBanner ───────────────────────────────────────────────────── */
 
 const EASE = Easing.bezier(dsEase[0], dsEase[1], dsEase[2], dsEase[3]);
-const ENTER_MS = 220;
+const ENTER_MS = motion.base;
 const EXIT_MS = motion.fast;
 /** How long «عاد الاتصال بالخدمة» stays up before exiting. */
 const BACK_FLASH_MS = 2400;
