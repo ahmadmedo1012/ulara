@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NAV_BY_ROLE, navFor, roleWord, displayRoleLabel, wordFor } from '../../src/lib/nav';
 import { ROUTES } from '../../src/lib/routes';
+import { withDatedToday } from '../../src/pages/teacher/TeacherDashboardPage';
 
 const labels = (role: Parameters<typeof navFor>[0], provider: boolean) =>
   navFor(role, provider).flatMap((g) => [g.label, ...g.items.map((i) => i.label)]);
@@ -30,5 +31,20 @@ describe('training-provider wording', () => {
     for (const hidden of [ROUTES.colleges, ROUTES.studentUniversity, ROUTES.studentMap, ROUTES.adminFaculties]) {
       expect(routes).not.toContain(hidden);
     }
+  });
+});
+
+describe('dated sessions on the trainer day', () => {
+  const now = new Date('2027-01-02T08:00:00Z');
+  const weekly = { key: 'w', offeringId: 'o1', courseName: 'أ', courseCode: 'A', room: null, startTime: '12:00', endTime: '13:00' };
+  const session = { id: 's', offeringId: 'o1', courseCode: 'A', courseName: 'أ', term: 't', startsAt: '2027-01-02T07:00:00Z', endsAt: '2027-01-02T08:00:00Z', room: null, facilityName: 'قاعة 2', link: null, topic: null, trainerName: null, as: 'TRAINER' as const };
+
+  it('adds today’s session in Tripoli time and keeps the weekly slot', () => {
+    expect(withDatedToday([weekly], [session], now).map((s) => s.startTime)).toEqual(['09:00', '12:00']);
+  });
+
+  it('lists a session that repeats a weekly slot once, and skips other days', () => {
+    expect(withDatedToday([weekly], [{ ...session, startsAt: '2027-01-02T10:00:00Z' }], now)).toHaveLength(1);
+    expect(withDatedToday([], [{ ...session, startsAt: '2027-01-03T07:00:00Z' }], now)).toHaveLength(0);
   });
 });

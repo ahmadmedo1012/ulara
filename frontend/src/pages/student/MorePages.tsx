@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useUpcomingSessions } from '../../hooks/useUpcomingSessions';
+import { DatedSessions } from '../../components/schedule/DatedSessions';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../lib/routes';
 import {
@@ -171,10 +173,12 @@ export function GamificationPage() {
              XP is an INK numeral, never a gold orb/badge (the color
              law; the gold seat stays on medal glyphs alone). */
           <>
-            <Link to="/achievements" className="btn primary sm">
-              <Icon icon={BadgeCheck} size={16} />
-              الإنجازات والشهادات
-            </Link>
+            {!words.provider && (
+              <Link to="/achievements" className="btn primary sm">
+                <Icon icon={BadgeCheck} size={16} />
+                الإنجازات والشهادات
+              </Link>
+            )}
             <Link to="/student/skills" className="btn ghost sm">
               <Icon icon={Sparkles} size={16} />
               مهاراتي
@@ -423,10 +427,12 @@ export function SkillsPage() {
               <Icon icon={GraduationCap} size={16} />
               التطوير الذاتي
             </Link>
-            <Link to="/student/gamification" className="btn ghost sm">
-              <Icon icon={Medal} size={16} />
-              مسار الإتقان
-            </Link>
+            {!words.provider && (
+              <Link to="/student/gamification" className="btn ghost sm">
+                <Icon icon={Medal} size={16} />
+                مسار الإتقان
+              </Link>
+            )}
           </>
         )}
       />
@@ -979,6 +985,7 @@ const LATIN_WEEKDAYS = [
 export function SchedulePage() {
   const words = useTenantWords();
   const q = useMyEnrollments();
+  const dated = useUpcomingSessions('LEARNER');
   /* r395 HANDOFF row 6 — the printable weekly sheet's session facts.
    * Hooks live ABOVE the early returns (the rules-of-hooks contract);
    * the doc data itself is computed in the settled branch below. */
@@ -1124,6 +1131,9 @@ export function SchedulePage() {
       {/* R359 — the KPI band: the week's real load (the counted slot
           total the header meta speaks) + the active weekdays + the
           enrolled courses the slots come from. */}
+      <DatedSessions feed={dated} />
+
+      {totalSlots === 0 && (dated.sessions.length > 0 || dated.isLoading) ? null : (<>
       <KpiBand
         items={[
           {
@@ -1192,6 +1202,7 @@ export function SchedulePage() {
           ))}
         </div>
       )}
+      </>)}
     </PageFrame>
 
     {/* r395 HANDOFF row 6 — the weekly-sheet preview (body-level portal;

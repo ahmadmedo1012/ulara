@@ -236,6 +236,7 @@ export function standardRoutes(): MockRouteDef[] {
     { method: 'GET', path: '/me/attendance-certificates', json: ok([]) },
     { method: 'GET', path: '/me/resume', json: ok(RESUME) },
     { method: 'GET', path: '/me/profile', json: ok(MY_PROFILE) },
+    { method: 'GET', path: '/me/sessions', json: ok([]) },
     { method: 'PUT', path: '/me/theme', json: ok({ ok: true }) },
     { method: 'POST', path: '/me/onboarding/complete', json: ok({ onboardingCompletedAt: new Date(0).toISOString() }) },
 

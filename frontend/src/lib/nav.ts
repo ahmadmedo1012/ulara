@@ -421,7 +421,7 @@ export const NAV_BY_ROLE: Record<AppRole, NavGroup[]> = {
 
 /* A training provider has no faculties or campus, and teaches courses
    («دورات») to trainees. Same routes, its own words. */
-const UNIVERSITY_ONLY: ReadonlySet<string> = new Set([ROUTES.colleges, ROUTES.studentUniversity, ROUTES.studentMap, ROUTES.adminFaculties]);
+const UNIVERSITY_ONLY: ReadonlySet<string> = new Set([ROUTES.colleges, ROUTES.studentUniversity, ROUTES.studentMap, ROUTES.adminFaculties, ROUTES.studentGamification, ROUTES.achievements]);
 const PROVIDER_LABELS: Record<string, string> = {
   'مقرّراتي الدراسية': 'دوراتي',
   'دليل المقررات': 'دليل الدورات',

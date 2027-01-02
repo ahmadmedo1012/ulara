@@ -1,4 +1,6 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useUpcomingSessions } from '../../hooks/useUpcomingSessions';
+import { DatedSessions } from '../../components/schedule/DatedSessions';
 import { useTenantWords } from '../../hooks/useTenantWords';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -218,6 +220,7 @@ function OfferingPickerSelect({
 export function TeacherSchedulePage() {
   const words = useTenantWords();
   const offsQ = useTeacherOfferings();
+  const dated = useUpcomingSessions('TRAINER');
   /* r148 (AUDIT-2 L8): سبينر صفحي مكان هيكل مطابق الشكل — القائمة
      النهائية جدول حصص أسبوعي؛ TableSkeleton يحافظ على الإيقاع. */
   /* r351 A2 (Q3): the header subtitle retired — the timetable explains itself. */
@@ -247,7 +250,8 @@ export function TeacherSchedulePage() {
           <Link to="/teacher/attendance" className="btn accent sm">تسجيل حضور اليوم</Link>
         )}
       />
-      {timetable.length === 0 ? (
+      <DatedSessions feed={dated} />
+      {timetable.length === 0 && (dated.sessions.length > 0 || dated.isLoading) ? null : timetable.length === 0 ? (
         /* r351 A2 (Q3): empty-state prose retired — the title speaks. */
         <EmptyState
           title="لا يوجد جدول مسجَّل"

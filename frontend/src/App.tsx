@@ -3,6 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect } from 'react';
 import { ROUTES } from './lib/routes';
 import { queryClient } from './lib/queryClient';
+import { HideFromProviders } from './components/layout/HideFromProviders';
 import { ProtectedRoute, SessionRestoreSurface } from './components/layout/ProtectedRoute';
 /* r360 F1 — the authenticated shell rides a lazy boundary: App.tsx's
  * static AppShell import dragged the entire shell tree (sidebar/
@@ -546,7 +547,7 @@ export function AppRoutes() {
             <Route path={ROUTES.studentMooc} element={<MoocPage />} />
             <Route path={ROUTES.studentJobs} element={<JobsPage />} />
             <Route path={ROUTES.studentAi} element={<AiAssistantPage />} />
-            <Route path={ROUTES.studentGamification} element={<GamificationPage />} />
+            <Route path={ROUTES.studentGamification} element={<HideFromProviders><GamificationPage /></HideFromProviders>} />
             <Route path={ROUTES.studentSkills} element={<SkillsPage />} />
             <Route path={ROUTES.studentAlerts} element={<AlertsPage />} />
             {/* r171a: the student messages inbox — mirrors /teacher/messages
@@ -583,7 +584,7 @@ export function AppRoutes() {
             <Route path={ROUTES.training} element={<TrainingCatalogPage />} />
             <Route path="/training/:slug" element={<TrainingTrackPage />} />
             <Route path="/training/:slug/lesson/:lessonId" element={<TrainingLessonPage />} />
-            <Route path={ROUTES.achievements} element={<AchievementsPage />} />
+            <Route path={ROUTES.achievements} element={<HideFromProviders><AchievementsPage /></HideFromProviders>} />
             <Route path={ROUTES.studentOnlineExams} element={<OnlineExamsPage />} />
             <Route path="/student/online-exams/:id" element={<ExamTakerPage />} />
             <Route path={ROUTES.community} element={<CommunityPage />} />

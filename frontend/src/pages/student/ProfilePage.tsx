@@ -199,10 +199,12 @@ export default function ProfilePage() {
            is the account family's settings sibling — navigation-only. */
         actions={(
           <>
-            <Link to="/achievements" className="btn primary sm">
-              <Icon icon={Trophy} size={16} />
-              الإنجازات والشهادات
-            </Link>
+            {!words.provider && (
+              <Link to="/achievements" className="btn primary sm">
+                <Icon icon={Trophy} size={16} />
+                الإنجازات والشهادات
+              </Link>
+            )}
             <Link to="/settings" className="btn ghost sm">
               <Icon icon={UserCog} size={16} />
               إعدادات الحساب
@@ -298,7 +300,7 @@ export default function ProfilePage() {
         items={[
           { value: 'academic', label: 'المعلومات الأكاديمية' },
           { value: 'links', label: 'الحسابات البحثية' },
-          { value: 'achievements', label: 'الإنجازات' },
+          ...(words.provider ? [] : [{ value: 'achievements' as const, label: 'الإنجازات' }]),
         ]}
       />
 

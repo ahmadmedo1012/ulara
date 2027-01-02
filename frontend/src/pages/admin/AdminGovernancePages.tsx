@@ -569,7 +569,7 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
           <FactRow label="البريد" value={data.teacher.email} mono />
           <FactRow label="التخصص" value={data.teacher.specialty} />
           <FactRow label="الدرجة العلمية" value={DEGREE_LABEL[data.teacher.degreeLevel] ?? data.teacher.degreeLevel} />
-          <FactRow label="الرتبة الأكاديمية" value={words.provider && data.teacher.rank === 'PROFESSOR' ? 'مدرّب' : RANK_LABEL[data.teacher.rank] ?? data.teacher.rank} />
+          {!words.provider && <FactRow label="الرتبة الأكاديمية" value={RANK_LABEL[data.teacher.rank] ?? data.teacher.rank} />}
           <FactRow label="سنوات الخبرة" value={`${data.teacher.yearsExperience} سنة`} />
           <FactRow label="القسم" value={data.teacher.department ?? '—'} />
           {!words.provider && <FactRow label="الكلّيّة" value={data.teacher.faculty ?? '—'} />}
@@ -593,7 +593,7 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
 
       {/* key = teacher identity → a fresh mount per teacher re-runs the
           useState initializers below (15-e P1-5's identity-reset rule). */}
-      <PositionAssignmentCard key={data.teacher.id} teacher={data.teacher} />
+      {!words.provider && <PositionAssignmentCard key={data.teacher.id} teacher={data.teacher} />}
 
       {data.teacher.certifications.length > 0 && (
         <Card title="الشهادات والاعتمادات" icon={Award}>
@@ -1192,7 +1192,7 @@ export function AdminPermissionsPage() {
           * verb button anatomy is pinned); the head rule carries the
           * sheet's own classification. */}
       <SheetSection index="01" caption="CAPABILITY MATRIX" title="محرّر الصلاحيات">
-        {(data.user.role === 'ADMIN' || data.user.role === 'QUALITY') && (
+        {!words.provider && (data.user.role === 'ADMIN' || data.user.role === 'QUALITY') && (
           <ScopeAssignmentCard
             key={data.user.id}
             userId={data.user.id}

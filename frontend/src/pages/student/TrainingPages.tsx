@@ -221,7 +221,7 @@ export default function TrainingCatalogPage() {
           (the old level band's verb) rides the head rule's aside slot. */}
       <SheetSection
         title="المسارات التدريبية"
-        aside={(
+        aside={words.provider ? undefined : (
           <Link to="/achievements" className="btn ghost sm">
             عرض الإنجازات
             <Icon icon={ChevronLeft} size={16} />

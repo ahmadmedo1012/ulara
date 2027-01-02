@@ -291,7 +291,7 @@ export default function TeacherProfilePage() {
               )}
             </p>
             <div className="teacher-meta">
-              <Badge color="brand">{words.provider && profile.rank === 'PROFESSOR' ? 'مدرّب' : RANK_LABEL[profile.rank] ?? profile.rank}</Badge>
+              <Badge color="brand">{words.provider ? 'مدرّب' : RANK_LABEL[profile.rank] ?? profile.rank}</Badge>
               <span>{profile.specialty}</span>
               {!words.provider && profile.department && (
                 <>

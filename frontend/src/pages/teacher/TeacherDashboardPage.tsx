@@ -1,4 +1,7 @@
 import { useState, useMemo } from 'react';
+import { tripoliDayKey } from '../../lib/calendar';
+import { tripoliClock } from '../../components/schedule/tripoliClock';
+import { useUpcomingSessions, type UpcomingSession } from '../../hooks/useUpcomingSessions';
 import { useTenantWords } from '../../hooks/useTenantWords';
 import { Link } from 'react-router-dom';
 import {
@@ -171,6 +174,25 @@ export function todaySlots(
   return slots;
 }
 
+/** Today's weekly slots plus today's dated run sessions (Tripoli day).
+ * A session that repeats a weekly slot's offering and start is listed once. */
+export function withDatedToday(slots: TodaySlot[], sessions: UpcomingSession[], now: Date = new Date()): TodaySlot[] {
+  const today = tripoliDayKey(now);
+  const dated = sessions
+    .filter((s) => tripoliDayKey(s.startsAt) === today)
+    .map((s) => ({
+      key: `session:${s.id}`,
+      offeringId: s.offeringId,
+      courseName: s.courseName,
+      courseCode: s.courseCode,
+      room: s.room ?? s.facilityName,
+      startTime: tripoliClock(s.startsAt),
+      endTime: tripoliClock(s.endsAt),
+    }))
+    .filter((d) => !slots.some((w) => w.offeringId === d.offeringId && w.startTime === d.startTime));
+  return [...slots, ...dated].sort((a, b) => slotMinutes(a.startTime) - slotMinutes(b.startTime));
+}
+
 /** Where a slot stands relative to `now` — the strip's «جارٍ الآن» /
  * «انتهت» markers. Pure + exported for the unit suite. */
 export function slotPhase(slot: TodaySlot, now: Date = new Date()): 'done' | 'ongoing' | 'upcoming' {
@@ -249,6 +271,7 @@ export function TeacherDashboardPage() {
   // dedupes — one request), and the hook rides BEFORE the early returns
   // so the mirror frames keep one hook order.
   const offsQ = useTeacherOfferings();
+  const datedQ = useUpcomingSessions('TRAINER');
   /* r390 (B0-6, the wrong-turn fix): the review KPIs count the SAME
    * rows their target pages list — the grading seat rides
    * /teacher/me/pending-submissions (the exact queue /teacher/assignments
@@ -285,7 +308,7 @@ export function TeacherDashboardPage() {
   // [02] strip renders; nothing here is fabricated, and an empty day
   // renders no block at all (the chip keeps the strip alone).
   const now = new Date();
-  const allSlots = offsQ.data ? todaySlots(offsQ.data, now) : [];
+  const allSlots = offsQ.data ? withDatedToday(todaySlots(offsQ.data, now), datedQ.sessions, now) : [];
   const nextSlot = allSlots.find((s) => slotPhase(s, now) !== 'done') ?? null;
 
   if (dash.isPending) {
@@ -752,7 +775,8 @@ function TodayLectures() {
   const offsQ = useTeacherOfferings();
   // Compose once per render — `new Date()` decides the weekday + phases.
   const now = new Date();
-  const slots = offsQ.data ? todaySlots(offsQ.data, now) : [];
+  const dated = useUpcomingSessions('TRAINER');
+  const slots = offsQ.data ? withDatedToday(todaySlots(offsQ.data, now), dated.sessions, now) : [];
 
   return (
     <section className="td-today-board" aria-label="محاضرات اليوم">
@@ -764,10 +788,12 @@ function TodayLectures() {
           </Link>
         }
       />
-      {offsQ.isPending ? (
+      {offsQ.isPending || (slots.length === 0 && dated.isLoading) ? (
         <ListSkeleton rows={2} />
       ) : offsQ.isError ? (
         <ErrorState message="تعذَّر تحميل جدول اليوم" error={offsQ.error} onRetry={() => offsQ.refetch()} />
+      ) : slots.length === 0 && dated.isError ? (
+        <ErrorState message="تعذَّر تحميل جدول اليوم" error={dated.error} onRetry={() => dated.refetch()} />
       ) : (
         <TodayList
           items={slots.map((slot) => {

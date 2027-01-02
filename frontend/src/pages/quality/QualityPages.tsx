@@ -1371,7 +1371,7 @@ export function QualityProfessorsPage() {
               <tr>
                 <th scope="col">{words.provider ? 'المدرّب' : 'الأستاذ'}</th>
                 {!words.provider && <th scope="col">الكلّيّة / القسم</th>}
-                {!compact && <th scope="col">الرتبة</th>}
+                {!compact && !words.provider && <th scope="col">الرتبة</th>}
                 {!compact ? <th scope="col">{words.provider ? 'الدورات' : 'المقرّرات'}</th> : <th scope="col" title={words.provider ? 'الدورات التي يقدّمها والملفات المرفوعة' : 'المقرّرات التي يدرّسها والملفات المرفوعة'}>النشاط التعليميّ</th>}
                 {!compact && <th scope="col">الملفات المرفوعة</th>}
                 <th scope="col" title={words.provider ? 'قيمة تقديرية. ليست قياساً فعلياً حتى تفعيل استطلاعات المتدرّبين' : 'قيمة تقديرية. ليست قياساً فعلياً حتى تفعيل استطلاعات الطلاب'}>{words.provider ? 'رضا المتدرّبين' : 'رضا الطلاب'}{' '} <span className="text-xxs text-subtle">تقديري</span></th>
@@ -1400,7 +1400,7 @@ export function QualityProfessorsPage() {
                           <div className="tbl-strong">{words.title}{t.firstName} {t.lastName}</div>
                           <div className="text-xxs text-subtle">
                             {compact
-                              ? `${words.provider && t.rank === 'PROFESSOR' ? 'مدرّب' : RANK_LABEL[t.rank] ?? t.rank} · ${t.specialty}`
+                              ? words.provider ? t.specialty : `${RANK_LABEL[t.rank] ?? t.rank} · ${t.specialty}`
                               : t.specialty}
                           </div>
                         </div>
@@ -1410,7 +1410,7 @@ export function QualityProfessorsPage() {
                       <div>{t.faculty}</div>
                       <div className="text-xxs text-subtle">{t.department}</div>
                     </td>}
-                    {!compact && <td data-label="الرتبة"><span className="hr-chip">{words.provider && t.rank === 'PROFESSOR' ? 'مدرّب' : RANK_LABEL[t.rank] ?? t.rank}</span></td>}
+                    {!compact && !words.provider && <td data-label="الرتبة"><span className="hr-chip">{RANK_LABEL[t.rank] ?? t.rank}</span></td>}
                     {!compact ? (
                       <td className="tbl-num" data-label={words.provider ? 'الدورات' : 'المقرّرات'}>{t.offerings}</td>
                     ) : (
