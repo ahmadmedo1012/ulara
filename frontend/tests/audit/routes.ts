@@ -98,6 +98,7 @@ export const AUDIT_ROUTES = [
   '/admin/community',
   '/admin/faculties',
   '/admin/courses',
+  '/admin/run-report',
   '/admin/analysis',
   '/admin/digital',
   '/admin/reports',

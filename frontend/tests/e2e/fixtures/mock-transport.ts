@@ -247,6 +247,30 @@ export function standardRoutes(): MockRouteDef[] {
     // Self-enrolment: the catalogue asks; the seeded university takes no applications.
     { method: 'GET', path: '/applications/runs', json: ok([]) },
     { method: 'GET', path: '/applications/me', json: ok([]) },
+    // A provider's run report (/admin/run-report): one run with roll calls, one before its first.
+    {
+      method: 'GET',
+      path: '/offerings/runs/report',
+      json: {
+        data: [
+          {
+            id: 'run_e2e_safety', term: 'دفعة خريف 2026', capacity: 20,
+            startsAt: '2026-10-04T07:00:00.000Z', endsAt: '2026-11-15T10:00:00.000Z', deliveryMode: 'IN_PERSON', runStatus: 'OPEN',
+            course: { id: 'crs_e2e_safety', code: 'SAF-101', name: 'السلامة المهنية في مواقع العمل' },
+            teacher: 'سالم البوسيفي', enrolled: 18, sessions: 12, rollsTaken: 8,
+            attendance: { present: 118, late: 10, absent: 9, excused: 3, unmarked: 4, ratePct: 87 },
+          },
+          {
+            id: 'run_e2e_firstaid', term: 'دفعة شتاء 2027', capacity: 15,
+            startsAt: null, endsAt: null, deliveryMode: 'ONLINE', runStatus: 'DRAFT',
+            course: { id: 'crs_e2e_firstaid', code: 'AID-100', name: 'الإسعافات الأولية' },
+            teacher: null, enrolled: 0, sessions: 0, rollsTaken: 0,
+            attendance: { present: 0, late: 0, absent: 0, excused: 0, unmarked: 0, ratePct: null },
+          },
+        ],
+        meta: { page: 1, limit: 20, total: 2, totalPages: 1 },
+      },
+    },
     { method: 'GET', path: '/courses', json: { data: CATALOG_COURSES, meta: { page: 1, limit: 12, total: CATALOG_COURSES.length, totalPages: 1 } } },
     { method: 'GET', path: `/offerings/${OFFERING_ID}/full`, json: ok(OFFERING_FULL) },
     { method: 'GET', path: `/offerings/${OFFERING_ID}/lectures`, json: ok(OFFERING_LECTURES) },
