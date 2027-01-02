@@ -1,5 +1,5 @@
 /** None of the learner screens speaks of a university to a training provider. */
-import { render, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { aiApi } from "@/api/ai";
@@ -83,3 +83,18 @@ it.each(Object.entries({ Dashboard, Courses, Profile, CourseDetail, Assignments,
     }
   },
 );
+
+it("Courses filter sheet uses provider wording", async () => {
+  jest.spyOn(institutionalApi, "getMyInstitutionProfile")
+    .mockResolvedValue({ institution: { kind: { code: "PRIVATE_TRAINING_PROVIDER" } } } as never);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const ui = await render(<QueryClientProvider client={client}><SafeAreaProvider><Courses /></SafeAreaProvider></QueryClientProvider>);
+  try {
+    await fireEvent.press(await waitFor(() => ui.getByLabelText("تصفية الدورات")));
+    await waitFor(() => expect(strings(ui.toJSON())).toContain("لم تبدأ"));
+    expect(strings(ui.toJSON()).filter((s) => UNIVERSITY.test(s))).toEqual([]);
+  } finally {
+    await ui.unmount();
+    client.clear();
+  }
+});

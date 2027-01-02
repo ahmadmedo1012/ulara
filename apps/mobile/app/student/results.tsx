@@ -111,7 +111,9 @@ export default function ResultsScreen() {
                       المتوسط العام
                     </T>
                     <T variant="xs" color="muted">
-                      {`عبر ${countAr(headline.courseCount, provider ? ["دورة واحدة", "دورتين", "دورات", "دورةً"] : ["مقرّر واحد", "مقرّرين", "مقرّرات", "مقرّراً"])} ${provider ? "مُقيَّمة" : "مُقيَّم"}`}
+                      {provider
+                        ? `عبر ${countAr(headline.courseCount, ["دورة واحدة مُقيَّمة", "دورتين مُقيَّمتين", "دورات مُقيَّمة", "دورةً مُقيَّمة"])}`
+                        : `عبر ${countAr(headline.courseCount, ["مقرّر واحد", "مقرّرين", "مقرّرات", "مقرّراً"])} مُقيَّم`}
                     </T>
                   </View>
                   <Button

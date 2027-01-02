@@ -500,7 +500,7 @@ export default function StudentCourses() {
             {PROGRESS_FILTER_OPTIONS.map((key) => (
               <FilterOptionRow
                 key={key}
-                label={PROGRESS_FILTER_LABEL[key]}
+                label={provider && key === "all" ? "كل الدورات" : PROGRESS_FILTER_LABEL[key]}
                 selected={draft.progress === key}
                 onPress={() => setDraftAction({ type: "progress", value: key })}
               />
