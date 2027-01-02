@@ -33,59 +33,12 @@
 #     overrides-layer copy is deleted), so the `all` smuggling route
 #     is closed at the definition site, not just neutralized.
 #
-# Wholesale-allowlisted files (foundations + safety belts — raw values
-# are their job):
-#   frontend/src/styles/tokens/tokens.css   (the canonical token source)
-#   frontend/src/styles/tokens/tokens.generated.css  (R326 M0.4 — the generated
-#                                    shared half; the --t-*/--ease seats
-#                                    live there. Source:
-#                                    shared/design-tokens.json)
-#   frontend/src/styles/motion.css   (motion foundation: spinner loop,
-#                                    reduced-motion token overrides)
-#   frontend/src/styles/base.css     (global reduced-motion belt with
-#                                    `0.01ms !important`)
-#   frontend/src/styles/landing.css  (immersive v2 «سماء أُلارا» — a
-#                                    self-contained cinematic sheet whose
-#                                    hand-tuned cascade IS the authored
-#                                    choreography: scene-in 1.1s, drip
-#                                    2.1s, ring-crawl 46s, 40ms word
-#                                    stagger. Exactly like tokens.css is
-#                                    the authored source for the app, the
-#                                    landing is the authored source for
-#                                    its own film. Safety: fully scoped
-#                                    under `.landing`, and the base.css
-#                                    0.01ms !important belt bounds every
-#                                    animation here for reduced-motion.)
-#   frontend/src/styles/landing/nav.css +
-#   frontend/src/styles/landing/hero-mechanics.css
-#                                    (R331 — the per-section landing
-#                                    sheets that now OWN their sections;
-#                                    R332 A-CSS renames moved them out of
-#                                    styles/r331/. journey/sections/footer
-#                                    never landed as files. Same contract
-#                                    as landing.css above: the authored
-#                                    choreography numbers live in the
-#                                    sheets themselves.
-#                                    Each file is imported by exactly its
-#                                    section component, every rule is
-#                                    scoped to the section's root class,
-#                                    and the base.css 0.01ms reduced-
-#                                    motion belt bounds every animation.
-#                                    The gate audits their var() usage
-#                                    like any other file.)
-#   frontend/tests/**                (test fixtures — outside the scan
-#                                    root)
-#
-# r127-F1 additions (the parity-export pair — token-DEFINITION
-# foundations in their own right, same rationale as tokens.css above:
-# raw durations/easings are their job):
-#   frontend/src/styles/unified-parity.css
-#   frontend/src/styles/shared-design-system.css
-#   Both are NOT imported by the app (export artifacts, unwired from
-#   main.tsx); their values are gated instead by
-#   scripts/verify-parity-export.mjs, which pins 168 tokens to
-#   tokens.css, audits every var() reference, and scans for retired
-#   divergent values.
+# Wholesale-allowlisted files are the token DEFINITIONS only. Every other
+# exception is one line in NAMED below, with its reason. An entry that no
+# longer matches fails the gate. Landing scroll scenes and ambient loops
+# pass today because they consume tokens; durations set from TS/TSX
+# (GSAP and friends) are not scanned.
+#   (frontend/tests/** is outside the scan root.)
 #
 # polish.css NO LONGER has a wholesale exemption (20-c: its violations
 # were fixed or demoted to the explicit DEBT list below). Each debt
@@ -122,52 +75,23 @@ EXTS = {'.css', '.ts', '.tsx'}
 # ── wholesale allowlist ────────────────────────────────────────────────
 WHOLESALE = {
     'frontend/src/styles/tokens/tokens.css',
-    # WORLD v1 — the contract defines the motion canon (durations/easings);
-    # the aliases re-key legacy names onto it. Integrator re-pin.
+    'frontend/src/styles/tokens/tokens.generated.css',  # from shared/design-tokens.json
     'frontend/src/styles/tokens/world-contract.css',
     'frontend/src/styles/tokens/world-aliases.css',
-    # LIFE v1 (lane 1) — the spring canon: real physics sampled into
-    # linear() + the choreography/ambient duration band. Same rationale
-    # as world-contract.css: the raw curves ARE the token definitions.
-    # Identical byte-for-byte in all four lanes; evolves via lane 1 only.
-    'frontend/src/styles/tokens/life-contract.css',
-    # R326 M0.4 — the generated shared half (the --t-*/--ease seats);
-    # source: shared/design-tokens.json, regen npm run tokens:build
-    'frontend/src/styles/tokens/tokens.generated.css',
-    'frontend/src/styles/motion.css',
-    'frontend/src/styles/base.css',
-    'frontend/src/styles/landing.css',
-    # R332 — landing.css was split into per-section sheets (A-CSS-Exec;
-    # pixel-identical A/B proof). The stub stays above only for path
-    # stability. Same contract as landing.css: authored landing motion,
-    # reduced-motion-bounded; raw-css gate still enforces tokens there.
-    'frontend/src/styles/landing/chrome.css',
-    'frontend/src/styles/landing/hero.css',
-    'frontend/src/styles/landing/statement.css',
-    'frontend/src/styles/landing/journey.css',
-    'frontend/src/styles/landing/pains.css',
-    'frontend/src/styles/landing/roles.css',
-    'frontend/src/styles/landing/colleges.css',
-    'frontend/src/styles/landing/cta.css',
-    'frontend/src/styles/landing/why.css',
-    'frontend/src/styles/landing/footer.css',
-    'frontend/src/styles/landing/shared.css',
-    'frontend/src/styles/landing/platform.css',
-    'frontend/src/styles/landing/strata.css',
-    # R331 — the per-section landing sheets (see the header note):
-    # component-imported, section-scoped, reduced-motion-bounded.
-    'frontend/src/styles/landing/hero-mechanics.css',
-    'frontend/src/styles/landing/nav.css',
-    # R339 T-14 — the landing pattern library (lp-* canonical seats; params
-    # are the measured law of the conformant sections). Same contract as the
-    # per-section sheets: section-scoped, reduced-motion-bounded.
-    'frontend/src/styles/landing/patterns.css',
-    # r127-F1: the parity-export pair — token-definition foundations
-    # (see the header note). Unwired from the app; value-gated by
-    # scripts/verify-parity-export.mjs instead.
-    'frontend/src/styles/unified-parity.css',
-    'frontend/src/styles/shared-design-system.css',
+    'frontend/src/styles/tokens/life-contract.css',    # spring curves
 }
+
+# ── named exceptions (file + text, never a whole file) ────────────────
+NAMED = [
+    (r"styles/base\.css:\d+:transition: background-color 9999s ease-out;",
+     'autofill paint hold (holds the browser colour off; not motion)'),
+    (r"styles/base\.css:\d+:transition: inline-size var\(--motion-duration-medium\)",
+     'sidebar rail collapse animates width'),
+    (r"styles/motion\.css:\d+:animation: reveal-fade 80ms ",
+     'reduced-motion reveal fade'),
+    (r"styles/motion\.css:\d+:animation-duration: 80ms;",
+     'reduced-motion reveal fade (cine-lift)'),
+]
 
 # ── reviewed debt (file:line:text regex → reason) ─────────────────────
 # Each entry documents WHY the violation is allowed and WHO unpicks it.
@@ -380,7 +304,7 @@ for path in sorted(SRC.rglob('*')):
 
 # ── debt filter ───────────────────────────────────────────────────────
 import re as _re
-debt_patterns = [(_re.compile(p), reason) for p, reason in DEBT]
+debt_patterns = [(_re.compile(p), reason) for p, reason in NAMED + DEBT]
 kept, debts_seen = [], {}
 for rule, tag, textline in violations:
     key = f'{tag}:{textline}'
@@ -394,6 +318,13 @@ for rule, tag, textline in violations:
         debts_seen[matched] += 1
     else:
         kept.append((rule, tag, textline))
+
+stale = [reason for _, reason in debt_patterns if reason not in debts_seen]
+if stale:
+    print('✗ Exception entries that match nothing (remove or update them):')
+    for reason in stale:
+        print(f'  {reason}')
+    sys.exit(1)
 
 if kept:
     by_rule = {}
@@ -419,8 +350,8 @@ if kept:
     sys.exit(1)
 
 if debts_seen:
-    print(f'OK: no raw motion values outside the canonical token files '
-          f'({len(violations)} reviewed debt line(s) allowlisted):')
+    print(f'OK: no raw motion values outside the token files '
+          f'({len(violations)} named exception hit(s)):')
     for reason, count in sorted(debts_seen.items()):
         print(f'  · {count}× {reason}')
 else:
