@@ -1802,7 +1802,7 @@ export function AdminCoursesPage() {
             type="button"
             className="btn ghost sm"
             onClick={() => openOfferingForm(c)}
-            aria-label={isProvider ? `فتح دفعة لدورة ${c.name}` : `فتح شعبة لمقرّر ${c.name}`}
+            aria-label={isProvider ? `فتح دفعة ${words.provider ? 'لدورة' : 'لمقرّر'} ${c.name}` : `فتح شعبة لمقرّر ${c.name}`}
           >
             <Icon icon={Plus} size={16} />
             {isProvider ? 'فتح دفعة' : 'فتح شعبة'}
