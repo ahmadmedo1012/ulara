@@ -40,6 +40,7 @@ import { dateTime, dueLabel, greeting, latn, pct, useNumerals } from "@/lib/form
 import { humanizeError } from "@/lib/errors";
 import { LargeTitleScreen } from "@/components/shell/LargeTitleScreen";
 import { useNow } from "@/hooks/useNow";
+import { isCancelled } from "@/features/sessions/dated";
 import { SectionNote, countAr } from "@/features/student/more";
 import { GapList, classWhenLabel, nextStep } from "@/features/student/components";
 
@@ -127,6 +128,8 @@ export default function StudentDashboard() {
      unsliced count is the honest meta; the strip shows the first 8. */
   const todayTomorrow = (agenda?.classes ?? [])
     .filter((c) => c.when === "today" || c.when === "tomorrow");
+  // Called-off classes stay in the strip, labelled, but are not classes to count.
+  const heldCount = todayTomorrow.filter((c) => !isCancelled(c)).length;
   const stripClasses = todayTomorrow.slice(0, 8);
   /* The near-agenda's honest actable total (what the [04] meta prints). */
   const agendaTotal = agenda
@@ -417,7 +420,7 @@ export default function StudentDashboard() {
             <SectionBar
               index={2}
               title="حصص اليوم وغدًا"
-              action={<BarCount n={todayTomorrow.length} a11y={countAr(todayTomorrow.length, ["حصة واحدة", "حصتان", "حصص", "حصة"])} />}
+              action={<BarCount n={heldCount} a11y={countAr(heldCount, ["حصة واحدة", "حصتان", "حصص", "حصة"])} />}
             />
             <ScrollView
               horizontal
@@ -429,7 +432,7 @@ export default function StudentDashboard() {
                 <PressableScale
                   key={c.id}
                   accessibilityRole="button"
-                  accessibilityLabel={`حصة ${c.courseName} ${classWhenLabel(c.when)} ${c.startTime}`}
+                  accessibilityLabel={`حصة ${c.courseName} ${classWhenLabel(c.when)} ${c.startTime}${isCancelled(c) ? "، ملغاة" : ""}`}
                   onPress={() => {
                     haptics.selection();
                     router.push(`/student/courses/${c.offeringId}` as never);
@@ -456,9 +459,10 @@ export default function StudentDashboard() {
                     <T variant="xs" weight={c.when === "today" ? "bold" : undefined} color={c.when === "today" ? "text" : "muted"}>
                       {classWhenLabel(c.when)}
                     </T>
-                    <T variant="xs" color="muted">
+                    <T variant="xs" color="muted" style={isCancelled(c) ? { textDecorationLine: "line-through" } : undefined}>
                       {`${c.startTime}–${c.endTime}`}
                     </T>
+                    {isCancelled(c) ? <Badge label="ملغاة" tone="rose" /> : null}
                   </View>
                   <T variant="sm" weight="bold" numberOfLines={1}>
                     {c.courseName}
@@ -616,9 +620,9 @@ export default function StudentDashboard() {
           />
         ) : null}
 
-        {d && agenda && agenda.classes.length > 0 ? (
+        {d && agenda && agenda.classes.some((c) => !isCancelled(c)) ? (
           <T variant="xs" color="faint">
-            {countAr(agenda.classes.length, ["حصة واحدة في الأجندة", "حصتان في الأجندة", "حصص في الأجندة", "حصة في الأجندة"])}
+            {countAr(agenda.classes.filter((c) => !isCancelled(c)).length, ["حصة واحدة في الأجندة", "حصتان في الأجندة", "حصص في الأجندة", "حصة في الأجندة"])}
           </T>
         ) : null}
     </LargeTitleScreen>

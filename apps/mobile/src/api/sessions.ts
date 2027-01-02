@@ -16,9 +16,11 @@ export interface MySession {
   topic: string | null;
   trainerName: string | null;
   as: "TRAINER" | "LEARNER";
+  /** "CANCELLED" for a called-off session. Such a row is never a normal one. */
+  status?: string | null;
 }
 
-/** Cancelled sessions are left out by the server; at most 200 rows. */
+/** Cancelled sessions come too, marked by `status`; at most 200 rows. */
 export const sessionsApi = {
   mine: () => get<MySession[]>("/me/sessions?days=30"),
 };

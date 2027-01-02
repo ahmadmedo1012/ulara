@@ -9,7 +9,7 @@ export interface StudentDashboard {
   term: { code: string; startsAt: string; endsAt: string; progressPct: number } | null;
   progress?: { avgEnrollmentProgressPct?: number | null };
   agenda: {
-    classes: { id: string; offeringId: string; courseName: string; courseCode: string; startTime: string; endTime: string; room?: string | null; when: "today" | "tomorrow" | string }[];
+    classes: { id: string; offeringId: string; courseName: string; courseCode: string; startTime: string; endTime: string; room?: string | null; when: "today" | "tomorrow" | string; status?: string | null }[];
     assignments: { id: string; offeringId: string; courseCode?: string; title: string; dueAt: string | null; overdue?: boolean }[];
     live: { id: string; title: string; scheduledAt: string; status?: string }[];
     exams: { id: string; templateId?: string; title: string; openAt?: string | null; closeAt?: string | null }[];

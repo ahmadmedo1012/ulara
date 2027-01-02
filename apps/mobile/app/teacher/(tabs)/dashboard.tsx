@@ -21,7 +21,7 @@ import Animated from "react-native-reanimated";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import type { MySession } from "@/api/sessions";
-import { sessionTimes, sessionsOn, useMySessions, withoutReplaced } from "@/features/sessions/dated";
+import { isCancelled, sessionTimes, sessionsOn, useMySessions, withoutReplaced } from "@/features/sessions/dated";
 import CalendarDays from "lucide-react-native/icons/calendar-days";
 import ClipboardCheck from "lucide-react-native/icons/clipboard-check";
 import FileText from "lucide-react-native/icons/file-text";
@@ -75,6 +75,7 @@ type TodaySlot = {
   startTime: string;
   endTime: string;
   room: string | null;
+  cancelled?: boolean;
 };
 
 /** Today's queue: dated sessions, and the weekly slots they do not replace. */
@@ -106,6 +107,7 @@ function todaySlots(offerings: Awaited<ReturnType<typeof teacherApi.offerings>>,
       startTime,
       endTime,
       room: s.room ?? s.facilityName,
+      cancelled: isCancelled(s),
     };
   });
   return [...withoutReplaced(rows, sessions, today), ...dated].sort((a, b) => a.startTime.localeCompare(b.startTime));
@@ -404,7 +406,7 @@ export default function TeacherDashboard() {
               <PressableScale
                 key={s.key}
                 accessibilityRole="button"
-                accessibilityLabel={`محاضرة ${s.courseName} ${s.startTime} — ${s.endTime}`}
+                accessibilityLabel={`محاضرة ${s.courseName} ${s.startTime} — ${s.endTime}${s.cancelled ? "، ملغاة" : ""}`}
                 onPress={() => {
                   haptics.selection();
                   router.push("/teacher/schedule" as never);
@@ -415,18 +417,18 @@ export default function TeacherDashboard() {
                   padding: sp[12],
                   backgroundColor: p.surface,
                   borderWidth: StyleSheet.hairlineWidth,
-                  borderColor: phase === "ongoing" ? p.rule : p.border,
+                  borderColor: phase === "ongoing" && !s.cancelled ? p.rule : p.border,
                   borderRadius: terminalNativeRadius.control,
-                  opacity: phase === "done" ? 0.55 : 1,
+                  opacity: phase === "done" || s.cancelled ? 0.55 : 1,
                 }}
               >
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                  <T variant="sm" weight="bold">
+                  <T variant="sm" weight="bold" style={s.cancelled ? { textDecorationLine: "line-through" } : undefined}>
                     {s.startTime} — {s.endTime}
                   </T>
                   <Badge
-                    label={phase === "ongoing" ? "جارٍ الآن" : phase === "done" ? "انتهت" : "قادمة"}
-                    tone={phase === "ongoing" ? "rose" : phase === "done" ? "grey" : "sky"}
+                    label={s.cancelled ? "ملغاة" : phase === "ongoing" ? "جارٍ الآن" : phase === "done" ? "انتهت" : "قادمة"}
+                    tone={s.cancelled ? "rose" : phase === "ongoing" ? "rose" : phase === "done" ? "grey" : "sky"}
                   />
                 </View>
                 <T variant="body" weight="medium" numberOfLines={2}>

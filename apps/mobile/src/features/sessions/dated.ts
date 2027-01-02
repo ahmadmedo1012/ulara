@@ -17,6 +17,11 @@ export function useMySessions(as: MySession["as"]) {
   });
 }
 
+/** A called-off session or class: still shown, labelled, and still replacing its weekly slot. */
+export function isCancelled(row: { status?: string | null }): boolean {
+  return row.status === "CANCELLED";
+}
+
 /** Tripoli day of the start, and the wall times at both ends. */
 export function sessionTimes(s: MySession): { date: string; startTime: string; endTime: string } {
   const start = tripoliWallTime(new Date(s.startsAt));

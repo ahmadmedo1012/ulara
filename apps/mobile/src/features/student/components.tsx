@@ -11,6 +11,7 @@
  * lives in the sibling More module (countAr / SectionNote / letters) is
  * imported, never duplicated.
  */
+import { isCancelled } from "@/features/sessions/dated";
 import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { Glyph } from "@/components/ui/Glyph";
 import { useState, type ReactNode } from "react";
@@ -761,7 +762,7 @@ export function nextStep(
     };
   }
 
-  const firstClass = asArray<AgendaClass>(agenda?.classes).find((c) => c.when === "today");
+  const firstClass = asArray<AgendaClass>(agenda?.classes).find((c) => c.when === "today" && !isCancelled(c));
   if (firstClass) {
     return {
       kind: "class",
