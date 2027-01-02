@@ -83,7 +83,7 @@
 | `/admin/courses` | AdminCoursesPage |
 | `/admin/dashboard` | AdminDashboardPage |
 | `/admin/digital` | AdminDigitalPage |
-| `/admin/faculties` | AdminFacultiesPage |
+| `/admin/faculties` | HideFromProviders |
 | `/admin/permissions/:id` | AdminPermissionsPage |
 | `/admin/reports` | AdminReportsPage |
 | `/admin/run-report` | AdminRunReportPage |
@@ -218,7 +218,7 @@
 | `/student/lectures/:lectureId` | LecturePlayerPage |
 | `/student/library` | LibraryPage |
 | `/student/live` | LivePage |
-| `/student/map` | CampusMapPage |
+| `/student/map` | HideFromProviders |
 | `/student/matrix` | MatrixPage |
 | `/student/messages` | StudentMessagesPage |
 | `/student/mooc` | MoocPage |
@@ -234,7 +234,7 @@
 | `/student/social` | SocialPage |
 | `/student/training/:slug` | ParamRedirect |
 | `/student/training/:slug/lesson/:lessonId` | ParamRedirect |
-| `/student/university` | UniversityInfoPage |
+| `/student/university` | HideFromProviders |
 | `/student/webinars` | WebinarsPage |
 
 ### /teacher
