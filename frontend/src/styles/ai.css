@@ -591,6 +591,7 @@ a.ai-cite-chip:focus-visible {
   justify-content: flex-start;
   background: color-mix(in srgb, var(--text) 45%, transparent);
 }
+[data-theme='dark'] .ai-drawer-overlay { background: var(--overlay-veil); }
 .ai-drawer {
   display: flex;
   flex-direction: column;

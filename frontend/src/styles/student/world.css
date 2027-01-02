@@ -1279,6 +1279,12 @@ body > .sheet-scrim {
   backdrop-filter: blur(2px);
 }
 
+/* At night --w-ink is light: take the dark veil token instead. */
+:root[data-theme='dark'] body > .modal-overlay,
+:root[data-theme='dark'] body > .sheet-scrim {
+  background: var(--overlay-veil);
+}
+
 /* The modal card — the world panel: surface, 32px, deep soft shadow */
 body > .modal-overlay .modal-card,
 body > .modal-overlay [class*='modal-'] {

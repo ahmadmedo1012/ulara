@@ -319,6 +319,14 @@ const out = `/* ═════════════════════�
    here — none today: color-mix over contract tokens re-resolves per
    theme on its own. */
 
+/* A veil dims in both themes. --w-ink turns light at night, which washed the
+   page grey-green, so dark restores the black veils. */
+:root[data-theme='dark'] {
+  --overlay-veil: color-mix(in srgb, black 62%, transparent);
+  --overlay-veil-deep: color-mix(in srgb, black 65%, transparent);
+  --overlay-veil-max: color-mix(in srgb, black 66%, transparent);
+}
+
 /* Reduced motion: the contract already zeroes --w-dur-*; the legacy
    ladder rides on them, so nothing extra is needed. */
 `;

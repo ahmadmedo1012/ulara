@@ -2430,6 +2430,9 @@ html:not([data-theme='dark']) .w369-footer {
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
 }
+[data-theme='dark'] .w369-tour::backdrop {
+  background: var(--overlay-veil);
+}
 
 .w369-tour-inner {
   position: relative;
