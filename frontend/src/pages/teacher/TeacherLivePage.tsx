@@ -172,7 +172,7 @@ export default function TeacherLivePage() {
       <header className="page-header">
         <PageGlyph icon={Play} />
         <div className="page-title-block">
-          <span className="hr-brow">عضو هيئة التدريس · التعليم المتزامن</span>
+          <span className="hr-brow">{words.provider ? 'المدرّب · التعليم المتزامن' : 'عضو هيئة التدريس · التعليم المتزامن'}</span>
           <h1 className="page-title">إدارة البث المباشر</h1>
           <p className="page-subtitle">
             {words.provider ? 'جدولة المحاضرات الحية وتشغيلها وإيقافها. المتدرّبون يرون فقط الجلسات الخاصة بدوراتهم.' : 'جدولة المحاضرات الحية وتشغيلها وإيقافها. الطلاب يرون فقط الجلسات الخاصة بمقرّراتهم.'}

@@ -6,6 +6,7 @@
  * per-answer affordances (copy / thumbs / regenerate). Purely
  * presentational — the page owns every handler.
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import {
   Bot,
   Check,
@@ -134,6 +135,7 @@ export function AiMessage({
   onRegenerate,
   onRetry,
 }: AiMessageProps) {
+  const words = useTenantWords();
   return (
     <div className={`chat-msg ${m.role}`}>
       <RoleLabel who={m.role} />
@@ -180,7 +182,7 @@ export function AiMessage({
           {/* An external model that retrieved nothing says so, or its
               answer reads like one grounded in course material. */}
           {!m.streaming && !m.notice && (m.unsourced || (m.engine && m.engine !== 'local' && m.citations?.length === 0)) && (
-            <p className="ai-no-source">لا مصدر من المقرّرات لهذا الردّ.</p>
+            <p className="ai-no-source">{words.provider ? 'لا مصدر من الدورات لهذا الردّ.' : 'لا مصدر من المقرّرات لهذا الردّ.'}</p>
           )}
           {m.notice && (
             <div className="font-mono text-xxs ai-engine-tag" role="status">

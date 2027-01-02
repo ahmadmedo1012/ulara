@@ -85,6 +85,9 @@ export default function AiAssistantPage() {
   return <AiAssistantSession key={`${userId ?? ''}:${institution ?? ''}`} />;
 }
 
+/* The shared greeting and prompts, in a training provider's words. */
+const providerAsk = (text: string) => text.replace('ومقرّراتك', 'ودوراتك').replace('وتنظيم المقرّرات', 'وتنظيم الدورات').replace('فهم الطلاب', 'فهم المتدرّبين');
+
 function AiAssistantSession() {
   const words = useTenantWords({ passive: true });
   const user = useAuthStore((s) => s.user);
@@ -101,14 +104,15 @@ function AiAssistantSession() {
   const reducedMotion = useReducedMotion();
   const [conversationId, setConversationId] = useState<string | undefined>();
   const isStudent = user?.role === 'STUDENT';
-  const greeting = isRealLlm
+  const universityGreeting = isRealLlm
     ? isStudent
       ? REAL_GREETING_STUDENT
       : REAL_GREETING_OTHER
     : isStudent
       ? LOCAL_GREETING_STUDENT
       : LOCAL_GREETING_OTHER;
-  const suggestions = isStudent ? STUDENT_SUGGESTIONS : OTHER_SUGGESTIONS;
+  const greeting = words.provider ? providerAsk(universityGreeting) : universityGreeting;
+  const suggestions = isStudent ? STUDENT_SUGGESTIONS : words.provider ? OTHER_SUGGESTIONS.map(providerAsk) : OTHER_SUGGESTIONS;
   const [messages, setMessages] = useState<ChatMsg[]>([{ role: 'bot', text: greeting }]);
   /* The transcript's initial greeting renders DERIVED from the config
    * (the state row is a placeholder instance): once the user sends

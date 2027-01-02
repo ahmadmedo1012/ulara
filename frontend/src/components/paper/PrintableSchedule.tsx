@@ -6,6 +6,7 @@
  * An empty day prints nothing (a free day is not invented into
  * «إجازة» decoration); an empty WEEK prints the honest empty line.
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { formatDateAr } from '../../lib/format';
 
 type ScheduleSlotDoc = {
@@ -26,6 +27,7 @@ type ScheduleDocData = {
 };
 
 export function PrintableSchedule({ data }: { data: ScheduleDocData }): JSX.Element {
+  const words = useTenantWords();
   const filled = data.days.filter((d) => d.items.length > 0);
   return (
     <article className="pdoc paper-doc" dir="rtl" aria-label="الجدول الدراسي الأسبوعي">
@@ -50,9 +52,9 @@ export function PrintableSchedule({ data }: { data: ScheduleDocData }): JSX.Elem
                 <thead>
                   <tr>
                     <th scope="col">الوقت</th>
-                    <th scope="col">المقرّر</th>
+                    <th scope="col">{words.provider ? 'الدورة' : 'المقرّر'}</th>
                     <th scope="col">القاعة</th>
-                    <th scope="col">الأستاذ</th>
+                    <th scope="col">{words.provider ? 'المدرّب' : 'الأستاذ'}</th>
                   </tr>
                 </thead>
                 <tbody>

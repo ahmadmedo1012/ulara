@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { countAr } from '../../lib/format';
 import { DrawnRing } from '../charts/DrawnRing';
 import { useLifeReveal } from './useLifeReveal';
@@ -264,6 +265,7 @@ interface DayLineProps {
 }
 
 export default function DayLine({ name, slots, pending = false }: DayLineProps) {
+  const words = useTenantWords();
   const [nowMin, setNowMin] = useState(() => clockMinutes(new Date()));
   /* r424-F1 — the scrub minute; null = following the live clock. */
   const [scrubMin, setScrubMin] = useState<number | null>(null);
@@ -303,12 +305,12 @@ export default function DayLine({ name, slots, pending = false }: DayLineProps) 
 
   const currentEnd = model.current ? toMinutes(model.current.end) : null;
   const sub = !hasSlots
-    ? 'لا محاضرات مجدولة اليوم. نافذة جيدة للمراجعة أو التقدّم في مقرّراتك.'
+    ? words.provider ? 'لا محاضرات مجدولة اليوم. نافذة جيدة للمراجعة أو التقدّم في دوراتك.' : 'لا محاضرات مجدولة اليوم. نافذة جيدة للمراجعة أو التقدّم في مقرّراتك.'
     : model.current
       ? `تنتهي ${currentEnd !== null ? hhmm(currentEnd) : ''} — ${model.current.room ? roomText(model.current.room) : model.current.code}`
       : model.next
         ? `${hhmm(toMinutes(model.next.start) ?? 0)} — ${model.next.room ? roomText(model.next.room) : model.next.code}`
-        : 'لا محاضرات أخرى اليوم. نافذة جيدة لمراجعة مقرّراتك.';
+        : words.provider ? 'لا محاضرات أخرى اليوم. نافذة جيدة لمراجعة دوراتك.' : 'لا محاضرات أخرى اليوم. نافذة جيدة لمراجعة مقرّراتك.';
 
   return (
     <section

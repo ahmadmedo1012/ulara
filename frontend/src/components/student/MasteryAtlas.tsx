@@ -16,6 +16,7 @@
  * Data comes from the matrix payload the page already loads; the page's
  * own pending / error / empty states own the region around it.
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { formatInt } from '../../utils/numbers';
 import '../../styles/student/mastery-atlas.css';
 
@@ -58,6 +59,7 @@ export default function MasteryAtlas({
   courses: ReadonlyArray<AtlasCourse>;
   onJump: (courseId: string) => void;
 }) {
+  const words = useTenantWords();
   const rows = courses
     .filter((c) => c.concepts.length > 0)
     .map((c) => {
@@ -69,11 +71,11 @@ export default function MasteryAtlas({
   if (rows.length === 0) return null;
 
   return (
-    <div className="atlas" role="group" aria-label="أطلس الإتقان عبر المقرّرات">
+    <div className="atlas" role="group" aria-label={words.provider ? 'أطلس الإتقان عبر الدورات' : 'أطلس الإتقان عبر المقرّرات'}>
       <div className="atlas-head">
         <h3 className="atlas-title">أطلس الإتقان</h3>
         <p className="atlas-note">
-          كل شريط: توزيع مفاهيم المقرّر على مستويات الإتقان. اختر مقرّرًا للانتقال إلى خرائطه.
+          {words.provider ? 'كل شريط: توزيع مفاهيم الدورة على مستويات الإتقان. اختر دورة للانتقال إلى خرائطها.' : 'كل شريط: توزيع مفاهيم المقرّر على مستويات الإتقان. اختر مقرّرًا للانتقال إلى خرائطه.'}
         </p>
       </div>
 
@@ -98,7 +100,7 @@ export default function MasteryAtlas({
                 type="button"
                 className="atlas-row"
                 onClick={() => onJump(r.courseId)}
-                aria-label={`${r.courseName}: ${formatInt(r.total)} مفاهيم — ${breakdown}. الانتقال إلى خرائط المقرّر`}
+                aria-label={words.provider ? `${r.courseName}: ${formatInt(r.total)} مفاهيم — ${breakdown}. الانتقال إلى خرائط الدورة` : `${r.courseName}: ${formatInt(r.total)} مفاهيم — ${breakdown}. الانتقال إلى خرائط المقرّر`}
               >
                 <span className="atlas-name">
                   <bdi className="atlas-name-text">{r.courseName}</bdi>

@@ -675,7 +675,7 @@ export function QualityDashboardPage() {
             {
               index: '02',
               caption: 'FACULTY',
-              label: 'هيئة التدريس',
+              label: words.provider ? 'المدرّبون' : 'هيئة التدريس',
               value: d.users.TEACHER ?? 0,
               delta: 'فاعلون',
               to: '/quality/professors',
@@ -1156,7 +1156,7 @@ export function QualityProfessorsPage() {
         />
         <StatStripSkeleton cells={3} />
         {/* The pending mirror keeps the resolved roster's frame. */}
-        <SheetSection index="01" caption="FACULTY ROSTER" title="هيئة التدريس" className="qlt-sec">
+        <SheetSection index="01" caption="FACULTY ROSTER" title={words.provider ? 'المدرّبون' : 'هيئة التدريس'} className="qlt-sec">
           <TableSkeleton rows={5} cols={8} />
         </SheetSection>
         </div>

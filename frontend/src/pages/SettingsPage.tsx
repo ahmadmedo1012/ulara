@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useTenantWords } from '../hooks/useTenantWords';
 import { Link } from 'react-router-dom';
 import { Bell, BellRing, Languages, LifeBuoy, Mail, MailCheck, MonitorSmartphone, Moon, Palette, Settings, Trash2, Volume2 } from 'lucide-react';
 import { Card } from '../components/primitives';
@@ -50,6 +51,7 @@ const DEVICE_PLATFORM_AR: Record<PushDevice['platform'], string> = {
  * row (URGENT/ACADEMIC/SYSTEM/SOCIAL + the email digest opt-in) on
  * r359 A4's GET/PUT /me/notification-preferences. */
 function NotificationSettingsSection() {
+  const words = useTenantWords();
   const unread = useUnreadNotifications();
   const markAll = useMarkAllNotifsRead();
   const devices = usePushDevices();
@@ -200,7 +202,7 @@ function NotificationSettingsSection() {
           />
           <PreferenceToggleRow
             label="الأكاديمي"
-            note="الاختبارات والتسليمات ونتائج المقرّرات"
+            note={words.provider ? 'الاختبارات والتسليمات ونتائج الدورات' : 'الاختبارات والتسليمات ونتائج المقرّرات'}
             caption="ACADEMIC"
             field="pushAcademic"
             value={prefs.data?.pushAcademic}

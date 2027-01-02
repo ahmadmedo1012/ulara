@@ -979,7 +979,7 @@ export function AdminFacultiesPage() {
               spark: data.slice(0, 10).map((f) => f.studentCount),
             },
             {
-              index: '04', caption: 'السجل الأكاديمي', label: 'هيئة التدريس', value: totalTeachers,
+              index: '04', caption: 'السجل الأكاديمي', label: words.provider ? 'المدرّبون' : 'هيئة التدريس', value: totalTeachers,
               spark: data.slice(0, 10).map((f) => f.teacherCount),
             },
           ]}

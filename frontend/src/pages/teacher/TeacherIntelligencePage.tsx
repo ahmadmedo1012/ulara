@@ -109,7 +109,7 @@ export default function TeacherIntelligencePage() {
       <header className="page-header">
         <PageGlyph icon={Brain} />
         <div className="page-title-block">
-          <span className="hr-brow">عضو هيئة التدريس · تحليل لحظي</span>
+          <span className="hr-brow">{words.provider ? 'المدرّب · تحليل لحظي' : 'عضو هيئة التدريس · تحليل لحظي'}</span>
           <h1 className="page-title">الذكاء الأكاديمي</h1>
           <p className="page-subtitle">
             {words.provider ? 'متابعة أداء متدرّبيك من الحضور والدرجات والمتابعة، مع توصيات للتدخّل.' : 'متابعة أداء طلابك من الحضور والدرجات والمتابعة، مع توصيات للتدخّل.'}

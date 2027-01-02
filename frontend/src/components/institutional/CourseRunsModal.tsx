@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { AlertTriangle, X } from 'lucide-react';
 import { apiErrorMessage, useCourseRuns, useUpdateRun, type AdminCourse, type CourseRun } from '../../hooks/useResources';
 import { RUN_STATUS_LABEL, capacityError, runChanges, runDraftError, runEditDraft, type RunStatusValue, type RunVisibilityValue } from '../../lib/offering-run';
@@ -16,8 +17,9 @@ import { RunSessions } from './RunSessions';
 type RunsCourse = Pick<AdminCourse, 'id' | 'name'>;
 
 export function CourseRunsModal({ course, onClose }: { course: RunsCourse | null; onClose: () => void }) {
+  const words = useTenantWords();
   return (
-    <Modal open={course !== null} onClose={onClose} ariaLabel="دفعات المقرّر">
+    <Modal open={course !== null} onClose={onClose} ariaLabel={words.provider ? 'دفعات الدورة' : 'دفعات المقرّر'}>
       {course && <Runs key={course.id} course={course} onClose={onClose} />}
     </Modal>
   );

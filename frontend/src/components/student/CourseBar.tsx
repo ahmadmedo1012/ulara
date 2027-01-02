@@ -15,6 +15,7 @@
  * `pct` clamps to [0,100] so a poisoned payload can never draw a
  * 150%-wide fill or a negative width.
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { useEffect, useRef } from 'react';
 import { formatPctValue } from '../../utils/numbers';
 import { revealOnce } from '../../lib/life/life';
@@ -30,6 +31,7 @@ export function CourseBar({
   pct: number;
   ariaLabel?: string;
 }) {
+  const words = useTenantWords();
   const v = Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) : 0;
   /* LIFE v1 — the fill draws to its REAL value once, when the bar is
    * seen (lib/life revealOnce); the end-tick (the reading) arrives
@@ -49,7 +51,7 @@ export function CourseBar({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(v)}
-      aria-label={ariaLabel ?? (code ? `تقدّم مقرّر ${code}` : 'نسبة الإنجاز')}
+      aria-label={ariaLabel ?? (code ? words.provider ? `تقدّم دورة ${code}` : `تقدّم مقرّر ${code}` : 'نسبة الإنجاز')}
     >
       {code !== undefined && (
         <bdi className="r319s-mono r319s-coursebar-code" dir="ltr">{code}</bdi>

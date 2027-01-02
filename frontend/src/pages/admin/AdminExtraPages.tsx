@@ -802,7 +802,7 @@ export function AdminSettingsPage() {
           <ul className="settings-links">
             {/* r342 t13: بند «مزامنة الكلّيّات والأقسام» (/admin/sync)
                 أُحيل — سُقِط نظام zu-sync من المنبع. */}
-            <li><Link to="/admin/teachers">صلاحيات أعضاء هيئة التدريس</Link></li>
+            <li><Link to="/admin/teachers">{words.provider ? 'صلاحيات المدرّبين' : 'صلاحيات أعضاء هيئة التدريس'}</Link></li>
             <li><Link to="/admin/reports">تقارير إدارة المؤسسة</Link></li>
             {/* 5-B5 hand-off (one-name-per-surface): the surface's own
                 title is «كلّيّات الجامعة» — the former «صفحات الكلّيّات»

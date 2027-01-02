@@ -12,6 +12,7 @@
  * Chapter ordinals are auto-assigned by the API (max+1) on create and
  * reordered exclusively through the move pair (never a form field).
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -191,6 +192,7 @@ export function ChapterList({
   lecture: Lecture;
   chapters: LectureChapter[];
 }) {
+  const words = useTenantWords();
   const del = useDeleteChapter();
   const reorder = useReorderChapters();
   const [editing, setEditing] = useState<LectureChapter | null>(null);
@@ -250,7 +252,7 @@ export function ChapterList({
     <div className="cur-list">
       {sorted.length === 0 && (
         <p className="text-sm text-muted">
-          لا توجد فصول محددة بعد — أضِف فصولاً لمساعدة الطلاب على التنقل داخل المحاضرة.
+          {words.provider ? 'لا توجد فصول محددة بعد — أضِف فصولاً لمساعدة المتدرّبين على التنقل داخل المحاضرة.' : 'لا توجد فصول محددة بعد — أضِف فصولاً لمساعدة الطلاب على التنقل داخل المحاضرة.'}
         </p>
       )}
       {sorted.map((chapter, index) => {

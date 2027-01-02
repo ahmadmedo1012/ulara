@@ -4,6 +4,7 @@
  * course links (add/remove existing institution courses — the course
  * entity itself belongs to the existing courses surfaces).
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { useEffect, useState } from 'react';
 import { CancelledError, useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
@@ -40,6 +41,7 @@ const VERSION_TRANSITIONS: Record<string, string[]> = {
 interface CourseOption { id: string; name: string; code: string }
 
 export function InstitutionProgramDetailPage() {
+  const words = useTenantWords();
   const { id } = useParams<{ id: string }>();
   const scope = useInstitutionScope();
   const institutionSlug = useAuthStore((s) => s.currentInstitution?.slug);
@@ -114,10 +116,10 @@ export function InstitutionProgramDetailPage() {
           creditHours: values.creditHours as number | undefined,
         },
       });
-      toast.success('أُضيف المقرر إلى الخطة');
+      toast.success(words.provider ? 'أُضيفت الدورة إلى الخطة' : 'أُضيف المقرر إلى الخطة');
       setCourseTarget(null);
     } catch (err) {
-      return serverError(err, 'تعذَّر إضافة المقرر (تأكد أنه من مقررات مؤسستك).');
+      return serverError(err, words.provider ? 'تعذَّر إضافة الدورة (تأكد أنها من دورات مؤسستك).' : 'تعذَّر إضافة المقرر (تأكد أنه من مقررات مؤسستك).');
     } finally {
       setBusy(false);
     }
@@ -140,9 +142,9 @@ export function InstitutionProgramDetailPage() {
     setBusy(true);
     try {
       await mutations.removeCourse({ versionId: activeVersion.id, courseId });
-      toast.success('أُزيل المقرر من الخطة');
+      toast.success(words.provider ? 'أُزيلت الدورة من الخطة' : 'أُزيل المقرر من الخطة');
     } catch (err) {
-      toast.error(serverError(err, 'تعذَّر إزالة المقرر.'));
+      toast.error(serverError(err, words.provider ? 'تعذَّر إزالة الدورة.' : 'تعذَّر إزالة المقرر.'));
     } finally {
       setBusy(false);
     }
@@ -169,7 +171,7 @@ export function InstitutionProgramDetailPage() {
     { key: 'label', label: 'الإصدار', render: (v) => <span className="sg-cell-title">{v.label}</span> },
     { key: 'from', label: 'ساري من', render: (v) => (v.effectiveFrom ? formatDate(v.effectiveFrom) : '—') },
     { key: 'status', label: 'الحالة', render: (v) => <StatusFlag value={v.status} labels={VERSION_STATUS_LABELS} /> },
-    { key: 'courses', label: 'المقررات', numeric: true, render: (v) => (v._count?.courses != null ? formatInt(v._count.courses) : '—') },
+    { key: 'courses', label: words.provider ? 'الدورات' : 'المقررات', numeric: true, render: (v) => (v._count?.courses != null ? formatInt(v._count.courses) : '—') },
     {
       key: 'actions', label: 'إجراءات', noLabel: true,
       render: (v) => {
@@ -199,12 +201,12 @@ export function InstitutionProgramDetailPage() {
    * surfaces — this register only links it into the plan). */
   const courseColumns: DataSheetColumn<ProgramCourseRow>[] = [
     {
-      key: 'course', label: 'المقرر',
+      key: 'course', label: words.provider ? 'الدورة' : 'المقرر',
       render: (row) => (row.course ? <><bdi>{row.course.code}</bdi> — {row.course.name}</> : row.courseId),
     },
     { key: 'kind', label: 'الصنف', render: (row) => PROGRAM_COURSE_KIND_LABELS[row.kind] },
     { key: 'term', label: 'الفصل', numeric: true, render: (row) => (row.termNo != null ? formatInt(row.termNo) : '—') },
-    { key: 'hours', label: 'الساعات', numeric: true, render: (row) => (row.creditHours != null ? formatInt(row.creditHours) : '—') },
+    ...(words.provider ? [] : [{ key: 'hours', label: 'الساعات', numeric: true, render: (row: ProgramCourseRow) => (row.creditHours != null ? formatInt(row.creditHours) : '—') }]),
     ...(canManage ? [{
       key: 'remove', label: 'إزالة', noLabel: true,
       render: (row: ProgramCourseRow) => (
@@ -243,7 +245,7 @@ export function InstitutionProgramDetailPage() {
               <DetailList
                 items={[
                   { label: 'المدة', value: program.durationMonths ? `${formatInt(program.durationMonths)} شهر` : null },
-                  { label: 'الساعات المعتمدة', value: program.totalCreditHours != null ? formatInt(program.totalCreditHours) : null },
+                  ...(words.provider ? [] : [{ label: 'الساعات المعتمدة', value: program.totalCreditHours != null ? formatInt(program.totalCreditHours) : null }]),
                   { label: 'مرجع الاعتماد', value: program.approvalRef ? <bdi>{program.approvalRef}</bdi> : null },
                 ]}
               />
@@ -283,11 +285,11 @@ export function InstitutionProgramDetailPage() {
               <InstSection
                 index="03"
                 caption="PLAN COURSES"
-                title={`مقررات الخطة: ${activeVersion.label}`}
-                description="ربط المقررات القائمة بالخطة. المقرر نفسه يُدار من إدارة المقررات."
+                title={words.provider ? `دورات الخطة: ${activeVersion.label}` : `مقررات الخطة: ${activeVersion.label}`}
+                description={words.provider ? 'ربط الدورات القائمة بالخطة. الدورة نفسها تُدار من إدارة الدورات.' : 'ربط المقررات القائمة بالخطة. المقرر نفسه يُدار من إدارة المقررات.'}
                 actions={canManage && (
                   <button type="button" className="btn primary sm" onClick={() => setCourseTarget(courseDialogKey)}>
-                    <Icon icon={Plus} size={16} /> ربط مقرر
+                    <Icon icon={Plus} size={16} /> {' '}{words.provider ? 'ربط دورة' : 'ربط مقرر'}
                   </button>
                 )}
               >
@@ -298,13 +300,13 @@ export function InstitutionProgramDetailPage() {
                   empty={(
                     <SheetEmpty
                       code="NO COURSES"
-                      title="لا مقررات في هذه الخطة"
-                      desc="اربط مقررات مؤسستك القائمة بالخطة من زر «ربط مقرر». لا تُنشأ نسخ مكررة هنا."
+                      title={words.provider ? 'لا دورات في هذه الخطة' : 'لا مقررات في هذه الخطة'}
+                      desc={words.provider ? 'اربط دورات مؤسستك القائمة بالخطة من زر «ربط دورة». لا تُنشأ نسخ مكررة هنا.' : 'اربط مقررات مؤسستك القائمة بالخطة من زر «ربط مقرر». لا تُنشأ نسخ مكررة هنا.'}
                     />
                   )}
                 >
                   <DataSheet
-                    caption="مقررات الخطة الدراسية"
+                    caption={words.provider ? 'دورات الخطة' : 'مقررات الخطة الدراسية'}
                     columns={courseColumns}
                     rows={coursesQueryState.data ?? []}
                     loading={coursesQueryState.isLoading}
@@ -314,7 +316,7 @@ export function InstitutionProgramDetailPage() {
             )}
 
             <p className="inst-crumb ulara-break">
-              <Link to="/institution/students">التسجيل والمنح للبرنامج تتم من قسم الطلاب والمتدربين ←</Link>
+              <Link to="/institution/students">{words.provider ? 'التسجيل والمنح للبرنامج تتم من قسم المتدرّبين ←' : 'التسجيل والمنح للبرنامج تتم من قسم الطلاب والمتدربين ←'}</Link>
             </p>
           </>
         )}
@@ -355,6 +357,7 @@ function PlanCourseDialog({ open, scope, institutionSlug, busy, onCancel, onSave
   onCancel: () => void;
   onSave: (values: InstFormValues) => Promise<string | void>;
 }) {
+  const words = useTenantWords();
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<CourseOption>();
@@ -385,18 +388,22 @@ function PlanCourseDialog({ open, scope, institutionSlug, busy, onCancel, onSave
   return (
     <InstFormDialog
       open={open}
-      title="ربط مقرر بالخطة"
-      description="ابحث بالاسم أو الرمز في مقررات مؤسستك. تُعرض حتى 100 نتيجة في كل بحث."
-      fields={PLAN_COURSE_FIELDS}
+      title={words.provider ? 'ربط دورة بالخطة' : 'ربط مقرر بالخطة'}
+      description={words.provider ? 'ابحث بالاسم أو الرمز في دورات مؤسستك. تُعرض حتى 100 نتيجة في كل بحث.' : 'ابحث بالاسم أو الرمز في مقررات مؤسستك. تُعرض حتى 100 نتيجة في كل بحث.'}
+      fields={words.provider
+        ? PLAN_COURSE_FIELDS.filter((f) => f.name !== 'creditHours').map((f) => (f.name === 'search'
+          ? { ...f, label: 'البحث في دورات المؤسسة', placeholder: 'اسم الدورة أو رمزها…' }
+          : f.name === 'courseId' ? { ...f, label: 'الدورة' } : f))
+        : PLAN_COURSE_FIELDS}
       selectOverrides={{ courseId: {
         options: options.map((course) => ({ value: course.id, label: `${course.code} — ${course.name}` })),
-        status: loading ? <p className="inst-hint" role="status">جارٍ تحميل قائمة المقررات…</p>
+        status: loading ? <p className="inst-hint" role="status">{words.provider ? 'جارٍ تحميل قائمة الدورات…' : 'جارٍ تحميل قائمة المقررات…'}</p>
           : catalog.isError ? (
             <div role="alert" className="inst-filters">
-              <p className="inst-hint">تعذَّر تحميل قائمة المقررات.</p>
+              <p className="inst-hint">{words.provider ? 'تعذَّر تحميل قائمة الدورات.' : 'تعذَّر تحميل قائمة المقررات.'}</p>
               <button type="button" className="btn ghost sm" onClick={() => { void catalog.refetch({ cancelRefetch: false }); }}>إعادة المحاولة</button>
             </div>
-          ) : results.length === 0 ? <p className="inst-hint" role="status">لا مقررات تطابق البحث.</p> : null,
+          ) : results.length === 0 ? <p className="inst-hint" role="status">{words.provider ? 'لا دورات تطابق البحث.' : 'لا مقررات تطابق البحث.'}</p> : null,
       } }}
       submitLabel="ربط"
       busy={busy}
@@ -406,7 +413,7 @@ function PlanCourseDialog({ open, scope, institutionSlug, busy, onCancel, onSave
       }}
       onCancel={() => { reset(); onCancel(); }}
       onSubmit={async (values) => {
-        if (!scopeIsCurrent() || !options.some((course) => course.id === values.courseId)) return 'اختر مقررًا من مقررات مؤسستك الحالية.';
+        if (!scopeIsCurrent() || !options.some((course) => course.id === values.courseId)) return words.provider ? 'اختر دورة من دورات مؤسستك الحالية.' : 'اختر مقررًا من مقررات مؤسستك الحالية.';
         const error = await onSave(values);
         if (!error) reset();
         return error;

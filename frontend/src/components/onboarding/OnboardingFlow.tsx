@@ -1,4 +1,5 @@
 /** Web dashboard tour. AppShell and the shared hook own opening and persistence. */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowLeft, ArrowRight, Check, Compass } from 'lucide-react';
 import { useMe } from '../../hooks/useAuth';
@@ -59,7 +60,25 @@ const ROLE_STEP: Record<AppRole, { headline: string; body: string; hint: string;
   },
 };
 
+/* A training provider's words for the steps that speak of a university. */
+const PROVIDER_COPY: Record<string, string> = {
+  'مساحة عمل لجامعتك تجمع المقررات والجداول والمهام. ابدأ من لوحتك للوصول إلى ما يخصّ دورك.': 'مساحة عمل لمركزك تجمع الدورات والجداول والمهام. ابدأ من لوحتك للوصول إلى ما يخصّ دورك.',
+  'من الجامعة إلى مساحة عملك': 'من المركز إلى مساحة عملك',
+  'افتح المقرر أو مساحة المتابعة التي يتيحها دورك. راجع حالة العمل وما سُجّل من نتائج قبل اتخاذ الخطوة التالية.': 'افتح الدورة أو مساحة المتابعة التي يتيحها دورك. راجع حالة العمل وما سُجّل من نتائج قبل اتخاذ الخطوة التالية.',
+  'مرحباً يا طالب': 'مرحباً يا متدرّب',
+  'ابدأ من لوحة الطالب. افتح مقرراتك، راجع واجباتك، وارجع إلى النتائج المسجّلة عند الحاجة.': 'ابدأ من لوحة المتدرّب. افتح دوراتك، راجع واجباتك، وارجع إلى النتائج المسجّلة عند الحاجة.',
+  'مقرراتي، الواجبات، النتائج': 'دوراتي، الواجبات، النتائج',
+  'مساحة الطالب': 'مساحة المتدرّب',
+  'مرحباً بك أستاذنا': 'مرحباً بك مدرّبنا',
+  'ابدأ من لوحة المدرّس. اختر مقرراً وشعبة لتتابع الحضور والمواد والتقييم في سياقها الصحيح.': 'ابدأ من لوحة المدرّب. اختر دورة وشعبة لتتابع الحضور والمواد والتقييم في سياقها الصحيح.',
+  'المقررات، الحضور، التقييم': 'الدورات، الحضور، التقييم',
+  'مساحة المدرّس': 'مساحة المدرّب',
+  'ابدأ من لوحة الجودة. راجع المقررات والمؤشرات والتقارير المتاحة ضمن نطاقك، وانتبه لما يُعرض على أنه تقدير.': 'ابدأ من لوحة الجودة. راجع الدورات والمؤشرات والتقارير المتاحة ضمن نطاقك، وانتبه لما يُعرض على أنه تقدير.',
+  'المقررات، المؤشرات، التقارير': 'الدورات، المؤشرات، التقارير',
+};
+
 export function OnboardingFlow() {
+  const words = useTenantWords({ passive: true });
   const { isOpen, currentFrame, next, prev, skip, finish } = useOnboardingState();
   const { data: me } = useMe();
   const role = me?.role ?? 'STUDENT';
@@ -78,7 +97,9 @@ export function OnboardingFlow() {
   const readingRef = useRef<HTMLDivElement | null>(null);
   const isFirst = frame === 0;
   const isLast = frame === 3;
-  const copy = isLast ? ROLE_STEP[role] : INTRO[frame];
+  const base = isLast ? ROLE_STEP[role] : INTRO[frame]!;
+  const word = (text: string) => (words.provider ? PROVIDER_COPY[text] ?? text : text);
+  const copy = { headline: word(base.headline), body: word(base.body), hint: word(base.hint), artwork: word(base.artwork) };
 
   const advance = () => {
     if (isLast) finish();

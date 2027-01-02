@@ -6,6 +6,7 @@
  * The formal education program is distinct from the platform's
  * self-paced TrainingTrack.
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import {
   useState, useNavigate, Plus, PageFrame,
   PageHeader, toast, formatDate, Icon,
@@ -47,6 +48,7 @@ const PROGRAM_FIELDS: InstField[] = [
 ];
 
 export function InstitutionProgramsPage() {
+  const words = useTenantWords();
   const navigate = useNavigate();
   const caps = useMyCapabilities();
   const canManage = caps.data?.has('PROGRAMS_MANAGE') ?? false;
@@ -228,7 +230,7 @@ export function InstitutionProgramsPage() {
       <InstFormDialog
         open={programOpen}
         title="برنامج جديد"
-        fields={PROGRAM_FIELDS}
+        fields={words.provider ? PROGRAM_FIELDS.filter((f) => f.name !== 'totalCreditHours') : PROGRAM_FIELDS}
         selectOverrides={{ credentialTypeCode: {
           options: (credentialTypesQuery.data ?? []).map((c) => ({ value: c.code, label: c.nameAr })),
         } }}

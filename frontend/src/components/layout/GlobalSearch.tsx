@@ -380,7 +380,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
         <input
           ref={inputRef}
           type="text"
-          placeholder="ابحث في المنصة (مقررات، محاضرات، بحوث، مسارات)…"
+          placeholder={words.provider ? 'ابحث في المنصة (دورات، محاضرات، بحوث، مسارات)…' : 'ابحث في المنصة (مقررات، محاضرات، بحوث، مسارات)…'}
           aria-label="بحث"
           role="combobox"
           aria-haspopup="listbox"
@@ -506,10 +506,10 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
                 جرّب: <button type="button" className="search-tip-pill" onClick={() => runSuggestedQuery('هندسة')}>هندسة</button>
                 <button type="button" className="search-tip-pill" onClick={() => runSuggestedQuery('بحث')}>بحث</button>
                 <button type="button" className="search-tip-pill" onClick={() => runSuggestedQuery('برمجة')}>برمجة</button>
-                <button type="button" className="search-tip-pill" onClick={() => runSuggestedQuery('كلية علوم الحاسوب')}>كلية علوم الحاسوب</button>
+                {!words.provider && <button type="button" className="search-tip-pill" onClick={() => runSuggestedQuery('كلية علوم الحاسوب')}>كلية علوم الحاسوب</button>}
               </div>
               <div className="search-empty-hint">
-                البحث يشمل المقرّرات والمحاضرات والبحوث المنشورة ومسارات التدريب.
+                {words.provider ? 'البحث يشمل الدورات والمحاضرات والبحوث المنشورة ومسارات التدريب.' : 'البحث يشمل المقرّرات والمحاضرات والبحوث المنشورة ومسارات التدريب.'}
               </div>
             </div>
           )}
@@ -525,7 +525,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
                 role="group"
                 aria-labelledby={sectionLabelId}
               >
-                <div className="search-section-label" id={sectionLabelId}>{SECTION_LABEL[section]}</div>
+                <div className="search-section-label" id={sectionLabelId}>{words.provider && section === 'courses' ? 'دورات' : SECTION_LABEL[section]}</div>
                 {items.map((hit) => {
                   const idx = navActions.length + runningIdx++;
                   const isActive = idx === activeIdx;
@@ -948,7 +948,7 @@ export function CommandPaletteBody({ onClose, onDrawerNavigate, onDrawerAction }
           const sectionLabelId = `${listboxId}-sec-${section}`;
           return (
             <div key={section} className="search-section" role="group" aria-labelledby={sectionLabelId}>
-              <div className="search-section-label" id={sectionLabelId}>{SECTION_LABEL[section]}</div>
+              <div className="search-section-label" id={sectionLabelId}>{words.provider && section === 'courses' ? 'دورات' : SECTION_LABEL[section]}</div>
               {items.map((hit) => {
                 const idx = visibleRecents.length + actions.length + runningIdx++;
                 const isActive = idx === activeIdx;
@@ -993,7 +993,7 @@ export function CommandPaletteBody({ onClose, onDrawerNavigate, onDrawerAction }
               {debounced ? `لم نعثر على أوامر تطابق «${debounced}»` : 'لا توجد أوامر متاحة'}
             </div>
             <div className="search-empty-hint">
-              جرّب كلمة من اسم المقرّر أو وجهة من القائمة الجانبية.
+              {words.provider ? 'جرّب كلمة من اسم الدورة أو وجهة من القائمة الجانبية.' : 'جرّب كلمة من اسم المقرّر أو وجهة من القائمة الجانبية.'}
             </div>
           </div>
         )}

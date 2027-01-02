@@ -15,6 +15,7 @@
  * CSV only (Excel → حفظ باسم CSV documented inline) — honest scope,
  * mirrors the backend's parser contract.
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Printer, UploadCloud } from 'lucide-react';
 import { Modal } from '../overlays/Modal';
@@ -67,6 +68,7 @@ function downloadCsv(filename: string, content: string): void {
 }
 
 export function BulkImportModal({ onClose }: { onClose: () => void }) {
+  const words = useTenantWords();
   const [stage, setStage] = useState<Stage>('input');
   const [csv, setCsv] = useState('');
   const [fileName, setFileName] = useState<string | null>(null);
@@ -122,7 +124,7 @@ export function BulkImportModal({ onClose }: { onClose: () => void }) {
       const payload = await unwrap<CommitResponse>(api.post('/users/bulk-import/commit', { csv }));
       setSheet(payload);
       setStage('done');
-      toast.success(`تم إنشاء ${payload.created} حساب طالب`);
+      toast.success(words.provider ? `تم إنشاء ${payload.created} حساب متدرّب` : `تم إنشاء ${payload.created} حساب طالب`);
     } catch (err) {
       setError(apiErrorMessage(err, 'تعذر إتمام الاستيراد. راجع العرض المسبق وأعد المحاولة'));
     } finally {
@@ -137,12 +139,12 @@ export function BulkImportModal({ onClose }: { onClose: () => void }) {
     <Modal
       open
       onClose={() => { if (!busy) onClose(); }}
-      ariaLabel="استيراد طلاب من ملف"
+      ariaLabel={words.provider ? 'استيراد متدرّبين من ملف' : 'استيراد طلاب من ملف'}
       closeOnOverlayClick={!busy}
       closeOnEscape={!busy}
     >
       <div className="modal-header">
-        <div className="modal-title">استيراد طلاب من ملف</div>
+        <div className="modal-title">{words.provider ? 'استيراد متدرّبين من ملف' : 'استيراد طلاب من ملف'}</div>
       </div>
       {stage === 'input' && (
         <div className="bimp">
@@ -207,7 +209,7 @@ export function BulkImportModal({ onClose }: { onClose: () => void }) {
                   <th scope="col">السطر</th>
                   <th scope="col">الاسم</th>
                   <th scope="col">البريد</th>
-                  <th scope="col">الرقم الجامعي</th>
+                  <th scope="col">{words.provider ? 'رقم المتدرّب' : 'الرقم الجامعي'}</th>
                   <th scope="col">الكلية / القسم</th>
                   <th scope="col">النتيجة</th>
                 </tr>
@@ -258,7 +260,7 @@ export function BulkImportModal({ onClose }: { onClose: () => void }) {
                 <tr>
                   <th scope="col">الاسم</th>
                   <th scope="col">البريد</th>
-                  <th scope="col">الرقم الجامعي</th>
+                  <th scope="col">{words.provider ? 'رقم المتدرّب' : 'الرقم الجامعي'}</th>
                   <th scope="col">كلمة المرور المؤقتة</th>
                 </tr>
               </thead>

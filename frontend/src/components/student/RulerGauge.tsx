@@ -23,6 +23,7 @@
  * term (end ≤ start / unparseable) degrades to a single-week ruler
  * rather than NaN.
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { useEffect, useRef } from 'react';
 import { formatPctValue } from '../../utils/numbers';
 import { revealOnce } from '../../lib/life/life';
@@ -71,7 +72,7 @@ export function RulerGauge({
   endsAt,
   progressPct,
   now = new Date(),
-  ariaLabel = 'تقدّم الفصل الدراسي',
+  ariaLabel,
 }: {
   startsAt: string;
   endsAt: string;
@@ -80,6 +81,7 @@ export function RulerGauge({
   now?: Date;
   ariaLabel?: string;
 }) {
+  const words = useTenantWords();
   const { week, totalWeeks } = semesterWeeks(startsAt, endsAt, now);
   /* LIFE v1 — the fill draws to its REAL value once, when the ruler is
    * seen (lib/life revealOnce — the keyframe only supplies the empty
@@ -107,7 +109,7 @@ export function RulerGauge({
       aria-valuemax={100}
       aria-valuenow={Math.round(pct)}
       aria-valuetext={`${spoken} · ${Math.round(pct)}%`}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? (words.provider ? 'تقدّم الدفعة' : 'تقدّم الفصل الدراسي')}
     >
       <div className="r319s-ruler-track">
         <div className="r319s-ruler-ticks" aria-hidden="true">

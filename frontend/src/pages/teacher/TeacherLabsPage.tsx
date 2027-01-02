@@ -118,7 +118,7 @@ export default function TeacherLabsPage() {
       <header className="page-header">
         <PageGlyph icon={FlaskConical} />
         <div className="page-title-block">
-          <span className="hr-brow">عضو هيئة التدريس · التعلّم العملي</span>
+          <span className="hr-brow">{words.provider ? 'المدرّب · التعلّم العملي' : 'عضو هيئة التدريس · التعلّم العملي'}</span>
           <h1 className="page-title">المعامل الافتراضية</h1>
           <p className="page-subtitle">
             {words.provider ? 'استعرض المعامل الافتراضية المتاحة على المنصة. يمكنك توجيه متدرّبيك لها كمكمّل عملي للمحاضرات. المتدرّبون يدخلون المعمل كمشاركين، بينما تبقى أنت المسؤول عن سياق التعلّم.' : 'استعرض المعامل الافتراضية المتاحة على المنصة. يمكنك توجيه طلابك لها كمكمّل عملي للمحاضرات. الطلاب يدخلون المعمل كمشاركين، بينما تبقى أنت المسؤول عن سياق التعلّم.'}

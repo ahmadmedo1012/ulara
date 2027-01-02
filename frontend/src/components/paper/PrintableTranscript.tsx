@@ -9,6 +9,7 @@
  * A null grade prints «—» — an ungraded course is never rendered as
  * a zero — and the footnote keys the dash when such a row exists.
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { formatDateAr } from '../../lib/format';
 import { formatPctValue, bidi } from '../../utils/numbers';
 
@@ -30,6 +31,7 @@ type TranscriptDocData = {
 };
 
 export function PrintableTranscript({ data }: { data: TranscriptDocData }): JSX.Element {
+  const words = useTenantWords();
   return (
     <article className="pdoc paper-doc" dir="rtl" aria-label="كشف الدرجات">
       <header className="pdoc-head">
@@ -43,11 +45,11 @@ export function PrintableTranscript({ data }: { data: TranscriptDocData }): JSX.
       </header>
 
       <table className="pdoc-table">
-        <caption className="visually-hidden">قائمة المقرّرات والدرجات</caption>
+        <caption className="visually-hidden">{words.provider ? 'قائمة الدورات والدرجات' : 'قائمة المقرّرات والدرجات'}</caption>
         <thead>
           <tr>
             <th scope="col">الرمز</th>
-            <th scope="col">المقرّر</th>
+            <th scope="col">{words.provider ? 'الدورة' : 'المقرّر'}</th>
             <th scope="col">الفصل</th>
             <th scope="col">الدرجة</th>
           </tr>
@@ -75,7 +77,7 @@ export function PrintableTranscript({ data }: { data: TranscriptDocData }): JSX.
         {/* the null-grade key prints ONLY when an ungraded row exists —
             the dash is never left unexplained on an official sheet. */}
         {data.rows.some((r) => r.gradePct == null) && (
-          <p>«—» تعني أنّ درجة المقرّر لم تُقيّم بعد.</p>
+          <p>{words.provider ? '«—» تعني أنّ درجة الدورة لم تُقيّم بعد.' : '«—» تعني أنّ درجة المقرّر لم تُقيّم بعد.'}</p>
         )}
       </footer>
     </article>

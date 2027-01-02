@@ -226,7 +226,7 @@ export default function TeacherProfilePage() {
       <header className="page-header">
         <PageGlyph icon={GraduationCap} />
         <div className="page-title-block">
-          <span className="hr-brow">عضو هيئة التدريس</span>
+          <span className="hr-brow">{words.provider ? 'المدرّب' : 'عضو هيئة التدريس'}</span>
           <h1 className="page-title">الملف الأكاديمي</h1>
           {/* r351 A2 (Q3): subtitle trimmed to the audience fact (who sees
               it); the keep-it-updated advice retired. */}

@@ -16,6 +16,7 @@
  * matrix + admin counts), so a select would have nothing truthful to
  * list. See T5-F7 follow-ups.
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { useState } from 'react';
 import { useFieldArray, useForm, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -87,6 +88,7 @@ function CheckpointFormModal({
   existing?: LectureCheckpoint;
   onClose: () => void;
 }) {
+  const words = useTenantWords();
   const lectureId = lecture.id;
   const create = useCreateCheckpoint(lectureId);
   const update = useUpdateCheckpoint();
@@ -204,7 +206,7 @@ function CheckpointFormModal({
               rows={3}
               className="auth-input"
               style={{ blockSize: 'auto', paddingInlineStart: 'var(--sp-4)', resize: 'vertical' }}
-              placeholder="سؤال يظهر للطالب عند نقطة زمنية داخل المحاضرة"
+              placeholder={words.provider ? 'سؤال يظهر للمتدرّب عند نقطة زمنية داخل المحاضرة' : 'سؤال يظهر للطالب عند نقطة زمنية داخل المحاضرة'}
               {...form.register('question')}
             />
           </FormField>
@@ -318,6 +320,7 @@ export function CheckpointList({
   lecture: Lecture;
   checkpoints: LectureCheckpoint[];
 }) {
+  const words = useTenantWords();
   const del = useDeleteCheckpoint();
   const [editing, setEditing] = useState<LectureCheckpoint | null>(null);
   const [adding, setAdding] = useState(false);
@@ -343,7 +346,7 @@ export function CheckpointList({
     <div className="cur-list">
       {checkpoints.length === 0 && (
         <p className="text-sm text-muted">
-          لا توجد أسئلة تفاعلية بعد — أضِف سؤالاً يقيس فهم الطالب أثناء المشاهدة.
+          {words.provider ? 'لا توجد أسئلة تفاعلية بعد — أضِف سؤالاً يقيس فهم المتدرّب أثناء المشاهدة.' : 'لا توجد أسئلة تفاعلية بعد — أضِف سؤالاً يقيس فهم الطالب أثناء المشاهدة.'}
         </p>
       )}
       {checkpoints.map((checkpoint) => (

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTenantWords } from '../../hooks/useTenantWords';
 import {
   FileText, FileArchive, Image, Presentation, Video,
   type LucideIcon,
@@ -44,6 +45,7 @@ const MATERIAL_TYPE_ICON: Record<MaterialType, LucideIcon> = {
 };
 
 export function OfferingMaterialsCard({ offeringId }: { offeringId: string | undefined }) {
+  const words = useTenantWords();
   const q = useOfferingFull(offeringId);
   const materials = q.data?.materials ?? [];
   // Fail-soft: nothing while pending (the card appends when data
@@ -56,7 +58,7 @@ export function OfferingMaterialsCard({ offeringId }: { offeringId: string | und
   return (
     <section className="lecture-sec" aria-labelledby="lec-sec-mat">
       <SectionBar
-        title="مواد المقرّر"
+        title={words.provider ? 'مواد الدورة' : 'مواد المقرّر'}
         id="lec-sec-mat"
         meta={<BarCount n={materials.length} srLabel={countAr(materials.length, ['مادة واحدة', 'مادّتان', 'مواد', 'مادة'])} />}
       />

@@ -241,7 +241,7 @@ export function TeacherSchedulePage() {
       <PageHeader icon={CalendarClock}
         title="جدول المحاضرات"
         /* r351 A2 (Q3): header subtitle retired — the timetable explains itself. */
-        brow="عضو هيئة التدريس · الجدول"
+        brow={words.provider ? 'المدرّب · الجدول' : 'عضو هيئة التدريس · الجدول'}
         actions={(
           /* R341 D8 — the calendar-page precedent: a read-only ledger
            * still names its ONE honest next action on the accent
@@ -578,7 +578,7 @@ export function AttendancePage() {
       <PageHeader icon={UserCheck}
         title="الحضور والغياب"
         subtitle="سجلّ واحد لكلّ تاريخ." keepSubtitle
-        brow="عضو هيئة التدريس · الحضور"
+        brow={words.provider ? 'المدرّب · الحضور' : 'عضو هيئة التدريس · الحضور'}
         actions={
           <button
             type="button"
@@ -973,7 +973,7 @@ export function GradesPage() {
       <PageHeader icon={BadgeCheck}
         title={words.provider ? 'درجات المتدرّبين' : 'درجات الطلاب'}
         /* r351 A2 (Q3): header subtitle retired — the table explains itself. */
-        brow="عضو هيئة التدريس · الدرجات"
+        brow={words.provider ? 'المدرّب · الدرجات' : 'عضو هيئة التدريس · الدرجات'}
         actions={(
           <>
             {/* R341 D8 — the page's ONE primary action on the accent
@@ -1921,6 +1921,7 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
 }
 
 export function MaterialsPage() {
+  const words = useTenantWords();
   const q = useTeacherMaterials();
   const [adding, setAdding] = useState(false);
 
@@ -1989,7 +1990,7 @@ export function MaterialsPage() {
         title="الملفات التعليمية"
         /* r351 A2 (Q3): header subtitle retired — the rows explain
          * themselves (views/downloads counts are in the rows). */
-        brow="عضو هيئة التدريس · المواد"
+        brow={words.provider ? 'المدرّب · المواد' : 'عضو هيئة التدريس · المواد'}
         actions={(
           /* r144 (T1-h F2): the channel the old dead-end card pointed
            * at without providing. By-link creation (no multipart).
@@ -2322,7 +2323,7 @@ export function PerformancePage() {
         title="الأداء والتحليل"
         /* r351 A2 (Q3): header subtitle retired — the KPI band explains
          * itself (values are visibly roster-derived). */
-        brow="عضو هيئة التدريس · التحليل"
+        brow={words.provider ? 'المدرّب · التحليل' : 'عضو هيئة التدريس · التحليل'}
         actions={(
           <>
             {/* R341 D8 — the analysis ledger's ONE primary action on the
@@ -2686,6 +2687,7 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
 }
 
 export function AssignmentsPage() {
+  const words = useTenantWords();
   const q = useTeacherAssignments();
   /* r157 / 6A8: the queue rides its OWN endpoint — the dashboard feed
    * only ever previewed 6 rows, so the 7th+ pending submission was
@@ -2799,7 +2801,7 @@ export function AssignmentsPage() {
         title="الواجبات والاختبارات"
         /* r351 A2 (Q3): header subtitle retired — the two cards (queue +
          * list) explain the page. */
-        brow="عضو هيئة التدريس · التصحيح"
+        brow={words.provider ? 'المدرّب · التصحيح' : 'عضو هيئة التدريس · التصحيح'}
         actions={(
           /* r144 (T1-h F1): the teaching loop's missing authoring half —
            * the copy used to promise «ستظهر هنا فور إنشاء أيّ واجب» with

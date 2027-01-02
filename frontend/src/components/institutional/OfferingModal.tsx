@@ -1,4 +1,5 @@
 import { AlertTriangle, X } from 'lucide-react';
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { apiErrorMessage, type AdminCourse, type OfferingFormInput } from '../../hooks/useResources';
 import { Icon } from '../Icon';
 import { Modal } from '../overlays/Modal';
@@ -29,6 +30,7 @@ type OfferingModalProps = {
 
 /** Both callers supply their own institution-scoped roster. This form does not fetch it. */
 export function OfferingModal({ scope, course, form, onChange, onClose, onSubmit, teachers, submission, run }: OfferingModalProps) {
+  const words = useTenantWords();
   const prefix = scope.role === 'owner' ? 'owner-offering' : 'offering';
   const runError = run ? runDraftError(run.value) : null;
   return (
@@ -42,14 +44,14 @@ export function OfferingModal({ scope, course, form, onChange, onClose, onSubmit
       <div className="modal-body" style={{ maxWidth: 480 }}>
         {course && (scope.role === 'owner' ? (
           <p className="text-sm text-muted ulara-break" style={{ marginBlockEnd: 'var(--sp-3)' }}>
-            سيُدرَّس مقرّر «{course.name}» (<bdi>{course.code}</bdi>) في الشعبة الجديدة داخل «{scope.institutionName}».
+            {words.provider ? 'سيُدرَّس دورة «' : 'سيُدرَّس مقرّر «'}{course.name}» (<bdi>{course.code}</bdi>) في الشعبة الجديدة داخل «{scope.institutionName}».
           </p>
         ) : (
           <p className="text-sm text-muted" style={{ marginBlockEnd: 'var(--sp-3)' }}>
             {course.name} (<bdi>{course.code}</bdi>)
           </p>
         ))}
-        <FormField label={run ? 'اسم الدفعة' : 'الفصل الدراسي'} id={`${prefix}-term`} hint={scope.role === 'owner' ? 'نص حرّ من 1 إلى 50 حرفًا. مثال: 2024-FALL' : undefined}>
+        <FormField label={run ? 'اسم الدفعة' : words.provider ? 'الدفعة' : 'الفصل الدراسي'} id={`${prefix}-term`} hint={scope.role === 'owner' ? 'نص حرّ من 1 إلى 50 حرفًا. مثال: 2024-FALL' : undefined}>
           <input
             className="input"
             value={form.term}
@@ -59,9 +61,9 @@ export function OfferingModal({ scope, course, form, onChange, onClose, onSubmit
           />
         </FormField>
         <FormField
-          label={run ? 'المدرّب' : 'الأستاذ'}
+          label={run ? 'المدرّب' : words.provider ? 'المدرّب' : 'الأستاذ'}
           id={`${prefix}-teacher`}
-          hint={scope.role === 'owner' ? 'أساتذة هذه المؤسسة فقط. لا تُسند الشُّعب إلا لعضو هيئة تدريس نشط فيها' : run ? 'مدرّبو مؤسستك فقط' : 'أساتذة مؤسستك فقط'}
+          hint={scope.role === 'owner' ? words.provider ? 'مدرّبو مؤسستك فقط' : 'أساتذة هذه المؤسسة فقط. لا تُسند الشُّعب إلا لعضو هيئة تدريس نشط فيها' : run ? 'مدرّبو مؤسستك فقط' : 'أساتذة مؤسستك فقط'}
         >
           <select
             className="input"
@@ -69,7 +71,7 @@ export function OfferingModal({ scope, course, form, onChange, onClose, onSubmit
             onChange={(event) => onChange({ ...form, teacherId: event.target.value })}
             disabled={teachers.isPending}
           >
-            <option value="">{teachers.isPending ? (run ? 'جارٍ تحميل المدرّبين…' : 'جارٍ تحميل الأساتذة…') : run ? 'اختر المدرّب…' : 'اختر الأستاذ…'}</option>
+            <option value="">{teachers.isPending ? (run ? 'جارٍ تحميل المدرّبين…' : words.provider ? 'جارٍ تحميل المدرّبين…' : 'جارٍ تحميل الأساتذة…') : run ? 'اختر المدرّب…' : 'اختر الأستاذ…'}</option>
             {teachers.data?.map((teacher) => (
               <option key={teacher.id} value={teacher.id}>{teacher.name}</option>
             ))}
@@ -86,7 +88,7 @@ export function OfferingModal({ scope, course, form, onChange, onClose, onSubmit
         <FormField
           label="السعة"
           id={`${prefix}-capacity`}
-          hint={scope.role === 'owner' ? 'أقصى عدد طلاب يمكن تسجيلهم في الشعبة' : undefined}
+          hint={scope.role === 'owner' ? words.provider ? 'أقصى عدد متدرّبين يمكن تسجيلهم في الشعبة' : 'أقصى عدد طلاب يمكن تسجيلهم في الشعبة' : undefined}
           error={Number.isInteger(form.capacity) ? undefined : 'السعة عدد صحيح دون كسور'}
         >
           <input
@@ -103,7 +105,7 @@ export function OfferingModal({ scope, course, form, onChange, onClose, onSubmit
           <AlertRow
             color="red"
             icon={AlertTriangle}
-            title={run ? 'تعذّر تحميل قائمة المدرّبين' : 'تعذّر تحميل قائمة الأساتذة'}
+            title={run ? 'تعذّر تحميل قائمة المدرّبين' : words.provider ? 'تعذّر تحميل قائمة المدرّبين' : 'تعذّر تحميل قائمة الأساتذة'}
             description={apiErrorMessage(teachers.error, 'لم يستجب الخادم للطلب. إعادة المحاولة.')}
             actions={(
               <button type="button" className="btn ghost sm" onClick={() => teachers.refetch()} disabled={teachers.isPending}>

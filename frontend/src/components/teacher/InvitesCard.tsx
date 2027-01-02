@@ -15,6 +15,7 @@
  * no lock — a double-click sent two DELETEs, the second a 404 — and a
  * failed revoke changed nothing on screen).
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { useMemo, useState } from 'react';
 import { Check, Copy, Link2, Plus, Trash2 } from 'lucide-react';
 import { Card } from '../primitives';
@@ -25,14 +26,15 @@ import { useCreateInvite, useInvites, useRevokeInvite, type InviteRow } from '..
 import { apiErrorMessage } from '../../hooks/useResources';
 import { formatDate } from '../../utils/numbers';
 
-function scopeLabel(inv: InviteRow): string {
-  if (inv.offering) return `مقرر ${inv.offering.course.code}. ${inv.offering.course.name}`;
+function scopeLabel(inv: InviteRow, provider: boolean): string {
+  if (inv.offering) return `${provider ? 'دورة' : 'مقرر'} ${inv.offering.course.code}. ${inv.offering.course.name}`;
   if (inv.department) return `قسم ${inv.department.name}`;
   if (inv.faculty) return `كلية ${inv.faculty.name}`;
   return 'بلا هدف';
 }
 
 export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) {
+  const words = useTenantWords();
   const invitesQ = useInvites();
   const create = useCreateInvite();
   const revoke = useRevokeInvite();
@@ -51,7 +53,7 @@ export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) 
   );
 
   const mint = () => {
-    if (!offeringId) { setError('اختر المقرّر أولًا.'); return; }
+    if (!offeringId) { setError(words.provider ? 'اختر الدورة أولًا.' : 'اختر المقرّر أولًا.'); return; }
     setError(null);
     create.mutate(
       { role: 'STUDENT', offeringId, expiresInDays: days, maxUses },
@@ -81,7 +83,7 @@ export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) 
   };
 
   return (
-    <Card title="أكواد الدعوة" subtitle="كود واحد يُسجّل الطلاب في هذا المقرّر ذاتيًا. صلاحية محدودة وعدد محدود.">
+    <Card title="أكواد الدعوة" subtitle={words.provider ? 'كود واحد يُسجّل المتدرّبين في هذه الدورة ذاتيًا. صلاحية محدودة وعدد محدود.' : 'كود واحد يُسجّل الطلاب في هذا المقرّر ذاتيًا. صلاحية محدودة وعدد محدود.'}>
       <div className="inv-form">
         <label className="inv-field">
           <span>الصلاحية</span>
@@ -116,8 +118,8 @@ export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) 
         <ErrorState error={invitesQ.error} onRetry={() => invitesQ.refetch()} />
       ) : scoped.length === 0 ? (
         <EmptyState
-          title="لا أكواد لهذا المقرّر بعد"
-          description="ولّد كودًا وشاركه مع طلابك. يسجّلون به أنفسهم في المقرّر مباشرة."
+          title={words.provider ? 'لا أكواد لهذه الدورة بعد' : 'لا أكواد لهذا المقرّر بعد'}
+          description={words.provider ? 'ولّد كودًا وشاركه مع متدرّبيك. يسجّلون به أنفسهم في الدورة مباشرة.' : 'ولّد كودًا وشاركه مع طلابك. يسجّلون به أنفسهم في المقرّر مباشرة.'}
         />
       ) : (
         <div className="inv-list" role="list">
@@ -128,7 +130,7 @@ export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) 
               <div key={inv.id} className="inv-row" role="listitem">
                 <code className="inv-code" dir="ltr">{inv.code}</code>
                 <span className="inv-meta">
-                  {scopeLabel(inv)} · استُخدم {inv.usedCount}/{inv.maxUses} ·{' '}
+                  {scopeLabel(inv, words.provider)} · استُخدم {inv.usedCount}/{inv.maxUses} ·{' '}
                   {expired ? <b className="inv-dead">منتهي</b> : <>حتى {formatDate(inv.expiresAt, { day: 'numeric', month: 'short' })}</>}
                   {exhausted && !expired && <b className="inv-dead"> · مستنفد</b>}
                 </span>
@@ -176,13 +178,13 @@ export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) 
         </p>
       )}
       <p className="inv-note">
-        <Icon icon={Link2} size={16} /> يُدخل الطلاب الكود في صفحة إنشاء الحساب — تُسجَّل تلقائيًا في المقرّر.
+        <Icon icon={Link2} size={16} /> {' '}{words.provider ? 'يُدخل المتدرّبون الكود في صفحة إنشاء الحساب — تُسجَّل تلقائيًا في الدورة.' : 'يُدخل الطلاب الكود في صفحة إنشاء الحساب — تُسجَّل تلقائيًا في المقرّر.'}
       </p>
 
       <ConfirmDialog
         open={!!revokeTarget}
         title="إلغاء كود دعوة"
-        message={`سيُلغى الكود ${revokeTarget ? revokeTarget.code : ''} فورًا ولا يمكن لأي طالب استخدامه بعد ذلك. الإجراء لا يمكن التراجع عنه.`}
+        message={words.provider ? `سيُلغى الكود ${revokeTarget ? revokeTarget.code : ''} فورًا ولا يمكن لأي متدرّب استخدامه بعد ذلك.` : `سيُلغى الكود ${revokeTarget ? revokeTarget.code : ''} فورًا ولا يمكن لأي طالب استخدامه بعد ذلك. الإجراء لا يمكن التراجع عنه.`}
         confirmLabel="إلغاء الكود"
         danger
         onConfirm={confirmRevoke}

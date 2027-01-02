@@ -625,6 +625,7 @@ export function answerKeySummary(q: {
 type HubTab = 'templates' | 'bank' | 'moderation';
 
 export default function ExamAuthoringPage() {
+  const words = useTenantWords();
   const perms = useMyPermissions();
   const [tab, setTab] = useState<HubTab>('templates');
   const [building, setBuilding] = useState(false);
@@ -660,7 +661,7 @@ export default function ExamAuthoringPage() {
           <div className="page-title-block">
             {/* R305 DS — the workflow brow: the exam lifecycle opens
                 every authoring surface with its stage strip. */}
-            <span className="hr-brow exa2-brow">عضو هيئة التدريس · مسار الاختبارات</span>
+            <span className="hr-brow exa2-brow">{words.provider ? 'المدرّب · مسار الاختبارات' : 'عضو هيئة التدريس · مسار الاختبارات'}</span>
             <h1 className="page-title">بنك الأسئلة والاختبارات</h1>
             <p className="page-subtitle">
               تأليف الأسئلة وبناء قوالب الاختبارات الموحَّدة، ومتابعة اعتمادها من الجودة حتى النشر.
