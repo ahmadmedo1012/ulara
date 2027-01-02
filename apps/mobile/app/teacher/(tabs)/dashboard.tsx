@@ -20,6 +20,8 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native"
 import Animated from "react-native-reanimated";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
+import type { MySession } from "@/api/sessions";
+import { sessionTimes, sessionsOn, useMySessions, withoutReplaced } from "@/features/sessions/dated";
 import CalendarDays from "lucide-react-native/icons/calendar-days";
 import ClipboardCheck from "lucide-react-native/icons/clipboard-check";
 import FileText from "lucide-react-native/icons/file-text";
@@ -34,7 +36,7 @@ import { useNow } from "@/hooks/useNow";
 import { civilDow, civilOf } from "@/features/student/components";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { humanizeError } from "@/lib/errors";
-import { fromNow, latn, pct } from "@/lib/format";
+import { fromNow, latn, pct, tripoliWallTime } from "@/lib/format";
 import { usePalette } from "@/design/theme";
 import { sp, terminalNativeRadius } from "@/design/tokens";
 import { T } from "@/components/ui/text";
@@ -66,6 +68,7 @@ const QUICK_ACTIONS: { key: string; label: string; to: string; icon: React.Compo
 ];
 
 type TodaySlot = {
+  offeringId: string;
   key: string;
   courseName: string;
   courseCode: string;
@@ -74,14 +77,16 @@ type TodaySlot = {
   room: string | null;
 };
 
-/** One today slot composed from the offerings' schedules (web todaySlots). */
-function todaySlots(offerings: Awaited<ReturnType<typeof teacherApi.offerings>>, now: Date): TodaySlot[] {
+/** Today's queue: dated sessions, and the weekly slots they do not replace. */
+function todaySlots(offerings: Awaited<ReturnType<typeof teacherApi.offerings>>, sessions: MySession[], now: Date): TodaySlot[] {
+  const today = tripoliWallTime(now).date;
   const dow = civilDow(civilOf(now));
   const rows: TodaySlot[] = [];
   for (const o of offerings) {
     for (const slot of o.schedule ?? []) {
       if (slot.dayOfWeek !== dow) continue;
       rows.push({
+        offeringId: o.id,
         key: `${o.id}:${slot.id}`,
         courseName: o.course.name,
         courseCode: o.course.code,
@@ -91,8 +96,19 @@ function todaySlots(offerings: Awaited<ReturnType<typeof teacherApi.offerings>>,
       });
     }
   }
-  rows.sort((a, b) => a.startTime.localeCompare(b.startTime));
-  return rows;
+  const dated = sessionsOn(sessions, today).map((s) => {
+    const { startTime, endTime } = sessionTimes(s);
+    return {
+      offeringId: s.offeringId,
+      key: `session:${s.id}`,
+      courseName: s.courseName,
+      courseCode: s.courseCode,
+      startTime,
+      endTime,
+      room: s.facilityName ?? s.room,
+    };
+  });
+  return [...withoutReplaced(rows, sessions, today), ...dated].sort((a, b) => a.startTime.localeCompare(b.startTime));
 }
 
 function slotPhase(start: string, end: string, currentMinute: number): "done" | "ongoing" | "upcoming" {
@@ -100,7 +116,9 @@ function slotPhase(start: string, end: string, currentMinute: number): "done" | 
     const [h, m] = hhmm.split(":").map(Number);
     return (h || 0) * 60 + (m || 0);
   };
-  if (currentMinute >= mins(end)) return "done";
+  // An end at or before the start is past midnight.
+  const until = mins(end) > mins(start) ? mins(end) : 24 * 60;
+  if (currentMinute >= until) return "done";
   if (currentMinute >= mins(start)) return "ongoing";
   return "upcoming";
 }
@@ -138,6 +156,7 @@ export default function TeacherDashboard() {
     queryFn: () => teacherApi.dashboard(),
   });
   const offs = useTeacherOfferings();
+  const dated = useMySessions("TRAINER");
 
   const d = dash.data;
   const kpi = d?.kpi;
@@ -156,7 +175,7 @@ export default function TeacherDashboard() {
   );
 
   const offerings = offs.data ?? NO_OFFERINGS;
-  const slots = useMemo(() => todaySlots(offerings, new Date(now)), [now, offerings]);
+  const slots = useMemo(() => todaySlots(offerings, dated.data ?? [], new Date(now)), [now, offerings, dated.data]);
   const currentMinute = minutesInTripoli(new Date(now));
 
   if (dash.isPending && dash.isPaused) {
@@ -359,7 +378,10 @@ export default function TeacherDashboard() {
       {/* طابور اليوم — horizontal strip of today's slots. */}
       <Animated.View entering={entering(3)} style={{ gap: sp[8] }}>
         <SectionBar index={2} title="طابور اليوم" />
-        {offs.isLoading ? (
+        {dated.isError && !dated.data ? (
+          <ErrorState message="تعذّر تحميل المواعيد المحددة." onRetry={() => void dated.refetch()} compact />
+        ) : null}
+        {offs.isLoading || (dated.isLoading && slots.length === 0) ? (
           <SkeletonList rows={2} rowHeight={48} />
         ) : offs.isError ? (
           <ErrorState message={humanizeError(offs.error)} onRetry={() => offs.refetch()} compact />

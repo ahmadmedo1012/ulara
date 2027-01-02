@@ -22,6 +22,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { learningApi } from "@/api/learning";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
+import { DatedSessionRow } from "@/features/sessions/dated-session-row";
+import { shownByDefault, upcoming, useMySessions, withoutReplaced } from "@/features/sessions/dated";
+import type { MySession } from "@/api/sessions";
+import { Button } from "@/components/ui/pressables";
 import { useNow } from "@/hooks/useNow";
 import { usePalette } from "@/design/theme";
 import { sp, touchFloor } from "@/design/tokens";
@@ -29,8 +33,8 @@ import { T, MonoLabel } from "@/components/ui/text";
 import { Screen } from "@/components/ui/screen";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { DataList, makeRow } from "@/components/ui/data";
-import { EmptyState, OfflineState } from "@/components/ui/states";
-import { AR_DAYS, dayName, latn } from "@/lib/format";
+import { EmptyState, ErrorState, OfflineState } from "@/components/ui/states";
+import { AR_DAYS, dayName, latn, tripoliWallTime } from "@/lib/format";
 import { humanizeError } from "@/lib/errors";
 import { haptics } from "@/haptics";
 import { countAr } from "@/features/student/more";
@@ -120,6 +124,9 @@ export function tripoliMinutes(now: Date): number {
 /* ══ Screen ═════════════════════════════════════════════════════════ */
 
 type SectionItem =
+  | { kind: "title"; key: string; text: string }
+  | { kind: "session"; key: string; session: MySession }
+  | { kind: "more"; key: string; total: number }
   | { kind: "header"; key: string; dow: number }
   | { kind: "slot"; key: string; slot: DaySlot };
 
@@ -132,7 +139,12 @@ export default function ScheduleScreen() {
     queryFn: () => learningApi.enrollments(),
   });
 
-  const byDay = useMemo(() => {
+  const dated = useMySessions("LEARNER");
+  const [showAll, setShowAll] = useState(false);
+  const today = tripoliWallTime(new Date(now)).date;
+  const coming = useMemo(() => upcoming(dated.data ?? [], now), [dated.data, now]);
+
+  const weekly = useMemo(() => {
     const map = new Map<number, DaySlot[]>();
     for (const e of feed.data ?? []) {
       for (const slot of e.offering.schedule ?? []) {
@@ -154,12 +166,22 @@ export default function ScheduleScreen() {
     return map;
   }, [feed.data]);
 
-  const daysWithItems = useMemo(() => [...byDay.keys()].sort((a, b) => a - b), [byDay]);
   const todayDow = tripoliDow();
+  // Only today is a particular date: a dated session replaces today's weekly slot.
+  const byDay = useMemo(() => {
+    const map = new Map(weekly);
+    const left = withoutReplaced(map.get(todayDow) ?? [], dated.data ?? [], today);
+    if (left.length > 0) map.set(todayDow, left);
+    else map.delete(todayDow);
+    return map;
+  }, [weekly, todayDow, dated.data, today]);
+  const daysWithItems = useMemo(() => [...byDay.keys()].sort((a, b) => a - b), [byDay]);
   const defaultDay = daysWithItems.includes(todayDow) ? String(todayDow) : "all";
   const [selected, setSelected] = useState(defaultDay);
 
   const totalSlots = daysWithItems.reduce((sum, d) => sum + (byDay.get(d)?.length ?? 0), 0);
+  /** The kicker speaks of the weekly timetable, replaced or not. */
+  const weeklyTotal = [...weekly.values()].reduce((sum, list) => sum + list.length, 0);
 
   /** Day status chips — keyed by slot key for TODAY's rows (both «الكل» and
    *  single-day views share the same per-day enumeration → identical keys). */
@@ -174,14 +196,19 @@ export default function ScheduleScreen() {
 
   /** DataList sections: «الكل» → day sections w/ sticky headers; else flat. */
   const sections = useMemo<SectionItem[]>(() => {
-    if (selected !== "all") {
-      return (byDay.get(Number(selected)) ?? []).map((slot, i) => ({
-        kind: "slot" as const,
-        key: slotKey(slot, i),
-        slot,
-      }));
-    }
+    // Dated sessions sit above the weekly slots whichever day chip is chosen.
     const items: SectionItem[] = [];
+    if (coming.length > 0) {
+      const limit = showAll ? coming.length : shownByDefault(coming, today);
+      items.push({ kind: "title", key: "t-dated", text: "المواعيد القادمة" });
+      for (const session of coming.slice(0, limit)) items.push({ kind: "session", key: `s-${session.id}`, session });
+      if (coming.length > limit) items.push({ kind: "more", key: "more", total: coming.length });
+      if (daysWithItems.length > 0) items.push({ kind: "title", key: "t-weekly", text: "المواعيد الأسبوعية" });
+    }
+    if (selected !== "all") {
+      const slots = byDay.get(Number(selected)) ?? [];
+      return [...items, ...slots.map((slot, i) => ({ kind: "slot" as const, key: slotKey(slot, i), slot }))];
+    }
     const stickyOrder = [...daysWithItems];
     for (const dow of stickyOrder) {
       items.push({ kind: "header", key: `h-${dow}`, dow });
@@ -190,12 +217,14 @@ export default function ScheduleScreen() {
       }
     }
     return items;
-  }, [selected, byDay, daysWithItems]);
+  }, [selected, byDay, daysWithItems, coming, showAll, today]);
 
   const stickyIndices = useMemo(
     () => sections.flatMap((item, i) => (item.kind === "header" ? [i] : [])),
     [sections],
   );
+
+  const openCourse = (offeringId: string) => () => router.push({ pathname: "/student/courses/[offeringId]", params: { offeringId } });
 
   const selectDay = (id: string) => {
     if (id !== selected) haptics.selection();
@@ -212,13 +241,16 @@ export default function ScheduleScreen() {
     );
   }
 
-  const nothingAtAll = !feed.isLoading && !feed.isError && daysWithItems.length === 0;
+  const loading = feed.isLoading || (dated.isLoading && weekly.size === 0);
+  const noDated = coming.length === 0;
+  const nothingAtAll = !loading && !feed.isError && !dated.isError && weekly.size === 0 && noDated;
+  const replacedToday = selected === String(todayDow) && weekly.has(todayDow) && !byDay.has(todayDow);
 
   return (
     <Screen scroll={false} padded={false}>
       <StackHeader
         title="الجدول الأسبوعي"
-        kicker={countAr(totalSlots, ["حصة أسبوعياً واحدة", "حصتان أسبوعياً", "حصص أسبوعياً", "حصة أسبوعياً"])}
+        kicker={countAr(weeklyTotal, ["حصة أسبوعياً واحدة", "حصتان أسبوعياً", "حصص أسبوعياً", "حصة أسبوعياً"])}
       />
       {/* The week strip — day chips, today outlined in the one accent. */}
       {/* flexGrow 0: a ScrollView grows by default, which stretched the chips
@@ -244,10 +276,26 @@ export default function ScheduleScreen() {
         ))}
       </ScrollView>
 
+      {dated.isError && !dated.data ? (
+        <View style={{ paddingHorizontal: sp[16] }}>
+          <ErrorState compact message={`تعذّر تحميل المواعيد المحددة. ${humanizeError(dated.error)}`} onRetry={() => void dated.refetch()} />
+        </View>
+      ) : null}
+
       <DataList
-        data={feed.isLoading || feed.isError || nothingAtAll ? [] : sections}
+        data={loading || feed.isError || nothingAtAll ? [] : sections}
         renderItem={(info) =>
-          info.item.kind === "header" ? (
+          info.item.kind === "title" ? (
+            <T variant="h4" weight="bold" style={{ paddingTop: sp[12] }}>{info.item.text}</T>
+          ) : info.item.kind === "session" ? (
+            <DatedSessionRow
+              session={info.item.session}
+              today={today}
+              onPress={openCourse(info.item.session.offeringId)}
+            />
+          ) : info.item.kind === "more" ? (
+            <Button label={`عرض كل المواعيد (${latn(info.item.total)})`} kind="ghost" small onPress={() => setShowAll(true)} />
+          ) : info.item.kind === "header" ? (
             <DaySectionHeader dow={info.item.dow} todayDow={todayDow} />
           ) : (
             <SlotRow item={info.item.slot} status={statuses.get(info.item.key) ?? null} />
@@ -255,12 +303,15 @@ export default function ScheduleScreen() {
         }
         keyExtractor={(item: SectionItem) => item.key}
         stickyHeaderIndices={stickyIndices}
-        isLoading={feed.isLoading}
+        isLoading={loading}
         isError={feed.isError}
         errorMessage={feed.isError ? humanizeError(feed.error) : null}
         onRetry={() => feed.refetch()}
-        refetch={feed.refetch}
-        isRefetching={feed.isRefetching}
+        refetch={() => {
+          void dated.refetch();
+          return feed.refetch();
+        }}
+        isRefetching={feed.isRefetching || dated.isRefetching}
         emptySlot={
           nothingAtAll ? (
             <EmptyState
@@ -268,7 +319,9 @@ export default function ScheduleScreen() {
               title="لا يوجد جدول مسجّل"
               message={provider ? "ستظهر محاضراتك هنا فور أن يُسجَّل الجدول لدوراتك." : "ستظهر محاضراتك هنا فور أن يُسجَّل الجدول لمقرّراتك."}
             />
-          ) : (
+          ) : replacedToday ? (
+            <EmptyState room="lecture-hall" title="مواعيد اليوم مذكورة أعلاه" message="حلّت المواعيد المحددة محلّ الحصة الأسبوعية لهذا اليوم." />
+          ) : dated.isError && weekly.size === 0 ? null : (
             <EmptyState
               room="lecture-hall"
               title={Number(selected) === todayDow ? "لا توجد محاضرات اليوم" : "لا حصص في هذا اليوم"}

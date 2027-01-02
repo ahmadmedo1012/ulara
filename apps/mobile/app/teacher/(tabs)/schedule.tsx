@@ -4,10 +4,13 @@
  */
 import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { humanizeError } from "@/lib/errors";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { DatedSessionRow } from "@/features/sessions/dated-session-row";
+import { shownByDefault, upcoming, useMySessions, withoutReplaced } from "@/features/sessions/dated";
+import { Button } from "@/components/ui/pressables";
 import { View } from "react-native";
 import { AppTopBar } from "@/components/shell/AppTopBar";
-import { dayName } from "@/lib/format";
+import { dayName, latn, tripoliWallTime } from "@/lib/format";
 import { sp } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { Screen, PageHeader, SectionBar } from "@/components/ui/screen";
@@ -19,6 +22,7 @@ import { civilDow, civilOf } from "@/features/student/components";
 import { arCount, useTeacherOfferings } from "@/features/teacher/components";
 
 type Slot = {
+  offeringId: string;
   startTime: string;
   endTime: string;
   courseName: string;
@@ -31,13 +35,22 @@ export default function TeacherSchedule() {
   const provider = useIsTrainingProvider();
   const offs = useTeacherOfferings();
 
-  const days = useMemo(() => {
+  const dated = useMySessions("TRAINER");
+  const [showAll, setShowAll] = useState(false);
+  const now = useNow();
+  const today = tripoliWallTime(new Date(now)).date;
+  const todayDow = civilDow(civilOf(new Date(now)));
+  const coming = upcoming(dated.data ?? [], now);
+  const limit = showAll ? coming.length : shownByDefault(coming, today);
+
+  const weekly = useMemo(() => {
     const byDay = new Map<number, Slot[]>();
     for (const o of offs.data ?? []) {
       const count = o.studentsCount ?? undefined;
       for (const slot of o.schedule ?? []) {
         const bucket = byDay.get(slot.dayOfWeek) ?? [];
         bucket.push({
+          offeringId: o.id,
           startTime: slot.startTime,
           endTime: slot.endTime,
           courseName: o.course.name,
@@ -54,20 +67,36 @@ export default function TeacherSchedule() {
       .filter((d) => d.items.length > 0)
       .sort((a, b) => a.dow - b.dow);
   }, [offs.data]);
-
-  const todayDow = civilDow(civilOf(new Date(useNow())));
+  // Only today is a particular date: a dated session replaces today's weekly slot.
+  const days = weekly
+    .map((d) => (d.dow === todayDow ? { ...d, items: withoutReplaced(d.items, dated.data ?? [], today) } : d))
+    .filter((d) => d.items.length > 0);
 
   return (
     <Screen scroll>
       <AppTopBar alertsPath="/teacher/alerts" />
       <PageHeader title="جدول المحاضرات" kicker="جدولك الأسبوعيّ مع القاعات والأوقات." />
+      {dated.isError && !dated.data ? (
+        <ErrorState compact message={`تعذّر تحميل المواعيد المحددة. ${humanizeError(dated.error)}`} onRetry={() => void dated.refetch()} />
+      ) : null}
+      {coming.length > 0 ? (
+        <View style={{ gap: sp[4] }}>
+          <T variant="h4" weight="bold">المواعيد القادمة</T>
+          {coming.slice(0, limit).map((session) => (
+            <DatedSessionRow key={session.id} session={session} today={today} />
+          ))}
+          {coming.length > limit ? (
+            <Button label={`عرض كل المواعيد (${latn(coming.length)})`} kind="ghost" small onPress={() => setShowAll(true)} />
+          ) : null}
+        </View>
+      ) : null}
       {offs.isPending && offs.isPaused ? (
         <OfflineState />
-      ) : offs.isLoading ? (
+      ) : offs.isLoading || (dated.isLoading && weekly.length === 0) ? (
         <SkeletonList rows={5} />
       ) : offs.isError && !offs.data ? (
         <ErrorState message={humanizeError(offs.error)} onRetry={() => offs.refetch()} />
-      ) : days.length === 0 ? (
+      ) : weekly.length === 0 && (coming.length > 0 || dated.isError) ? null : weekly.length === 0 ? (
         <EmptyState
           title="لا يوجد جدول مسجَّل"
           message={provider ? "ستظهر محاضراتك هنا فور تسجيل جداول دوراتك من قِبَل إدارة المركز." : "ستظهر محاضراتك هنا فور تسجيل الجداول لمقرّراتك من قِبَل المسجل العام."}
