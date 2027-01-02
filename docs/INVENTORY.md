@@ -12,16 +12,16 @@
 
 | Surface | Count |
 |---|---|
-| Web routes (pages) | 141 |
+| Web routes (pages) | 142 |
 | Web redirects | 10 |
-| Web ROUTES constants resolved | 115 |
+| Web ROUTES constants resolved | 116 |
 | Mobile routes (expo-router) | 139 |
 | Backend mount points | 55 |
 | Backend route registrations | 415 |
 | Prisma models | 141 |
 | Prisma enums | 87 |
 
-## Web routes by area (141 pages)
+## Web routes by area (142 pages)
 
 ### /
 
@@ -86,6 +86,7 @@
 | `/admin/faculties` | AdminFacultiesPage |
 | `/admin/permissions/:id` | AdminPermissionsPage |
 | `/admin/reports` | AdminReportsPage |
+| `/admin/run-report` | AdminRunReportPage |
 | `/admin/settings` | AdminSettingsPage |
 | `/admin/students` | AdminStudentsPage |
 | `/admin/teachers` | AdminTeachersPage |

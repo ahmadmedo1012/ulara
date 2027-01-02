@@ -28,6 +28,7 @@ export interface MyApplication {
   offeringId: string;
   status: ApplicationStatus;
   position: number | null;
+  canWithdraw?: boolean;
   offering: RunSummary;
 }
 interface QueuedApplication {

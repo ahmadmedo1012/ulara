@@ -21,6 +21,7 @@ export const ROUTES = {
   adminDigital: '/admin/digital',
   adminFaculties: '/admin/faculties',
   adminReports: '/admin/reports',
+  adminRunReport: '/admin/run-report',
   adminSettings: '/admin/settings',
   adminStudents: '/admin/students',
   // r342 t13: adminSync — '/admin/sync' — retired; the zu-sync system

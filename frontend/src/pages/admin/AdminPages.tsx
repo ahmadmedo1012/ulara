@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Building2, BookOpen, BarChart3, FileText, TrendingUp, ClipboardCheck, AlertTriangle, Search, X, ChevronDown, ArrowLeft, Plus, Trash2, GraduationCap, Activity, ShieldCheck } from 'lucide-react';
+import { Building2, BookOpen, BarChart3, FileText, TrendingUp, ClipboardCheck, AlertTriangle, Search, X, ChevronDown, ArrowLeft, Plus, Trash2, GraduationCap, Activity, ShieldCheck, ClipboardList } from 'lucide-react';
 import { Card, Tabs, UserAvatar, AlertRow, FormField } from '../../components/primitives';
 import { StatStrip, LedgerPanel, LedgerRow } from '../../components/primitives/Ledger';
 /* R304 (workstream 4D): the admin family rides the shell patterns —
@@ -1849,7 +1849,14 @@ export function AdminCoursesPage() {
                    * register — the first viewport at every width keeps the
                    * affordance (the admin topbar hides «اسأل AI» entirely). The
                    * FilterBar trailing seat returns to filters-only. */
-                  <button
+                  <>
+          {isProvider && (
+            <Link to={ROUTES.adminRunReport} className="btn ghost sm">
+              <Icon icon={ClipboardList} size={16} />
+              الدفعات والحضور
+            </Link>
+          )}
+          <button
             type="button"
             className="btn accent sm"
             onClick={openCreate}
@@ -1858,6 +1865,7 @@ export function AdminCoursesPage() {
             <Icon icon={Plus} size={16} />
             إضافة مقرّر
           </button>
+          </>
         )}
       />
 

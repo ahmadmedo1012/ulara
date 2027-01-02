@@ -126,6 +126,8 @@ const PAGE_TITLES: Record<string, string> = {
   '/colleges/leaderboard': 'منافسة الكلّيّات',
   // Reached from the catalogue, only when there is something to apply for.
   '/student/open-runs': 'دورات مفتوحة للتسجيل',
+  // Providers only, reached from the courses page.
+  '/admin/run-report': 'الدفعات والحضور',
   /* R320 cycle-3 (PAGES-GAP P2-3/4/5): the routed error sheets — the
      same titles the pages' own usePageTitle calls set; the map carries
      them so resolveTitle() never falls to the generic fallback. */

@@ -13,7 +13,9 @@ import { RunFields } from './RunFields';
 import { RunSessions } from './RunSessions';
 
 /** A provider's runs of one course: see them, and edit one at a time. */
-export function CourseRunsModal({ course, onClose }: { course: AdminCourse | null; onClose: () => void }) {
+type RunsCourse = Pick<AdminCourse, 'id' | 'name'>;
+
+export function CourseRunsModal({ course, onClose }: { course: RunsCourse | null; onClose: () => void }) {
   return (
     <Modal open={course !== null} onClose={onClose} ariaLabel="دفعات المقرّر">
       {course && <Runs key={course.id} course={course} onClose={onClose} />}
@@ -21,7 +23,7 @@ export function CourseRunsModal({ course, onClose }: { course: AdminCourse | nul
   );
 }
 
-function Runs({ course, onClose }: { course: AdminCourse; onClose: () => void }) {
+function Runs({ course, onClose }: { course: RunsCourse; onClose: () => void }) {
   const runs = useCourseRuns(course.id);
   const [editing, setEditing] = useState<CourseRun | null>(null);
   const [timetable, setTimetable] = useState<CourseRun | null>(null);

@@ -95,6 +95,7 @@ const StudentDashboardPage = lazy(() => import('./pages/student/DashboardPage'))
 // windows + live sessions in a month grid).
 const StudentCalendarPage = lazy(() => import('./pages/student/CalendarPage'));
 const OpenRunsPage = lazy(() => import('./pages/student/OpenRunsPage'));
+const AdminRunReportPage = lazy(() => import('./pages/admin/AdminRunReportPage'));
 const StudentCoursesPage = lazy(() => import('./pages/student/CoursesPage'));
 // r180-F4: the student-facing institution course catalogue (admin-mediated
 // enrollment — the catalogue names the real door, no fake enroll button).
@@ -626,6 +627,7 @@ export function AppRoutes() {
             <Route path={ROUTES.adminCommunity} element={<CommunityPage />} />
             <Route path={ROUTES.adminFaculties} element={<AdminFacultiesPage />} />
             <Route path={ROUTES.adminCourses} element={<AdminCoursesPage />} />
+            <Route path={ROUTES.adminRunReport} element={<AdminRunReportPage />} />
             {/* D12 (r379): /admin/analysis is INTENTIONAL — a legacy
                 bookmark-compat redirect to /admin/reports?trend=table
                 (see AdminAnalysisPage's 5-B4 note). No links point

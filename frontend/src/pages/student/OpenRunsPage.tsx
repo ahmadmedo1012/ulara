@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { CalendarPlus } from 'lucide-react';
+import { GiveUpSeat } from '../../components/student/GiveUpSeat';
 import { MyCertificates } from '../../components/student/MyCertificates';
 import { EmptyState, ErrorState, Skeleton } from '../../components/primitives/States';
 import { PageFrame, PageHeader } from '../../components/patterns';
@@ -90,6 +91,8 @@ export default function OpenRunsPage() {
                     إلغاء الطلب
                   </button>
                 )}
+                {/* The server decides who may still leave: before the run starts, with nothing recorded. */}
+                {row.canWithdraw && <GiveUpSeat row={row} />}
               </li>
             ))}
           </ul>
