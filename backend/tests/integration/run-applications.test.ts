@@ -243,6 +243,11 @@ describe('course run applications', () => {
     expect((await prisma.runApplication.findUniqueOrThrow({ where: { id: waiting } })).status).toBe('WAITLISTED');
     expect((await apply(a, run)).body.data.position).toBe(2);
     expect(await prisma.auditLog.count({ where: { action: 'RUN_SEAT_WITHDRAWN', resourceId: id } })).toBe(1);
+    // One notice, to this provider's admin only; refused withdrawals told nobody.
+    const told = await prisma.notification.findMany({ where: { title: 'انسحاب من دورة' }, select: { userId: true, link: true } });
+    const admins = await prisma.membership.findMany({ where: { institutionId: w.institutionId, role: Role.ADMIN }, select: { userId: true } });
+    expect(told).toEqual(admins.map((m) => ({ userId: m.userId, link: '/admin/courses' })));
+    expect(admins).toHaveLength(1);
   });
 
   it('keeps the seat once anything is recorded on the learner', async () => {
@@ -344,5 +349,29 @@ describe('course run applications', () => {
     });
     expect(await move(w.admin)).toBe(409);
     expect(await seats(from)).toBe(1);
+  });
+
+  it("tells the faculty's own admins about a withdrawal, and no other faculty's", async () => {
+    const a = w.learners[0]!;
+    const faculty = async () => prisma.faculty.create({ data: { name: `كلية ${++terms}`, city: 'طرابلس', institutionId: w.institutionId } });
+    const [own, other] = [await faculty(), await faculty()];
+    const department = await prisma.department.create({ data: { name: 'قسم', facultyId: own.id } });
+    const course = await prisma.course.create({
+      data: { code: `S-${terms}`, name: 'مقرر الانسحاب', departmentId: department.id, institutionId: w.institutionId },
+    });
+    const admin = async (scopeFacultyId: string) => {
+      const user = await helpers.seedUser({ role: Role.ADMIN });
+      await helpers.seedMembership(user.id, w.institutionId, Role.ADMIN);
+      await prisma.user.update({ where: { id: user.id }, data: { scopeFacultyId } });
+      return user.id;
+    };
+    const [inside, outside] = [await admin(own.id), await admin(other.id)];
+    const run = await newRun({ courseId: course.id, startsAt: new Date(Date.now() + 86_400_000) });
+    const id = (await apply(a, run)).body.data.id;
+    await send('POST', `/applications/${id}/approve`, w.admin);
+    expect((await send('POST', `/applications/${id}/withdraw`, a.auth)).status).toBe(200);
+
+    const told = (userId: string) => prisma.notification.count({ where: { userId, body: { contains: 'مقرر الانسحاب' } } });
+    expect([await told(inside), await told(outside)]).toEqual([1, 0]);
   });
 });

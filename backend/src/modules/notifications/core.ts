@@ -151,6 +151,17 @@ export function seatTransferredPayload(courseName: string, offeringId: string): 
   };
 }
 
+/** A learner gave up an approved seat: told to the admins who run the course. */
+export function seatWithdrawnPayload(courseName: string, learnerName: string): NotificationPayload {
+  return {
+    type: 'ACADEMIC',
+    icon: '↩️',
+    title: 'انسحاب من دورة',
+    body: `انسحب ${learnerName.slice(0, 60)} من «${courseName.slice(0, 80)}» والمقعد متاح. قائمة الانتظار لا تُرقّى تلقائيًا، القرار لكم.`,
+    link: '/admin/courses',
+  };
+}
+
 /** The admin's answer to a learner's application for a course run. */
 export function applicationDecidedPayload(courseName: string, offeringId: string, approved: boolean): NotificationPayload {
   return {

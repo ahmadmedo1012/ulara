@@ -166,7 +166,8 @@ are untested for a provider):
 - [ ] Learner history and provider reports. Built so far: `GET /offerings/runs/report` (every run
       with enrolment and attendance) with a mobile screen, no web screen; the web open-runs page
       lists a learner's requests and certificates.
-- [ ] Expired certificate.
+- [x] Expired certificate: attendance certificates do not expire (decided 2027-01-02). They record
+      attendance on a date, so revoked is the only terminal state; there is no expiry field to add.
 - [ ] Failure cases from section 15, checked against the brief's own list.
 - [ ] Browser and mobile checks, and screenshots of the 15 views.
 

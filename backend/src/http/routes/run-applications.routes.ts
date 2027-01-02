@@ -17,8 +17,9 @@ import { mayLearnIn } from '../../lib/eligibility.js';
 import { assertRegistrationWindow, assertRunTakesSeats } from '../../lib/offering-run.js';
 import { institutionContextRequiredError, resolveCallerInstitutionScope } from '../../lib/profile-scoping.js';
 import { fanOutPush } from '../../modules/notifications/push.js';
-import { applicationDecidedPayload } from '../../modules/notifications/core.js';
+import { applicationDecidedPayload, seatWithdrawnPayload } from '../../modules/notifications/core.js';
 import { hasRecordedWork } from '../../lib/seats.js';
+import { getGovernanceScope } from '../../lib/governance.js';
 import { editableOffering } from './course-sessions.routes.js';
 
 const router = Router();
@@ -219,6 +220,16 @@ router.post('/:id/cancel', writeLimiter, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+/** The admins who could have approved this seat: the run's institution, inside their faculty scope. */
+async function runAdminIds(db: Prisma.TransactionClient, institutionId: string, facultyId: string | null): Promise<string[]> {
+  const admins = await db.user.findMany({
+    where: { role: Role.ADMIN, isActive: true, memberships: { some: { institutionId, isActive: true, role: Role.ADMIN } } },
+    select: { id: true },
+  });
+  const scopes = await Promise.all(admins.map((a) => getGovernanceScope(a.id)));
+  return admins.filter((_, i) => !scopes[i] || scopes[i] === facultyId).map((a) => a.id);
+}
+
 // An approved learner gives the seat back. The waiting list is not promoted:
 // the provider still decides who takes the place.
 router.post('/:id/withdraw', writeLimiter, async (req, res, next) => {
@@ -226,11 +237,19 @@ router.post('/:id/withdraw', writeLimiter, async (req, res, next) => {
     const studentId = req.user!.id;
     const own = await prisma.runApplication.findFirst({
       where: { id: req.params.id!, studentId },
-      select: { offeringId: true, offering: { select: { course: { select: { institutionId: true } } } } },
+      select: {
+        offeringId: true,
+        student: { select: { firstName: true, lastName: true } },
+        offering: {
+          select: { course: { select: { name: true, institutionId: true, department: { select: { facultyId: true } } } } },
+        },
+      },
     });
     if (!own) throw AppError.notFound('الطلب غير موجود');
     const { offeringId } = own;
-    await prisma.$transaction(async (tx) => {
+    const { course } = own.offering;
+    const payload = seatWithdrawnPayload(course.name, `${own.student.firstName} ${own.student.lastName}`);
+    const told = await prisma.$transaction(async (tx) => {
       await lockRun(tx, offeringId);
       const claimed = await tx.runApplication.updateMany({
         where: { id: req.params.id!, studentId, status: 'APPROVED' },
@@ -243,14 +262,19 @@ router.post('/:id/withdraw', writeLimiter, async (req, res, next) => {
       await tx.auditLog.create({
         data: {
           userId: studentId,
-          institutionId: own.offering.course.institutionId,
+          institutionId: course.institutionId,
           action: 'RUN_SEAT_WITHDRAWN',
           resourceType: 'RunApplication',
           resourceId: req.params.id!,
           metadata: { studentId, offeringId },
         },
       });
+      // Nobody is promoted automatically, so the provider has to hear that a seat is free.
+      const ids = await runAdminIds(tx, course.institutionId, course.department?.facultyId ?? null);
+      await tx.notification.createMany({ data: ids.map((userId) => ({ userId, ...payload })) });
+      return ids;
     });
+    await fanOutPush(told, payload);
     res.json({ data: { id: req.params.id!, status: 'CANCELLED' } });
   } catch (e) { next(e); }
 });
