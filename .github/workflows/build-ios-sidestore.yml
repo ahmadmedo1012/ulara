@@ -56,9 +56,11 @@ env:
 jobs:
   build-unsigned-ipa:
     name: Build unsigned iPhoneOS IPA
-    # macOS 26 (arm64) is a GitHub-hosted standard runner. It ships Xcode 26.x,
-    # which is what Expo SDK 58 / React Native 0.88 expect.
-    runs-on: macos-26
+    # macOS 26 on Intel, cross-building the arm64 iPhoneOS app: the arm64
+    # hosted runners are short of capacity and often never pick the job up.
+    # It ships Xcode 26.x (Expo SDK 58 / React Native 0.88) and takes about an
+    # hour. Go back to `macos-26` once arm64 jobs are reliably acquired.
+    runs-on: macos-26-intel
     timeout-minutes: 120
 
     steps:
@@ -440,7 +442,7 @@ jobs:
             --arg run_number "$GITHUB_RUN_NUMBER" \
             --arg xcode "$XCODE_VERSION" \
             --arg sdk "$SDK_VERSION" \
-            --arg runner "macos-26" \
+            --arg runner "macos-26-intel" \
             --arg signed "false" \
             '{
               name: $name,
