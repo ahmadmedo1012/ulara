@@ -19,6 +19,7 @@ import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { learningApi } from "@/api/learning";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { useNow } from "@/hooks/useNow";
@@ -123,6 +124,7 @@ type SectionItem =
   | { kind: "slot"; key: string; slot: DaySlot };
 
 export default function ScheduleScreen() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const now = useNow(60_000);
   const feed = useQuery({
@@ -264,13 +266,13 @@ export default function ScheduleScreen() {
             <EmptyState
               room="building"
               title="لا يوجد جدول مسجّل"
-              message="ستظهر محاضراتك هنا فور أن يُسجَّل الجدول لمقرّراتك."
+              message={provider ? "ستظهر محاضراتك هنا فور أن يُسجَّل الجدول لدوراتك." : "ستظهر محاضراتك هنا فور أن يُسجَّل الجدول لمقرّراتك."}
             />
           ) : (
             <EmptyState
               room="lecture-hall"
               title={Number(selected) === todayDow ? "لا توجد محاضرات اليوم" : "لا حصص في هذا اليوم"}
-              message="اختر يوماً آخر من الشريط أعلاه أو راجع مقرّراتك."
+              message={provider ? "اختر يوماً آخر من الشريط أعلاه أو راجع دوراتك." : "اختر يوماً آخر من الشريط أعلاه أو راجع مقرّراتك."}
             />
           )
         }

@@ -141,6 +141,16 @@ const MENU_GROUPS: { title: string; items: { icon: LucideIcon; label: string; to
   },
 ];
 
+/** A training centre runs courses and has no colleges to map. */
+function providerMenu(groups: typeof MENU_GROUPS): typeof MENU_GROUPS {
+  return groups.map((group) => ({
+    title: group.title === "الجامعة" ? "المركز" : group.title,
+    items: group.items
+      .filter((m) => m.to !== "/student/map")
+      .map((m) => (m.to === "/student/catalog" ? { ...m, label: "دليل الدورات" } : m)),
+  }));
+}
+
 const THEME_OPTIONS: { id: ThemePreference; label: string }[] = [
   { id: "light", label: "فاتح" },
   { id: "dark", label: "داكن" },
@@ -149,6 +159,7 @@ const THEME_OPTIONS: { id: ThemePreference; label: string }[] = [
 
 export default function StudentProfile() {
   const provider = useIsTrainingProvider();
+  const menu = provider ? providerMenu(MENU_GROUPS) : MENU_GROUPS;
   const p = usePalette();
   const scope = useInstitutionScope();
   const user = useSession((s) => s.user);
@@ -397,13 +408,13 @@ export default function StudentProfile() {
             muted group headers, hairline rhythm between groups. */}
         <SectionBar index={provider ? 2 : 3} title="الأقسام" />
         <RowList>
-          {MENU_GROUPS.map((group, gi) => (
+          {menu.map((group, gi) => (
             <Fragment key={group.title}>
               <MenuGroupHeader title={group.title} />
               {group.items.map((m, i) => (
                 <LedgerRow
                   key={m.to}
-                  last={gi === MENU_GROUPS.length - 1 && i === group.items.length - 1}
+                  last={gi === menu.length - 1 && i === group.items.length - 1}
                   onPress={() => {
                     // kept from the old standalone report card
                     if (m.to === "/report") haptics.selection();

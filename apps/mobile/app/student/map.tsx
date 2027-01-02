@@ -11,7 +11,9 @@ import { useMemo } from "react";
 import { View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import Building2 from "lucide-react-native/icons/building-complex";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { catalogApi } from "@/api/catalog";
+import { Redirect } from "expo-router";
 import { useSession } from "@/auth/session";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette } from "@/design/theme";
@@ -33,6 +35,7 @@ const EMPTY: Awaited<ReturnType<typeof catalogApi.faculties>> = [];
 type FacultyRow = Awaited<ReturnType<typeof catalogApi.faculties>>[number];
 
 export default function CampusMapScreen() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const scope = useInstitutionScope();
   const slug = useSession((s) => s.user?.currentInstitution?.slug ?? null);
@@ -59,6 +62,9 @@ export default function CampusMapScreen() {
     }
     return [...map.entries()];
   }, [rows]);
+
+  // A training centre has no colleges; a saved link goes home.
+  if (provider) return <Redirect href="/student/dashboard" />;
 
   return (
     <PushFrame

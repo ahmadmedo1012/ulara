@@ -6,6 +6,7 @@ import FileText from "lucide-react-native/icons/file-text";
 import ScanSearch from "lucide-react-native/icons/scan-search";
 import Upload from "lucide-react-native/icons/upload";
 import type { File } from "expo-file-system";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { studentApi } from "@/api/student";
 import { researchApi } from "@/api/research";
 import { learningApi } from "@/api/learning";
@@ -50,6 +51,7 @@ function currentResearchScope(): ResearchScope {
  * detail sheet with the real file deep link. extractedText never renders.
  */
 export default function ResearchScreen() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const scope = useInstitutionScope();
   const userId = useSession((s) => s.user?.id ?? null);
@@ -103,7 +105,7 @@ export default function ResearchScreen() {
   return (
     <PushFrame title="بحوثي" kicker="البحوث العلمية">
       <SectionNote>
-        ارفع بحوثك، اعرضها على فحص الانتحال وكشف الذكاء الاصطناعي (نسخة تجريبية)، ثم أرسلها لأستاذك للتقييم والنشر في مكتبة الجامعة.
+        {provider ? "ارفع بحوثك، اعرضها على فحص الانتحال وكشف الذكاء الاصطناعي (نسخة تجريبية)، ثم أرسلها لمدرّبك للتقييم والنشر في مكتبة المركز." : "ارفع بحوثك، اعرضها على فحص الانتحال وكشف الذكاء الاصطناعي (نسخة تجريبية)، ثم أرسلها لأستاذك للتقييم والنشر في مكتبة الجامعة."}
       </SectionNote>
       <Button
         label="رفع بحث جديد"
@@ -120,7 +122,7 @@ export default function ResearchScreen() {
         <EmptyState
           icon={<FileText size={24} color={p.textFaint} />}
           title="لم ترفع أي بحث بعد"
-          message="ابدأ برفع أول بحث لك ليتم فحصه ثم تقييمه من قبل الأستاذ."
+          message={provider ? "ابدأ برفع أول بحث لك ليتم فحصه ثم تقييمه من قبل المدرّب." : "ابدأ برفع أول بحث لك ليتم فحصه ثم تقييمه من قبل الأستاذ."}
           actionLabel="رفع بحث جديد"
           onAction={() => setUploadOpen(true)}
         />
@@ -188,6 +190,7 @@ function DetailSheet({
   scanning: boolean;
   onScan: () => void;
 }) {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   if (!paper) return null;
   const hasResults = paper.plagiarismPct != null || paper.aiContentPct != null;
@@ -240,7 +243,7 @@ function DetailSheet({
         {paper.grade != null ? (
           <Card style={{ gap: sp[4] }}>
             <T variant="sm" weight="bold">
-              تقييم الأستاذ
+              {provider ? "تقييم المدرّب" : "تقييم الأستاذ"}
             </T>
             <T variant="bodyLg" weight="bold">
               {`${latn(paper.grade)} / 20`}
@@ -266,9 +269,9 @@ function DetailSheet({
             />
           </View>
         ) : paper.status === "CHECKS_PASSED" ? (
-          <SectionNote>بانتظار تقييم أستاذك — لا إجراء مطلوب منك الآن.</SectionNote>
+          <SectionNote>{provider ? "بانتظار تقييم مدرّبك — لا إجراء مطلوب منك الآن." : "بانتظار تقييم أستاذك — لا إجراء مطلوب منك الآن."}</SectionNote>
         ) : paper.status === "PUBLISHED" ? (
-          <SectionNote>البحث متاح للجميع في مكتبة الجامعة.</SectionNote>
+          <SectionNote>{provider ? "البحث متاح للجميع في مكتبة المركز." : "البحث متاح للجميع في مكتبة الجامعة."}</SectionNote>
         ) : null}
 
         {paper.fileUrl ? (
@@ -296,6 +299,7 @@ function DetailSheet({
 
 /* ── Upload sheet ──────────────────────────────────────────────────── */
 function UploadSheet({ open, onClose, onDone }: { open: boolean; onClose: () => void; onDone: () => void }) {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const scope = useInstitutionScope();
   const enrollments = useQuery({
@@ -361,7 +365,7 @@ function UploadSheet({ open, onClose, onDone }: { open: boolean; onClose: () => 
       } catch {
         // The paper row exists — the scan can be started again from its row.
       }
-      toast.success("سيخضع البحث لفحص الانتحال ثم يصل إلى أستاذك للتقييم.", "تمّ رفع البحث");
+      toast.success((provider ? "سيخضع البحث لفحص الانتحال ثم يصل إلى مدرّبك للتقييم." : "سيخضع البحث لفحص الانتحال ثم يصل إلى أستاذك للتقييم."), "تمّ رفع البحث");
       setTitle("");
       setAbstractText("");
       setOfferingId(null);
@@ -424,7 +428,7 @@ function UploadSheet({ open, onClose, onDone }: { open: boolean; onClose: () => 
           multiline
         />
         <SelectField
-          label="المقرّر الأكاديمي المرتبط (اختياري)"
+          label={provider ? "الدورة المرتبطة (اختياري)" : "المقرّر الأكاديمي المرتبط (اختياري)"}
           value={selectedOffering}
           options={offeringOptions}
           onSelect={(id) => {
@@ -432,8 +436,8 @@ function UploadSheet({ open, onClose, onDone }: { open: boolean; onClose: () => 
             setOfferingId(id);
           }}
           loading={enrollments.isLoading}
-          sheetTitle="مقرراتك المسجَّلة"
-          emptyLabel="لا توجد مقررات مسجَّلة"
+          sheetTitle={provider ? "دوراتك المسجَّلة" : "مقرراتك المسجَّلة"}
+          emptyLabel={provider ? "لا توجد دورات مسجَّلة" : "لا توجد مقررات مسجَّلة"}
         />
 
         <View style={{ gap: sp[6] }}>

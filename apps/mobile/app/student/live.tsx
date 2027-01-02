@@ -4,6 +4,7 @@ import { useFocusEffect } from "expo-router";
 import { onlineManager, useMutation, useQuery } from "@tanstack/react-query";
 import ExternalLink from "lucide-react-native/icons/external-link";
 import MonitorPlay from "lucide-react-native/icons/monitor-play";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { liveApi } from "@/api/live";
 import type { LiveSession } from "@/api/types";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -55,6 +56,7 @@ function joinHint(s: LiveSession, now: number): string {
  * out-shouted the CTA they pointed at).
  */
 export default function LiveScreen() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const feed = useQuery({
     queryKey: ["live", "sessions", scope],
@@ -125,7 +127,7 @@ export default function LiveScreen() {
   return (
     <PushFrame title="الحصص المباشرة" kicker="البث المباشر">
       <SectionNote>
-        الجلسات الحيّة لمقرّراتك المسجَّلة — تُفتح الغرفة عبر متصفح خارجي (Jitsi)، ويُسجَّل حضورك تلقائياً.
+        {provider ? "الجلسات الحيّة لدوراتك المسجَّلة — تُفتح الغرفة عبر متصفح خارجي (Jitsi)، ويُسجَّل حضورك تلقائياً." : "الجلسات الحيّة لمقرّراتك المسجَّلة — تُفتح الغرفة عبر متصفح خارجي (Jitsi)، ويُسجَّل حضورك تلقائياً."}
       </SectionNote>
 
       {feed.isLoading ? (
@@ -135,7 +137,7 @@ export default function LiveScreen() {
       ) : list.length === 0 ? (
         <EmptyState
           title="لا توجد بثوث بعد"
-          message="لا توجد بثوث مرتبطة بمقرراتك بعد. حال نشر أساتذتك جلسة جديدة، ستظهر هنا تلقائياً."
+          message={provider ? "لا توجد بثوث مرتبطة بدوراتك بعد. حال نشر مدرّبيك جلسة جديدة، ستظهر هنا تلقائياً." : "لا توجد بثوث مرتبطة بمقرراتك بعد. حال نشر أساتذتك جلسة جديدة، ستظهر هنا تلقائياً."}
         />
       ) : (
         <View style={{ gap: sp[16] }}>
@@ -143,7 +145,7 @@ export default function LiveScreen() {
             title="مباشرة الآن"
             sessions={live}
             emptyLabel="لا بثّ مباشرة الآن"
-            emptyNote="لا توجد جلسات نشطة لمقرراتك في هذه اللحظة؛ راجع الجلسات القادمة أدناه."
+            emptyNote={provider ? "لا توجد جلسات نشطة لدوراتك في هذه اللحظة؛ راجع الجلسات القادمة أدناه." : "لا توجد جلسات نشطة لمقرراتك في هذه اللحظة؛ راجع الجلسات القادمة أدناه."}
             now={now}
             onJoin={onJoin}
             joinPending={join.isPending ? join.variables?.id ?? null : null}
@@ -152,7 +154,7 @@ export default function LiveScreen() {
             title="جلسات قادمة"
             sessions={upcoming}
             emptyLabel="لا توجد جلسات مجدولة"
-            emptyNote="سيظهر هنا أي بثّ يجدوله أساتذتك."
+            emptyNote={provider ? "سيظهر هنا أي بثّ يجدوله مدرّبوك." : "سيظهر هنا أي بثّ يجدوله أساتذتك."}
             now={now}
             onJoin={onJoin}
             joinPending={join.isPending ? join.variables?.id ?? null : null}
@@ -186,6 +188,7 @@ function SessionSection({
   onJoin?: (id: string) => void;
   joinPending?: string | null;
 }) {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   return (
     <View style={{ gap: sp[8] }}>
@@ -212,7 +215,7 @@ function SessionSection({
                   {s.title}
                 </T>
                 <T variant="sm" color="secondary">
-                  {course ? `${course.code} — ${course.name}` : "مقرّرك"}
+                  {course ? `${course.code} — ${course.name}` : (provider ? "دورتك" : "مقرّرك")}
                 </T>
                 <T variant="xs" color="muted">
                   {dateTime(s.scheduledAt)}

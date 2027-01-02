@@ -1,6 +1,7 @@
 import { View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import Headset from "lucide-react-native/icons/headset";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { catalogApi } from "@/api/catalog";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette } from "@/design/theme";
@@ -19,6 +20,7 @@ import { PushFrame } from "@/features/student/components";
  * no launch action (the operator is not built yet).
  */
 export default function ArScreen() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const scope = useInstitutionScope();
   const feed = useQuery({
@@ -30,7 +32,7 @@ export default function ArScreen() {
 
   return (
     <PushFrame title="واقع افتراضي ومعزز" kicker="تجارب AR / VR">
-      <SectionNote>تجارب المقرّرات العمليّة للاستعراض — التشغيل غير متاح بعد.</SectionNote>
+      <SectionNote>{provider ? "تجارب الدورات العمليّة للاستعراض — التشغيل غير متاح بعد." : "تجارب المقرّرات العمليّة للاستعراض — التشغيل غير متاح بعد."}</SectionNote>
 
       {feed.isLoading ? (
         <SkeletonList rows={3} rowHeight={72} />

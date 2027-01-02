@@ -30,6 +30,7 @@ import ClipboardCheck from "lucide-react-native/icons/clipboard-check";
 import ClipboardList from "lucide-react-native/icons/clipboard-list";
 import Presentation from "lucide-react-native/icons/presentation";
 import Radio from "lucide-react-native/icons/radio";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { studentApi } from "@/api/student";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette, useStatusTones } from "@/design/theme";
@@ -116,6 +117,7 @@ function monthWindow(year: number, month: number): { from: string; to: string } 
 }
 
 export default function CalendarScreen() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const p = usePalette();
   const entering = useStaggerEntrance({ base: 40 });
@@ -429,7 +431,7 @@ export default function CalendarScreen() {
             <EmptyState
               room="library"
               title="لا أحداث في هذا اليوم"
-              message="اختر يومًا آخر من الشبكة — أو راجع جدولك ومقرّراتك."
+              message={provider ? "اختر يومًا آخر من الشبكة — أو راجع جدولك ودوراتك." : "اختر يومًا آخر من الشبكة — أو راجع جدولك ومقرّراتك."}
             />
           ) : (
             <RowList>

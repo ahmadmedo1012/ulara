@@ -22,6 +22,7 @@ import CalendarClock from "lucide-react-native/icons/calendar-clock";
 import ClipboardCheck from "lucide-react-native/icons/clipboard-check";
 import ClipboardList from "lucide-react-native/icons/clipboard-list";
 import Library from "lucide-react-native/icons/library";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { studentApi } from "@/api/student";
 import { useSession } from "@/auth/session";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -54,6 +55,7 @@ const QUICK_ACTIONS: { icon: typeof CalendarClock; label: string; href: string; 
 ];
 
 export default function StudentDashboard() {
+  const provider = useIsTrainingProvider();
   const now = useNow();
   const scope = useInstitutionScope();
   const user = useSession((s) => s.user);
@@ -257,7 +259,7 @@ export default function StudentDashboard() {
 
         {/* Stats band — numeral hierarchy: ring + CountUp trio */}
         <Animated.View entering={entering(2)}>
-          <SectionBar index={1} title="أرقامك هذا الفصل" />
+          <SectionBar index={1} title={provider ? "أرقامك" : "أرقامك هذا الفصل"} />
           {dash.isLoading ? (
             <Card style={bigText ? { alignItems: "center", gap: sp[12] } : { flexDirection: "row", alignItems: "center", gap: sp[12] }}>
               <Skeleton width={64} height={64} radius={32} />
@@ -308,7 +310,7 @@ export default function StudentDashboard() {
               >
                 {(
                   [
-                    { label: "مقررات", value: kpi.courseCount, a11y: `${fmt(kpi.courseCount)} مقررات` },
+                    { label: provider ? "دورات" : "مقررات", value: kpi.courseCount, a11y: `${fmt(kpi.courseCount)} ${provider ? "دورات" : "مقررات"}` },
                     {
                       label: "تكليفات معلّقة",
                       value: kpi.pendingAssignmentsCount,
@@ -334,7 +336,7 @@ export default function StudentDashboard() {
           )}
           {kpi && kpi.rank != null && kpi.cohortSize != null && kpi.cohortSize > 1 ? (
             <T variant="sm" color="muted">
-              {`المركز ${fmt(kpi.rank)} من ${fmt(kpi.cohortSize)} على دفعتك`}
+              {`المركز ${fmt(kpi.rank)} من ${fmt(kpi.cohortSize)} ${provider ? "بين المتدرّبين" : "على دفعتك"}`}
             </T>
           ) : null}
         </Animated.View>
@@ -609,8 +611,8 @@ export default function StudentDashboard() {
         {d && kpi && kpi.courseCount === 0 && agenda && agenda.classes.length === 0 ? (
           <EmptyState
             room="lecture-hall"
-            title="لوحتك تنتظر أول مقرر"
-            message="لم تُسجَّل في مقررات بعد — بمجرد اعتماد تسجيلك من شؤون الطلاب سترى جدولك وواجباتك هنا."
+            title={provider ? "لوحتك تنتظر أول دورة" : "لوحتك تنتظر أول مقرر"}
+            message={provider ? "لم تُسجَّل في دورات بعد — بمجرد اعتماد تسجيلك من الجهة المنظِّمة سترى جدولك وواجباتك هنا." : "لم تُسجَّل في مقررات بعد — بمجرد اعتماد تسجيلك من شؤون الطلاب سترى جدولك وواجباتك هنا."}
           />
         ) : null}
 

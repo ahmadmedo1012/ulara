@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import CalendarClock from "lucide-react-native/icons/calendar-clock";
 import Clock from "lucide-react-native/icons/clock";
 import Video from "lucide-react-native/icons/video";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { liveApi } from "@/api/live";
 import type { LiveSession } from "@/api/types";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -28,6 +29,7 @@ import { LIVE_STATUS, SectionNote, countAr } from "@/features/student/more";
  * rows only, no join action (the live screen owns joining).
  */
 export default function WebinarsScreen() {
+  const provider = useIsTrainingProvider();
   const now = useNow(60_000);
   const p = usePalette();
   const scope = useInstitutionScope();
@@ -62,7 +64,7 @@ export default function WebinarsScreen() {
           <EmptyState
             icon={<CalendarClock size={24} color={p.textFaint} />}
             title="لا توجد جلسات مباشرة مجدولة الآن"
-            message="عندما يبدأ أستاذك بثّاً مباشراً ستجده هنا وفي صفحة البثّ — مع التسجيلات بعد انتهاء الجلسة."
+            message={provider ? "عندما يبدأ مدرّبك بثّاً مباشراً ستجده هنا وفي صفحة البثّ — مع التسجيلات بعد انتهاء الجلسة." : "عندما يبدأ أستاذك بثّاً مباشراً ستجده هنا وفي صفحة البثّ — مع التسجيلات بعد انتهاء الجلسة."}
             actionLabel="زيارة صفحة البثّ"
             onAction={() => router.push("/student/live" as never)}
           />
@@ -70,7 +72,7 @@ export default function WebinarsScreen() {
         ListHeaderComponent={
           <View style={{ paddingHorizontal: sp[16], paddingTop: sp[12], paddingBottom: sp[8] }}>
             <SectionNote>
-              جدول البثّ المباشر لمقرّراتك — المباشرة منها تجري في صفحة البثّ مع زر الانضمام.
+              {provider ? "جدول البثّ المباشر لدوراتك — المباشرة منها تجري في صفحة البثّ مع زر الانضمام." : "جدول البثّ المباشر لمقرّراتك — المباشرة منها تجري في صفحة البثّ مع زر الانضمام."}
             </SectionNote>
           </View>
         }
@@ -106,6 +108,7 @@ export default function WebinarsScreen() {
 }
 
 function UpcomingRow({ session }: { session: LiveSession }) {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const status = LIVE_STATUS[session.status] ?? { label: "حالة غير معروفة", tone: "grey" as const };
   const course = session.offering?.course;
@@ -119,7 +122,7 @@ function UpcomingRow({ session }: { session: LiveSession }) {
         {session.title}
       </T>
       <T variant="sm" color="secondary">
-        {course ? `${course.code} — ${course.name}` : "مقرّرك"}
+        {course ? `${course.code} — ${course.name}` : (provider ? "دورتك" : "مقرّرك")}
       </T>
       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
         <Clock size={12} color={p.textMuted} />

@@ -11,6 +11,7 @@
  * lives in the sibling More module (countAr / SectionNote / letters) is
  * imported, never duplicated.
  */
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { Glyph } from "@/components/ui/Glyph";
 import { useState, type ReactNode } from "react";
 import { RefreshControl, ScrollView, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
@@ -309,6 +310,7 @@ export function AssignSubmitSheet({
   offeringId: string;
   assignment: SubmitTarget;
 }) {
+  const provider = useIsTrainingProvider();
   const qc = useQueryClient();
   const scope = useInstitutionScope();
   const tones = useStatusTones();
@@ -401,8 +403,8 @@ export function AssignSubmitSheet({
             </T>
             <T variant="sm" style={{ color: late ? tones.yellow.deep : tones.mint.deep }}>
               {late
-                ? "استُلمت إجابتك وسيُعلَّم تسليمك كمتأخر؛ الحسم النهائي يعود إلى أستاذ المقرّر."
-                : "استُلمت إجابتك وستظهر للأستاذ بانتظار التقييم."}
+                ? (provider ? "استُلمت إجابتك وسيُعلَّم تسليمك كمتأخر؛ الحسم النهائي يعود إلى مدرّب الدورة." : "استُلمت إجابتك وسيُعلَّم تسليمك كمتأخر؛ الحسم النهائي يعود إلى أستاذ المقرّر.")
+                : (provider ? "استُلمت إجابتك وستظهر للمدرّب بانتظار التقييم." : "استُلمت إجابتك وستظهر للأستاذ بانتظار التقييم.")}
             </T>
           </View>
         ) : (

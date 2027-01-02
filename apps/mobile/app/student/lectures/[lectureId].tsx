@@ -58,6 +58,7 @@ import Play from "lucide-react-native/icons/play";
 import RotateCcw from "lucide-react-native/icons/rotate-ccw";
 import RotateCw from "lucide-react-native/icons/rotate-cw";
 import Sparkles from "lucide-react-native/icons/sparkles";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { mediaSource } from "@/api/client";
 import { learningApi } from "@/api/learning";
 import type { CheckpointAnswerFeedback, Lecture, LectureCheckpoint } from "@/api/types";
@@ -200,6 +201,7 @@ function useArmOnOpen(open: boolean): boolean {
 }
 
 export default function LecturePlayerScreen() {
+  const provider = useIsTrainingProvider();
   const params = useLocalSearchParams<{ lectureId?: string | string[]; t?: string | string[] }>();
   const rawId = params.lectureId;
   const lectureId = typeof rawId === "string" ? rawId : Array.isArray(rawId) ? rawId[0] : undefined;
@@ -217,8 +219,8 @@ export default function LecturePlayerScreen() {
         <AppStatusBar />
         <EmptyState
           title="لم يتم تحديد محاضرة"
-          message="الرابط لا يتضمّن محاضرة — اختر محاضرة من المقرّر للمتابعة."
-          actionLabel="العودة إلى مقرراتي"
+          message={provider ? "الرابط لا يتضمّن محاضرة — اختر محاضرة من الدورة للمتابعة." : "الرابط لا يتضمّن محاضرة — اختر محاضرة من المقرّر للمتابعة."}
+          actionLabel={provider ? "العودة إلى دوراتي" : "العودة إلى مقرراتي"}
           onAction={() => router.push("/student/courses" as never)}
         />
       </ScrollFrame>
@@ -265,6 +267,7 @@ function seekPlayer(player: VideoPlayer, sec: number) {
 }
 
 function LectureBody({ lecture, scope, citedSec }: { lecture: Lecture; scope: string | null; citedSec?: string | string[] }) {
+  const provider = useIsTrainingProvider();
   const qc = useQueryClient();
   const p = usePalette();
   const tones = useStatusTones();
@@ -692,7 +695,7 @@ function LectureBody({ lecture, scope, citedSec }: { lecture: Lecture; scope: st
           </View>
           {teacher ? (
             <T variant="sm" color="secondary">
-              {`د. ${teacher.firstName} ${teacher.lastName}`}
+              {`${provider ? "" : "د. "}${teacher.firstName} ${teacher.lastName}`}
             </T>
           ) : null}
           <T variant="xs" color="muted">
@@ -770,7 +773,7 @@ function LectureBody({ lecture, scope, citedSec }: { lecture: Lecture; scope: st
           ) : (
             <View style={{ flex: 1 }}>
               <Button
-                label="عُد إلى المقرّر"
+                label={provider ? "عُد إلى الدورة" : "عُد إلى المقرّر"}
                 kind="primary"
                 small
                 onPress={() => router.push(`/student/courses/${lecture.offeringId}` as never)}
@@ -882,7 +885,7 @@ function LectureBody({ lecture, scope, citedSec }: { lecture: Lecture; scope: st
       <Card style={{ gap: sp[8] }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
           <T variant="body" weight="bold" style={{ flex: 1 }}>
-            مواد المقرّر
+            {provider ? "مواد الدورة" : "مواد المقرّر"}
           </T>
           <T variant="xs" color="muted">
             {fmt(offeringFull.data.materials.length)}

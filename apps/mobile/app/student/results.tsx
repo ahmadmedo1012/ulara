@@ -9,6 +9,7 @@ import { useCallback, useState } from "react";
 import { Share, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import ShareIcon from "lucide-react-native/icons/share-2";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { studentApi } from "@/api/student";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette, useStatusTones } from "@/design/theme";
@@ -31,16 +32,17 @@ import { PushFrame, gradeKindLabel, normalizeResults } from "@/features/student/
 export function resultsShareText(data: {
   avgGradePct: number | null;
   courses: { courseName: string; gradePct: number | null }[];
-}): string {
+}, provider = false): string {
   const lines = ["ملخص نتائجي — منصة أُلارا"];
   if (data.avgGradePct !== null) lines.push(`المتوسط العام: ${pct(data.avgGradePct)}`);
   const graded = data.courses.filter((c) => c.gradePct !== null);
   for (const c of graded.slice(0, 5)) lines.push(`• ${c.courseName}: ${pct(c.gradePct)}`);
-  if (graded.length > 5) lines.push(`… و${countAr(graded.length - 5, ["مقرّر آخر", "مقرّران آخران", "مقرّرات أخرى", "مقرراً آخر"])}`);
+  if (graded.length > 5) lines.push(`… و${countAr(graded.length - 5, provider ? ["دورة أخرى", "دورتان أخريان", "دورات أخرى", "دورةً أخرى"] : ["مقرّر آخر", "مقرّران آخران", "مقرّرات أخرى", "مقرراً آخر"])}`);
   return lines.join("\n");
 }
 
 export default function ResultsScreen() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const p = usePalette();
   const tones = useStatusTones();
@@ -64,7 +66,7 @@ export default function ResultsScreen() {
     try {
       setShareError(null);
       await Share.share({
-        message: resultsShareText({ avgGradePct: headline.avgGradePct, courses }),
+        message: resultsShareText({ avgGradePct: headline.avgGradePct, courses }, provider),
       });
     } catch {
       setShareError("تعذّرت المشاركة — حاول مرة أخرى.");
@@ -87,7 +89,7 @@ export default function ResultsScreen() {
       ) : !hasGrades ? (
         <EmptyState
           title="لم تُسجَّل أي درجات بعد"
-          message="يبدأ الحساب فور رصد أوّل تقييم في أي مقرّر."
+          message={provider ? "يبدأ الحساب فور رصد أوّل تقييم في أي دورة." : "يبدأ الحساب فور رصد أوّل تقييم في أي مقرّر."}
         />
       ) : (
         <>
@@ -109,7 +111,7 @@ export default function ResultsScreen() {
                       المتوسط العام
                     </T>
                     <T variant="xs" color="muted">
-                      {`عبر ${countAr(headline.courseCount, ["مقرّر واحد", "مقرّرين", "مقرّرات", "مقرّراً"])} مُقيَّم`}
+                      {`عبر ${countAr(headline.courseCount, provider ? ["دورة واحدة", "دورتين", "دورات", "دورةً"] : ["مقرّر واحد", "مقرّرين", "مقرّرات", "مقرّراً"])} ${provider ? "مُقيَّمة" : "مُقيَّم"}`}
                     </T>
                   </View>
                   <Button
@@ -139,7 +141,7 @@ export default function ResultsScreen() {
             </View>
           ) : null}
 
-          <SectionBar index={1} title="تفصيل النتائج حسب المقرّر" />
+          <SectionBar index={1} title={provider ? "تفصيل النتائج حسب الدورة" : "تفصيل النتائج حسب المقرّر"} />
           <View style={{ gap: sp[12] }}>
             {courses.map((c) => (
               <Card key={c.offeringId} style={{ gap: sp[8] }}>
@@ -149,7 +151,7 @@ export default function ResultsScreen() {
                       {c.courseName}
                     </BidiText>
                     <T variant="xs" color="muted">
-                      {`الفصل ${c.term}`}
+                      {`${provider ? "الدفعة" : "الفصل"} ${c.term}`}
                     </T>
                   </View>
                   <Badge label={c.courseCode} tone="grey" mono />
@@ -162,7 +164,7 @@ export default function ResultsScreen() {
                     <ProgressBar
                       ratio={(c.gradePct ?? 0) / 100}
                       accent
-                      label={`درجة مقرّر ${c.courseName}`}
+                      label={`درجة ${provider ? "دورة" : "مقرّر"} ${c.courseName}`}
                     />
                   </View>
                 </View>
@@ -196,7 +198,7 @@ export default function ResultsScreen() {
                         ) : null}
                         {b.feedback ? (
                           <T variant="sm" color="secondary">
-                            {`ملاحظة الأستاذ: ${b.feedback}`}
+                            {`ملاحظة ${provider ? "المدرّب" : "الأستاذ"}: ${b.feedback}`}
                           </T>
                         ) : null}
                       </LedgerRow>

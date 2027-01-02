@@ -30,6 +30,7 @@ import ArrowRight from "lucide-react-native/icons/arrow-right";
 import CheckCheck from "lucide-react-native/icons/check-check";
 import Dot from "lucide-react-native/icons/dot";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { getPaged } from "@/api/client";
 import { useSession } from "@/auth/session";
 import { studentApi } from "@/api/student";
@@ -101,6 +102,7 @@ function ScopedNotificationsScreen({
   embedded = false,
   userId,
 }: NotificationsProps & { userId: string | null }) {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const { name: theme } = useTheme();
   const insets = useSafeAreaInsets();
@@ -250,7 +252,7 @@ function ScopedNotificationsScreen({
               <EmptyState
                 art={<EmptyNotifications width={216} theme={theme} />}
                 title="لا توجد تنبيهات"
-                message="ستظهر هنا إعلانات المقرّرات والدرجات والرسائل لحظة صدورها."
+                message={provider ? "ستظهر هنا إعلانات الدورات والدرجات والرسائل لحظة صدورها." : "ستظهر هنا إعلانات المقرّرات والدرجات والرسائل لحظة صدورها."}
               />
             )}
           </>

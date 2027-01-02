@@ -10,6 +10,7 @@ import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { studentApi } from "@/api/student";
 import type { MasteryConcept } from "@/api/types";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -37,6 +38,7 @@ const LEVEL_FILTERS: { id: string; label: string }[] = [
 ];
 
 export default function MatrixScreen() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const tones = useStatusTones();
   const [filter, setFilter] = useState("all");
@@ -144,7 +146,7 @@ export default function MatrixScreen() {
       ) : (
         <>
           <View style={{ gap: sp[8] }}>
-            <SectionBar index={2} title="مصفوفتك حسب المقرّر" />
+            <SectionBar index={2} title={provider ? "مصفوفتك حسب الدورة" : "مصفوفتك حسب المقرّر"} />
             {totalConcepts > 0 ? (
               <T variant="xs" color="muted">
                 {countAr(totalConcepts, ["مفهوم واحد مُقاس", "مفهومان مُقاسان", "مفاهيم مُقاسة", "مفهوماً مُقاساً"])}
@@ -166,7 +168,7 @@ export default function MatrixScreen() {
 
           {mappedCourses.length === 0 ? (
             <T variant="sm" color="muted">
-              لم تُحدَّد مفاهيم مقرّراتك بعد — ستظهر المفاهيم هنا فور إضافتها من الأستاذ.
+              {provider ? "لم تُحدَّد مفاهيم دوراتك بعد — ستظهر المفاهيم هنا فور إضافتها من المدرّب." : "لم تُحدَّد مفاهيم مقرّراتك بعد — ستظهر المفاهيم هنا فور إضافتها من الأستاذ."}
             </T>
           ) : (
             <View style={{ gap: sp[16] }}>
@@ -198,7 +200,7 @@ export default function MatrixScreen() {
                       </View>
                       <ProgressBar
                         ratio={avgPct / 100}
-                        label={`متوسط إتقان مقرر ${c.courseName}: ${pct(avgPct)}`}
+                        label={`متوسط إتقان ${provider ? "دورة" : "مقرر"} ${c.courseName}: ${pct(avgPct)}`}
                       />
                       <T variant="xs" color="muted">
                         {`متوسط الإتقان ${pct(avgPct)}`}
@@ -257,7 +259,7 @@ export default function MatrixScreen() {
                       </RowList>
                     ) : (
                       <T variant="sm" color="muted">
-                        لا مفاهيم في هذا التصنيف لهذا المقرّر.
+                        {provider ? "لا مفاهيم في هذا التصنيف لهذه الدورة." : "لا مفاهيم في هذا التصنيف لهذا المقرّر."}
                       </T>
                     )}
                   </View>

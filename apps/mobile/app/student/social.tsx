@@ -1,3 +1,4 @@
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { GREY_BLURHASH } from "@/lib/imagePlaceholder";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -140,6 +141,7 @@ function PostCard({
  * mounting at once in a ScrollView.
  */
 export default function SocialScreen() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const qc = useQueryClient();
   const p = usePalette();
@@ -249,7 +251,7 @@ export default function SocialScreen() {
         ListHeaderComponent={
           <View style={{ paddingHorizontal: sp[16], paddingVertical: sp[8] }}>
             <T variant="sm" color="muted">
-              تواصل مع زملائك وأساتذتك حول المقرّرات والمشاريع.
+              {provider ? "تواصل مع زملائك ومدرّبيك حول الدورات والمشاريع." : "تواصل مع زملائك وأساتذتك حول المقرّرات والمشاريع."}
             </T>
           </View>
         }

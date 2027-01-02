@@ -13,6 +13,7 @@ import { useMemo, useState } from "react";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import Animated from "react-native-reanimated";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { enter } from "@/brand/life";
 import { isEmulatorEntranceDisabled } from "@/lib/emulatorGate";
 import Check from "lucide-react-native/icons/check";
@@ -56,14 +57,16 @@ function clampedPct(value: number): number {
   return Math.max(0, Math.min(100, value));
 }
 
-function teacherLine(e: EnrollmentRow): string {
+function teacherLine(e: EnrollmentRow, provider: boolean): string {
   const t = e.offering.teacher;
+  if (provider) return t ? `${t.firstName} ${t.lastName}` : "بلا مدرّب مسجَّل";
   return t ? `د. ${t.firstName} ${t.lastName}` : "بلا أستاذ مسجَّل";
 }
 
 /* ══ list card — well + identity + schedule + progress ring ═══════════ */
 
 const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index }) => {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const c = item.offering.course;
   const slots = item.offering.schedule ?? [];
@@ -85,7 +88,7 @@ const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
     <Animated.View entering={index < 8 && !isEmulatorEntranceDisabled() ? enter(index, 8) : undefined}>
       <PressableScale
         accessibilityRole="button"
-        accessibilityLabel={`مقرّر ${c.name} — التقدّم ${pct(item.progressPct)}`}
+        accessibilityLabel={`${provider ? "دورة" : "مقرّر"} ${c.name} — التقدّم ${pct(item.progressPct)}`}
         onPress={() => router.push(`/student/courses/${item.offering.id}` as never)}
         style={{
           backgroundColor: p.surface,
@@ -109,7 +112,7 @@ const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
             {/* BidiText — the Latin course code at the string end must not
                 drag the «·» separator across the direction boundary (T-50). */}
             <BidiText variant="sm" color="secondary" numberOfLines={1}>
-              {`${teacherLine(item)} · ${c.code}`}
+              {`${teacherLine(item, provider)} · ${c.code}`}
             </BidiText>
             {slots.length > 0 ? (
               <T variant="xs" color="muted" numberOfLines={1}>
@@ -127,7 +130,7 @@ const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
             thickness={4}
             color={p.primary}
             progress={clampedPct(item.progressPct) / 100}
-            accessibilityLabel={`تقدّم مقرّر ${c.name}: ${pct(item.progressPct)}`}
+            accessibilityLabel={`تقدّم ${provider ? "دورة" : "مقرّر"} ${c.name}: ${pct(item.progressPct)}`}
           >
             <T variant="xs" weight="bold">{pct(item.progressPct)}</T>
           </RingProgress>
@@ -141,7 +144,7 @@ const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
           </T>
           <View style={{ flex: 1 }} />
           <T variant="xs" color="faint">
-            {item.offering.term ? `فصل ${item.offering.term}` : ""}
+            {item.offering.term ? `${provider ? "دفعة" : "فصل"} ${item.offering.term}` : ""}
           </T>
         </View>
       </PressableScale>
@@ -152,13 +155,14 @@ const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
 /* ══ grid card — compact tile with the same ring ══════════════════════ */
 
 const CourseGridCard = makeRow<EnrollmentRow, { index: number }>(({ item, index }) => {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const c = item.offering.course;
   return (
     <View style={{ flex: 1, minWidth: 0 }}>
       <PressableScale
         accessibilityRole="button"
-        accessibilityLabel={`مقرّر ${c.name} — التقدّم ${pct(item.progressPct)}`}
+        accessibilityLabel={`${provider ? "دورة" : "مقرّر"} ${c.name} — التقدّم ${pct(item.progressPct)}`}
         onPress={() => router.push(`/student/courses/${item.offering.id}` as never)}
         style={{
           backgroundColor: p.surface,
@@ -180,7 +184,7 @@ const CourseGridCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
             thickness={4}
             color={p.primary}
             progress={clampedPct(item.progressPct) / 100}
-            accessibilityLabel={`تقدّم مقرّر ${c.name}: ${pct(item.progressPct)}`}
+            accessibilityLabel={`تقدّم ${provider ? "دورة" : "مقرّر"} ${c.name}: ${pct(item.progressPct)}`}
           >
             <T variant="xs" weight="bold">{pct(item.progressPct)}</T>
           </RingProgress>
@@ -189,7 +193,7 @@ const CourseGridCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
           {c.name}
         </T>
         <BidiText variant="xs" color="secondary" numberOfLines={1}>
-          {teacherLine(item)}
+          {teacherLine(item, provider)}
         </BidiText>
       </PressableScale>
     </View>
@@ -213,11 +217,12 @@ const VIEW_OPTIONS: { key: CourseView; label: string; Icon: typeof List }[] = [
 ];
 
 function ViewToggle({ view, onChange }: { view: CourseView; onChange: (v: CourseView) => void }) {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   return (
     <View
       accessibilityRole="tablist"
-      accessibilityLabel="طريقة عرض المقرّرات"
+      accessibilityLabel={provider ? "طريقة عرض الدورات" : "طريقة عرض المقرّرات"}
       style={{ flexDirection: "row", borderRadius: terminalNativeRadius.control, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, borderColor: p.border }}
     >
       {VIEW_OPTIONS.map(({ key, label, Icon }) => {
@@ -297,6 +302,7 @@ function FilterOptionRow({
 /* ══ the screen ═══════════════════════════════════════════════════════ */
 
 export default function StudentCourses() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const scope = useInstitutionScope();
   const feed = useQuery({
@@ -321,7 +327,7 @@ export default function StudentCourses() {
   const unresolvedOffline = feed.isPending && feed.isPaused && feed.data === undefined;
   const filteredEmpty = rows.length > 0 && filtered.length === 0;
   const activeCount = activeCourseFilterCount(filters);
-  const enrolledLabel = countAr(rows.length, ["مقرّر مسجَّل واحد", "مقرّران مسجَّلان", "مقرّرات مسجَّلة", "مقرّراً مسجَّلاً"]);
+  const enrolledLabel = countAr(rows.length, provider ? ["دورة مسجَّلة واحدة", "دورتان مسجَّلتان", "دورات مسجَّلة", "دورةً مسجَّلة"] : ["مقرّر مسجَّل واحد", "مقرّران مسجَّلان", "مقرّرات مسجَّلة", "مقرّراً مسجَّلاً"]);
 
   const setDraftAction = (action: CourseFilterAction) => {
     haptics.selection();
@@ -348,17 +354,17 @@ export default function StudentCourses() {
       emptySlot={
         unresolvedOffline ? <OfflineState /> : filteredEmpty ? (
           <EmptyState
-            title="لا توجد مقرّرات تطابق التصفية"
-            message="جرّب تخفيف الشروط أو أعد ضبطها لعرض كل مقرّراتك."
+            title={provider ? "لا توجد دورات تطابق التصفية" : "لا توجد مقرّرات تطابق التصفية"}
+            message={provider ? "جرّب تخفيف الشروط أو أعد ضبطها لعرض كل دوراتك." : "جرّب تخفيف الشروط أو أعد ضبطها لعرض كل مقرّراتك."}
             actionLabel="إزالة التصفية"
             onAction={() => setFilters(NO_COURSE_FILTERS)}
           />
         ) : (
           <EmptyState
             room="library"
-            title="لا توجد مقرّرات"
-            message="لم تُسجَّل في مقرّرات بعد — الإضافة تتم عبر إدارة شؤون الطلاب وستظهر هنا فور اعتماد تسجيلك."
-            actionLabel="دليل المقرّرات"
+            title={provider ? "لا توجد دورات" : "لا توجد مقرّرات"}
+            message={provider ? "لم تُسجَّل في دورات بعد — الإضافة تتم عبر الجهة المنظِّمة وستظهر هنا فور اعتماد تسجيلك." : "لم تُسجَّل في مقرّرات بعد — الإضافة تتم عبر إدارة شؤون الطلاب وستظهر هنا فور اعتماد تسجيلك."}
+            actionLabel={provider ? "دليل الدورات" : "دليل المقرّرات"}
             onAction={() => router.push("/student/catalog" as never)}
           />
         )
@@ -383,17 +389,17 @@ export default function StudentCourses() {
       emptySlot={
         unresolvedOffline ? <OfflineState /> : filteredEmpty ? (
           <EmptyState
-            title="لا توجد مقرّرات تطابق التصفية"
-            message="جرّب تخفيف الشروط أو أعد ضبطها لعرض كل مقرّراتك."
+            title={provider ? "لا توجد دورات تطابق التصفية" : "لا توجد مقرّرات تطابق التصفية"}
+            message={provider ? "جرّب تخفيف الشروط أو أعد ضبطها لعرض كل دوراتك." : "جرّب تخفيف الشروط أو أعد ضبطها لعرض كل مقرّراتك."}
             actionLabel="إزالة التصفية"
             onAction={() => setFilters(NO_COURSE_FILTERS)}
           />
         ) : (
           <EmptyState
             room="library"
-            title="لا توجد مقرّرات"
-            message="لم تُسجَّل في مقرّرات بعد — الإضافة تتم عبر إدارة شؤون الطلاب وستظهر هنا فور اعتماد تسجيلك."
-            actionLabel="دليل المقرّرات"
+            title={provider ? "لا توجد دورات" : "لا توجد مقرّرات"}
+            message={provider ? "لم تُسجَّل في دورات بعد — الإضافة تتم عبر الجهة المنظِّمة وستظهر هنا فور اعتماد تسجيلك." : "لم تُسجَّل في مقرّرات بعد — الإضافة تتم عبر إدارة شؤون الطلاب وستظهر هنا فور اعتماد تسجيلك."}
+            actionLabel={provider ? "دليل الدورات" : "دليل المقرّرات"}
             onAction={() => router.push("/student/catalog" as never)}
           />
         )
@@ -408,12 +414,12 @@ export default function StudentCourses() {
     <Screen scroll={false} padded={false}>
       <AppTopBar alertsPath="/student/alerts" />
       <View style={{ paddingHorizontal: sp[20], paddingTop: sp[12], gap: sp[12] }}>
-        <SectionBar index={1} title="مقرّراتي الدراسية" />
+        <SectionBar index={1} title={provider ? "دوراتي" : "مقرّراتي الدراسية"} />
         <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: sp[8] }}>
           <ViewToggle view={view} onChange={setView} />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={activeCount > 0 ? `تصفية المقرّرات — ${latn(activeCount)} مُفعّلة` : "تصفية المقرّرات"}
+            accessibilityLabel={activeCount > 0 ? `تصفية ${provider ? "الدورات" : "المقرّرات"} — ${latn(activeCount)} مُفعّلة` : provider ? "تصفية الدورات" : "تصفية المقرّرات"}
             onPress={openFilters}
             style={({ pressed }) => ({
               minHeight: touchFloor,
@@ -448,7 +454,7 @@ export default function StudentCourses() {
         <FilterSheet
           open={filterOpen}
           onClose={() => setFilterOpen(false)}
-          title="تصفية المقرّرات"
+          title={provider ? "تصفية الدورات" : "تصفية المقرّرات"}
           onApply={() => {
             setFilters(draft);
             setFilterOpen(false);
@@ -456,9 +462,9 @@ export default function StudentCourses() {
           onReset={() => setDraft(NO_COURSE_FILTERS)}
         >
           <View style={{ gap: sp[4] }}>
-            <T variant="h4" weight="bold">الفصل</T>
+            <T variant="h4" weight="bold">{provider ? "الدفعة" : "الفصل"}</T>
             <FilterOptionRow
-              label="كل الفصول"
+              label={provider ? "كل الدفعات" : "كل الفصول"}
               selected={draft.term === null}
               onPress={() => setDraftAction({ type: "term", value: null })}
             />
@@ -471,20 +477,24 @@ export default function StudentCourses() {
               />
             ))}
 
-            <T variant="h4" weight="bold" style={{ marginTop: sp[12] }}>القسم</T>
-            <FilterOptionRow
-              label="كل الأقسام"
-              selected={draft.department === null}
-              onPress={() => setDraftAction({ type: "department", value: null })}
-            />
-            {facets.departments.map((d) => (
-              <FilterOptionRow
-                key={d}
-                label={d}
-                selected={draft.department === d}
-                onPress={() => setDraftAction({ type: "department", value: d })}
-              />
-            ))}
+            {provider ? null : (
+              <>
+                <T variant="h4" weight="bold" style={{ marginTop: sp[12] }}>القسم</T>
+                <FilterOptionRow
+                  label="كل الأقسام"
+                  selected={draft.department === null}
+                  onPress={() => setDraftAction({ type: "department", value: null })}
+                />
+                {facets.departments.map((d) => (
+                  <FilterOptionRow
+                    key={d}
+                    label={d}
+                    selected={draft.department === d}
+                    onPress={() => setDraftAction({ type: "department", value: d })}
+                  />
+                ))}
+              </>
+            )}
 
             <T variant="h4" weight="bold" style={{ marginTop: sp[12] }}>التقدّم</T>
             {PROGRESS_FILTER_OPTIONS.map((key) => (

@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import CalendarClock from "lucide-react-native/icons/calendar-clock";
 import ClipboardCheck from "lucide-react-native/icons/clipboard-check";
 import Clock from "lucide-react-native/icons/clock";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { examsApi, type ExamTemplateRow } from "@/api/exams";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette } from "@/design/theme";
@@ -124,6 +125,7 @@ function StatusChip({ tone, label }: { tone: ExamStatusTone; label: string }) {
 type ExamRowProps = { item: ExamTemplateRow; last: boolean; now: number };
 
 function ExamRowInner({ item: exam, last, now }: ExamRowProps) {
+  const provider = useIsTrainingProvider();
   const ws = examWindowState(exam, now);
   const status = examStatusChip(exam, now);
   const windowText = exam.openAt
@@ -157,7 +159,7 @@ function ExamRowInner({ item: exam, last, now }: ExamRowProps) {
             {exam.title}
           </T>
           <T variant="sm" color="muted">
-            {`${exam.courseName ?? exam.facultyName ?? "موحد"} · ${KIND_LABEL[exam.kind] ?? "اختبار"}`}
+            {`${exam.courseName ?? (provider ? null : exam.facultyName) ?? "موحد"} · ${KIND_LABEL[exam.kind] ?? "اختبار"}`}
           </T>
         </View>
         <StatusChip tone={status.tone} label={status.label} />
@@ -219,6 +221,7 @@ function nextExamTickAt(exams: readonly ExamTemplateRow[], now: number): number 
  * exam-hall empty state, and one clock for window transitions and countdowns.
  */
 export default function OnlineExamsScreen() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const [filter, setFilter] = useState("all");
   const [nowTick, setNowTick] = useState(() => Date.now());
@@ -266,7 +269,7 @@ export default function OnlineExamsScreen() {
           }}
         />
         <T variant="sm" color="muted">
-          اختبارات معتمدة من مكتب الجودة، موحَّدة عبر الكليات — لا يمكن إعادة المحاولة بعد التسليم إلا في الاختبارات التدريبية.
+          {provider ? "اختبارات معتمدة من مكتب الجودة — لا يمكن إعادة المحاولة بعد التسليم إلا في الاختبارات التدريبية." : "اختبارات معتمدة من مكتب الجودة، موحَّدة عبر الكليات — لا يمكن إعادة المحاولة بعد التسليم إلا في الاختبارات التدريبية."}
         </T>
         {visible.length > 0 ? (
           <T variant="xs" color="faint">
@@ -295,7 +298,7 @@ export default function OnlineExamsScreen() {
               title={filter === "all" ? undefined : "لا توجد اختبارات هنا"}
               message={
                 filter === "available"
-                  ? "لا توجد اختبارات متاحة حالياً — ستظهر فور اعتماد مكتب الجودة ومقرريك الاختبارات."
+                  ? (provider ? "لا توجد اختبارات متاحة حالياً — ستظهر فور اعتماد مكتب الجودة ومدرّبيك الاختبارات." : "لا توجد اختبارات متاحة حالياً — ستظهر فور اعتماد مكتب الجودة ومقرريك الاختبارات.")
                   : filter === "taken"
                     ? "ستظهر اختباراتك المنجزة في هذه القائمة."
                     : undefined

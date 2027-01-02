@@ -23,6 +23,7 @@ import Ellipsis from "lucide-react-native/icons/ellipsis";
 import Presentation from "lucide-react-native/icons/presentation";
 import Share2 from "lucide-react-native/icons/share-2";
 import Video from "lucide-react-native/icons/video";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { ApiError } from "@/api/client";
 import { learningApi } from "@/api/learning";
 import { socialApi } from "@/api/social";
@@ -69,11 +70,12 @@ const COURSE_TABS: { key: CourseTab; label: string }[] = [
  * with the identity card's radius below it. */
 
 function CourseTabs({ tab, onChange, sessions }: { tab: CourseTab; onChange: (t: CourseTab) => void; sessions: boolean }) {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   return (
     <View
       accessibilityRole="tablist"
-      accessibilityLabel="أقسام المقرّر"
+      accessibilityLabel={provider ? "أقسام الدورة" : "أقسام المقرّر"}
       style={{
         flexDirection: "row",
         padding: sp[2],
@@ -326,6 +328,7 @@ const AnnouncementRow = makeRow<ScopedAnnouncement, { index: number }>(({ item, 
 /* ══ the screen ═══════════════════════════════════════════════════════ */
 
 export default function CourseDetailScreen() {
+  const provider = useIsTrainingProvider();
   const params = useLocalSearchParams<{ offeringId?: string | string[] }>();
   const offeringId = typeof params.offeringId === "string" ? params.offeringId.trim() : "";
   const leaveCourse = () => {
@@ -395,10 +398,10 @@ export default function CourseDetailScreen() {
     if (!course) return;
     try {
       await Share.share({
-        message: `مقرّر «${course.name}» (${course.code})${
-          teacher ? ` — د. ${teacher.firstName} ${teacher.lastName}` : ""
-        } · فصل ${full.data?.term ?? ""}`,
-        title: "مشاركة المقرّر",
+        message: `${provider ? "دورة" : "مقرّر"} «${course.name}» (${course.code})${
+          teacher ? ` — ${provider ? "" : "د. "}${teacher.firstName} ${teacher.lastName}` : ""
+        } · ${provider ? "دفعة" : "فصل"} ${full.data?.term ?? ""}`,
+        title: provider ? "مشاركة الدورة" : "مشاركة المقرّر",
       });
     } catch (e) {
       toast.error(humanizeError(e), "تعذّرت المشاركة");
@@ -409,11 +412,11 @@ export default function CourseDetailScreen() {
     (full.error instanceof ApiError && full.error.status === 404)) {
     return (
       <Screen scroll>
-        <StackHeader title="تفاصيل المقرّر" onBack={leaveCourse} />
+        <StackHeader title={provider ? "تفاصيل الدورة" : "تفاصيل المقرّر"} onBack={leaveCourse} />
         <EmptyState
-          title={offeringId ? "المقرّر غير متاح" : "الرابط غير مكتمل"}
-          message="افتح المقرّر من قائمة مقرراتك."
-          actionLabel="عرض المقرّرات"
+          title={offeringId ? (provider ? "الدورة غير متاحة" : "المقرّر غير متاح") : "الرابط غير مكتمل"}
+          message={provider ? "افتح الدورة من قائمة دوراتك." : "افتح المقرّر من قائمة مقرراتك."}
+          actionLabel={provider ? "عرض الدورات" : "عرض المقرّرات"}
           onAction={() => router.replace("/student/courses")}
         />
       </Screen>
@@ -422,7 +425,7 @@ export default function CourseDetailScreen() {
   if (full.isPending && full.isPaused) {
     return (
       <Screen scroll>
-        <StackHeader title="تفاصيل المقرّر" onBack={leaveCourse} />
+        <StackHeader title={provider ? "تفاصيل الدورة" : "تفاصيل المقرّر"} onBack={leaveCourse} />
         <OfflineState />
       </Screen>
     );
@@ -431,7 +434,7 @@ export default function CourseDetailScreen() {
   if (full.isLoading) {
     return (
       <Screen scroll={false} padded={false}>
-        <StackHeader title="تفاصيل المقرّر" onBack={leaveCourse} />
+        <StackHeader title={provider ? "تفاصيل الدورة" : "تفاصيل المقرّر"} onBack={leaveCourse} />
         <View style={{ paddingHorizontal: sp[20], paddingTop: sp[8] }}>
           <SkeletonList rows={6} rowHeight={72} />
         </View>
@@ -441,7 +444,7 @@ export default function CourseDetailScreen() {
   if (!full.data) {
     return (
       <Screen scroll={false} padded={false}>
-        <StackHeader title="تفاصيل المقرّر" onBack={leaveCourse} />
+        <StackHeader title={provider ? "تفاصيل الدورة" : "تفاصيل المقرّر"} onBack={leaveCourse} />
         <View style={{ paddingHorizontal: sp[20], paddingTop: sp[8] }}>
           <ErrorState message={humanizeError(full.error)} onRetry={() => full.refetch()} />
         </View>
@@ -452,13 +455,13 @@ export default function CourseDetailScreen() {
   return (
     <Screen scroll={false} padded={false}>
       <StackHeader
-        title={course?.name ?? "تفاصيل المقرّر"}
+        title={course?.name ?? (provider ? "تفاصيل الدورة" : "تفاصيل المقرّر")}
         onBack={leaveCourse}
         kicker={course?.code}
         right={
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="إجراءات المقرّر"
+            accessibilityLabel={provider ? "إجراءات الدورة" : "إجراءات المقرّر"}
             onPress={() => {
               setActionsMounted(true);
               setActionsOpen(true);
@@ -485,10 +488,12 @@ export default function CourseDetailScreen() {
               <T variant="bodyLg" weight="bold" numberOfLines={2}>
                 {course?.name}
               </T>
-              <T variant="xs" color="muted" numberOfLines={1}>
-                {course?.department?.name ?? "قسم غير محدَّد"}
-                {course?.faculty ? ` · ${course.faculty.name}` : ""}
-              </T>
+              {provider ? null : (
+                <T variant="xs" color="muted" numberOfLines={1}>
+                  {course?.department?.name ?? "قسم غير محدَّد"}
+                  {course?.faculty ? ` · ${course.faculty.name}` : ""}
+                </T>
+              )}
             </View>
             <RingProgress
               size={48}
@@ -504,13 +509,15 @@ export default function CourseDetailScreen() {
               tight leading — was sm/xs tier jumps at card-gap rhythm. */}
           <View style={{ gap: sp[2] }}>
             <T variant="xs" weight="medium" color="secondary">
-              {teacher ? `د. ${teacher.firstName} ${teacher.lastName}` : "بلا أستاذ مسجَّل"}
-              {course?.credits
+              {teacher
+                ? `${provider ? "" : "د. "}${teacher.firstName} ${teacher.lastName}`
+                : provider ? "بلا مدرّب مسجَّل" : "بلا أستاذ مسجَّل"}
+              {course?.credits && !provider
                 ? ` · ${countAr(course.credits, ["ساعة معتمدة واحدة", "ساعتان معتمدتان", "ساعات معتمدة", "ساعة معتمدة"])}`
                 : ""}
             </T>
             <T variant="xs" color="muted">
-              {`فصل ${full.data.term} · القاعة ${full.data.room ?? "تُحدَّد لاحقاً"}`}
+              {`${provider ? "دفعة" : "فصل"} ${full.data.term} · القاعة ${full.data.room ?? "تُحدَّد لاحقاً"}`}
             </T>
           </View>
           {course?.description ? (
@@ -581,7 +588,7 @@ export default function CourseDetailScreen() {
               <EmptyState
                 room="lecture-hall"
                 title="لا توجد محاضرات"
-                message="لم تُرفع محاضرات بعد — سيضيفها الأستاذ تباعاً مع تقدّم الفصل."
+                message={provider ? "لم تُرفع محاضرات بعد — سيضيفها المدرّب تباعاً مع تقدّم الدورة." : "لم تُرفع محاضرات بعد — سيضيفها الأستاذ تباعاً مع تقدّم الفصل."}
               />
             }
             contentPadding={{ horizontal: 20, bottom: 24 }}
@@ -597,7 +604,7 @@ export default function CourseDetailScreen() {
               <EmptyState
                 room="library"
                 title="لا توجد ملفات"
-                message="ستظهر مواد المقرّر هنا فور رفع الأستاذ لها."
+                message={provider ? "ستظهر مواد الدورة هنا فور رفع المدرّب لها." : "ستظهر مواد المقرّر هنا فور رفع الأستاذ لها."}
               />
             }
             contentPadding={{ horizontal: 20, bottom: 24 }}
@@ -619,7 +626,7 @@ export default function CourseDetailScreen() {
               <EmptyState
                 room="building"
                 title="لا توجد إعلانات"
-                message="ستظهر إعلانات هذا المقرّر هنا فور نشرها."
+                message={provider ? "ستظهر إعلانات هذه الدورة هنا فور نشرها." : "ستظهر إعلانات هذا المقرّر هنا فور نشرها."}
               />
             )}
             contentPadding={{ horizontal: 20, bottom: 24 }}
@@ -631,10 +638,10 @@ export default function CourseDetailScreen() {
         <ActionSheet
           open={actionsOpen}
           onClose={() => setActionsOpen(false)}
-          title="إجراءات المقرّر"
+          title={provider ? "إجراءات الدورة" : "إجراءات المقرّر"}
           actions={[
             {
-              label: "مشاركة المقرّر",
+              label: provider ? "مشاركة الدورة" : "مشاركة المقرّر",
               icon: <Share2 size={18} color={p.text} />,
               onPress: () => void shareCourse(),
             },

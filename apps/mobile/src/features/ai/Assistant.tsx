@@ -19,6 +19,7 @@ import ArrowDown from "lucide-react-native/icons/arrow-down";
 import Ellipsis from "lucide-react-native/icons/ellipsis";
 import * as WebBrowser from "expo-web-browser";
 import { router } from "expo-router";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { aiApi } from "@/api/ai";
 import { useSession } from "@/auth/session";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -57,6 +58,8 @@ import {
   ROLE_KICKER,
   ROLE_WELCOME_BODY,
   ROLE_WELCOME_TITLE,
+  PROVIDER_WELCOME_BODY,
+  PROVIDER_WELCOME_TITLE,
   LOCAL_PROVIDER_NOTE,
   stopTurn,
   storedCitations,
@@ -417,10 +420,11 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
 
   const chipEntering = useStaggerEntrance({ base: 80, step: 60 });
   // Fresh chips once the first turn lands (offset 1 → the next pool slice).
+  const trainingProvider = useIsTrainingProvider();
   const empty = messages.length === 0;
   const suggestions = useMemo(
-    () => pickSuggestions(role, empty ? 0 : 1, 4),
-    [role, empty],
+    () => pickSuggestions(role, empty ? 0 : 1, 4, trainingProvider),
+    [role, empty, trainingProvider],
   );
 
   const openCitation = useCallback((target: CitationTarget) => {
@@ -555,10 +559,10 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
             <View style={{ gap: sp[12], paddingBottom: sp[24] }}>
               <View style={{ alignItems: "center", gap: sp[8] }}>
                 <T variant="h4" weight="bold">
-                  {ROLE_WELCOME_TITLE[role]}
+                  {(trainingProvider ? PROVIDER_WELCOME_TITLE : ROLE_WELCOME_TITLE)[role]}
                 </T>
                 <T variant="body" color="muted" align="center" style={{ paddingHorizontal: sp[8] }}>
-                  {ROLE_WELCOME_BODY[role]}
+                  {(trainingProvider ? PROVIDER_WELCOME_BODY : ROLE_WELCOME_BODY)[role]}
                 </T>
               </View>
               <View
@@ -700,7 +704,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
             )}
           </View>
           <T variant="xs" color="faint">
-            قد تكون الردود غير دقيقة — راجع مصادر المقرّر دائمًا.
+            قد تكون الردود غير دقيقة — راجع مصادر {trainingProvider ? "الدورة" : "المقرّر"} دائمًا.
             {provider && provider !== "local" ? ` تُعالَج أسئلتك لدى مزوّد خارجي (${provider}).` : ""}
           </T>
           </View>

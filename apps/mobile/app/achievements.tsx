@@ -9,6 +9,7 @@ import Lock from "lucide-react-native/icons/lock";
 import Medal from "lucide-react-native/icons/medal";
 import Sparkles from "lucide-react-native/icons/sparkles";
 import Star from "lucide-react-native/icons/star";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { trainingApi } from "@/api/training";
 import { certificatesApi } from "@/api/certificates";
 import { AttendanceCertificates } from "@/features/certificates/attendance-certificates";
@@ -56,6 +57,7 @@ const CERT_STATUS_LABEL: Record<string, string> = {
  * list, and the points leaderboard. Web twin: AchievementsPage.
  */
 export default function Achievements() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const scope = useInstitutionScope();
   const [tab, setTab] = useState<Tab>("badges");
@@ -208,7 +210,7 @@ export default function Achievements() {
                 الأعلى نقاطًا
               </T>
               <T variant="sm" color="muted">
-                ترتيب الطلاب حسب نقاط التطوير الذاتي.
+                {provider ? "ترتيب المتدرّبين حسب نقاط التطوير الذاتي." : "ترتيب الطلاب حسب نقاط التطوير الذاتي."}
               </T>
             </View>
             <RowList>

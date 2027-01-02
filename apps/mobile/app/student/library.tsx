@@ -6,6 +6,7 @@ import FileText from "lucide-react-native/icons/file-text";
 import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal";
 import Star from "lucide-react-native/icons/star";
 import Undo2 from "lucide-react-native/icons/undo-2";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { catalogApi } from "@/api/catalog";
 import { researchApi } from "@/api/research";
 import { studentApi } from "@/api/student";
@@ -88,6 +89,7 @@ function useArmOnOpen(open: boolean): boolean {
  * haptics on the segment switch.
  */
 export default function LibraryScreen() {
+  const provider = useIsTrainingProvider();
   const [tab, setTab] = useState("books");
   return (
     <Screen scroll={false} padded={false}>
@@ -106,7 +108,7 @@ export default function LibraryScreen() {
           }}
         />
         <SectionNote>
-          كتب المكتبة الأكاديمية وبحوث طلاب الجامعة المنشورة — متاحة للاستعارة الفورية والاطّلاع المرجعي.
+          {provider ? "كتب المكتبة وبحوث المتدرّبين المنشورة — متاحة للاستعارة الفورية والاطّلاع المرجعي." : "كتب المكتبة الأكاديمية وبحوث طلاب الجامعة المنشورة — متاحة للاستعارة الفورية والاطّلاع المرجعي."}
         </SectionNote>
       </View>
       {tab === "books" ? <BooksTab /> : <ResearchTab />}
@@ -500,6 +502,7 @@ const PaperRow = makeRow<PublishedPaper, { last: boolean; snippet: string | null
 );
 
 function ResearchTab() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
@@ -594,7 +597,7 @@ function ResearchTab() {
             message={
               debouncedQ
                 ? `لم نجد بحثاً يطابق «${debouncedQ}» — جرّب كلمات أخرى.`
-                : "ستظهر هنا بحوث الطلاب المنشورة وملفاتها فور إجازتها."
+                : (provider ? "ستظهر هنا بحوث المتدرّبين المنشورة وملفاتها فور إجازتها." : "ستظهر هنا بحوث الطلاب المنشورة وملفاتها فور إجازتها.")
             }
           />
         }

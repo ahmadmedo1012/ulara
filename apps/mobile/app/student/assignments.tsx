@@ -20,6 +20,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import Send from "lucide-react-native/icons/send";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { studentApi } from "@/api/student";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { useNow } from "@/hooks/useNow";
@@ -118,6 +119,7 @@ const STATUS_META: Record<AssignmentStatus, { label: string; tone: "grey" | "ros
 /* ══ Screen ═════════════════════════════════════════════════════════ */
 
 export default function AssignmentsScreen() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const now = useNow(60_000);
   const feed = useQuery({
@@ -169,13 +171,13 @@ export default function AssignmentsScreen() {
               }
             />
             <T variant="sm" color="muted">
-              لعرض سجل تكاليف كل مقرر وتقييماتها، افتح صفحة المقرّر من مقرّراتي.
+              {provider ? "لعرض سجل تكاليف كل دورة وتقييماتها، افتح صفحة الدورة من دوراتي." : "لعرض سجل تكاليف كل مقرر وتقييماتها، افتح صفحة المقرّر من مقرّراتي."}
             </T>
           </View>
         }
         emptySlot={feed.isPending && feed.isPaused ? <OfflineState /> : undefined}
         emptyTitle="لا تكاليف بانتظارك"
-        emptyMessage="ستظهر هنا الواجبات المستحقة فور إضافتها من أساتذة مقرّراتك."
+        emptyMessage={provider ? "ستظهر هنا الواجبات المستحقة فور إضافتها من مدرّبي دوراتك." : "ستظهر هنا الواجبات المستحقة فور إضافتها من أساتذة مقرّراتك."}
         contentPadding={{ horizontal: 16, top: 12, bottom: 24 }}
         extraData={now}
       />

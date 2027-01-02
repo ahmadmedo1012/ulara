@@ -21,6 +21,7 @@ import BookOpen from "lucide-react-native/icons/book-open";
 import Check from "lucide-react-native/icons/check";
 import Info from "lucide-react-native/icons/info";
 import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { catalogApi } from "@/api/catalog";
 import { learningApi } from "@/api/learning";
 import type { CourseCatalogRow } from "@/api/learning";
@@ -58,12 +59,13 @@ const CatalogCard = makeRow<
   CourseCatalogRow,
   { index: number; onOpen: (c: CourseCatalogRow) => void }
 >(({ item, index, onOpen }) => {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   return (
     <View>
       <PressableScale
         accessibilityRole="button"
-        accessibilityLabel={`بطاقة مقرّر ${item.name} — ${item.code}`}
+        accessibilityLabel={`بطاقة ${provider ? "دورة" : "مقرّر"} ${item.name} — ${item.code}`}
         onPress={() => onOpen(item)}
         style={{
           backgroundColor: p.surface,
@@ -83,8 +85,9 @@ const CatalogCard = makeRow<
               {item.name}
             </T>
             <T variant="xs" color="muted" numberOfLines={1}>
-              {item.department?.name ?? "قسم غير محدَّد"}
-              {item.institution ? ` · ${item.institution.name}` : ""}
+              {provider
+                ? item.institution?.name
+                : `${item.department?.name ?? "قسم غير محدَّد"}${item.institution ? ` · ${item.institution.name}` : ""}`}
             </T>
           </View>
           <Badge label={item.code} tone="grey" mono />
@@ -94,7 +97,7 @@ const CatalogCard = makeRow<
             {item.description}
           </T>
         ) : null}
-        {item.credits != null && item.credits > 0 ? (
+        {!provider && item.credits != null && item.credits > 0 ? (
           <T variant="xs" color="faint">
             {countAr(item.credits, ["ساعة معتمدة واحدة", "ساعتان معتمدتان", "ساعات معتمدة", "ساعة معتمدة"])}
           </T>
@@ -145,6 +148,7 @@ function FilterOptionRow({
 /* ══ the screen ═══════════════════════════════════════════════════════ */
 
 export default function CatalogScreen() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const p = usePalette();
   const slug = useSession((s) => s.user?.currentInstitution?.slug ?? null);
@@ -229,11 +233,11 @@ export default function CatalogScreen() {
   const searching = term.length > 0;
   const filtering = searching || departmentId !== null;
   const offlineFailure = isNetworkFailure(list.query.error);
-  const totalLabel = countAr(list.total, ["مقرّر واحد", "مقرّران", "مقرّرات", "مقرّراً"]);
+  const totalLabel = countAr(list.total, provider ? ["دورة واحدة", "دورتان", "دورات", "دورةً"] : ["مقرّر واحد", "مقرّران", "مقرّرات", "مقرّراً"]);
 
   return (
     <Screen scroll={false} padded={false}>
-      <StackHeader title="دليل المقرّرات" kicker="مرجع للقراءة فقط" />
+      <StackHeader title={provider ? "دليل الدورات" : "دليل المقرّرات"} kicker="مرجع للقراءة فقط" />
 
       <View style={{ paddingHorizontal: sp[20], paddingTop: sp[12], gap: sp[12] }}>
         {/* The honest door — enrollment is admin-mediated */}
@@ -251,7 +255,7 @@ export default function CatalogScreen() {
         >
           <Info size={16} color={p.accentInk} />
           <T variant="sm" style={{ flex: 1, color: p.accentInk }}>
-            التسجيل في المقرّرات تتم إدارته — تواصل مع شؤون الطلاب.
+            {provider ? "التسجيل في الدورات تتم إدارته — تواصل مع الجهة المنظِّمة." : "التسجيل في المقرّرات تتم إدارته — تواصل مع شؤون الطلاب."}
           </T>
         </View>
 
@@ -264,41 +268,43 @@ export default function CatalogScreen() {
                 <SearchBar
                   value={q}
                   onChange={setQ}
-                  placeholder="ابحث باسم المقرّر أو رمزه…"
+                  placeholder={provider ? "ابحث باسم الدورة أو رمزها…" : "ابحث باسم المقرّر أو رمزه…"}
                   onClear={() => {
                     setQ("");
                     setTerm("");
                   }}
                 />
               </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  departmentId
-                    ? `تصفية حسب القسم — ${departmentName ?? "مفعّلة"}`
-                    : "تصفية حسب القسم"
-                }
-                onPress={openFilters}
-                style={({ pressed }) => ({
-                  width: touchFloor,
-                  height: touchFloor,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderWidth: StyleSheet.hairlineWidth,
-                  borderRadius: terminalNativeRadius.control,
-                  borderColor: departmentId ? p.accentInk : p.border,
-                  backgroundColor: pressed ? p.surfaceHover : "transparent",
-                })}
-              >
-                <SlidersHorizontal size={18} color={departmentId ? p.accentInk : p.textMuted} />
-              </Pressable>
+              {provider ? null : (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    departmentId
+                      ? `تصفية حسب القسم — ${departmentName ?? "مفعّلة"}`
+                      : "تصفية حسب القسم"
+                  }
+                  onPress={openFilters}
+                  style={({ pressed }) => ({
+                    width: touchFloor,
+                    height: touchFloor,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderWidth: StyleSheet.hairlineWidth,
+                    borderRadius: terminalNativeRadius.control,
+                    borderColor: departmentId ? p.accentInk : p.border,
+                    backgroundColor: pressed ? p.surfaceHover : "transparent",
+                  })}
+                >
+                  <SlidersHorizontal size={18} color={departmentId ? p.accentInk : p.textMuted} />
+                </Pressable>
+              )}
             </View>
 
             {/* R341 M7 — the section bar carries the server's honest
                 total as its quiet mono meta (the web BarCount seat). */}
             <SectionBar
               index={1}
-              title="مقرّرات المؤسسة"
+              title={provider ? "دورات المؤسسة" : "مقرّرات المؤسسة"}
               action={<BarCount n={list.total} a11y={totalLabel} />}
             />
             <T variant="sm" color="muted" numberOfLines={2}>
@@ -315,7 +321,7 @@ export default function CatalogScreen() {
           <EmptyState
             icon={<BookOpen size={22} color={p.textMuted} />}
             title="لم تُحدَّد مؤسستك بعد"
-            message="اختر مؤسستك من مبدّل المؤسسة لعرض دليل مقرّراتها."
+            message={provider ? "اختر مؤسستك من مبدّل المؤسسة لعرض دليل دوراتها." : "اختر مؤسستك من مبدّل المؤسسة لعرض دليل مقرّراتها."}
           />
         ) : (
           <DataList
@@ -338,16 +344,16 @@ export default function CatalogScreen() {
             emptySlot={
               filtering ? (
                 <EmptyState
-                  title="لا توجد مقرّرات تطابق البحث"
-                  message="لم نجد مقرّراً يطابق شروطك — جرّب كلمات أخرى أو أعد ضبط التصفية."
+                  title={provider ? "لا توجد دورات تطابق البحث" : "لا توجد مقرّرات تطابق البحث"}
+                  message={provider ? "لم نجد دورةً تطابق شروطك — جرّب كلمات أخرى أو أعد ضبط التصفية." : "لم نجد مقرّراً يطابق شروطك — جرّب كلمات أخرى أو أعد ضبط التصفية."}
                   actionLabel="إزالة التصفية"
                   onAction={resetFilters}
                 />
               ) : (
                 <EmptyState
                   room="library"
-                  title="لا توجد مقرّرات"
-                  message="لم تُضف مقرّرات إلى دليل مؤسستك حتى الآن — ستظهر هنا فور إضافتها من المسجل العام."
+                  title={provider ? "لا توجد دورات" : "لا توجد مقرّرات"}
+                  message={provider ? "لم تُضف دورات إلى دليل مؤسستك حتى الآن — ستظهر هنا فور إضافتها من إدارة المركز." : "لم تُضف مقرّرات إلى دليل مؤسستك حتى الآن — ستظهر هنا فور إضافتها من المسجل العام."}
                 />
               )
             }
@@ -413,7 +419,7 @@ export default function CatalogScreen() {
       ) : null}
 
       {cardSheetMounted ? (
-        <AppSheet open={card !== null} onClose={() => setCard(null)} title="بطاقة المقرّر" snap="md" dynamic>
+        <AppSheet open={card !== null} onClose={() => setCard(null)} title={provider ? "بطاقة الدورة" : "بطاقة المقرّر"} snap="md" dynamic>
           {card ? (
             <View style={{ gap: sp[10] }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
@@ -423,22 +429,25 @@ export default function CatalogScreen() {
                     {card.name}
                   </T>
                   <T variant="xs" color="muted">
-                    {card.department?.name ?? "قسم غير محدَّد"}
-                    {card.institution ? ` · ${card.institution.name}` : ""}
+                    {provider
+                      ? card.institution?.name
+                      : `${card.department?.name ?? "قسم غير محدَّد"}${card.institution ? ` · ${card.institution.name}` : ""}`}
                   </T>
                 </View>
                 <Badge label={card.code} tone="grey" mono />
               </View>
-              <T variant="sm" color="secondary">
-                {card.credits != null && card.credits > 0
-                  ? countAr(card.credits, [
-                      "ساعة معتمدة واحدة",
-                      "ساعتان معتمدتان",
-                      "ساعات معتمدة",
-                      "ساعة معتمدة",
-                    ])
-                  : "بلا ساعات معتمدة مسجَّلة"}
-              </T>
+              {provider ? null : (
+                <T variant="sm" color="secondary">
+                  {card.credits != null && card.credits > 0
+                    ? countAr(card.credits, [
+                        "ساعة معتمدة واحدة",
+                        "ساعتان معتمدتان",
+                        "ساعات معتمدة",
+                        "ساعة معتمدة",
+                      ])
+                    : "بلا ساعات معتمدة مسجَّلة"}
+                </T>
+              )}
               {card.nameEn ? (
                 <T variant="xs" color="faint">
                   {`الاسم بالإنجليزية: ${card.nameEn}`}
@@ -450,7 +459,7 @@ export default function CatalogScreen() {
                 </T>
               ) : null}
               <T variant="xs" color="muted">
-                للاستفسار عن التسجيل تواصل مع شؤون الطلاب.
+                {provider ? "للاستفسار عن التسجيل تواصل مع الجهة المنظِّمة." : "للاستفسار عن التسجيل تواصل مع شؤون الطلاب."}
               </T>
             </View>
           ) : null}

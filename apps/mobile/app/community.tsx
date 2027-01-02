@@ -13,6 +13,7 @@ import Send from "lucide-react-native/icons/send";
 import UserMinus from "lucide-react-native/icons/user-minus";
 import UserPlus from "lucide-react-native/icons/user-plus";
 import Users from "lucide-react-native/icons/users";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { socialApi } from "@/api/social";
 import type { StudyRoom } from "@/api/social";
 import type { Announcement, CampusEvent, Post } from "@/api/types";
@@ -61,15 +62,16 @@ const SCOPE_TONE: Record<string, "copper" | "mint" | "lavender" | "sky"> = {
  * Screen scroll (bounded, admin/authored rows — TODO only if they grow).
  */
 export default function Community() {
+  const provider = useIsTrainingProvider();
   const { tab: requestedTab } = useLocalSearchParams<{ tab?: string | string[] }>();
   const tab: Tab = requestedTab === "announcements" || requestedTab === "events" || requestedTab === "rooms"
     ? requestedTab : "posts";
 
   const header = (
     <>
-      <StackHeader title="المجتمع الجامعي" kicker="الحياة الأكاديمية" />
+      <StackHeader title={provider ? "مجتمع المركز" : "المجتمع الجامعي"} kicker={provider ? "الحياة التدريبية" : "الحياة الأكاديمية"} />
       <T variant="body" color="secondary">
-        إعلانات الجامعة · مسابقات وفعاليات · أنشطة طلابية. المساحة الرسمية للحياة الأكاديمية اليومية.
+        {provider ? "إعلانات المركز · مسابقات وفعاليات · أنشطة المتدرّبين. المساحة الرسمية للحياة التدريبية اليومية." : "إعلانات الجامعة · مسابقات وفعاليات · أنشطة طلابية. المساحة الرسمية للحياة الأكاديمية اليومية."}
       </T>
       <Segmented
         options={[
@@ -332,6 +334,7 @@ const PostCard = makeRow<
 /* ═══════════ Tab: announcements ═══════════ */
 
 function AnnouncementsPanel() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
 
   const q = useQuery({
@@ -351,7 +354,7 @@ function AnnouncementsPanel() {
       {rows.length === 0 ? (
         <EmptyState
           title="لا توجد إعلانات بعد"
-          message="ستظهر هنا إعلانات الجامعة والكليات والأقسام."
+          message={provider ? "ستظهر هنا إعلانات المركز." : "ستظهر هنا إعلانات الجامعة والكليات والأقسام."}
         />
       ) : (
         <RowList>
@@ -384,7 +387,7 @@ function AnnouncementsPanel() {
         </RowList>
       )}
       <T variant="xs" color="faint" style={{ textAlign: "center" }}>
-        إنشاء الإعلانات متاح للإدارة وهيئة التدريس من لوحاتها — يظهر هنا آخر تحديثات الجامعة.
+        {provider ? "إنشاء الإعلانات متاح للإدارة والمدرّبين من لوحاتهم — يظهر هنا آخر تحديثات المركز." : "إنشاء الإعلانات متاح للإدارة وهيئة التدريس من لوحاتها — يظهر هنا آخر تحديثات الجامعة."}
       </T>
     </View>
   );
@@ -393,6 +396,7 @@ function AnnouncementsPanel() {
 /* ═══════════ Tab: events ═══════════ */
 
 function EventsPanel() {
+  const provider = useIsTrainingProvider();
   const scope = useInstitutionScope();
   const qc = useQueryClient();
   const user = useSession((s) => s.user);
@@ -422,7 +426,7 @@ function EventsPanel() {
       {rows.length === 0 ? (
         <EmptyState
           title="لا توجد فعاليات قادمة بعد"
-          message="ستظهر هنا الفعاليات الطلابية والجامعية عند جدولتها."
+          message={provider ? "ستظهر هنا فعاليات المتدرّبين والمركز عند جدولتها." : "ستظهر هنا الفعاليات الطلابية والجامعية عند جدولتها."}
         />
       ) : (
         rows.map((e: CampusEvent) => (

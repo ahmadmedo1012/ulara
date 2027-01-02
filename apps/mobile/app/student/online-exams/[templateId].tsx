@@ -12,6 +12,7 @@ import Clock from "lucide-react-native/icons/clock";
 import Flag from "lucide-react-native/icons/flag";
 import Hourglass from "lucide-react-native/icons/hourglass";
 import LayoutGrid from "lucide-react-native/icons/layout-grid";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { isSessionUnverified, subscribeSessionUnverified } from "@/api/client";
 import { examsApi, type ReviewPayload, type StartExamPayload, type SubmitExamResult } from "@/api/exams";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -1527,6 +1528,7 @@ function ResultBody({
   deepLinked?: boolean;
   onBackToList: () => void;
 }) {
+  const provider = useIsTrainingProvider();
   const tones = useStatusTones();
   const awaitingManual = result.passed === null && result.status !== "GRADED";
   const [reviewOpen, setReviewOpen] = useState(Boolean(deepLinked) && !awaitingManual);
@@ -1551,7 +1553,7 @@ function ResultBody({
         }
         message={
           awaitingManual
-            ? "درجتك الأولية من الأسئلة الآلية — الدرجات المقالية بانتظار تقييم الأستاذ."
+            ? (provider ? "درجتك الأولية من الأسئلة الآلية — الدرجات المقالية بانتظار تقييم المدرّب." : "درجتك الأولية من الأسئلة الآلية — الدرجات المقالية بانتظار تقييم الأستاذ.")
             : "تم احتساب النتيجة."
         }
       />
@@ -1574,7 +1576,7 @@ function ResultBody({
           </View>
           <T variant="sm" color="muted" align="center">
             {result.needsManual > 0
-              ? `${countAr(result.needsManual, ["سؤال", "سؤالان", "أسئلة", "سؤالاً"])} بحاجة لتقييم يدوي من الأستاذ — ستظهر الدرجة النهائية بعد المراجعة.`
+              ? `${countAr(result.needsManual, ["سؤال", "سؤالان", "أسئلة", "سؤالاً"])} بحاجة لتقييم يدوي من ${provider ? "المدرّب" : "الأستاذ"} — ستظهر الدرجة النهائية بعد المراجعة.`
               : "تم احتساب النتيجة فوراً."}
           </T>
         </Card>
@@ -1621,12 +1623,13 @@ function ResultBody({
 }
 
 function ReviewQuestion({ q, index }: { q: ReviewPayload["questions"][number]; index: number }) {
+  const provider = useIsTrainingProvider();
   const myChoice =
     q.myChoiceIndex !== null && q.myChoiceIndex !== undefined && q.choices ? q.choices[q.myChoiceIndex] ?? null : null;
   const keyChoice =
     typeof q.correctAnswer === "number" && q.choices ? q.choices[q.correctAnswer] ?? null : null;
   const answered = myChoice !== null || (q.myAnswerText ?? "").trim() !== "";
-  const verdictLabel = q.isCorrect === true ? "صحيحة" : q.isCorrect === false ? "خاطئة" : "بتقييم الأستاذ";
+  const verdictLabel = q.isCorrect === true ? "صحيحة" : q.isCorrect === false ? "خاطئة" : (provider ? "بتقييم المدرّب" : "بتقييم الأستاذ");
   return (
     <Card style={{ gap: sp[6] }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
@@ -1653,7 +1656,7 @@ function ReviewQuestion({ q, index }: { q: ReviewPayload["questions"][number]; i
       ) : null}
       {q.feedback ? (
         <T variant="sm" color="accentInk">
-          {`ملاحظة الأستاذ: ${q.feedback}`}
+          {`ملاحظة ${provider ? "المدرّب" : "الأستاذ"}: ${q.feedback}`}
         </T>
       ) : null}
     </Card>

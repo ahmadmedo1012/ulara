@@ -31,6 +31,26 @@ export const ROLE_WELCOME_BODY: Record<AssistantRole, string> = {
     "اطلب شرحًا لمفهوم، أو أسئلة تدريب لمقرّرك، أو صياغة ملاحظات — يجيب ضمن نطاق مؤسّستك.",
 };
 
+/** A training centre runs courses with trainers and trainees. */
+export const PROVIDER_WELCOME_TITLE: Record<AssistantRole, string> = {
+  student: "اسأل عن دورتك",
+  teacher: "مساعدك في التدريب",
+};
+
+export const PROVIDER_WELCOME_BODY: Record<AssistantRole, string> = {
+  student: ROLE_WELCOME_BODY.student,
+  teacher: "اطلب شرحًا لمفهوم، أو أسئلة تدريب لدورتك، أو صياغة ملاحظات — يجيب ضمن نطاق مؤسّستك.",
+};
+
+const PROVIDER_CHIPS: Record<string, Partial<Suggestion>> = {
+  "s-explain": { prompt: "اشرح لي مفهومًا أساسيًا من دوراتي بأسلوب مبسّط." },
+  "s-summary": { prompt: "لخّص لي أهم نقاط آخر محاضرة في دوراتي." },
+  "t-quiz": { label: "أسئلة لدورتي", prompt: "اقترح لي أسئلة اختبار قصير لدورتي الحالية." },
+  "t-explain": { prompt: "أعطني شرحًا مبسّطًا لمفهوم صعب أوصلته للمتدرّبين اليوم." },
+  "t-feedback": { prompt: "كيف أكتب تغذية راجعة بنّاءة لمتدرّب متعثر؟" },
+  "t-review": { prompt: "راجع معي ترتيب موضوعات الدورة." },
+};
+
 /* ── suggestions ──────────────────────────────────────────────────────── */
 
 export interface Suggestion {
@@ -65,8 +85,8 @@ const SUGGESTION_POOL: Record<AssistantRole, Suggestion[]> = {
  * conversation offers fresh chips (deterministic — no Math.random, so the
  * unit net and React Compiler both stay happy).
  */
-export function pickSuggestions(role: AssistantRole, offset = 0, count = 4): Suggestion[] {
-  const pool = SUGGESTION_POOL[role];
+export function pickSuggestions(role: AssistantRole, offset = 0, count = 4, provider = false): Suggestion[] {
+  const pool = provider ? SUGGESTION_POOL[role].map((s) => ({ ...s, ...PROVIDER_CHIPS[s.id] })) : SUGGESTION_POOL[role];
   const out: Suggestion[] = [];
   const start = ((offset % pool.length) + pool.length) % pool.length;
   for (let i = 0; i < Math.min(count, pool.length); i++) {

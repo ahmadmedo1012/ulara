@@ -6,6 +6,7 @@ import BookOpen from "lucide-react-native/icons/book-open";
 import FileText from "lucide-react-native/icons/file-text";
 import GraduationCap from "lucide-react-native/icons/graduation-cap";
 import PlayCircle from "lucide-react-native/icons/circle-play";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { get } from "@/api/client";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
@@ -20,6 +21,7 @@ import { pressFeedback } from "@/motion";
 
 /** /search — global search across courses, lectures, papers, training tracks. */
 export default function Search() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const [q, setQ] = useState("");
   const [submitted, setSubmitted] = useState("");
@@ -36,7 +38,7 @@ export default function Search() {
     return [
       {
         key: "courses",
-        title: "المقرّرات",
+        title: provider ? "الدورات" : "المقرّرات",
         icon: <BookOpen size={18} color={p.text} />,
         rows: (r.courses ?? []).map((c) => ({ label: `${c.name} (${c.code})`, href: c.href })),
       },
@@ -74,7 +76,7 @@ export default function Search() {
         value={q}
         onChange={setQ}
         autoFocus
-        placeholder="ابحث في المقرّرات والمحاضرات والبحوث…"
+        placeholder={provider ? "ابحث في الدورات والمحاضرات والبحوث…" : "ابحث في المقرّرات والمحاضرات والبحوث…"}
         onClear={() => {
           setQ("");
           setSubmitted("");
@@ -95,7 +97,7 @@ export default function Search() {
       ) : null}
 
       {submitted.length === 0 ? (
-        <EmptyState title="ابحث في المنصّة" message="ابدأ بكتابة كلمتين — نتائج فورية من مقرّرك ومحاضراتك وبحوث مكتبتك." />
+        <EmptyState title="ابحث في المنصّة" message={provider ? "ابدأ بكتابة كلمتين — نتائج فورية من دورتك ومحاضراتك وبحوث مكتبتك." : "ابدأ بكتابة كلمتين — نتائج فورية من مقرّرك ومحاضراتك وبحوث مكتبتك."} />
       ) : results.isLoading ? (
         <SkeletonList rows={4} />
       ) : results.isError ? (

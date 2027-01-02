@@ -20,6 +20,7 @@ import Image from "lucide-react-native/icons/image";
 import Presentation from "lucide-react-native/icons/presentation";
 import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal";
 import Video from "lucide-react-native/icons/video";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { studentApi, type MaterialRow } from "@/api/student";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette } from "@/design/theme";
@@ -123,6 +124,7 @@ const MaterialRowItem = makeRow<
 });
 
 export default function MaterialsScreen() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const scope = useInstitutionScope();
   const feed = useQuery({
@@ -160,7 +162,7 @@ export default function MaterialsScreen() {
   return (
     <Screen scroll={false} padded={false}>
       <AppStatusBar />
-      <StackHeader title="موادي التعليمية" kicker="ملفّات مقرّراتك في مكان واحد" />
+      <StackHeader title="موادي التعليمية" kicker={provider ? "ملفّات دوراتك في مكان واحد" : "ملفّات مقرّراتك في مكان واحد"} />
       <View style={{ flex: 1 }}>
         <DataList
           data={filtered}
@@ -227,7 +229,7 @@ export default function MaterialsScreen() {
             <EmptyState
               room="library"
               title={filterActive && rows.length > 0 ? "لا ملفّات تطابق التصفية" : "لا توجد ملفات"}
-              message={filterActive && rows.length > 0 ? "أعد ضبط التصفية من الأعلى." : "ستظهر هنا فور رفع موادّ في أيٍّ من مقرّراتك المسجَّلة."}
+              message={filterActive && rows.length > 0 ? "أعد ضبط التصفية من الأعلى." : (provider ? "ستظهر هنا فور رفع موادّ في أيٍّ من دوراتك المسجَّلة." : "ستظهر هنا فور رفع موادّ في أيٍّ من مقرّراتك المسجَّلة.")}
             />
           )}
           contentPadding={{ horizontal: 20, bottom: 24 }}
@@ -251,10 +253,10 @@ export default function MaterialsScreen() {
         >
           <View style={{ gap: sp[4] }}>
             <T variant="sm" weight="bold">
-              المقرّر
+              {provider ? "الدورة" : "المقرّر"}
             </T>
             <FilterChip
-              label="كل المقرّرات"
+              label={provider ? "كل الدورات" : "كل المقرّرات"}
               selected={draftCourse === null}
               onPress={() => {
                 haptics.selection();

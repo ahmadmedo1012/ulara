@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Linking, View } from "react-native";
 import GraduationCap from "lucide-react-native/icons/graduation-cap";
 import * as WebBrowser from "expo-web-browser";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { catalogApi } from "@/api/catalog";
 import type { MoocCourse } from "@/api/types";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -20,6 +21,7 @@ import { SectionNote, countAr } from "@/features/student/more";
 
 /** One external-course row — module scope for cheap FlashList re-renders. */
 function MoocRow({ course, onOpen }: { course: MoocCourse; onOpen: (url: string | null | undefined) => void }) {
+  const provider = useIsTrainingProvider();
   return (
     <LedgerRow accessibilityLabel={`دورة: ${course.title}`}>
       <T variant="bodyLg" weight="bold">
@@ -53,6 +55,7 @@ function MoocRow({ course, onOpen }: { course: MoocCourse; onOpen: (url: string 
  * DataList (FlashList v2) — rows recycle as the registrar links more.
  */
 export default function MoocScreen() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const scope = useInstitutionScope();
   const feed = useQuery({
@@ -86,7 +89,7 @@ export default function MoocScreen() {
           <EmptyState
             icon={<GraduationCap size={24} color={p.textFaint} />}
             title="لا توجد دورات خارجية مرتبطة"
-            message="يربط المسجل العام دورات Coursera وedX المعتمدة بمقرّراتك؛ راجع المرشد الأكاديمي."
+            message={provider ? "تربط إدارة المركز دورات Coursera وedX المعتمدة بدوراتك؛ راجع الجهة المنظِّمة." : "يربط المسجل العام دورات Coursera وedX المعتمدة بمقرّراتك؛ راجع المرشد الأكاديمي."}
           />
         }
         ListHeaderComponent={
@@ -97,7 +100,7 @@ export default function MoocScreen() {
             {rows.length > 0 ? (
               <Card style={{ gap: sp[4] }}>
                 <T variant="sm" weight="bold">
-                  {countAr(rows.length, ["دورة خارجية واحدة", "دورتان خارجيتان", "دورات خارجية", "دورة خارجية"])} مرتبطة بالمقرّرات.
+                  {countAr(rows.length, ["دورة خارجية واحدة", "دورتان خارجيتان", "دورات خارجية", "دورة خارجية"])} مرتبطة {provider ? "بدوراتك" : "بالمقرّرات"}.
                 </T>
               </Card>
             ) : null}

@@ -9,6 +9,7 @@ import Vibrate from "lucide-react-native/icons/vibrate";
 import Volume2 from "lucide-react-native/icons/volume-2";
 import { router } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { apiWithCookieCapture, ApiError, get, put } from "@/api/client";
 import { useSession, ROLE_LABELS, POSITION_LABELS, RANK_LABELS } from "@/auth/session";
 import { setThemePreference, usePalette, useThemePreference, type ThemePreference } from "@/design/theme";
@@ -77,6 +78,7 @@ const PUSH_CATEGORY_ROWS: { field: PreferenceField; testID: string; label: strin
 ];
 
 export default function Settings() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const user = useSession((s) => s.user);
   const logout = useSession((s) => s.logout);
@@ -366,7 +368,7 @@ export default function Settings() {
             <FactRow label="المؤسّسة الحالية" value={user?.currentInstitution?.name ?? "—"} />
             <FactRow
               label="نطاق العمل"
-              value={user?.scopeFaculty ? `كلية ${user.scopeFaculty.name}` : user?.scopeFacultyId ? "كلية محددة" : "على مستوى الجامعة"}
+              value={user?.scopeFaculty ? `كلية ${user.scopeFaculty.name}` : user?.scopeFacultyId ? "كلية محددة" : (provider ? "على مستوى المركز" : "على مستوى الجامعة")}
             />
             {user?.teacherProfile?.position ? (
               <FactRow

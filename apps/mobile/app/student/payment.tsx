@@ -1,4 +1,5 @@
 import { View } from "react-native";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { PushFrame } from "@/features/student/components";
 import Wallet from "lucide-react-native/icons/wallet";
 import { usePalette } from "@/design/theme";
@@ -14,9 +15,10 @@ import { EmptyState } from "@/components/ui/states";
  * only the honest «قيد التطوير» disclosure.
  */
 export default function PaymentScreen() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   return (
-    <PushFrame title="الشؤون المالية" kicker="حالة رسومك الجامعية">
+    <PushFrame title="الشؤون المالية" kicker={provider ? "حالة رسوم تدريبك" : "حالة رسومك الجامعية"}>
 
       <EmptyState
         icon={<Wallet size={26} color={p.textFaint} />}
@@ -26,13 +28,13 @@ export default function PaymentScreen() {
 
       <Card style={{ gap: sp[8] }}>
         <T variant="body" color="secondary">
-          رصيدك الفعليّ وسجلّ سدادك مصدرهما مكتب الشؤون الماليّة — راجعه في كليّتك عند الحاجة.
+          {provider ? "رصيدك الفعليّ وسجلّ سدادك مصدرهما مكتب الشؤون الماليّة — راجعه في المركز عند الحاجة." : "رصيدك الفعليّ وسجلّ سدادك مصدرهما مكتب الشؤون الماليّة — راجعه في كليّتك عند الحاجة."}
         </T>
       </Card>
 
       <View style={{ gap: sp[4] }}>
         <T variant="xs" color="faint">
-          الإعلانات الرسميّة الخاصّة بالرسوم ومواعيدها تُنشر على لوحة المجتمع الجامعيّ.
+          {provider ? "الإعلانات الرسميّة الخاصّة بالرسوم ومواعيدها تُنشر على لوحة مجتمع المركز." : "الإعلانات الرسميّة الخاصّة بالرسوم ومواعيدها تُنشر على لوحة المجتمع الجامعيّ."}
         </T>
       </View>
     </PushFrame>

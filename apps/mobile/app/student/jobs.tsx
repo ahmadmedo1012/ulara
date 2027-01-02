@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Briefcase from "lucide-react-native/icons/briefcase";
 import MapPin from "lucide-react-native/icons/map-pin";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { catalogApi } from "@/api/catalog";
 import type { JobPost } from "@/api/types";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -82,6 +83,7 @@ function JobRow({
  * application chip (appliedJobIds) plus the immediate post-success update.
  */
 export default function JobsScreen() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const scope = useInstitutionScope();
   const qc = useQueryClient();
@@ -149,7 +151,7 @@ export default function JobsScreen() {
         }
         ListHeaderComponent={
           <View style={{ paddingHorizontal: sp[16], paddingTop: sp[12], paddingBottom: sp[8] }}>
-            <SectionNote>وظائف وفرص تدريب تجريبية مفتوحة لطلاب وخرّيجي الجامعة (بيانات عرض).</SectionNote>
+            <SectionNote>{provider ? "وظائف وفرص تدريب تجريبية مفتوحة لمتدرّبي المركز وخرّيجيه (بيانات عرض)." : "وظائف وفرص تدريب تجريبية مفتوحة لطلاب وخرّيجي الجامعة (بيانات عرض)."}</SectionNote>
           </View>
         }
         contentPadding={{ horizontal: 16, bottom: 24 }}

@@ -5,6 +5,7 @@ import BookOpen from "lucide-react-native/icons/book-open";
 import Clock from "lucide-react-native/icons/clock";
 import GraduationCap from "lucide-react-native/icons/graduation-cap";
 import Sparkles from "lucide-react-native/icons/sparkles";
+import { useIsTrainingProvider } from "@/features/institutional/queries";
 import { trainingApi } from "@/api/training";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
@@ -52,6 +53,7 @@ export const TRAINING_LEVEL_LABEL: Record<string, string> = {
  * TrainingCatalogPage (r265 quiet rows).
  */
 export default function TrainingIndex() {
+  const provider = useIsTrainingProvider();
   const p = usePalette();
   const scope = useInstitutionScope();
 
@@ -82,7 +84,7 @@ export default function TrainingIndex() {
       ) : tracks.length === 0 ? (
         <EmptyState
           title="لا توجد مسارات منشورة بعد"
-          message="ستظهر المسارات الجديدة هنا فور نشرها من فريق الجامعة."
+          message={provider ? "ستظهر المسارات الجديدة هنا فور نشرها من فريق المركز." : "ستظهر المسارات الجديدة هنا فور نشرها من فريق الجامعة."}
           icon={<BookOpen size={20} color={p.textMuted} />}
         />
       ) : (
