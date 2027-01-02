@@ -4,6 +4,7 @@
  * two things the product cannot do itself yet: the platform OWNER account and
  * the institution-type catalog row.
  */
+import { tripoliDayDow } from '../../src/lib/dates.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AddressInfo } from 'node:net';
 import { Role } from '@prisma/client';
@@ -226,7 +227,7 @@ describe('independent training provider', () => {
     });
     // Past sessions stay out; both sides see the one ahead.
     expect(await call('coach feed', 200, 'GET', '/me/sessions', coach)).toEqual([
-      expect.objectContaining({ id: soon.id, as: 'TRAINER', courseName: 'السلامة المهنية', room: 'معمل' }),
+      expect.objectContaining({ id: soon.id, status: 'SCHEDULED', as: 'TRAINER', courseName: 'السلامة المهنية', room: 'معمل' }),
     ]);
     expect(await call('trainee feed', 200, 'GET', '/me/sessions?days=1', trainee)).toEqual([
       expect.objectContaining({ id: soon.id, as: 'LEARNER' }),
@@ -234,7 +235,16 @@ describe('independent training provider', () => {
     // The provider's admin neither teaches nor holds the seat: their own feed is empty.
     expect(await call('admin feed', 200, 'GET', '/me/sessions', await signIn('admin feed sign-in', 'admin@masar.ly'))).toEqual([]);
     await prisma.courseSession.update({ where: { id: soon.id }, data: { cancelledAt: new Date() } });
-    expect(await call('cancelled drops out', 200, 'GET', '/me/sessions', coach)).toEqual([]);
+    expect(await call('cancelled stays, marked', 200, 'GET', '/me/sessions', coach)).toEqual([
+      expect.objectContaining({ id: soon.id, status: 'CANCELLED' }),
+    ]);
+    // The weekly slot on that day does not come back: the cancelled day has no class.
+    const slot = await prisma.scheduleSlot.create({
+      data: { offeringId: seat.offeringId, dayOfWeek: tripoliDayDow(soon.startsAt), startTime: '08:00', endTime: '09:00' },
+    });
+    const off = await call('home on a cancelled day', 200, 'GET', '/me/dashboard', trainee);
+    expect(off.agenda.classes).toEqual([]);
+    await prisma.scheduleSlot.delete({ where: { id: slot.id } });
     await prisma.courseSession.update({ where: { id: soon.id }, data: { cancelledAt: null } });
     const home = await call('home today', 200, 'GET', '/me/dashboard', trainee);
     // Within two minutes of Tripoli midnight the session falls on tomorrow.

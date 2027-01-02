@@ -1145,6 +1145,8 @@ const meSessionsQuerySchema = z.object({ days: z.coerce.number().int().min(1).ma
  * GET /api/v1/me/sessions?days=30 — the dated sessions ahead of the caller,
  * from today (Tripoli): runs they hold a seat in, runs they teach, and single
  * sessions they were booked to take. Weekly timetable slots are not here.
+ * Cancelled sessions stay in, marked, so a client does not put the weekly slot
+ * they replaced back on that day.
  */
 router.get('/me/sessions', validate(meSessionsQuerySchema, 'query'), async (req, res, next) => {
   try {
@@ -1157,10 +1159,8 @@ router.get('/me/sessions', validate(meSessionsQuerySchema, 'query'), async (req,
     const rows = await prisma.courseSession.findMany({
       where: {
         institutionId,
-        cancelledAt: null,
         endsAt: { gte: new Date(now.getTime() - DAY_MS) },
         startsAt: { lte: new Date(now.getTime() + days * DAY_MS) },
-        offering: { OR: [{ runStatus: null }, { runStatus: { not: 'CANCELLED' } }] },
         OR: [
           { trainerId: userId },
           { offering: { teacherId: userId } },
@@ -1170,17 +1170,18 @@ router.get('/me/sessions', validate(meSessionsQuerySchema, 'query'), async (req,
       orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
       take: 200,
       select: {
-        id: true, offeringId: true, startsAt: true, endsAt: true, room: true, link: true, topic: true, trainerId: true,
+        id: true, offeringId: true, startsAt: true, endsAt: true, room: true, link: true, topic: true, trainerId: true, cancelledAt: true,
         trainer: { select: { firstName: true, lastName: true } },
         facility: { select: { nameAr: true } },
-        offering: { select: { term: true, teacherId: true, course: { select: { code: true, name: true } } } },
+        offering: { select: { term: true, teacherId: true, runStatus: true, course: { select: { code: true, name: true } } } },
       },
     });
     res.json({
       data: rows
         .filter((s) => tripoliDayKey(s.endsAt) >= today)
-        .map(({ offering, trainer, trainerId, facility, ...s }) => ({
+        .map(({ offering, trainer, trainerId, facility, cancelledAt, ...s }) => ({
           ...s,
+          status: cancelledAt || offering.runStatus === 'CANCELLED' ? 'CANCELLED' : 'SCHEDULED',
           term: offering.term,
           courseCode: offering.course.code,
           courseName: offering.course.name,
@@ -1244,8 +1245,8 @@ router.get('/me/dashboard', async (req, res, next) => {
               schedule: { select: { id: true, dayOfWeek: true, startTime: true, endTime: true, room: true } },
               // Today's and tomorrow's dated sessions, for the agenda below.
               sessions: {
-                where: { cancelledAt: null, startsAt: { gte: new Date(now.getTime() - DAY_MS), lte: new Date(now.getTime() + 2 * DAY_MS) } },
-                select: { id: true, startsAt: true, endsAt: true, room: true, facility: { select: { nameAr: true } } },
+                where: { startsAt: { gte: new Date(now.getTime() - DAY_MS), lte: new Date(now.getTime() + 2 * DAY_MS) } },
+                select: { id: true, startsAt: true, endsAt: true, room: true, cancelledAt: true, facility: { select: { nameAr: true } } },
               },
             },
           },
@@ -1471,7 +1472,8 @@ router.get('/me/dashboard', async (req, res, next) => {
         }
       }
     }
-    // A run meets on dated sessions. On a day that has one, it replaces that run's weekly slot.
+    // A run meets on dated sessions. A day that has one replaces that run's weekly slot,
+    // also when that session was cancelled: then the day has no class.
     const dayLabel = new Map<string, 'today' | 'tomorrow'>([
       [tripoliDayKey(now), 'today'],
       [tripoliDayKey(new Date(now.getTime() + DAY_MS)), 'tomorrow'],
@@ -1482,12 +1484,15 @@ router.get('/me/dashboard', async (req, res, next) => {
         ? [{
             id: session.id, offeringId: e.offering.id, courseName: e.offering.course.name, courseCode: e.offering.course.code,
             startTime: tripoliClock.format(session.startsAt), endTime: tripoliClock.format(session.endsAt),
-            room: session.room ?? session.facility?.nameAr ?? null, when,
+            room: session.room ?? session.facility?.nameAr ?? null, when, cancelled: !!session.cancelledAt,
           }]
         : [];
     }));
     const replaced = new Set(sessionClasses.map((c) => `${c.offeringId}|${c.when}`));
-    const classes = [...todayClasses.filter((c) => !replaced.has(`${c.offeringId}|${c.when}`)), ...sessionClasses];
+    const classes = [
+      ...todayClasses.filter((c) => !replaced.has(`${c.offeringId}|${c.when}`)),
+      ...sessionClasses.filter((c) => !c.cancelled).map(({ cancelled: _, ...c }) => c),
+    ];
 
     classes.sort((a, b) =>
       a.when === b.when ? a.startTime.localeCompare(b.startTime) : a.when === 'today' ? -1 : 1,
