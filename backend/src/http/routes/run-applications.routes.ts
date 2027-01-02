@@ -19,7 +19,6 @@ import { institutionContextRequiredError, resolveCallerInstitutionScope } from '
 import { fanOutPush } from '../../modules/notifications/push.js';
 import { applicationDecidedPayload, seatWithdrawnPayload } from '../../modules/notifications/core.js';
 import { hasRecordedWork } from '../../lib/seats.js';
-import { getGovernanceScope } from '../../lib/governance.js';
 import { editableOffering } from './course-sessions.routes.js';
 
 const router = Router();
@@ -224,10 +223,11 @@ router.post('/:id/cancel', writeLimiter, async (req, res, next) => {
 async function runAdminIds(db: Prisma.TransactionClient, institutionId: string, facultyId: string | null): Promise<string[]> {
   const admins = await db.user.findMany({
     where: { role: Role.ADMIN, isActive: true, memberships: { some: { institutionId, isActive: true, role: Role.ADMIN } } },
-    select: { id: true },
+    // The scope is read here, on the caller's connection: a pool query inside its
+    // transaction times out when no second connection is free.
+    select: { id: true, scopeFacultyId: true },
   });
-  const scopes = await Promise.all(admins.map((a) => getGovernanceScope(a.id)));
-  return admins.filter((_, i) => !scopes[i] || scopes[i] === facultyId).map((a) => a.id);
+  return admins.filter((a) => !a.scopeFacultyId || a.scopeFacultyId === facultyId).map((a) => a.id);
 }
 
 // An approved learner gives the seat back. The waiting list is not promoted:
