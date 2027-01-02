@@ -111,3 +111,32 @@ it("does not queue an application pressed while offline", async () => {
   await act(async () => onlineManager.setOnline(true));
   expect(apply).not.toHaveBeenCalled();
 });
+
+it("gives up a seat only after the confirm step, and only where the server allows it", async () => {
+  jest.mocked(applicationsApi.mine).mockResolvedValue([
+    request("A", { status: "APPROVED", position: null, canWithdraw: true }),
+    request("B", { status: "APPROVED", position: null, canWithdraw: false }),
+  ]);
+  const withdraw = jest.spyOn(applicationsApi, "withdraw").mockResolvedValue({});
+  const screen = await mount();
+  await waitFor(() => expect(screen.getByLabelText("التخلّي عن مقعدي في دورة A")).toBeTruthy());
+  expect(screen.queryByLabelText("التخلّي عن مقعدي في دورة B")).toBeNull();
+  await fireEvent.press(screen.getByLabelText("التخلّي عن مقعدي في دورة A"));
+  expect(withdraw).not.toHaveBeenCalled();
+  const reads = jest.mocked(applicationsApi.mine).mock.calls.length;
+  await fireEvent.press(await waitFor(() => screen.getByLabelText("انسحاب")));
+  await waitFor(() => expect(withdraw).toHaveBeenCalledWith("A"));
+  await waitFor(() => expect(jest.mocked(applicationsApi.mine).mock.calls.length).toBeGreaterThan(reads));
+});
+
+it("does not queue a withdrawal pressed while offline", async () => {
+  jest.mocked(applicationsApi.mine).mockResolvedValue([request("A", { status: "APPROVED", position: null, canWithdraw: true })]);
+  const withdraw = jest.spyOn(applicationsApi, "withdraw").mockResolvedValue({});
+  const screen = await mount();
+  await waitFor(() => expect(screen.getByLabelText("التخلّي عن مقعدي في دورة A")).toBeTruthy());
+  await act(async () => onlineManager.setOnline(false));
+  await fireEvent.press(screen.getByLabelText("التخلّي عن مقعدي في دورة A"));
+  await fireEvent.press(await waitFor(() => screen.getByLabelText("انسحاب")));
+  await act(async () => onlineManager.setOnline(true));
+  expect(withdraw).not.toHaveBeenCalled();
+});

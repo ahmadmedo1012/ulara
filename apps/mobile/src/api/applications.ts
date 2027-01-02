@@ -25,6 +25,8 @@ export interface MyApplication {
   offeringId: string;
   status: ApplicationStatus;
   position: number | null;
+  /** The server's answer: an approved seat can still be given up by the learner. */
+  canWithdraw?: boolean;
   offering: RunSummary;
 }
 
@@ -33,4 +35,5 @@ export const applicationsApi = {
   mine: () => get<MyApplication[]>("/applications/me"),
   apply: (offeringId: string) => post<{ status: ApplicationStatus }>("/applications", { offeringId }),
   cancel: (id: string) => post<unknown>(`/applications/${encodeURIComponent(id)}/cancel`),
+  withdraw: (id: string) => post<unknown>(`/applications/${encodeURIComponent(id)}/withdraw`),
 };
