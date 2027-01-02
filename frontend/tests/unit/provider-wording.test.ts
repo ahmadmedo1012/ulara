@@ -41,8 +41,13 @@ describe('dated sessions on the trainer day', () => {
   const weekly = { key: 'w', offeringId: 'o1', courseName: 'أ', courseCode: 'A', room: null, startTime: '12:00', endTime: '13:00' };
   const session = { id: 's', offeringId: 'o1', courseCode: 'A', courseName: 'أ', term: 't', startsAt: '2027-01-02T07:00:00Z', endsAt: '2027-01-02T08:00:00Z', room: null, facilityName: 'قاعة 2', link: null, topic: null, trainerName: null, as: 'TRAINER' as const };
 
-  it('adds today’s session in Tripoli time and keeps the weekly slot', () => {
-    expect(withDatedToday([weekly], [session], now).map((s) => s.startTime)).toEqual(['09:00', '12:00']);
+  it('shows today’s session in Tripoli time in place of that run’s weekly slot', () => {
+    expect(withDatedToday([weekly], [session], now).map((s) => s.startTime)).toEqual(['09:00']);
+  });
+
+  it('keeps the weekly slot of a run with no session today', () => {
+    const other = { ...weekly, offeringId: 'o2' };
+    expect(withDatedToday([other], [session], now).map((s) => s.startTime)).toEqual(['09:00', '12:00']);
   });
 
   it('lists a session that repeats a weekly slot once, and skips other days', () => {

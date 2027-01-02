@@ -175,7 +175,8 @@ export function todaySlots(
 }
 
 /** Today's weekly slots plus today's dated run sessions (Tripoli day).
- * A session that repeats a weekly slot's offering and start is listed once. */
+ * A run meets on its dated sessions: on a day that has one, it replaces that
+ * run's weekly slot, as the learner's agenda does. */
 export function withDatedToday(slots: TodaySlot[], sessions: UpcomingSession[], now: Date = new Date()): TodaySlot[] {
   const today = tripoliDayKey(now);
   const dated = sessions
@@ -188,9 +189,9 @@ export function withDatedToday(slots: TodaySlot[], sessions: UpcomingSession[], 
       room: s.room ?? s.facilityName,
       startTime: tripoliClock(s.startsAt),
       endTime: tripoliClock(s.endsAt),
-    }))
-    .filter((d) => !slots.some((w) => w.offeringId === d.offeringId && w.startTime === d.startTime));
-  return [...slots, ...dated].sort((a, b) => slotMinutes(a.startTime) - slotMinutes(b.startTime));
+    }));
+  const replaced = new Set(dated.map((d) => d.offeringId));
+  return [...slots.filter((w) => !replaced.has(w.offeringId)), ...dated].sort((a, b) => slotMinutes(a.startTime) - slotMinutes(b.startTime));
 }
 
 /** Where a slot stands relative to `now` — the strip's «جارٍ الآن» /
