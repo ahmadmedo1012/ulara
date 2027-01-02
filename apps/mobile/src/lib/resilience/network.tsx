@@ -72,7 +72,7 @@ import X from "lucide-react-native/icons/x";
 import { API_BASE } from "@/api/client";
 import { onServerSignal } from "@/lib/resilience/serverLine";
 import { useStatusTones } from "@/design/theme";
-import { dsEase, sp } from "@/design/tokens";
+import { dsEase, motion, sp } from "@/design/tokens";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { T } from "@/components/ui/text";
 import { pressFeedback } from "@/motion";
@@ -552,7 +552,7 @@ export function useOnlineManagerBridge(): void {
 
 const EASE = Easing.bezier(dsEase[0], dsEase[1], dsEase[2], dsEase[3]);
 const ENTER_MS = 220;
-const EXIT_MS = 180;
+const EXIT_MS = motion.fast;
 /** How long «عاد الاتصال بالخدمة» stays up before exiting. */
 const BACK_FLASH_MS = 2400;
 

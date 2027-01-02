@@ -55,9 +55,8 @@ describe("easings", () => {
     expect(typeof ds.factory).toBe("function");
   });
 
-  it("exposes the settle/crossfade/spring/loop curves", () => {
+  it("exposes the settle/spring/loop curves", () => {
     expect(easings.outCubic).toBeTruthy();
-    expect(easings.inOutCubic).toBeTruthy();
     expect(easings.spring).toBeTruthy();
     expect(easings.linear).toBeTruthy();
   });

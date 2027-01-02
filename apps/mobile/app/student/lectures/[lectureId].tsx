@@ -76,7 +76,7 @@ import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { AppSheet, PickerSheet } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 import { haptics } from "@/haptics";
-import { PressableScale, pressFeedback } from "@/motion";
+import { durations, PressableScale, pressFeedback } from "@/motion";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { humanizeError } from "@/lib/errors";
 import { arabicIndic, latn, sizeLabel, useNumerals, type NumeralsPreference } from "@/lib/format";
@@ -1257,7 +1257,7 @@ export function VideoStage({
   const chrome = useSharedValue(1);
   useEffect(() => {
     chrome.value = withTiming(chromeVisible ? 1 : 0, {
-      duration: reduced ? 1 : 160,
+      duration: reduced ? 1 : durations.fast,
     });
   }, [chromeVisible, reduced, chrome]);
   const chromeStyle = useAnimatedStyle(() => ({
@@ -1280,8 +1280,8 @@ export function VideoStage({
     if (reduced) return;
     const sv: SharedValue<number> = side < 0 ? rippleStart : rippleEnd;
     sv.value = withSequence(
-      withTiming(1, { duration: 70 }),
-      withTiming(0, { duration: 430 }),
+      withTiming(1, { duration: durations.press }),
+      withTiming(0, { duration: durations.slow }),
     );
   };
 

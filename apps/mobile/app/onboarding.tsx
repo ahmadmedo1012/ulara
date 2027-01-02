@@ -130,7 +130,7 @@ export default function OnboardingScreen() {
   // (the physical left under RTL), so turning the page has causality —
   // and the OLD page LEAVES on the ds exit (nothing teleports out); the
   // gate keeps the reduced/emulator swap instant on both sides.
-  const pageEntrance = useEntrance(() => slideInFromEnd({ duration: 260 }));
+  const pageEntrance = useEntrance(() => slideInFromEnd({ duration: durations.entrance }));
   const pageExit = useEntrance(() => fadeOut({ duration: durations.exit }));
   const breath = useBreath();
   // r422 B parallax: the middle ScrollView's offset drives the two

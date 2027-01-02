@@ -4,8 +4,7 @@
  * The scale is the ULARA WORLD CONTRACT family (mirrored in @/brand/world):
  * durations 90 (instant) · 160 (fast) · 260 (base) · 420 (slow) · 700
  * (scene); ONE ease-out curve cubic-bezier(0.22, 1, 0.36, 1) for entrances
- * and state changes, ease-in-out (0.65, 0, 0.35, 1) reserved for cross-
- * fades. Press release does not overshoot. Everything here imports those
+ * and state changes. Press release does not overshoot. Everything here imports those
  * numbers; the few values the family doesn't model (shimmer sweep,
  * indeterminate spin, stagger step) stay mobile-only below.
  *
@@ -62,8 +61,6 @@ export const easings = {
   ds: Easing.bezier(dsEase[0], dsEase[1], dsEase[2], dsEase[3]),
   /** for content that settles into place (alias of the world curve). */
   outCubic: Easing.bezier(dsEase[0], dsEase[1], dsEase[2], dsEase[3]),
-  /** cubic-bezier(0.65, 0, 0.35, 1) — symmetric; reserved for cross-fades. */
-  inOutCubic: Easing.bezier(0.65, 0, 0.35, 1),
   /** press release: the ds curve, no overshoot (name kept for consumers). */
   spring: Easing.bezier(dsEase[0], dsEase[1], dsEase[2], dsEase[3]),
   /** mechanical loops only (shimmer, indeterminate spin). */
