@@ -309,6 +309,9 @@ export function standardQaRoutes(): MockRouteDef[] {
     // 50-item panel share one route (same shape as the e2e corpus).
     { method: 'GET', path: '/notifications', json: pageOf([], { unread: 0, limit: 50 }) },
     { method: 'GET', path: '/me/profile', json: ok(meProfile(STUDENT_USER)) },
+    // The shell reads the institution kind for its wording (university here).
+    { method: 'GET', path: '/institutions/me/profile', json: ok({ institution: { id: 'ins_qa_student', name: 'مساحة الاختبار', slug: 'qa-student', kind: { code: 'UNIVERSITY' } } }) },
+    { method: 'GET', path: '/me/sessions', json: ok([]) },
     { method: 'GET', path: '/me/dashboard', json: ok({}) },
     { method: 'GET', path: '/me/resume', json: ok(null) },
     { method: 'PUT', path: '/me/theme', json: ok({ ok: true }) },
