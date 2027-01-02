@@ -212,7 +212,7 @@
 | `/student/courses/:offeringId` | CourseDetailPage |
 | `/student/dashboard` | StudentDashboardPage |
 | `/student/downloads` | DownloadsPage |
-| `/student/gamification` | GamificationPage |
+| `/student/gamification` | HideFromProviders |
 | `/student/jobs` | JobsPage |
 | `/student/labs` | LabsPage |
 | `/student/lectures/:lectureId` | LecturePlayerPage |
