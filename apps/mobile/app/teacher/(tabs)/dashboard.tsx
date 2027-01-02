@@ -105,7 +105,7 @@ function todaySlots(offerings: Awaited<ReturnType<typeof teacherApi.offerings>>,
       courseCode: s.courseCode,
       startTime,
       endTime,
-      room: s.facilityName ?? s.room,
+      room: s.room ?? s.facilityName,
     };
   });
   return [...withoutReplaced(rows, sessions, today), ...dated].sort((a, b) => a.startTime.localeCompare(b.startTime));

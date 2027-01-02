@@ -13,7 +13,7 @@ export function DatedSessionRow({ session: s, today, onPress }: { session: MySes
   const { date, startTime, endTime } = sessionTimes(s);
   const day = `${date === today ? "اليوم" : weekdayOf(s.startsAt)} ${shortDate(s.startsAt)}`;
   const link = s.link && /^https?:\/\//.test(s.link) ? s.link : null;
-  const details = [s.facilityName ?? s.room, s.as === "LEARNER" && s.trainerName ? `المدرّب: ${s.trainerName}` : null]
+  const details = [s.room ?? s.facilityName, s.as === "LEARNER" && s.trainerName ? `المدرّب: ${s.trainerName}` : null]
     .filter(Boolean)
     .join(" · ");
   return (
