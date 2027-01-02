@@ -205,6 +205,7 @@ Restore points taken:
 - Migration `0017_p19_accreditor_rows`: PITR restore point recorded 2026-12-30 18:05:06.984 UTC, before the main push, on production build `7898a064fd8e`. Window: Free-plan 6h per docs; project plan/history not verified live. No manual snapshot was taken because its cost is unverified. A restore needs the owner's approval.
   Both rows and the applied record were confirmed in production on 2027-01-01 (read-only counts).
 - Migration `0018_p20_run_applications`: PITR restore point recorded 2026-12-30 19:09:22 UTC, before the planned main push, on production build `63395673af37`. Window: Free-plan 6h per docs; project plan/history not verified live. No manual snapshot was taken because its cost is unverified. A restore needs the owner's approval.
+- Migration `0019_p22_transcript_started_at`: PITR restore point recorded 2027-01-02 05:38:12 UTC, before the planned main push, on production build `4d470fc8894f`. The Free-plan window is 6h (read live on 2027-01-01), so record a new point if the push is later than that. No manual snapshot was taken because its cost is unverified. A restore needs the owner's approval.
 
 Knowledge index backfill (owner approved, 2027-01-01): rows added only, no schema change, run with
 the code of build `5f48a51cab97`. Restore point 2027-01-01 10:21:38 UTC, LSN `0/45021EB8`.
