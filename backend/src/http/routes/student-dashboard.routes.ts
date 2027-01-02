@@ -6,6 +6,7 @@ import { authMiddleware } from '../middleware/auth.js';
 import { validate } from '../validate.js';
 import { createRouteLimiter } from '../middleware/rateLimit.js';
 import { AppError } from '../../lib/errors.js';
+import { issuesRunCertificates } from '../../lib/institution-capabilities.js';
 import { resolveCallerInstitutionScope, institutionContextRequiredError } from '../../lib/profile-scoping.js';
 import { attendancePctFromSessions, attendancePctFromStatusCounts, sessionsCountingFor } from '../../lib/risk.js';
 import { tripoliDayDow } from '../../lib/dates.js';
@@ -1198,7 +1199,15 @@ router.get('/me/dashboard', async (req, res, next) => {
     // or hit by a stale tab / cache prefetch). Return a graceful empty-shell
     // response instead of a 404 — the frontend renders an empty-state inside
     // the dashboard rather than the global error page.
-    if (!profile) {
+    // A training provider's learner has no university record: same dashboard, no faculty figures.
+    const trainee = !profile && req.user!.role === Role.STUDENT && callerInstitution
+      ? issuesRunCertificates((await prisma.institution.findUnique({
+          where: { id: callerInstitution },
+          select: { kind: { select: { code: true } } },
+        }))?.kind?.code)
+      : false;
+
+    if (!profile && !trainee) {
       const role = req.user!.role;
       if (role !== Role.STUDENT) {
         res.json({
@@ -1277,7 +1286,7 @@ router.get('/me/dashboard', async (req, res, next) => {
             {
               OR: [
                 { offeringId: { in: offeringIds } },
-                ...(profile.facultyId ? [{ facultyId: profile.facultyId }] : []),
+                ...(profile?.facultyId ? [{ facultyId: profile.facultyId }] : []),
               ],
             },
             // Window still actable at all — a closeAt in the past is the
@@ -1293,12 +1302,14 @@ router.get('/me/dashboard', async (req, res, next) => {
           faculty: { select: { name: true } },
         },
       }),
-      Promise.all([
-        prisma.studentProfile.count({
-          where: { facultyId: profile.facultyId, totalXp: { gt: profile.totalXp } },
-        }),
-        prisma.studentProfile.count({ where: { facultyId: profile.facultyId } }),
-      ]),
+      profile
+        ? Promise.all([
+            prisma.studentProfile.count({
+              where: { facultyId: profile.facultyId, totalXp: { gt: profile.totalXp } },
+            }),
+            prisma.studentProfile.count({ where: { facultyId: profile.facultyId } }),
+          ])
+        : [0, 0],
     ]);
 
     // Progress truth (premium-polish P0-2): the average must only span
@@ -1410,7 +1421,7 @@ router.get('/me/dashboard', async (req, res, next) => {
     // to filter in JS (audit 11-d P1-11). Same semantics as before:
     // rank = number of peers strictly ahead + 1.
 
-    const rank = peersAhead + 1;
+    const rank = profile ? peersAhead + 1 : 0;
 
     // ── Term progress fraction ────────────────────────────────
     const termTotalMs = term.endsAt.getTime() - term.startsAt.getTime();
@@ -1428,19 +1439,19 @@ router.get('/me/dashboard', async (req, res, next) => {
     res.json({
       data: {
         profile: {
-          year: profile.year,
-          gpa: Number(profile.gpa.toString()),
-          totalXp: profile.totalXp,
-          level: profile.level,
-          facultyName: profile.faculty?.name ?? null,
-          departmentName: profile.department?.name ?? null,
+          year: profile?.year ?? null,
+          gpa: Number(profile?.gpa.toString() ?? 0),
+          totalXp: profile?.totalXp ?? 0,
+          level: profile?.level ?? 0,
+          facultyName: profile?.faculty?.name ?? null,
+          departmentName: profile?.department?.name ?? null,
         },
         kpi: {
           courseCount,
           attendancePct,
           attendanceFraction: pctToFraction(attendancePct),
           pendingAssignmentsCount,
-          totalXp: profile.totalXp,
+          totalXp: profile?.totalXp ?? 0,
           rank,
           cohortSize,
         },

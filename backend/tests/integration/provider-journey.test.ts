@@ -194,6 +194,22 @@ describe('independent training provider', () => {
     expect(JSON.stringify(await call('trainee exam record', 200, 'GET', '/exams/me', trainee))).toContain('اختبار السلامة');
   });
 
+  it("opens the trainee's home page, which has no university record behind it", async () => {
+    const trainee = await signIn('trainee home', 'amna@example.ly');
+    const home = await call('dashboard', 200, 'GET', '/me/dashboard', trainee);
+    expect(home.profile).toMatchObject({ year: null, gpa: 0, facultyName: null });
+    expect(home.kpi).toMatchObject({ courseCount: 1, rank: 0, cohortSize: 0 });
+    for (const path of ['/me/results', '/me/materials', '/me/resume', '/me/gaps', '/me/matrix', '/me/profile']) {
+      await call(path, 200, 'GET', path, trainee);
+    }
+    // Outside a training provider, a student with no academic record is still an error.
+    const where = { code: 'VOCATIONAL_TRAINING_CENTER' };
+    const { id: kindId } = await prisma.institutionType.findUniqueOrThrow({ where });
+    await prisma.institution.updateMany({ where: { kindId }, data: { kindId: null } });
+    await call('no record, no provider', 404, 'GET', '/me/dashboard', trainee);
+    await prisma.institution.updateMany({ where: { name: 'مركز المسار للتدريب' }, data: { kindId } });
+  });
+
   it('shows a stranger no identifiers, and needs a sign-in for everything else', async () => {
     const checked = await call('verify', 200, 'GET', `/certificates/verify/${made.certificate.code}`);
     expect(Object.keys(checked).sort()).toEqual(['courseName', 'holderName', 'institutionName', 'issuedAt', 'licenceVerifiedAtIssue', 'providerSuspended', 'revokedAt', 'runEndsAt', 'runStartsAt', 'status', 'type']);
