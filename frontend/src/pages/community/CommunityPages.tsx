@@ -762,7 +762,8 @@ function CreateAnnouncementModal({ canPlatform, canOffering, onClose }: {
   const form = useForm<AnnouncementFormValues, unknown, AnnouncementInputs>({
     resolver: zodResolver(announcementSchema),
     defaultValues: {
-      scope: canPlatform ? 'PLATFORM' : 'FACULTY',
+      // A provider has no faculty option, so its default must be a listed one.
+      scope: canPlatform ? 'PLATFORM' : !words.provider ? 'FACULTY' : canOffering ? 'OFFERING' : 'DEPARTMENT',
       scopeId: '',
       title: '', body: '',
       pinned: false,
@@ -828,7 +829,7 @@ function CreateAnnouncementModal({ canPlatform, canOffering, onClose }: {
               {canPlatform && <option value="PLATFORM">{isOwner ? 'على مستوى المنصّة' : 'على مستوى المؤسّسة'}</option>}
               {!words.provider && <option value="FACULTY">كلّيّة</option>}
               <option value="DEPARTMENT">قسم</option>
-              {canOffering && <option value="OFFERING">مقرر</option>}
+              {canOffering && <option value="OFFERING">{words.provider ? 'دورة' : 'مقرر'}</option>}
             </select>
           </FormField>
           {(scope === 'FACULTY' || scope === 'DEPARTMENT') && (
