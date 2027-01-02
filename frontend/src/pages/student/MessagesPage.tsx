@@ -12,6 +12,7 @@
 // from the loaded inbox rows (reply-to-sender rides that pool). Nobody
 // else — a classmate, an admin — becomes reachable until they message
 // first.
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { MessagesInbox } from '../../components/messages/MessagesInbox';
 import {
   MessageComposeModal,
@@ -50,6 +51,7 @@ function StudentMessageCompose({
   correspondents: Array<{ id: string; name: string }>;
   onClose: () => void;
 }) {
+  const words = useTenantWords();
   const enrollmentsQ = useMyEnrollments();
   const enrollments = enrollmentsQ.data ?? [];
 
@@ -70,23 +72,24 @@ function StudentMessageCompose({
   /* The enrollment pool's loading/error states ride the recipient
    * select as disabled options (the teacher modal's roster pattern). */
   const statusOptions = [
-    ...(enrollmentsQ.isPending ? ['جارٍ تحميل أساتذة مقرّراتك…'] : []),
-    ...(enrollmentsQ.isError ? ['تعذَّر تحميل أساتذة مقرّراتك'] : []),
+    ...(enrollmentsQ.isPending ? [words.provider ? 'جارٍ تحميل مدرّبي دوراتك…' : 'جارٍ تحميل أساتذة مقرّراتك…'] : []),
+    ...(enrollmentsQ.isError ? [words.provider ? 'تعذَّر تحميل مدرّبي دوراتك' : 'تعذَّر تحميل أساتذة مقرّراتك'] : []),
   ];
 
   return (
     <MessageComposeModal
       presetRecipient={preset}
       correspondents={correspondents}
-      recipientGroups={teachers.length > 0 ? [{ label: 'أساتذة مقرّراتي', options: teachers }] : undefined}
+      recipientGroups={teachers.length > 0 ? [{ label: words.provider ? 'مدرّبو دوراتي' : 'أساتذة مقرّراتي', options: teachers }] : undefined}
       statusOptions={statusOptions}
-      noRecipientsHint="لا يوجد مستلمون متاحون بعد. أساتذة مقرّراتك يظهرون هنا بعد تسجيلك في مقرّر، أو انتظر رسالة واردة تردّ عليها."
+      noRecipientsHint={words.provider ? 'لا يوجد مستلمون متاحون بعد. مدرّبو دوراتك يظهرون هنا بعد تسجيلك في دورة، أو انتظر رسالة واردة تردّ عليها.' : 'لا يوجد مستلمون متاحون بعد. أساتذة مقرّراتك يظهرون هنا بعد تسجيلك في مقرّر، أو انتظر رسالة واردة تردّ عليها.'}
       onClose={onClose}
     />
   );
 }
 
 export function StudentMessagesPage() {
+  const words = useTenantWords();
   return (
     <MessagesInbox
       /* R304 (6-f): the h1 must carry the route's ONE name — the nav
@@ -95,7 +98,7 @@ export function StudentMessagesPage() {
          of the same surface. The subtitle keeps its honest recipient
          ceiling (enrolled teachers + prior correspondents). */
       title="الرسائل"
-      subtitle="كل رسالة وصلتك أو أرسلتها. راسل أساتذة مقرّراتك أو ردّ على الوارد، والمستلمون المتاحون هم أساتذة مقرّراتك ومن راسلتك سابقاً."
+      subtitle={words.provider ? 'كل رسالة وصلتك أو أرسلتها. راسل مدرّبي دوراتك أو ردّ على الوارد، والمستلمون المتاحون هم مدرّبو دوراتك ومن راسلتك سابقاً.' : 'كل رسالة وصلتك أو أرسلتها. راسل أساتذة مقرّراتك أو ردّ على الوارد، والمستلمون المتاحون هم أساتذة مقرّراتك ومن راسلتك سابقاً.'}
       renderCompose={(args) => <StudentMessageCompose {...args} />}
     />
   );

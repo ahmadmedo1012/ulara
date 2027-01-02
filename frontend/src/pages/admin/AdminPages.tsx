@@ -80,6 +80,7 @@ import '../../styles/landing/inner.css';
 import '../../styles/admin/faculty-directory.css';
 import '../../styles/admin/course-ledger.css';
 import { formatDate } from '../../utils/numbers';
+import { useTenantWords } from '../../hooks/useTenantWords';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Filler, Tooltip);
 
@@ -177,6 +178,7 @@ interface ActionRow {
  * university sees no strip, not a wall of zeros.
  */
 function ActionStrip() {
+  const words = useTenantWords();
   // Zero-content courses: within the first 100 (the /admin/courses
   // limit ceiling). The row's copy names the window when it binds.
   const courses = useAdminCourses({ limit: 100 });
@@ -206,10 +208,10 @@ function ActionStrip() {
     if (zeroContent.length > 0) {
       rows.push({
         key: 'zero-content',
-        title: 'مقرّرات بلا محتوى تعليميّ',
-        desc: `${countAr(zeroContent.length, ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'])} لم تُرفع لها محاضرات أو ملفات بعد${capped ? ' (ضمن أول 100 مقرّر)' : ''}`,
+        title: words.provider ? 'دورات بلا محتوى تعليميّ' : 'مقرّرات بلا محتوى تعليميّ',
+        desc: words.provider ? `${countAr(zeroContent.length, ['دورة واحدة', 'دورتان', 'دورات', 'دورة'])} لم تُرفع لها محاضرات أو ملفات بعد${capped ? ' (ضمن أول 100 دورة)' : ''}` : `${countAr(zeroContent.length, ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'])} لم تُرفع لها محاضرات أو ملفات بعد${capped ? ' (ضمن أول 100 مقرّر)' : ''}`,
         to: '/admin/courses',
-        hint: 'فتح إدارة المقرّرات', // R320 §B KEEP: management-function name
+        hint: words.provider ? 'فتح إدارة الدورات' : 'فتح إدارة المقرّرات', // R320 §B KEEP: management-function name
       });
     }
   }
@@ -217,7 +219,7 @@ function ActionStrip() {
     rows.push({
       key: 'graded-papers',
       title: 'بحوث مقيَّمة بانتظار النشر',
-      desc: `${countAr(gradedPapers.data.meta.total, ['بحث واحد', 'بحثان', 'بحوث', 'بحثاً'])} جاهزة للنشر في مكتبة الجامعة`,
+      desc: words.provider ? `${countAr(gradedPapers.data.meta.total, ['بحث واحد', 'بحثان', 'بحوث', 'بحثاً'])} جاهزة للنشر في مكتبة المركز` : `${countAr(gradedPapers.data.meta.total, ['بحث واحد', 'بحثان', 'بحوث', 'بحثاً'])} جاهزة للنشر في مكتبة الجامعة`,
       to: '/admin/reports?status=GRADED',
       hint: 'فتح سجلّ البحوث',
     });
@@ -247,13 +249,16 @@ function ActionStrip() {
    Admin: Dashboard
    ════════════════════════════════════════════════════════════════ */
 function AdminWorkLinks({ institutionSelected }: { institutionSelected: boolean }) {
+  const words = useTenantWords();
   return (
     <nav className="admin-work-shortcuts" aria-label="التشغيل الأكاديمي">
-      <Link className="btn ghost sm" to={ROUTES.adminFaculties}>
-        <Icon icon={Building2} size={16} /> الكلّيّات والأقسام
-      </Link>
+      {!words.provider && (
+        <Link className="btn ghost sm" to={ROUTES.adminFaculties}>
+          <Icon icon={Building2} size={16} /> الكلّيّات والأقسام
+        </Link>
+      )}
       <Link className="btn ghost sm" to={ROUTES.adminCourses}>
-        <Icon icon={BookOpen} size={16} /> المقرّرات والشُّعب
+        <Icon icon={BookOpen} size={16} /> {' '}{words.provider ? 'الدورات والشُّعب' : 'المقرّرات والشُّعب'}
       </Link>
       {institutionSelected && (
         <Link className="btn ghost sm" to={ROUTES.institutionRoot}>
@@ -265,6 +270,7 @@ function AdminWorkLinks({ institutionSelected }: { institutionSelected: boolean 
 }
 
 export function AdminDashboardPage() {
+  const words = useTenantWords();
   const scopeFacultyId = useAuthStore((state) => state.user?.scopeFacultyId);
   const institution = useAuthStore((state) => state.currentInstitution);
   const stats = useAdminStats();
@@ -285,7 +291,7 @@ export function AdminDashboardPage() {
        so the pending → resolved handoff moves nothing. */
     return (
       <div className="page r305ao admin-work-home" aria-busy="true" aria-live="polite">
-        <PatternsPageHeader eyebrow="إدارة المؤسسة" title={roleDashboardLabel('ADMIN')} icon={ShieldCheck} description="إحصائيات حيّة عن طلاب وأساتذة المنصّة." />
+        <PatternsPageHeader eyebrow="إدارة المؤسسة" title={roleDashboardLabel('ADMIN')} icon={ShieldCheck} description={words.provider ? 'إحصائيات حيّة عن متدرّبي المركز ومدرّبيه.' : 'إحصائيات حيّة عن طلاب وأساتذة المنصّة.'} />
         <AdminWorkLinks institutionSelected={Boolean(institution)} />
         <StripSkeleton title="يحتاج انتباهك" subtitle="جارٍ التحقق من حالات تحتاج انتباهك…" />
         <div className="stat-strip" aria-busy="true">
@@ -320,7 +326,7 @@ export function AdminDashboardPage() {
     // am I on?) before offering the retry.
     return (
       <div className="page r305ao admin-work-home">
-        <PatternsPageHeader eyebrow="إدارة المؤسسة" title={roleDashboardLabel('ADMIN')} icon={ShieldCheck} description="إحصائيات حيّة عن طلاب وأساتذة المنصّة." />
+        <PatternsPageHeader eyebrow="إدارة المؤسسة" title={roleDashboardLabel('ADMIN')} icon={ShieldCheck} description={words.provider ? 'إحصائيات حيّة عن متدرّبي المركز ومدرّبيه.' : 'إحصائيات حيّة عن طلاب وأساتذة المنصّة.'} />
         {/* 5-b: the error register rides the hairline section frame (§2) —
          * the off-grammar Card wrapper retired. */}
         <SheetSection index="01" caption="السجل الأكاديمي" title="توزّع الطلاب حسب الكلّيّة">
@@ -363,7 +369,7 @@ export function AdminDashboardPage() {
         eyebrow="إدارة المؤسسة"
         title={roleDashboardLabel('ADMIN')}
         icon={ShieldCheck}
-        description="إحصائيات حيّة عن طلاب وأساتذة المنصّة."
+        description={words.provider ? 'إحصائيات حيّة عن متدرّبي المركز ومدرّبيه.' : 'إحصائيات حيّة عن طلاب وأساتذة المنصّة.'}
         meta={<>
           {scopeLabel && <bdi>{scopeLabel} · </bdi>}
           {formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}
@@ -379,7 +385,7 @@ export function AdminDashboardPage() {
                    * viewport at 390 carries no primary action at all). */
           <Link to="/admin/students" className="btn primary sm">
             <Icon icon={GraduationCap} size={16} />
-            سجلّ الطلاب
+            {words.provider ? 'سجلّ المتدرّبين' : 'سجلّ الطلاب'}
           </Link>
         )}
       />
@@ -394,29 +400,29 @@ export function AdminDashboardPage() {
       <StatStrip
         ariaLabel="إحصائيات المؤسّسة"
         cells={[
-          {
+          ...(words.provider ? [] : [{
             label: 'الكلّيّات',
             value: formatNum(facultyCount),
             trend: `موزّعة على ${countAr(cityCount, ['مدينة واحدة', 'مدينتين', 'مدن', 'مدينة'])}`,
             trendTone: 'flat',
             to: '/admin/faculties',
-          },
+          } as const]),
           {
-            label: 'الطلاب',
+            label: words.provider ? 'المتدرّبون' : 'الطلاب',
             value: formatNum(s.totalStudents),
             trend: 'مسجَّل في النظام',
             trendTone: 'flat',
             to: '/admin/students',
           },
           {
-            label: 'هيئة التدريس',
+            label: words.provider ? 'المدرّبون' : 'هيئة التدريس',
             value: formatNum(s.totalTeachers),
             trend: 'عضو',
             trendTone: 'flat',
             to: '/admin/teachers',
           },
           {
-            label: 'المقرّرات',
+            label: words.provider ? 'الدورات' : 'المقرّرات',
             value: formatNum(s.totalCourses),
             trend: countAr(s.totalEnrollments, ['تسجيل واحد', 'تسجيلان', 'تسجيلات', 'تسجيلاً']),
             trendTone: 'flat',
@@ -435,6 +441,8 @@ export function AdminDashboardPage() {
           navigable cells are the pinned a.stat-cell-link contract, and
           grammar §15 re-keys that strip onto the band register in CSS. */}
       <div className="sg-split admin-work-summary">
+        {/* Providers have no faculties, so no distribution by faculty. */}
+        {!words.provider && (
         <SheetSection
           index="01"
           caption="السجل الأكاديمي"
@@ -457,7 +465,7 @@ export function AdminDashboardPage() {
           ) : topByStudents.length === 1 && topFaculty ? (
             <div className="flex-col gap-3">
               <p className="text-sm text-muted">
-                كلّيّة واحدة فقط لديها طلاب مسجَّلون حالياً؛ يظهر المخطط التفصيليّ عند تعدُّد الكلّيّات.
+                كلّيّة واحدة فقط لديها {words.provider ? 'متدرّبون مسجَّلون' : 'طلاب مسجَّلون'} حالياً؛ يظهر المخطط التفصيليّ عند تعدُّد الكلّيّات.
               </p>
               <Stat
                 label="أعلى كلّيّة عدداً للطلاب"
@@ -514,6 +522,7 @@ export function AdminDashboardPage() {
             </ChartFrame>
           )}
         </SheetSection>
+        )}
 
         {/* W11: .w11-quick — the quick-stat values lift from the uniform
             --fs-sm body rung to the metric rung (inner.css §W11); the
@@ -527,14 +536,16 @@ export function AdminDashboardPage() {
                 (r299: «أكبر كلّيّة» died — the sorted bar chart beside
                 this card IS that fact, and its hidden ChartFrame
                 summary announces it; one owner per datum.) */}
+            {!words.provider && (
             <Stat
               label="أعلى عدد مقرّرات"
               value={topByCourses ? `${topByCourses.name} (${topByCourses.courseCount})` : '—'}
               to={topByCourses ? '/admin/faculties' : undefined}
               hint="عرض الكلّيّات والأقسام"
             />
+            )}
             <Stat
-              label="نسبة طالب/أستاذ"
+              label={words.provider ? 'نسبة متدرّب/مدرّب' : 'نسبة طالب/أستاذ'}
               value={studentTeacherRatio !== null ? `${studentTeacherRatio}` : '—'}
             />
             <Stat
@@ -635,6 +646,7 @@ function FacultyRow({
    * departments list). */
   onAddDepartment: () => void;
 }) {
+  const words = useTenantWords();
   const hasDepts = faculty.departments.length > 0;
   const head = (
     <>
@@ -654,8 +666,8 @@ function FacultyRow({
           {/* A8 P3-3: counted Arabic phrases — mono is a costume
               here (IBM Plex Mono has no Arabic); plain text. */}
           <span>{countAr(faculty.departmentCount, ['قسم واحد', 'قسمان', 'أقسام', 'قسماً'])}</span>
-          <span>{countAr(faculty.courseCount, ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'])}</span>
-          <span>{countAr(faculty.studentCount, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}</span>
+          <span>{countAr(faculty.courseCount, [words.provider ? 'دورة واحدة' : 'مقرّر واحد', words.provider ? 'دورتان' : 'مقرّران', words.provider ? 'دورات' : 'مقرّرات', words.provider ? 'دورة' : 'مقرّراً'])}</span>
+          <span>{countAr(faculty.studentCount, [words.provider ? 'متدرّب واحد' : 'طالب واحد', words.provider ? 'متدرّبان' : 'طالبان', words.provider ? 'متدرّبين' : 'طلاب', words.provider ? 'متدرّباً' : 'طالباً'])}</span>
           <span>{countAr(faculty.teacherCount, ['عضو هيئة تدريس واحد', 'عضوا هيئة تدريس', 'أعضاء هيئة تدريس', 'عضواً هيئة تدريس'])}</span>
         </div>
       </div>
@@ -697,7 +709,7 @@ function FacultyRow({
             <div key={d.id} className="admin-faculty-dept">
               <span className="admin-faculty-dept-name">{d.name}</span>
               <span className="admin-faculty-dept-meta">
-                {countAr(d.students, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])} · {countAr(d.teachers, ['مدرّس واحد', 'مدرّسان', 'مدرّسون', 'مدرّساً'])} · {countAr(d.courses, ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'])}
+                {countAr(d.students, [words.provider ? 'متدرّب واحد' : 'طالب واحد', words.provider ? 'متدرّبان' : 'طالبان', words.provider ? 'متدرّبين' : 'طلاب', words.provider ? 'متدرّباً' : 'طالباً'])} · {countAr(d.teachers, ['مدرّس واحد', 'مدرّسان', 'مدرّسون', 'مدرّساً'])} · {countAr(d.courses, [words.provider ? 'دورة واحدة' : 'مقرّر واحد', words.provider ? 'دورتان' : 'مقرّران', words.provider ? 'دورات' : 'مقرّرات', words.provider ? 'دورة' : 'مقرّراً'])}
               </span>
             </div>
           ))}
@@ -727,6 +739,7 @@ function FacultyRow({
 }
 
 export function AdminFacultiesPage() {
+  const words = useTenantWords();
   const { data, isPending, isError, error, refetch } = useAdminFaculties();
   // 5-A8 P2-3: retrieval affordances — search (name/nameEn/dept) + city
   // filter + collapsed departments. Every sibling roster had search; this
@@ -960,7 +973,7 @@ export function AdminFacultiesPage() {
             { index: '01', caption: 'الهيكل', label: 'الكلّيّات', value: data.length },
             { index: '02', caption: 'الهيكل', label: 'الأقسام', value: totalDepts },
             {
-              index: '03', caption: 'السجل الأكاديمي', label: 'إجمالي الطلاب', value: totalStudents,
+              index: '03', caption: 'السجل الأكاديمي', label: words.provider ? 'إجمالي المتدرّبين' : 'إجمالي الطلاب', value: totalStudents,
               /* r424-F3 — the per-faculty student counts (the directory's
                  own numbers) as the cell's sparkline ramp. */
               spark: data.slice(0, 10).map((f) => f.studentCount),
@@ -1159,6 +1172,7 @@ const PAPER_FLAG_TONE: Partial<Record<ResearchStatus, 'positive' | 'danger' | 's
 };
 
 export function AdminReportsPage() {
+  const words = useTenantWords();
   const { data, isPending, isError, error, refetch } = useAdminReports();
   const [searchParams, setSearchParams] = useSearchParams();
   const reducedMotion = useReducedMotion();
@@ -1273,7 +1287,7 @@ export function AdminReportsPage() {
     },
     {
       key: 'student',
-      label: 'الطالب',
+      label: words.provider ? 'المتدرّب' : 'الطالب',
       render: (p) => (
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
           <UserAvatar
@@ -1354,7 +1368,7 @@ export function AdminReportsPage() {
             to: '/admin/reports?status=PUBLISHED',
           },
           {
-            label: 'طلاب نشطون',
+            label: words.provider ? 'متدرّبون نشطون' : 'طلاب نشطون',
             value: formatNum(data.headline?.activeStudents ?? 0),
             to: '/admin/students',
           },
@@ -1572,14 +1586,14 @@ export function AdminReportsPage() {
           retired — the title + enrollments column already say the sort
           key. R359 final: the table re-keys onto the DataSheet register
           (mono code + numeric columns). */}
-      <SheetSection index="03" caption="TOP COURSES" title="أكثر المقرّرات تسجيلاً" pad="none">
+      <SheetSection index="03" caption="TOP COURSES" title={words.provider ? 'أكثر الدورات تسجيلاً' : 'أكثر المقرّرات تسجيلاً'} pad="none">
         <DataSheet
-          caption="جدول أكثر المقرّرات تسجيلاً"
+          caption={words.provider ? 'جدول أكثر الدورات تسجيلاً' : 'جدول أكثر المقرّرات تسجيلاً'}
           rows={data.topCourses}
           columns={[
             { key: 'code', label: 'الكود', mono: true, render: (c) => <bdi>{c.code}</bdi> },
-            { key: 'name', label: 'اسم المقرّر', render: (c) => <span className="sg-cell-title">{c.name}</span> },
-            { key: 'enrollments', label: 'طلاب مسجَّلون', numeric: true, render: (c) => c.enrollments },
+            { key: 'name', label: words.provider ? 'اسم الدورة' : 'اسم المقرّر', render: (c) => <span className="sg-cell-title">{c.name}</span> },
+            { key: 'enrollments', label: (words.provider ? 'متدرّبون مسجَّلون' : 'طلاب مسجَّلون'), numeric: true, render: (c) => c.enrollments },
             { key: 'lectures', label: 'المحاضرات', numeric: true, render: (c) => c.lectures },
           ]}
           empty={(
@@ -1599,6 +1613,7 @@ export function AdminReportsPage() {
 
 /* ─── Admin: Courses ─────────────────────────────────────── */
 export function AdminCoursesPage() {
+  const words = useTenantWords();
   // 5-A8 P2-1 (the silent 20-row cap): server-side search + faculty
   // filter + pagination (5-B1's params), the students-roster pattern.
   // The KPI row is gone on purpose — its aggregates were computed over
@@ -1666,7 +1681,7 @@ export function AdminCoursesPage() {
     } else {
       createCourse.mutate(payload, {
         onSuccess: () => {
-          toast.success(`أُضيف مقرّر «${form.name}» إلى السجلّ.`, { title: 'تمّت الإضافة' });
+          toast.success(words.provider ? `أُضيفت دورة «${form.name}» إلى السجلّ.` : `أُضيف مقرّر «${form.name}» إلى السجلّ.`, { title: 'تمّت الإضافة' });
           closeForm();
         },
       });
@@ -1736,7 +1751,7 @@ export function AdminCoursesPage() {
     { key: 'code', label: 'الكود', mono: true, render: (c) => <bdi>{c.code}</bdi> },
     {
       key: 'name',
-      label: 'اسم المقرّر',
+      label: words.provider ? 'اسم الدورة' : 'اسم المقرّر',
       render: (c) => (
         <span className="admin-course-identity">
           {c.themeColor && (
@@ -1755,7 +1770,7 @@ export function AdminCoursesPage() {
         </span>
       ),
     },
-    {
+    ...(words.provider ? [] : [{
       key: 'faculty',
       label: 'الكلّيّة / القسم',
       render: (c) => (
@@ -1768,8 +1783,8 @@ export function AdminCoursesPage() {
           </span>
         ) : '—'
       ),
-    },
-    { key: 'credits', label: 'س.م', numeric: true, render: (c) => c.credits },
+    } satisfies DataSheetColumn<AdminCourse>]),
+    ...(words.provider ? [] : [{ key: 'credits', label: 'س.م', numeric: true, render: (c: AdminCourse) => c.credits }]),
     ...(!compact ? [{ key: 'enrollments', label: 'تسجيلات', numeric: true, render: (c: AdminCourse) => c.totalEnrollments }] : []),
     { key: 'lectures', label: 'محاضرات', numeric: true, render: (c) => c.totalLectures },
     ...(!compact && !isProvider ? [{ key: 'offerings', label: 'الفصول', numeric: true, render: (c: AdminCourse) => c.offeringCount }] : []),
@@ -1835,14 +1850,14 @@ export function AdminCoursesPage() {
     <div className="page r305ao">
       <PatternsPageHeader icon={BookOpen}
         eyebrow="إدارة المؤسسة"
-        title="إدارة المقرّرات"
+        title={words.provider ? 'إدارة الدورات' : 'إدارة المقرّرات'}
         /* r351 A2 (Q3): header description trimmed — the counted total
          * (meta.total — the pinned data read) stays; the filtered-state
          * suffix and the pending prose fallback retired. */
         description={meta
-          ? `${countAr(meta.total, ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'])}${hasFilters ? '' : ' في الجامعة'}`
+          ? `${countAr(meta.total, ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'])}${hasFilters ? '' : words.provider ? ' في المركز' : ' في الجامعة'}`
           : undefined}
-        breadcrumbs={[{ label: 'لوحة إدارة المؤسسة', to: '/admin/dashboard' }, { label: 'المقرّرات' }]}
+        breadcrumbs={[{ label: 'لوحة إدارة المؤسسة', to: '/admin/dashboard' }, { label: words.provider ? 'الدورات' : 'المقرّرات' }]}
         actions={(
           /* R342-09 (the students-page family contract): the page's ONE
                    * create action rides the header action slot on the accent
@@ -1860,10 +1875,10 @@ export function AdminCoursesPage() {
             type="button"
             className="btn accent sm"
             onClick={openCreate}
-            aria-label="إضافة مقرّر جديد"
+            aria-label={words.provider ? 'إضافة دورة جديدة' : 'إضافة مقرّر جديد'}
           >
             <Icon icon={Plus} size={16} />
-            إضافة مقرّر
+            {words.provider ? 'إضافة دورة' : 'إضافة مقرّر'}
           </button>
           </>
         )}
@@ -1875,8 +1890,8 @@ export function AdminCoursesPage() {
           The old capped-page aggregates stay retired (5-A8 P2-1). */}
       <KpiBand
         items={[
-          { index: '01', caption: 'COURSES', label: 'إجمالي المقرّرات', value: meta?.total ?? 0, empty: coursesQ.isPending || coursesQ.isError },
-          { index: '02', caption: 'FACULTIES', label: 'كلّيّات متاحة للتصفية', value: facQ.data?.length ?? 0, empty: facQ.isPending || facQ.isError },
+          { index: '01', caption: 'COURSES', label: words.provider ? 'إجمالي الدورات' : 'إجمالي المقرّرات', value: meta?.total ?? 0, empty: coursesQ.isPending || coursesQ.isError },
+          ...(words.provider ? [] : [{ index: '02', caption: 'FACULTIES', label: 'كلّيّات متاحة للتصفية', value: facQ.data?.length ?? 0, empty: facQ.isPending || facQ.isError }]),
           { index: '03', caption: 'RESULTS', label: 'نتائج الاستعلام الحالي', value: courses?.length ?? 0, empty: coursesQ.isPending || coursesQ.isError },
         ]}
       />
@@ -1897,9 +1912,10 @@ export function AdminCoursesPage() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 className="admin-students-input"
-                aria-label="البحث في المقرّرات"
+                aria-label={words.provider ? 'البحث في الدورات' : 'البحث في المقرّرات'}
               />
             </div>
+            {!words.provider && (<>
             <select
               className="admin-students-input"
               value={facultyId}
@@ -1915,25 +1931,26 @@ export function AdminCoursesPage() {
                 إعادة تحميل الكلّيّات
               </button>
             )}
+            </>)}
           </>
         )}
       />
 
       {/* R359 final — the roster sheet: pad=none (the table IS the
           body); the pagination footer rides the padded inset below. */}
-      <SheetSection index="01" caption="COURSES CONSOLE" title="سجلّ المقرّرات" pad="none" className="admin-course-ledger">
+      <SheetSection index="01" caption="COURSES CONSOLE" title={words.provider ? 'سجلّ الدورات' : 'سجلّ المقرّرات'} pad="none" className="admin-course-ledger">
         {coursesQ.isError ? (
           <div className="sg-pad-in">
             <ErrorState
               error={coursesQ.error}
-              message="تعذّر تحميل قائمة المقرّرات"
+              message={words.provider ? 'تعذّر تحميل قائمة الدورات' : 'تعذّر تحميل قائمة المقرّرات'}
               onRetry={() => coursesQ.refetch()}
             />
           </div>
         ) : (
           <>
             <DataSheet
-              caption="جدول سجلّ المقرّرات"
+              caption={words.provider ? 'جدول سجلّ الدورات' : 'جدول سجلّ المقرّرات'}
               columns={courseColumns}
               rows={courses ?? []}
               loading={coursesQ.isPending}
@@ -1960,7 +1977,7 @@ export function AdminCoursesPage() {
                   page={meta.page}
                   totalPages={meta.totalPages}
                   total={meta.total}
-                  unit={['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً']}
+                  unit={[words.provider ? 'دورة واحدة' : 'مقرّر واحد', words.provider ? 'دورتان' : 'مقرّران', words.provider ? 'دورات' : 'مقرّرات', words.provider ? 'دورة' : 'مقرّراً']}
                   onPage={setPage}
                 />
               </div>
@@ -1978,11 +1995,11 @@ export function AdminCoursesPage() {
       <Modal
         open={formMode !== null}
         onClose={closeForm}
-        ariaLabel={formMode === 'edit' ? 'تعديل المقرّر' : 'إضافة مقرّر جديد'}
+        ariaLabel={formMode === 'edit' ? words.provider ? 'تعديل الدورة' : 'تعديل المقرّر' : words.provider ? 'إضافة دورة جديدة' : 'إضافة مقرّر جديد'}
       >
         <div className="modal-header">
           <h3 className="modal-title">
-            {formMode === 'edit' ? 'تعديل المقرّر' : 'إضافة مقرّر جديد'}
+            {formMode === 'edit' ? words.provider ? 'تعديل الدورة' : 'تعديل المقرّر' : words.provider ? 'إضافة دورة جديدة' : 'إضافة مقرّر جديد'}
           </h3>
           <button type="button" className="icon-btn" onClick={closeForm} aria-label="إغلاق">
             <Icon icon={X} size={18} />
@@ -1990,7 +2007,7 @@ export function AdminCoursesPage() {
         </div>
         <div className="modal-body" style={{ maxWidth: 480 }}>
           {/* r351 A2 (Q3): mono-face aside retired — the placeholder carries the example. */}
-          <FormField label="كود المقرّر" id="course-code" hint="مثال: CS101">
+          <FormField label={words.provider ? 'رمز الدورة' : 'كود المقرّر'} id="course-code" hint="مثال: CS101">
             <input
               className="input"
               value={form.code}
@@ -1998,7 +2015,7 @@ export function AdminCoursesPage() {
               placeholder="CS101"
             />
           </FormField>
-          <FormField label="اسم المقرّر" id="course-name">
+          <FormField label={words.provider ? 'اسم الدورة' : 'اسم المقرّر'} id="course-name">
             <input
               className="input"
               value={form.name}
@@ -2053,14 +2070,14 @@ export function AdminCoursesPage() {
           >
             {createCourse.isPending || updateCourse.isPending
               ? 'جارٍ الحفظ…'
-              : formMode === 'edit' ? 'حفظ التعديلات' : 'إضافة المقرّر'}
+              : formMode === 'edit' ? 'حفظ التعديلات' : words.provider ? 'إضافة الدورة' : 'إضافة المقرّر'}
           </button>
         </div>
         {(createCourse.isError || updateCourse.isError) && (
           <AlertRow
             color="red"
             icon={AlertTriangle}
-            title="تعذّر حفظ المقرّر"
+            title={words.provider ? 'تعذّر حفظ الدورة' : 'تعذّر حفظ المقرّر'}
             description={apiErrorMessage(
               createCourse.isError ? createCourse.error : updateCourse.error,
               'لم يستجب الخادم للطلب. إعادة المحاولة.',
@@ -2088,9 +2105,9 @@ export function AdminCoursesPage() {
           confirm(); toast feedback closes the loop on both ends. */}
       <ConfirmDialog
         open={confirmingDelete !== null}
-        title="حذف المقرّر"
+        title={words.provider ? 'حذف الدورة' : 'حذف المقرّر'}
         message={confirmingDelete
-          ? `سيُحذف «${confirmingDelete.name}» نهائيًا من السجلّ الجامعي. لا يمكن التراجع عن هذا الإجراء.`
+          ? words.provider ? `سيُحذف «${confirmingDelete.name}» نهائيًا من سجلّ المركز. لا يمكن التراجع عن هذا الإجراء.` : `سيُحذف «${confirmingDelete.name}» نهائيًا من السجلّ الجامعي. لا يمكن التراجع عن هذا الإجراء.`
           : ''}
         confirmLabel="حذف نهائي"
         danger
@@ -2103,7 +2120,7 @@ export function AdminCoursesPage() {
             await deleteCourse.mutateAsync(target.id);
             toast.success(`حُذف «${target.name}» من السجلّ.`, { title: 'تمّ الحذف' });
           } catch (err) {
-            toast.error(apiErrorMessage(err, 'تعذّر حذف المقرّر. قد تكون له شُعب أو مفاهيم مرتبطة.'), {
+            toast.error(apiErrorMessage(err, words.provider ? 'تعذّر حذف الدورة. قد تكون لها شُعب أو مفاهيم مرتبطة.' : 'تعذّر حذف المقرّر. قد تكون له شُعب أو مفاهيم مرتبطة.'), {
               title: 'فشل الحذف',
             });
           }

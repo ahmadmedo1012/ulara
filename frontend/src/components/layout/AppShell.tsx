@@ -92,7 +92,8 @@ const FeedbackWidget = lazy(() =>
   import('../feedback/FeedbackWidget').then((m) => ({ default: m.FeedbackWidget })),
 );
 import { overlayStack } from '../../lib/overlayStack';
-import { NAV_BY_ROLE, ROLE_HOME } from '../../lib/nav';
+import { useTenantWords } from '../../hooks/useTenantWords';
+import { NAV_BY_ROLE, ROLE_HOME, wordFor } from '../../lib/nav';
 
 /* ───────────────────────────────────────────────────────────
    PAGE TITLES — single source: nav.ts (5-B5, A4 P3-1/P3-2)
@@ -277,7 +278,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
      sound on every press reads as a game). Sound stays opt-in and
      limited to the success «confirm». */
 
-  const title = resolveTitle(location.pathname);
+  const { provider } = useTenantWords();
+  const title = wordFor(resolveTitle(location.pathname), provider);
   /* r324 X10 — the sheet-code ambient context is RETIRED with the
      `SHEET S-01 · …` identity lines: coordinates/revision tags are
      not content. */

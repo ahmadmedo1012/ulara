@@ -30,6 +30,7 @@ import '../../styles/student/student-courses.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
 import '../../styles/student/student-touchfloor.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 /**
  * r180-F4 — «دليل المقررات»: the student-facing catalogue of their
  * CURRENT institution (GET /courses?institutionSlug=…, q + pagination).
@@ -55,6 +56,7 @@ import '../../styles/student/student-touchfloor.css';
 const CATALOG_PAGE_SIZE = 12;
 
 const COURSE_UNIT: [string, string, string, string] = ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'];
+const PROVIDER_COURSE_UNIT: [string, string, string, string] = ['دورة واحدة', 'دورتان', 'دورات', 'دورة'];
 
 const CREDITS_UNIT: [string, string, string, string] = ['ساعة معتمدة واحدة', 'ساعتان معتمدتان', 'ساعات معتمدة', 'ساعة معتمدة'];
 
@@ -88,9 +90,10 @@ function CatalogGridSkeleton() {
  * catalogue row in this product — enrollment is admin-mediated, and a
  * link/button would promise an action the platform does not offer. */
 function CatalogCard({ c, i }: { c: CatalogCourseRow; i: number }) {
+  const words = useTenantWords();
   const Cmp = courseIcon(c.code ?? c.name);
   const tint = courseTint(c.themeColor);
-  const department = c.department?.name;
+  const department = words.provider ? undefined : c.department?.name;
   return (
     <div
       className="thumb-card"
@@ -105,7 +108,7 @@ function CatalogCard({ c, i }: { c: CatalogCourseRow; i: number }) {
         <div className="thumb-card-meta">
           <span className="font-mono" dir="ltr">{c.code}</span>
           <span className="thumb-card-count">
-            {countAr(c.credits, CREDITS_UNIT)}
+            {!words.provider && countAr(c.credits, CREDITS_UNIT)}
           </span>
         </div>
         <div className="thumb-card-title" title={c.name}>{c.name}</div>
@@ -118,6 +121,7 @@ function CatalogCard({ c, i }: { c: CatalogCourseRow; i: number }) {
 }
 
 export default function CatalogPage() {
+  const words = useTenantWords();
   // The institution context of the current session (the token's `inst`
   // claim, persisted by the auth store) — the catalogue is scoped to
   // it. Null = no context yet; the query stays disabled and the page
@@ -177,16 +181,16 @@ export default function CatalogPage() {
           courses page's «دليل المقرّرات» ghost: jump to the student's
           OWN enrolled courses. */}
       <PageHeader icon={BookMarked}
-        title="دليل المقرّرات"
+        title={words.provider ? 'دليل الدورات' : 'دليل المقرّرات'}
         eyebrow="مرجع للقراءة فقط"
         description={
           institutionName
-            ? `فهرس مقرّرات ${institutionName}، للبحث والاطّلاع على الخطة الدراسية.`
-            : 'فهرس مقرّرات مؤسستك، للبحث والاطّلاع على الخطة الدراسية.'
+            ? words.provider ? `فهرس دورات ${institutionName}، للبحث والاطّلاع على خطة التدريب.` : `فهرس مقرّرات ${institutionName}، للبحث والاطّلاع على الخطة الدراسية.`
+            : words.provider ? 'فهرس دورات مركزك، للبحث والاطّلاع على خطة التدريب.' : 'فهرس مقرّرات مؤسستك، للبحث والاطّلاع على الخطة الدراسية.'
         }
         actions={
           <Link to="/student/courses" className="btn accent sm">
-            مقرّراتي المسجّلة
+            {words.provider ? 'دوراتي المسجّلة' : 'مقرّراتي المسجّلة'}
           </Link>
         }
       />
@@ -200,7 +204,7 @@ export default function CatalogPage() {
           .r305c-note anatomy lives in the family sheet, tokens only). */}
       <div role="note" className="r305c-note">
         <span><Icon icon={Info} size={16} /></span>
-        <span>التسجيل في المقرّرات يتم عبر مؤسستك. تواصل معها لمعرفة طريقة التسجيل.</span>
+        <span>{words.provider ? 'التسجيل في الدورات يتم عبر مركزك. تواصل معه لمعرفة طريقة التسجيل.' : 'التسجيل في المقرّرات يتم عبر مؤسستك. تواصل معها لمعرفة طريقة التسجيل.'}</span>
       </div>
 
       {/* R359 (final sweep) — the catalogue sheet: the framed region
@@ -212,12 +216,12 @@ export default function CatalogPage() {
           Card wrapper above the sheet is retired), visible in every
           state so a failed fetch never strands the field. */}
       <SheetSection
-        title="مقرّرات المؤسسة"
+        title={words.provider ? 'دورات المركز' : 'مقرّرات المؤسسة'}
         aside={
           !catalog.isPending && !catalog.isError && meta ? (
             <BarCount
               n={meta.total}
-              srLabel={countAr(meta.total, COURSE_UNIT)}
+              srLabel={countAr(meta.total, words.provider ? PROVIDER_COURSE_UNIT : COURSE_UNIT)}
             />
           ) : undefined
         }
@@ -228,8 +232,8 @@ export default function CatalogPage() {
           <span className="topbar-search-icon"><Icon icon={Search} size={16} /></span>
           <input
             type="text"
-            placeholder="ابحث باسم المقرّر أو رمزه…"
-            aria-label="ابحث في دليل المقرّرات"
+            placeholder={words.provider ? 'ابحث باسم الدورة أو رمزها…' : 'ابحث باسم المقرّر أو رمزه…'}
+            aria-label={words.provider ? 'ابحث في دليل الدورات' : 'ابحث في دليل المقرّرات'}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
@@ -254,7 +258,7 @@ export default function CatalogPage() {
           <EmptyState
             icon={BookOpen}
             title="لم تُحدَّد مؤسستك بعد"
-            description="اختر مؤسستك من مبدّل المؤسسة في الشريط الأعلى لعرض دليل مقرّراتها."
+            description={words.provider ? 'اختر مركزك من مبدّل المؤسسة في الشريط الأعلى لعرض دليل دوراته.' : 'اختر مؤسستك من مبدّل المؤسسة في الشريط الأعلى لعرض دليل مقرّراتها.'}
           />
         ) : catalog.isPending ? (
           <CatalogGridSkeleton />
@@ -262,10 +266,10 @@ export default function CatalogPage() {
           /* R319 (c3-S1): the empty catalogue is the hatched EmptyCell
              — the sheet's reserved-but-empty region. */
           <EmptyCell
-            label={searching ? 'لا توجد مقرّرات تطابق البحث' : 'لا توجد مقرّرات بعد'}
+            label={searching ? words.provider ? 'لا توجد دورات تطابق البحث' : 'لا توجد مقرّرات تطابق البحث' : words.provider ? 'لا توجد دورات بعد' : 'لا توجد مقرّرات بعد'}
             note={searching
-              ? `لم نجد مقرّراً يطابق «${debouncedQ}». جرّب كلمات أخرى.`
-              : 'لم تُضف مقرّرات إلى دليل مؤسستك حتى الآن. ستظهر هنا فور إضافة مؤسستك لها.'}
+              ? words.provider ? `لم نجد دورة تطابق «${debouncedQ}». جرّب كلمات أخرى.` : `لم نجد مقرّراً يطابق «${debouncedQ}». جرّب كلمات أخرى.`
+              : words.provider ? 'لم تُضف دورات إلى دليل مركزك حتى الآن. ستظهر هنا فور إضافة مركزك لها.' : 'لم تُضف مقرّرات إلى دليل مؤسستك حتى الآن. ستظهر هنا فور إضافة مؤسستك لها.'}
           />
         ) : (
           <>
@@ -273,7 +277,7 @@ export default function CatalogPage() {
               <p className="courses-summary catalog-search-summary">
                 نتائج البحث عن «<bdi>{debouncedQ}</bdi>»
                 <span className="sg-flag" data-tone="signal">
-                  {countAr(meta.total, COURSE_UNIT)}
+                  {countAr(meta.total, words.provider ? PROVIDER_COURSE_UNIT : COURSE_UNIT)}
                 </span>
               </p>
             )}
@@ -289,7 +293,7 @@ export default function CatalogPage() {
               >
                 <span className="text-xs text-muted">
                   الصفحة <bdi>{meta.page}</bdi> من <bdi>{totalPages}</bdi> ·{' '}
-                  {countAr(meta.total, COURSE_UNIT)}
+                  {countAr(meta.total, words.provider ? PROVIDER_COURSE_UNIT : COURSE_UNIT)}
                 </span>
                 <div className="flex gap-2">
                   {/* RTL: "previous" points inline-start-ward = the right

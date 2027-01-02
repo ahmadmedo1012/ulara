@@ -43,6 +43,7 @@ import '../../styles/student/course-vt.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
 import '../../styles/student/student-touchfloor.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 /* courseIcon + DEFAULT_COURSE_TINT (via courseTint) live in
  * lib/courseMeta.ts (wave 9-a). */
 
@@ -132,6 +133,7 @@ function MatrixCourseSkeleton() {
 }
 
 export default function MatrixPage() {
+  const words = useTenantWords();
   const matrix = useMatrix();
   const gaps = useGaps();
   const [filter, setFilter] = useState<LevelFilter>('all');
@@ -193,14 +195,14 @@ export default function MatrixPage() {
     <div className="r319s-page">
     <PageFrame width="default">
       <PageHeader icon={LayoutGrid}
-        eyebrow="طلاب الجامعة"
+        eyebrow={words.students}
         title="المصفوفة التعليمية"
         description={
           'خريطة معرفيّة شخصيّة لكل مفهوم درسته. كل خلية تعكس درجة إتقانك، ' +
           'بناءً على نقاط التفاعل في المحاضرات والاختبارات.'
         }
         meta={matrix.data && totalConcepts > 0
-          ? <>{countAr(totalConcepts, ['مفهوم واحد مُقاس', 'مفهومان مُقاسان', 'مفاهيم مُقاسة', 'مفهوماً مُقاساً'])} عبر {countAr(mappedCourses.length, ['مقرّر واحد', 'مقرّرين', 'مقرّرات', 'مقرّراً'])}</>
+          ? <>{countAr(totalConcepts, ['مفهوم واحد مُقاس', 'مفهومان مُقاسان', 'مفاهيم مُقاسة', 'مفهوماً مُقاساً'])} عبر {countAr(mappedCourses.length, [words.provider ? 'دورة واحدة' : 'مقرّر واحد', words.provider ? 'دورتين' : 'مقرّرين', words.provider ? 'دورات' : 'مقرّرات', words.provider ? 'دورة' : 'مقرّراً'])}</>
           : undefined}
         actions={(
           /* R342-08 — the header CTA pair joins the tacking badge
@@ -325,7 +327,7 @@ export default function MatrixPage() {
               <EmptyCell
                 label="لا فجوات حالياً."
                 note="استمر بحضور المحاضرات والإجابة على نقاط التفاعل."
-                action={<Link to="/student/courses" className="btn ghost sm">إلى مقرّراتك</Link>}
+                action={<Link to="/student/courses" className="btn ghost sm">{words.provider ? 'إلى دوراتك' : 'إلى مقرّراتك'}</Link>}
               />
             </div>
           ) : (
@@ -354,9 +356,9 @@ export default function MatrixPage() {
           count in the head's aside); the legend, the level filter and
           every state live INSIDE the body. The heatmap's own anatomy
           (course blocks + concept cells) is untouched. */}
-      <section aria-label="المصفوفة حسب المقرّر">
+      <section aria-label={words.provider ? 'المصفوفة حسب الدورة' : 'المصفوفة حسب المقرّر'}>
         <SheetSection
-          title="مصفوفتك حسب المقرّر"
+          title={words.provider ? 'مصفوفتك حسب الدورة' : 'مصفوفتك حسب المقرّر'}
           aside={
             totalConcepts > 0 ? (
               <BarCount
@@ -394,7 +396,7 @@ export default function MatrixPage() {
             <EmptyCell
               label="لم تتشكّل مصفوفتك بعد"
               note="شاهد أول محاضرة وأجب عن نقاط التفاعل فيها، وستبدأ المصفوفة برسم خريطة معرفتك تلقائياً."
-              action={<Link to="/student/courses" className="btn ghost sm">إلى مقرّراتك</Link>}
+              action={<Link to="/student/courses" className="btn ghost sm">{words.provider ? 'إلى دوراتك' : 'إلى مقرّراتك'}</Link>}
             />
           ) : (
             <div className="flex-col gap-4">
@@ -455,7 +457,7 @@ export default function MatrixPage() {
                       contents chip uses). One course = nothing renders. */
                   <div
                     role="group"
-                    aria-label="الانتقال السريع بين مقرّرات المصفوفة"
+                    aria-label={words.provider ? 'الانتقال السريع بين دورات المصفوفة' : 'الانتقال السريع بين مقرّرات المصفوفة'}
                     style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--sp-2)' }}
                   >
                     {mappedCourses.map((c) => (
@@ -514,7 +516,7 @@ export default function MatrixPage() {
                         </div>
                       </div>
                       <CourseVtLink to={`/student/courses/${c.offeringId}`} className="btn ghost sm">
-                        افتح المقرّر
+                        {words.provider ? 'افتح الدورة' : 'افتح المقرّر'}
                         <Icon icon={ArrowLeft} size={16} />
                       </CourseVtLink>
                     </div>
@@ -526,7 +528,7 @@ export default function MatrixPage() {
                     <div className="r319sp-matrix-bar">
                       <CourseBar
                         pct={avgPct}
-                        ariaLabel={`متوسط إتقان مقرر ${c.courseName}: ${avgPct}%`}
+                        ariaLabel={words.provider ? `متوسط إتقان دورة ${c.courseName}: ${avgPct}%` : `متوسط إتقان مقرر ${c.courseName}: ${avgPct}%`}
                       />
                     </div>
 
@@ -534,7 +536,7 @@ export default function MatrixPage() {
                         is focusable with a full aria-label (name + status +
                         %), so the heatmap reads linearly without a pointer.
                         Gap cells stay real links (r164d contract). */}
-                    <div className="matrix-cells" aria-label={`مفاهيم مقرر ${c.courseName}`}>
+                    <div className="matrix-cells" aria-label={words.provider ? `مفاهيم دورة ${c.courseName}` : `مفاهيم مقرر ${c.courseName}`}>
                       {c.concepts.map((k, ki) => {
                         const cls = levelClass(k.level, k.attempts);
                         const dimmed = filter !== 'all' && cls !== filter;
@@ -622,8 +624,8 @@ export default function MatrixPage() {
               })}
               {unmappedCount > 0 && (
                 <p className="matrix-unmapped-note">
-                  {countAr(unmappedCount, ['مقرّر واحد آخر في قائمتك', 'مقرّران آخران في قائمتك', 'مقرّرات أخرى في قائمتك', 'مقرّراً آخر في قائمتك'])}
-                  {' '}بلا مفاهيم محدَّدة بعد — تظهر خرائطها هنا فور إضافتها من الأستاذ.
+                  {countAr(unmappedCount, [words.provider ? 'دورة واحدة أخرى في قائمتك' : 'مقرّر واحد آخر في قائمتك', words.provider ? 'دورتان أخريان في قائمتك' : 'مقرّران آخران في قائمتك', words.provider ? 'دورات أخرى في قائمتك' : 'مقرّرات أخرى في قائمتك', words.provider ? 'دورة أخرى في قائمتك' : 'مقرّراً آخر في قائمتك'])}
+                  {' '}{words.provider ? 'بلا مفاهيم محدَّدة بعد — تظهر خرائطها هنا فور إضافتها من المدرّب.' : 'بلا مفاهيم محدَّدة بعد — تظهر خرائطها هنا فور إضافتها من الأستاذ.'}
                 </p>
               )}
               {/* stage2-product: the second (aria-hidden) heat legend is

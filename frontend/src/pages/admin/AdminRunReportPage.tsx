@@ -1,4 +1,5 @@
 /** /admin/run-report — a training provider's runs across its courses, with attendance. */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { useState } from 'react';
 import { ClipboardList } from 'lucide-react';
 import { CourseRunsModal } from '../../components/institutional/CourseRunsModal';
@@ -41,6 +42,7 @@ function Run({ run, onOpen }: { run: RunReportRow; onOpen: () => void }) {
 }
 
 export default function AdminRunReportPage() {
+  const words = useTenantWords();
   const [page, setPage] = useState(1);
   const report = useRunReport(page);
   const [course, setCourse] = useState<RunReportRow['course'] | null>(null);
@@ -53,7 +55,7 @@ export default function AdminRunReportPage() {
         title="الدفعات والحضور"
         keepDescription
         description="النسبة للجلسات المجدولة التي رُصد حضورها: التأخّر نصف حضور، وغير المرصود غياب، والغياب بعذر مستبعد منها، بخلاف نسبة الشهادة التي تحسبه غيابًا."
-        breadcrumbs={[{ label: 'إدارة المقرّرات', to: '/admin/courses' }, { label: 'الدفعات والحضور' }]}
+        breadcrumbs={[{ label: words.provider ? 'إدارة الدورات' : 'إدارة المقرّرات', to: '/admin/courses' }, { label: 'الدفعات والحضور' }]}
       />
       {report.isPending ? (
         <ListSkeleton rows={4} />
@@ -61,7 +63,7 @@ export default function AdminRunReportPage() {
         // The server's own words: a non-provider is told why here.
         <ErrorState message={apiErrorMessage(report.error, 'لم يستجب الخادم للطلب. إعادة المحاولة.')} onRetry={() => report.refetch()} />
       ) : report.data.data.length === 0 ? (
-        <EmptyState title="لا دفعات بعد" description="افتح دفعة من صفحة المقرّرات لتظهر هنا." />
+        <EmptyState title="لا دفعات بعد" description={words.provider ? 'افتح دفعة من صفحة الدورات لتظهر هنا.' : 'افتح دفعة من صفحة المقرّرات لتظهر هنا.'} />
       ) : (
         <>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 'var(--sp-3)' }}>

@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -194,15 +195,16 @@ function OfferingPickerSelect({
   onChange: (id: string) => void;
   label: string;
 }) {
+  const words = useTenantWords();
   const selected = offerings.find((o) => o.id === effectiveOfferingId);
   return (
-    <FormField label={label} hint={selected && <span>الشعبة: <bdi dir="ltr">{selected.course.code}</bdi> · الفصل: <bdi>{selected.term}</bdi></span>}>
+    <FormField label={label} hint={selected && <span>الشعبة: <bdi dir="ltr">{selected.course.code}</bdi> · {words.provider ? 'الدفعة' : 'الفصل'}: <bdi>{selected.term}</bdi></span>}>
       <select
         className="input course-select"
         value={effectiveOfferingId}
         onChange={(e) => onChange(e.target.value)}
       >
-        {offerings.length === 0 && <option value="">— لا توجد مقرّرات —</option>}
+        {offerings.length === 0 && <option value="">{words.provider ? '— لا توجد دورات —' : '— لا توجد مقرّرات —'}</option>}
         {offerings.map((o) => (
           // r180: the term disambiguates same-course sections (a teacher
           // can hold the same course across terms — «CT301» ×2 otherwise).
@@ -214,6 +216,7 @@ function OfferingPickerSelect({
 }
 
 export function TeacherSchedulePage() {
+  const words = useTenantWords();
   const offsQ = useTeacherOfferings();
   /* r148 (AUDIT-2 L8): سبينر صفحي مكان هيكل مطابق الشكل — القائمة
      النهائية جدول حصص أسبوعي؛ TableSkeleton يحافظ على الإيقاع. */
@@ -254,8 +257,8 @@ export function TeacherSchedulePage() {
       ) : (
         <div className="tpg-sched teacher-timetable">
           {timetable.map(({ term, days }) => (
-            <section key={term} className="teacher-timetable-term" aria-label={term ? `الفصل ${term}` : 'فصل غير محدّد'}>
-              <h2 className="teacher-timetable-term-label">{term ? <>الفصل <bdi>{term}</bdi></> : 'فصل غير محدّد'}</h2>
+            <section key={term} className="teacher-timetable-term" aria-label={term ? `${words.provider ? 'الدفعة' : 'الفصل'} ${term}` : words.provider ? 'دفعة غير محدّدة' : 'فصل غير محدّد'}>
+              <h2 className="teacher-timetable-term-label">{term ? <>{words.provider ? 'الدفعة' : 'الفصل'} <bdi>{term}</bdi></> : words.provider ? 'دفعة غير محدّدة' : 'فصل غير محدّد'}</h2>
               {days.map((d) => (
                 <section key={d.dow} className="tpg-day" data-today={d.dow === todayDow ? 'true' : undefined} aria-label={WEEKDAY_NAMES_AR[d.dow]} aria-current={d.dow === todayDow ? 'date' : undefined}>
                   <div className="tpg-day-head">
@@ -292,7 +295,7 @@ export function TeacherSchedulePage() {
                         <div className="tpg-lecture-name">{it.courseName}</div>
                         <div className="list-row-sub tpg-lecture-context">
                           {it.room && <><bdi>{it.room}</bdi>{' · '}</>}
-                          <span>{it.enrolled === 0 ? 'لا طلاب مسجَّلين' : countAr(it.enrolled, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}</span>
+                          <span>{it.enrolled === 0 ? words.provider ? 'لا متدرّبين مسجَّلين' : 'لا طلاب مسجَّلين' : countAr(it.enrolled, [words.provider ? 'متدرّب واحد' : 'طالب واحد', words.provider ? 'متدرّبان' : 'طالبان', words.provider ? 'متدرّبين' : 'طلاب', words.provider ? 'متدرّباً' : 'طالباً'])}</span>
                         </div>
                         {it.overlapping && <span className="sg-flag teacher-timetable-overlap" data-tone="warning">تداخل في الموعد</span>}
                       </div>
@@ -436,6 +439,7 @@ function rollCallOffering(
 }
 
 export function AttendancePage() {
+  const words = useTenantWords();
   const offsQ = useTeacherOfferings();
   const offerings = offsQ.data ?? [];
   const [searchParams] = useSearchParams();
@@ -603,9 +607,9 @@ export function AttendancePage() {
       <SheetSection title="الجلسة" className="tpg-session">
         <div className="form-row-3">
           <FormField
-            label="المقرّر"
+            label={words.provider ? 'الدورة' : 'المقرّر'}
             hint={rollDirty
-              ? 'احفظ حضور الجلسة أو ارجع منه قبل تغيير المقرّر.'
+              ? words.provider ? 'احفظ حضور الجلسة أو ارجع منه قبل تغيير الدورة.' : 'احفظ حضور الجلسة أو ارجع منه قبل تغيير المقرّر.'
               : offering ? <>المحدَّد: <bdi dir="ltr">{offering.course.code}</bdi> · <bdi>{offering.term}</bdi></> : undefined}
           >
             {/* r416: the attendance sheet is one record per (offering,
@@ -624,7 +628,7 @@ export function AttendancePage() {
                 setTopic(null);
               }}
             >
-              {offerings.length === 0 && <option value="">— لا توجد مقرّرات —</option>}
+              {offerings.length === 0 && <option value="">{words.provider ? '— لا توجد دورات —' : '— لا توجد مقرّرات —'}</option>}
               {offerings.map((o) => (
                 <option key={o.id} value={o.id}>{o.course.name} ({o.course.code} · {o.term})</option>
               ))}
@@ -697,18 +701,18 @@ export function AttendancePage() {
       {!!effectiveOfferingId && sessionsQ.isPending && <ListSkeleton rows={5} />}
       <div className="grid-2-1 attendance-records" style={runUnread || scheduledDay ? { display: 'none' } : undefined}>
         <SheetSection
-          title={offering ? `طلاب ${offering.course.name}` : 'الطلاب'}
+          title={offering ? words.provider ? `متدرّبو ${offering.course.name}` : `طلاب ${offering.course.name}` : words.provider ? 'المتدرّبون' : 'الطلاب'}
           pad="tight"
         >
           {!effectiveOfferingId ? (
-            <EmptyState title="لا توجد مقرّرات" description="" illustration="empty-courses" />
+            <EmptyState title={words.provider ? 'لا توجد دورات' : 'لا توجد مقرّرات'} description="" illustration="empty-courses" />
           ) : stuQ.isPending ? (
             <ListSkeleton rows={5} />
           ) : stuQ.isError ? (
             <ErrorState error={stuQ.error} onRetry={() => stuQ.refetch()} />
           ) : students.length === 0 ? (
             /* r351 A2 (Q3): empty-state prose retired — the title speaks. */
-            <EmptyState title="لا يوجد طلاب" description="" illustration="empty-list" />
+            <EmptyState title={words.provider ? 'لا يوجد متدرّبون' : 'لا يوجد طلاب'} description="" illustration="empty-list" />
           ) : (
             <div className="flex-col gap-2">
               {/* 4C-c: the sticky session summary — present/late/absent/
@@ -782,7 +786,7 @@ export function AttendancePage() {
           {!effectiveOfferingId ? (
             /* R305 DS: the honest hint rides the structured .hr-note
              * (was an inline-styled paragraph — r186 hygiene). */
-            <p className="hr-note">اختر مقرّراً لعرض إحصائيّات جلساته.</p>
+            <p className="hr-note">{words.provider ? 'اختر دورة لعرض إحصائيّات جلساتها.' : 'اختر مقرّراً لعرض إحصائيّات جلساته.'}</p>
           ) : stuQ.isPending ? (
             <div className="flex-col gap-4" aria-busy="true" aria-live="polite">
               {[0, 1, 2, 3].map((i) => (
@@ -797,7 +801,7 @@ export function AttendancePage() {
             </div>
           ) : students.length === 0 ? (
             /* r351 A2 (Q3): empty-state prose retired — the title speaks. */
-            <EmptyState icon={ClipboardCheck} title="لا طلاب في هذا المقرّر بعد" description="" illustration="empty-list" />
+            <EmptyState icon={ClipboardCheck} title={words.provider ? 'لا متدرّبين في هذه الدورة بعد' : 'لا طلاب في هذا المقرّر بعد'} description="" illustration="empty-list" />
           ) : (
             <div className="flex-col gap-4">
               {/* R304: the honest dim rides a class now (was 4× inline
@@ -861,6 +865,7 @@ function KpiBandSkeleton({ cells = 4 }: { cells?: number }) {
 }
 
 export function GradesPage() {
+  const words = useTenantWords();
   const { offsQ, offerings, effectiveOfferingId, setOfferingId, offering } = useOfferingPicker();
   const stuQ = useTeacherStudents(effectiveOfferingId || undefined);
   const analytics = useOfferingAnalytics(effectiveOfferingId || undefined);
@@ -883,7 +888,7 @@ export function GradesPage() {
     return (
       <div className="page teacher-grades-workspace">
         {/* r351 A2 (Q3): header subtitle retired — the table explains itself. */}
-        <PageHeader icon={BadgeCheck} title="درجات الطلاب" />
+        <PageHeader icon={BadgeCheck} title={words.provider ? 'درجات المتدرّبين' : 'درجات الطلاب'} />
         <TableSkeleton rows={5} cols={5} />
         <KpiBandSkeleton cells={4} />
       </div>
@@ -892,7 +897,7 @@ export function GradesPage() {
   if (offsQ.isError) {
     return (
       <div className="page teacher-grades-workspace">
-        <PageHeader icon={BadgeCheck} title="درجات الطلاب" />
+        <PageHeader icon={BadgeCheck} title={words.provider ? 'درجات المتدرّبين' : 'درجات الطلاب'} />
         <ErrorState error={offsQ.error} onRetry={() => void offsQ.refetch()} />
       </div>
     );
@@ -906,12 +911,12 @@ export function GradesPage() {
   const gradesColumns: DataSheetColumn<TeacherStudentRow>[] = [
     {
       key: 'name',
-      label: 'الطالب',
+      label: words.provider ? 'المتدرّب' : 'الطالب',
       render: (s) => <span className="sg-cell-title">{s.name}</span>,
     },
     {
       key: 'universityId',
-      label: 'الرقم الجامعيّ',
+      label: words.provider ? 'رقم المتدرّب' : 'الرقم الجامعيّ',
       mono: true,
       render: (s) => <bdi>{s.universityId}</bdi>,
     },
@@ -962,7 +967,7 @@ export function GradesPage() {
     <div className="hr-scope">
     <div className="page teacher-grades-workspace">
       <PageHeader icon={BadgeCheck}
-        title="درجات الطلاب"
+        title={words.provider ? 'درجات المتدرّبين' : 'درجات الطلاب'}
         /* r351 A2 (Q3): header subtitle retired — the table explains itself. */
         brow="عضو هيئة التدريس · الدرجات"
         actions={(
@@ -975,7 +980,7 @@ export function GradesPage() {
               offerings={offerings}
               effectiveOfferingId={effectiveOfferingId}
               onChange={setOfferingId}
-              label="المقرّر"
+              label={words.provider ? 'الدورة' : 'المقرّر'}
             />
           </>
         )}
@@ -992,20 +997,20 @@ export function GradesPage() {
         {!effectiveOfferingId ? (
           /* r351 A2 (Q3): empty-state prose retired — the picker sits
            * directly above. */
-          <EmptyState title="اختر مقرّراً" description="" illustration="empty-courses" />
+          <EmptyState title={words.provider ? 'اختر دورة' : 'اختر مقرّراً'} description="" illustration="empty-courses" />
         ) : stuQ.isError ? (
           <div className="sg-pad-in">
             <ErrorState error={stuQ.error} onRetry={() => stuQ.refetch()} />
           </div>
         ) : (
           <DataSheet
-            caption="درجات الطلاب"
+            caption={words.provider ? 'درجات المتدرّبين' : 'درجات الطلاب'}
             columns={gradesColumns}
             rows={sortedStudents}
             loading={stuQ.isPending}
             empty={(
               /* r351 A2 (Q3): empty-state prose retired — the title speaks. */
-              <EmptyState title="لا يوجد طلاب" description="" illustration="empty-list" />
+              <EmptyState title={words.provider ? 'لا يوجد متدرّبون' : 'لا يوجد طلاب'} description="" illustration="empty-list" />
             )}
           />
         )}
@@ -1020,12 +1025,12 @@ export function GradesPage() {
         <KpiBand
           items={[
             {
-              label: 'طلاب المقرّر',
+              label: words.provider ? 'متدرّبو الدورة' : 'طلاب المقرّر',
               value: roster.length,
               empty: stuQ.isPending || stuQ.isError || !effectiveOfferingId,
             },
             {
-              label: 'متوسّط الطلاب المُقيّمين',
+              label: words.provider ? 'متوسّط المتدرّبين المُقيّمين' : 'متوسّط الطلاب المُقيّمين',
               value: avgMean,
               unit: '٪',
               delta: graded.length === 0 && !stuQ.isPending && !stuQ.isError ? gradeEmpty : undefined,
@@ -1082,6 +1087,7 @@ function SemesterGradeEntry({
   offeringId: string;
   studentsQ: ReturnType<typeof useTeacherStudents>;
 }) {
+  const words = useTenantWords();
   const gradesQ = useOfferingGrades(offeringId || undefined);
   const upsert = useUpsertOfferingGrades();
 
@@ -1287,7 +1293,7 @@ function SemesterGradeEntry({
       setRowErrors({});
       setFormError(null);
       setScaleTouched(false);
-      toast.success('حُفظت الدرجات وستظهر لطلاب المقرّر فوراً.', {
+      toast.success(words.provider ? 'حُفظت الدرجات وستظهر لمتدرّبي الدورة فوراً.' : 'حُفظت الدرجات وستظهر لطلاب المقرّر فوراً.', {
         title: 'تمّ الحفظ',
         // Restoring a draft does not change the persisted grade or any newer edits.
         action: {
@@ -1392,14 +1398,14 @@ function SemesterGradeEntry({
         {!offeringId ? (
           /* r351 A2 (Q3): empty-state prose retired — the picker sits
            * directly above. */
-          <EmptyState title="اختر مقرّراً" description="" illustration="empty-courses" />
+          <EmptyState title={words.provider ? 'اختر دورة' : 'اختر مقرّراً'} description="" illustration="empty-courses" />
         ) : studentsQ.isPending ? (
           <TableSkeleton rows={5} cols={3} />
         ) : studentsQ.isError ? (
           <ErrorState error={studentsQ.error} onRetry={() => studentsQ.refetch()} />
         ) : students.length === 0 ? (
           /* r351 A2 (Q3): empty-state prose retired — the title speaks. */
-          <EmptyState title="لا يوجد طلاب" description="" illustration="empty-list" />
+          <EmptyState title={words.provider ? 'لا يوجد متدرّبون' : 'لا يوجد طلاب'} description="" illustration="empty-list" />
         ) : gradesQ.isPending ? (
           <TableSkeleton rows={4} cols={3} />
         ) : gradesQ.isError ? (
@@ -1413,9 +1419,9 @@ function SemesterGradeEntry({
             <table className="table tbl-stack tpg-grade-table">
               <thead>
                 <tr>
-                  <th scope="col">الطالب</th>
+                  <th scope="col">{words.provider ? 'المتدرّب' : 'الطالب'}</th>
                   <th scope="col">{`الدرجة (من 0 إلى ${maxInvalid ? 100 : maxVal})`}</th>
-                  <th scope="col">ملاحظات للطالب (اختياري)</th>
+                  <th scope="col">{words.provider ? 'ملاحظات للمتدرّب (اختياري)' : 'ملاحظات للطالب (اختياري)'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1438,7 +1444,7 @@ function SemesterGradeEntry({
                   const errId = `grade-row-err-${s.studentId}`;
                   return (
                     <tr key={s.studentId} data-cursor-row={cursor[0] === ri ? '' : undefined}>
-                      <td className="tbl-strong" data-label="الطالب">
+                      <td className="tbl-strong" data-label={words.provider ? 'المتدرّب' : 'الطالب'}>
                         <div>{s.name}</div>
                         <div className="text-xs text-muted font-mono"><bdi>{s.universityId}</bdi></div>
                         {(sparkByStudent.get(s.studentId)?.length ?? 0) >= 2 && (
@@ -1483,7 +1489,7 @@ function SemesterGradeEntry({
                           </p>
                         )}
                       </td>
-                      <td data-label="ملاحظات للطالب (اختياري)">
+                      <td data-label={words.provider ? 'ملاحظات للمتدرّب (اختياري)' : 'ملاحظات للطالب (اختياري)'}>
                         <input
                           type="text"
                           className="input"
@@ -1491,8 +1497,8 @@ function SemesterGradeEntry({
                             if (el) inputRefs.current.set(`fb:${s.studentId}`, el);
                             else inputRefs.current.delete(`fb:${s.studentId}`);
                           }}
-                          placeholder="ملاحظة قصيرة تصل الطالب مع الدرجة…"
-                          aria-label={`ملاحظة للطالب ${s.name}`}
+                          placeholder={words.provider ? 'ملاحظة قصيرة تصل المتدرّب مع الدرجة…' : 'ملاحظة قصيرة تصل الطالب مع الدرجة…'}
+                          aria-label={words.provider ? `ملاحظة للمتدرّب ${s.name}` : `ملاحظة للطالب ${s.name}`}
                           maxLength={2000}
                           value={feedbackValue}
                           disabled={pending}
@@ -1566,6 +1572,7 @@ const MATERIAL_TYPE_ICON: Record<string, typeof FileText> = {
  * the default channel; the by-link form below stays verbatim for every
  * non-PDF type. */
 function MaterialFormModal({ onClose }: { onClose: () => void }) {
+  const words = useTenantWords();
   const offerings = useTeacherOfferings();
   const create = useCreateMaterial();
   /* P3: the direct-PDF channel (file mode). */
@@ -1636,7 +1643,7 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
        * leaves the browser — the mirror of the server's guards. Early
        * returns (not one chained ternary) so the picked file narrows to
        * File for the mutation payload below. */
-      if (!effectiveOfferingId) { setValidationError('اختر المقرّر أولاً.'); return; }
+      if (!effectiveOfferingId) { setValidationError(words.provider ? 'اختر الدورة أولاً.' : 'اختر المقرّر أولاً.'); return; }
       if (name.trim().length < 1) { setValidationError('اسم الملف مطلوب.'); return; }
       if (!file) { setValidationError('اختر ملف PDF للرفع.'); return; }
       const fileErr = validatePdfFile(file);
@@ -1653,7 +1660,7 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
            * the hook rounds to 0–100. */
           onUploadProgress: setProgress,
         });
-        toast.success('أُضيف الملف إلى المقرّر وسيظهر لطلابه فوراً.', { title: 'تمّت الإضافة' });
+        toast.success(words.provider ? 'أُضيف الملف إلى الدورة وسيظهر لمتدرّبيها فوراً.' : 'أُضيف الملف إلى المقرّر وسيظهر لطلابه فوراً.', { title: 'تمّت الإضافة' });
         onClose();
       } catch {
         // surfaced inline from uploadMaterial.isError below
@@ -1661,7 +1668,7 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
       return;
     }
     const err =
-      !effectiveOfferingId ? 'اختر المقرّر أولاً.' :
+      !effectiveOfferingId ? words.provider ? 'اختر الدورة أولاً.' : 'اختر المقرّر أولاً.' :
       name.trim().length < 1 ? 'اسم الملف مطلوب.' :
       !/^https:\/\//.test(url.trim()) ? 'الرابط يجب أن يبدأ بـ https://' :
       null;
@@ -1675,7 +1682,7 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
         url: url.trim(),
         description: description.trim() || undefined,
       });
-      toast.success('أُضيف الملف إلى المقرّر وسيظهر لطلابه فوراً.', { title: 'تمّت الإضافة' });
+      toast.success(words.provider ? 'أُضيف الملف إلى الدورة وسيظهر لمتدرّبيها فوراً.' : 'أُضيف الملف إلى المقرّر وسيظهر لطلابه فوراً.', { title: 'تمّت الإضافة' });
       onClose();
     } catch {
       // surfaced inline from create.isError below
@@ -1735,7 +1742,7 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
             </Pill>
           </fieldset>
 
-          <FormField label="المقرّر" error={list.length === 0 ? 'لا توجد مقرّرات مرتبطة بحسابك. تواصل مع المسجل العام.' : undefined}>
+          <FormField label={words.provider ? 'الدورة' : 'المقرّر'} error={list.length === 0 ? words.provider ? 'لا توجد دورات مرتبطة بحسابك. تواصل مع إدارة المركز.' : 'لا توجد مقرّرات مرتبطة بحسابك. تواصل مع المسجل العام.' : undefined}>
             <select
               className="input"
               value={effectiveOfferingId}
@@ -1858,7 +1865,7 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
           <FormField label="الوصف (اختياري)">
             <textarea
               className="input" rows={3} maxLength={2000}
-              placeholder='وصف مختصر يساعد الطالب على معرفة محتوى المادة…'
+              placeholder={words.provider ? 'وصف مختصر يساعد المتدرّب على معرفة محتوى المادة…' : 'وصف مختصر يساعد الطالب على معرفة محتوى المادة…'}
               value={description} onChange={(e) => setDescription(e.target.value)}
               disabled={pending} style={{ resize: 'vertical', fontFamily: 'inherit' }}
             />
@@ -2036,6 +2043,7 @@ const STUDENT_RISK_LABEL: Record<TeacherStudentRow['riskLevel'], string> = {
 };
 
 export function StudentsListPage() {
+  const words = useTenantWords();
   const { offsQ, offerings, effectiveOfferingId, setOfferingId, offering } = useOfferingPicker();
   const stuQ = useTeacherStudents(effectiveOfferingId || undefined);
   const students = useMemo(() => stuQ.data ?? [], [stuQ.data]);
@@ -2053,7 +2061,7 @@ export function StudentsListPage() {
     return (
       <div className="page">
         {/* r351 A2 (Q3): header subtitle retired — the roster explains itself. */}
-        <PageHeader icon={Users} title="قائمة الطلاب" />
+        <PageHeader icon={Users} title={words.provider ? 'قائمة المتدرّبين' : 'قائمة الطلاب'} />
         <KpiBandSkeleton cells={2} />
         <TableSkeleton rows={5} cols={6} />
       </div>
@@ -2062,7 +2070,7 @@ export function StudentsListPage() {
   if (offsQ.isError) {
     return (
       <div className="page">
-        <PageHeader icon={Users} title="قائمة الطلاب" />
+        <PageHeader icon={Users} title={words.provider ? 'قائمة المتدرّبين' : 'قائمة الطلاب'} />
         <ErrorState error={offsQ.error} onRetry={() => void offsQ.refetch()} />
       </div>
     );
@@ -2091,7 +2099,7 @@ export function StudentsListPage() {
     },
     {
       key: 'universityId',
-      label: 'الرقم الجامعيّ',
+      label: words.provider ? 'رقم المتدرّب' : 'الرقم الجامعيّ',
       mono: true,
       render: (s) => <bdi>{s.universityId}</bdi>,
     },
@@ -2135,9 +2143,9 @@ export function StudentsListPage() {
     <div className="hr-scope">
     <div className="page">
       <PageHeader icon={Users}
-        title="قائمة الطلاب"
+        title={words.provider ? 'قائمة المتدرّبين' : 'قائمة الطلاب'}
         /* r351 A2 (Q3): header subtitle retired — the roster explains itself. */
-        brow="عضو هيئة التدريس · الفصل"
+        brow={words.provider ? 'المدرّب · الدفعة' : 'عضو هيئة التدريس · الفصل'}
         actions={(
           <>
             {/* R341 D8 — the roster's ONE primary action on the accent
@@ -2149,7 +2157,7 @@ export function StudentsListPage() {
               offerings={offerings}
               effectiveOfferingId={effectiveOfferingId}
               onChange={setOfferingId}
-              label="المقرّر"
+              label={words.provider ? 'الدورة' : 'المقرّر'}
             />
           </>
         )}
@@ -2158,7 +2166,7 @@ export function StudentsListPage() {
       <KpiBand
         items={[
           {
-            label: 'طلاب المقرّر',
+            label: words.provider ? 'متدرّبو الدورة' : 'طلاب المقرّر',
             value: students.length,
             empty: stuQ.isPending || stuQ.isError || !effectiveOfferingId,
           },
@@ -2182,34 +2190,34 @@ export function StudentsListPage() {
                 <>
                   <span aria-hidden="true"> · </span>
                   <span>{students.length === 0
-                    ? 'لا طلاب مسجَّلين'
-                    : countAr(students.length, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}</span>
+                    ? words.provider ? 'لا متدرّبين مسجَّلين' : 'لا طلاب مسجَّلين'
+                    : countAr(students.length, [words.provider ? 'متدرّب واحد' : 'طالب واحد', words.provider ? 'متدرّبان' : 'طالبان', words.provider ? 'متدرّبين' : 'طلاب', words.provider ? 'متدرّباً' : 'طالباً'])}</span>
                 </>
               )}
             </span>
           </span>
-        ) : 'الطلاب'}
+        ) : words.provider ? 'المتدرّبون' : 'الطلاب'}
         aside={<RosterSortControl sort={sort} onCycle={cycleSort} />}
         pad="none"
       >
         {!effectiveOfferingId ? (
           /* r351 A2 (Q3): empty-state prose retired — the picker sits
            * directly above. */
-          <EmptyState title="اختر مقرّراً" description="" illustration="empty-courses" />
+          <EmptyState title={words.provider ? 'اختر دورة' : 'اختر مقرّراً'} description="" illustration="empty-courses" />
         ) : stuQ.isError ? (
           <div className="sg-pad-in">
             <ErrorState error={stuQ.error} onRetry={() => stuQ.refetch()} />
           </div>
         ) : (
           <DataSheet
-            caption="قائمة الطلاب"
+            caption={words.provider ? 'قائمة المتدرّبين' : 'قائمة الطلاب'}
             columns={columns}
             rows={sortedStudents}
             loading={stuQ.isPending}
             rowTone={(s) => lacksRiskEvidence(s) ? undefined : RISK_ROW_TONE[s.riskLevel]}
             empty={(
               /* r351 A2 (Q3): empty-state prose retired — the title speaks. */
-              <EmptyState title="لا يوجد طلاب مسجَّلون" description="" illustration="empty-list" />
+              <EmptyState title={words.provider ? 'لا يوجد متدرّبون مسجَّلون' : 'لا يوجد طلاب مسجَّلون'} description="" illustration="empty-list" />
             )}
           />
         )}
@@ -2247,6 +2255,7 @@ function StatStripSkeleton({ cells = 3 }: { cells?: number }) {
 }
 
 export function PerformancePage() {
+  const words = useTenantWords();
   const { offsQ, offerings, effectiveOfferingId, setOfferingId, offering } = useOfferingPicker();
   const stuQ = useTeacherStudents(effectiveOfferingId || undefined);
   const students = useMemo(() => stuQ.data ?? [], [stuQ.data]);
@@ -2319,13 +2328,13 @@ export function PerformancePage() {
               to={effectiveOfferingId ? `/teacher/intelligence/${effectiveOfferingId}` : '/teacher/intelligence'}
               className="btn accent sm"
             >
-              ذكاء المقرّر
+              {words.provider ? 'ذكاء الدورة' : 'ذكاء المقرّر'}
             </Link>
             <OfferingPickerSelect
               offerings={offerings}
               effectiveOfferingId={effectiveOfferingId}
               onChange={setOfferingId}
-              label="المقرّر"
+              label={words.provider ? 'الدورة' : 'المقرّر'}
             />
           </>
         )}
@@ -2334,7 +2343,7 @@ export function PerformancePage() {
       {!effectiveOfferingId ? (
         /* r351 A2 (Q3): empty-state prose retired — the picker sits
          * directly above. */
-        <EmptyState title="اختر مقرّراً" description="" illustration="empty-courses" />
+        <EmptyState title={words.provider ? 'اختر دورة' : 'اختر مقرّراً'} description="" illustration="empty-courses" />
       ) : stuQ.isPending ? (
         /* 5-C3 (A9 P2-2): bare spinner → the shapes that land — the
            stat strip + the distribution card — so the data-land swap
@@ -2355,7 +2364,7 @@ export function PerformancePage() {
           <KpiBand
             items={[
               {
-                label: 'النجاح بين الطلاب المُقيّمين',
+                label: words.provider ? 'النجاح بين المتدرّبين المُقيّمين' : 'النجاح بين الطلاب المُقيّمين',
                 value: passRate,
                 unit: '٪',
                 delta: graded.length ? `${passing} من ${graded.length}` : gradeEmpty,
@@ -2363,7 +2372,7 @@ export function PerformancePage() {
                 empty: graded.length === 0,
               },
               {
-                label: 'طلاب متفوّقون',
+                label: words.provider ? 'متدرّبون متفوّقون' : 'طلاب متفوّقون',
                 value: top,
                 delta: graded.length ? `من ${graded.length} مُقيّم` : gradeEmpty,
                 empty: graded.length === 0,
@@ -2461,6 +2470,7 @@ export function describeAssignmentDeadline(iso: string, now: Date): AssignmentDe
  * Mirrors GradeSubmissionModal's structure: real <form>, FormField
  * wiring, discard guard, inline errors, toast on success. */
 function AssignmentFormModal({ onClose }: { onClose: () => void }) {
+  const words = useTenantWords();
   const offerings = useTeacherOfferings();
   const create = useCreateAssignment();
 
@@ -2493,7 +2503,7 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
 
   const onSubmit = async () => {
     const err: ValidationError | null =
-      !effectiveOfferingId ? { field: 'offering', message: 'اختر المقرّر أولاً.' } :
+      !effectiveOfferingId ? { field: 'offering', message: words.provider ? 'اختر الدورة أولاً.' : 'اختر المقرّر أولاً.' } :
       title.trim().length < 2 ? { field: 'title', message: 'العنوان حرفان على الأقل.' } :
       !dueAt ? { field: 'dueAt', message: 'حدّد الموعد النهائي للتسليم.' } :
       Number.isNaN(Date.parse(dueAt)) ? { field: 'dueAt', message: 'قيمة الموعد النهائي غير صالحة.' } :
@@ -2512,7 +2522,7 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
         weight: Number(weight),
         maxScore: Number(maxScore),
       });
-      toast.success('أُنشئ الواجب وسيظهر لطلاب المقرّر فوراً.', { title: 'تمّ الإنشاء' });
+      toast.success(words.provider ? 'أُنشئ الواجب وسيظهر لمتدرّبي الدورة فوراً.' : 'أُنشئ الواجب وسيظهر لطلاب المقرّر فوراً.', { title: 'تمّ الإنشاء' });
       onClose();
     } catch {
       // surfaced inline from create.isError below
@@ -2539,10 +2549,10 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
       <form onSubmit={(e) => { e.preventDefault(); void onSubmit(); }} noValidate>
         <div className="modal-body">
           <FormField
-            label="المقرّر"
-            hint={loadingOfferings ? <span role="status">جارٍ تحميل المقرّرات…</span> : undefined}
-            error={failedOfferings ? 'تعذّر تحميل المقرّرات.' : emptyOfferings
-              ? 'لا توجد مقرّرات مرتبطة بحسابك. تواصل مع المسجل العام.' : undefined}
+            label={words.provider ? 'الدورة' : 'المقرّر'}
+            hint={loadingOfferings ? <span role="status">{words.provider ? 'جارٍ تحميل الدورات…' : 'جارٍ تحميل المقرّرات…'}</span> : undefined}
+            error={failedOfferings ? words.provider ? 'تعذّر تحميل الدورات.' : 'تعذّر تحميل المقرّرات.' : emptyOfferings
+              ? words.provider ? 'لا توجد دورات مرتبطة بحسابك. تواصل مع إدارة المركز.' : 'لا توجد مقرّرات مرتبطة بحسابك. تواصل مع المسجل العام.' : undefined}
           >
             <select
               className="input"
@@ -2564,7 +2574,7 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
 
           {failedOfferings && (
             <button type="button" className="btn ghost sm" onClick={() => void offerings.refetch()}>
-              إعادة تحميل المقرّرات
+              {words.provider ? 'إعادة تحميل الدورات' : 'إعادة تحميل المقرّرات'}
             </button>
           )}
 
@@ -2985,6 +2995,7 @@ function NeedsReviewCard({
   onRetry: () => void;
   onGrade: (target: GradeTarget) => void;
 }) {
+  const words = useTenantWords();
   const groups = useMemo(() => groupPending(pending), [pending]);
 
   /* R359 (A3 · W2-c) — the queue LEDGER columns. The old card was "a
@@ -2999,7 +3010,7 @@ function NeedsReviewCard({
   const columns: DataSheetColumn<GradeTarget>[] = [
     {
       key: 'student',
-      label: 'الطالب',
+      label: words.provider ? 'المتدرّب' : 'الطالب',
       render: (p) => (
         <span className="sg-cell-stack">
           <span className="sg-cell-title">{p.studentName}</span>
@@ -3159,6 +3170,7 @@ function GradeSubmissionModal({
   onClose: () => void;
   onNext: () => void;
 }) {
+  const words = useTenantWords();
   const grade = useGradeSubmission(target.submissionId);
   const qc = useQueryClient();
   const [score, setScore] = useState('');
@@ -3237,7 +3249,7 @@ function GradeSubmissionModal({
       // and the NeedsReviewCard counts stay honest immediately.
       void qc.invalidateQueries({ queryKey: ['teacher', 'me', 'pending-submissions'] });
       setDone(true);
-      toast.success('تمّ حفظ الدرجة وسيصل الطالب إشعار بالنتيجة.', { title: 'تمّ التقييم' });
+      toast.success(words.provider ? 'تمّ حفظ الدرجة وسيصل المتدرّب إشعار بالنتيجة.' : 'تمّ حفظ الدرجة وسيصل الطالب إشعار بالنتيجة.', { title: 'تمّ التقييم' });
     } catch {
       // surfaced inline from grade.isError below
     }
@@ -3294,7 +3306,7 @@ function GradeSubmissionModal({
             <div ref={answerRef} tabIndex={-1} className="grade-answer">
               <div className="grade-answer-head">
                 <Icon icon={FileText} size={16} />
-                <span>إجابة الطالب</span>
+                <span>{words.provider ? 'إجابة المتدرّب' : 'إجابة الطالب'}</span>
               </div>
               {target.textAnswer != null && target.textAnswer !== '' && (
                 <p className="grade-answer-text">{target.textAnswer}</p>
@@ -3308,7 +3320,7 @@ function GradeSubmissionModal({
           {done ? (
             <div className="form-feedback ok" role="status">
               <Icon icon={CheckCircle2} size={16} />
-              <span className="flex-1">تمّ حفظ الدرجة وسيصل الطالب إشعار بالنتيجة.</span>
+              <span className="flex-1">{words.provider ? 'تمّ حفظ الدرجة وسيصل المتدرّب إشعار بالنتيجة.' : 'تمّ حفظ الدرجة وسيصل الطالب إشعار بالنتيجة.'}</span>
             </div>
           ) : (
             <>
@@ -3336,7 +3348,7 @@ function GradeSubmissionModal({
                 />
               </FormField>
 
-              <FormField label="ملاحظات للطالب (اختياري)">
+              <FormField label={words.provider ? 'ملاحظات للمتدرّب (اختياري)' : 'ملاحظات للطالب (اختياري)'}>
                 <textarea
                   className="input"
                   rows={4}
@@ -3427,6 +3439,7 @@ function TeacherMessageCompose({
   correspondents: Array<{ id: string; name: string }>;
   onClose: () => void;
 }) {
+  const words = useTenantWords();
   const [offeringId, setOfferingId] = useState('');
   const offsQ = useTeacherOfferings();
   const offerings = offsQ.data ?? [];
@@ -3437,8 +3450,8 @@ function TeacherMessageCompose({
   /* The roster's loading/error states ride the recipient select as
    * disabled options — exactly the r170a modal's rows. */
   const statusOptions = [
-    ...(rosterQ.isPending ? ['جارٍ تحميل طلاب المقرّر…'] : []),
-    ...(rosterQ.isError ? ['تعذَّر تحميل طلاب المقرّر'] : []),
+    ...(rosterQ.isPending ? [words.provider ? 'جارٍ تحميل متدرّبي الدورة…' : 'جارٍ تحميل طلاب المقرّر…'] : []),
+    ...(rosterQ.isError ? [words.provider ? 'تعذَّر تحميل متدرّبي الدورة' : 'تعذَّر تحميل طلاب المقرّر'] : []),
   ];
 
   return (
@@ -3446,15 +3459,15 @@ function TeacherMessageCompose({
       presetRecipient={preset}
       correspondents={correspondents}
       recipientGroups={roster.length > 0 ? [{
-        label: offeringLabel ? `طلاب ${offeringLabel}` : 'طلاب المقرّر',
+        label: offeringLabel ? words.provider ? `متدرّبو ${offeringLabel}` : `طلاب ${offeringLabel}` : words.provider ? 'متدرّبو الدورة' : 'طلاب المقرّر',
         options: roster.map((s) => ({ id: s.studentId, name: s.name, detail: s.universityId })),
       }] : undefined}
       statusOptions={statusOptions}
-      noRecipientsHint="لا يوجد مستلمون متاحون بعد. اختر مقرّراً لطلابه."
+      noRecipientsHint={words.provider ? 'لا يوجد مستلمون متاحون بعد. اختر دورة لمتدرّبيها.' : 'لا يوجد مستلمون متاحون بعد. اختر مقرّراً لطلابه.'}
       extraDirty={preset ? false : offeringId !== ''}
       extraFields={offerings.length > 0 && !preset ? ({ sendPending }) => (
         <FormField
-          label="المقرّر (لاختيار أحد طلابك)"
+          label={words.provider ? 'الدورة (لاختيار أحد متدرّبيك)' : 'المقرّر (لاختيار أحد طلابك)'}
           /* r351 A2 (Q3): how-it-works hint retired — the label says it. */
         >
           <select
@@ -3463,7 +3476,7 @@ function TeacherMessageCompose({
             onChange={(e) => setOfferingId(e.target.value)}
             disabled={sendPending}
           >
-            <option value="">— بدون مقرّر —</option>
+            <option value="">{words.provider ? '— بدون دورة —' : '— بدون مقرّر —'}</option>
             {offerings.map((o) => (
               <option key={o.id} value={o.id}>{o.course.name} ({o.course.code})</option>
             ))}
@@ -3476,6 +3489,7 @@ function TeacherMessageCompose({
 }
 
 export function MessagesPage() {
+  const words = useTenantWords();
   return (
     /* R305 DS: the inbox keeps its own component contract — the
      * scope wrapper only declares the ember tokens around it. */
@@ -3484,7 +3498,7 @@ export function MessagesPage() {
         title="الرسائل"
         /* r351 A2 (Q3): subtitle trimmed to the honest recipient scope —
          * the compose/reply instructions retired (the buttons exist). */
-        subtitle="طلاب مقرّراتك ومن راسلك سابقاً."
+        subtitle={words.provider ? 'متدرّبو دوراتك ومن راسلك سابقاً.' : 'طلاب مقرّراتك ومن راسلك سابقاً.'}
         renderCompose={(args) => <TeacherMessageCompose {...args} />}
       />
     </div>

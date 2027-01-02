@@ -71,6 +71,7 @@ import '../../styles/student/student-calendar.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
 import '../../styles/student/student-touchfloor.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 /* r405 W1 — the three calendar views: month grid, week columns, agenda
  * list. One `mode` state; the tabs ride the shared `.tabs` tablist
  * grammar (roving tabindex + arrow keys, the TrainingPages twin). */
@@ -272,6 +273,7 @@ function CalendarSkeleton() {
 }
 
 export default function StudentCalendarPage() {
+  const words = useTenantWords();
   const enrollments = useMyEnrollments();
   const dash = useStudentDashboard();
   const exams = useMyExams();
@@ -475,7 +477,7 @@ export default function StudentCalendarPage() {
     return (
       <div className="r319s-page student-calendar-page">
       <PageFrame width="default">
-        <PageHeader icon={CalendarDays} eyebrow="طلاب الجامعة" title="التقويم الأكاديمي" description="جارٍ جمع مواعيدك…" />
+        <PageHeader icon={CalendarDays} eyebrow={words.students} title="التقويم الأكاديمي" description="جارٍ جمع مواعيدك…" />
         {/* R359 — the pending mirror holds the SAME framed month sheet
             (the month title is view state, not payload — it reads
             honestly while the sources load); the body is the footprint
@@ -498,7 +500,7 @@ export default function StudentCalendarPage() {
     return (
       <div className="r319s-page student-calendar-page">
       <PageFrame width="default">
-        <PageHeader icon={CalendarDays} eyebrow="طلاب الجامعة" title="التقويم الأكاديمي" />
+        <PageHeader icon={CalendarDays} eyebrow={words.students} title="التقويم الأكاديمي" />
         <SheetSection title="مواعيد الشهر">
           <ErrorState
             message="تعذَّر تحميل التقويم الأكاديمي"
@@ -581,7 +583,7 @@ export default function StudentCalendarPage() {
     <div className="r319s-page student-calendar-page">
     <PageFrame width="default">
       <PageHeader icon={CalendarDays}
-        eyebrow="طلاب الجامعة"
+        eyebrow={words.students}
         title="التقويم الأكاديمي"
         keepDescription description="حصصك الأسبوعية ومواعيد الواجبات ونوافذ الاختبارات والبث المباشر، بتوقيت ليبيا."
         /* r341 D7a — the header's action seat: the honest cross-route
@@ -807,7 +809,7 @@ export default function StudentCalendarPage() {
             <SheetEmpty
               code="NO-EVENTS"
               title="شهر هادئ"
-              desc={`لا مواعيد في ${monthTitleAr(view.year, view.month)}. جرّب شهرًا آخر، أو راجع جدولك ومقرّراتك.`}
+              desc={words.provider ? `لا مواعيد في ${monthTitleAr(view.year, view.month)}. جرّب شهرًا آخر، أو راجع جدولك ودوراتك.` : `لا مواعيد في ${monthTitleAr(view.year, view.month)}. جرّب شهرًا آخر، أو راجع جدولك ومقرّراتك.`}
               art={<EmptyCoursesPlate />}
             />
           ) : selectedEvents.length === 0 ? (
@@ -899,7 +901,7 @@ export default function StudentCalendarPage() {
         label="ملخّص التقويم"
         items={[
           {
-            label: 'مقرّرات مسجّلة هذا الفصل',
+            label: words.provider ? 'دورات مسجّلة هذه الدفعة' : 'مقرّرات مسجّلة هذا الفصل',
             value: enrollments.data?.length ?? 0,
           },
           {

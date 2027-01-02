@@ -43,6 +43,7 @@ import '../../styles/student/academic-pages.css';
 /* r403 (B2 · lane B): the course → course-detail shared element —
    the destination side of the named pair + its scoped VT CSS. */
 import '../../styles/student/course-vt.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 
 /* courseIcon + DEFAULT_COURSE_TINT (via courseTint) + the assignment-kind
  * labels live in lib/courseMeta.ts; countAr, formatDateAr + WEEKDAY_NAMES_AR
@@ -153,6 +154,7 @@ function CourseHeaderPlaceholder() {
 }
 
 export default function CourseDetailPage() {
+  const words = useTenantWords();
   const { offeringId } = useParams<{ offeringId: string }>();
   /* r403 (B2): the destination side of the course shared-element pair
      — tags the rendered header title (see useCourseVtTitle). */
@@ -226,7 +228,7 @@ export default function CourseDetailPage() {
     return (
       <div className="r319s-page student-course-workspace">
       <PageFrame width="default">
-        <div className="sr-only" role="status">جارٍ تحميل تفاصيل المقرّر</div>
+        <div className="sr-only" role="status">{words.provider ? 'جارٍ تحميل تفاصيل الدورة' : 'جارٍ تحميل تفاصيل المقرّر'}</div>
         <CourseHeaderPlaceholder />
         {/* Same rail edge and spacing; the actions depend on actual curriculum data. */}
         <div
@@ -253,7 +255,7 @@ export default function CourseDetailPage() {
       <PageFrame width="default">
         <Link to="/student/courses" className="btn ghost sm" style={{ alignSelf: 'flex-start' }}>
           <Icon icon={ChevronRight} size={16} />
-          العودة إلى مقرراتي
+          {words.provider ? 'العودة إلى دوراتي' : 'العودة إلى مقرراتي'}
         </Link>
         <ErrorState error={error} onRetry={retryDetails} />
       </PageFrame>
@@ -438,19 +440,19 @@ export default function CourseDetailPage() {
           course card's tag. Inert without a transition. */}
       <div ref={vtTitleRef} style={{ display: 'contents' }}>
       <PageHeader icon={NotebookText}
-        eyebrow="التعلّم الجامعي"
+        eyebrow={words.learning}
         title={data.course.name}
         breadcrumbs={[
-          { label: 'مقرّراتي الدراسية', to: '/student/courses' },
+          { label: words.provider ? 'دوراتي' : 'مقرّراتي الدراسية', to: '/student/courses' },
           { label: data.course.name },
         ]}
         keepDescription description={
           <>
-            د. {data.teacher.firstName} {data.teacher.lastName} ·{' '}
-            {countAr(data.course.credits, ['ساعة معتمدة واحدة', 'ساعتان معتمدتان', 'ساعات معتمدة', 'ساعة معتمدة'])} · <span style={{ whiteSpace: 'nowrap' }}>الفصل <bdi>{data.term}</bdi></span>
+            {words.title}{data.teacher.firstName} {data.teacher.lastName} ·{' '}
+            {!words.provider && `${countAr(data.course.credits, ['ساعة معتمدة واحدة', 'ساعتان معتمدتان', 'ساعات معتمدة', 'ساعة معتمدة'])} · `}<span style={{ whiteSpace: 'nowrap' }}>الفصل <bdi>{data.term}</bdi></span>
           </>
         }
-        meta={<><Badge><bdi className="font-mono">{data.course.code}</bdi></Badge>{data.course.department && <> · {data.course.department.name}</>}</>}
+        meta={<><Badge><bdi className="font-mono">{data.course.code}</bdi></Badge>{!words.provider && data.course.department && <> · {data.course.department.name}</>}</>}
       />
       </div>
 
@@ -489,7 +491,7 @@ export default function CourseDetailPage() {
               previously froze at the final `lecProgress` while the number
               still counted up. Same rAF count-up, instant under reduced
               motion (useCountUp guards it). */}
-          <ProgressBar value={progressValue} color="var(--terminal-focus)" showValue={false} ariaLabel="نسبة إكمال محاضرات المقرر" />
+          <ProgressBar value={progressValue} color="var(--terminal-focus)" showValue={false} ariaLabel={words.provider ? 'نسبة إكمال محاضرات الدورة' : 'نسبة إكمال محاضرات المقرر'} />
           <div className="course-hero-progress-note text-sm text-muted">
             {countAr(watchedCount, ['محاضرة مكتملة', 'محاضرتان مكتملتان', 'محاضرات مكتملة', 'محاضرة مكتملة'])} من {data.lectures.length}
           </div>
@@ -529,12 +531,12 @@ export default function CourseDetailPage() {
              flag register — words + tone ink, no tinted pill. */
           <span className="sg-flag" data-tone="positive">
             <Icon icon={CheckCircle2} size={16} aria-hidden="true" />
-            أنهيت محاضرات المقرّر
+            {words.provider ? 'أنهيت محاضرات الدورة' : 'أنهيت محاضرات المقرّر'}
           </span>
         ) : null}
       </div>
 
-      <nav className="course-work-links" aria-label="أقسام المقرّر">
+      <nav className="course-work-links" aria-label={words.provider ? 'أقسام الدورة' : 'أقسام المقرّر'}>
         <a href="#course-lectures" className="btn ghost sm">المحاضرات</a>
         <a href="#course-materials" className="btn ghost sm">المواد المرفقة</a>
         <a href="#course-schedule" className="btn ghost sm">الجدول الأسبوعي</a>
@@ -544,7 +546,7 @@ export default function CourseDetailPage() {
       {/* R359 (final sweep) — the course's own facts as ONE KpiBand in
           the framed sheet (the r221 stat line joins the dimension-string
           register). Every numeral derives from the live /full payload. */}
-      <SheetSection title="مؤشرات المقرّر" pad="none">
+      <SheetSection title={words.provider ? 'مؤشرات الدورة' : 'مؤشرات المقرّر'} pad="none">
         <KpiBand
           items={[
             {
@@ -560,10 +562,10 @@ export default function CourseDetailPage() {
             {
               label: 'الواجبات',
               value: data.assignments.length,
-              delta: 'هذا الفصل',
+              delta: words.provider ? 'هذه الدفعة' : 'هذا الفصل',
             },
             {
-              label: 'الطلاب المسجَّلون',
+              label: (words.provider ? 'المتدرّبون' : 'الطلاب المسجَّلون'),
               value: data._count.enrollments,
             },
           ]}
@@ -577,7 +579,7 @@ export default function CourseDetailPage() {
           grammar — the watched/total ratio rides the head's aside slot
           (mono for sighted readers; the counted Arabic phrase stays for
           assistive tech). */}
-      <section id="course-lectures" aria-label="محاضرات المقرر" className="course-lectures">
+      <section id="course-lectures" aria-label={words.provider ? 'محاضرات الدورة' : 'محاضرات المقرر'} className="course-lectures">
         <SheetSection
           title="المحاضرات"
           pad="none"
@@ -598,7 +600,7 @@ export default function CourseDetailPage() {
             <div className="sg-pad-in">
               <EmptyCell
                 label="لم تُرفع محاضرات بعد"
-                note="سيقوم الأستاذ بإضافة المحاضرات تباعاً مع تقدّم الفصل."
+                note={words.provider ? 'سيقوم المدرّب بإضافة المحاضرات تباعاً مع تقدّم الدورة.' : 'سيقوم الأستاذ بإضافة المحاضرات تباعاً مع تقدّم الفصل.'}
               />
             </div>
           ) : (
@@ -634,12 +636,12 @@ export default function CourseDetailPage() {
                     label="لا محاضرات في هذا التصنيف"
                     note={lecFilter === 'done'
                       ? 'لم تُكمل محاضرة كاملة بعد. «تابع من هنا» يقودك إلى أول محاضرة غير منتهية.'
-                      : 'كل محاضرات المقرر مكتملة عندك. أنجزت المنهج كاملاً.'}
+                      : (words.provider ? 'كل محاضرات الدورة مكتملة عندك. أنجزت المنهج كاملاً.' : 'كل محاضرات المقرر مكتملة عندك. أنجزت المنهج كاملاً.')}
                   />
                 </div>
               ) : (
                 <DataSheet
-                  caption="قائمة محاضرات المقرر"
+                  caption={words.provider ? 'قائمة محاضرات الدورة' : 'قائمة محاضرات المقرر'}
                   columns={lectureColumns}
                   rows={filteredLectures}
                   /* the «تابع من هنا» row spends the ONE royal pin —
@@ -671,7 +673,7 @@ export default function CourseDetailPage() {
           {!data.materials.length ? (
             <div className="sg-pad-in">
               <EmptyCell
-                label="الأستاذ لم يرفع مواد بعد"
+                label={words.provider ? 'المدرّب لم يرفع مواد بعد' : 'الأستاذ لم يرفع مواد بعد'}
                 note="ستظهر هنا الملفات والمراجع فور رفعها: العروض التقديمية، أوراق العمل، والقراءات."
               />
             </div>
@@ -740,7 +742,7 @@ export default function CourseDetailPage() {
           {!data.schedule.length ? (
             <div className="sg-pad-in">
               <EmptyCell
-                label="لم يُنشَر جدول هذا المقرّر بعد"
+                label={words.provider ? 'لم يُنشَر جدول هذه الدورة بعد' : 'لم يُنشَر جدول هذا المقرّر بعد'}
                 note="سيظهر هنا فور تثبيت مواعيد المحاضرات الأسبوعيّة."
               />
             </div>
@@ -774,7 +776,7 @@ export default function CourseDetailPage() {
           institutional sheets speak). Pending / error / empty mirrors
           follow the sheet grammar — no fabricated sessions, no
           fabricated 100%. */}
-      <section aria-label="حضور المقرر">
+      <section aria-label={words.provider ? 'حضور الدورة' : 'حضور المقرر'}>
       <SheetSection
         title="الحضور"
         pad="none"
@@ -814,12 +816,12 @@ export default function CourseDetailPage() {
           <div className="sg-pad-in">
             <EmptyCell
               label="لا جلسات حضور بعد"
-              note="لم يُسجَّل أي حضور لهذا المقرر حتى الآن. يظهر السجل هنا بعد أول جلسة يسجّلها الأستاذ."
+              note={words.provider ? 'لم يُسجَّل أي حضور لهذه الدورة حتى الآن. يظهر السجل هنا بعد أول جلسة يسجّلها المدرّب.' : 'لم يُسجَّل أي حضور لهذا المقرر حتى الآن. يظهر السجل هنا بعد أول جلسة يسجّلها الأستاذ.'}
             />
           </div>
         ) : (
           <>
-            <div className="sg-pad-in flex flex-wrap items-center gap-2" role="group" aria-label="ملخص حضورك في هذا المقرر">
+            <div className="sg-pad-in flex flex-wrap items-center gap-2" role="group" aria-label={words.provider ? 'ملخص حضورك في هذه الدورة' : 'ملخص حضورك في هذا المقرر'}>
               <span className="sg-flag" data-tone={attendancePctTone}>
                 {attendancePct === null
                   ? <span className="font-mono">—</span>
@@ -870,7 +872,7 @@ export default function CourseDetailPage() {
       </SheetSection>
       </section>
 
-      <section id="course-assignments" aria-label="واجبات المقرر">
+      <section id="course-assignments" aria-label={words.provider ? 'واجبات الدورة' : 'واجبات المقرر'}>
       {/* R359 (final sweep): the assignments ledger joins the DataSheet
           register — mono weights + dates + the §B2 due chips. */}
       <SheetSection
@@ -886,18 +888,18 @@ export default function CourseDetailPage() {
         }
       >
         <div className="sg-pad-in">
-          <p className="r305c-sec-note">مواعيد التسليم ووزن كل واجب في درجة المقرر — التسليم من <Link to="/student/courses" className="text-link">صفحة مقرّراتك</Link>.</p>
+          <p className="r305c-sec-note">مواعيد التسليم ووزن كل واجب في درجة {words.provider ? 'الدورة' : 'المقرر'} — التسليم من <Link to="/student/courses" className="text-link">{words.provider ? 'صفحة دوراتك' : 'صفحة مقرّراتك'}</Link>.</p>
         </div>
         {!data.assignments.length ? (
           <div className="sg-pad-in">
             <EmptyCell
               label="لا توجد واجبات نشطة"
-              note="حالياً لا شيء بانتظارك في هذا المقرر. وقت جيد لمراجعة المحاضرات السابقة."
+              note={words.provider ? 'حالياً لا شيء بانتظارك في هذه الدورة. وقت جيد لمراجعة المحاضرات السابقة.' : 'حالياً لا شيء بانتظارك في هذا المقرر. وقت جيد لمراجعة المحاضرات السابقة.'}
             />
           </div>
         ) : (
           <DataSheet
-            caption="قائمة واجبات المقرر"
+            caption={words.provider ? 'قائمة واجبات الدورة' : 'قائمة واجبات المقرر'}
             columns={assignmentColumns}
             rows={[...data.assignments].sort((a, b) => new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime())}
           />

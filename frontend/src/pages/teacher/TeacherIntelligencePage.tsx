@@ -45,6 +45,7 @@ import '../../styles/teacher/ds-core.css'; // R305 DS: §0 primitives + §E tax-
 import '../../styles/landing/inner.css';
 import { formatPctValue } from '../../utils/numbers';
 import { matchesNormalizedQuery } from '../../lib/search';
+import { useTenantWords } from '../../hooks/useTenantWords';
 
 /* The shared risk vocabulary (the dashboard mirrors these exact
  * strings — never reword). The chip tones are the reference §0 status
@@ -78,6 +79,7 @@ const RISK_LABEL: Record<RiskLevel, string> = {
 
 /* ═══════════════ Catalog (my offerings + global risks) ═══════════════ */
 export default function TeacherIntelligencePage() {
+  const words = useTenantWords();
   const offerings = useTeacherOfferings();
   const risks = useTeacherRisks();
   /* r425 FS4 — the tier ladder IS the filter: tapping a tier narrows
@@ -110,7 +112,7 @@ export default function TeacherIntelligencePage() {
           <span className="hr-brow">عضو هيئة التدريس · تحليل لحظي</span>
           <h1 className="page-title">الذكاء الأكاديمي</h1>
           <p className="page-subtitle">
-            متابعة أداء طلابك من الحضور والدرجات والمتابعة، مع توصيات للتدخّل.
+            {words.provider ? 'متابعة أداء متدرّبيك من الحضور والدرجات والمتابعة، مع توصيات للتدخّل.' : 'متابعة أداء طلابك من الحضور والدرجات والمتابعة، مع توصيات للتدخّل.'}
           </p>
         </div>
         {/* R342-09 (D8 header-CTA law): the catalog's ONE honest next
@@ -120,7 +122,7 @@ export default function TeacherIntelligencePage() {
          * topbar «اسأل AI» hides ≤920px, so without it the first
          * viewport at 390 carries no primary action at all). */}
         <Link to="/teacher/messages" className="btn accent sm hr-cta">
-          <Icon icon={MessageSquare} size={16} /> تواصل مع الطلاب
+          <Icon icon={MessageSquare} size={16} /> {' '}{words.provider ? 'تواصل مع المتدرّبين' : 'تواصل مع الطلاب'}
         </Link>
       </header>
 
@@ -128,14 +130,14 @@ export default function TeacherIntelligencePage() {
           frame; the tier ladder rides the KpiBand register below, the
           signal chips speak the hairline sg-flag vocabulary. */}
       <SheetSection
-        title="طلاب يحتاجون متابعة"
+        title={words.provider ? 'متدرّبون يحتاجون متابعة' : 'طلاب يحتاجون متابعة'}
         aside={(
           <>
             {(risks.isPending || (risks.data != null && risks.data.length > 0)) && (
               <span className="sg-label">
                 {risks.isPending
                   ? 'جارٍ التحميل…'
-                  : countAr(risks.data.length, ['طالب موزّع', 'طالبان موزّعان', 'طلاب موزّعون', 'طالباً موزّعاً'])}
+                  : countAr(risks.data.length, [words.provider ? 'متدرّب موزّع' : 'طالب موزّع', words.provider ? 'متدرّبان موزّعان' : 'طالبان موزّعان', words.provider ? 'متدرّبون موزّعون' : 'طلاب موزّعون', words.provider ? 'متدرّباً موزّعاً' : 'طالباً موزّعاً'])}
               </span>
             )}
             {/* A6 P3 (22-a): the Latin run is bdi-isolated like every
@@ -158,7 +160,7 @@ export default function TeacherIntelligencePage() {
           /* r149 (R3-A1 #6): EmptyState الكنونية بدل اليدوية. */
           <EmptyState
             icon={CheckCircle2}
-            title="جميع طلابك في وضع جيد"
+            title={words.provider ? 'جميع متدرّبيك في وضع جيد' : 'جميع طلابك في وضع جيد'}
             description="لا حاجة لتدخّل عاجل."
           />
         ) : (
@@ -169,8 +171,8 @@ export default function TeacherIntelligencePage() {
                 <input
                   type="search"
                   className="risk-search-input"
-                  placeholder="ابحث باسم الطالب…"
-                  aria-label="ابحث باسم الطالب"
+                  placeholder={words.provider ? 'ابحث باسم المتدرّب…' : 'ابحث باسم الطالب…'}
+                  aria-label={words.provider ? 'ابحث باسم المتدرّب' : 'ابحث باسم الطالب'}
                   value={riskQuery}
                   onChange={(e) => setRiskQuery(e.target.value)}
                 />
@@ -188,8 +190,8 @@ export default function TeacherIntelligencePage() {
                   icon={CheckCircle2}
                   title={riskQuery.trim() !== ''
                     ? `لا نتائج لـ «${riskQuery.trim()}»`
-                    : `لا طلاب في مستوى «${tierFilter !== 'all' ? RISK_LABEL[tierFilter] : ''}»`}
-                  description="غيّر مستوى التصفية أو مصطلح البحث لعرض كل الطلاب."
+                    : words.provider ? `لا متدرّبين في مستوى «${tierFilter !== 'all' ? RISK_LABEL[tierFilter] : ''}»` : `لا طلاب في مستوى «${tierFilter !== 'all' ? RISK_LABEL[tierFilter] : ''}»`}
+                  description={words.provider ? 'غيّر مستوى التصفية أو مصطلح البحث لعرض كل المتدرّبين.' : 'غيّر مستوى التصفية أو مصطلح البحث لعرض كل الطلاب.'}
                   action={(
                     <button
                       type="button"
@@ -241,13 +243,13 @@ export default function TeacherIntelligencePage() {
       {/* My offerings — R359: the [02] MY OFFERINGS frame; the Superlist
           row catalog stays (one row per offering, detail one tap away). */}
       <SheetSection
-        title="مقرّراتي"
+        title={words.provider ? 'دوراتي' : 'مقرّراتي'}
         aside={(
           (offerings.isPending || (offerings.data != null && offerings.data.length > 0)) ? (
             <span className="sg-label">
               {offerings.isPending
                 ? 'جارٍ التحميل…'
-                : countAr(offerings.data.length, ['مقرّر واحد هذا الفصل', 'مقرّران هذا الفصل', 'مقرّرات هذا الفصل', 'مقرّراً هذا الفصل'])}
+                : countAr(offerings.data.length, [words.provider ? 'دورة واحدة هذه الدفعة' : 'مقرّر واحد هذا الفصل', words.provider ? 'دورتان هذه الدفعة' : 'مقرّران هذا الفصل', words.provider ? 'دورات هذه الدفعة' : 'مقرّرات هذا الفصل', words.provider ? 'دورة هذه الدفعة' : 'مقرّراً هذا الفصل'])}
             </span>
           ) : undefined
         )}
@@ -256,15 +258,15 @@ export default function TeacherIntelligencePage() {
           <TrackGridSkeleton />
         ) : offerings.isError ? (
           <ErrorState
-            message="تعذَّر تحميل مقرّراتك"
+            message={words.provider ? 'تعذَّر تحميل دوراتك' : 'تعذَّر تحميل مقرّراتك'}
             error={offerings.error}
             onRetry={() => offerings.refetch()}
           />
         ) : offerings.data.length === 0 ? (
           <EmptyState illustration="empty-courses"
             icon={BookOpen}
-            title="لم تُسند إليك مقرّرات بعد"
-            description="ستظهر مقرّراتك هنا فور إسنادها من قِبَل المسجل العام."
+            title={words.provider ? 'لم تُسند إليك دورات بعد' : 'لم تُسند إليك مقرّرات بعد'}
+            description={words.provider ? 'ستظهر دوراتك هنا فور إسنادها من قِبَل إدارة المركز.' : 'ستظهر مقرّراتك هنا فور إسنادها من قِبَل المسجل العام.'}
           />
         ) : (
           /* r241 (Superlist): the catalog is a LIST — full-width rows with
@@ -308,20 +310,21 @@ function FlaggedLadder({ counts, active, onSelect }: {
   active: RiskLevel | 'all';
   onSelect: (t: RiskLevel) => void;
 }) {
+  const words = useTenantWords();
   const tiers: Array<{ v: RiskLevel; delta?: string; deltaTone?: 'warning' | 'danger' }> = [
     { v: 'WATCH' },
     { v: 'AT_RISK', delta: counts.AT_RISK > 0 ? 'مراقبة مستمرّة' : undefined, deltaTone: counts.AT_RISK > 0 ? 'warning' : undefined },
     { v: 'CRITICAL', delta: counts.CRITICAL > 0 ? 'تدخّل عاجل' : undefined, deltaTone: counts.CRITICAL > 0 ? 'danger' : undefined },
   ];
   return (
-    <div className="tier-ladder" role="group" aria-label="تصفية الطلاب بمستوى الخطر">
+    <div className="tier-ladder" role="group" aria-label={words.provider ? 'تصفية المتدرّبين بمستوى الخطر' : 'تصفية الطلاب بمستوى الخطر'}>
       {tiers.map((t) => (
         <button
           key={t.v}
           type="button"
           className={`tier-seat${active === t.v ? ' on' : ''}`}
           aria-pressed={active === t.v}
-          aria-label={`${RISK_LABEL[t.v]}: ${countAr(counts[t.v as 'WATCH' | 'AT_RISK' | 'CRITICAL'], ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}`}
+          aria-label={words.provider ? `${RISK_LABEL[t.v]}: ${countAr(counts[t.v as 'WATCH' | 'AT_RISK' | 'CRITICAL'], ['متدرّب واحد', 'متدرّبان', 'متدرّبين', 'متدرّباً'])}` : `${RISK_LABEL[t.v]}: ${countAr(counts[t.v as 'WATCH' | 'AT_RISK' | 'CRITICAL'], ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}`}
           onClick={() => onSelect(t.v)}
         >
           <span className="tier-seat-num" dir="ltr">{counts[t.v as 'WATCH' | 'AT_RISK' | 'CRITICAL']}</span>
@@ -358,6 +361,7 @@ function TrackGridSkeleton() {
  * chevron. The icon-well tint keys off --tq-accent (patterns.css §11
  * owns the grammar); countAr(0) still names the reality (5-A7). */
 function OfferingRow({ offering }: { offering: TeacherOffering }) {
+  const words = useTenantWords();
   const accent = offering.course.themeColor ?? 'var(--accent)';
   return (
     <Link
@@ -374,7 +378,7 @@ function OfferingRow({ offering }: { offering: TeacherOffering }) {
         <span className="tq-row-meta">
           {/* P2-1/P2-4 (5-A7): countAr(0) renders the broken «0 محاضرة» —
               each zero case gets its own honest «لا …» copy. */}
-          <span><Icon icon={Users} size={16} /> {offering._count.enrollments === 0 ? 'لا طلاب' : countAr(offering._count.enrollments, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}</span>
+          <span><Icon icon={Users} size={16} /> {offering._count.enrollments === 0 ? words.provider ? 'لا متدرّبين' : 'لا طلاب' : countAr(offering._count.enrollments, [words.provider ? 'متدرّب واحد' : 'طالب واحد', words.provider ? 'متدرّبان' : 'طالبان', words.provider ? 'متدرّبين' : 'طلاب', words.provider ? 'متدرّباً' : 'طالباً'])}</span>
           <span><Icon icon={BookOpen} size={16} /> {offering._count.lectures === 0 ? 'لا محاضرات' : countAr(offering._count.lectures, ['محاضرة واحدة', 'محاضرتان', 'محاضرات', 'محاضرة'])}</span>
           <span><Icon icon={ClipboardCheck} size={16} /> {offering._count.assignments === 0 ? 'لا واجبات' : countAr(offering._count.assignments, ['واجب واحد', 'واجبان', 'واجبات', 'واجباً'])}</span>
           {offering._count.examTemplates > 0 && (
@@ -407,6 +411,7 @@ function AnalyticsStripSkeleton() {
 
 /* ═══════════════ Per-offering deep dive ═══════════════ */
 export function TeacherOfferingDetailPage() {
+  const words = useTenantWords();
   const { offeringId } = useParams<{ offeringId: string }>();
   const offerings = useTeacherOfferings();
   const offering = offerings.data?.find((o) => o.id === offeringId);
@@ -445,12 +450,12 @@ export function TeacherOfferingDetailPage() {
   // (research review, library, alerts…) is icon-less the same way.
   const tabItems = useMemo(() => {
     const items: Array<{ value: 'students' | 'curriculum' | 'authoring'; label: string }> = [
-      { value: 'students', label: 'الطلاب وتقييم المخاطر' },
+      { value: 'students', label: words.provider ? 'المتدرّبون وتقييم المخاطر' : 'الطلاب وتقييم المخاطر' },
       { value: 'curriculum', label: 'مساعد المنهج' },
     ];
     if (canAuthor) items.push({ value: 'authoring', label: 'إدارة المنهج' });
     return items;
-  }, [canAuthor]);
+  }, [canAuthor, words.provider]);
 
   // Honest tri-state (audit 0-e P0-5): pending → skeleton, error → retry,
   // resolved-but-unknown id → a real 404 state — never an infinite skeleton.
@@ -461,7 +466,7 @@ export function TeacherOfferingDetailPage() {
       <div className="page">
         <Link to="/teacher/intelligence" className="back-link">
           <Icon icon={ChevronRight} size={16} />
-          العودة إلى كل مقرّراتي
+          {words.provider ? 'العودة إلى كل دوراتي' : 'العودة إلى كل مقرّراتي'}
         </Link>
         <header className="page-header">
           <PageGlyph icon={Brain} />
@@ -470,7 +475,7 @@ export function TeacherOfferingDetailPage() {
           </div>
         </header>
         <ErrorState
-          message="تعذَّر تحميل بيانات المقرّر"
+          message={words.provider ? 'تعذَّر تحميل بيانات الدورة' : 'تعذَّر تحميل بيانات المقرّر'}
           error={offerings.error}
           onRetry={() => offerings.refetch()}
         />
@@ -484,7 +489,7 @@ export function TeacherOfferingDetailPage() {
       <div className="page">
         <Link to="/teacher/intelligence" className="back-link">
           <Icon icon={ChevronRight} size={16} />
-          العودة إلى كل مقرّراتي
+          {words.provider ? 'العودة إلى كل دوراتي' : 'العودة إلى كل مقرّراتي'}
         </Link>
         <header className="page-header">
           <PageGlyph icon={Brain} />
@@ -494,7 +499,7 @@ export function TeacherOfferingDetailPage() {
         </header>
         <EmptyState
           icon={BookOpen}
-          title="المقرّر غير موجود"
+          title={words.provider ? 'الدورة غير موجودة' : 'المقرّر غير موجود'}
           description="ربما حُذف هذا العرض أو أن الرابط غير صحيح."
         />
       </div>
@@ -519,7 +524,7 @@ export function TeacherOfferingDetailPage() {
     <div className="page">
       <Link to="/teacher/intelligence" className="back-link">
         <Icon icon={ChevronRight} size={16} />
-        العودة إلى كل مقرّراتي
+        {words.provider ? 'العودة إلى كل دوراتي' : 'العودة إلى كل مقرّراتي'}
       </Link>
 
       {/* Tinted band painted by .track-hero from --track-accent (training.css
@@ -533,8 +538,8 @@ export function TeacherOfferingDetailPage() {
            * ds-core.css §E): a param route resolves no topbar group kicker, so
            * the surface carries its own classification line — which board this
            * drill-down belongs to. A real classification, never decoration. */}
-          <p className="hr-eyebrow">الذكاء الأكاديمي · تحليل المقرّر</p>
-          <div className="track-hero-cat"><bdi dir="ltr">{offering.course.code}</bdi> · الفصل <bdi>{offering.term}</bdi></div>
+          <p className="hr-eyebrow">{words.provider ? 'الذكاء الأكاديمي · تحليل الدورة' : 'الذكاء الأكاديمي · تحليل المقرّر'}</p>
+          <div className="track-hero-cat"><bdi dir="ltr">{offering.course.code}</bdi> · {words.provider ? 'الدفعة' : 'الفصل'} <bdi>{offering.term}</bdi></div>
           <h1 className="track-hero-title">{offering.course.name}</h1>
           <div className="track-hero-meta">
             {/* P2-1 (5-A7): countAr(0) renders the broken «0 طالباً» — the
@@ -542,10 +547,10 @@ export function TeacherOfferingDetailPage() {
             <Badge>
               <Icon icon={Users} size={16} />{' '}
               {offering._count.enrollments === 0
-                ? 'لا طلاب'
-                : countAr(offering._count.enrollments, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}
+                ? words.provider ? 'لا متدرّبين' : 'لا طلاب'
+                : countAr(offering._count.enrollments, [words.provider ? 'متدرّب واحد' : 'طالب واحد', words.provider ? 'متدرّبان' : 'طالبان', words.provider ? 'متدرّبين' : 'طلاب', words.provider ? 'متدرّباً' : 'طالباً'])}
             </Badge>
-            <Badge>{countAr(offering.course.credits, ['وحدة واحدة', 'وحدتان', 'وحدات', 'وحدة'])}</Badge>
+            {!words.provider && <Badge>{countAr(offering.course.credits, ['وحدة واحدة', 'وحدتان', 'وحدات', 'وحدة'])}</Badge>}
             {offering.room && <Badge>قاعة {offering.room}</Badge>}
             {/* R342-09 (D8 header-CTA law): the ledger's ONE honest next
              * action on the accent register — the offering's grade entry
@@ -557,7 +562,7 @@ export function TeacherOfferingDetailPage() {
               to={`/teacher/grades?offering=${offering.id}`}
               className="btn accent sm hr-cta"
             >
-              <Icon icon={ClipboardCheck} size={16} /> إدخال درجات المقرّر
+              <Icon icon={ClipboardCheck} size={16} /> {' '}{words.provider ? 'إدخال درجات الدورة' : 'إدخال درجات المقرّر'}
             </Link>
           </div>
         </div>
@@ -569,7 +574,7 @@ export function TeacherOfferingDetailPage() {
          * ErrorState replaces the hand-rolled .inline-retry row (the
          * same convention the students/risks sections below use). */
         <ErrorState
-          message="تعذَّر تحميل مؤشرات المقرّر"
+          message={words.provider ? 'تعذَّر تحميل مؤشرات الدورة' : 'تعذَّر تحميل مؤشرات المقرّر'}
           error={analytics.error}
           onRetry={() => analytics.refetch()}
         />
@@ -622,20 +627,20 @@ export function TeacherOfferingDetailPage() {
       />
 
       {tab === 'students' && (
-        <SheetSection title="قائمة الطلاب. تحليل لحظي">
+        <SheetSection title={words.provider ? 'قائمة المتدرّبين. تحليل لحظي' : 'قائمة الطلاب. تحليل لحظي'}>
           {students.isPending ? (
             <ListSkeleton rows={4} />
           ) : students.isError ? (
             <ErrorState
-              message="تعذَّر تحميل قائمة الطلاب"
+              message={words.provider ? 'تعذَّر تحميل قائمة المتدرّبين' : 'تعذَّر تحميل قائمة الطلاب'}
               error={students.error}
               onRetry={() => students.refetch()}
             />
           ) : students.data.length === 0 ? (
             <EmptyState illustration="empty-list"
               icon={Users}
-              title="لا يوجد طلاب مسجَّلون"
-              description="ستظهر قائمة الطلاب هنا فور تسجيلهم في المقرّر."
+              title={words.provider ? 'لا يوجد متدرّبون مسجَّلون' : 'لا يوجد طلاب مسجَّلون'}
+              description={words.provider ? 'ستظهر قائمة المتدرّبين هنا فور تسجيلهم في الدورة.' : 'ستظهر قائمة الطلاب هنا فور تسجيلهم في المقرّر.'}
             />
           ) : (
             <>
@@ -707,7 +712,7 @@ export function TeacherOfferingDetailPage() {
             <EmptyState
               icon={Lightbulb}
               title="ابدأ باقتراح ذكي"
-              description="اقتراح قالبيّ لهيكل منهج بمطابقة اسم المقرّر؛ التحليل الذكيّ للمحتوى قادم لاحقًا."
+              description={words.provider ? 'اقتراح قالبيّ لهيكل منهج بمطابقة اسم الدورة؛ التحليل الذكيّ للمحتوى قادم لاحقًا.' : 'اقتراح قالبيّ لهيكل منهج بمطابقة اسم المقرّر؛ التحليل الذكيّ للمحتوى قادم لاحقًا.'}
             />
           )}
           {suggest.data && (

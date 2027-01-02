@@ -50,6 +50,7 @@ import '../../styles/student/pages.css';
 import '../../styles/student/lecture-player.css';
 /* r404 W3 — the learning flow's own sheet (timer ring, map grammar, player springs). */
 import '../../styles/shell/app-learn.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 
 /* fmtTime (the m:ss media clock) is lib/format.formatMmSs (13-15 fold,
  * audit 11-f P2-1) — deliberately NOT curriculumValidation.formatSec,
@@ -172,6 +173,7 @@ function LectureSkeleton() {
 }
 
 export default function LecturePlayerPage() {
+  const words = useTenantWords();
   const { lectureId } = useParams<{ lectureId: string }>();
   const [searchParams] = useSearchParams();
   const citedAt = searchParams.get('t');
@@ -562,8 +564,8 @@ export default function LecturePlayerPage() {
           icon={ListVideo}
           title="لم يتم تحديد محاضرة"
           illustration="not-found"
-          description="الرابط لا يتضمّن محاضرة. اختر محاضرة من المقرر للمتابعة."
-          action={<Link className="btn ghost sm" to="/student/courses">العودة إلى مقرراتي</Link>}
+          description={words.provider ? 'الرابط لا يتضمّن محاضرة. اختر محاضرة من الدورة للمتابعة.' : 'الرابط لا يتضمّن محاضرة. اختر محاضرة من المقرر للمتابعة.'}
+          action={<Link className="btn ghost sm" to="/student/courses">{words.provider ? 'العودة إلى دوراتي' : 'العودة إلى مقرراتي'}</Link>}
         />
       </PageFrame>
       </div>
@@ -576,7 +578,7 @@ export default function LecturePlayerPage() {
       <PageFrame width="default">
         <Link to="/student/courses" className="btn ghost sm" style={{ alignSelf: 'flex-start' }}>
           <Icon icon={ChevronRight} size={16} />
-          العودة إلى مقرراتي
+          {words.provider ? 'العودة إلى دوراتي' : 'العودة إلى مقرراتي'}
         </Link>
         <ErrorState error={error} onRetry={() => refetch()} />
       </PageFrame>
@@ -897,7 +899,7 @@ export default function LecturePlayerPage() {
               {data.title}
             </h1>
             <div className="lecture-meta-sub r305s-band-secondary text-sm">
-              د. {data.offering.teacher.firstName} {data.offering.teacher.lastName} ·{' '}
+              {words.title}{data.offering.teacher.firstName} {data.offering.teacher.lastName} ·{' '}
               <bdi className="font-mono">{formatMmSs(currentSec)} / {formatMmSs(reportTotalSec)}</bdi>
               {checkpointsTotal > 0 && <> · {countAr(checkpointsTotal, ['نقطة تفاعل واحدة', 'نقطتا تفاعل', 'نقاط تفاعل', 'نقطة تفاعل'])}</>}
             </div>
@@ -1067,7 +1069,7 @@ export default function LecturePlayerPage() {
                   <CourseBar
                     code={data.offering.course.code}
                     pct={courseDonePct}
-                    ariaLabel={`تقدّم مقرّر ${data.offering.course.name}: ${courseDonePct}%`}
+                    ariaLabel={`تقدّم ${words.provider ? 'دورة' : 'مقرّر'} ${data.offering.course.name}: ${courseDonePct}%`}
                   />
                 </span>
               )}
@@ -1078,7 +1080,7 @@ export default function LecturePlayerPage() {
                 </Link>
               ) : (
                 <Link to={`/student/courses/${data.offering.id}`} className="btn sm lecture-done-cta">
-                  عُد إلى المقرّر
+                  {words.provider ? 'عُد إلى الدورة' : 'عُد إلى المقرّر'}
                   <Icon icon={ChevronLeft} size={16} />
                 </Link>
               )}
@@ -1088,7 +1090,7 @@ export default function LecturePlayerPage() {
           {/* Prev / next (PP-X2 / audit P1-7) — the watch loop's exit ramp.
               prev rides the RTL back-chevron (ChevronRight), next the
               forward one (ChevronLeft); on end, next pulses once. */}
-          <nav className="lecture-nav flex flex-wrap items-center justify-between gap-2" aria-label="التنقّل بين محاضرات المقرّر">
+          <nav className="lecture-nav flex flex-wrap items-center justify-between gap-2" aria-label={words.provider ? 'التنقّل بين محاضرات الدورة' : 'التنقّل بين محاضرات المقرّر'}>
             {prevLec ? (
               <Link to={`/student/lectures/${prevLec.id}`} className="btn ghost">
                 <Icon icon={ChevronRight} size={16} />
@@ -1116,7 +1118,7 @@ export default function LecturePlayerPage() {
               </button>
             ) : (
               <Link to={`/student/courses/${data.offering.id}`} className="btn primary lecture-nav-next">
-                عُد إلى المقرّر
+                {words.provider ? 'عُد إلى الدورة' : 'عُد إلى المقرّر'}
                 <Icon icon={ChevronLeft} size={16} />
               </Link>
             )}

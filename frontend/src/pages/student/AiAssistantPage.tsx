@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { MessageSquareText, AlertCircle, ArrowDown, ArrowLeft, History, Plus } from 'lucide-react';
 import { Icon } from '../../components/Icon';
 import { AlertRow, Badge } from '../../components/primitives';
@@ -85,6 +86,7 @@ export default function AiAssistantPage() {
 }
 
 function AiAssistantSession() {
+  const words = useTenantWords({ passive: true });
   const user = useAuthStore((s) => s.user);
   const chat = useAiChat();
   const gaps = useGaps();
@@ -585,7 +587,7 @@ function AiAssistantSession() {
         title="المساعد الذكيّ"
         description={
           isRealLlm
-            ? 'نموذج لغويّ يرى إتقانك ومقرّراتك.'
+            ? words.provider ? 'نموذج لغويّ يرى إتقانك ودوراتك.' : 'نموذج لغويّ يرى إتقانك ومقرّراتك.'
             : 'مساعد تحليليّ محليّ بلا نموذج خارجيّ.'
         }
         actions={

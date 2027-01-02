@@ -40,6 +40,7 @@ import '../../styles/student/academic-pages.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
 import '../../styles/student/student-touchfloor.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 const STATUS_LABEL: Record<PaperStatus, string> = {
   UPLOADED: 'بانتظار الفحص',
   SCANNING: 'جارٍ الفحص',
@@ -68,9 +69,10 @@ const STATUS_FLAG_TONE: Record<PaperStatus, 'signal' | 'positive' | 'danger' | u
   PUBLISHED: 'positive',
 };
 function PaperStatusFlag({ status }: { status: PaperStatus }) {
+  const words = useTenantWords();
   return (
     <span className="sg-flag" data-tone={STATUS_FLAG_TONE[status]}>
-      {STATUS_LABEL[status]}
+      {words.provider && status === 'CHECKS_PASSED' ? 'بانتظار تقييم المدرّب' : STATUS_LABEL[status]}
     </span>
   );
 }
@@ -82,6 +84,9 @@ function PaperStatusFlag({ status }: { status: PaperStatus }) {
    r304: the workflow is a sequence the student can READ. Each status
    maps to ONE next action (or an explicit «no action needed»), in the
    same vocabulary the row's badge and the pipeline rail speak. */
+/* The same steps, naming the provider's trainer and centre. */
+const providerHint = (hint: string) => hint.replace('تقييم أستاذك', 'تقييم مدرّبك').replace('قرار الأستاذ', 'قرار المدرّب').replace('مكتبة الجامعة', 'مكتبة المركز');
+
 function nextStepFor(paper: ResearchPaper, isScanning: boolean): { k: string; hint: string } {
   switch (paper.status) {
     case 'UPLOADED':
@@ -102,6 +107,7 @@ function nextStepFor(paper: ResearchPaper, isScanning: boolean): { k: string; hi
 }
 
 export default function StudentResearchPage() {
+  const words = useTenantWords();
   const my = useMyResearch();
   const enrollments = useMyEnrollments();
   const upload = useUploadPaper();
@@ -175,13 +181,13 @@ export default function StudentResearchPage() {
     <div className="r305rp r319s-page">
     <PageFrame width="default">
       <PageHeader icon={Microscope}
-        eyebrow="طلاب الجامعة"
+        eyebrow={words.students}
         title="بحوثي العلمية"
         description={
           /* r168b: the scan is a deterministic simulation until a real
               detection provider is activated — the results area carries
               the note since r154b; the header keeps matching it. */
-          'ارفع بحوثك، اعرضها على فحص الانتحال وكشف الذكاء الاصطناعي (نسخة تجريبية)، ثم أرسلها لأستاذك للتقييم والنشر في مكتبة الجامعة.'
+          words.provider ? 'ارفع بحوثك، اعرضها على فحص الانتحال وكشف الذكاء الاصطناعي (نسخة تجريبية)، ثم أرسلها لمدرّبك للتقييم والنشر في مكتبة المركز.' : 'ارفع بحوثك، اعرضها على فحص الانتحال وكشف الذكاء الاصطناعي (نسخة تجريبية)، ثم أرسلها لأستاذك للتقييم والنشر في مكتبة الجامعة.'
         }
         /* R342-08 — the header CTA pair (the D11/D8 measured seat;
            the phone band hides the topbar «اسأل AI» ≤920, D6):
@@ -199,7 +205,7 @@ export default function StudentResearchPage() {
             </RouterLink>
             <RouterLink to="/student/courses" className="btn ghost sm">
               <Icon icon={FileText} size={16} />
-              مقرّراتي الدراسية
+              {words.provider ? 'دوراتي' : 'مقرّراتي الدراسية'}
             </RouterLink>
           </>
         )}
@@ -218,7 +224,7 @@ export default function StudentResearchPage() {
                 <span className="r305rp-eyebrow">الخطوة الأولى</span>
                 <div className="r305rp-res-cta-title">بحث جديد؟</div>
                 <div className="r305rp-res-cta-desc">
-                  ارفعه الآن — يُفحص أوتوماتيكياً، ثم يصل أستاذك للتقييم، وتميّزه ينشره في المكتبة.
+                  {words.provider ? 'ارفعه الآن — يُفحص أوتوماتيكياً، ثم يصل مدرّبك للتقييم، وتميّزه ينشره في المكتبة.' : 'ارفعه الآن — يُفحص أوتوماتيكياً، ثم يصل أستاذك للتقييم، وتميّزه ينشره في المكتبة.'}
                 </div>
               </div>
               <button type="button" className="btn primary" onClick={openFreshUpload}>
@@ -360,7 +366,7 @@ export default function StudentResearchPage() {
               });
               setUploadOpen(false);
               stagedUpload.current = null;
-              toast.success('سيخضع البحث لفحص الانتحال ثم يصل إلى أستاذك للتقييم.', {
+              toast.success(words.provider ? 'سيخضع البحث لفحص الانتحال ثم يصل إلى مدرّبك للتقييم.' : 'سيخضع البحث لفحص الانتحال ثم يصل إلى أستاذك للتقييم.', {
                 title: 'تمّ رفع البحث',
               });
             } catch (e) {
@@ -416,11 +422,13 @@ function PaperRow({
   onScan: () => void;
   onResubmit: () => void;
 }) {
+  const words = useTenantWords();
   const hasResults = paper.plagiarismPct != null || paper.aiContentPct != null;
   /* A body opens by default when the student must ACT or watch — a
      settled paper collapses so the list stays calm. */
   const mustAct = paper.status === 'UPLOADED' || paper.status === 'CHECKS_FAILED' || isScanning;
-  const next = nextStepFor(paper, isScanning);
+  const step = nextStepFor(paper, isScanning);
+  const next = words.provider ? { ...step, hint: providerHint(step.hint) } : step;
   const readerPath = paper.fileUrl
     ? `/document/${encodeURIComponent(paper.fileUrl.split('/').pop() ?? '')}?title=${encodeURIComponent(paper.title)}&back=${encodeURIComponent('/student/research')}&paper=${encodeURIComponent(paper.id)}`
     : null;
@@ -495,8 +503,8 @@ function PaperRow({
                   server sends none (nothing invented). */}
               <span>
                 {paper.reviewer
-                  ? <>تقييم الأستاذ <span className="r305rp-res-grade-reviewer">{paper.reviewer.firstName} {paper.reviewer.lastName}</span>: </>
-                  : 'تقييم الأستاذ: '}
+                  ? <>{words.provider ? 'تقييم المدرّب' : 'تقييم الأستاذ'}{' '} <span className="r305rp-res-grade-reviewer">{paper.reviewer.firstName} {paper.reviewer.lastName}</span>: </>
+                  : words.provider ? 'تقييم المدرّب: ' : 'تقييم الأستاذ: '}
               </span>
               <span className="font-mono"><bdi>{paper.grade.toFixed(1)} / 20</bdi></span>
             </div>
@@ -516,7 +524,7 @@ function PaperRow({
         {paper.status === 'PUBLISHED' && (
           <p className="rs-row-published" style={{ margin: 0 }}>
             <Icon icon={Sparkles} size={16} />
-            تم نشر هذا البحث في مكتبة الجامعة.
+            {words.provider ? 'تم نشر هذا البحث في مكتبة المركز.' : 'تم نشر هذا البحث في مكتبة الجامعة.'}
           </p>
         )}
 
@@ -524,7 +532,7 @@ function PaperRow({
           <div className="rs-row-actions">
             <RouterLink to={readerPath} className="btn outline">
               <Icon icon={MessageSquare} size={16} />
-              مراجعة البحث مع ملاحظات الأستاذ
+              {words.provider ? 'مراجعة البحث مع ملاحظات المدرّب' : 'مراجعة البحث مع ملاحظات الأستاذ'}
             </RouterLink>
           </div>
         )}
@@ -535,11 +543,12 @@ function PaperRow({
 
 /* ─── Process explainer (helps demo storytelling) ──────── */
 function ProcessExplainer() {
+  const words = useTenantWords();
   const STEPS: Array<{ n: number; title: string; desc: string; icon: LucideIcon }> = [
-    { n: 1, title: 'ارفع بحثك', desc: 'العنوان، الملخّص، والمقرّر المرتبط.', icon: Upload },
+    { n: 1, title: 'ارفع بحثك', desc: words.provider ? 'العنوان، الملخّص، والدورة المرتبطة.' : 'العنوان، الملخّص، والمقرّر المرتبط.', icon: Upload },
     { n: 2, title: 'فحص أوتوماتيكي', desc: 'كشف الانتحال + كشف توليد الذكاء الاصطناعي في غضون دقيقة (نسخة تجريبية).', icon: ScanSearch },
-    { n: 3, title: 'تقييم الأستاذ', desc: 'بعد اجتياز الفحص، يُقيِّم الأستاذ البحث من 20.', icon: FileText },
-    { n: 4, title: 'النشر في المكتبة', desc: 'البحوث المتميزة تُضاف إلى مكتبة الجامعة.', icon: BookMarked },
+    { n: 3, title: words.provider ? 'تقييم المدرّب' : 'تقييم الأستاذ', desc: words.provider ? 'بعد اجتياز الفحص، يُقيِّم المدرّب البحث من 20.' : 'بعد اجتياز الفحص، يُقيِّم الأستاذ البحث من 20.', icon: FileText },
+    { n: 4, title: 'النشر في المكتبة', desc: words.provider ? 'البحوث المتميزة تُضاف إلى مكتبة المركز.' : 'البحوث المتميزة تُضاف إلى مكتبة الجامعة.', icon: BookMarked },
   ];
   return (
     <section aria-label="كيف يعمل النظام" className="r305rp-res-how">
@@ -591,6 +600,7 @@ function UploadModal({
   onClose: () => void;
   onSubmit: (input: { title: string; abstract?: string; offeringId?: string; file?: File }) => Promise<void>;
 }) {
+  const words = useTenantWords();
   const [title, setTitle] = useState(initial?.title ?? '');
   const [abstractText, setAbstractText] = useState(initial?.abstract ?? '');
   const [offeringId, setOfferingId] = useState<string>(initial?.offeringId ?? '');
@@ -712,14 +722,14 @@ function UploadModal({
           />
         </FormField>
 
-        <FormField label="المقرّر الأكاديمي المرتبط (اختياري)" id={offeringFieldId}>
+        <FormField label={words.provider ? 'الدورة المرتبطة (اختياري)' : 'المقرّر الأكاديمي المرتبط (اختياري)'} id={offeringFieldId}>
           <select className="input" value={offeringId} onChange={(e) => setOfferingId(e.target.value)}>
-            <option value="">— غير مرتبط بمقرّر محدّد —</option>
+            <option value="">{words.provider ? '— غير مرتبط بدورة محدّدة —' : '— غير مرتبط بمقرّر محدّد —'}</option>
             {enrollmentsPending && (
-              <option value="" disabled>جارٍ تحميل مقرراتك المسجَّلة…</option>
+              <option value="" disabled>{words.provider ? 'جارٍ تحميل دوراتك المسجَّلة…' : 'جارٍ تحميل مقرراتك المسجَّلة…'}</option>
             )}
             {enrollmentsError && (
-              <option value="" disabled>تعذّر تحميل مقرّراتك — أعد فتح النافذة للمحاولة.</option>
+              <option value="" disabled>{words.provider ? 'تعذّر تحميل دوراتك — أعد فتح النافذة للمحاولة.' : 'تعذّر تحميل مقرّراتك — أعد فتح النافذة للمحاولة.'}</option>
             )}
             {enrollments.map((e) => (
               <option key={e.offering.id} value={e.offering.id}>

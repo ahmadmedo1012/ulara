@@ -79,6 +79,7 @@ import '../../styles/student/pages.css';
 import '../../styles/student/app-student.css';
 /* r422 W3 — the masthead stage: the deep-band greeting header. */
 import '../../styles/student/s422-dash.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 /* ═══════════════════════════════════════════════════════════════════
    R304 (student workspace) — the dashboard reads like a workspace, not
    a report: masthead → the ONE next-learning-action hero band (the
@@ -393,6 +394,7 @@ function formatClock(totalSec: number): string {
    currentColor inks make it deep-band-proof by construction; the side
    note keeps the course code + lecture clock (data, never decoration). */
 function DashResumeHero({ focus, inNowCard = false }: { focus: ResumeFocus; inNowCard?: boolean }) {
+  const words = useTenantWords();
   /* LIFE v1 — the hero is the sheet's ONE primary action: it settles
    * first (children cascade), its ruler draws to the real value once
    * seen (RulerGauge life-draw). Response tier, one-time, reduced
@@ -453,7 +455,7 @@ function DashResumeHero({ focus, inNowCard = false }: { focus: ResumeFocus; inNo
                 <div className="dash-resume-segments-row">
                   <SegmentedProgress
                     segments={segments}
-                    ariaLabel={`محاضرات المقرّر: أُنجزت ${formatInt(doneCount)} من ${formatInt(segments.length)}`}
+                    ariaLabel={`${words.provider ? 'محاضرات الدورة' : 'محاضرات المقرّر'}: أُنجزت ${formatInt(doneCount)} من ${formatInt(segments.length)}`}
                   />
                   <bdi className="dash-resume-segcount" dir="ltr">
                     {formatInt(doneCount)} / {formatInt(segments.length)}
@@ -535,9 +537,10 @@ function DashResumeHero({ focus, inNowCard = false }: { focus: ResumeFocus; inNo
    reading, the fill is the glance). Neutral ink — contrast marks the
    semester/LIVE signal. */
 function DashCourseRow({ e }: { e: MyEnrollment }) {
+  const words = useTenantWords();
   const c = e.offering.course;
   const Cmp = courseIcon(c.code ?? c.name);
-  const teacher = `د. ${e.offering.teacher.firstName} ${e.offering.teacher.lastName}`;
+  const teacher = `${words.title}${e.offering.teacher.firstName} ${e.offering.teacher.lastName}`;
   /* r403 (B2 · lane B): the row is the clicked course card — its
    * whole-line link (RowItem to) rides the course → course-detail
    * shared-element transition: the row itself carries the offering's
@@ -571,7 +574,7 @@ function DashCourseRow({ e }: { e: MyEnrollment }) {
           <CourseBar
             code={c.code ?? undefined}
             pct={e.progressPct}
-            ariaLabel={`تقدّم مقرّر ${c.name}: ${e.progressPct}%`}
+            ariaLabel={`تقدّم ${words.provider ? 'دورة' : 'مقرّر'} ${c.name}: ${e.progressPct}%`}
           />
           <span className="btn ghost sm courses-row-go">
             {e.progressPct > 0 ? 'تابع' : 'ابدأ'}
@@ -585,6 +588,7 @@ function DashCourseRow({ e }: { e: MyEnrollment }) {
 }
 
 export default function StudentDashboardPage() {
+  const words = useTenantWords();
   const user = useAuthStore((s) => s.user);
   const dash = useStudentDashboard();
   // Independent of the dashboard aggregate — the hero renders (or not)
@@ -698,7 +702,7 @@ export default function StudentDashboardPage() {
                     resolved masthead mounts — its split line box is 60px vs
                     the plain h1's 54; same seat, same footprint. The meta
                     stays the text column's third row (the resolved seat). */}
-                <p className="pf-eyebrow">التعلّم الجامعي</p>
+                <p className="pf-eyebrow">{words.learning}</p>
                 <h1 className="pf-page-title"><KineticHeading text="لوحة التحكم" /></h1>
                 <p className="pf-page-desc">جارٍ تحضير لوحتك…</p>
                 <div className="pf-page-meta" aria-hidden="true">
@@ -755,7 +759,7 @@ export default function StudentDashboardPage() {
     return (
       <div className="r319s-page r404-dash">
         <PageFrame width="default">
-          <PageHeader title={<KineticHeading text="لوحة التحكم" />} eyebrow="التعلّم الجامعي" icon={GraduationCap} />
+          <PageHeader title={<KineticHeading text="لوحة التحكم" />} eyebrow={words.learning} icon={GraduationCap} />
           <ErrorState
             message="تعذَّر تحميل لوحة التحكّم"
             error={dash.error}
@@ -775,15 +779,15 @@ export default function StudentDashboardPage() {
       <div className="r319s-page r404-dash">
         <PageFrame width="default">
           <PageHeader
-            title={<KineticHeading text="لوحة التحكم" />} eyebrow="التعلّم الجامعي"
+            title={<KineticHeading text="لوحة التحكم" />} eyebrow={words.learning}
             icon={GraduationCap}
-            keepDescription description="معاينة لوحة الطالب. يحتاج هذا العرض إلى ملف طالب فعليّ."
+            keepDescription description={words.provider ? 'معاينة لوحة المتدرّب. يحتاج هذا العرض إلى ملف متدرّب فعليّ.' : 'معاينة لوحة الطالب. يحتاج هذا العرض إلى ملف طالب فعليّ.'}
           />
           <div className="card">
             <EmptyState
               icon={Eye}
               title="عرض معاينة"
-              description={`لوحة التحكّم مخصّصة للطلّاب، وحسابك الحالي ${
+              description={words.provider ? `لوحة التحكّم مخصّصة للمتدرّبين، وحسابك الحالي ${ user?.role === 'OWNER' ? 'مالك المنصّة' : 'إداريّ' }، لذلك تظهر لك صفحة معاينة فارغة. للاطّلاع على لوحة متدرّب حقيقيّة، استخدم حساب متدرّب مسجَّل.` : `لوحة التحكّم مخصّصة للطلّاب، وحسابك الحالي ${
                 user?.role === 'OWNER' ? 'مالك المنصّة' : 'إداريّ'
               }، لذلك تظهر لك صفحة معاينة فارغة. للاطّلاع على لوحة طالب حقيقيّة، استخدم حساب طالب مسجَّل أو زر صفحة كلّيّة من قائمة الكلّيّات.`}
             />
@@ -920,13 +924,14 @@ export default function StudentDashboardPage() {
      rides its REAL trend direction, attendance flags its threshold
      register. Honest-empty stays (— + the empty register). */
   const momentumKpis: KpiItem[] = [
-    {
+    // A provider awards no GPA or points.
+    ...(words.provider ? [] : [{
       label: 'المعدل التراكمي في ملفّك',
       value: profileGpa === null ? '—' : <GpaCount value={profileGpa} />,
       empty: profileGpa === null,
       delta: tone?.label ?? 'لا بيانات مؤكّدة',
       deltaTone: tone?.trend === 'up' ? 'positive' : tone?.trend === 'down' ? 'danger' : 'neutral',
-    },
+    } satisfies KpiItem]),
     {
       label: 'انتظام الدراسة عبر سجلّك',
       value: d.kpi.attendancePct !== null ? <CountIn value={d.kpi.attendancePct} /> : '—',
@@ -947,20 +952,20 @@ export default function StudentDashboardPage() {
       deltaTone: d.kpi.pendingAssignmentsCount === 0 ? 'positive' : 'neutral',
       deltaDir: d.kpi.pendingAssignmentsCount === 0 ? 'flat' : undefined,
     },
-    {
+    ...(words.provider ? [] : [{
       label: 'نقاط الإنجاز',
       value: <CountIn value={d.kpi.totalXp} />,
       delta: d.kpi.cohortSize > 1
         ? `المركز ${d.kpi.rank}/${d.kpi.cohortSize}`
         : `مستوى ${d.profile.level}`,
-    },
+    } satisfies KpiItem]),
     {
-      label: 'إنجاز المقرّرات',
+      label: words.provider ? 'إنجاز الدورات' : 'إنجاز المقرّرات',
       value: d.kpi.courseCount > 0 ? <CountIn value={courseProgressPct} /> : '—',
       unit: '٪',
       delta: d.kpi.courseCount > 0
         ? countAr(d.kpi.courseCount, ['تسجيل نشط واحد', 'تسجيلان نشطان', 'تسجيلات نشطة', 'تسجيلاً نشطاً'])
-        : 'لا مقرّرات',
+        : (words.provider ? 'لا دورات' : 'لا مقرّرات'),
       deltaTone: d.kpi.courseCount === 0 ? 'warning' : courseProgressPct >= 75 ? 'positive' : courseProgressPct === 0 ? 'warning' : 'neutral',
       empty: d.kpi.courseCount === 0,
     },
@@ -984,7 +989,7 @@ export default function StudentDashboardPage() {
     <div className="r319s-page r404-dash">
       <PageFrame width="default">
         <PageHeader
-          title={<KineticHeading text="لوحة التحكم" />} eyebrow="التعلّم الجامعي"
+          title={<KineticHeading text="لوحة التحكم" />} eyebrow={words.learning}
           icon={GraduationCap}
           description={studentName ? <>{greeting}، <bdi>{studentName}</bdi></> : undefined}
           meta={<bdi>{dateLine}</bdi>}
@@ -1086,9 +1091,9 @@ export default function StudentDashboardPage() {
         />
       )}
 
-      <section aria-label="الفصل الدراسي" className="dash-section" ref={semesterLife} data-life-reveal="meter">
+      <section aria-label={words.provider ? 'الدفعة' : 'الفصل الدراسي'} className="dash-section" ref={semesterLife} data-life-reveal="meter">
           <SectionBar
-            title={<KineticHeading text="الفصل الدراسي" />}
+            title={<KineticHeading text={words.provider ? 'الدفعة' : 'الفصل الدراسي'} />}
             meta={<bdi className="r319s-mono" dir="ltr">{d.term.code}</bdi>}
           />
           <div className="r319s-term">
@@ -1116,9 +1121,9 @@ export default function StudentDashboardPage() {
             an empty sheet. The learning band is a plain region now — the
             SectionBar inside already names it and carries its count and
             its door, so a disclosure summary repeated that head. */}
-        <section aria-label="مقرّراتك الحالية" className="dash-panel">
+        <section aria-label={words.provider ? 'دوراتك الحالية' : 'مقرّراتك الحالية'} className="dash-panel">
             <SectionBar
-              title={<KineticHeading text="مقرّراتك" />}
+              title={<KineticHeading text={words.provider ? 'دوراتك' : 'مقرّراتك'} />}
               meta={
                 !enrollments.isPending && !enrollments.isError && sortedEnrollments.length > 0 ? (
                   <BarCount
@@ -1127,15 +1132,15 @@ export default function StudentDashboardPage() {
                   />
                 ) : undefined
               }
-              action={<Link to="/student/courses" className="btn ghost sm">المقرّرات</Link>}
+              action={<Link to="/student/courses" className="btn ghost sm">{words.provider ? 'الدورات' : 'المقرّرات'}</Link>}
             />
             {enrollments.isPending ? (
               <ListSkeleton rows={2} />
             ) : enrollments.isError ? (
               <div className="ledger-row ledger-row-flat" role="alert">
-                <span className="ledger-lead"><b>مقرّراتك</b></span>
+                <span className="ledger-lead"><b>{words.provider ? 'دوراتك' : 'مقرّراتك'}</b></span>
                 <span className="ledger-what">
-                  تعذَّر تحميل مقرّراتك.{' '}
+                  {words.provider ? 'تعذَّر تحميل دوراتك.' : 'تعذَّر تحميل مقرّراتك.'}{' '}
                   <button type="button" className="btn ghost sm" onClick={() => enrollments.refetch()}>إعادة المحاولة</button>
                 </span>
               </div>
@@ -1143,12 +1148,12 @@ export default function StudentDashboardPage() {
               /* R319 (c2-G1): the actionable empty — hatched cell + the
                  catalog link as its ONE action. */
               <EmptyCell
-                label="لا مقرّرات بعد"
-                note="لا تظهر تسجيلات في مقرّراتك بعد. دليل المقرّرات يعرض ما تقدّمه كلّيّتك."
-                action={<Link to="/student/catalog" className="btn ghost sm">دليل المقرّرات</Link>}
+                label={words.provider ? 'لا دورات بعد' : 'لا مقرّرات بعد'}
+                note={words.provider ? 'لا تظهر تسجيلات في دوراتك بعد. دليل الدورات يعرض ما يقدّمه المركز.' : 'لا تظهر تسجيلات في مقرّراتك بعد. دليل المقرّرات يعرض ما تقدّمه كلّيّتك.'}
+                action={<Link to="/student/catalog" className="btn ghost sm">{words.provider ? 'دليل الدورات' : 'دليل المقرّرات'}</Link>}
               />
             ) : (
-              <RowList aria-label="قائمة مقرّراتك">
+              <RowList aria-label={words.provider ? 'قائمة دوراتك' : 'قائمة مقرّراتك'}>
                 {sortedEnrollments.map((e) => <DashCourseRow key={e.id} e={e} />)}
               </RowList>
             )}
@@ -1268,7 +1273,7 @@ export default function StudentDashboardPage() {
           <div className="r404-ribbon-body">
             <span className="r404-ribbon-title">سجلّ الحضور الشخصي</span>
             <span className="r404-ribbon-note">
-              {d.kpi.attendancePct === null ? 'لا سجلات حضور بعد.' : 'النسبة من كامل سجلّك، لا من الفصل المعروض فقط.'}
+              {d.kpi.attendancePct === null ? 'لا سجلات حضور بعد.' : words.provider ? 'النسبة من كامل سجلّك، لا من الدفعة المعروضة فقط.' : 'النسبة من كامل سجلّك، لا من الفصل المعروض فقط.'}
             </span>
             <div className="r404-ribbon-ticks" aria-hidden="true">
               {Array.from({ length: 10 }, (_, i) => (
@@ -1302,7 +1307,7 @@ export default function StudentDashboardPage() {
             ) : (
               <EmptyCell
                 label="لا درجات مُقيَّمة بعد"
-                note="يظهر توزيع درجاتك هنا بعد أول عمل يُقيّمه أستاذ المقرّر."
+                note={words.provider ? 'يظهر توزيع درجاتك هنا بعد أول عمل يُقيّمه مدرّب الدورة.' : 'يظهر توزيع درجاتك هنا بعد أول عمل يُقيّمه أستاذ المقرّر.'}
               />
             )}
           </div>

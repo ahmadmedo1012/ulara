@@ -10,6 +10,7 @@
  *  - Attach a join URL (Zoom / BBB / Jitsi)
  *  - See session list with status filter
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { useCallback, useMemo, useState } from 'react';
 import {
   Plus, Play, Square, X, Clock, AlertCircle, RefreshCw,
@@ -94,6 +95,7 @@ function LiveSkeleton() {
 }
 
 export default function TeacherLivePage() {
+  const words = useTenantWords();
   const offerings = useTeacherOfferings();
   const sessions = useLiveSessions();
   const create = useCreateLiveSession();
@@ -173,7 +175,7 @@ export default function TeacherLivePage() {
           <span className="hr-brow">عضو هيئة التدريس · التعليم المتزامن</span>
           <h1 className="page-title">إدارة البث المباشر</h1>
           <p className="page-subtitle">
-            جدولة المحاضرات الحية وتشغيلها وإيقافها. الطلاب يرون فقط الجلسات الخاصة بمقرّراتهم.
+            {words.provider ? 'جدولة المحاضرات الحية وتشغيلها وإيقافها. المتدرّبون يرون فقط الجلسات الخاصة بدوراتهم.' : 'جدولة المحاضرات الحية وتشغيلها وإيقافها. الطلاب يرون فقط الجلسات الخاصة بمقرّراتهم.'}
           </p>
         </div>
         <Button
@@ -242,14 +244,14 @@ export default function TeacherLivePage() {
                 {offerings.isError && (
                   <div className="form-feedback fail" role="alert">
                     <Icon icon={AlertCircle} size={16} />
-                    <span className="flex-1">تعذَّر تحميل مقرّراتك — اختر المقرر بعد إعادة المحاولة.</span>
+                    <span className="flex-1">{words.provider ? 'تعذَّر تحميل دوراتك — اختر الدورة بعد إعادة المحاولة.' : 'تعذَّر تحميل مقرّراتك — اختر المقرر بعد إعادة المحاولة.'}</span>
                     <button type="button" className="btn ghost sm" onClick={() => offerings.refetch()}>
                       <Icon icon={RefreshCw} size={16} /> إعادة المحاولة
                     </button>
                   </div>
                 )}
                 <div className="form-grid-2">
-                  <FormField label="المقرّر">
+                  <FormField label={words.provider ? 'الدورة' : 'المقرّر'}>
                     <select
                       className="input"
                       value={form.offeringId}
@@ -262,7 +264,7 @@ export default function TeacherLivePage() {
                             (". اختر مقرراً. ") cleaned to the sibling
                             pickers' register — a leading neutral punct
                             lands on the wrong side under RTL. */}
-                        {offerings.isPending ? 'جارٍ تحميل مقرّراتك…' : 'اختر المقرّر…'}
+                        {offerings.isPending ? words.provider ? 'جارٍ تحميل دوراتك…' : 'جارٍ تحميل مقرّراتك…' : words.provider ? 'اختر الدورة…' : 'اختر المقرّر…'}
                       </option>
                       {offerings.data?.map((o) => (
                         <option key={o.id} value={o.id}>

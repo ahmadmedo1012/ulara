@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { Link } from 'react-router-dom';
 import {
   Users,
@@ -237,6 +238,7 @@ export function TeacherAttendanceRing({ attendancePct }: { attendancePct: number
 }
 
 export function TeacherDashboardPage() {
+  const words = useTenantWords();
   const [filter, setFilter] = useState<FeedFilter>('all');
   const dash = useTeacherDashboard();
   // Remounts the chart canvas when the light/dark theme flips.
@@ -292,7 +294,7 @@ export function TeacherDashboardPage() {
     return (
       <div className="hr-scope td-dashboard">
         <PageFrame aria-busy="true" aria-live="polite">
-          <PageHeader title="لوحة الأستاذ" icon={Presentation} description="جارٍ تحضير لوحتك…" />
+          <PageHeader title={words.provider ? 'لوحة المدرّب' : 'لوحة الأستاذ'} icon={Presentation} description="جارٍ تحضير لوحتك…" />
           <div className="grid-2-1 td-workboard">
             <RowList loading aria-label="طابور التصحيح" />
             <RowList loading aria-label="محاضرات اليوم" />
@@ -309,9 +311,9 @@ export function TeacherDashboardPage() {
     return (
       <div className="hr-scope td-dashboard">
         <PageFrame>
-          <PageHeader title="لوحة الأستاذ" icon={Presentation} />
+          <PageHeader title={words.provider ? 'لوحة المدرّب' : 'لوحة الأستاذ'} icon={Presentation} />
           <ErrorState
-            message="تعذَّر تحميل لوحة الأستاذ"
+            message={words.provider ? 'تعذَّر تحميل لوحة المدرّب' : 'تعذَّر تحميل لوحة الأستاذ'}
             error={dash.error}
             onRetry={() => dash.refetch()}
           />
@@ -342,7 +344,7 @@ export function TeacherDashboardPage() {
     <div className="hr-scope td-dashboard">
     <PageFrame>
       <PageHeader
-        title={<KineticHeading text="لوحة الأستاذ" />}
+        title={<KineticHeading text={words.provider ? 'لوحة المدرّب' : 'لوحة الأستاذ'} />}
         icon={Presentation}
         actions={<TeacherAttendanceRing attendancePct={d.kpi.attendancePct} />}
         meta={
@@ -379,7 +381,7 @@ export function TeacherDashboardPage() {
           <Icon icon={Upload} size={16} /> الملفات التعليمية
         </Link>
         <Link to={ROUTES.teacherGrades} className="btn ghost sm">
-          <Icon icon={ListChecks} size={16} /> درجات الطلاب
+          <Icon icon={ListChecks} size={16} /> {' '}{words.provider ? 'درجات المتدرّبين' : 'درجات الطلاب'}
         </Link>
       </nav>
 
@@ -424,7 +426,7 @@ export function TeacherDashboardPage() {
            * the budget counts every word a teacher reads before the
            * work rows, and a repeated label is not information. */
           {
-            label: 'طلاب شعبك',
+            label: words.provider ? 'متدرّبو شعبك' : 'طلاب شعبك',
             value: d.kpi.studentCount,
           },
           {
@@ -563,7 +565,7 @@ export function TeacherDashboardPage() {
             action={
               <Link to="/teacher/intelligence" className="btn outline sm">
                 <Icon icon={Users} size={16} />
-                استعرض أداء مقرّراتك
+                {words.provider ? 'استعرض أداء دوراتك' : 'استعرض أداء مقرّراتك'}
               </Link>
             }
           />

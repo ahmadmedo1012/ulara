@@ -42,6 +42,7 @@ import { countAr } from '../../lib/format';
    same sanitizer the dashboard header rides — placeholder test names
    and revision codes never render as a student's faculty/department. */
 import { sanitizeInstitutionName } from '../../utils/display-text';
+import { useTenantWords } from '../../hooks/useTenantWords';
 
 type LinkKind = 'research-gate' | 'google-scholar' | 'orcid';
 
@@ -104,6 +105,7 @@ function persistLinks(next: Record<string, string>) {
 type ProfileTab = 'academic' | 'links' | 'achievements';
 
 export default function ProfilePage() {
+  const words = useTenantWords();
   const user = useAuthStore((s) => s.user);
   const enrollments = useMyEnrollments();
   const achievements = useMyAchievements();
@@ -187,7 +189,7 @@ export default function ProfilePage() {
     <div className="r319s-page">
     <PageFrame width="default">
       <PageHeader icon={UserRound}
-        eyebrow="طلاب الجامعة"
+        eyebrow={words.students}
         title="ملفي الشخصي"
         description="معلوماتك الأكاديمية، حساباتك العلمية، وإنجازاتك في المنصة."
         /* R342-08 — the header CTA pair (the D11/D8 measured seat;
@@ -269,7 +271,7 @@ export default function ProfilePage() {
       <KpiBand
         items={[
           {
-            label: 'مقرّرات مسجَّلة',
+            label: words.provider ? 'دورات مسجَّلة' : 'مقرّرات مسجَّلة',
             value: enrollments.isPending ? 0 : enrollments.isError ? '—' : (enrollments.data?.length ?? 0),
             empty: enrollments.isPending,
           },
@@ -307,7 +309,8 @@ export default function ProfilePage() {
         <SheetSection title="المعلومات الأكاديمية">
           <div className="grid-2">
             <ProfileField label="الاسم الكامل" value={`${user.firstName} ${user.lastName}`} icon={User} />
-            <ProfileField label="البريد الجامعي" value={user.email} icon={Mail} mono />
+            <ProfileField label={words.provider ? 'البريد لدى المركز' : 'البريد الجامعي'} value={user.email} icon={Mail} mono />
+            {!words.provider && (<>
             <ProfileField
               label="الكلّيّة"
               value={sanitizeInstitutionName(profile.data?.student?.faculty?.name) || '—'}
@@ -318,8 +321,9 @@ export default function ProfilePage() {
               value={sanitizeInstitutionName(profile.data?.student?.department?.name) || '—'}
               icon={BookOpen}
             />
+            </>)}
             <ProfileField
-              label="الرقم الجامعي"
+              label={words.provider ? 'رقم المتدرّب' : 'الرقم الجامعي'}
               value={profile.data?.student?.universityId ?? '—'}
               icon={Hash}
               mono
@@ -347,7 +351,7 @@ export default function ProfilePage() {
             </div>
           )}
           <div className="text-xxs text-subtle" style={{ marginTop: 'var(--sp-4)', padding: 'var(--sp-2) var(--sp-3)', background: 'var(--surface-2)', borderRadius: 'var(--r-sm)' }}>
-            هذه البيانات مصدرها سجلات الجامعة. لتحديثها تواصل مع شؤون الطلاب على{' '}
+            {words.provider ? 'هذه البيانات مصدرها سجلات المركز. لتحديثها تواصل مع الجهة المنظِّمة على' : 'هذه البيانات مصدرها سجلات الجامعة. لتحديثها تواصل مع شؤون الطلاب على'}{' '}
             {/* 5-D1 (A11 P2-2): 11px mono accent-as-text measured 3.52:1
                 on surface-2 — the r416 sweep re-measured --accent-ink at
                 3.55:1 on surface-2 (the amber re-key moved it), so the
@@ -374,7 +378,7 @@ export default function ProfilePage() {
             </span>
           )}
         >
-          <p className="r319sp-sec-note">روابطك الأكاديمية للرجوع السريع — تُحفظ في متصفّحك فقط ولا تُرسَل إلى الجامعة.</p>
+          <p className="r319sp-sec-note">{words.provider ? 'روابطك للرجوع السريع — تُحفظ في متصفّحك فقط ولا تُرسَل إلى المركز.' : 'روابطك الأكاديمية للرجوع السريع — تُحفظ في متصفّحك فقط ولا تُرسَل إلى الجامعة.'}</p>
           <div className="flex-col gap-3">
             {LINKS.map((l) => {
               const value = links[l.key];

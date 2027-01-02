@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
+import { useTenantWords } from '../../hooks/useTenantWords';
 import type { FormEvent } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import {
@@ -147,6 +148,7 @@ function readerPathFor(paper: ResearchPaper, back: string): string | null {
 }
 
 export default function ResearchReviewPage() {
+  const words = useTenantWords();
   const queue = useResearchQueue();
   const [tab, setTab] = useState<Tab>('review');
   const isNarrow = useIsNarrowLayout(920);
@@ -289,7 +291,7 @@ export default function ResearchReviewPage() {
     setPublishErrorCode(null);
     try {
       await publish.mutateAsync(selected.id);
-      toast.success('أصبح البحث متاحاً للطلاب في مكتبة الجامعة.', {
+      toast.success(words.provider ? 'أصبح البحث متاحاً للمتدرّبين في مكتبة المركز.' : 'أصبح البحث متاحاً للطلاب في مكتبة الجامعة.', {
         title: 'تمّ نشر البحث',
       });
     } catch (err) {
@@ -655,6 +657,7 @@ function ReviewWorkspace({
   onSubmitGrade: (e: FormEvent) => void;
   onPublish: () => void;
 }) {
+  const words = useTenantWords();
   const initials = paper.student.avatarInitials ?? `${paper.student.firstName[0]}${paper.student.lastName[0]}`;
   const readerPath = readerPathFor(paper, '/teacher/research');
   const next = NEXT_STEP[paper.status];
@@ -749,7 +752,7 @@ function ReviewWorkspace({
               />
             </FormField>
           </div>
-          <FormField label="ملاحظات للطالب">
+          <FormField label={words.provider ? 'ملاحظات للمتدرّب' : 'ملاحظات للطالب'}>
             <textarea
               rows={4}
               className="input"

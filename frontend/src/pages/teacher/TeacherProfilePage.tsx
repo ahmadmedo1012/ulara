@@ -42,6 +42,7 @@ import '../../styles/teacher/ds-core.css'; // R305 DS: §0 primitives + §E tax-
  * the same gutter grammar the done teacher pages speak, so the
  * profile's section heads read on the numeral axis. */
 import '../../styles/landing/inner.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 
 const RANK_LABEL: Record<string, string> = {
   LECTURER: 'مُعيد / محاضر',
@@ -56,6 +57,7 @@ const DEGREE_LABEL: Record<string, string> = {
 };
 
 export default function TeacherProfilePage() {
+  const words = useTenantWords();
   const { data: profile, isPending, isError, error, refetch } = useMyTeacherProfile();
   const update = useUpdateTeacherProfile();
   const [editing, setEditing] = useState(false);
@@ -171,7 +173,7 @@ export default function TeacherProfilePage() {
         <Card>
           <EmptyState illustration="empty-list"
             icon={AlertCircle}
-            title="لا يوجد ملف أستاذ مرتبط بهذا الحساب"
+            title={words.provider ? 'لا يوجد ملف مدرّب مرتبط بهذا الحساب' : 'لا يوجد ملف أستاذ مرتبط بهذا الحساب'}
             /* r351 A2 (Q3): trimmed to the one action — the registrar is
              * the only one who can link the profile. */
             description="تواصل مع المسجل العام."
@@ -228,7 +230,7 @@ export default function TeacherProfilePage() {
           <h1 className="page-title">الملف الأكاديمي</h1>
           {/* r351 A2 (Q3): subtitle trimmed to the audience fact (who sees
               it); the keep-it-updated advice retired. */}
-          <p className="page-subtitle keep-phone">يظهر للمسجل العام ومكتب الجودة والطلاب.</p>
+          <p className="page-subtitle keep-phone">{words.provider ? 'يظهر لإدارة المركز ومكتب الجودة والمتدرّبين.' : 'يظهر للمسجل العام ومكتب الجودة والطلاب.'}</p>
         </div>
         {!editing ? (
           /* R305 → R342-09: the surface's one primary action rides the
@@ -281,7 +283,7 @@ export default function TeacherProfilePage() {
           />
           <div className="flex-1">
             <p className="teacher-name">
-              د. {profile.name}
+              {words.title}{profile.name}
               {profile.verifiedAt && (
                 <span className="teacher-verified" title={`موثَّق منذ ${formatDate(profile.verifiedAt)}`}>
                   <Icon icon={ShieldCheck} size={16} /> موثَّق
@@ -289,9 +291,9 @@ export default function TeacherProfilePage() {
               )}
             </p>
             <div className="teacher-meta">
-              <Badge color="brand">{RANK_LABEL[profile.rank] ?? profile.rank}</Badge>
+              <Badge color="brand">{words.provider && profile.rank === 'PROFESSOR' ? 'مدرّب' : RANK_LABEL[profile.rank] ?? profile.rank}</Badge>
               <span>{profile.specialty}</span>
-              {profile.department && (
+              {!words.provider && profile.department && (
                 <>
                   <span>·</span>
                   <span>{profile.department}</span>
@@ -319,9 +321,9 @@ export default function TeacherProfilePage() {
       <KpiBand
         items={[
           {
-            label: 'المقرّرات هذا الفصل',
+            label: words.provider ? 'الدورات هذه الدفعة' : 'المقرّرات هذا الفصل',
             value: profile.workload.courseCount,
-            delta: countAr(profile.workload.totalCredits, ['وحدة معتمدة واحدة', 'وحدتان معتمدتان', 'وحدات معتمدة', 'وحدة معتمدة']),
+            delta: words.provider ? undefined : countAr(profile.workload.totalCredits, ['وحدة معتمدة واحدة', 'وحدتان معتمدتان', 'وحدات معتمدة', 'وحدة معتمدة']),
           },
           {
             label: 'إجمالي التسجيلات',
@@ -365,7 +367,7 @@ export default function TeacherProfilePage() {
               <FormField label="موقع المكتب" id="teacher-office-location-field">
                 <input
                   className="input"
-                  placeholder="مثال: مبنى الكلّيّة - مكتب 305"
+                  placeholder={words.provider ? 'مثال: مبنى المركز - مكتب 305' : 'مثال: مبنى الكلّيّة - مكتب 305'}
                   value={draft.officeLocation}
                   onChange={(e) => setDraft({ ...draft, officeLocation: e.target.value })}
                 />
@@ -534,10 +536,10 @@ export default function TeacherProfilePage() {
 
       {/* Courses currently teaching — R359: [09] CURRENT COURSES. */}
       <SheetSection
-        title="المقرّرات الحالية"
+        title={words.provider ? 'الدورات الحالية' : 'المقرّرات الحالية'}
         aside={(
           <span className="sg-label">
-            {countAr(profile.courses.length, ['مقرّر واحد هذا الفصل', 'مقرّران هذا الفصل', 'مقرّرات هذا الفصل', 'مقرّراً هذا الفصل'])}
+            {countAr(profile.courses.length, [words.provider ? 'دورة واحدة هذه الدفعة' : 'مقرّر واحد هذا الفصل', words.provider ? 'دورتان هذه الدفعة' : 'مقرّران هذا الفصل', words.provider ? 'دورات هذه الدفعة' : 'مقرّرات هذا الفصل', words.provider ? 'دورة هذه الدفعة' : 'مقرّراً هذا الفصل'])}
           </span>
         )}
       >
@@ -546,7 +548,7 @@ export default function TeacherProfilePage() {
              * the assignment fact. */
           <EmptyState illustration="empty-courses"
             icon={BookOpen}
-            title="لم يُسند إليك أي مقرّر بعد"
+            title={words.provider ? 'لم تُسند إليك أي دورة بعد' : 'لم يُسند إليك أي مقرّر بعد'}
             description=""
           />
         ) : (
@@ -578,6 +580,7 @@ function CourseRow({ course: c }: {
     enrolled: number; credits: number;
   };
 }) {
+  const words = useTenantWords();
   return (
     <Link
       to={`/teacher/intelligence/${c.offeringId}`}
@@ -591,8 +594,8 @@ function CourseRow({ course: c }: {
         <span className="tq-row-kicker"><bdi>{c.code}</bdi> · {c.term}</span>
         <span className="tq-row-title" title={c.name}>{c.name}</span>
         <span className="tq-row-meta">
-          <span><Icon icon={Users2} size={16} /> {countAr(c.enrolled, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}</span>
-          <span>{countAr(c.credits, ['وحدة واحدة', 'وحدتان', 'وحدات', 'وحدة'])}</span>
+          <span><Icon icon={Users2} size={16} /> {countAr(c.enrolled, [words.provider ? 'متدرّب واحد' : 'طالب واحد', words.provider ? 'متدرّبان' : 'طالبان', words.provider ? 'متدرّبين' : 'طلاب', words.provider ? 'متدرّباً' : 'طالباً'])}</span>
+          {!words.provider && <span>{countAr(c.credits, ['وحدة واحدة', 'وحدتان', 'وحدات', 'وحدة'])}</span>}
         </span>
       </span>
       <Icon icon={ChevronLeft} size={16} className="tq-row-chevron" />

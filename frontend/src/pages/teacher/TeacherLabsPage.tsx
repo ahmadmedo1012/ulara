@@ -18,6 +18,7 @@
  * don't drive a state machine inside the lab; they curate which
  * labs make sense per course.
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { Link } from 'react-router-dom';
 import {
   FlaskConical, Network, Cpu, Atom, Zap, Microscope, Bot as BotIcon,
@@ -105,6 +106,7 @@ function LabsSkeleton() {
 }
 
 export default function TeacherLabsPage() {
+  const words = useTenantWords();
   const { data: labs, isPending, isError, error, refetch } = useLabs();
 
   const categories = labs ? new Set(labs.map((l) => l.category.toLowerCase())).size : 0;
@@ -119,8 +121,7 @@ export default function TeacherLabsPage() {
           <span className="hr-brow">عضو هيئة التدريس · التعلّم العملي</span>
           <h1 className="page-title">المعامل الافتراضية</h1>
           <p className="page-subtitle">
-            استعرض المعامل الافتراضية المتاحة على المنصة. يمكنك توجيه طلابك لها كمكمّل عملي
-            للمحاضرات. الطلاب يدخلون المعمل كمشاركين، بينما تبقى أنت المسؤول عن سياق التعلّم.
+            {words.provider ? 'استعرض المعامل الافتراضية المتاحة على المنصة. يمكنك توجيه متدرّبيك لها كمكمّل عملي للمحاضرات. المتدرّبون يدخلون المعمل كمشاركين، بينما تبقى أنت المسؤول عن سياق التعلّم.' : 'استعرض المعامل الافتراضية المتاحة على المنصة. يمكنك توجيه طلابك لها كمكمّل عملي للمحاضرات. الطلاب يدخلون المعمل كمشاركين، بينما تبقى أنت المسؤول عن سياق التعلّم.'}
           </p>
         </div>
         {/* R342-09 (D8 header-CTA law — the schedule-page precedent for a
@@ -129,7 +130,7 @@ export default function TeacherLabsPage() {
          * surfaced at page level so the first viewport at 390 keeps a
          * primary action (the topbar «اسأل AI» hides ≤920px). */}
         <Link to="/student/labs" className="btn accent sm hr-cta">
-          <Icon icon={ExternalLink} size={16} /> معاينة كطالب
+          <Icon icon={ExternalLink} size={16} /> {' '}{words.provider ? 'معاينة كمتدرّب' : 'معاينة كطالب'}
         </Link>
       </header>
 
@@ -181,8 +182,7 @@ export default function TeacherLabsPage() {
           <div className="hr-note">
             <Icon icon={AlertCircle} size={16} />
             <div className="text-xs">
-              <strong>تنويه أكاديمي:</strong> المعامل الافتراضية هي بيئات محاكاة معتمدة في الجامعة.
-              استخدمها لتعزيز فهم الطلاب للمحتوى النظري — ليست بديلاً عن المختبر الواقعي.
+              <strong>تنويه أكاديمي:</strong> {' '}{words.provider ? 'المعامل الافتراضية هي بيئات محاكاة معتمدة في المركز. استخدمها لتعزيز فهم المتدرّبين للمحتوى النظري — ليست بديلاً عن المختبر الواقعي.' : 'المعامل الافتراضية هي بيئات محاكاة معتمدة في الجامعة. استخدمها لتعزيز فهم الطلاب للمحتوى النظري — ليست بديلاً عن المختبر الواقعي.'}
             </div>
           </div>
 
@@ -228,6 +228,7 @@ export default function TeacherLabsPage() {
  * معاينة كطالب action trailing (44px zone). R305: the count rides the
  * shared the reference chip (tabular digits stay .tq-num). */
 function LabRow({ lab }: { lab: VirtualLab }) {
+  const words = useTenantWords();
   const Ico = iconFor(lab.category);
   // --tq-accent feeds the color-mix tint owned by patterns.css §11;
   // the previous inline `${accent}1a` alpha was invalid CSS whenever the
@@ -250,7 +251,7 @@ function LabRow({ lab }: { lab: VirtualLab }) {
       </span>
       <span className="tq-row-actions">
         <Link to="/student/labs" className="btn ghost sm">
-          <Icon icon={ExternalLink} size={16} /> معاينة كطالب
+          <Icon icon={ExternalLink} size={16} /> {' '}{words.provider ? 'معاينة كمتدرّب' : 'معاينة كطالب'}
           <Icon icon={ChevronLeft} size={16} />
         </Link>
       </span>

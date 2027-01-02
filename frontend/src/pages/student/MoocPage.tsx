@@ -24,6 +24,7 @@ import '../../styles/student/ds-supplemental.css';
  * academic family's harmonics (the mooc thumb-cards' hairline re-seat). */
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 
 const moocIcon = (cat: string): LucideIcon => {
   if (cat === 'prog') return Code;
@@ -128,6 +129,7 @@ function MoocCard({ m, index }: { m: MoocCourse; index: number }) {
 }
 
 export default function MoocPage() {
+  const words = useTenantWords();
   /* r416 (role-workspaces audit): the hook now returns the server
    * envelope — `rows` is the loaded page (≤50), `meta.total` is the
    * catalog's true size. The KPI and the counted-results line read
@@ -169,9 +171,9 @@ export default function MoocPage() {
     <div className="r319s-page">
     <PageFrame width="default">
       <PageHeader icon={Globe}
-        eyebrow="طلاب الجامعة"
+        eyebrow={words.students}
         title="دورات خارجية"
-        keepDescription description="دورات من منصّات تعليم عالمية وبرامج تدريبية معتمدة. التسجيل يتم على موقع المنصّة نفسها."
+        keepDescription description={words.provider ? 'دورات من منصّات تعليم عالمية وبرامج تدريبية معتمدة. التسجيل يتم على موقع المنصّة نفسها.' : 'دورات من منصّات تعليم عالمية وبرامج تدريبية معتمدة. التسجيل يتم على موقع المنصّة نفسها.'}
       />
 
       {isPending ? (
@@ -189,7 +191,7 @@ export default function MoocPage() {
           <SheetEmpty
             code="NO-COURSES"
             title="لا توجد دورات خارجية مرتبطة"
-            desc="تربط إدارة المؤسسة دورات Coursera ودورات edX المعتمدة بمقرّراتك؛ راجع المرشد الأكاديمي لمعرفة المعتمد هذا الفصل."
+            desc={words.provider ? 'تربط إدارة المركز دورات Coursera ودورات edX المعتمدة بدوراتك؛ راجع المرشد لمعرفة المعتمد هذه الدفعة.' : 'تربط إدارة المؤسسة دورات Coursera ودورات edX المعتمدة بمقرّراتك؛ راجع المرشد الأكاديمي لمعرفة المعتمد هذا الفصل.'}
           />
         </SheetSection>
       ) : (
@@ -198,7 +200,7 @@ export default function MoocPage() {
           <KpiBand
             items={[
               {
-                label: 'دورات مرتبطة بمقرّراتك',
+                label: words.provider ? 'دورات مرتبطة بدوراتك' : 'دورات مرتبطة بمقرّراتك',
                 /* r416: the true catalog size from the server envelope —
                    the loaded ≤50 slice understated the board before. */
                 value: total,

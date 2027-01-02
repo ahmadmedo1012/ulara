@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { NAV_BY_ROLE, navFor, roleWord, displayRoleLabel, wordFor } from '../../src/lib/nav';
+import { ROUTES } from '../../src/lib/routes';
+
+const labels = (role: Parameters<typeof navFor>[0], provider: boolean) =>
+  navFor(role, provider).flatMap((g) => [g.label, ...g.items.map((i) => i.label)]);
+
+describe('training-provider wording', () => {
+  it('leaves a university exactly as it was', () => {
+    for (const role of Object.keys(NAV_BY_ROLE) as Array<keyof typeof NAV_BY_ROLE>) {
+      expect(navFor(role, false)).toBe(NAV_BY_ROLE[role]);
+    }
+    expect(roleWord('STUDENT', false)).toBe('طالب');
+    expect(wordFor('إدارة المقرّرات', false)).toBe('إدارة المقرّرات');
+  });
+
+  it('speaks of courses, trainers and trainees to a provider', () => {
+    for (const role of Object.keys(NAV_BY_ROLE) as Array<keyof typeof NAV_BY_ROLE>) {
+      for (const label of labels(role, true)) {
+        expect(label).not.toMatch(/مقرّر|مقرر|أستاذ|أساتذة|طالب|طلاب|الجامع|جامعت|كلّيّ/);
+      }
+    }
+    expect(roleWord('TEACHER', true)).toBe('مدرّب');
+    expect(displayRoleLabel('TEACHER', 'DEAN', 'الهندسة', true)).toBe('مدرّب');
+  });
+
+  it('drops the university-only destinations from a provider menu', () => {
+    const routes = (['STUDENT', 'TEACHER', 'ADMIN', 'QUALITY', 'OWNER'] as const)
+      .flatMap((role) => navFor(role, true).flatMap((g) => g.items.map((i) => i.to)));
+    for (const hidden of [ROUTES.colleges, ROUTES.studentUniversity, ROUTES.studentMap, ROUTES.adminFaculties]) {
+      expect(routes).not.toContain(hidden);
+    }
+  });
+});

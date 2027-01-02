@@ -56,7 +56,9 @@ import '../../styles/student/map-live.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
 import '../../styles/student/student-touchfloor.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 export default function LivePage() {
+  const words = useTenantWords();
   const { data: sessions, isPending, isError, error, refetch } = useLiveSessions();
   const join = useJoinLiveSession();
   /* r323 B2.4 — the in-page seat: «انضمام» records attendance and mounts
@@ -124,7 +126,7 @@ export default function LivePage() {
       <PageHeader icon={Radio}
         eyebrow="المعامل والتقنيات"
         title="البث المباشر"
-        description="الجلسات الحيّة لمقرّراتك المسجَّلة. انضمّ من صف الجلسة، وستجد التسجيلات هنا بعد انتهاء كل جلسة."
+        description={words.provider ? 'الجلسات الحيّة لدوراتك المسجَّلة. انضمّ من صف الجلسة، وستجد التسجيلات هنا بعد انتهاء كل جلسة.' : 'الجلسات الحيّة لمقرّراتك المسجَّلة. انضمّ من صف الجلسة، وستجد التسجيلات هنا بعد انتهاء كل جلسة.'}
         /* R342-08 — the header CTA pair joins the live-status chip
            (the D11/D8 measured seat; the phone band hides the topbar
            «اسأل AI» ≤920, D6): «الندوات وورش العمل» carries the
@@ -245,7 +247,7 @@ export default function LivePage() {
               <SheetEmpty
                 code="NO-SESSIONS"
                 title="لا توجد بثوث بعد"
-                desc="لا توجد بثوث مرتبطة بمقرراتك بعد. حال نشر أساتذتك جلسة جديدة، ستظهر هنا تلقائياً."
+                desc={words.provider ? 'لا توجد بثوث مرتبطة بدوراتك بعد. حال نشر مدرّبيك جلسة جديدة، ستظهر هنا تلقائياً.' : 'لا توجد بثوث مرتبطة بمقرراتك بعد. حال نشر أساتذتك جلسة جديدة، ستظهر هنا تلقائياً.'}
               />
             </SheetSection>
           ) : (
@@ -267,7 +269,7 @@ export default function LivePage() {
                     <SheetEmpty
                       code="OFF-AIR"
                       title="لا بثّ مباشرة الآن"
-                      desc="لا توجد جلسات نشطة لمقرراتك في هذه اللحظة؛ راجع الجلسات القادمة في القائمة أدناه."
+                      desc={words.provider ? 'لا توجد جلسات نشطة لدوراتك في هذه اللحظة؛ راجع الجلسات القادمة في القائمة أدناه.' : 'لا توجد جلسات نشطة لمقرراتك في هذه اللحظة؛ راجع الجلسات القادمة في القائمة أدناه.'}
                     />
                   )}
                 >
@@ -296,7 +298,7 @@ export default function LivePage() {
                     <SheetEmpty
                       code="NONE"
                       title="لا توجد جلسات مجدولة"
-                      desc="لا توجد جلسات مجدولة لمقرراتك حالياً. سيظهر هنا أي بثّ يجدوله أساتذتك."
+                      desc={words.provider ? 'لا توجد جلسات مجدولة لدوراتك حالياً. سيظهر هنا أي بثّ يجدوله مدرّبوك.' : 'لا توجد جلسات مجدولة لمقرراتك حالياً. سيظهر هنا أي بثّ يجدوله أساتذتك.'}
                     />
                   )}
                 >
@@ -350,6 +352,7 @@ function StudentSessionRow({
   onJoin?: (s: LiveSessionRow) => void;
   joinPending?: boolean;
 }) {
+  const words = useTenantWords();
   const ended = s.status === 'ENDED' || s.status === 'CANCELLED';
   return (
     <RowItem
@@ -386,7 +389,7 @@ function StudentSessionRow({
           {/* 22-c (A4 P3-5): a transliterated/Latin teacher name would
               scramble the Arabic sentence — isolated like the course
               code above. */}
-          الأستاذ: د. <bdi>{s.teacher.firstName} {s.teacher.lastName}</bdi>
+          {words.provider ? 'المدرّب:' : 'الأستاذ:'}{' '} {words.title}<bdi>{s.teacher.firstName} {s.teacher.lastName}</bdi>
         </span>
       }
       trailing={

@@ -37,7 +37,8 @@ import { useAuthStore, useInstitutionScope } from '../../stores/auth.store';
 import { useThemeStore, resolveTheme } from '../../stores/theme.store';
 import { gateCollegeAccent } from '../../lib/theme';
 import { useUiStore } from '../../stores/ui.store';
-import { NAV_BY_ROLE } from '../../lib/nav';
+import { useTenantWords } from '../../hooks/useTenantWords';
+import { navFor } from '../../lib/nav';
 import { overlayStack } from '../../lib/overlayStack';
 // r351 A2 (Q1f): the palette's feedback door (the FAB is retired).
 import { openFeedback } from '../feedback/feedbackSeat';
@@ -132,6 +133,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
   const containerRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
   const role = useAuthStore((s) => s.user?.role);
+  const words = useTenantWords();
   const themeMode = useThemeStore((s) => s.mode);
   const resolvedTheme = resolveTheme(themeMode);
 
@@ -210,10 +212,10 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
      surfaces). */
   const navActions = useMemo(() => {
     if (!role || !debounced || queryPending || loading) return [];
-    return NAV_BY_ROLE[role]
+    return navFor(role, words.provider)
       .flatMap((g) => g.items)
       .filter((item) => matchesQueryTokens(item.label, debounced));
-  }, [role, debounced, queryPending, loading]);
+  }, [role, debounced, queryPending, loading, words.provider]);
 
   /* One flat keyboard order across both sources — actions first, then
      live results (the palette's order, so ↑/↓ behave identically in
@@ -631,6 +633,7 @@ export function CommandPaletteBody({ onClose, onDrawerNavigate, onDrawerAction }
   const listboxId = useId();
 
   const role = useAuthStore((s) => s.user?.role);
+  const words = useTenantWords();
   const themeMode = useThemeStore((s) => s.mode);
   const setThemeMode = useThemeStore((s) => s.setMode);
   const resolvedTheme = resolveTheme(themeMode);
@@ -693,7 +696,7 @@ export function CommandPaletteBody({ onClose, onDrawerNavigate, onDrawerAction }
   // Every run records its id in the recents (5-D3) before firing.
   const allActions = useMemo<PaletteAction[]>(() => {
     const navItems = role
-      ? NAV_BY_ROLE[role].flatMap((g) => g.items).map((item) => ({
+      ? navFor(role, words.provider).flatMap((g) => g.items).map((item) => ({
           id: `nav:${item.to}`,
           label: item.label,
           icon: item.icon,
@@ -731,7 +734,7 @@ export function CommandPaletteBody({ onClose, onDrawerNavigate, onDrawerAction }
     };
     return [...navItems, theme, feedback];
     // eslint-disable-next-line react-hooks/exhaustive-deps -- goTo changes with the navigation callbacks above
-  }, [role, resolvedTheme, setThemeMode, onClose, navigate, onDrawerNavigate, onDrawerAction, pushRecent]);
+  }, [role, resolvedTheme, setThemeMode, onClose, navigate, onDrawerNavigate, onDrawerAction, pushRecent, words.provider]);
 
   /* 5-D3 (A10 P3-5): the recents — persisted ids resolved against THIS
    * role's action list; a stale id (another role's route, a renamed

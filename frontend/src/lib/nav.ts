@@ -419,6 +419,46 @@ export const NAV_BY_ROLE: Record<AppRole, NavGroup[]> = {
   OWNER: OWNER_NAV,
 };
 
+/* A training provider has no faculties or campus, and teaches courses
+   («دورات») to trainees. Same routes, its own words. */
+const UNIVERSITY_ONLY: ReadonlySet<string> = new Set([ROUTES.colleges, ROUTES.studentUniversity, ROUTES.studentMap, ROUTES.adminFaculties]);
+const PROVIDER_LABELS: Record<string, string> = {
+  'مقرّراتي الدراسية': 'دوراتي',
+  'دليل المقررات': 'دليل الدورات',
+  'تفاصيل المقرّر': 'تفاصيل الدورة',
+  'إدارة المقرّرات': 'إدارة الدورات',
+  'جودة المقرّرات': 'جودة الدورات',
+  'لوحة الأستاذ': 'لوحة المدرّب',
+  'قائمة الطلاب': 'قائمة المتدرّبين',
+  'درجات الطلاب': 'درجات المتدرّبين',
+  'إدارة الأساتذة': 'إدارة المدرّبين',
+  'إدارة الطلاب': 'إدارة المتدرّبين',
+  'تقييم الأساتذة': 'تقييم المدرّبين',
+  'المجتمع الجامعي': 'مجتمع المركز',
+  'خدمات الجامعة': 'الخدمات',
+};
+
+/** A nav label or title in the tenant's own words. */
+export function wordFor(label: string, provider: boolean): string {
+  return provider ? PROVIDER_LABELS[label] ?? label : label;
+}
+
+const PROVIDER_ROLE_LABELS: Partial<Record<AppRole, string>> = { STUDENT: 'متدرّب', TEACHER: 'مدرّب' };
+
+export function roleWord(role: AppRole, provider: boolean): string {
+  return (provider && PROVIDER_ROLE_LABELS[role]) || ROLE_LABELS[role];
+}
+
+export function navFor(role: AppRole, provider: boolean): NavGroup[] {
+  if (!provider) return NAV_BY_ROLE[role];
+  const word = (label: string) => wordFor(label, true);
+  return NAV_BY_ROLE[role].map((group) => ({
+    ...group,
+    label: word(group.label),
+    items: group.items.filter((item) => !UNIVERSITY_ONLY.has(item.to)).map((item) => ({ ...item, label: word(item.label) })),
+  }));
+}
+
 /* ───────────────────────────────────────────────────────────────────
    ROLE_HOME — the single map for guard redirects (ProtectedRoute,
    GuestRoute, HomeRedirect) AND the onboarding auto-start gate
@@ -458,7 +498,10 @@ export function displayRoleLabel(
   role: AppRole,
   position?: AcademicPosition | null,
   positionFacultyName?: string | null,
+  provider = false,
 ): string {
+  // A provider has no academic appointments to name.
+  if (provider) return roleWord(role, true);
   if (role === 'TEACHER' && position) {
     const base = POSITION_LABELS[position];
     if (position === 'DEAN' && positionFacultyName) {

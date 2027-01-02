@@ -18,7 +18,8 @@ import { useLogout, useMe, useSelectInstitution } from '../../hooks/useAuth';
 import { useMyProfile, apiErrorMessage } from '../../hooks/useResources';
 import { useStudentDashboard } from '../../hooks/resources/student';
 import { countAr } from '../../lib/format';
-import { NAV_BY_ROLE, ROLE_LABELS, displayRoleLabel } from '../../lib/nav';
+import { useTenantWords } from '../../hooks/useTenantWords';
+import { navFor, roleWord, ROLE_LABELS, displayRoleLabel } from '../../lib/nav';
 import { setThemeWithReveal } from './themeReveal';
 import { initDensity, toggleDensity, type Density } from '../../lib/r404Density';
 import { toast } from '../../lib/toast';
@@ -50,15 +51,16 @@ function DensityGlyph({ compact }: { compact: boolean }) {
  *  guess. The `.topbar-kicker` class is new markup vocabulary (no CSS
  *  removed) — r305-shell.css owns its quiet xxs chrome voice. */
 function useNavGroupKicker(role: AppRole | undefined, pathname: string): string | null {
+  const { provider } = useTenantWords();
   return useMemo(() => {
     if (!role) return null;
-    for (const group of NAV_BY_ROLE[role]) {
+    for (const group of navFor(role, provider)) {
       for (const item of group.items) {
         if (item.to === pathname) return group.label;
       }
     }
     return null;
-  }, [role, pathname]);
+  }, [role, pathname, provider]);
 }
 
 /** Student scope chip — the college name next to the page title.
@@ -248,6 +250,7 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
   // always-«فتح» label hid the open/closed state from screen readers.
   const sidebarOpen = useUiStore((s) => s.sidebarOpen);
   const user = useAuthStore((s) => s.user);
+  const words = useTenantWords();
   const role = user?.role;
   const institutionName = useAuthStore((s) => s.currentInstitution?.name);
   /* r415: the dead `scrolled` prop is retired. The shell DOM-toggles
@@ -445,7 +448,7 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
             user (+ the burger on mobile). */}
         {/* r369 slice 02: the collector chip between search and the
             bell — student-only, hidden on the mobile band by CSS. */}
-        {role === 'STUDENT' && <StudentXpChip />}
+        {role === 'STUDENT' && !words.provider && <StudentXpChip />}
         <NotificationDropdown alertsPath={alertsPath} />
 
         {user && (
@@ -502,7 +505,7 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
                       as the retired sidebar seat (useMe's teacher
                       profile position). */}
                   <div className="topbar-user-role text-xxs" style={{ marginTop: 'var(--sp-0-5)', color: 'var(--text-secondary)' }}>
-                    {displayRoleLabel(user.role, meQ.data?.teacherProfile?.position ?? null, meQ.data?.teacherProfile?.positionFaculty?.name ?? null)}
+                    {displayRoleLabel(user.role, meQ.data?.teacherProfile?.position ?? null, meQ.data?.teacherProfile?.positionFaculty?.name ?? null, words.provider)}
                   </div>
                   {(institutionName || scopeFacultyName || meQ.data?.studentProfile?.faculty?.name) && (
                     <dl className="topbar-account-context">
@@ -587,8 +590,8 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
         <FullScreenMenu
           open={fsmOpen}
           onClose={() => setFsmOpen(false)}
-          groups={NAV_BY_ROLE[role]}
-          contextLine={ROLE_LABELS[role]}
+          groups={navFor(role, words.provider)}
+          contextLine={roleWord(role, words.provider)}
           onOpenCommandPalette={onOpenCommandPalette}
         />
       )}

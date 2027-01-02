@@ -75,6 +75,7 @@ import '../../styles/student/student-alerts.css';
 /* r405 — the family's header CTA touch floor (pointer-independent). */
 import '../../styles/student/student-touchfloor.css';
 import '../../styles/student/results-workspace.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, RadialLinearScale, PointElement, LineElement, Filler);
 
 /** Counted Arabic noun for point values (D17-2): ar-LY grouping with the
@@ -103,6 +104,7 @@ function masteryPointsAr(n: number): string {
  * rows, leaderboard ranks). */
 
 export function GamificationPage() {
+  const words = useTenantWords();
   const ach = useMyAchievements();
   // Real XP economy — same scale the leaderboard ranks by.
   const dash = useStudentDashboard();
@@ -154,7 +156,7 @@ export function GamificationPage() {
     <div className="r319s-page r404-gamif">
     <PageFrame width="default">
       <PatternPageHeader
-        eyebrow="طلاب الجامعة"
+        eyebrow={words.students}
         title="الإنجازات ونقاط الإتقان"
         description="تقدّمك ومستواك في مسارات التطوير الذاتي."
         actions={
@@ -394,6 +396,7 @@ export function GamificationPage() {
 
 /* ─── Skills ───────────────────────────────────────────── */
 export function SkillsPage() {
+  const words = useTenantWords();
   const skills = useMySkills();
   const themeKey = useChartThemeKey();
   const cc = chartColors();
@@ -407,7 +410,7 @@ export function SkillsPage() {
     <div className="r319s-page">
     <PageFrame width="default">
       <PatternPageHeader
-        eyebrow="طلاب الجامعة"
+        eyebrow={words.students}
         title="المهارات والشهادات"
         description="رصد مهاراتك التقنية وتطوّرها مع الوقت."
         /* R342-08 — the header CTA pair (the D11/D8 measured seat;
@@ -602,13 +605,19 @@ const ANNOUNCEMENT_SCOPE_LABEL: Record<AnnouncementRow['scope'], string> = {
   DEPARTMENT: 'القسم',
   OFFERING: 'المقرّر',
 };
+const PROVIDER_SCOPE_LABEL: Partial<Record<AnnouncementRow['scope'], string>> = {
+  PLATFORM: 'المركز',
+  FACULTY: 'المركز',
+  OFFERING: 'الدورة',
+};
 
 function StudentAnnouncements() {
+  const words = useTenantWords();
   const announcements = useAnnouncements();
   return (
-      <section aria-label="إعلانات الجامعة">
+      <section aria-label={words.provider ? 'إعلانات المركز' : 'إعلانات الجامعة'}>
       <SheetSection
-        title="إعلانات الجامعة"
+        title={words.provider ? 'إعلانات المركز' : 'إعلانات الجامعة'}
         pad="none"
         aside={!announcements.isPending && !announcements.isError && (announcements.data?.length ?? 0) > 0 ? (
           <BarCount
@@ -635,7 +644,7 @@ function StudentAnnouncements() {
             <div className="ledger-row ledger-row-flat" role="alert">
               <span className="ledger-lead"><b>الإعلانات</b></span>
               <span className="ledger-what">
-                تعذَّر تحميل إعلانات الجامعة.{' '}
+                {words.provider ? 'تعذَّر تحميل إعلانات المركز.' : 'تعذَّر تحميل إعلانات الجامعة.'}{' '}
                 <button type="button" className="btn ghost sm" onClick={() => announcements.refetch()}>إعادة المحاولة</button>
               </span>
             </div>
@@ -645,7 +654,7 @@ function StudentAnnouncements() {
             <SheetEmpty
               code="NO-DATA"
               title="لا إعلانات منشورة الآن"
-              desc="ستظهر إعلانات الجامعة والكليّة هنا فور نشرها."
+              desc={words.provider ? 'ستظهر إعلانات المركز هنا فور نشرها.' : 'ستظهر إعلانات الجامعة والكليّة هنا فور نشرها.'}
             />
           </div>
         ) : (
@@ -662,7 +671,7 @@ function StudentAnnouncements() {
                   </div>
                   {a.body && <div className="list-row-sub">{a.body}</div>}
                   <div className="list-row-sub">
-                    {a.author.firstName} {a.author.lastName} · {ANNOUNCEMENT_SCOPE_LABEL[a.scope]} · {timeAgoAr(a.publishedAt)}
+                    {a.author.firstName} {a.author.lastName} · {(words.provider ? PROVIDER_SCOPE_LABEL[a.scope] : undefined) ?? ANNOUNCEMENT_SCOPE_LABEL[a.scope]} · {timeAgoAr(a.publishedAt)}
                   </div>
                 </div>
               </div>
@@ -675,6 +684,7 @@ function StudentAnnouncements() {
 }
 
 export function AlertsPage() {
+  const words = useTenantWords();
   const feed = useNotificationsFeed();
   const markRead = useMarkNotifRead();
   const markAllRead = useMarkAllNotifsRead();
@@ -733,9 +743,9 @@ export function AlertsPage() {
     <div className="r319s-page r405-alerts">
     <PageFrame width="default">
       <PatternPageHeader
-        eyebrow="طلاب الجامعة"
+        eyebrow={words.students}
         title="الإشعارات"
-        description={isStudent ? 'آخر التحديثات والتذكيرات الأكاديمية، وإعلانات الجامعة والكليّة.' : 'آخر التحديثات والتذكيرات الأكاديمية.'}
+        description={isStudent ? words.provider ? 'آخر التحديثات والتذكيرات، وإعلانات المركز.' : 'آخر التحديثات والتذكيرات الأكاديمية، وإعلانات الجامعة والكليّة.' : 'آخر التحديثات والتذكيرات الأكاديمية.'}
         actions={
           <div className="flex items-center gap-2 flex-wrap">
             {unreadCount > 0 ? (
@@ -967,6 +977,7 @@ const LATIN_WEEKDAYS = [
 ] as const;
 
 export function SchedulePage() {
+  const words = useTenantWords();
   const q = useMyEnrollments();
   /* r395 HANDOFF row 6 — the printable weekly sheet's session facts.
    * Hooks live ABOVE the early returns (the rules-of-hooks contract);
@@ -979,7 +990,7 @@ export function SchedulePage() {
     return (
       <div className="r319s-page">
       <PageFrame width="default">
-        <PatternPageHeader eyebrow="طلاب الجامعة" title="الجدول الدراسي" description="جارٍ جمع جدولك…" />
+        <PatternPageHeader eyebrow={words.students} title="الجدول الدراسي" description="جارٍ جمع جدولك…" />
         {/* R319 (c3-S2): the week strip — the page's genuine today/week
             context (the day rotation below anchors on it). */}
         <WeekStrip />
@@ -1012,7 +1023,7 @@ export function SchedulePage() {
     return (
       <div className="r319s-page">
       <PageFrame width="default">
-        <PatternPageHeader eyebrow="طلاب الجامعة" title="الجدول الدراسي" />
+        <PatternPageHeader eyebrow={words.students} title="الجدول الدراسي" />
         {/* r365 batch-2: the error rides the framed day sheet like the
             settled week (the calendar/matrix precedent). */}
         <SheetSection title="جدول الأسبوع">
@@ -1073,7 +1084,7 @@ export function SchedulePage() {
     <div className="r319s-page">
     <PageFrame width="default">
       <PatternPageHeader
-        eyebrow="طلاب الجامعة"
+        eyebrow={words.students}
         title="الجدول الدراسي"
         description="جدولك الأسبوعيّ مع أماكن المحاضرات."
         meta={totalSlots > 0
@@ -1099,7 +1110,7 @@ export function SchedulePage() {
             </button>
             <Link to="/student/courses" className="btn ghost sm">
               <Icon icon={BookOpen} size={16} />
-              مقرّراتي
+              {words.provider ? 'دوراتي' : 'مقرّراتي'}
             </Link>
           </div>
         )}
@@ -1124,7 +1135,7 @@ export function SchedulePage() {
             value: daysWithItems.length,
           },
           {
-            label: 'مقرّرات في جدولك',
+            label: words.provider ? 'دورات في جدولك' : 'مقرّرات في جدولك',
             value: q.data?.length ?? 0,
           },
         ]}
@@ -1137,7 +1148,7 @@ export function SchedulePage() {
         <SheetEmpty
           code="NO-SCHEDULE"
           title="لا يوجد جدول مسجّل"
-          desc="ستظهر محاضراتك هنا فور أن يُسجَّل الجدول مقرّراتك."
+          desc={words.provider ? 'ستظهر محاضراتك هنا فور أن يُسجَّل الجدول دوراتك.' : 'ستظهر محاضراتك هنا فور أن يُسجَّل الجدول مقرّراتك.'}
         />
       ) : (
         /* r299 (final C): day sections on the pattern anatomy —
@@ -1214,6 +1225,7 @@ function bandTone(gradePct: number): 'positive' | 'signal' | 'warning' | 'danger
   return 'danger';
 }
 export function ResultsPage() {
+  const words = useTenantWords();
   const q = useStudentResults();
   // Remount the chart (and re-resolve its colours) when the theme flips.
   const themeKey = useChartThemeKey();
@@ -1311,9 +1323,9 @@ export function ResultsPage() {
       <PatternPageHeader
         eyebrow="السجل الأكاديمي"
         title="النتائج والتقييمات"
-        description="درجاتك بحسب المقرّر وحالة تسليماتك."
+        description={words.provider ? 'درجاتك بحسب الدورة وحالة تسليماتك.' : 'درجاتك بحسب المقرّر وحالة تسليماتك.'}
         meta={headline.courseCount > 0
-          ? <>{countAr(headline.courseCount, ['مقرّر واحد مُقيَّم', 'مقرّران مُقيَّمان', 'مقرّرات مُقيَّمة', 'مقرّراً مُقيَّماً'])}</>
+          ? <>{countAr(headline.courseCount, [words.provider ? 'دورة واحدة مُقيَّمة' : 'مقرّر واحد مُقيَّم', words.provider ? 'دورتان مُقيَّمتان' : 'مقرّران مُقيَّمان', words.provider ? 'دورات مُقيَّمة' : 'مقرّرات مُقيَّمة', words.provider ? 'دورة مُقيَّمة' : 'مقرّراً مُقيَّماً'])}</>
           : undefined}
         /* R341 (D7c): the page's CTA pair — honest navigation to the
             assessments that produce these grades (the accent primary
@@ -1334,7 +1346,7 @@ export function ResultsPage() {
             </button>
             <Link to="/student/courses" className="btn ghost sm">
               <Icon icon={BookOpen} size={16} />
-              مقرّراتي
+              {words.provider ? 'دوراتي' : 'مقرّراتي'}
             </Link>
           </div>
         )}
@@ -1350,7 +1362,7 @@ export function ResultsPage() {
                 <>
                   {course.courseName}{' '}
                   (<bdi dir="ltr" className="font-mono">{course.courseCode}</bdi>)
-                  {course.term && <> · الفصل <bdi dir="ltr" className="font-mono">{course.term}</bdi></>}
+                  {course.term && <> · {words.provider ? 'الدفعة' : 'الفصل'} <bdi dir="ltr" className="font-mono">{course.term}</bdi></>}
                 </>
               );
               return course.gradePct == null ? (
@@ -1363,7 +1375,7 @@ export function ResultsPage() {
                   key={course.offeringId}
                   value={course.gradePct}
                   label={label}
-                  ariaLabel={`درجة مقرّر ${course.courseName}`}
+                  ariaLabel={words.provider ? `درجة دورة ${course.courseName}` : `درجة مقرّر ${course.courseName}`}
                   color={gradeBand(course.gradePct).barColor}
                 />
               );
@@ -1390,7 +1402,7 @@ export function ResultsPage() {
             on the head rule's aside; the counted meta rides the
             non-empty branch only. */
         aside={pendingSubs.length === 0
-          ? 'لا شيء بانتظار تقييم الأستاذ حالياً'
+          ? words.provider ? 'لا شيء بانتظار تقييم المدرّب حالياً' : 'لا شيء بانتظار تقييم الأستاذ حالياً'
           : (
             <BarCount
               n={pendingSubs.length}
@@ -1433,10 +1445,10 @@ export function ResultsPage() {
                       <Link
                         to={`/student/courses/${p.offeringId}`}
                         className="btn ghost sm"
-                        title="الرجوع إلى سياق المقرّر حيث يظهر هذا الواجب"
+                        title={words.provider ? 'الرجوع إلى سياق الدورة حيث يظهر هذا الواجب' : 'الرجوع إلى سياق المقرّر حيث يظهر هذا الواجب'}
                       >
                         <Icon icon={ArrowLeft} size={16} />
-                        المقرّر
+                        {words.provider ? 'الدورة' : 'المقرّر'}
                       </Link>
                     )}
                   </span>
@@ -1500,7 +1512,7 @@ export function ResultsPage() {
                     description={
                       a.feedback
                         ? <span className="flex-col gap-1" style={{ display: 'flex' }}>
-                            <span>ملاحظة الأستاذ: {a.feedback}</span>
+                            <span>{words.provider ? 'ملاحظة المدرّب:' : 'ملاحظة الأستاذ:'}{' '} {a.feedback}</span>
                             {a.submittedAt && (
                               <span className="text-xs text-subtle" title={formatDateTimeAr(a.submittedAt)}>
                                 سلّمته {timeAgoAr(a.submittedAt)} · قُيِّم {a.gradedAt ? timeAgoAr(a.gradedAt) : '—'}
@@ -1513,10 +1525,10 @@ export function ResultsPage() {
                       <Link
                         to={`/student/courses/${a.offeringId}`}
                         className="btn ghost sm"
-                        title="الرجوع إلى سياق المقرّر حيث يظهر هذا الواجب"
+                        title={words.provider ? 'الرجوع إلى سياق الدورة حيث يظهر هذا الواجب' : 'الرجوع إلى سياق المقرّر حيث يظهر هذا الواجب'}
                       >
                         <Icon icon={ArrowLeft} size={16} />
-                        المقرّر
+                        {words.provider ? 'الدورة' : 'المقرّر'}
                       </Link>
                     )}
                   />
@@ -1559,7 +1571,7 @@ export function ResultsPage() {
             value: headline.avgGradePct !== null ? <bdi>{formatPctValue(headline.avgGradePct)}</bdi> : '—',
             empty: headline.avgGradePct === null,
             hint: headline.courseCount > 0
-              ? `عبر ${countAr(headline.courseCount, ['مقرّر واحد', 'مقرّرين', 'مقرّرات', 'مقرّراً'])}`
+              ? words.provider ? `عبر ${countAr(headline.courseCount, ['دورة واحدة', 'دورتين', 'دورات', 'دورة'])}` : `عبر ${countAr(headline.courseCount, ['مقرّر واحد', 'مقرّرين', 'مقرّرات', 'مقرّراً'])}`
               : 'لا تقييمات بعد',
             tone: headline.avgGradePct !== null ? bandTone(headline.avgGradePct) : 'neutral',
           },
@@ -1581,12 +1593,12 @@ export function ResultsPage() {
           section — the §6.2 hairline anatomy, not a floating card. The
           .results-chart-card hook class stays on the section. */}
       <SheetSection
-        title="درجاتك حسب المقرّر"
-        desc={hasGrades ? 'النسبة المرجَّحة لكل مقرّر' : 'ستظهر درجاتك هنا فور تسجيلها'}
+        title={words.provider ? 'درجاتك حسب الدورة' : 'درجاتك حسب المقرّر'}
+        desc={hasGrades ? words.provider ? 'النسبة المرجَّحة لكل دورة' : 'النسبة المرجَّحة لكل مقرّر' : 'ستظهر درجاتك هنا فور تسجيلها'}
         className="results-chart-card"
       >
         {!hasGrades ? (
-          <EmptyState illustration="empty-list" title="لم تُسجَّل أي درجات بعد" description="يبدأ الحساب فور رصد أوّل تقييم في أي مقرّر." />
+          <EmptyState illustration="empty-list" title="لم تُسجَّل أي درجات بعد" description={words.provider ? 'يبدأ الحساب فور رصد أوّل تقييم في أي دورة.' : 'يبدأ الحساب فور رصد أوّل تقييم في أي مقرّر.'} />
         ) : (
           // 5-A6 P1-2 — ChartFrame: the canvas gains role=img + an
           // accessible name, a prose summary and a visually-hidden data
@@ -1594,16 +1606,16 @@ export function ResultsPage() {
           // spirit; a bare <canvas> is opaque to screen readers).
           <ChartFrame
             className="results-chart-frame"
-            ariaLabel="درجاتك حسب المقرّر بالنسبة المئوية"
+            ariaLabel={words.provider ? 'درجاتك حسب الدورة بالنسبة المئوية' : 'درجاتك حسب المقرّر بالنسبة المئوية'}
             summary={
               headline.avgGradePct !== null
-                ? `متوسّط درجاتك ${formatPctValue(headline.avgGradePct)} عبر ${countAr(headline.courseCount, ['مقرّر واحد', 'مقرّرين', 'مقرّرات', 'مقرّراً'])}`
+                ? words.provider ? `متوسّط درجاتك ${formatPctValue(headline.avgGradePct)} عبر ${countAr(headline.courseCount, ['دورة واحدة', 'دورتين', 'دورات', 'دورة'])}` : `متوسّط درجاتك ${formatPctValue(headline.avgGradePct)} عبر ${countAr(headline.courseCount, ['مقرّر واحد', 'مقرّرين', 'مقرّرات', 'مقرّراً'])}`
                 : 'لم تُسجَّل درجات بعد.'
             }
             height={Math.max(180, gradedCourses.length * 32)}
             table={{
-              caption: 'درجاتك حسب المقرّر بالنسبة المئوية',
-              columns: ['المقرّر', 'الدرجة'],
+              caption: words.provider ? 'درجاتك حسب الدورة بالنسبة المئوية' : 'درجاتك حسب المقرّر بالنسبة المئوية',
+              columns: [words.provider ? 'الدورة' : 'المقرّر', 'الدرجة'],
               rows: gradedCourses.map((r) => [r.courseName, formatPctValue(r.gradePct)]),
             }}
           >
@@ -1672,6 +1684,7 @@ export function ResultsPage() {
 
 /* ─── AR/VR ────────────────────────────────────────────── */
 export function ArVrPage() {
+  const words = useTenantWords();
   const q = useArExperiences();
 
   return (
@@ -1683,7 +1696,7 @@ export function ArVrPage() {
       <PatternPageHeader
         eyebrow="المعامل والتقنيات"
         title="تجارب AR / VR"
-        description="فهرس تجارب AR/VR للمقرّرات العمليّة. التشغيل غير متاح بعد."
+        description={words.provider ? 'فهرس تجارب AR/VR للدورات العمليّة. التشغيل غير متاح بعد.' : 'فهرس تجارب AR/VR للمقرّرات العمليّة. التشغيل غير متاح بعد.'}
         /* R342-08 — the [01] numeral + eyebrow seat this page on the
            family grammar (live/map's header precedent), and the CTA
            pair rides the masthead (the D11/D8 measured seat; the
@@ -1773,6 +1786,7 @@ export function ArVrPage() {
    usePostsFeed (shared with the /community PostsFeedPanel). */
 
 export function SocialPage() {
+  const words = useTenantWords();
   /* The feed's state machine — draft persistence, the optimistic
    * like/un-like ledger, the reaction snapshots, the trending
    * derivation — is the SAME machine /community's PostsFeedPanel
@@ -1789,9 +1803,9 @@ export function SocialPage() {
     <div className="r319s-page">
     <PageFrame width="default">
       <PatternPageHeader
-        eyebrow="طلاب الجامعة"
+        eyebrow={words.students}
         title="الشبكة الاجتماعية"
-        description="تواصل مع زملائك وأساتذتك حول المقرّرات والمشاريع."
+        description={words.provider ? 'تواصل مع زملائك ومدرّبيك حول الدورات والمشاريع.' : 'تواصل مع زملائك وأساتذتك حول المقرّرات والمشاريع.'}
       />
 
       <div className="grid-2-1">
@@ -2071,6 +2085,7 @@ function MaterialAction({ material }: { material: StudentMaterial }) {
 }
 
 export function DownloadsPage() {
+  const words = useTenantWords();
   const q = useStudentMaterials();
   /* R342-08: the header pair's navigate hook (r157 6A7 pins ZERO
    * anchors on this page — the pair navigates by button, never <a>). */
@@ -2093,7 +2108,7 @@ export function DownloadsPage() {
     },
     {
       key: 'course',
-      label: 'المقرّر',
+      label: words.provider ? 'الدورة' : 'المقرّر',
       render: (f) => f.course.name,
     },
     {
@@ -2135,9 +2150,9 @@ export function DownloadsPage() {
     <div className="r319s-page">
     <PageFrame width="default">
       <PatternPageHeader
-        eyebrow="طلاب الجامعة"
+        eyebrow={words.students}
         title="مركز التحميلات"
-        description="ملفّات مقرّراتك كلّها هنا، وحالة كل رابط معلَنة."
+        description={words.provider ? 'ملفّات دوراتك كلّها هنا، وحالة كل رابط معلَنة.' : 'ملفّات مقرّراتك كلّها هنا، وحالة كل رابط معلَنة.'}
         /* R342-08 — the header CTA pair (the D11/D8 measured seat;
            the phone band hides the topbar «اسأل AI» ≤920, D6):
            «مقرّراتي الدراسية» is where the files originate,
@@ -2150,7 +2165,7 @@ export function DownloadsPage() {
           <>
             <button type="button" className="btn accent sm" onClick={() => navigate('/student/courses')}>
               <Icon icon={BookOpen} size={16} />
-              مقرّراتي الدراسية
+              {words.provider ? 'دوراتي' : 'مقرّراتي الدراسية'}
             </button>
             <button type="button" className="btn ghost sm" onClick={() => navigate('/student/library')}>
               <Icon icon={Library} size={16} />
@@ -2177,7 +2192,7 @@ export function DownloadsPage() {
           <SheetEmpty
             code="NO-FILES"
             title="لا توجد ملفّات بعد"
-            desc="ستظهر هنا فور رفع موادّ في أيٍّ من مقرّراتك المسجَّلة."
+            desc={words.provider ? 'ستظهر هنا فور رفع موادّ في أيٍّ من دوراتك المسجَّلة.' : 'ستظهر هنا فور رفع موادّ في أيٍّ من مقرّراتك المسجَّلة.'}
           />
         </SheetSection>
       ) : (
@@ -2190,7 +2205,7 @@ export function DownloadsPage() {
                 value: files.length,
               },
               {
-                label: 'مقرّرات مصدر هذه الملفّات',
+                label: words.provider ? 'دورات مصدر هذه الملفّات' : 'مقرّرات مصدر هذه الملفّات',
                 value: courseCount,
               },
               {
@@ -2233,6 +2248,7 @@ export function DownloadsPage() {
 const SHOWCASE_INSTITUTION_SLUG = 'ulara-demo';
 
 export function UniversityInfoPage() {
+  const words = useTenantWords();
   const institution = useAuthStore((s) => s.currentInstitution);
   const facs = useFaculties(useCurrentInstitutionSlug()); // r180: caller-institution scoping
   const faculties = facs.data ?? [];
@@ -2434,7 +2450,7 @@ export function UniversityInfoPage() {
           <div>
             <span className="sg-label">الرسالة</span>
             <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', lineHeight: 'var(--lh-loose)', margin: 0, marginBlockStart: 'var(--sp-2)' }}>
-              سير العمل الأكاديمي كاملًا: الطالب، الأستاذ، والجودة.
+              {words.provider ? 'سير العمل كاملًا: المتدرّب، المدرّب، والجودة.' : 'سير العمل الأكاديمي كاملًا: الطالب، الأستاذ، والجودة.'}
             </p>
           </div>
         </div>

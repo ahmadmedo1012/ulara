@@ -35,6 +35,7 @@
  * (useMyPermissions) — a holder of neither sees the honest
  * PermissionDeniedState, and a pure moderator lands on the queue tab.
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -401,6 +402,7 @@ const TEMPLATE_EDGE: Record<ExamStatusFE, 'info' | 'soon' | 'overdue' | 'ember' 
 const LIFECYCLE_STEPS = ['مسودة', 'مراجعة الجودة', 'الاعتماد', 'النشر للطلاب'] as const;
 
 function TemplateLifecycle({ status }: { status: ExamStatusFE }) {
+  const words = useTenantWords();
   const state = ({
     DRAFT: { done: 0, current: 0, rejected: false },
     PENDING_REVIEW: { done: 1, current: 1, rejected: false },
@@ -424,7 +426,7 @@ function TemplateLifecycle({ status }: { status: ExamStatusFE }) {
             data-state={stepState}
             aria-current={i === state.current ? 'step' : undefined}
           >
-            <span>{label}</span>
+            <span>{words.provider && label === 'النشر للطلاب' ? 'النشر للمتدرّبين' : label}</span>
           </li>
         );
       })}
@@ -557,12 +559,12 @@ export type TemplateDraftErrors = Partial<
 /** Client mirror of createTemplateSchema — title 3..200, duration 5..480,
  *  passingScore 0..100, 1..60 distinct questions, closeAt strictly after
  *  openAt. */
-export function validateTemplateDraft(d: TemplateDraftState): TemplateDraftErrors {
+export function validateTemplateDraft(d: TemplateDraftState, provider = false): TemplateDraftErrors {
   const errors: TemplateDraftErrors = {};
   const title = d.title.trim();
   if (title.length < 3) errors.title = 'العنوان قصير. 3 أحرف على الأقل.';
   else if (title.length > 200) errors.title = 'العنوان طويل. الحد 200 حرف.';
-  if (d.scope === 'offering' && !d.offeringId) errors.scope = 'اختر المقرّر الذي يُخصَّص له الاختبار.';
+  if (d.scope === 'offering' && !d.offeringId) errors.scope = provider ? 'اختر الدورة التي يُخصَّص لها الاختبار.' : 'اختر المقرّر الذي يُخصَّص له الاختبار.';
   if (d.scope === 'faculty' && !d.facultyId) errors.scope = 'اختر الكلّيّة التي يُخصَّص لها الاختبار.';
   const dur = Number(d.durationMin);
   if (d.durationMin.trim() === '' || !Number.isInteger(dur) || dur < 5 || dur > 480) {
@@ -712,6 +714,7 @@ function PermissionDeniedBlock() {
 
 
 function MyTemplatesSection({ onBuild }: { onBuild: () => void }) {
+  const words = useTenantWords();
   const q = useExamTemplates();
 
   return (
@@ -746,7 +749,7 @@ function MyTemplatesSection({ onBuild }: { onBuild: () => void }) {
         <EmptyState illustration="empty-list"
           icon={FileQuestion}
           title="لم تُنشئ قوالب اختبارات بعد"
-          description="ابدأ ببناء قالب من أسئلة البنك المعتمدة، ثم أرسله لمراجعة الجودة ونشره لطلابك."
+          description={words.provider ? 'ابدأ ببناء قالب من أسئلة البنك المعتمدة، ثم أرسله لمراجعة الجودة ونشره لمتدرّبيك.' : 'ابدأ ببناء قالب من أسئلة البنك المعتمدة، ثم أرسله لمراجعة الجودة ونشره لطلابك.'}
           action={
             <Button variant="primary" onClick={onBuild}>
               <Icon icon={Plus} size={16} /> قالب اختبار جديد
@@ -775,9 +778,10 @@ function MyTemplatesSection({ onBuild }: { onBuild: () => void }) {
 }
 
 function TemplateRow({ template }: { template: ExamTemplateRow }) {
+  const words = useTenantWords();
   // A6 P3 (22-a): one label for the general scope everywhere — the row
   // used to say «عام» while the detail said «عام — كل الكلّيّات».
-  const GENERAL_SCOPE = 'عام. كل الكلّيّات';
+  const GENERAL_SCOPE = words.provider ? 'عام' : 'عام. كل الكلّيّات';
   const scope = template.offering
     ? `${template.offering.course.name} · ${template.offering.course.code}`
     : template.faculty
@@ -847,6 +851,7 @@ function PublishButton({
    *  row is noise, and the row's status chip already says the state). */
   explainGate?: boolean;
 }) {
+  const words = useTenantWords();
   const publish = usePublishExamTemplate();
   const [confirming, setConfirming] = useState(false);
   const meId = useAuthStore((s) => s.user?.id);
@@ -868,7 +873,7 @@ function PublishButton({
     try {
       await publish.mutateAsync(template.id);
       setConfirming(false);
-      toast.success('أصبح الاختبار متاحاً للطلاب حسب نطاقه.', {
+      toast.success(words.provider ? 'أصبح الاختبار متاحاً للمتدرّبين حسب نطاقه.' : 'أصبح الاختبار متاحاً للطلاب حسب نطاقه.', {
         title: 'تمّ نشر الاختبار',
         ...(viewHref ? {
           action: {
@@ -920,7 +925,7 @@ function PublishButton({
         /* A6 P3 (22-a): the tooltip names the consequence — the old
            «النشر متاح بعد اعتماد الجودة» was stale on an APPROVED
            row, where publishing is exactly what is available. */
-        title="النشر يعرض الاختبار للطلاب حسب نطاقه ولا يمكن التراجع عنه"
+        title={words.provider ? 'النشر يعرض الاختبار للمتدرّبين حسب نطاقه ولا يمكن التراجع عنه' : 'النشر يعرض الاختبار للطلاب حسب نطاقه ولا يمكن التراجع عنه'}
       >
         <Icon icon={Send} size={16} /> نشر
       </Button>
@@ -932,7 +937,7 @@ function PublishButton({
       <ConfirmDialog
         open={confirming}
         title="نشر الاختبار"
-        message="بعد النشر يظهر الاختبار للطلاب حسب نطاقه (المقرّر أو الكلّيّة) ولا يمكن سحبه من هذه الصفحة. هل تريد النشر الآن؟"
+        message={words.provider ? 'بعد النشر يظهر الاختبار للمتدرّبين حسب نطاقه ولا يمكن سحبه من هذه الصفحة. هل تريد النشر الآن؟' : 'بعد النشر يظهر الاختبار للطلاب حسب نطاقه (المقرّر أو الكلّيّة) ولا يمكن سحبه من هذه الصفحة. هل تريد النشر الآن؟'}
         confirmLabel="نشر نهائي"
         onConfirm={onPublish}
         onCancel={() => setConfirming(false)}
@@ -1193,6 +1198,7 @@ function QuestionBankRow({
 const TF_CHOICES = ['صح', 'خطأ'];
 
 function CreateQuestionModal({ onClose }: { onClose: () => void }) {
+  const words = useTenantWords();
   const categories = useQuestionCategories();
   const create = useCreateQuestion();
 
@@ -1362,7 +1368,7 @@ function CreateQuestionModal({ onClose }: { onClose: () => void }) {
                 className="input"
                 rows={3}
                 maxLength={2000}
-                placeholder="اكتب نص السؤال كما سيظهر للطالب…"
+                placeholder={words.provider ? 'اكتب نص السؤال كما سيظهر للمتدرّب…' : 'اكتب نص السؤال كما سيظهر للطالب…'}
                 value={draft.prompt}
                 onChange={(e) => patch({ prompt: e.target.value })}
               />
@@ -1383,7 +1389,7 @@ function CreateQuestionModal({ onClose }: { onClose: () => void }) {
                 label="الإجابة النموذجية"
                 htmlFor="newq-model"
                 error={errors.modelAnswer}
-                hint="تُصحَّح إجابة الطالب آلياً بمطابقتها مع هذا النص"
+                hint={words.provider ? 'تُصحَّح إجابة المتدرّب آلياً بمطابقتها مع هذا النص' : 'تُصحَّح إجابة الطالب آلياً بمطابقتها مع هذا النص'}
               >
                 <Input
                   id="newq-model"
@@ -1406,7 +1412,7 @@ function CreateQuestionModal({ onClose }: { onClose: () => void }) {
                   className="input"
                   rows={3}
                   maxLength={2000}
-                  placeholder="مثال: يذكر الطالب ثلاث خصائص مع شرح موجز لكل منها…"
+                  placeholder={words.provider ? 'مثال: يذكر المتدرّب ثلاث خصائص مع شرح موجز لكل منها…' : 'مثال: يذكر الطالب ثلاث خصائص مع شرح موجز لكل منها…'}
                   value={draft.rubric}
                   onChange={(e) => patch({ rubric: e.target.value })}
                 />
@@ -1613,6 +1619,7 @@ function ChoicesEditor({
 /* ═══════════════ Template builder modal ═══════════════ */
 
 function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; canModerate: boolean }) {
+  const words = useTenantWords();
   const create = useCreateExamTemplate();
   const offerings = useTeacherOfferings();
   /* r180: scoped to the caller's institution (foreign faculty choices
@@ -1636,7 +1643,7 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
   });
 
   const onSubmit = async () => {
-    const found = validateTemplateDraft(draft);
+    const found = validateTemplateDraft(draft, words.provider);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     const input: CreateExamTemplateInput = {
@@ -1721,25 +1728,25 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
                   value={draft.scope}
                   onChange={(e) => patch({ scope: e.target.value as TemplateDraftState['scope'] })}
                 >
-                  <option value="offering">مقرّر من مقرّراتي</option>
-                  <option value="faculty">كلّيّة محدَّدة</option>
+                  <option value="offering">{words.provider ? 'دورة من دوراتي' : 'مقرّر من مقرّراتي'}</option>
+                  {!words.provider && <option value="faculty">كلّيّة محدَّدة</option>}
                   {/* r156: the backend (r155a) rejects an unscoped template
                       (no offering and no faculty) for authors without
                       EXAMS_MODERATE — a clean Arabic 400. Offering the
                       option to a non-moderator is a dead choice: hide it,
                       and the 400 stays as the honest backstop for
                       capability changes mid-draft. */}
-                  {canModerate && <option value="general">عام (كل الكلّيّات)</option>}
+                  {canModerate && <option value="general">{words.provider ? 'عام' : 'عام (كل الكلّيّات)'}</option>}
                 </select>
               </Field>
             </div>
 
             {draft.scope === 'offering' && (
               <Field
-                label="المقرّر"
+                label={words.provider ? 'الدورة' : 'المقرّر'}
                 htmlFor="tpl-offering"
                 error={errors.scope}
-                hint={offeringsEmpty ? 'لا مقرّرات مسندة إليك هذا الفصل. اختر نطاقاً آخر.' : undefined}
+                hint={offeringsEmpty ? words.provider ? 'لا دورات مسندة إليك هذه الدفعة. اختر نطاقاً آخر.' : 'لا مقرّرات مسندة إليك هذا الفصل. اختر نطاقاً آخر.' : undefined}
               >
                 <select
                   id="tpl-offering"
@@ -1751,10 +1758,10 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
                   {offerings.isPending ? (
                     <option value="">جارٍ التحميل…</option>
                   ) : offeringsEmpty ? (
-                    <option value="">لا مقرّرات بعد</option>
+                    <option value="">{words.provider ? 'لا دورات بعد' : 'لا مقرّرات بعد'}</option>
                   ) : (
                     <>
-                      <option value="">اختر المقرّر…</option>
+                      <option value="">{words.provider ? 'اختر الدورة…' : 'اختر المقرّر…'}</option>
                       {offerings.data?.map((o) => (
                         <option key={o.id} value={o.id}>
                           {`${o.course.name} — ${o.course.code} · ${o.term}`}
@@ -1835,7 +1842,7 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
 
             <ToggleSwitch
               label="ترتيب عشوائي للأسئلة"
-              description="يُخلط ترتيب الأسئلة لكل طالب عند بدء الاختبار"
+              description={words.provider ? 'يُخلط ترتيب الأسئلة لكل متدرّب عند بدء الاختبار' : 'يُخلط ترتيب الأسئلة لكل طالب عند بدء الاختبار'}
               checked={draft.randomized}
               onChange={(randomized) => patch({ randomized })}
             />
@@ -1886,13 +1893,13 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
               </p>
             )}
 
-            <Field label="وصف (اختياري)" htmlFor="tpl-desc" hint="يظهر للطالب قبل بدء الاختبار">
+            <Field label="وصف (اختياري)" htmlFor="tpl-desc" hint={words.provider ? 'يظهر للمتدرّب قبل بدء الاختبار' : 'يظهر للطالب قبل بدء الاختبار'}>
               <textarea
                 id="tpl-desc"
                 className="input"
                 rows={2}
                 maxLength={2000}
-                placeholder="تعليمات مختصرة لطلابك…"
+                placeholder={words.provider ? 'تعليمات مختصرة لمتدرّبيك…' : 'تعليمات مختصرة لطلابك…'}
                 value={draft.description}
                 onChange={(e) => patch({ description: e.target.value })}
               />
@@ -1933,6 +1940,7 @@ function QuestionPicker({
   patch: (p: Partial<TemplateDraftState>) => void;
   error?: string;
 }) {
+  const words = useTenantWords();
   const [q, setQ] = useState('');
   const [debouncedQ, setDebouncedQ] = useState('');
   const [type, setType] = useState<'' | QType>('');
@@ -1996,7 +2004,7 @@ function QuestionPicker({
           on (the pick order seeds the per-student shuffle). */}
       <p className="text-xs text-muted">
         {draft.randomized
-          ? 'ترتيب اختيارك يحدّد ترتيب الأسئلة في الاختبار. ويُخلط عشوائياً لكل طالب عند بدئه.'
+          ? words.provider ? 'ترتيب اختيارك يحدّد ترتيب الأسئلة في الاختبار. ويُخلط عشوائياً لكل متدرّب عند بدئه.' : 'ترتيب اختيارك يحدّد ترتيب الأسئلة في الاختبار. ويُخلط عشوائياً لكل طالب عند بدئه.'
           : 'ترتيب اختيارك يحدّد ترتيب الأسئلة في الاختبار.'}
       </p>
 
@@ -2208,6 +2216,7 @@ export function ExamTemplateDetailPage() {
 }
 
 function TemplateDetailBody({ template }: { template: ExamTemplateDetail }) {
+  const words = useTenantWords();
   const perms = useMyPermissions();
   const canModerate = perms.data?.capabilities?.includes('EXAMS_MODERATE') ?? false;
   const user = useAuthStore((s) => s.user);
@@ -2250,7 +2259,7 @@ function TemplateDetailBody({ template }: { template: ExamTemplateDetail }) {
               ) : template.faculty ? (
                 <span>كلّيّة {template.faculty.name}</span>
               ) : (
-                <span>عام — كل الكلّيّات</span>
+                <span>{words.provider ? 'عام' : 'عام — كل الكلّيّات'}</span>
               )}
             </div>
             {/* R304/R305: the workflow rail — where this template stands
@@ -2285,7 +2294,7 @@ function TemplateDetailBody({ template }: { template: ExamTemplateDetail }) {
             empty: totalPoints === 0,
           },
           {
-            label: 'محاولات الطلاب',
+            label: words.provider ? 'محاولات المتدرّبين' : 'محاولات الطلاب',
             value: template._count.attempts,
           },
         ]}
@@ -2342,7 +2351,7 @@ function TemplateDetailBody({ template }: { template: ExamTemplateDetail }) {
                 ) : template.faculty ? (
                   <>كلّيّة {template.faculty.name}</>
                 ) : (
-                  'عام. كل الكلّيّات'
+                  (words.provider ? 'عام' : 'عام. كل الكلّيّات')
                 )}
               </DetailLine>
               <DetailLine label="المدة">
@@ -2352,7 +2361,7 @@ function TemplateDetailBody({ template }: { template: ExamTemplateDetail }) {
                 <bdi>{formatPctValue(template.passingScore, 0)}</bdi>
               </DetailLine>
               <DetailLine label="ترتيب الأسئلة">
-                {template.randomized ? 'عشوائي لكل طالب' : 'ثابت بترتيب الإنشاء'}
+                {template.randomized ? words.provider ? 'عشوائي لكل متدرّب' : 'عشوائي لكل طالب' : 'ثابت بترتيب الإنشاء'}
               </DetailLine>
               {template.openAt && (
                 <DetailLine label="يفتح في">{formatDateTimeAr(template.openAt)}</DetailLine>
@@ -2368,7 +2377,7 @@ function TemplateDetailBody({ template }: { template: ExamTemplateDetail }) {
                   {template.moderatedBy.firstName} {template.moderatedBy.lastName}
                 </DetailLine>
               )}
-              <DetailLine label="محاولات الطلاب">
+              <DetailLine label={words.provider ? 'محاولات المتدرّبين' : 'محاولات الطلاب'}>
                 {/* P2-1 (5-A7): countAr(0) renders the broken «0 محاولة» —
                     the zero case names the reality. */}
                 {template._count.attempts === 0
@@ -2482,6 +2491,7 @@ function AuthorActions({ template }: { template: ExamTemplateDetail }) {
  *  dead controls). Saving an APPROVED/REJECTED template warns first:
  *  the edit honestly resets the moderation verdict. */
 function EditTemplateModal({ template, onClose }: { template: ExamTemplateDetail; onClose: () => void }) {
+  const words = useTenantWords();
   const update = useUpdateExamTemplate();
 
   const initial = useMemo<EditTemplateDraftState>(() => ({
@@ -2628,7 +2638,7 @@ function EditTemplateModal({ template, onClose }: { template: ExamTemplateDetail
 
             <ToggleSwitch
               label="ترتيب عشوائي للأسئلة"
-              description="يُخلط ترتيب الأسئلة لكل طالب عند بدء الاختبار"
+              description={words.provider ? 'يُخلط ترتيب الأسئلة لكل متدرّب عند بدء الاختبار' : 'يُخلط ترتيب الأسئلة لكل طالب عند بدء الاختبار'}
               checked={draft.randomized}
               onChange={(randomized) => patch({ randomized })}
             />
@@ -2673,13 +2683,13 @@ function EditTemplateModal({ template, onClose }: { template: ExamTemplateDetail
               </p>
             )}
 
-            <Field label="وصف (اختياري)" htmlFor="edit-tpl-desc" hint="يظهر للطالب قبل بدء الاختبار">
+            <Field label="وصف (اختياري)" htmlFor="edit-tpl-desc" hint={words.provider ? 'يظهر للمتدرّب قبل بدء الاختبار' : 'يظهر للطالب قبل بدء الاختبار'}>
               <textarea
                 id="edit-tpl-desc"
                 className="input"
                 rows={2}
                 maxLength={2000}
-                placeholder="تعليمات مختصرة لطلابك…"
+                placeholder={words.provider ? 'تعليمات مختصرة لمتدرّبيك…' : 'تعليمات مختصرة لطلابك…'}
                 value={draft.description}
                 onChange={(e) => patch({ description: e.target.value })}
               />
@@ -2750,6 +2760,7 @@ const ATTEMPT_ROW_TONE: Record<ExamAttemptStatusFE, KpiTone | undefined> = {
 };
 
 function AttemptsSection({ template }: { template: ExamTemplateDetail }) {
+  const words = useTenantWords();
   const q = useExamAttempts(template.id);
   const [onlyPending, setOnlyPending] = useState(false);
   const [grading, setGrading] = useState<ExamAttemptRow | null>(null);
@@ -2766,7 +2777,7 @@ function AttemptsSection({ template }: { template: ExamTemplateDetail }) {
   const columns: DataSheetColumn<ExamAttemptRow>[] = [
     {
       key: 'student',
-      label: 'الطالب',
+      label: words.provider ? 'المتدرّب' : 'الطالب',
       render: (a) => (
         <span className="sg-cell-stack">
           <span className="sg-cell-title" title={a.studentName}>{a.studentName}</span>
@@ -2854,7 +2865,7 @@ function AttemptsSection({ template }: { template: ExamTemplateDetail }) {
         </div>
       ) : (
         <DataSheet
-          caption="محاولات الطلاب"
+          caption={words.provider ? 'محاولات المتدرّبين' : 'محاولات الطلاب'}
           columns={columns}
           rows={visible}
           loading={q.isPending}
@@ -2866,7 +2877,7 @@ function AttemptsSection({ template }: { template: ExamTemplateDetail }) {
               description={
                 onlyPending
                   ? 'كل المحاولات المسلَّمة مُصحَّحة. ستظهر المحاولات الجديدة هنا فور تسليمها.'
-                  : 'يبدأ الطلاب المحاولات من صفحة الاختبارات الخاصة بهم؛ تظهر محاولاتهم هنا لحظة بدئها.'
+                  : words.provider ? 'يبدأ المتدرّبون المحاولات من صفحة الاختبارات الخاصة بهم؛ تظهر محاولاتهم هنا لحظة بدئها.' : 'يبدأ الطلاب المحاولات من صفحة الاختبارات الخاصة بهم؛ تظهر محاولاتهم هنا لحظة بدئها.'
               }
             />
           )}
@@ -2910,6 +2921,7 @@ function PendingAnswerCard({
   onVerdict: (isCorrect: boolean) => void;
   onFeedback: (value: string) => void;
 }) {
+  const words = useTenantWords();
   return (
     <div
       className="exa-grade-card"
@@ -2932,7 +2944,7 @@ function PendingAnswerCard({
           answer.studentAnswer
         ) : (
           <span className="text-xs exa-answer-missing">
-            لم يكتب الطالب إجابة لهذا السؤال — حكمك يحدد درجته.
+            {words.provider ? 'لم يكتب المتدرّب إجابة لهذا السؤال — حكمك يحدد درجته.' : 'لم يكتب الطالب إجابة لهذا السؤال — حكمك يحدد درجته.'}
           </span>
         )}
       </div>
@@ -2969,7 +2981,7 @@ function PendingAnswerCard({
         className="input"
         rows={2}
         maxLength={2000}
-        placeholder="ملاحظة للطالب (اختيارية)…"
+        placeholder={words.provider ? 'ملاحظة للمتدرّب (اختيارية)…' : 'ملاحظة للطالب (اختيارية)…'}
         aria-label={`ملاحظة على إجابة السؤال ${order}`}
         value={feedback}
         disabled={disabled}

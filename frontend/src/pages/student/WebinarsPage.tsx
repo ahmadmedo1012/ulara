@@ -25,6 +25,7 @@ import '../../styles/student/ds-supplemental.css';
  * harmonics (the copper destination rails keep their r305s-next pin). */
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 
 /**
  * Honest webinars landing.
@@ -49,6 +50,7 @@ function fmtSessionWhen(iso: string): ReactNode {
 }
 
 export default function WebinarsPage() {
+  const words = useTenantWords();
   const events = useCampusEvents();
   const live = useLiveSessions();
 
@@ -63,9 +65,9 @@ export default function WebinarsPage() {
     <div className="r319s-page">
     <PageFrame width="default">
       <PageHeader icon={Video}
-        eyebrow="طلاب الجامعة"
+        eyebrow={words.students}
         title="الندوات وورش العمل"
-        description="جدول البثّ المباشر لمقرّراتك، وروابط سريعة إلى حيث تُنشر الفعاليّات الجامعيّة الرسميّة."
+        description={words.provider ? 'جدول البثّ المباشر لدوراتك، وروابط سريعة إلى حيث تُنشر فعاليّات المركز الرسميّة.' : 'جدول البثّ المباشر لمقرّراتك، وروابط سريعة إلى حيث تُنشر الفعاليّات الجامعيّة الرسميّة.'}
       />
 
       {/* R359 — the KPI band: counts from the real payloads only
@@ -79,7 +81,7 @@ export default function WebinarsPage() {
             empty: events.isPending,
           },
           {
-            label: 'بثوث مباشرة الآن لمقرّراتك',
+            label: words.provider ? 'بثوث مباشرة الآن لدوراتك' : 'بثوث مباشرة الآن لمقرّراتك',
             value: live.isPending ? 0 : live.isError ? '—' : liveNow.length,
             empty: live.isPending,
           },
@@ -90,7 +92,7 @@ export default function WebinarsPage() {
           Used to live inside a MetricCard `change` slot. */}
       {events.isError && (
         <div className="flex items-center gap-2 text-xs text-muted">
-          <span>تعذّر تحميل الفعاليّات الجامعيّة.</span>
+          <span>{words.provider ? 'تعذّر تحميل فعاليّات المركز.' : 'تعذّر تحميل الفعاليّات الجامعيّة.'}</span>
           <button type="button" className="btn ghost sm" onClick={() => void events.refetch()}>
             أعد المحاولة
           </button>
@@ -103,7 +105,7 @@ export default function WebinarsPage() {
           <span className="sg-label">{countAr(sessions.length, ['جلسة واحدة', 'جلستان', 'جلسات', 'جلسة'])}</span>
         ) : undefined}
       >
-        <p className="r319sp-sec-note">البثوث المرتبطة بمقرّراتك؛ المباشرة منها تُعلَّم بنبضة حمراء</p>
+        <p className="r319sp-sec-note">{words.provider ? 'البثوث المرتبطة بدوراتك؛ المباشرة منها تُعلَّم بنبضة حمراء' : 'البثوث المرتبطة بمقرّراتك؛ المباشرة منها تُعلَّم بنبضة حمراء'}</p>
         {live.isPending ? (
           <div className="flex-col gap-2" aria-busy="true" aria-live="polite">
             {[0, 1, 2].map((i) => (
@@ -126,7 +128,7 @@ export default function WebinarsPage() {
           <SheetEmpty
             code="NO-SESSIONS"
             title="لا توجد جلسات مباشرة مجدولة الآن"
-            desc="عندما يبدأ أستاذك بثّاً مباشراً ستجده هنا وفي صفحة البثّ، مع التسجيلات بعد انتهاء الجلسة."
+            desc={words.provider ? 'عندما يبدأ مدرّبك بثّاً مباشراً ستجده هنا وفي صفحة البثّ، مع التسجيلات بعد انتهاء الجلسة.' : 'عندما يبدأ أستاذك بثّاً مباشراً ستجده هنا وفي صفحة البثّ، مع التسجيلات بعد انتهاء الجلسة.'}
             action={<Link to="/student/live" className="btn outline sm">زيارة صفحة البثّ</Link>}
           />
         ) : (
@@ -182,7 +184,7 @@ export default function WebinarsPage() {
       </SheetSection>
 
       <SheetSection title="أماكن الفعاليّات الرسميّة">
-        <p className="r319sp-sec-note">الفعاليّات الرسميّة تُنشر على لوحة المجتمع، وجلسات مقرّراتك تعيش في صفحة البثّ.</p>
+        <p className="r319sp-sec-note">{words.provider ? 'الفعاليّات الرسميّة تُنشر على لوحة مجتمع المركز، وجلسات دوراتك تعيش في صفحة البثّ.' : 'الفعاليّات الرسميّة تُنشر على لوحة المجتمع، وجلسات مقرّراتك تعيش في صفحة البثّ.'}</p>
         {/* R305 DS: the two destinations fold from card tiles into the
             copper-edged rails (the shared .r305s-next emphasis) — quiet
             paths, not boxes. */}
@@ -191,11 +193,10 @@ export default function WebinarsPage() {
             {/* 5-D3 (A3 P3-2): demoted from h3 — card-internal labels
                 under the page's lone h1 (class carries the visuals). */}
             <div className="webinar-dest-title">
-              <Icon icon={MessageSquare} size={16} aria-hidden /> المجتمع الجامعيّ
+              <Icon icon={MessageSquare} size={16} aria-hidden /> {' '}{words.provider ? 'مجتمع المركز' : 'المجتمع الجامعيّ'}
             </div>
             <p className="webinar-dest-desc">
-              تابع الفعاليّات والإعلانات والمسابقات على مستوى الجامعة. جميع الأحداث القادمة ظاهرة هناك مع
-              زر «سأحضر» للتأكيد.
+              {words.provider ? 'تابع الفعاليّات والإعلانات والمسابقات على مستوى المركز. جميع الأحداث القادمة ظاهرة هناك مع زر «سأحضر» للتأكيد.' : 'تابع الفعاليّات والإعلانات والمسابقات على مستوى الجامعة. جميع الأحداث القادمة ظاهرة هناك مع زر «سأحضر» للتأكيد.'}
             </p>
             <Link to="/community" className="btn primary sm">
               <Icon icon={ArrowLeft} size={16} />
@@ -208,7 +209,7 @@ export default function WebinarsPage() {
               <Icon icon={Video} size={16} aria-hidden /> البثّ المباشر
             </div>
             <p className="webinar-dest-desc">
-              جلسات البثّ المباشر الخاصّة بمقرّراتك مع التسجيلات بعد الجلسة.
+              {words.provider ? 'جلسات البثّ المباشر الخاصّة بدوراتك مع التسجيلات بعد الجلسة.' : 'جلسات البثّ المباشر الخاصّة بمقرّراتك مع التسجيلات بعد الجلسة.'}
             </p>
             <Link to="/student/live" className="btn primary sm">
               <Icon icon={ArrowLeft} size={16} />

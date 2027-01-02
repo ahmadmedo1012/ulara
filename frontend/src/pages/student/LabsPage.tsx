@@ -33,6 +33,7 @@ import '../../styles/student/academic-pages.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
 import '../../styles/student/student-touchfloor.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 interface LabExperiment {
   title: string;
   description: string;
@@ -147,6 +148,7 @@ const inferCategory = (lab: VirtualLab): string => {
 const TYPE_INTERVAL_MS = 220;
 
 export default function LabsPage() {
+  const words = useTenantWords();
   const labs = useLabs();
   const labStats = useMyLabSessions();
   const [activeLab, setActiveLab] = useState<VirtualLab | null>(null);
@@ -157,7 +159,7 @@ export default function LabsPage() {
       {!activeLab ? (
         <>
           <PageHeader icon={FlaskConical}
-            eyebrow="طلاب الجامعة"
+            eyebrow={words.students}
             title="المعامل الافتراضية"
             description={
               'تجارب علمية تفاعلية بدون الحاجة لمعدات حقيقية. شغّل التجربة خطوة بخطوة وراقب النتائج في طرفية المحاكاة.'

@@ -11,6 +11,7 @@
  * editors reset only on identity change, so an invalidation refetch can no
  * longer clobber selects the admin is editing toward the next save.
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -99,6 +100,13 @@ const RANK_LABEL: Record<string, string> = {
  * «إدارة المؤسسة» (r352 §D7); the person-noun lineage (17-a2 / 15-j P1-8) is
  * preserved for the other roles. */
 const ROLE_LABEL: Record<string, string> = { ...SHARED_ROLE_LABELS };
+/* The capabilities whose names speak of a university. */
+const PROVIDER_CAP_LABEL: Partial<Record<AppCapability, string>> = {
+  RESEARCH_GRADE_OWN: 'تقييم بحوث متدرّبيّ',
+  CURRICULUM_EDIT_OWN: 'تعديل منهج دوراتي',
+  TEACHERS_VERIFY: 'توثيق المدرّبين',
+  ANNOUNCE_FACULTY: 'إعلانات المركز',
+};
 const CAP_LABEL: Record<AppCapability, string> = {
   RESEARCH_GRADE_OWN: 'تقييم بحوث طلابي',
   RESEARCH_GRADE_ANY: 'تقييم أي بحث',
@@ -238,6 +246,7 @@ function useVerifyTeacher() {
  *  strings (pinned by AdminGovernancePages.test). */
 
 export function AdminTeachersPage() {
+  const words = useTenantWords();
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -300,12 +309,12 @@ export function AdminTeachersPage() {
   const selectedTeacher = teachers.find((t) => t.id === selectedId) ?? null;
   const selectedName = selectedTeacher
     ? `${selectedTeacher.firstName} ${selectedTeacher.lastName}`
-    : 'ملف الأستاذ';
+    : words.provider ? 'ملف المدرّب' : 'ملف الأستاذ';
 
   const rosterColumns: DataSheetColumn<AdminUserRow>[] = [
     {
       key: 'teacher',
-      label: 'الأستاذ',
+      label: words.provider ? 'المدرّب' : 'الأستاذ',
       render: (t) => (
         /* The console's select verb: a REAL button (keyboard focusable,
          * the teacher's name as its accessible name — the same idiom the
@@ -352,10 +361,10 @@ export function AdminTeachersPage() {
   const teacherListEmpty = (
     <EmptyState
       icon={Users}
-      title={isSearching ? 'لا نتائج مطابقة' : 'لم يتم تسجيل أساتذة بعد'}
+      title={isSearching ? 'لا نتائج مطابقة' : words.provider ? 'لم يتم تسجيل مدرّبين بعد' : 'لم يتم تسجيل أساتذة بعد'}
       description={isSearching
-        ? 'لم نجد أساتذة تطابق البحث الحالي.'
-        : 'ستظهر القائمة فور تسجيل أول أستاذ في النظام.'}
+        ? words.provider ? 'لم نجد مدرّبين تطابق البحث الحالي.' : 'لم نجد أساتذة تطابق البحث الحالي.'
+        : words.provider ? 'ستظهر القائمة فور تسجيل أول مدرّب في النظام.' : 'ستظهر القائمة فور تسجيل أول أستاذ في النظام.'}
       action={isSearching ? (
         <button type="button" className="btn ghost sm" onClick={clearSearch}>
           <Icon icon={X} size={16} />
@@ -375,9 +384,9 @@ export function AdminTeachersPage() {
     <PageFrame width="wide">
       <PatternsPageHeader icon={Presentation}
         eyebrow="إدارة المؤسسة"
-        title="إدارة الأساتذة"
-        description="توثيق الملفات الأكاديمية واقتراح المقرّرات الأنسب لكل أستاذ بناء على تخصصه ودرجته العلمية وشهاداته."
-        breadcrumbs={[{ label: 'لوحة إدارة المؤسسة', to: '/admin/dashboard' }, { label: 'الأساتذة' }]}
+        title={words.provider ? 'إدارة المدرّبين' : 'إدارة الأساتذة'}
+        description={words.provider ? 'توثيق ملفات المدرّبين واقتراح الدورات الأنسب لكل مدرّب بناء على تخصصه وشهاداته.' : 'توثيق الملفات الأكاديمية واقتراح المقرّرات الأنسب لكل أستاذ بناء على تخصصه ودرجته العلمية وشهاداته.'}
+        breadcrumbs={[{ label: 'لوحة إدارة المؤسسة', to: '/admin/dashboard' }, { label: words.provider ? 'المدرّبون' : 'الأساتذة' }]}
         actions={(
           /* R342-09 (D11 sub-page CTA precedent): the governance roster's
                    * ONE honest next surface — verification exists so courses can
@@ -386,7 +395,7 @@ export function AdminTeachersPage() {
                    * in the first viewport (the admin topbar hides «اسأل AI»). */
                   <Link to="/admin/courses" className="btn accent sm">
             <Icon icon={BookOpen} size={16} />
-            إدارة المقرّرات
+            {words.provider ? 'إدارة الدورات' : 'إدارة المقرّرات'}
           </Link>
         )}
       />
@@ -407,7 +416,7 @@ export function AdminTeachersPage() {
         ariaLabel="مؤشرات هيئة التدريس"
         cells={[
           {
-            label: 'عدد الأساتذة',
+            label: words.provider ? 'عدد المدرّبين' : 'عدد الأساتذة',
             value: teacherCount,
             trend: count.isPending ? 'قراءة عدّاد الخادم…' : count.data ? 'في هذه المؤسّسة' : 'تعذّر قراءة العدّاد',
           },
@@ -432,7 +441,7 @@ export function AdminTeachersPage() {
             <Card>
               <ErrorState
                 error={roster.error}
-                message="تعذّر تحميل قائمة الأساتذة"
+                message={words.provider ? 'تعذّر تحميل قائمة المدرّبين' : 'تعذّر تحميل قائمة الأساتذة'}
                 onRetry={() => roster.refetch()}
               />
             </Card>
@@ -443,7 +452,7 @@ export function AdminTeachersPage() {
                   the royal pin on the selected row; the family's
                   pagination footer rides below. */}
               <DataSheet
-                caption="قائمة الأساتذة"
+                caption={words.provider ? 'قائمة المدرّبين' : 'قائمة الأساتذة'}
                 columns={rosterColumns}
                 rows={teachers}
                 loading={roster.isPending}
@@ -460,7 +469,7 @@ export function AdminTeachersPage() {
                   page={page}
                   totalPages={totalPages}
                   total={meta.total}
-                  unit={['أستاذ واحد', 'أستاذان', 'أساتذة', 'أستاذاً']}
+                  unit={[words.provider ? 'مدرّب واحد' : 'أستاذ واحد', words.provider ? 'مدرّبان' : 'أستاذان', words.provider ? 'مدرّبين' : 'أساتذة', words.provider ? 'مدرّباً' : 'أستاذاً']}
                   onPage={setPage}
                 />
               )}
@@ -480,6 +489,7 @@ export function AdminTeachersPage() {
 
 
 function TeacherProfileCard({ teacherId }: { teacherId: string }) {
+  const words = useTenantWords();
   const { data, isLoading, isError, error, refetch } = useTeacherSuggestions(teacherId);
   const verify = useVerifyTeacher();
   /* r251: verifying a teacher is a privilege change — the badge gates
@@ -512,7 +522,7 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
       <Card>
         <EmptyState illustration="empty-list"
           icon={GraduationCap}
-          title="لا يوجد ملف أستاذ"
+          title={words.provider ? 'لا يوجد ملف مدرّب' : 'لا يوجد ملف أستاذ'}
           description="هذا الحساب لم يُستكمل ملفه الأكاديمي بعد."
         />
       </Card>
@@ -533,14 +543,14 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
               onClick={() => setVerifyConfirm(true)}
               disabled={verify.isPending}
             >
-              {verify.isPending ? 'جارٍ التوثيق…' : 'توثيق الأستاذ'}
+              {verify.isPending ? 'جارٍ التوثيق…' : words.provider ? 'توثيق المدرّب' : 'توثيق الأستاذ'}
             </button>
       }>
         {verify.isError && (
           <AlertRow
             color="red"
             icon={AlertCircle}
-            title="تعذّر توثيق الأستاذ"
+            title={words.provider ? 'تعذّر توثيق المدرّب' : 'تعذّر توثيق الأستاذ'}
             description={apiErrorMessage(verify.error, 'لم يستجب الخادم للطلب. أعد المحاولة بعد لحظات.')}
             actions={
               <button
@@ -559,10 +569,10 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
           <FactRow label="البريد" value={data.teacher.email} mono />
           <FactRow label="التخصص" value={data.teacher.specialty} />
           <FactRow label="الدرجة العلمية" value={DEGREE_LABEL[data.teacher.degreeLevel] ?? data.teacher.degreeLevel} />
-          <FactRow label="الرتبة الأكاديمية" value={RANK_LABEL[data.teacher.rank] ?? data.teacher.rank} />
+          <FactRow label="الرتبة الأكاديمية" value={words.provider && data.teacher.rank === 'PROFESSOR' ? 'مدرّب' : RANK_LABEL[data.teacher.rank] ?? data.teacher.rank} />
           <FactRow label="سنوات الخبرة" value={`${data.teacher.yearsExperience} سنة`} />
           <FactRow label="القسم" value={data.teacher.department ?? '—'} />
-          <FactRow label="الكلّيّة" value={data.teacher.faculty ?? '—'} />
+          {!words.provider && <FactRow label="الكلّيّة" value={data.teacher.faculty ?? '—'} />}
         </div>
         {data.teacher.subjectKeywords.length > 0 && (
           <div className="gov-keywords">
@@ -604,7 +614,7 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
         </Card>
       )}
 
-      <Card title="المقرّرات المقترحة لتدريسها" icon={Briefcase} subtitle={data.suggestedCourses.length > 0 ? `${countAr(data.suggestedCourses.length, ['مقرّر مرتّب', 'مقرّران مرتّبان', 'مقرّرات مرتّبة', 'مقرّراً مرتّباً'])} حسب القرب من تخصصه` : undefined}>
+      <Card title={words.provider ? 'الدورات المقترحة لتدريسها' : 'المقرّرات المقترحة لتدريسها'} icon={Briefcase} subtitle={data.suggestedCourses.length > 0 ? words.provider ? `${countAr(data.suggestedCourses.length, ['دورة مرتّبة', 'دورتان مرتّبتان', 'دورات مرتّبة', 'دورة مرتّبة'])} حسب القرب من تخصصه` : `${countAr(data.suggestedCourses.length, ['مقرّر مرتّب', 'مقرّران مرتّبان', 'مقرّرات مرتّبة', 'مقرّراً مرتّباً'])} حسب القرب من تخصصه` : undefined}>
         <div className="flex-col gap-2">
           {data.suggestedCourses.map((c) => (
             <div key={c.id} className="suggested-course-row">
@@ -629,8 +639,8 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
           {data.suggestedCourses.length === 0 && (
             <EmptyState
               icon={Briefcase}
-              title="لا توجد مقرّرات مطابقة بعد"
-              description="أضف كلمات مفتاحية إلى ملف الأستاذ لتوليد اقتراحات أدق."
+              title={words.provider ? 'لا توجد دورات مطابقة بعد' : 'لا توجد مقرّرات مطابقة بعد'}
+              description={words.provider ? 'أضف كلمات مفتاحية إلى ملف المدرّب لتوليد اقتراحات أدق.' : 'أضف كلمات مفتاحية إلى ملف الأستاذ لتوليد اقتراحات أدق.'}
             />
           )}
         </div>
@@ -646,9 +656,9 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
        * log. Cancel leaves the teacher unverified. */}
       <ConfirmDialog
         open={verifyConfirm}
-        title="توثيق الأستاذ"
+        title={words.provider ? 'توثيق المدرّب' : 'توثيق الأستاذ'}
         confirmLabel="توثيق"
-        message={`هل تريد توثيق «${data.teacher.name}»؟ سيحمل شارة التوثيق، ويظهر كمدرّس مؤهّل في المقرّرات المقترحة، ويُسجَّل الإجراء في سجلّ النشاط.`}
+        message={words.provider ? `هل تريد توثيق «${data.teacher.name}»؟ سيحمل شارة التوثيق، ويظهر كمدرّب مؤهّل في الدورات المقترحة، ويُسجَّل الإجراء في سجلّ النشاط.` : `هل تريد توثيق «${data.teacher.name}»؟ سيحمل شارة التوثيق، ويظهر كمدرّس مؤهّل في المقرّرات المقترحة، ويُسجَّل الإجراء في سجلّ النشاط.`}
         onConfirm={async () => {
           try {
             await verify.mutateAsync({ id: teacherId, verified: true });
@@ -699,6 +709,7 @@ function PositionAssignmentCard({
     appointedAt: string | null;
   };
 }) {
+  const words = useTenantWords();
   const facs = useFaculties(useCurrentInstitutionSlug()); // r180: caller-institution scoping
   const assign = useAssignTeacherPosition(teacher.id);
   // Local draft state, initialized once per mount — the parent keys this
@@ -729,7 +740,7 @@ function PositionAssignmentCard({
   };
 
   return (
-    <Card title="المنصب القياديّ" icon={Crown} subtitle="يُمنح المنصب بالتعيين الإداريّ. يضاف فوق دور الأستاذ ولا يستبدله">
+    <Card title="المنصب القياديّ" icon={Crown} subtitle={words.provider ? 'يُمنح المنصب بالتعيين الإداريّ. يضاف فوق دور المدرّب ولا يستبدله' : 'يُمنح المنصب بالتعيين الإداريّ. يضاف فوق دور الأستاذ ولا يستبدله'}>
       {teacher.position && teacher.appointedAt && (
         <div className="text-xxs text-subtle" style={{ marginBlockEnd: 'var(--sp-2)' }}>
           تمّ التعيين في {formatDate(teacher.appointedAt, { dateStyle: 'medium' })}
@@ -1022,6 +1033,7 @@ const CAP_DOMAIN_LABEL: Record<CapDomain, string> = {
 const PULSE_CLEAR_MS = 1200;
 
 export function AdminPermissionsPage() {
+  const words = useTenantWords();
   const { id } = useParams<{ id: string }>();
   const { data, isPending, isError, error, refetch } = useUserPermissions(id);
   // r183-B6 (A4 P3-4): the tab names the USER, not «إدارة الصلاحيات».
@@ -1062,7 +1074,7 @@ export function AdminPermissionsPage() {
     return (
       <div className="page r305ao">
         <Link to="/admin/teachers" className="back-link">
-          <Icon icon={ChevronRight} size={16} /> العودة إلى الأساتذة
+          <Icon icon={ChevronRight} size={16} /> {' '}{words.provider ? 'العودة إلى المدرّبين' : 'العودة إلى الأساتذة'}
         </Link>
         <Card>
           <ErrorState
@@ -1076,6 +1088,7 @@ export function AdminPermissionsPage() {
   }
 
   const allCaps = Object.keys(CAP_LABEL) as AppCapability[];
+  const capLabel: Record<AppCapability, string> = words.provider ? { ...CAP_LABEL, ...PROVIDER_CAP_LABEL } : CAP_LABEL;
   const overridesByCap = new Map(data.overrides.map((o) => [o.capability, o]));
   const roleLabel = ROLE_LABEL[data.user.role] ?? data.user.role;
 
@@ -1099,10 +1112,10 @@ export function AdminPermissionsPage() {
         setPulse({ cap: capability, ok: grant !== false });
         setAnnouncement(
           grant === null
-            ? `أُعيدت صلاحية «${CAP_LABEL[capability]}» إلى قيمة الدور الأساسية`
+            ? `أُعيدت صلاحية «${capLabel[capability]}» إلى قيمة الدور الأساسية`
             : grant
-              ? `مُنحت صلاحية «${CAP_LABEL[capability]}»`
-              : `سُحبت صلاحية «${CAP_LABEL[capability]}»`,
+              ? `مُنحت صلاحية «${capLabel[capability]}»`
+              : `سُحبت صلاحية «${capLabel[capability]}»`,
         );
       },
       // r299: a failed change never leaves a stale announcement
@@ -1125,10 +1138,10 @@ export function AdminPermissionsPage() {
         setPulse({ cap: capability, ok: grant !== false });
         setAnnouncement(
           grant === null
-            ? `أُعيدت صلاحية «${CAP_LABEL[capability]}» إلى قيمة الدور الأساسية`
+            ? `أُعيدت صلاحية «${capLabel[capability]}» إلى قيمة الدور الأساسية`
             : grant
-              ? `مُنحت صلاحية «${CAP_LABEL[capability]}»`
-              : `سُحبت صلاحية «${CAP_LABEL[capability]}»`,
+              ? `مُنحت صلاحية «${capLabel[capability]}»`
+              : `سُحبت صلاحية «${capLabel[capability]}»`,
         );
       },
       onError: () => setAnnouncement(''),
@@ -1138,7 +1151,7 @@ export function AdminPermissionsPage() {
   return (
     <div className="page r305ao">
       <Link to="/admin/teachers" className="back-link">
-        <Icon icon={ChevronRight} size={16} /> العودة إلى الأساتذة
+        <Icon icon={ChevronRight} size={16} /> {' '}{words.provider ? 'العودة إلى المدرّبين' : 'العودة إلى الأساتذة'}
       </Link>
 
       {/* r190-D3: the page finally owns a masthead — the editor used to
@@ -1241,7 +1254,7 @@ export function AdminPermissionsPage() {
             return (
               <section key={domain} className="govx-group" aria-labelledby={groupTitleId}>
                 <div className="govx-group-head">
-                  <h3 id={groupTitleId} className="govx-group-title">{CAP_DOMAIN_LABEL[domain]}</h3>
+                  <h3 id={groupTitleId} className="govx-group-title">{words.provider && domain === 'curriculum' ? 'المناهج والدورات' : CAP_DOMAIN_LABEL[domain]}</h3>
                   <span
                     className="govx-group-count"
                     aria-label={countAr(
@@ -1273,7 +1286,7 @@ export function AdminPermissionsPage() {
                         ].filter(Boolean).join(' ')}
                       >
                         <div className="perm-row-info">
-                          <div className="perm-row-title">{CAP_LABEL[cap]}</div>
+                          <div className="perm-row-title">{capLabel[cap]}</div>
                           <code className="perm-row-key"><bdi>{cap}</bdi></code>
                           <div className="perm-row-state">
                             {/* R366 — the four matrix states ride the flat

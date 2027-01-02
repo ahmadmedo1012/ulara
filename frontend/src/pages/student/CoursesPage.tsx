@@ -53,6 +53,7 @@ import '../../styles/student/academic-pages.css';
 /* r403 (B2 · lane B): the course → course-detail shared element —
    the VT-armed navigation + the scoped ::view-transition pacing. */
 import '../../styles/student/course-vt.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 /* courseIcon + DEFAULT_COURSE_TINT (via courseTint) + the assignment-kind
  * labels live in lib/courseMeta.ts (waves 9-a / 13-15 — this page's former
  * TYPE_LABELS was byte-identical to ASSIGNMENT_KIND_LABEL). */
@@ -110,8 +111,9 @@ function formatDue(iso: string): string {
  * request is amortized across the visit; fail-soft: no count on
  * error). */
 function CourseMetaLine({ e }: { e: MyEnrollment }) {
+  const words = useTenantWords();
   const c = e.offering.course;
-  const teacher = `د. ${e.offering.teacher.firstName} ${e.offering.teacher.lastName}`;
+  const teacher = `${words.title}${e.offering.teacher.firstName} ${e.offering.teacher.lastName}`;
   const lecturesQ = useOfferingLectures(e.offering.id);
   const lectureCount = lecturesQ.data?.length;
   return (
@@ -125,12 +127,13 @@ function CourseMetaLine({ e }: { e: MyEnrollment }) {
           {countAr(lectureCount, ['محاضرة واحدة', 'محاضرتان', 'محاضرات', 'محاضرة'])}
         </>
       )}
-      {lectureCount === 0 && <>{'\u00a0· '}بانتظار محتوى المقرّر</>}
+      {lectureCount === 0 && <>{'\u00a0· '}{words.provider ? 'بانتظار محتوى الدورة' : 'بانتظار محتوى المقرّر'}</>}
     </span>
   );
 }
 
 export default function StudentCoursesPage() {
+  const words = useTenantWords();
   const { data, isPending, isError, error, refetch } = useMyEnrollments();
   const dashboard = useStudentDashboard();
 
@@ -166,7 +169,7 @@ export default function StudentCoursesPage() {
   const columns: DataSheetColumn<MyEnrollment>[] = [
     {
       key: 'course',
-      label: 'المقرّر',
+      label: words.provider ? 'الدورة' : 'المقرّر',
       render: (e) => {
         const c = e.offering.course;
         const Cmp = courseIcon(c.code ?? c.name);
@@ -195,7 +198,7 @@ export default function StudentCoursesPage() {
         <CourseBar
           code={e.offering.course.code ?? undefined}
           pct={e.progressPct}
-          ariaLabel={`تقدّم مقرّر ${e.offering.course.name}: ${e.progressPct}%`}
+          ariaLabel={`تقدّم ${words.provider ? 'دورة' : 'مقرّر'} ${e.offering.course.name}: ${e.progressPct}%`}
         />
       ),
     },
@@ -226,15 +229,15 @@ export default function StudentCoursesPage() {
     <div className="r319s-page student-course-workspace student-enrolled-courses">
     <PageFrame width="default">
       <PageHeader icon={BookOpen}
-        eyebrow="التعلّم الجامعي"
-        title="مقرّراتي الدراسية"
-        description="جميع المقرّرات التي سجّلت فيها هذا الفصل، مع تقدّمك في كل واحد منها."
+        eyebrow={words.learning}
+        title={words.provider ? 'دوراتي' : 'مقرّراتي الدراسية'}
+        description={words.provider ? 'جميع الدورات التي سجّلت فيها، مع تقدّمك في كل واحدة منها.' : 'جميع المقرّرات التي سجّلت فيها هذا الفصل، مع تقدّمك في كل واحد منها.'}
       />
 
       {(data?.length ?? 0) > 1 && (
         <FilterBar
           filters={
-            <div className="courses-filter" role="group" aria-label="تصفية المقرّرات حسب الحالة">
+            <div className="courses-filter" role="group" aria-label={words.provider ? 'تصفية الدورات حسب الحالة' : 'تصفية المقرّرات حسب الحالة'}>
               {FILTERS.map((f) => (
                 <button
                   key={f.key}
@@ -256,7 +259,7 @@ export default function StudentCoursesPage() {
           the body). Loading, error and both empty registers (the
           no-enrollments door + the empty filter bucket) live INSIDE
           the framed section. */}
-      <SheetSection index="01" title="مقرّراتك" pad="none" className="courses-enrollment-sheet">
+      <SheetSection index="01" title={words.provider ? 'دوراتك' : 'مقرّراتك'} pad="none" className="courses-enrollment-sheet">
         {isError && (
           <div className="sg-pad-in">
             <ErrorState error={error} onRetry={() => refetch()} />
@@ -264,12 +267,12 @@ export default function StudentCoursesPage() {
         )}
         {!isError && !data?.length && !isPending && (
           <div className="sg-pad-in">
-            <EmptyState illustration="empty-courses" icon={BookOpen} title="لم تسجّل في أي مقرّر بعد" description="تواصل مع مؤسستك لإكمال تسجيلك في المقرّرات. ستظهر هنا فور اعتمادها." />
+            <EmptyState illustration="empty-courses" icon={BookOpen} title={words.provider ? 'لم تسجّل في أي دورة بعد' : 'لم تسجّل في أي مقرّر بعد'} description={words.provider ? 'تواصل مع مركزك لإكمال تسجيلك في الدورات. ستظهر هنا فور اعتمادها.' : 'تواصل مع مؤسستك لإكمال تسجيلك في المقرّرات. ستظهر هنا فور اعتمادها.'} />
           </div>
         )}
         {!isError && ((data?.length ?? 0) > 0 || isPending) && (
           <DataSheet
-            caption="قائمة المقرّرات المسجّلة"
+            caption={words.provider ? 'قائمة الدورات المسجّلة' : 'قائمة المقرّرات المسجّلة'}
             columns={columns}
             rows={filtered}
             loading={isPending}
@@ -277,8 +280,8 @@ export default function StudentCoursesPage() {
               /* R319 (c3-S1): the empty filter bucket is the sheet's
                  reserved-but-empty region — the hatched EmptyCell. */
               <EmptyCell
-                label="لا توجد مقرّرات في هذا التصنيف"
-                note="جرّب تصنيفاً آخر من الأزرار أعلاه لعرض مقرّراتك."
+                label={words.provider ? 'لا توجد دورات في هذا التصنيف' : 'لا توجد مقرّرات في هذا التصنيف'}
+                note={words.provider ? 'جرّب تصنيفاً آخر من الأزرار أعلاه لعرض دوراتك.' : 'جرّب تصنيفاً آخر من الأزرار أعلاه لعرض مقرّراتك.'}
               />
             )}
           />
@@ -293,7 +296,7 @@ export default function StudentCoursesPage() {
       <KpiBand
         items={[
           {
-            label: 'مقرّرات مسجَّلة هذا الفصل',
+            label: (words.provider ? 'دورات مسجَّلة' : 'مقرّرات مسجَّلة هذا الفصل'),
             value: data?.length ?? 0,
             empty: isPending || isError,
           },
@@ -356,7 +359,7 @@ export default function StudentCoursesPage() {
                 the sheet's reserved-but-empty region. */}
             <EmptyCell
               label="لا توجد واجبات قادمة"
-              note="ستظهر هنا الواجبات المستحقة فور إضافتها من أساتذة مقرّراتك."
+              note={words.provider ? 'ستظهر هنا الواجبات المستحقة فور إضافتها من مدرّبي دوراتك.' : 'ستظهر هنا الواجبات المستحقة فور إضافتها من أساتذة مقرّراتك.'}
             />
           </div>
         ) : (
@@ -421,6 +424,7 @@ export function SubmitAssignmentModal({
   offeringId: string;
   onClose: () => void;
 }) {
+  const words = useTenantWords();
   const submit = useSubmitAssignment(offeringId, assignment.id);
   const [textAnswer, setTextAnswer] = useState('');
   const [fileUrl, setFileUrl] = useState('');
@@ -528,8 +532,8 @@ export function SubmitAssignmentModal({
             </div>
             <p className="text-xs" style={{ color: 'var(--text-muted)', lineHeight: 'var(--lh-base)' }}>
               {late
-                ? 'استُلمت إجابتك وسيُعلَّم تسليمك كمتأخر؛ الحسم النهائي يعود إلى أستاذ المقرّر.'
-                : 'استُلمت إجابتك وستظهر للأستاذ بانتظار التقييم.'}
+                ? (words.provider ? 'استُلمت إجابتك وسيُعلَّم تسليمك كمتأخر؛ الحسم النهائي يعود إلى مدرّب الدورة.' : 'استُلمت إجابتك وسيُعلَّم تسليمك كمتأخر؛ الحسم النهائي يعود إلى أستاذ المقرّر.')
+                : (words.provider ? 'استُلمت إجابتك وستظهر للمدرّب بانتظار التقييم.' : 'استُلمت إجابتك وستظهر للأستاذ بانتظار التقييم.')}
             </p>
             {/* r164-e (assessment loop): the timeline's next step is a
                 PLACE, not a dead end — the submission now lives on the

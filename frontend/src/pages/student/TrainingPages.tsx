@@ -61,6 +61,7 @@ import '../../styles/student/ds-supplemental.css';
  * harmonics (the r305a-strip KPI band keeps its own pinned register). */
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 
 const CATEGORY_LABEL: Record<TrainingCategory, string> = {
   ONBOARDING: 'تعريف بالمنصة',
@@ -99,6 +100,7 @@ function pointsAr(n: number): string {
 
 /* ═══════════════ Catalog page ═══════════════ */
 export default function TrainingCatalogPage() {
+  const words = useTenantWords();
   const tracksQ = useTrainingCatalog();
   const meQ = useTrainingMe();
   // Same query cache the AchievementsPage reads — honest badge totals
@@ -126,7 +128,7 @@ export default function TrainingCatalogPage() {
   return (
     <PageFrame>
       <PageHeader icon={TrendingUp}
-        eyebrow="طلاب الجامعة"
+        eyebrow={words.students}
         title="التطوير الذاتي"
         description="مسارات تدريبية مصمَّمة بعناية لتناسب احتياجاتك الأكاديمية والمهنية. أكمل مساراً لتحصل على سجلّ إتمام موثَّق من المنصة."
       />
@@ -246,7 +248,7 @@ export default function TrainingCatalogPage() {
             icon={BookOpen}
             title={filter === 'all' ? 'لا توجد مسارات منشورة بعد' : 'لا توجد مسارات في هذه الفئة بعد'}
             illustration="empty-courses"
-            description="ستظهر المسارات الجديدة هنا فور نشرها من فريق الجامعة."
+            description={words.provider ? 'ستظهر المسارات الجديدة هنا فور نشرها من فريق المركز.' : 'ستظهر المسارات الجديدة هنا فور نشرها من فريق الجامعة.'}
           />
         </div>
       ) : (
@@ -740,6 +742,7 @@ const ACH_TABS: Array<{ key: AchTab; label: string; icon: typeof Award }> = [
 ];
 
 export function AchievementsPage() {
+  const words = useTenantWords();
   const meQ = useTrainingMe();
   const badgesQ = useMyBadges();
   const certsQ = useMyTrainingCerts();
@@ -980,7 +983,7 @@ export function AchievementsPage() {
             title="الأعلى نقاطاً هذا الأسبوع"
             heading="h2"
             icon={Crown}
-            subtitle="آخر 20 طالباً نشاطاً على المنصة"
+            subtitle={words.provider ? 'آخر 20 متدرّباً نشاطاً على المنصة' : 'آخر 20 طالباً نشاطاً على المنصة'}
           >
             {lbQ.isPending ? (
               <ListSkeleton rows={6} />
@@ -995,7 +998,7 @@ export function AchievementsPage() {
               />
             ) : (
               <>
-              <ol className="leaderboard-list" id="ach-leaderboard-list" aria-label="ترتيب الطلاب بنقاط الإتقان">
+              <ol className="leaderboard-list" id="ach-leaderboard-list" aria-label={words.provider ? 'ترتيب المتدرّبين بنقاط الإتقان' : 'ترتيب الطلاب بنقاط الإتقان'}>
                 {lbVisible.map((r, i) => (
                   <li
                     key={r.userId}
@@ -1029,7 +1032,7 @@ export function AchievementsPage() {
                 >
                   {lbExpanded
                     ? 'عرض أفضل 10 فقط'
-                    : `عرض الترتيب كاملًا · ${countAr(lbRows.length, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}`}
+                    : words.provider ? `عرض الترتيب كاملًا · ${countAr(lbRows.length, ['متدرّب واحد', 'متدرّبان', 'متدرّبين', 'متدرّباً'])}` : `عرض الترتيب كاملًا · ${countAr(lbRows.length, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}`}
                 </button>
               )}
               </>

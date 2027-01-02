@@ -29,6 +29,7 @@ import '../../styles/student/academic-pages.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
 import '../../styles/student/student-touchfloor.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 const TYPE_LABELS: Record<string, string> = {
   FULL_TIME: 'دوام كامل',
   PART_TIME: 'دوام جزئي',
@@ -114,6 +115,7 @@ function JobActions({ job, applied }: { job: Job; applied: boolean }) {
 }
 
 export default function JobsPage() {
+  const words = useTenantWords();
   const { data, isPending, isError, error, refetch } = useJobs();
   // 18-G: the payload carries the viewer's applications beside the
   // jobs — the «تمّ التقديم» badge starts from server truth.
@@ -188,9 +190,9 @@ export default function JobsPage() {
     <div className="r319s-page">
     <PageFrame width="default">
       <PageHeader icon={Briefcase}
-        eyebrow="طلاب الجامعة"
+        eyebrow={words.students}
         title="فرص العمل"
-        keepDescription description="وظائف وفرص تدريب مفتوحة لطلاب وخرّيجي الجامعة · عيّنة."
+        keepDescription description={words.provider ? 'وظائف وفرص تدريب مفتوحة لمتدرّبي المركز وخرّيجيه · عيّنة.' : 'وظائف وفرص تدريب مفتوحة لطلاب وخرّيجي الجامعة · عيّنة.'}
         /* R342-08 — the header CTA pair (the D11/D8 measured seat;
            the phone band hides the topbar «اسأل AI» ≤920, D6):
            «مهاراتي» is the growth surface an application rides on,

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -82,6 +83,7 @@ interface PaginatedStudents {
  *  like every sibling roster). */
 
 export function AdminStudentsPage() {
+  const words = useTenantWords();
   const [searchParams] = useSearchParams();
   // 5-B4 (5-A8 §5 row 5 landing craft): drill-down links arrive with
   // ?facultyId (the dashboard's chart bars / quick stats) or ?q — the
@@ -145,7 +147,7 @@ export function AdminStudentsPage() {
   const columns: DataSheetColumn<AdminStudentRow>[] = [
     {
       key: 'name',
-      label: 'الطالب',
+      label: words.provider ? 'المتدرّب' : 'الطالب',
       render: (s) => (
         <span className="sg-cell-stack">
           <span className="sg-cell-title">{s.firstName} {s.lastName}</span>
@@ -159,28 +161,28 @@ export function AdminStudentsPage() {
       mono: true,
       render: (s) => (s.studentProfile?.universityId ? <bdi>{s.studentProfile.universityId}</bdi> : '—'),
     },
-    {
+    ...(words.provider ? [] : [{
       key: 'faculty',
       label: 'الكلّيّة / القسم',
-      render: (s) => (
+      render: (s: AdminStudentRow) => (
         <span className="sg-cell-stack">
           <span>{s.studentProfile?.faculty.name ?? '—'}</span>
           <span className="sg-cell-sub">{s.studentProfile?.department.name ?? '—'}</span>
         </span>
       ),
-    },
+    }]),
     {
       key: 'year',
       label: 'السنة',
       numeric: true,
       render: (s) => s.studentProfile?.year ?? '—',
     },
-    {
+    ...(words.provider ? [] : [{
       key: 'gpa',
       label: 'المعدّل',
       numeric: true,
-      render: (s) => s.studentProfile?.gpa ?? '—',
-    },
+      render: (s: AdminStudentRow) => s.studentProfile?.gpa ?? '—',
+    }]),
     {
       key: 'status',
       label: 'الحالة',
@@ -218,18 +220,18 @@ export function AdminStudentsPage() {
     <PageFrame width="default">
       <PatternsPageHeader icon={Users}
         eyebrow="إدارة المؤسسة"
-        title="إدارة الطلاب"
+        title={words.provider ? 'إدارة المتدرّبين' : 'إدارة الطلاب'}
         /* r351 A2 (Q3): header description retired — the roster explains itself. */
-        breadcrumbs={[{ label: 'لوحة إدارة المؤسسة', to: '/admin/dashboard' }, { label: 'الطلاب' }]}
+        breadcrumbs={[{ label: 'لوحة إدارة المؤسسة', to: '/admin/dashboard' }, { label: words.provider ? 'المتدرّبون' : 'الطلاب' }]}
         meta={studentsQ.data
-          ? `${countAr(studentsQ.data.meta.total, ['طالب واحد مسجَّل', 'طالبان مسجَّلان', 'طلاب مسجَّلون', 'طالباً مسجَّلاً'])} · بحث الخادم`
-          : 'قراءة سجلّ الطلاب…'}
+          ? words.provider ? `${countAr(studentsQ.data.meta.total, ['متدرّب واحد مسجَّل', 'متدرّبان مسجَّلان', 'متدرّبين مسجَّلين', 'متدرّباً مسجَّلاً'])} · بحث الخادم` : `${countAr(studentsQ.data.meta.total, ['طالب واحد مسجَّل', 'طالبان مسجَّلان', 'طلاب مسجَّلون', 'طالباً مسجَّلاً'])} · بحث الخادم`
+          : words.provider ? 'قراءة سجلّ المتدرّبين…' : 'قراءة سجلّ الطلاب…'}
         actions={(
           /* R342-09: the roster's ONE standing action rides the accent
            * register — the bulk import is the registrar's primary verb. */
           <button type="button" className="btn accent sm" onClick={() => setBulkImportOpen(true)}>
             <Icon icon={Download} size={16} />
-            استيراد طلاب من ملف
+            {words.provider ? 'استيراد متدرّبين من ملف' : 'استيراد طلاب من ملف'}
           </button>
         )}
       />
@@ -250,17 +252,17 @@ export function AdminStudentsPage() {
           {
             index: '01',
             caption: 'TOTAL',
-            label: 'إجمالي الطلاب المسجَّلين',
+            label: words.provider ? 'إجمالي المتدرّبين المسجَّلين' : 'إجمالي الطلاب المسجَّلين',
             value: studentsQ.data?.meta.total ?? 0,
             empty: studentsQ.isPending || studentsQ.isError,
           },
-          {
+          ...(words.provider ? [] : [{
             index: '02',
             caption: 'FACULTIES',
             label: 'كلّيّات متاحة للتصفية',
             value: facQ.data?.length ?? 0,
             empty: facQ.isPending || facQ.isError,
-          },
+          }]),
           {
             index: '03',
             caption: 'RESULTS',
@@ -279,7 +281,7 @@ export function AdminStudentsPage() {
           showInstruction: true,
         }}
         filters={(
-          <>
+          words.provider ? null : <>
             <select
               className="admin-students-input"
               value={facultyId}
@@ -301,10 +303,10 @@ export function AdminStudentsPage() {
       />
 
       {/* R359 final — the roster sheet: pad=none (the table IS the body). */}
-      <SheetSection index="01" caption="STUDENT ROSTER" title="سجلّ الطلاب" pad="none">
+      <SheetSection index="01" caption="STUDENT ROSTER" title={words.provider ? 'سجلّ المتدرّبين' : 'سجلّ الطلاب'} pad="none">
         {studentsQ.isError && (
           <div className="sg-pad-in">
-            <ErrorState error={studentsQ.error} message="تعذّر تحميل قائمة الطلاب" onRetry={() => studentsQ.refetch()} />
+            <ErrorState error={studentsQ.error} message={words.provider ? 'تعذّر تحميل قائمة المتدرّبين' : 'تعذّر تحميل قائمة الطلاب'} onRetry={() => studentsQ.refetch()} />
           </div>
         )}
         {/* 5-b (loading mirror §3/§6-4): the cold load used to render an
@@ -314,7 +316,7 @@ export function AdminStudentsPage() {
          * same-column skeleton table (the courses roster's exact mirror)
          * and the pagination footer stays gated on the resolved meta. */}
         <DataSheet
-          caption="سجلّ الطلاب"
+          caption={words.provider ? 'سجلّ المتدرّبين' : 'سجلّ الطلاب'}
           columns={columns}
           rows={studentsQ.data?.data ?? []}
           loading={studentsQ.isPending}
@@ -343,7 +345,7 @@ export function AdminStudentsPage() {
               page={studentsQ.data.meta.page}
               totalPages={studentsQ.data.meta.totalPages}
               total={studentsQ.data.meta.total}
-              unit={['طالب واحد', 'طالبان', 'طلاب', 'طالباً']}
+              unit={[words.provider ? 'متدرّب واحد' : 'طالب واحد', words.provider ? 'متدرّبان' : 'طالبان', words.provider ? 'متدرّبين' : 'طلاب', words.provider ? 'متدرّباً' : 'طالباً']}
               onPage={setPage}
             />
           </div>
@@ -362,6 +364,7 @@ export function AdminStudentsPage() {
 
 /* ─── r154e.2: Enrollment management modal (AdminStudentsPage) ─── */
 function EnrollmentModal({ student, onClose }: { student: AdminStudentRow; onClose: () => void }) {
+  const words = useTenantWords();
   const enrollments = useStudentEnrollments(student.id);
   const offerings = useEnrollmentOfferings();
   const enroll = useEnrollStudent();
@@ -388,7 +391,7 @@ function EnrollmentModal({ student, onClose }: { student: AdminStudentRow; onClo
        * keep a just-filled course selectable, deferring the 409 to the
        * next click. */
       const enrolled = offerings.data?.find((o) => o.id === selectedOffering);
-      toast.success(`تمّ تسجيل ${student.firstName} ${student.lastName} في «${enrolled?.course.name ?? 'المقرّر'}»`);
+      toast.success(words.provider ? `تمّ تسجيل ${student.firstName} ${student.lastName} في «${enrolled?.course.name ?? 'الدورة'}»` : `تمّ تسجيل ${student.firstName} ${student.lastName} في «${enrolled?.course.name ?? 'المقرّر'}»`);
       setSelectedOffering('');
       void offerings.refetch();
     } catch (e) {
@@ -420,7 +423,7 @@ function EnrollmentModal({ student, onClose }: { student: AdminStudentRow; onClo
         <div className="r305ao-danger-zone" style={{ marginBlockEnd: 'var(--sp-4)' }}>
           <div className="r305ao-danger-zone-title">التسجيلات الحالية</div>
           <p className="r305ao-danger-zone-note">
-            إلغاء التسجيل يحذف تسجيل الطالب في المقرّر وتقدُّمه فيه نهائيًا — يمرّ كل إلغاء على تأكيد صريح قبل التنفيذ.
+            {words.provider ? 'إلغاء التسجيل يحذف تسجيل المتدرّب في الدورة وتقدُّمه فيها نهائيًا — يمرّ كل إلغاء على تأكيد صريح قبل التنفيذ.' : 'إلغاء التسجيل يحذف تسجيل الطالب في المقرّر وتقدُّمه فيه نهائيًا — يمرّ كل إلغاء على تأكيد صريح قبل التنفيذ.'}
           </p>
           {enrollments.isPending ? (
             <div className="flex-col gap-2"><Skeleton width="100%" height={40} /><Skeleton width="100%" height={40} /></div>
@@ -454,13 +457,13 @@ function EnrollmentModal({ student, onClose }: { student: AdminStudentRow; onClo
 
         {/* Enroll in a new offering */}
         <div className="flex-col gap-2">
-          <div className="text-sm font-semibold">تسجيل في مقرّر جديد</div>
+          <div className="text-sm font-semibold">{words.provider ? 'تسجيل في دورة جديدة' : 'تسجيل في مقرّر جديد'}</div>
           {offerings.isPending ? (
             <Skeleton width="100%" height={40} />
           ) : offerings.isError ? (
-            <ErrorState error={offerings.error} message="تعذّر تحميل المقرّرات" onRetry={() => offerings.refetch()} />
+            <ErrorState error={offerings.error} message={words.provider ? 'تعذّر تحميل الدورات' : 'تعذّر تحميل المقرّرات'} onRetry={() => offerings.refetch()} />
           ) : !offerings.data?.length ? (
-            <div className="text-sm text-muted">لا توجد مقرّرات متاحة للتسجيل.</div>
+            <div className="text-sm text-muted">{words.provider ? 'لا توجد دورات متاحة للتسجيل.' : 'لا توجد مقرّرات متاحة للتسجيل.'}</div>
           ) : (
             <>
               <select
@@ -468,9 +471,9 @@ function EnrollmentModal({ student, onClose }: { student: AdminStudentRow; onClo
                 value={selectedOffering}
                 onChange={(ev) => setSelectedOffering(ev.target.value)}
                 disabled={busy}
-                aria-label="اختر مقررًا للتسجيل"
+                aria-label={words.provider ? 'اختر دورة للتسجيل' : 'اختر مقررًا للتسجيل'}
               >
-                <option value="">— اختر مقررًا —</option>
+                <option value="">{words.provider ? '— اختر دورة —' : '— اختر مقررًا —'}</option>
                 {offerings.data.map((o) => {
                   const full = o._count.enrollments >= o.capacity;
                   return (
@@ -522,7 +525,7 @@ function EnrollmentModal({ student, onClose }: { student: AdminStudentRow; onClo
           setError(null);
           try {
             await drop.mutateAsync({ enrollmentId: target.enrollmentId, studentId: student.id });
-            toast.success(`أُلغي تسجيل ${student.firstName} ${student.lastName} في «${confirmingDrop?.courseName ?? 'المقرّر'}»`);
+            toast.success(words.provider ? `أُلغي تسجيل ${student.firstName} ${student.lastName} في «${confirmingDrop?.courseName ?? 'الدورة'}»` : `أُلغي تسجيل ${student.firstName} ${student.lastName} في «${confirmingDrop?.courseName ?? 'المقرّر'}»`);
           } catch (e) {
             setError(apiErrorMessage(e, 'تعذَّر إلغاء التسجيل. حاول مرة أخرى.'));
           }
@@ -679,6 +682,7 @@ interface HealthStatus {
 }
 
 export function AdminSettingsPage() {
+  const words = useTenantWords();
   const health = useQuery({
     queryKey: ['admin', 'health'],
     queryFn: async () => {
@@ -804,7 +808,7 @@ export function AdminSettingsPage() {
                 title is «كلّيّات الجامعة» — the former «صفحات الكلّيّات»
                 label drifted from the folded reality (the public
                 colleges + leaderboard page). */}
-            <li><Link to="/colleges">كلّيّات الجامعة</Link></li>
+            {!words.provider && <li><Link to="/colleges">كلّيّات الجامعة</Link></li>}
           </ul>
         </SheetSection>
       </div>

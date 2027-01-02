@@ -20,7 +20,8 @@ import { acquireScrollLock, releaseScrollLock } from '../../lib/scrollLock';
 import { OVERLAY_HISTORY_MARKER, overlayStack } from '../../lib/overlayStack';
 import { useRoleDrawerBand, useRouteFirstDrawerBand } from './useRoleDrawerBand';
 import { ROUTES } from '../../lib/routes';
-import { NAV_BY_ROLE, displayRoleLabel, type NavGroup } from '../../lib/nav';
+import { useTenantWords } from '../../hooks/useTenantWords';
+import { navFor, displayRoleLabel, type NavGroup } from '../../lib/nav';
 
 interface SidebarProps {
   paletteAbove?: boolean;
@@ -29,6 +30,7 @@ interface SidebarProps {
 
 export function Sidebar({ paletteAbove = false, onOpenDrawerPalette }: SidebarProps) {
   const user = useAuthStore((s) => s.user);
+  const words = useTenantWords();
   const me = useMe();
   const sidebarOpen = useUiStore((s) => s.sidebarOpen);
   const closeSidebar = useUiStore((s) => s.closeSidebar);
@@ -394,12 +396,12 @@ export function Sidebar({ paletteAbove = false, onOpenDrawerPalette }: SidebarPr
   }, [positionPill]);
 
   if (!user) return null;
-  const groups = NAV_BY_ROLE[user.role];
+  const groups = navFor(user.role, words.provider);
 
   // Composite role label that surfaces leadership appointments inline.
   const position = me.data?.teacherProfile?.position ?? null;
   const positionFacultyName = me.data?.teacherProfile?.positionFaculty?.name ?? null;
-  const roleLabel = displayRoleLabel(user.role, position, positionFacultyName);
+  const roleLabel = displayRoleLabel(user.role, position, positionFacultyName, words.provider);
 
   const launcherActions = (
     <div className="sidebar-launcher-actions">

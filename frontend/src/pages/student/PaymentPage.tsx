@@ -30,6 +30,7 @@ import '../../styles/student/academic-pages.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
 import '../../styles/student/student-touchfloor.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 /**
  * Honest financial-affairs landing.
  *
@@ -42,6 +43,7 @@ import '../../styles/student/student-touchfloor.css';
  * contact runs, tabular numerals, and a clear "what to do today" path.
  */
 export default function PaymentPage() {
+  const words = useTenantWords();
   const user = useAuthStore((s) => s.user);
   const profile = useMyProfile();
   const fullName = user ? `${user.firstName} ${user.lastName}` : '—';
@@ -64,16 +66,16 @@ export default function PaymentPage() {
     <div className="r319s-page">
     <PageFrame width="default">
       <PageHeader icon={Wallet}
-        eyebrow="طلاب الجامعة"
+        eyebrow={words.students}
         title="الشؤون الماليّة"
-        description="حالة رسومك الجامعيّة وكيفيّة سدادها."
+        description={words.provider ? 'حالة رسوم التدريب وكيفيّة سدادها.' : 'حالة رسومك الجامعيّة وكيفيّة سدادها.'}
         /* R342-08 — the header CTA pair (the D11/D8 measured seat;
            the phone band hides the topbar «اسأل AI» ≤920, D6): the
            university-services family's siblings — «دليل الجامعة»
            (the registrar facts) and «دليل الحرم
            الجامعيّ» (where to find the office). The in-section
            «المجتمع الجامعيّ» link keeps its seat in §05. */
-        actions={(
+        actions={words.provider ? undefined : (
           <>
             <Link to="/student/university" className="btn primary sm">
               <Icon icon={Building2} size={16} />
@@ -91,8 +93,8 @@ export default function PaymentPage() {
       <SheetSection title="بياناتك">
         <div className="grid-3" style={{ gap: 'var(--sp-3)' }}>
           <FactRow label="الاسم" value={fullName} />
-          <FactRow label="الرقم الجامعيّ" value={universityId} mono pending={profile.isPending} />
-          <FactRow label="الكلّيّة" value={facultyName} pending={profile.isPending} />
+          <FactRow label={words.provider ? 'رقم المتدرّب' : 'الرقم الجامعيّ'} value={universityId} mono pending={profile.isPending} />
+          {!words.provider && <FactRow label="الكلّيّة" value={facultyName} pending={profile.isPending} />}
         </div>
         {profile.isError && (
           <div className="fact-error" role="alert">
@@ -110,9 +112,7 @@ export default function PaymentPage() {
       <SheetSection title="حالة الرسوم">
         <div className="r305s-next r305p-rail">
           <p className="text-sm text-muted" style={{ margin: 0, lineHeight: 'var(--lh-loose)' }}>
-            تكامل الدفع الإلكترونيّ مع نظام الخزينة الجامعيّة قيد التطوير، والمنصّة لا تعرض
-            أيّ مبالغ تقديريّة. رصيدك الفعليّ وسجلّ سدادك مصدرهما مكتب الشؤون الماليّة —
-            حتّى ذلك الحين، خُطواتك اليوم:
+            {words.provider ? 'تكامل الدفع الإلكترونيّ مع نظام خزينة المركز قيد التطوير، والمنصّة لا تعرض أيّ مبالغ تقديريّة. رصيدك الفعليّ وسجلّ سدادك مصدرهما مكتب الشؤون الماليّة — حتّى ذلك الحين، خُطواتك اليوم:' : 'تكامل الدفع الإلكترونيّ مع نظام الخزينة الجامعيّة قيد التطوير، والمنصّة لا تعرض أيّ مبالغ تقديريّة. رصيدك الفعليّ وسجلّ سدادك مصدرهما مكتب الشؤون الماليّة — حتّى ذلك الحين، خُطواتك اليوم:'}
           </p>
         </div>
       </SheetSection>
@@ -132,7 +132,7 @@ export default function PaymentPage() {
               </span>
             }
             title="راجع مكتب الشؤون الماليّة"
-            meta="في كلّيّتك، أو تواصل معه عبر القنوات أدناه"
+            meta={words.provider ? 'في مركزك، أو تواصل معه عبر القنوات أدناه' : 'في كلّيّتك، أو تواصل معه عبر القنوات أدناه'}
           />
           <RowItem
             leading={
@@ -140,7 +140,7 @@ export default function PaymentPage() {
                 <Icon icon={Wallet} size={18} />
               </span>
             }
-            title="أحضر رقمك الجامعيّ أو بطاقتك الجامعيّة"
+            title={words.provider ? 'أحضر رقمك أو بطاقتك كمتدرّب' : 'أحضر رقمك الجامعيّ أو بطاقتك الجامعيّة'}
             meta="عند المراجعة أو السداد"
           />
           <RowItem
@@ -151,14 +151,14 @@ export default function PaymentPage() {
               </span>
             }
             title="تابع مواعيد الرسوم وإعلانات الإدارة الماليّة"
-            meta="تُنشر على لوحة المجتمع الجامعيّ"
+            meta={words.provider ? 'تُنشر على لوحة مجتمع المركز' : 'تُنشر على لوحة المجتمع الجامعيّ'}
           />
         </RowList>
       </SheetSection>
 
       {/* [04] — the office block: contacts + hours on the sheet's 7:5
           lateral division (one hairline between them at desktop). */}
-      <SheetSection title="مكتب الشؤون الماليّة بالجامعة">
+      <SheetSection title={words.provider ? 'مكتب الشؤون الماليّة بالمركز' : 'مكتب الشؤون الماليّة بالجامعة'}>
         <div className="sg-split">
           <div className="flex-col gap-3">
             <ContactRow icon={Phone} label="الهاتف" value="+218 23 762659" mono />
@@ -183,7 +183,7 @@ export default function PaymentPage() {
               </div>
             </div>
             <p className="text-xxs text-subtle" style={{ marginBlockStart: 'var(--sp-3)', lineHeight: 1.6 }}>
-              الساعات المعتمدة من الإدارة. قد تتغيّر خلال فترات الاختبارات والإجازات الرسميّة.
+              {words.provider ? 'الساعات المعتمدة من الإدارة. قد تتغيّر خلال فترات الاختبارات والإجازات الرسميّة.' : 'الساعات المعتمدة من الإدارة. قد تتغيّر خلال فترات الاختبارات والإجازات الرسميّة.'}
             </p>
           </div>
         </div>
@@ -192,11 +192,11 @@ export default function PaymentPage() {
       {/* [05] — where the official announcements actually live. */}
       <SheetSection title="إعلانات الإدارة الماليّة">
         <p className="text-sm text-muted" style={{ padding: 'var(--sp-3) 0' }}>
-          الإعلانات الرسميّة الخاصّة بالرسوم والمواعيد تُنشر على لوحة المجتمع الجامعيّ.
+          {words.provider ? 'الإعلانات الرسميّة الخاصّة بالرسوم والمواعيد تُنشر على لوحة مجتمع المركز.' : 'الإعلانات الرسميّة الخاصّة بالرسوم والمواعيد تُنشر على لوحة المجتمع الجامعيّ.'}
         </p>
         <Link to="/community" className="btn primary sm">
           <Icon icon={ArrowLeft} size={16} />
-          فتح المجتمع الجامعيّ
+          {words.provider ? 'فتح مجتمع المركز' : 'فتح المجتمع الجامعيّ'}
         </Link>
       </SheetSection>
     </PageFrame>

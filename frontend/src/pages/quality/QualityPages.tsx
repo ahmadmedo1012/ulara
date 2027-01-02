@@ -45,6 +45,8 @@ import { bidiProse, formatDate, formatNum, formatPctValue } from '../../utils/nu
 import '../../styles/teacher/ds-core.css';
 import '../../styles/quality/dashboard.css';
 import '../../styles/quality/curriculum.css';
+import { wordFor } from '../../lib/nav';
+import { useTenantWords } from '../../hooks/useTenantWords';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, ArcElement, Filler, Tooltip, Legend);
 
@@ -371,6 +373,7 @@ function weeklyActivityStatus(engagement: Engagement) {
 }
 
 function WeeklyActivity({ engagement }: { engagement: Engagement }) {
+  const words = useTenantWords();
   const themeKey = useChartThemeKey();
   const values = engagement.weeklyActive ?? [];
   if (values.length === 0) return <p className="text-sm text-muted">لا بيانات نشاط لهذا الأسبوع.</p>;
@@ -379,9 +382,9 @@ function WeeklyActivity({ engagement }: { engagement: Engagement }) {
   // Preserve every sample and never invent a calendar date for one.
   const category = values.length === 7 ? 'اليوم' : 'القراءة';
   const labels = values.map((_, i) => formatNum(i + 1));
-  const title = `عدد الطلاب النشطين يوميًا دون تكرار · ${weeklyActivityStatus(engagement)}`;
+  const title = words.provider ? `عدد المتدرّبين النشطين يوميًا دون تكرار · ${weeklyActivityStatus(engagement)}` : `عدد الطلاب النشطين يوميًا دون تكرار · ${weeklyActivityStatus(engagement)}`;
   const peak = Math.max(...values);
-  const summary = `الذروة: ${countAr(peak, ['طالب واحد', 'طالبان', 'طلاب', 'طالبًا'])}. القراءات من الأقدم إلى الأحدث.`;
+  const summary = words.provider ? `الذروة: ${countAr(peak, ['متدرّب واحد', 'متدرّبان', 'متدرّبين', 'متدرّبًا'])}. القراءات من الأقدم إلى الأحدث.` : `الذروة: ${countAr(peak, ['طالب واحد', 'طالبان', 'طلاب', 'طالبًا'])}. القراءات من الأقدم إلى الأحدث.`;
   const cc = chartColors();
   const base = cartesianOptions();
   const options = {
@@ -397,7 +400,7 @@ function WeeklyActivity({ engagement }: { engagement: Engagement }) {
       y: { ...base.scales?.y, type: 'linear', beginAtZero: true, reverse: false, position: 'right', ticks: { ...base.scales?.y?.ticks, precision: 0 } },
     },
   } as const;
-  const sharedDataset = { label: 'الطلاب النشطون', data: values };
+  const sharedDataset = { label: words.provider ? 'المتدرّبون النشطون' : 'الطلاب النشطون', data: values };
 
   return (
     <div className="flex-col gap-2">
@@ -417,7 +420,7 @@ function WeeklyActivity({ engagement }: { engagement: Engagement }) {
       <details className="dash-disclosure">
         <summary>عرض قيم النشاط</summary>
         <table className="table" aria-label={title}>
-          <thead><tr><th scope="col">{category}</th><th scope="col">الطلاب النشطون</th></tr></thead>
+          <thead><tr><th scope="col">{category}</th><th scope="col">{words.provider ? 'المتدرّبون النشطون' : 'الطلاب النشطون'}</th></tr></thead>
           <tbody>{values.map((value, i) => (
             <tr key={i}><th scope="row"><bdi>{labels[i]}</bdi></th><td><bdi>{formatNum(value)}</bdi></td></tr>
           ))}</tbody>
@@ -467,6 +470,7 @@ const ENROLLMENT_RECORD_COUNT = 'عدد سجلات التسجيل';
 const STUDENT_COUNT = 'عدد الطلاب';
 
 export function QualityDashboardPage() {
+  const words = useTenantWords();
   // Quality aggregates are scoped to the institution in the auth session.
   const institutionName = useAuthStore((state) => state.currentInstitution?.name.trim());
   const ov = useOverview();
@@ -572,7 +576,7 @@ export function QualityDashboardPage() {
   const weeklyValues = e.weeklyActive ?? [];
   const weeklyReadings = weeklyValues.map((value, i) => ({ label: formatNum(i + 1), value }));
   const weeklyStatus = weeklyActivityStatus(e);
-  const weeklyTitle = 'عدد الطلاب النشطين يوميًا دون تكرار';
+  const weeklyTitle = words.provider ? 'عدد المتدرّبين النشطين يوميًا دون تكرار' : 'عدد الطلاب النشطين يوميًا دون تكرار';
 
   const attendance = e?.attendance ?? { presentRate: 0, lateRate: 0, absentRate: 0, total: 0 };
   // Use one overview snapshot for the distribution. Engagement rates keep
@@ -664,7 +668,7 @@ export function QualityDashboardPage() {
             {
               index: '01',
               caption: 'STUDENTS',
-              label: 'الطلاب النشطون',
+              label: words.provider ? 'المتدرّبون النشطون' : 'الطلاب النشطون',
               value: d.users.STUDENT ?? 0,
               delta: 'إجمالي',
             },
@@ -720,10 +724,10 @@ export function QualityDashboardPage() {
                   <p className="text-sm text-muted">{weeklyTitle} · القراءات من الأقدم إلى الأحدث.</p>
                   <ChartFrame
                     ariaLabel={`${weeklyTitle} · ${weeklyStatus}`}
-                    summary={`الذروة: ${countAr(Math.max(...weeklyValues), ['طالب واحد', 'طالبان', 'طلاب', 'طالبًا'])}. القراءات من الأقدم إلى الأحدث.`}
+                    summary={words.provider ? `الذروة: ${countAr(Math.max(...weeklyValues), ['متدرّب واحد', 'متدرّبان', 'متدرّبين', 'متدرّبًا'])}. القراءات من الأقدم إلى الأحدث.` : `الذروة: ${countAr(Math.max(...weeklyValues), ['طالب واحد', 'طالبان', 'طلاب', 'طالبًا'])}. القراءات من الأقدم إلى الأحدث.`}
                     table={{
                       caption: `${weeklyTitle} · ${weeklyStatus}`,
-                      columns: ['القراءة', 'الطلاب النشطون'],
+                      columns: ['القراءة', words.provider ? 'المتدرّبون النشطون' : 'الطلاب النشطون'],
                       rows: weeklyReadings.map(({ label, value }) => [label, formatNum(value)]),
                     }}
                     height={220}
@@ -734,7 +738,7 @@ export function QualityDashboardPage() {
                       data={{
                         labels: weeklyReadings.map(({ label }) => label),
                         datasets: [{
-                          label: 'الطلاب النشطون',
+                          label: words.provider ? 'المتدرّبون النشطون' : 'الطلاب النشطون',
                           data: weeklyValues,
                           borderColor: cc.accent,
                           backgroundColor: `color-mix(in srgb, ${cc.accent} 12%, transparent)`,
@@ -776,7 +780,7 @@ export function QualityDashboardPage() {
                     <dd><bdi className="font-mono">{formatNum(e.enrollments)}</bdi></dd>
                   </div>
                   <div className="progress-head">
-                    <dt>{STUDENT_COUNT}</dt>
+                    <dt>{words.provider ? 'عدد المتدرّبين' : STUDENT_COUNT}</dt>
                     <dd><bdi className="font-mono">{formatNum(e.totalStudents)}</bdi></dd>
                   </div>
                 </dl>
@@ -839,6 +843,7 @@ export function QualityDashboardPage() {
    Quality Courses
    ════════════════════════════════════════════════════════════════ */
 export function QualityCoursesPage() {
+  const words = useTenantWords();
   // 5-B4 (5-A8 §5 row 11): ?metric=attendance|completion lands the roster
   // pre-filtered from the dashboard's KPIs — a new metric column sorted
   // worst-first (server), nulls rendered as honest «لا بيانات».
@@ -889,12 +894,12 @@ export function QualityCoursesPage() {
           sector brow rides the eyebrow slot, [02] the index register. */}
       <PageHeader icon={BookCheck}
         eyebrow="قطاع ضمان الجودة"
-        title="جودة المقرّرات"
+        title={words.provider ? 'جودة الدورات' : 'جودة المقرّرات'}
         /* r351 A2 (Q3): the plain-view description retired — the roster
          * explains itself; the ?metric= drill-down keeps its sort-order
          * line (pinned, real data). */
         keepDescription description={metric
-          ? `${metricLabel} لكل مقرّر · مرتَّبة من الأدنى أولاً`
+          ? words.provider ? `${metricLabel} لكل دورة · مرتَّبة من الأدنى أولاً` : `${metricLabel} لكل مقرّر · مرتَّبة من الأدنى أولاً`
           : undefined}
         /* 4C-b: the oversight read-only cue (the sector has no
            authoring). R341 D10: the header CTA pair (navigation-only,
@@ -902,7 +907,7 @@ export function QualityCoursesPage() {
         actions={(
           <>
             <ReadOnlyBadge />
-            <Link to="/quality/professors" className="btn accent sm">تقييم الأساتذة</Link>
+            <Link to="/quality/professors" className="btn accent sm">{words.provider ? 'تقييم المدرّبين' : 'تقييم الأساتذة'}</Link>
             <Link to="/quality/engagement" className="btn ghost sm">الانخراط والحضور</Link>
           </>
         )}
@@ -913,8 +918,8 @@ export function QualityCoursesPage() {
           older payload carries no meta — and the current window). */}
       <KpiBand
         items={[
-          { index: '01', caption: 'COURSES', label: 'إجمالي المقرّرات', value: total ?? courses?.length ?? 0, empty: c.isPending || c.isError },
-          { index: '02', caption: 'SHOWN', label: 'مقرّرات معروضة حالياً', value: courses?.length ?? 0, empty: c.isPending || c.isError },
+          { index: '01', caption: 'COURSES', label: words.provider ? 'إجمالي الدورات' : 'إجمالي المقرّرات', value: total ?? courses?.length ?? 0, empty: c.isPending || c.isError },
+          { index: '02', caption: 'SHOWN', label: words.provider ? 'دورات معروضة حالياً' : 'مقرّرات معروضة حالياً', value: courses?.length ?? 0, empty: c.isPending || c.isError },
         ]}
       />
 
@@ -925,12 +930,12 @@ export function QualityCoursesPage() {
          * cf. the professors page), so the handoff moves nothing. */
         <>
           <StatStripSkeleton cells={2} />
-          <SheetSection index="01" caption="ACTIVE COURSES" title="المقرّرات النشطة" className="qlt-sec">
+          <SheetSection index="01" caption="ACTIVE COURSES" title={words.provider ? 'الدورات النشطة' : 'المقرّرات النشطة'} className="qlt-sec">
             <TableSkeleton rows={4} cols={8} />
           </SheetSection>
         </>
       ) :
-       c.isError ? <ErrorState message="تعذّر تحميل قائمة المقرّرات" error={c.error} onRetry={() => c.refetch()} /> : (
+       c.isError ? <ErrorState message={words.provider ? 'تعذّر تحميل قائمة الدورات' : 'تعذّر تحميل قائمة المقرّرات'} error={c.error} onRetry={() => c.refetch()} /> : (
         /* 5-A8 §6 step 6 (rhythm): the roster is the page's primary
          * section — it takes the breath after the KPI band. R359 (A3):
          * the roster sits FRAMED; the count chip + the drill's reset
@@ -941,13 +946,13 @@ export function QualityCoursesPage() {
         <SheetSection
           index="01"
           caption="ACTIVE COURSES"
-          title="المقرّرات النشطة"
+          title={words.provider ? 'الدورات النشطة' : 'المقرّرات النشطة'}
           className="qlt-sec"
           aside={total != null || metric ? (
             <>
               {total != null && (
                 <span className="hr-section-count">
-                  {`${countAr(total, ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'])}${debouncedQ ? ' مطابقة للبحث' : ''}${courses && courses.length < total ? ` · تُعرض أول ${courses.length}` : ''}`}
+                  {words.provider ? `${countAr(total, ['دورة واحدة', 'دورتان', 'دورات', 'دورة'])}${debouncedQ ? ' مطابقة للبحث' : ''}${courses && courses.length < total ? ` · تُعرض أول ${courses.length}` : ''}` : `${countAr(total, ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'])}${debouncedQ ? ' مطابقة للبحث' : ''}${courses && courses.length < total ? ` · تُعرض أول ${courses.length}` : ''}`}
                 </span>
               )}
               {metric && (
@@ -977,7 +982,7 @@ export function QualityCoursesPage() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 className="tq-search-input"
-                aria-label="البحث في المقرّرات"
+                aria-label={words.provider ? 'البحث في الدورات' : 'البحث في المقرّرات'}
               />
             </div>
           </div>
@@ -985,7 +990,7 @@ export function QualityCoursesPage() {
             <EmptyState
               illustration="empty-list"
               icon={BookOpen}
-              title={debouncedQ ? 'لا نتائج مطابقة' : 'لا توجد مقرّرات نشطة بعد'}
+              title={debouncedQ ? 'لا نتائج مطابقة' : words.provider ? 'لا توجد دورات نشطة بعد' : 'لا توجد مقرّرات نشطة بعد'}
               /* r351 A2 (Q3): empty-state prose retired — the title + reset
                * action suffice. */
               description=""
@@ -1008,14 +1013,14 @@ export function QualityCoursesPage() {
             <table className="table tbl-stack qlt-table hr-table">
               <thead>
                 <tr>
-                  <th scope="col">المقرّر</th>
-                  {!compact && <th scope="col">الأستاذ</th>}
-                  <th scope="col">الفصل</th>
-                  <th scope="col">الطلاب</th>
+                  <th scope="col">{words.provider ? 'الدورة' : 'المقرّر'}</th>
+                  {!compact && <th scope="col">{words.provider ? 'المدرّب' : 'الأستاذ'}</th>}
+                  <th scope="col">{words.provider ? 'الدفعة' : 'الفصل'}</th>
+                  <th scope="col">{words.provider ? 'المتدرّبون' : 'الطلاب'}</th>
                   {!compact && <th scope="col">المحاضرات</th>}
                   {!compact && <th scope="col">الملفات</th>}
                   {compact && (
-                    <th scope="col" title="محاضرات المقرّر وملفاته المرفوعة">النشاط التعليميّ</th>
+                    <th scope="col" title={words.provider ? 'محاضرات الدورة وملفاتها المرفوعة' : 'محاضرات المقرّر وملفاته المرفوعة'}>النشاط التعليميّ</th>
                   )}
                   {metric && <th scope="col" className="tbl-num">{metricLabel}</th>}
                   {/* A8 P2-4: this is an estimated completion index, not
@@ -1036,7 +1041,7 @@ export function QualityCoursesPage() {
                   const mv = metric ? metricValue(o) : undefined;
                   return (
                     <tr key={o.id}>
-                      <td className="tbl-strong" data-label="المقرّر">
+                      <td className="tbl-strong" data-label={words.provider ? 'الدورة' : 'المقرّر'}>
                         {/* 4C-b: identity leads — name prominent, Latin
                             code bidi-isolated under it. r299 (E item 8):
                             at ≤1024 the teacher folds under the identity
@@ -1044,12 +1049,12 @@ export function QualityCoursesPage() {
                         <div className="qlt-course-name ulara-lc-2 ulara-break">{o.course.name}</div>
                         <div className="qlt-course-code ulara-break"><bdi>{o.course.code}</bdi></div>
                         {compact && (
-                          <div className="text-xxs text-subtle">د. {o.teacher.firstName} {o.teacher.lastName}</div>
+                          <div className="text-xxs text-subtle">{words.title}{o.teacher.firstName} {o.teacher.lastName}</div>
                         )}
                       </td>
-                      {!compact && <td data-label="الأستاذ">د. {o.teacher.firstName} {o.teacher.lastName}</td>}
-                      <td className="font-mono text-xs" data-label="الفصل"><bdi>{o.term}</bdi></td>
-                      <td className="tbl-num" data-label="الطلاب">{o._count.enrollments}</td>
+                      {!compact && <td data-label={words.provider ? 'المدرّب' : 'الأستاذ'}>{words.title}{o.teacher.firstName} {o.teacher.lastName}</td>}
+                      <td className="font-mono text-xs" data-label={words.provider ? 'الدفعة' : 'الفصل'}><bdi>{o.term}</bdi></td>
+                      <td className="tbl-num" data-label={words.provider ? 'المتدرّبون' : 'الطلاب'}>{o._count.enrollments}</td>
                       {!compact ? (
                         <>
                           <td className="tbl-num" data-label="المحاضرات">{o._count.lectures}</td>
@@ -1109,6 +1114,7 @@ export function QualityCoursesPage() {
  */
 
 export function QualityProfessorsPage() {
+  const words = useTenantWords();
   // r183-B5 (A8 wave-A P2-2 recurrence): the standard roster search (the
   // AdminCoursesPage `q` contract, debounced 300ms) — the term runs
   // SERVER-side (first/last name) and the roster count reads meta.total
@@ -1143,7 +1149,7 @@ export function QualityProfessorsPage() {
             sector brow rides the eyebrow slot, [03] the index register. */}
         <PageHeader icon={Star}
           eyebrow="قطاع ضمان الجودة"
-          title="تقييم الأساتذة"
+          title={words.provider ? 'تقييم المدرّبين' : 'تقييم الأساتذة'}
           /* r351 A2 (Q3): the metrics-listing description retired — the
            * KPI band names its own metrics. */
           actions={<ReadOnlyBadge />}
@@ -1170,12 +1176,12 @@ export function QualityProfessorsPage() {
             sector brow rides the eyebrow slot, [03] the index register. */}
         <PageHeader icon={Star}
           eyebrow="قطاع ضمان الجودة"
-          title="تقييم الأساتذة"
+          title={words.provider ? 'تقييم المدرّبين' : 'تقييم الأساتذة'}
           /* r351 A2 (Q3): the metrics-listing description retired — the
            * KPI band names its own metrics. */
           actions={<ReadOnlyBadge />}
         />
-        <ErrorState message="تعذّر تحميل قائمة الأساتذة" error={p.error} onRetry={() => p.refetch()} />
+        <ErrorState message={words.provider ? 'تعذّر تحميل قائمة المدرّبين' : 'تعذّر تحميل قائمة الأساتذة'} error={p.error} onRetry={() => p.refetch()} />
         </div>
       </div>
     );
@@ -1207,7 +1213,7 @@ export function QualityProfessorsPage() {
           plain line — the per-state copy is unchanged). */}
       <PageHeader icon={Star}
         eyebrow="قطاع ضمان الجودة"
-        title="تقييم الأساتذة"
+        title={words.provider ? 'تقييم المدرّبين' : 'تقييم الأساتذة'}
         keepDescription description={hasUnverified
           ? 'تعتمد المتوسطات على القيم المقاسة فقط؛ ولا تدخل فيها القيم التقديرية أو غير المؤكدة.'
           : undefined}
@@ -1215,7 +1221,7 @@ export function QualityProfessorsPage() {
         actions={(
           <>
             <ReadOnlyBadge />
-            <Link to="/quality/courses" className="btn accent sm">جودة المقرّرات</Link>
+            <Link to="/quality/courses" className="btn accent sm">{words.provider ? 'جودة الدورات' : 'جودة المقرّرات'}</Link>
             <Link to="/quality/dashboard" className="btn ghost sm">لوحة الجودة</Link>
           </>
         )}
@@ -1233,7 +1239,7 @@ export function QualityProfessorsPage() {
           {
             index: '01',
             caption: 'SATISFACTION',
-            label: 'متوسط رضا الطلاب',
+            label: words.provider ? 'متوسط رضا المتدرّبين' : 'متوسط رضا الطلاب',
             value: avgSat == null ? '—' : Math.round(avgSat * 10) / 10,
             delta: 'من 5.0',
           },
@@ -1243,7 +1249,7 @@ export function QualityProfessorsPage() {
             label: 'متوسط الاستجابة',
             value: avgResp == null ? '—' : Math.round(avgResp),
             unit: avgResp == null ? undefined : 'س',
-            delta: 'على رسائل الطلاب',
+            delta: words.provider ? 'على رسائل المتدرّبين' : 'على رسائل الطلاب',
           },
           {
             index: '03',
@@ -1270,7 +1276,7 @@ export function QualityProfessorsPage() {
         className="qlt-sec"
         aside={total != null ? (
           <span className="hr-section-count">
-            {`${countAr(total, ['أستاذ واحد', 'أستاذان', 'أساتذة', 'أستاذاً'])}${searching ? ' مطابقة للبحث' : ''}${professors.length < total ? ` · تُعرض أول ${professors.length}` : ''}`}
+            {words.provider ? `${countAr(total, ['مدرّب واحد', 'مدرّبان', 'مدرّبين', 'مدرّباً'])}${searching ? ' مطابقة للبحث' : ''}${professors.length < total ? ` · تُعرض أول ${professors.length}` : ''}` : `${countAr(total, ['أستاذ واحد', 'أستاذان', 'أساتذة', 'أستاذاً'])}${searching ? ' مطابقة للبحث' : ''}${professors.length < total ? ` · تُعرض أول ${professors.length}` : ''}`}
           </span>
         ) : undefined}
       >
@@ -1289,11 +1295,11 @@ export function QualityProfessorsPage() {
             <Icon icon={Search} size={16} />
             <input
               type="search"
-              placeholder="ابحث باسم الأستاذ…"
+              placeholder={words.provider ? 'ابحث باسم المدرّب…' : 'ابحث باسم الأستاذ…'}
               value={q}
               onChange={(e) => setQ(e.target.value)}
               className="tq-search-input"
-              aria-label="البحث في الأساتذة"
+              aria-label={words.provider ? 'البحث في المدرّبين' : 'البحث في الأساتذة'}
             />
           </div>
           {lowComp > 0 && (
@@ -1302,7 +1308,7 @@ export function QualityProfessorsPage() {
               className={`filter-pill${lowOnly ? ' on' : ''}`}
               aria-pressed={lowOnly}
               onClick={() => setLowOnly((v) => !v)}
-              title={lowOnly ? 'عرض جميع الأساتذة' : 'عرض الأساتذة بحاجة لمتابعة فقط'}
+              title={lowOnly ? words.provider ? 'عرض جميع المدرّبين' : 'عرض جميع الأساتذة' : words.provider ? 'عرض المدرّبين بحاجة لمتابعة فقط' : 'عرض الأساتذة بحاجة لمتابعة فقط'}
             >
               بحاجة لمتابعة
               <span className="filter-pill-count">{lowComp}</span>
@@ -1332,7 +1338,7 @@ export function QualityProfessorsPage() {
             <EmptyState
               illustration="empty-list"
               icon={School}
-              title="لا أساتذة بعد"
+              title={words.provider ? 'لا مدرّبين بعد' : 'لا أساتذة بعد'}
               /* r351 A2 (Q3): empty-state prose retired — the title speaks. */
               description=""
             />
@@ -1345,7 +1351,7 @@ export function QualityProfessorsPage() {
             <span className="hr-chip" data-tone="danger">مصفّى: التزام أقلّ من 50%</span>
             <button type="button" className="btn ghost sm" onClick={() => setLowOnly(false)}>
               <Icon icon={X} size={16} />
-              عرض جميع الأساتذة
+              {words.provider ? 'عرض جميع المدرّبين' : 'عرض جميع الأساتذة'}
             </button>
           </div>
         )}
@@ -1363,12 +1369,12 @@ export function QualityProfessorsPage() {
           <table className="table tbl-stack qlt-roster hr-table">
             <thead>
               <tr>
-                <th scope="col">الأستاذ</th>
-                <th scope="col">الكلّيّة / القسم</th>
+                <th scope="col">{words.provider ? 'المدرّب' : 'الأستاذ'}</th>
+                {!words.provider && <th scope="col">الكلّيّة / القسم</th>}
                 {!compact && <th scope="col">الرتبة</th>}
-                {!compact ? <th scope="col">المقرّرات</th> : <th scope="col" title="المقرّرات التي يدرّسها والملفات المرفوعة">النشاط التعليميّ</th>}
+                {!compact ? <th scope="col">{words.provider ? 'الدورات' : 'المقرّرات'}</th> : <th scope="col" title={words.provider ? 'الدورات التي يقدّمها والملفات المرفوعة' : 'المقرّرات التي يدرّسها والملفات المرفوعة'}>النشاط التعليميّ</th>}
                 {!compact && <th scope="col">الملفات المرفوعة</th>}
-                <th scope="col" title="قيمة تقديرية. ليست قياساً فعلياً حتى تفعيل استطلاعات الطلاب">رضا الطلاب <span className="text-xxs text-subtle">تقديري</span></th>
+                <th scope="col" title={words.provider ? 'قيمة تقديرية. ليست قياساً فعلياً حتى تفعيل استطلاعات المتدرّبين' : 'قيمة تقديرية. ليست قياساً فعلياً حتى تفعيل استطلاعات الطلاب'}>{words.provider ? 'رضا المتدرّبين' : 'رضا الطلاب'}{' '} <span className="text-xxs text-subtle">تقديري</span></th>
                 <th scope="col" title="قيمة تقديرية. ليست قياساً فعلياً حتى تفعيل قياس أزمنة الردّ">زمن الاستجابة <span className="text-xxs text-subtle">تقديري</span></th>
                 <th scope="col">الالتزام</th>
               </tr>
@@ -1381,7 +1387,7 @@ export function QualityProfessorsPage() {
                 const compTone = complianceChipTone(t.compliance);
                 return (
                   <tr key={t.id}>
-                    <td data-label="الأستاذ">
+                    <td data-label={words.provider ? 'المدرّب' : 'الأستاذ'}>
                       <div className="flex items-center gap-2">
                         {/* r187 (a11y): was a hand-rolled .avatar div — the
                             twin of the AdminExtraPages fix: bypassed
@@ -1391,25 +1397,25 @@ export function QualityProfessorsPage() {
                             ground via the CSS pair (accent/accent-fg). */}
                         <UserAvatar size={28} initials={t.avatarInitials ?? `${t.firstName[0] ?? ''}${t.lastName[0] ?? ''}`} color={t.avatarColor ?? undefined} />
                         <div>
-                          <div className="tbl-strong">د. {t.firstName} {t.lastName}</div>
+                          <div className="tbl-strong">{words.title}{t.firstName} {t.lastName}</div>
                           <div className="text-xxs text-subtle">
                             {compact
-                              ? `${RANK_LABEL[t.rank] ?? t.rank} · ${t.specialty}`
+                              ? `${words.provider && t.rank === 'PROFESSOR' ? 'مدرّب' : RANK_LABEL[t.rank] ?? t.rank} · ${t.specialty}`
                               : t.specialty}
                           </div>
                         </div>
                       </div>
                     </td>
-                    <td data-label="الكلّيّة / القسم">
+                    {!words.provider && <td data-label="الكلّيّة / القسم">
                       <div>{t.faculty}</div>
                       <div className="text-xxs text-subtle">{t.department}</div>
-                    </td>
-                    {!compact && <td data-label="الرتبة"><span className="hr-chip">{RANK_LABEL[t.rank] ?? t.rank}</span></td>}
+                    </td>}
+                    {!compact && <td data-label="الرتبة"><span className="hr-chip">{words.provider && t.rank === 'PROFESSOR' ? 'مدرّب' : RANK_LABEL[t.rank] ?? t.rank}</span></td>}
                     {!compact ? (
-                      <td className="tbl-num" data-label="المقرّرات">{t.offerings}</td>
+                      <td className="tbl-num" data-label={words.provider ? 'الدورات' : 'المقرّرات'}>{t.offerings}</td>
                     ) : (
                       <td data-label="النشاط التعليميّ">
-                        <div>{countAr(t.offerings, ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'])}</div>
+                        <div>{countAr(t.offerings, [words.provider ? 'دورة واحدة' : 'مقرّر واحد', words.provider ? 'دورتان' : 'مقرّران', words.provider ? 'دورات' : 'مقرّرات', words.provider ? 'دورة' : 'مقرّراً'])}</div>
                         <div className="text-xxs text-subtle">{countAr(t.totals.materials, ['ملف واحد', 'ملفان', 'ملفات', 'ملفاً'])}</div>
                       </td>
                     )}
@@ -1419,7 +1425,7 @@ export function QualityProfessorsPage() {
                         one-decimal 0-5 scale (the KPI band's «من 5.0»
                         convention), and the response time reads as a
                         counted noun instead of the clipped «6س». */}
-                    <td className="tbl-num" data-label="رضا الطلاب" style={{ color: 'var(--w-amber-text)' }}>
+                    <td className="tbl-num" data-label={words.provider ? 'رضا المتدرّبين' : 'رضا الطلاب'} style={{ color: 'var(--w-amber-text)' }}>
                       <Icon icon={Star} size={16} /> {formatNum(t.satisfaction, { maximumFractionDigits: 1 })}
                       {t.satisfactionEstimated && <span className="qlt-row-estimate text-xxs text-muted">تقديري</span>}
                     </td>
@@ -1429,7 +1435,7 @@ export function QualityProfessorsPage() {
                     </td>
                     <td data-label="الالتزام">
                       <div className="q-compliance">
-                        <ProgressBar value={t.compliance} showValue={false} ariaLabel={`التزام د. ${t.firstName} ${t.lastName}`} />
+                        <ProgressBar value={t.compliance} showValue={false} ariaLabel={words.provider ? `التزام ${t.firstName} ${t.lastName}` : `التزام د. ${t.firstName} ${t.lastName}`} />
                         <span className="hr-chip" data-tone={compTone}><bdi>{formatPctValue(t.compliance)}</bdi></span>
                       </div>
                     </td>
@@ -1451,6 +1457,7 @@ export function QualityProfessorsPage() {
    Engagement & Attendance
    ════════════════════════════════════════════════════════════════ */
 export function QualityEngagementPage() {
+  const words = useTenantWords();
   const e = useEngagement();
   // Page chrome stays up in every state — loading and error keep the
   // header (audit 0-e P2-39: siblings must not drop it mid-load).
@@ -1465,7 +1472,7 @@ export function QualityEngagementPage() {
       actions={(
         <>
           <ReadOnlyBadge />
-          <Link to="/quality/courses" className="btn accent sm">جودة المقرّرات</Link>
+          <Link to="/quality/courses" className="btn accent sm">{words.provider ? 'جودة الدورات' : 'جودة المقرّرات'}</Link>
           <Link to="/quality/reports" className="btn ghost sm">تقارير الجودة</Link>
         </>
       )}
@@ -1557,7 +1564,7 @@ export function QualityEngagementPage() {
           {
             index: '04',
             caption: 'STUDENTS',
-            label: STUDENT_COUNT,
+            label: words.provider ? 'عدد المتدرّبين' : STUDENT_COUNT,
             value: formatNum(d.totalStudents),
           },
           {
@@ -1566,7 +1573,7 @@ export function QualityEngagementPage() {
             label: 'متوسط النشاط الأسبوعي',
             value: weeklyAvg ?? '—',
             empty: weeklyAvg === null,
-            delta: weeklyAvg === null ? 'لا قياسات' : `طالب/يوم · ${weeklyActivityStatus(d)}`,
+            delta: weeklyAvg === null ? 'لا قياسات' : words.provider ? `متدرّب/يوم · ${weeklyActivityStatus(d)}` : `طالب/يوم · ${weeklyActivityStatus(d)}`,
           },
         ]}
       />
@@ -1635,9 +1642,9 @@ function curriculumCoverageNote({ shown, total }: CurriculumCoverage): string | 
   return total > shown ? `يُعرض ${formatNum(shown)} من ${formatNum(total)}` : undefined;
 }
 
-function curriculumCourseCount(coverage: CurriculumCoverage): string {
+function curriculumCourseCount(coverage: CurriculumCoverage, provider: boolean): string {
   return curriculumCoverageNote(coverage)
-    ?? countAr(coverage.shown, ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً']);
+    ?? countAr(coverage.shown, provider ? ['دورة واحدة', 'دورتان', 'دورات', 'دورة'] : ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً']);
 }
 
 /** Content-completion score per course (lectures/materials/concepts). */
@@ -1664,6 +1671,7 @@ const LEVEL_LEGEND: Record<CurriculumLevel, string> = {
 };
 
 export function QualityCurriculumPage() {
+  const words = useTenantWords();
   const c = useCurriculum();
   // Level highlight — declared BEFORE the early returns so the hook order
   // is stable across the pending → data transition.
@@ -1683,7 +1691,7 @@ export function QualityCurriculumPage() {
       actions={(
         <>
           <ReadOnlyBadge />
-          <Link to="/quality/courses" className="btn accent sm">جودة المقرّرات</Link>
+          <Link to="/quality/courses" className="btn accent sm">{words.provider ? 'جودة الدورات' : 'جودة المقرّرات'}</Link>
           <Link to="/quality/exam-moderation" className="btn ghost sm">مراجعة الاختبارات</Link>
         </>
       )}
@@ -1757,19 +1765,19 @@ export function QualityCurriculumPage() {
       <KpiBand
         items={[
           {
-            index: '01', caption: 'COURSES', label: catalogue.total === null ? 'المقرّرات المعروضة' : 'إجمالي المقرّرات',
+            index: '01', caption: 'COURSES', label: catalogue.total === null ? words.provider ? 'الدورات المعروضة' : 'المقرّرات المعروضة' : words.provider ? 'إجمالي الدورات' : 'إجمالي المقرّرات',
             value: catalogue.total ?? shown, delta: catalogue.total === null ? CURRICULUM_TOTAL_UNKNOWN : coverageNote,
           },
-          { index: '02', caption: 'COMPLETE', label: 'مقرّرات مكتملة المحتوى', value: levelCounts.strong, delta: levelHint('strong') },
-          { index: '03', caption: 'PARTIAL', label: 'مقرّرات جزئيّة', value: levelCounts.weak, delta: levelHint('weak') },
-          { index: '04', caption: 'BEHIND', label: 'مقرّرات متأخّرة', value: levelCounts.poor, deltaTone: levelCounts.poor > 0 ? 'warning' : undefined, delta: levelHint('poor') },
+          { index: '02', caption: 'COMPLETE', label: words.provider ? 'دورات مكتملة المحتوى' : 'مقرّرات مكتملة المحتوى', value: levelCounts.strong, delta: levelHint('strong') },
+          { index: '03', caption: 'PARTIAL', label: words.provider ? 'دورات جزئيّة' : 'مقرّرات جزئيّة', value: levelCounts.weak, delta: levelHint('weak') },
+          { index: '04', caption: 'BEHIND', label: words.provider ? 'دورات متأخّرة' : 'مقرّرات متأخّرة', value: levelCounts.poor, deltaTone: levelCounts.poor > 0 ? 'warning' : undefined, delta: levelHint('poor') },
         ]}
       />
 
       {/* The whole tree stays readable so staff can compare completion
           levels in context. A pressed pill highlights just its matches. */}
       <SheetSection index="01" caption="COMPLETION LEVELS" title="مستويات اكتمال المحتوى" className="qlt-sec">
-        <div className="filter-pill-row hr-toolbar" role="group" aria-label="تمييز المقرّرات بحسب اكتمال المحتوى">
+        <div className="filter-pill-row hr-toolbar" role="group" aria-label={words.provider ? 'تمييز الدورات بحسب اكتمال المحتوى' : 'تمييز المقرّرات بحسب اكتمال المحتوى'}>
           <button
             type="button"
             className="filter-pill"
@@ -1795,8 +1803,8 @@ export function QualityCurriculumPage() {
         </div>
         <p className="qlt-curriculum-status text-sm text-muted" role="status">
           {level === 'all'
-            ? (partialCatalogue ? 'اختر مستوىً لتمييزه ضمن المقرّرات المعروضة.' : 'اختر مستوىً لتمييز مقرّراته مع إبقاء الشجرة كاملة.')
-            : `المقرّرات المميّزة: ${formatNum(levelCounts[level])} من ${formatNum(shown)}. ${partialCatalogue ? 'تبقى كلّ المقرّرات المعروضة ظاهرة.' : 'تبقى كلّ المقرّرات ظاهرة.'}`}
+            ? (partialCatalogue ? words.provider ? 'اختر مستوىً لتمييزه ضمن الدورات المعروضة.' : 'اختر مستوىً لتمييزه ضمن المقرّرات المعروضة.' : words.provider ? 'اختر مستوىً لتمييز دوراته مع إبقاء الشجرة كاملة.' : 'اختر مستوىً لتمييز مقرّراته مع إبقاء الشجرة كاملة.')
+            : words.provider ? `الدورات المميّزة: ${formatNum(levelCounts[level])} من ${formatNum(shown)}. ${partialCatalogue ? 'تبقى كلّ الدورات المعروضة ظاهرة.' : 'تبقى كلّ الدورات ظاهرة.'}` : `المقرّرات المميّزة: ${formatNum(levelCounts[level])} من ${formatNum(shown)}. ${partialCatalogue ? 'تبقى كلّ المقرّرات المعروضة ظاهرة.' : 'تبقى كلّ المقرّرات ظاهرة.'}`}
         </p>
         <div className="heat-legend">
           {(['strong', 'weak', 'poor'] as const).map((key) => (
@@ -1819,7 +1827,7 @@ export function QualityCurriculumPage() {
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 'var(--sp-3)', flexWrap: 'wrap', marginBlockEnd: 'var(--sp-2)' }}>
               <h3 className="section-title" style={{ margin: 0 }}>{f.name}</h3>
               <span className="text-xs text-muted">
-                {countAr(f.departments.length, ['قسم واحد', 'قسمان', 'أقسام', 'قسماً'])} · {curriculumCourseCount(coverage)}
+                {countAr(f.departments.length, ['قسم واحد', 'قسمان', 'أقسام', 'قسماً'])} · {curriculumCourseCount(coverage, words.provider)}
               </span>
             </div>
             <div className="flex-col gap-4">
@@ -1833,11 +1841,11 @@ export function QualityCurriculumPage() {
                   <div key={d.id}>
                     <div className="section-title">{d.name}</div>
                     {!d.courses.length ? (
-                      <div className="qlt-empty-note ulara-break">لا مقرّرات</div>
+                      <div className="qlt-empty-note ulara-break">{words.provider ? 'لا دورات' : 'لا مقرّرات'}</div>
                     ) : (
                       <>
                         <div className="q-dept-stat">
-                          <span>{curriculumCourseCount(deptCoverage)}</span>
+                          <span>{curriculumCourseCount(deptCoverage, words.provider)}</span>
                           <span>{deptCoverage.total === deptCoverage.shown ? 'متوسط الاكتمال' : 'متوسط اكتمال المعروض'} <bdi>{formatPctValue(deptAvg, 0)}</bdi></span>
                         </div>
                         {/* 4C-b: the heatmap retires for oversight ROWS —
@@ -1943,6 +1951,7 @@ const QUALITY_DASHBOARDS: Array<{
 ];
 
 export function QualityReportsPage() {
+  const words = useTenantWords();
   return (
     <div className="page">
       <div className="hr-scope">
@@ -1980,13 +1989,13 @@ export function QualityReportsPage() {
               key={item.to}
               to={item.to}
               className="qlt-link-row"
-              title={`فتح ${item.title}`}
+              title={`فتح ${wordFor(item.title, words.provider)}`}
             >
               <span className="qlt-link-row-icon" aria-hidden="true">
                 <Icon icon={item.icon} size={16} />
               </span>
               <span className="qlt-link-row-body ulara-break">
-                <span className="qlt-link-row-title">{item.title}</span>
+                <span className="qlt-link-row-title">{wordFor(item.title, words.provider)}</span>
               </span>
               <Icon icon={ArrowLeft} size={16} className="qlt-link-row-chevron" />
             </Link>

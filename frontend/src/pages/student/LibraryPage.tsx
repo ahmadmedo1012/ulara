@@ -51,6 +51,7 @@ import '../../styles/student/academic-pages.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
 import '../../styles/student/student-touchfloor.css';
+import { useTenantWords } from '../../hooks/useTenantWords';
 const CATEGORIES: Array<{ id: string; label: string; icon: LucideIcon }> = [
   { id: 'all', label: 'الكل', icon: LibraryIcon },
   { id: 'prog', label: 'برمجة', icon: Code },
@@ -332,6 +333,7 @@ function ReturnLoanButton({ loan }: { loan: MyLoan }) {
 }
 
 export default function LibraryPage() {
+  const words = useTenantWords();
   // r155b: ‎?tab=research|books يفتح التبويب المقصود مباشرة (رجوع عارض
   // المستندات وأي رابط عميق) — يُقرأ مرة عند الوصل فقط (دلالة
   // Deep-link، نمط AdminStudentsPage) حتى لا تُنازع نقرات المستخدم
@@ -473,7 +475,7 @@ export default function LibraryPage() {
       empty: research.isPending || research.isError,
     },
     {
-      label: 'مؤلفون طلابيون',
+      label: words.provider ? 'مؤلفون من المتدرّبين' : 'مؤلفون طلابيون',
       value: research.data ? new Set(research.data.map((p) => p.student.id)).size : 0,
       empty: research.isPending || research.isError,
     },
@@ -522,7 +524,7 @@ export default function LibraryPage() {
           onClick={() => setTab(t.key)}
         >
           <Icon icon={t.icon} size={16} />
-          {t.label}
+          {words.provider && t.key === 'research' ? 'بحوث المتدرّبين' : t.label}
           {t.key === 'research' && (
             <span className="tab-count">{research.data?.length ?? '—'}</span>
           )}
@@ -623,7 +625,7 @@ export default function LibraryPage() {
         ? 'البحث في البحوث يبدأ من حرفين على الأقل. أضف حرفًا ثانيًا وسيبدأ البحث فورًا.'
         : researchSearchActive
           ? `لم نجد بحثاً يطابق «${debouncedQ}». جرّب كلمات أخرى.`
-          : 'سيظهر هنا أرشيف بحوث الطلاب فور إجازتها من الأساتذة.'}
+          : words.provider ? 'سيظهر هنا أرشيف بحوث المتدرّبين فور إجازتها من المدرّبين.' : 'سيظهر هنا أرشيف بحوث الطلاب فور إجازتها من الأساتذة.'}
     />
   );
 
@@ -636,11 +638,11 @@ export default function LibraryPage() {
     <div className="r305rp r319s-page">
     <PageFrame width="default">
       <PageHeader icon={Library}
-        eyebrow="طلاب الجامعة"
+        eyebrow={words.students}
         title="المكتبة الإلكترونية"
         description={
           /* 22-c (A3 P3-10): honest scope — no «آلاف الكتب» overclaim. */
-          'كتب المكتبة الأكاديمية وبحوث طلاب الجامعة المنشورة، متاحة للاستعارة في نفس اليوم والاطّلاع المرجعي.'
+          words.provider ? 'كتب المكتبة وبحوث متدرّبي المركز المنشورة، متاحة للاستعارة في نفس اليوم والاطّلاع المرجعي.' : 'كتب المكتبة الأكاديمية وبحوث طلاب الجامعة المنشورة، متاحة للاستعارة في نفس اليوم والاطّلاع المرجعي.'
         }
         /* R342-08 — the header CTA pair (the D11/D8 measured seat;
            the phone band hides the topbar «اسأل AI» ≤920, D6):
