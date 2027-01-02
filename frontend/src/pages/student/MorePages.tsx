@@ -173,12 +173,10 @@ export function GamificationPage() {
              XP is an INK numeral, never a gold orb/badge (the color
              law; the gold seat stays on medal glyphs alone). */
           <>
-            {!words.provider && (
-              <Link to="/achievements" className="btn primary sm">
-                <Icon icon={BadgeCheck} size={16} />
-                الإنجازات والشهادات
-              </Link>
-            )}
+            <Link to="/achievements" className="btn primary sm">
+              <Icon icon={BadgeCheck} size={16} />
+              {words.provider ? 'الشهادات' : 'الإنجازات والشهادات'}
+            </Link>
             <Link to="/student/skills" className="btn ghost sm">
               <Icon icon={Sparkles} size={16} />
               مهاراتي

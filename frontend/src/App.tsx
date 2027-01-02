@@ -584,7 +584,7 @@ export function AppRoutes() {
             <Route path={ROUTES.training} element={<TrainingCatalogPage />} />
             <Route path="/training/:slug" element={<TrainingTrackPage />} />
             <Route path="/training/:slug/lesson/:lessonId" element={<TrainingLessonPage />} />
-            <Route path={ROUTES.achievements} element={<HideFromProviders><AchievementsPage /></HideFromProviders>} />
+            <Route path={ROUTES.achievements} element={<AchievementsPage />} />
             <Route path={ROUTES.studentOnlineExams} element={<OnlineExamsPage />} />
             <Route path="/student/online-exams/:id" element={<ExamTakerPage />} />
             <Route path={ROUTES.community} element={<CommunityPage />} />

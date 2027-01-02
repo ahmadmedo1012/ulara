@@ -28,9 +28,11 @@ describe('training-provider wording', () => {
   it('drops the university-only destinations from a provider menu', () => {
     const routes = (['STUDENT', 'TEACHER', 'ADMIN', 'QUALITY', 'OWNER'] as const)
       .flatMap((role) => navFor(role, true).flatMap((g) => g.items.map((i) => i.to)));
-    for (const hidden of [ROUTES.colleges, ROUTES.studentUniversity, ROUTES.studentMap, ROUTES.adminFaculties]) {
+    for (const hidden of [ROUTES.colleges, ROUTES.studentUniversity, ROUTES.studentMap, ROUTES.adminFaculties, ROUTES.studentGamification]) {
       expect(routes).not.toContain(hidden);
     }
+    expect(routes).toContain(ROUTES.achievements);
+    expect(wordFor('الإنجازات والشهادات', true)).toBe('الشهادات');
   });
 });
 

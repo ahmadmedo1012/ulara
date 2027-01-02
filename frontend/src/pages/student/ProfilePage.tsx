@@ -199,12 +199,10 @@ export default function ProfilePage() {
            is the account family's settings sibling — navigation-only. */
         actions={(
           <>
-            {!words.provider && (
-              <Link to="/achievements" className="btn primary sm">
-                <Icon icon={Trophy} size={16} />
-                الإنجازات والشهادات
-              </Link>
-            )}
+            <Link to="/achievements" className="btn primary sm">
+              <Icon icon={Trophy} size={16} />
+              {words.provider ? 'الشهادات' : 'الإنجازات والشهادات'}
+            </Link>
             <Link to="/settings" className="btn ghost sm">
               <Icon icon={UserCog} size={16} />
               إعدادات الحساب

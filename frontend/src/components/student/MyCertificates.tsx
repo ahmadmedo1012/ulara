@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { formatCertificateCode } from '../../lib/certificate-code';
@@ -13,8 +14,9 @@ interface MyCertificate {
   revokedAt: string | null;
 }
 
-/** Certificates of attendance. Nothing at all for the many learners who have none. */
-export function MyCertificates() {
+/** Certificates of attendance. Nothing for the many learners who have none,
+ *  unless the page passes something to say instead. */
+export function MyCertificates({ whenNone = null }: { whenNone?: ReactNode }) {
   const certificates = useQuery({
     queryKey: ['me', 'certificates'],
     queryFn: async ({ signal }) => (await api.get<{ data: MyCertificate[] }>('/me/attendance-certificates', { signal })).data.data,
@@ -28,7 +30,7 @@ export function MyCertificates() {
       </p>
     );
   }
-  if (rows.length === 0) return null;
+  if (rows.length === 0) return certificates.isPending ? null : whenNone;
   return (
     <SheetSection title="شهادات الحضور">
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 'var(--sp-3)' }}>

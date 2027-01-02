@@ -61,6 +61,7 @@ import '../../styles/student/ds-supplemental.css';
  * harmonics (the r305a-strip KPI band keeps its own pinned register). */
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
+import { MyCertificates } from '../../components/student/MyCertificates';
 import { useTenantWords } from '../../hooks/useTenantWords';
 
 const CATEGORY_LABEL: Record<TrainingCategory, string> = {
@@ -221,9 +222,9 @@ export default function TrainingCatalogPage() {
           (the old level band's verb) rides the head rule's aside slot. */}
       <SheetSection
         title="المسارات التدريبية"
-        aside={words.provider ? undefined : (
+        aside={(
           <Link to="/achievements" className="btn ghost sm">
-            عرض الإنجازات
+            {words.provider ? 'عرض الشهادات' : 'عرض الإنجازات'}
             <Icon icon={ChevronLeft} size={16} />
           </Link>
         )}
@@ -766,6 +767,7 @@ export function AchievementsPage() {
   const lbVisible = lbIsNarrow && !lbExpanded ? lbRows.slice(0, 10) : lbRows;
 
   const me = meQ.data;
+  const shownTab: AchTab = words.provider ? 'certs' : tab;
 
   /* RTL tablist: ArrowLeft advances (toward inline-end), ArrowRight goes
      back — mirrors the shared Tabs primitive's keyboard contract. */
@@ -792,9 +794,9 @@ export function AchievementsPage() {
           واللوحات؛ نفس الشيفرة/العقد ARIA حرفيًا، الموضع وحده
           انضبط على تركيب العائلة الواحد. */}
       <PageHeader icon={Award}
-        title="الإنجازات"
-        description="نقاطك وإنجازاتك وشهاداتك وترتيبك بين الزملاء."
-        tabs={
+        title={words.provider ? 'الشهادات' : 'الإنجازات'}
+        description={words.provider ? 'شهادات الحضور وإتمام المسارات.' : 'نقاطك وإنجازاتك وشهاداتك وترتيبك بين الزملاء.'}
+        tabs={words.provider ? undefined : (
           /* Tabs — manual role/aria annotation (the tabs carry icons, which the
               shared Tabs primitive's string-only labels don't support yet).
               Roving tabindex + arrow keys + aria-controls complete the pattern. */
@@ -815,10 +817,17 @@ export function AchievementsPage() {
               </button>
             ))}
           </div>
-        }
+        )}
       />
 
-      {meQ.isPending ? (
+      {/* A provider awards certificates only: no points, badges or ranking. */}
+      {words.provider ? (
+        <MyCertificates
+          whenNone={certsQ.data?.length === 0
+            ? <EmptyCell label="لا توجد شهادات بعد" note="تظهر هنا شهادة الحضور فور إصدارها من مركزك." />
+            : null}
+        />
+      ) : meQ.isPending ? (
         <KpiStripSkeleton />
       ) : meQ.isError ? (
         <Card>
@@ -861,7 +870,7 @@ export function AchievementsPage() {
         </section>
       ) : null}
 
-      {tab === 'badges' && (
+      {shownTab === 'badges' && (
         <div role="tabpanel" id="ach-panel-badges" aria-labelledby="ach-tab-badges">
           {/* D08 (r379): the panel region names itself (the tab is the
               control; the h2 is the region's heading). */}
@@ -903,8 +912,8 @@ export function AchievementsPage() {
         </div>
       )}
 
-      {tab === 'certs' && (
-        <div role="tabpanel" id="ach-panel-certs" aria-labelledby="ach-tab-certs">
+      {shownTab === 'certs' && !(words.provider && certsQ.data?.length === 0) && (
+        <div role={words.provider ? undefined : 'tabpanel'} id="ach-panel-certs" aria-labelledby={words.provider ? undefined : 'ach-tab-certs'}>
           {/* D08 (r379): same panel-heading rule as the badges panel. */}
           <h2 className="sr-only">شهاداتك</h2>
           {certsQ.isPending ? (
@@ -977,7 +986,7 @@ export function AchievementsPage() {
         </div>
       )}
 
-      {tab === 'leaderboard' && (
+      {shownTab === 'leaderboard' && (
         <div role="tabpanel" id="ach-panel-leaderboard" aria-labelledby="ach-tab-leaderboard">
           <Card
             title="الأعلى نقاطاً هذا الأسبوع"
