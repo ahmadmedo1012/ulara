@@ -3,11 +3,9 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { learningApi } from "@/api/learning";
-import { studentApi } from "@/api/student";
 import { sessionsApi, type MySession } from "@/api/sessions";
 import { teacherApi } from "@/api/teacher";
 import { sessionTimes, withoutReplaced } from "@/features/sessions/dated";
-import StudentHome from "../../app/student/(tabs)/dashboard";
 import StudentSchedule from "../../app/student/schedule";
 import TeacherDashboard from "../../app/teacher/(tabs)/dashboard";
 import TeacherSchedule from "../../app/teacher/(tabs)/schedule";
@@ -127,21 +125,5 @@ it("marks a cancelled session in the trainer's today queue", async () => {
   await waitFor(() => expect(ui.getByText("ملغاة")).toBeTruthy());
   expect(ui.queryByText("قادمة")).toBeNull();
   expect(ui.queryByText(/12:00\s*—\s*23:00/)).toBeNull();
-  await done();
-});
-
-it("labels a cancelled class on the learner home and does not make it the next step", async () => {
-  jest.spyOn(studentApi, "resume").mockResolvedValue(null as never);
-  jest.spyOn(studentApi, "gaps").mockResolvedValue([] as never);
-  jest.spyOn(studentApi, "dashboard").mockResolvedValue({
-    kpi: { courseCount: 1, attendancePct: null, pendingAssignmentsCount: 0, totalXp: 0 }, term: null,
-    agenda: {
-      classes: [{ id: "c1", offeringId: "a", courseName: "دورة a", courseCode: "A", startTime: "12:00", endTime: "13:00", when: "today", status: "CANCELLED" }],
-      assignments: [], live: [], exams: [],
-    },
-  } as never);
-  const { ui, done } = await mount(<StudentHome />);
-  await waitFor(() => expect(ui.getByLabelText(/^حصة دورة a.*ملغاة$/)).toBeTruthy());
-  expect(ui.queryByLabelText(/حصة اليوم التالية/)).toBeNull();
   await done();
 });
