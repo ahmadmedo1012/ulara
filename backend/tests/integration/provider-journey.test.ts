@@ -210,6 +210,38 @@ describe('independent training provider', () => {
     await prisma.institution.updateMany({ where: { name: 'مركز المسار للتدريب' }, data: { kindId } });
   });
 
+  it('lists the dated sessions ahead for the trainer and the trainee, and puts today on the home page', async () => {
+    const coach = await signIn('trainer sessions', 'coach@masar.ly');
+    const trainee = await signIn('trainee sessions', 'amna@example.ly');
+    const seat = await prisma.enrollment.findFirstOrThrow({
+      where: { student: { email: 'amna@example.ly' } },
+      select: { offeringId: true, offering: { select: { course: { select: { institutionId: true } } } } },
+    });
+    const trainer = await prisma.user.findUniqueOrThrow({ where: { email: 'coach@masar.ly' } });
+    const soon = await prisma.courseSession.create({
+      data: {
+        institutionId: seat.offering.course.institutionId, offeringId: seat.offeringId, trainerId: trainer.id,
+        startsAt: new Date(Date.now() + 60_000), endsAt: new Date(Date.now() + 120_000), room: 'معمل',
+      },
+    });
+    // Past sessions stay out; both sides see the one ahead.
+    expect(await call('coach feed', 200, 'GET', '/me/sessions', coach)).toEqual([
+      expect.objectContaining({ id: soon.id, as: 'TRAINER', courseName: 'السلامة المهنية', room: 'معمل' }),
+    ]);
+    expect(await call('trainee feed', 200, 'GET', '/me/sessions?days=1', trainee)).toEqual([
+      expect.objectContaining({ id: soon.id, as: 'LEARNER' }),
+    ]);
+    // The provider's admin neither teaches nor holds the seat: their own feed is empty.
+    expect(await call('admin feed', 200, 'GET', '/me/sessions', await signIn('admin feed sign-in', 'admin@masar.ly'))).toEqual([]);
+    await prisma.courseSession.update({ where: { id: soon.id }, data: { cancelledAt: new Date() } });
+    expect(await call('cancelled drops out', 200, 'GET', '/me/sessions', coach)).toEqual([]);
+    await prisma.courseSession.update({ where: { id: soon.id }, data: { cancelledAt: null } });
+    const home = await call('home today', 200, 'GET', '/me/dashboard', trainee);
+    // Within two minutes of Tripoli midnight the session falls on tomorrow.
+    expect(home.agenda.classes).toEqual([expect.objectContaining({ id: soon.id, room: 'معمل' })]);
+    await prisma.courseSession.delete({ where: { id: soon.id } });
+  });
+
   it('shows a stranger no identifiers, and needs a sign-in for everything else', async () => {
     const checked = await call('verify', 200, 'GET', `/certificates/verify/${made.certificate.code}`);
     expect(Object.keys(checked).sort()).toEqual(['courseName', 'holderName', 'institutionName', 'issuedAt', 'licenceVerifiedAtIssue', 'providerSuspended', 'revokedAt', 'runEndsAt', 'runStartsAt', 'status', 'type']);
@@ -262,6 +294,7 @@ describe('independent training provider', () => {
     expect(issuedBefore).toMatchObject({ providerSuspended: true, licenceVerifiedAtIssue: true });
     await call('admin', 403, 'GET', `/offerings/${made.run}/completion`, made.admin);
     await call('admin adds', 403, 'POST', `/offerings/${made.run}/trainees`, made.admin, person('late@example.ly', 'متأخر'));
+    await call('trainer feed', 403, 'GET', '/me/sessions', made.coach);
     await call('trainer roll call', 403, 'POST', `/offerings/${made.run}/sessions/${made.session}/attendance`, made.coach, {
       records: [{ studentId: made.salem, status: 'PRESENT' }],
     });
