@@ -18,6 +18,8 @@ export interface UpcomingSession {
   topic: string | null;
   trainerName: string | null;
   as: 'TRAINER' | 'LEARNER';
+  /** A cancelled session stays in the feed so its day's weekly slot stays hidden. */
+  status?: string;
 }
 
 const NONE: UpcomingSession[] = [];

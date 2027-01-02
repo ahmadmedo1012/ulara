@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { NAV_BY_ROLE, navFor, roleWord, displayRoleLabel, wordFor } from '../../src/lib/nav';
 import { ROUTES } from '../../src/lib/routes';
 import { withDatedToday } from '../../src/pages/teacher/TeacherDashboardPage';
+import { dayLineSlots } from '../../src/pages/student/DashboardPage';
 import { datedDocDays } from '../../src/components/schedule/tripoliClock';
 
 const labels = (role: Parameters<typeof navFor>[0], provider: boolean) =>
@@ -42,18 +43,29 @@ describe('dated sessions on the trainer day', () => {
   const weekly = { key: 'w', offeringId: 'o1', courseName: 'أ', courseCode: 'A', room: null, startTime: '12:00', endTime: '13:00' };
   const session = { id: 's', offeringId: 'o1', courseCode: 'A', courseName: 'أ', term: 't', startsAt: '2027-01-02T07:00:00Z', endsAt: '2027-01-02T08:00:00Z', room: null, facilityName: 'قاعة 2', link: null, topic: null, trainerName: null, as: 'TRAINER' as const };
 
-  it('shows today’s session in Tripoli time in place of that run’s weekly slot', () => {
-    expect(withDatedToday([weekly], [session], now).map((s) => s.startTime)).toEqual(['09:00']);
+  it('a dated session in Tripoli time replaces the weekly slot of its offering only', () => {
+    const other = { ...weekly, key: 'x', offeringId: 'o2' };
+    expect(withDatedToday([weekly, other], [session], now).map((s) => s.startTime)).toEqual(['09:00', '12:00']);
+    expect(withDatedToday([weekly], [session], now).map((s) => s.key)).toEqual(['session:s']);
   });
 
-  it('keeps the weekly slot of a run with no session today', () => {
-    const other = { ...weekly, offeringId: 'o2' };
-    expect(withDatedToday([other], [session], now).map((s) => s.startTime)).toEqual(['09:00', '12:00']);
+  it('keeps a cancelled session in place of its weekly slot, marked', () => {
+    const rows = withDatedToday([weekly], [{ ...session, status: 'CANCELLED' }], now);
+    expect(rows.map((s) => [s.key, s.cancelled])).toEqual([['session:s', true]]);
+    expect(datedDocDays([{ ...session, status: 'CANCELLED' }])[0]!.items[0]!.name).toBe('ملغاة: أ');
   });
 
-  it('lists a session that repeats a weekly slot once, and skips other days', () => {
+  it('skips sessions of other days', () => {
     expect(withDatedToday([weekly], [{ ...session, startsAt: '2027-01-02T10:00:00Z' }], now)).toHaveLength(1);
     expect(withDatedToday([], [{ ...session, startsAt: '2027-01-03T07:00:00Z' }], now)).toHaveLength(0);
+  });
+
+  it('puts the dated session on the learner’s day line, and nothing when it is cancelled', () => {
+    const enrolled = [{ offering: { id: 'o1', course: { name: 'أ', code: 'A' }, schedule: [{ id: 'w', dayOfWeek: 6, startTime: '12:00', endTime: '13:00' }] } }];
+    const starts = (rows: Parameters<typeof dayLineSlots>[1]) => dayLineSlots(enrolled, rows, now).map((s) => s.start);
+    expect(starts([])).toEqual(['12:00']);
+    expect(starts([session])).toEqual(['09:00']);
+    expect(starts([{ ...session, status: 'CANCELLED' }])).toEqual([]);
   });
 });
 

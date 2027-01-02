@@ -24,13 +24,14 @@ export function DatedSessions({ feed }: { feed: ReturnType<typeof useUpcomingSes
             <RowList aria-label={`جلسات ${label}`}>
               {sessions.map((s) => {
                 const place = s.room ?? s.facilityName;
+                const cancelled = s.status === 'CANCELLED';
                 return (
                   <RowItem
                     key={s.id}
                     leading={<bdi className="font-mono">{tripoliClock(s.startsAt)} — {tripoliClock(s.endsAt)}</bdi>}
-                    title={s.courseName}
+                    title={cancelled ? <><s>{s.courseName}</s> <span className="sg-flag" data-tone="warning">ملغاة</span></> : s.courseName}
                     meta={[s.topic, place, s.as === 'LEARNER' ? s.trainerName : null].filter(Boolean).join(' · ')}
-                    trailing={s.link && /^https:\/\//i.test(s.link)
+                    trailing={!cancelled && s.link && /^https:\/\//i.test(s.link)
                       ? <a className="btn ghost sm" href={s.link} target="_blank" rel="noreferrer">رابط الجلسة</a>
                       : null}
                   />

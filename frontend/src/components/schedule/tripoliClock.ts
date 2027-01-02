@@ -14,7 +14,7 @@ export function datedDocDays(sessions: ReadonlyArray<UpcomingSession>) {
     days.set(day, [...(days.get(day) ?? []), {
       time: `${startTime} — ${tripoliClock(s.endsAt)}`,
       startTime,
-      name: s.courseName,
+      name: s.status === 'CANCELLED' ? `ملغاة: ${s.courseName}` : s.courseName,
       room: s.room ?? s.facilityName ?? '—',
       teacher: s.trainerName ?? '—',
     }]);

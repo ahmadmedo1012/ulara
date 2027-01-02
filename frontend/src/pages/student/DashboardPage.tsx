@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { useUpcomingSessions, type UpcomingSession } from '../../hooks/useUpcomingSessions';
+import { tripoliClock } from '../../components/schedule/tripoliClock';
 import { Play, Eye, AlertCircle, ArrowLeft, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
@@ -587,6 +589,47 @@ function DashCourseRow({ e }: { e: MyEnrollment }) {
   );
 }
 
+/** Today's line: the weekly slots, except for a run with a dated session today,
+ * which shows that session instead, or nothing when it was cancelled. */
+export function dayLineSlots(
+  enrollments: ReadonlyArray<{ offering: { id: string; course: { name: string; code: string }; schedule: ReadonlyArray<{ id: string; dayOfWeek: number; startTime: string; endTime: string; room?: string | null }> } }>,
+  sessions: ReadonlyArray<UpcomingSession>,
+  now: Date = new Date(),
+): DaySlot[] {
+  const dayKey = tripoliDayKey(now);
+  const todays = sessions.filter((s) => tripoliDayKey(s.startsAt) === dayKey);
+  const replaced = new Set(todays.map((s) => s.offeringId));
+  const today = tripoliWeekday(now);
+  const weekly = enrollments
+    .filter((e) => !replaced.has(e.offering.id))
+    .flatMap((e) =>
+      e.offering.schedule
+        .filter((s) => s.dayOfWeek === today)
+        .map((s) => ({
+          id: s.id,
+          title: e.offering.course.name,
+          code: e.offering.course.code,
+          room: s.room ?? null,
+          start: s.startTime,
+          end: s.endTime,
+          /* r425 FS6 — the hub's now-line lands on the course page. */
+          to: `/student/courses/${e.offering.id}`,
+        })),
+    );
+  const dated = todays
+    .filter((s) => s.status !== 'CANCELLED')
+    .map((s) => ({
+      id: s.id,
+      title: s.courseName,
+      code: s.courseCode,
+      room: s.room ?? s.facilityName,
+      start: tripoliClock(s.startsAt),
+      end: tripoliClock(s.endsAt),
+      to: `/student/courses/${s.offeringId}`,
+    }));
+  return [...weekly, ...dated].sort((a, b) => a.start.localeCompare(b.start));
+}
+
 export default function StudentDashboardPage() {
   const words = useTenantWords();
   const user = useAuthStore((s) => s.user);
@@ -647,25 +690,10 @@ export default function StudentDashboardPage() {
   /* r421-F1 — «خط اليوم»: today's own slots from the live timetable
      (dayOfWeek 0=Sunday), sorted by clock. The band answers «where am
      I in my day?» before the lists do. */
+  const dated = useUpcomingSessions('LEARNER');
   const todaySlots = useMemo<DaySlot[]>(() => {
-    const today = tripoliWeekday(new Date());
-    return (enrollments.data ?? [])
-      .flatMap((e) =>
-        e.offering.schedule
-          .filter((s) => s.dayOfWeek === today)
-          .map((s) => ({
-            id: s.id,
-            title: e.offering.course.name,
-            code: e.offering.course.code,
-            room: s.room ?? null,
-            start: s.startTime,
-            end: s.endTime,
-            /* r425 FS6 — the hub's now-line lands on the course page. */
-            to: `/student/courses/${e.offering.id}`,
-          })),
-      )
-      .sort((a, b) => a.start.localeCompare(b.start));
-  }, [enrollments.data]);
+    return dayLineSlots(enrollments.data ?? [], dated.sessions);
+  }, [enrollments.data, dated.sessions]);
   /* P20 — the class the «now» card is announcing, re-read each minute so
      its row returns to «اليوم» once it ends. */
   const [nowMin, setNowMin] = useState(() => clockMinutes(new Date()));

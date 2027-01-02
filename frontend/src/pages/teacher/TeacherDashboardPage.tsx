@@ -132,6 +132,7 @@ export interface TodaySlot {
   room: string | null;
   startTime: string;
   endTime: string;
+  cancelled?: boolean;
 }
 
 /** "HH:MM" → minutes-since-midnight (the wire format ScheduleSlot
@@ -176,7 +177,8 @@ export function todaySlots(
 
 /** Today's weekly slots plus today's dated run sessions (Tripoli day).
  * A run meets on its dated sessions: on a day that has one, it replaces that
- * run's weekly slot, as the learner's agenda does. */
+ * run's weekly slot, as the learner's agenda does. A cancelled one stays in
+ * the list, marked, so the weekly slot does not come back. */
 export function withDatedToday(slots: TodaySlot[], sessions: UpcomingSession[], now: Date = new Date()): TodaySlot[] {
   const today = tripoliDayKey(now);
   const dated = sessions
@@ -189,6 +191,7 @@ export function withDatedToday(slots: TodaySlot[], sessions: UpcomingSession[], 
       room: s.room ?? s.facilityName,
       startTime: tripoliClock(s.startsAt),
       endTime: tripoliClock(s.endsAt),
+      cancelled: s.status === 'CANCELLED',
     }));
   const replaced = new Set(dated.map((d) => d.offeringId));
   return [...slots.filter((w) => !replaced.has(w.offeringId)), ...dated].sort((a, b) => slotMinutes(a.startTime) - slotMinutes(b.startTime));
@@ -310,7 +313,7 @@ export function TeacherDashboardPage() {
   // renders no block at all (the chip keeps the strip alone).
   const now = new Date();
   const allSlots = offsQ.data ? withDatedToday(todaySlots(offsQ.data, now), datedQ.sessions, now) : [];
-  const nextSlot = allSlots.find((s) => slotPhase(s, now) !== 'done') ?? null;
+  const nextSlot = allSlots.find((s) => !s.cancelled && slotPhase(s, now) !== 'done') ?? null;
 
   if (dash.isPending) {
     /* r242 (Superlist composition): the loading frame mirrors what lands —
@@ -802,13 +805,13 @@ function TodayLectures() {
             return {
               id: slot.key,
               to: '/teacher/schedule',
-              title: slot.courseName,
+              title: slot.cancelled ? `ملغاة: ${slot.courseName}` : slot.courseName,
               meta: (
-                <>
-                  <bdi>{slot.startTime} — {slot.endTime}</bdi>
-                </>
+                slot.cancelled
+                  ? <s><bdi>{slot.startTime} — {slot.endTime}</bdi></s>
+                  : <bdi>{slot.startTime} — {slot.endTime}</bdi>
               ),
-              urgency: phase === 'ongoing' ? 'now' : phase === 'upcoming' ? 'soon' : 'later',
+              urgency: slot.cancelled ? 'later' : phase === 'ongoing' ? 'now' : phase === 'upcoming' ? 'soon' : 'later',
               /* r391 — the phase is spoken through the urgency marker's
                * accessible name; the trailing chip repeated it in a
                * second visible word on every slot. */
