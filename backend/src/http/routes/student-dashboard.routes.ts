@@ -1241,6 +1241,7 @@ router.get('/me/dashboard', async (req, res, next) => {
             select: {
               id: true,
               term: true,
+              runStatus: true,
               course: { select: { id: true, code: true, name: true, themeColor: true } },
               schedule: { select: { id: true, dayOfWeek: true, startTime: true, endTime: true, room: true } },
               // Today's and tomorrow's dated sessions, for the agenda below.
@@ -1456,7 +1457,9 @@ router.get('/me/dashboard', async (req, res, next) => {
     const todayDow = tripoliDayDow(now);
     const tomorrowDow = (todayDow + 1) % 7;
     const todayClasses: Array<{ id: string; offeringId: string; courseName: string; courseCode: string; startTime: string; endTime: string; room: string | null; when: 'today' | 'tomorrow' }> = [];
-    for (const e of enrollments) {
+    // A cancelled run meets no more: neither its weekly slots nor its sessions are classes.
+    const meeting = enrollments.filter((e) => e.offering.runStatus !== 'CANCELLED');
+    for (const e of meeting) {
       for (const slot of e.offering.schedule) {
         if (slot.dayOfWeek === todayDow || slot.dayOfWeek === tomorrowDow) {
           todayClasses.push({
@@ -1478,7 +1481,7 @@ router.get('/me/dashboard', async (req, res, next) => {
       [tripoliDayKey(now), 'today'],
       [tripoliDayKey(new Date(now.getTime() + DAY_MS)), 'tomorrow'],
     ]);
-    const sessionClasses = enrollments.flatMap((e) => (e.offering.sessions ?? []).flatMap((session) => {
+    const sessionClasses = meeting.flatMap((e) => (e.offering.sessions ?? []).flatMap((session) => {
       const when = dayLabel.get(tripoliDayKey(session.startsAt));
       return when
         ? [{

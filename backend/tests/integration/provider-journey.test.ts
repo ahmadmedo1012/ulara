@@ -244,7 +244,17 @@ describe('independent training provider', () => {
     });
     const off = await call('home on a cancelled day', 200, 'GET', '/me/dashboard', trainee);
     expect(off.agenda.classes).toEqual([]);
-    await prisma.scheduleSlot.delete({ where: { id: slot.id } });
+    // A cancelled run keeps no weekly slot on any day, not only the cancelled session's.
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const otherDay = tripoliDayDow(soon.startsAt) === tripoliDayDow(new Date()) ? tripoliDayDow(tomorrow) : tripoliDayDow(new Date());
+    const other = await prisma.scheduleSlot.create({
+      data: { offeringId: seat.offeringId, dayOfWeek: otherDay, startTime: '10:00', endTime: '11:00' },
+    });
+    await prisma.courseOffering.update({ where: { id: seat.offeringId }, data: { runStatus: 'CANCELLED' } });
+    const gone = await call('home for a cancelled run', 200, 'GET', '/me/dashboard', trainee);
+    expect(gone.agenda.classes).toEqual([]);
+    await prisma.courseOffering.update({ where: { id: seat.offeringId }, data: { runStatus: null } });
+    await prisma.scheduleSlot.deleteMany({ where: { id: { in: [slot.id, other.id] } } });
     await prisma.courseSession.update({ where: { id: soon.id }, data: { cancelledAt: null } });
     const home = await call('home today', 200, 'GET', '/me/dashboard', trainee);
     // Within two minutes of Tripoli midnight the session falls on tomorrow.
