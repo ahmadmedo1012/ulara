@@ -606,7 +606,7 @@
 
    The repair keeps the r351 geometry byte-identical — two fixed
    transform-only paper strips flying apart from the sheet's
-   centreline (0.7s power2.out), the 0.2 seam, the
+   centreline (now on the route rung, --motion-duration-page), the 0.2 seam, the
    pointer-transparent viewport anchoring, the --pt-z rung — and
    moves the pseudo-elements onto the KEYED node
    (`.page-transition-inner`): React re-creates the node (and its
@@ -615,10 +615,8 @@
    navigation and back/forward alike. `animation-fill-mode: both`
    pins the from-state (covering) before the first frame AND retains
    the to-state (off-screen) after the end — nothing covers the page
-   at rest, ever. The CLOSE leg (.is-route-leaving) stays the
-   documented inert seat (the shell's pending-navigation flip — the
-   r351 A2 request — never landed); its selectors follow the strips'
-   new home. API untouched: { children, className }. */
+   at rest, ever. The inert close leg is removed: nothing ever set
+   its class. API untouched: { children, className }. */
 
 .page-transition {
   position: relative;
@@ -638,8 +636,8 @@
   pointer-events: none;
   background: var(--bg);
   z-index: var(--pt-z);
-  animation-duration: 0.8s;
-  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  animation-duration: var(--motion-duration-page);
+  animation-timing-function: var(--motion-ease-standard);
   /* both, never backwards: the held `to` state (off-screen) is what
      keeps the strips from re-covering the page after the open leg —
      the r351 defect this line repairs */
@@ -664,28 +662,6 @@
 @keyframes pt-open-bot {
   from { transform: translateY(0); }
   to { transform: translateY(101%); }
-}
-
-/* the close leg's seat — inert until the shell flips the class: the
-   strips fly IN over the leaving page (0.6s power2.in), then the keyed
-   swap replays the open leg. `both` holds the covered end state until
-   the remount clears it. */
-.page-transition.is-route-leaving .page-transition-inner::before {
-  animation: pt-close-top 0.5s cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-
-.page-transition.is-route-leaving .page-transition-inner::after {
-  animation: pt-close-bot 0.5s cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-
-@keyframes pt-close-top {
-  from { transform: translateY(-101%); }
-  to { transform: translateY(0); }
-}
-
-@keyframes pt-close-bot {
-  from { transform: translateY(101%); }
-  to { transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
