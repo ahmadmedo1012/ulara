@@ -786,7 +786,7 @@ function TemplateRow({ template }: { template: ExamTemplateRow }) {
   const scope = template.offering
     ? `${template.offering.course.name} · ${template.offering.course.code}`
     : template.faculty
-      ? `كلّيّة ${template.faculty.name}`
+      ? `${words.provider ? '' : 'كلّيّة '}${template.faculty.name}`
       : GENERAL_SCOPE;
   const detailHref = `/teacher/exams/${template.id}`;
   return (
@@ -2258,7 +2258,7 @@ function TemplateDetailBody({ template }: { template: ExamTemplateDetail }) {
               {template.offering ? (
                 <span><Icon icon={BookOpen} size={16} /> {template.offering.course.name} · <bdi>{template.offering.course.code}</bdi></span>
               ) : template.faculty ? (
-                <span>كلّيّة {template.faculty.name}</span>
+                <span>{words.provider ? '' : 'كلّيّة '}{template.faculty.name}</span>
               ) : (
                 <span>{words.provider ? 'عام' : 'عام — كل الكلّيّات'}</span>
               )}
@@ -2350,7 +2350,7 @@ function TemplateDetailBody({ template }: { template: ExamTemplateDetail }) {
                 {template.offering ? (
                   <>{template.offering.course.name} (<bdi>{template.offering.course.code}</bdi>)</>
                 ) : template.faculty ? (
-                  <>كلّيّة {template.faculty.name}</>
+                  <>{words.provider ? '' : 'كلّيّة '}{template.faculty.name}</>
                 ) : (
                   (words.provider ? 'عام' : 'عام. كل الكلّيّات')
                 )}

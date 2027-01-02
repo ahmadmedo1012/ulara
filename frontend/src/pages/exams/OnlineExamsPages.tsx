@@ -6,6 +6,7 @@
  *                                  with D5 resume for IN_PROGRESS attempts)
  *   /quality/exam-moderation      quality moderation queue
  */
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -250,6 +251,7 @@ function withQid(prev: ReadonlySet<string>, qid: string, present: boolean): Read
 
 /* ═══════════════ Student exam list ═══════════════ */
 export default function OnlineExamsPage() {
+  const words = useTenantWords();
   const q = useMyExams();
   const exams = q.data;
   // 15-h P1-5: the "available" grid mirrors the server's start rule —
@@ -301,7 +303,7 @@ export default function OnlineExamsPage() {
         <PatternPageHeader
           eyebrow="مركز الاختبارات"
           title="الاختبارات الإلكترونية"
-          description="اختبارات معتمدة من مكتب الجودة، موحَّدة عبر الكليات. تنبيه: لا يمكن إعادة المحاولة بعد التسليم إلا في الاختبارات التدريبية."
+          description={words.provider ? 'اختبارات معتمدة من مكتب الجودة. تنبيه: لا يمكن إعادة المحاولة بعد التسليم إلا في الاختبارات التدريبية.' : 'اختبارات معتمدة من مكتب الجودة، موحَّدة عبر الكليات. تنبيه: لا يمكن إعادة المحاولة بعد التسليم إلا في الاختبارات التدريبية.'}
           /* R342-08 — the header CTA pair (the D11/D8 measured seat; the
              phone band hides the topbar «اسأل AI» ≤920, D6, and the first
              row's start CTA sits below the phone fold): the exam

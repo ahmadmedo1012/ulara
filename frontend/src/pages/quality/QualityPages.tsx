@@ -1272,7 +1272,7 @@ export function QualityProfessorsPage() {
       <SheetSection
         index="01"
         caption="FACULTY ROSTER"
-        title={lowOnly ? `هيئة التدريس · بحاجة لمتابعة (${lowComp})` : 'هيئة التدريس'}
+        title={lowOnly ? `${words.provider ? 'المدرّبون' : 'هيئة التدريس'} · بحاجة لمتابعة (${lowComp})` : words.provider ? 'المدرّبون' : 'هيئة التدريس'}
         className="qlt-sec"
         aside={total != null ? (
           <span className="hr-section-count">
@@ -1365,7 +1365,7 @@ export function QualityProfessorsPage() {
             inside this wrap, so keyboard users get focus + arrow-scroll
             parity (the universal focus ring rides base.css). Same
             contract as the landing's snap belt. */}
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="جدول هيئة التدريس. قابل للتمرير جانبيًا">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={words.provider ? 'جدول المدرّبين. قابل للتمرير جانبيًا' : 'جدول هيئة التدريس. قابل للتمرير جانبيًا'}>
           <table className="table tbl-stack qlt-roster hr-table">
             <thead>
               <tr>

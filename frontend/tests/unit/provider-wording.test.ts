@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { NAV_BY_ROLE, navFor, roleWord, displayRoleLabel, wordFor } from '../../src/lib/nav';
 import { ROUTES } from '../../src/lib/routes';
 import { withDatedToday } from '../../src/pages/teacher/TeacherDashboardPage';
+import { datedDocDays } from '../../src/components/schedule/tripoliClock';
 
 const labels = (role: Parameters<typeof navFor>[0], provider: boolean) =>
   navFor(role, provider).flatMap((g) => [g.label, ...g.items.map((i) => i.label)]);
@@ -53,5 +54,17 @@ describe('dated sessions on the trainer day', () => {
   it('lists a session that repeats a weekly slot once, and skips other days', () => {
     expect(withDatedToday([weekly], [{ ...session, startsAt: '2027-01-02T10:00:00Z' }], now)).toHaveLength(1);
     expect(withDatedToday([], [{ ...session, startsAt: '2027-01-03T07:00:00Z' }], now)).toHaveLength(0);
+  });
+});
+
+describe('dated sessions on the printed schedule', () => {
+  it('groups them by Tripoli day with their place and trainer', () => {
+    const base = { offeringId: 'o', courseCode: 'A', courseName: 'أ', term: 't', link: null, topic: null, as: 'LEARNER' as const };
+    const days = datedDocDays([
+      { ...base, id: '1', startsAt: '2027-01-02T23:00:00Z', endsAt: '2027-01-03T00:00:00Z', room: null, facilityName: 'معمل', trainerName: 'سالم' },
+      { ...base, id: '2', startsAt: '2027-01-03T07:00:00Z', endsAt: '2027-01-03T08:00:00Z', room: 'قاعة 1', facilityName: null, trainerName: null },
+    ]);
+    expect(days).toHaveLength(1);
+    expect(days[0]!.items.map((i) => [i.time, i.room, i.teacher])).toEqual([['01:00 — 02:00', 'معمل', 'سالم'], ['09:00 — 10:00', 'قاعة 1', '—']]);
   });
 });

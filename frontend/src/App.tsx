@@ -557,10 +557,10 @@ export function AppRoutes() {
             <Route path={ROUTES.studentAr} element={<ArVrPage />} />
             <Route path={ROUTES.studentSocial} element={<SocialPage />} />
             <Route path={ROUTES.studentDownloads} element={<DownloadsPage />} />
-            <Route path={ROUTES.studentUniversity} element={<UniversityInfoPage />} />
+            <Route path={ROUTES.studentUniversity} element={<HideFromProviders><UniversityInfoPage /></HideFromProviders>} />
             <Route path={ROUTES.studentLive} element={<LivePage />} />
             <Route path={ROUTES.studentPayment} element={<PaymentPage />} />
-            <Route path={ROUTES.studentMap} element={<CampusMapPage />} />
+            <Route path={ROUTES.studentMap} element={<HideFromProviders><CampusMapPage /></HideFromProviders>} />
             <Route path="/student/courses/:offeringId" element={<CourseDetailPage />} />
             <Route path="/student/lectures/:lectureId" element={<LecturePlayerPage />} />
             <Route path={ROUTES.studentMatrix} element={<MatrixPage />} />
@@ -626,7 +626,7 @@ export function AppRoutes() {
             <Route path={ROUTES.adminTeachers} element={<AdminTeachersPage />} />
             <Route path={ROUTES.adminPermissions} element={<AdminPermissionsPage />} />
             <Route path={ROUTES.adminCommunity} element={<CommunityPage />} />
-            <Route path={ROUTES.adminFaculties} element={<AdminFacultiesPage />} />
+            <Route path={ROUTES.adminFaculties} element={<HideFromProviders><AdminFacultiesPage /></HideFromProviders>} />
             <Route path={ROUTES.adminCourses} element={<AdminCoursesPage />} />
             <Route path={ROUTES.adminRunReport} element={<AdminRunReportPage />} />
             {/* D12 (r379): /admin/analysis is INTENTIONAL — a legacy

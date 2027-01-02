@@ -10,7 +10,7 @@ import { ChangePasswordCard } from '../components/account/ChangePasswordCard';
 import { ThemeToggle } from '../components/layout/ThemeToggle';
 import { useMe, useResendVerification } from '../hooks/useAuth';
 import { useAuthStore } from '../stores/auth.store';
-import { roleLabel } from '../lib/roleLabels';
+import { roleWord } from '../lib/nav';
 import { usePageTitle } from '../hooks/usePageTitle';
 /* R359 §5.5 — the notification-settings register: the REAL seats the
  * backend serves (unread state + push devices + the r359 A4 per-category
@@ -412,6 +412,7 @@ function EmailVerificationCard() {
  * route), and the honest account facts from /auth/me.
  */
 export default function SettingsPage() {
+  const words = useTenantWords();
   usePageTitle('إعدادات الحساب');
   const { data: me } = useMe();
   const role = useAuthStore((s) => s.user?.role);
@@ -505,7 +506,7 @@ export default function SettingsPage() {
               <Icon icon={Moon} size={16} aria-hidden />
               <div>
                 <div className="set-row-title ulara-lc-2 ulara-break">الدور</div>
-                <div className="set-row-note ulara-break">{role ? roleLabel(role) : '—'}</div>
+                <div className="set-row-note ulara-break">{role ? roleWord(role, words.provider) : '—'}</div>
               </div>
             </div>
           </div>

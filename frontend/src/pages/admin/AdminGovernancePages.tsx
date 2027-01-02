@@ -413,7 +413,7 @@ export function AdminTeachersPage() {
           (grammar §15 re-keys the strip); the KpiBand register is
           barred here — the kpiValue pin reads .stat-cell/.pf-stat. */}
       <StatStrip
-        ariaLabel="مؤشرات هيئة التدريس"
+        ariaLabel={words.provider ? 'مؤشرات المدرّبين' : 'مؤشرات هيئة التدريس'}
         cells={[
           {
             label: words.provider ? 'عدد المدرّبين' : 'عدد الأساتذة',

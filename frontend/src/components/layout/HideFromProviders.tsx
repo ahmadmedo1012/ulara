@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useTenantWords } from '../../hooks/useTenantWords';
-import { ROUTES } from '../../lib/routes';
+import { ROLE_HOME } from '../../lib/roleHome';
+import { useAuthStore } from '../../stores/auth.store';
 
-/** University gamification has no page at a training provider: send the learner home. */
+/** University-only screens have no page at a training provider: send the caller home. */
 export function HideFromProviders({ children }: { children: ReactNode }) {
-  return useTenantWords().provider ? <Navigate to={ROUTES.studentDashboard} replace /> : children;
+  const { provider } = useTenantWords();
+  const role = useAuthStore((s) => s.user?.role);
+  return provider && role ? <Navigate to={ROLE_HOME[role]} replace /> : children;
 }

@@ -1727,7 +1727,7 @@ export function AdminCoursesPage() {
     facultyId: facultyId || undefined,
   });
   // The server says so only for a provider's unscoped admin.
-  const isProvider = coursesQ.data?.meta.departmentOptional === true;
+  const isProvider = coursesQ.data?.meta.departmentOptional === true || words.provider;
   const [runsCourse, setRunsCourse] = useState<AdminCourse | null>(null);
   const hasFilters = debouncedQ !== '' || facultyId !== '';
   // A course that already has a department keeps one: the API cannot clear it.
@@ -1802,7 +1802,7 @@ export function AdminCoursesPage() {
             type="button"
             className="btn ghost sm"
             onClick={() => openOfferingForm(c)}
-            aria-label={isProvider ? `فتح دفعة لمقرّر ${c.name}` : `فتح شعبة لمقرّر ${c.name}`}
+            aria-label={isProvider ? `فتح دفعة لدورة ${c.name}` : `فتح شعبة لمقرّر ${c.name}`}
           >
             <Icon icon={Plus} size={16} />
             {isProvider ? 'فتح دفعة' : 'فتح شعبة'}
@@ -1855,7 +1855,7 @@ export function AdminCoursesPage() {
          * (meta.total — the pinned data read) stays; the filtered-state
          * suffix and the pending prose fallback retired. */
         description={meta
-          ? `${countAr(meta.total, ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'])}${hasFilters ? '' : words.provider ? ' في المركز' : ' في الجامعة'}`
+          ? `${countAr(meta.total, words.provider ? ['دورة واحدة', 'دورتان', 'دورات', 'دورة'] : ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'])}${hasFilters ? '' : words.provider ? ' في المركز' : ' في الجامعة'}`
           : undefined}
         breadcrumbs={[{ label: 'لوحة إدارة المؤسسة', to: '/admin/dashboard' }, { label: words.provider ? 'الدورات' : 'المقرّرات' }]}
         actions={(

@@ -20,6 +20,8 @@
  * bodies (CommunitySocialPanels.tsx — the posts/channels/replies
  * family) keep their own anatomy this pass as the recorded remainder.
  */
+import { roleWord } from '../../lib/nav';
+import { useTenantWords } from '../../hooks/useTenantWords';
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { useForm, type UseFormRegisterReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -88,8 +90,10 @@ const ROLE_LABEL: Record<string, string> = {
    the local entries keep the community page's established wording for
    the roles it had, and the role chip can never drift from the rest of
    the product. */
-const roleBadgeLabel = (role: string): string =>
-  ROLE_LABEL[role] ?? sharedRoleLabel(role as AppRole);
+const roleBadgeLabel = (role: string, provider: boolean): string =>
+  (provider && (role === 'STUDENT' || role === 'TEACHER') ? roleWord(role, true) : ROLE_LABEL[role] ?? sharedRoleLabel(role as AppRole));
+/* A provider has courses, not faculties. */
+const PROVIDER_SCOPE_LABEL: Record<string, string> = { FACULTY: 'المركز', OFFERING: 'دورة' };
 
 /* arUnit (Arabic counted-noun helper) lives in lib/format.ts — the 13-15
    fold of the identical local copies this page shared with MorePages. */
@@ -108,6 +112,7 @@ const COMMUNITY_TABS: Array<{ key: CommunityTab; label: string; icon: LucideIcon
 ];
 
 export default function CommunityPage() {
+  const words = useTenantWords();
   const [tab, setTab] = useState<CommunityTab>('announcements');
   const [creatingAnnouncement, setCreatingAnnouncement] = useState(false);
   const [creatingEvent, setCreatingEvent] = useState(false);
@@ -176,7 +181,7 @@ export default function CommunityPage() {
           display rung via r321-community.css (≤32px at every band). */}
       <PageHeader
         eyebrow="الحياة الأكاديمية"
-        title="المجتمع الجامعي"
+        title={words.provider ? 'مجتمع المركز' : 'المجتمع الجامعي'}
         /* r351 A2 (Q3): header description retired — it restated the tab
          * labels directly below. */
         actions={
@@ -194,9 +199,11 @@ export default function CommunityPage() {
             <Link to="/competitions" className="btn accent sm">
               صفحة المسابقات الكاملة
             </Link>
-            <Link to="/colleges" className="btn ghost sm">
-              كلّيّات الجامعة
-            </Link>
+            {!words.provider && (
+              <Link to="/colleges" className="btn ghost sm">
+                كلّيّات الجامعة
+              </Link>
+            )}
             {tab === 'announcements' && canAnnounce && (
               <button type="button" className="btn primary" onClick={() => setCreatingAnnouncement(true)}>
                 <Icon icon={Plus} size={16} />
@@ -222,7 +229,7 @@ export default function CommunityPage() {
               markup is kept; the shared Tabs primitive only accepts text labels).
               Full ARIA tabs pattern: roving tabindex + RTL arrow keys +
               id/aria-controls ↔ tabpanel wiring (audit 0-f P2-18). */
-          <div className="tabs" role="tablist" aria-label="أقسام المجتمع الجامعي" onKeyDown={onTabsKeyDown}>
+          <div className="tabs" role="tablist" aria-label={words.provider ? 'أقسام مجتمع المركز' : 'أقسام المجتمع الجامعي'} onKeyDown={onTabsKeyDown}>
             {COMMUNITY_TABS.map((t) => (
               /* r415: only the ACTIVE tab points at its panel — the
                * panels unmount on switch, so inactive tabs carried
@@ -282,7 +289,7 @@ export default function CommunityPage() {
             <RowList
               aria-label="قائمة الإعلانات"
               loading={ann.isPending}
-              empty={<EmptyCell label="لا توجد إعلانات بعد" note="ستظهر هنا إعلانات الجامعة والكليات والأقسام." />}
+              empty={<EmptyCell label="لا توجد إعلانات بعد" note={words.provider ? 'ستظهر هنا إعلانات المركز.' : 'ستظهر هنا إعلانات الجامعة والكليات والأقسام.'} />}
             >
               {ann.data?.map((a) => <AnnouncementCard key={a.id} announcement={a} />)}
             </RowList>
@@ -344,7 +351,7 @@ export default function CommunityPage() {
             <RowList
               aria-label="قائمة الفعاليات"
               loading={events.isPending}
-              empty={<EmptyCell label="لا توجد فعاليات قادمة بعد" note="ستظهر هنا الفعاليات الطلابية والجامعية عند جدولتها." />}
+              empty={<EmptyCell label="لا توجد فعاليات قادمة بعد" note={words.provider ? 'ستظهر هنا فعاليات المركز عند جدولتها.' : 'ستظهر هنا الفعاليات الطلابية والجامعية عند جدولتها.'} />}
             >
               {events.data?.map((e) => <EventCard key={e.id} event={e} />)}
             </RowList>
@@ -382,6 +389,7 @@ export default function CommunityPage() {
 }
 
 function AnnouncementCard({ announcement: a }: { announcement: AnnouncementRow }) {
+  const words = useTenantWords({ passive: true });
   /* r262 (اتجاه Superlist): صفّ هادئ بتفصيل ملتصق — نصّ الإعلان يُعرض
      عند الفتح (المثبّت يفتح افتراضيًا)، والنطاق/التثبيت شارتان في
      الطرف، والسطر الثانوي يحمل الكاتب والنطاق الزمني.
@@ -403,7 +411,7 @@ function AnnouncementCard({ announcement: a }: { announcement: AnnouncementRow }
       title={a.title}
       meta={
         <>
-          {a.author.firstName} {a.author.lastName} · {roleBadgeLabel(a.author.role)} ·{' '}
+          {a.author.firstName} {a.author.lastName} · {roleBadgeLabel(a.author.role, words.provider)} ·{' '}
           <time dateTime={a.publishedAt} title={formatDate(a.publishedAt, { day: 'numeric', month: 'short' })}>
             {formatRelativeArShort(a.publishedAt)}
           </time>
@@ -419,7 +427,7 @@ function AnnouncementCard({ announcement: a }: { announcement: AnnouncementRow }
           {a.pinned && (
             <Badge color="brand" icon={Pin}>مثبت</Badge>
           )}
-          <Badge color={SCOPE_COLOR[a.scope]}>{a.scope === 'PLATFORM' && a.scopeId ? 'كل المؤسّسة' : SCOPE_LABEL[a.scope]}</Badge>
+          <Badge color={SCOPE_COLOR[a.scope]}>{a.scope === 'PLATFORM' && a.scopeId ? 'كل المؤسّسة' : (words.provider ? PROVIDER_SCOPE_LABEL[a.scope] : undefined) ?? SCOPE_LABEL[a.scope]}</Badge>
         </>
       }
       expandLabel={`عرض نص الإعلان: ${a.title}`}
@@ -741,6 +749,7 @@ function CreateAnnouncementModal({ canPlatform, canOffering, onClose }: {
   canOffering: boolean;
   onClose: () => void;
 }) {
+  const words = useTenantWords({ passive: true });
   const create = useCreateAnnouncement();
   /* r180: the composer's faculty picker lists ONLY the caller's
      * institution's faculties — the unscoped listing offered foreign
@@ -817,7 +826,7 @@ function CreateAnnouncementModal({ canPlatform, canOffering, onClose }: {
               }}
             >
               {canPlatform && <option value="PLATFORM">{isOwner ? 'على مستوى المنصّة' : 'على مستوى المؤسّسة'}</option>}
-              <option value="FACULTY">كلّيّة</option>
+              {!words.provider && <option value="FACULTY">كلّيّة</option>}
               <option value="DEPARTMENT">قسم</option>
               {canOffering && <option value="OFFERING">مقرر</option>}
             </select>
@@ -948,6 +957,7 @@ const EVENT_ICON_NAMES_AR: Record<string, string> = {
 };
 
 function CreateEventModal({ onClose }: { onClose: () => void }) {
+  const words = useTenantWords({ passive: true });
   const create = useCreateCampusEvent();
 
   const form = useForm<EventFormValues, unknown, EventInputs>({
@@ -1003,7 +1013,7 @@ function CreateEventModal({ onClose }: { onClose: () => void }) {
           <textarea rows={3} {...form.register('description')} className="auth-input" style={{ resize: 'vertical' }} />
         </FormField>
         <FormField label="المكان" error={form.formState.errors.location?.message}>
-          <input type="text" placeholder="مدرَج الكلّيّة، قاعة 301…" {...form.register('location')} className="auth-input" />
+          <input type="text" placeholder={words.provider ? 'مقر المركز، قاعة 3…' : 'مدرَج الكلّيّة، قاعة 301…'} {...form.register('location')} className="auth-input" />
         </FormField>
         <div className="comp-form-row">
           <FormField label="البداية" error={form.formState.errors.startsAt?.message}>

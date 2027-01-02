@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { datedDocDays } from '../../components/schedule/tripoliClock';
 import { useUpcomingSessions } from '../../hooks/useUpcomingSessions';
 import { DatedSessions } from '../../components/schedule/DatedSessions';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -1211,6 +1212,7 @@ export function SchedulePage() {
           recipient: scheduleUser ? `${scheduleUser.firstName} ${scheduleUser.lastName}`.trim() : '—',
           institution: scheduleInstitution?.name ?? 'أولارا',
           days: scheduleDocDays,
+          dated: datedDocDays(dated.sessions),
           printedAt: new Date().toISOString(),
         }}
       />

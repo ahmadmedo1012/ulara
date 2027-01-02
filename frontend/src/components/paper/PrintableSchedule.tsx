@@ -24,11 +24,13 @@ type ScheduleDocData = {
   /** Day name → its slots, in day order (الأحد first, RTL). */
   days: Array<{ day: string; items: ScheduleSlotDoc[] }>;
   printedAt?: string;
+  /** Dated run sessions, one entry per calendar day. */
+  dated?: ScheduleDocData['days'];
 };
 
 export function PrintableSchedule({ data }: { data: ScheduleDocData }): JSX.Element {
   const words = useTenantWords({ passive: true });
-  const filled = data.days.filter((d) => d.items.length > 0);
+  const filled = [...(data.dated ?? []), ...data.days].filter((d) => d.items.length > 0);
   return (
     <article className="pdoc paper-doc" dir="rtl" aria-label="الجدول الدراسي الأسبوعي">
       <header className="pdoc-head">

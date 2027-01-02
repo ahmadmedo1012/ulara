@@ -73,8 +73,9 @@ function useNavGroupKicker(role: AppRole | undefined, pathname: string): string 
  * (hooks/useResources.ts is 12-9's), so the gate is structural. */
 function StudentScopeChip() {
   const profileQ = useMyProfile();
+  const words = useTenantWords({ passive: true });
   const name = profileQ.data?.student?.faculty?.name ?? null;
-  if (!name) return null;
+  if (!name || words.provider) return null;
   return (
     <span className="topbar-scope" data-context="faculty" title={`الكلّيّة: ${name}`}>
       {name}
@@ -387,7 +388,7 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
         <div className="topbar-context">
           <InstitutionChip />
           {role === 'STUDENT' && <StudentScopeChip />}
-          {scopeFacultyName && (
+          {scopeFacultyName && !words.provider && (
             <span className="topbar-scope" data-context="faculty" title={`${scopeLabel}: ${scopeFacultyName}`}>
               <span className="visually-hidden">{scopeLabel}: </span>
               {scopeFacultyName}
@@ -512,7 +513,7 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
                       {institutionName && <><dt>المؤسسة</dt><dd>{institutionName}</dd></>}
                       {scopeFacultyName ? (
                         <><dt>{scopeLabel}</dt><dd>{scopeFacultyName}</dd></>
-                      ) : meQ.data?.studentProfile?.faculty?.name && (
+                      ) : !words.provider && meQ.data?.studentProfile?.faculty?.name && (
                         <><dt>الكلّيّة</dt><dd>{meQ.data.studentProfile.faculty.name}</dd></>
                       )}
                     </dl>
